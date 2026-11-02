@@ -697,7 +697,8 @@ test("loader and menu previews are deterministic and the hull previews are sourc
   const gameplay = createGameplayPreview(source, definition);
   const strip = createCapitalHullsStripPreview(source, definition);
   const colourOptions = createEnemyHullColourOptionsPreview(source, definition);
-  assert.deepEqual([inspectPng(gameplay).width, inspectPng(gameplay).height], [640, 384]);
+  // v0.4.0 tool repair: include PAL lines 8–247, through the bottom HUD.
+  assert.deepEqual([inspectPng(gameplay).width, inspectPng(gameplay).height], [640, 480]);
   assert.deepEqual([inspectPng(strip).width, inspectPng(strip).height], [640, 512]);
   assert.deepEqual(
     [inspectPng(colourOptions).width, inspectPng(colourOptions).height],

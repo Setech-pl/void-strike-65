@@ -190,15 +190,23 @@ test("the ATR START GAME read grows by the planned five plus three plus five sec
     // (once per session), the region's art and the save record; the level is
     // still its own 13 sectors, one frame each.
     const summary = manifest.levelSummary;
+    // Accepted L1/L2/content-home loading also reads these checked runs.
+    const checkedStartSectors = [10, manifest.l2.runIndex, manifest.contentModule.runIndex]
+      .reduce((sum, index) => {
+        const run = manifest.overlays.runs.find((run) => run.index === index);
+        assert.ok(run, `missing START GAME checked run ${index}`);
+        return sum + run.sectors;
+      }, 0);
     assert.equal(session.command_frames, levelOne.sectors + summary.code.sectors +
-      summary.art.sectorsPerRegion + 1,
+      summary.art.sectorsPerRegion + 1 + checkedStartSectors,
     `${session.id} must send one command frame per sector`);
     // The v1 two-sector read took 7 frames. plan-4.3 measured ~3.8 frames a
     // sector, so the eleven more sectors music, the hull block and the three
     // LevelDef pages cost is ~42 frames; anything beyond that is the reader
     // slowing down, not the payload growing. This read happens behind the
     // loader screen, after the ATR menu milestone, so it is outside every gate.
-    assert.ok(session.level_load_frames <= 7 + 44,
+    // The accepted 16-sector level retains the measured ~3.8-frame wire rate.
+    assert.ok(session.level_load_frames <= 4 * levelOne.sectors,
       `${session.id} spent ${session.level_load_frames} frames reading the level`);
   }
 });

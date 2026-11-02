@@ -1,0 +1,689 @@
+{
+  "command": "captureTimeline({buildDirectory:build,difficulty,lightTicksFromSector:2,frames:6000})",
+  "results": [
+    {
+      "difficulty": 0,
+      "sectors": [
+        {
+          "frame": 0,
+          "row": 0,
+          "sector": 0
+        },
+        {
+          "frame": 683,
+          "row": 273,
+          "sector": 1
+        },
+        {
+          "frame": 2043,
+          "row": 817,
+          "sector": 2
+        },
+        {
+          "frame": 3063,
+          "row": 1225,
+          "sector": 3
+        },
+        {
+          "frame": 3363,
+          "row": 1345,
+          "sector": 4
+        },
+        {
+          "frame": 3923,
+          "row": 1569,
+          "sector": 5
+        },
+        {
+          "frame": 4423,
+          "row": 1769,
+          "sector": 6
+        }
+      ],
+      "heavySpawns": [
+        {
+          "frame": 1,
+          "row": 0,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 76,
+          "row": 30,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 151,
+          "row": 60,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 226,
+          "row": 90,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 301,
+          "row": 120,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 4
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 4
+            }
+          ]
+        },
+        {
+          "frame": 378,
+          "row": 151,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 4
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 4
+            }
+          ]
+        },
+        {
+          "frame": 3093,
+          "row": 1237,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 3810,
+          "row": 1524,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 4
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 4
+            }
+          ]
+        }
+      ],
+      "killCount": 14,
+      "peakLiveLights": [
+        1,
+        0,
+        3,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "difficulty": 1,
+      "sectors": [
+        {
+          "frame": 0,
+          "row": 0,
+          "sector": 0
+        },
+        {
+          "frame": 683,
+          "row": 273,
+          "sector": 1
+        },
+        {
+          "frame": 2043,
+          "row": 817,
+          "sector": 2
+        },
+        {
+          "frame": 3029,
+          "row": 1261,
+          "sector": 3
+        },
+        {
+          "frame": 3296,
+          "row": 1381,
+          "sector": 4
+        },
+        {
+          "frame": 3794,
+          "row": 1605,
+          "sector": 5
+        },
+        {
+          "frame": 4238,
+          "row": 1805,
+          "sector": 6
+        }
+      ],
+      "heavySpawns": [
+        {
+          "frame": 1,
+          "row": 0,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 64,
+          "row": 25,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 127,
+          "row": 50,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 190,
+          "row": 76,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 253,
+          "row": 101,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 4
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 4
+            }
+          ]
+        },
+        {
+          "frame": 318,
+          "row": 127,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 4
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 4
+            }
+          ]
+        },
+        {
+          "frame": 3035,
+          "row": 1263,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 3740,
+          "row": 1581,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 4
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 4
+            }
+          ]
+        }
+      ],
+      "killCount": 14,
+      "peakLiveLights": [
+        1,
+        0,
+        3,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "difficulty": 2,
+      "sectors": [
+        {
+          "frame": 0,
+          "row": 0,
+          "sector": 0
+        },
+        {
+          "frame": 683,
+          "row": 273,
+          "sector": 1
+        },
+        {
+          "frame": 2042,
+          "row": 817,
+          "sector": 2
+        },
+        {
+          "frame": 3026,
+          "row": 1309,
+          "sector": 3
+        },
+        {
+          "frame": 3266,
+          "row": 1429,
+          "sector": 4
+        },
+        {
+          "frame": 3714,
+          "row": 1653,
+          "sector": 5
+        },
+        {
+          "frame": 4114,
+          "row": 1853,
+          "sector": 6
+        }
+      ],
+      "heavySpawns": [
+        {
+          "frame": 1,
+          "row": 0,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 77,
+          "row": 30,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 153,
+          "row": 61,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 229,
+          "row": 91,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 280,
+          "row": 112,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 5
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 5
+            }
+          ]
+        },
+        {
+          "frame": 358,
+          "row": 143,
+          "archetypeOffset": 36,
+          "rosterShape": 2,
+          "archetype": "bomber",
+          "movementId": 3,
+          "members": [
+            {
+              "state": 1,
+              "x": 48,
+              "y": 0,
+              "hp": 5
+            },
+            {
+              "state": 1,
+              "x": 176,
+              "y": 0,
+              "hp": 5
+            }
+          ]
+        },
+        {
+          "frame": 3043,
+          "row": 1317,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        },
+        {
+          "frame": 3736,
+          "row": 1664,
+          "archetypeOffset": 0,
+          "rosterShape": 0,
+          "archetype": "raider",
+          "movementId": 0,
+          "members": [
+            {
+              "state": 1,
+              "x": 88,
+              "y": 2,
+              "hp": 1
+            },
+            {
+              "state": 1,
+              "x": 152,
+              "y": 2,
+              "hp": 1
+            }
+          ]
+        }
+      ],
+      "killCount": 16,
+      "peakLiveLights": [
+        1,
+        0,
+        3,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

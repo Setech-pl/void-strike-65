@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { focusedPalAcceptance } from "../scripts/focused-pal-acceptance.mjs";
+import { focusedPalAcceptance, focusedReplayAcceptance } from "../scripts/focused-pal-acceptance.mjs";
 
 const frame = { wall_cycles: 24_515, missed_frames: 0,
   extra_vbi_boundaries: 0, dli_sequence_violations: 0 };
@@ -24,4 +24,11 @@ test("focused PASS requires complete finite zero-error timing data", () => {
     assert.equal(focusedPalAcceptance([{ ...frame, ...mutation }]).passed, false);
   }
   assert.equal(focusedPalAcceptance([]).passed, false);
+});
+
+test("a behaviour failure prevents replay PASS even when every PAL frame passes", () => {
+  const failed = focusedReplayAcceptance([frame], [{session: "boss", message: "no observed defeat"}]);
+  assert.equal(failed.acceptance.passed, true);
+  assert.equal(failed.passed, false);
+  assert.equal(focusedReplayAcceptance([frame]).passed, true);
 });

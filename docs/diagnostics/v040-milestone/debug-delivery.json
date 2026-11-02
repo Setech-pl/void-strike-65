@@ -1,0 +1,55 @@
+{
+  "status": "Debug ATRs for owner SIO2SD smoke; not release media, not owner accepted",
+  "version": "0.4.0",
+  "items": [
+    {
+      "path": "build/play/v040-debug/level-2.atr",
+      "bytes": 133136,
+      "sha256": "444db6a1044a8f3c72bb600147327401a7132977e83fcef701c00ff048280a62",
+      "description": "Level 2 from sector 0, authored NORMAL tempo; difficulty selectable",
+      "source": "build/level-2-s0/void-strike-65.atr"
+    },
+    {
+      "path": "build/play/v040-debug/capital-480.atr",
+      "bytes": 133136,
+      "sha256": "d64472cd75f934684bf6e9fbcc302e4dac58a953c425d9c74a139957acafb32e",
+      "description": "Direct capital 480",
+      "source": "build/level-1-s1/void-strike-65.atr"
+    },
+    {
+      "path": "build/play/v040-debug/capital-960.atr",
+      "bytes": 133136,
+      "sha256": "df9782375252d207b8b1d408d49b3c23cdb025df2f5ccf5b78109f3824b94280",
+      "description": "Direct capital 960",
+      "source": "build/l2-capital-960/void-strike-65.atr"
+    },
+    {
+      "path": "build/play/v040-debug/boss-r1.atr",
+      "bytes": 133136,
+      "sha256": "e15037a54e7e73fd072efe6cc62d1e238d8baa261d3123d8f0732d42280f4452",
+      "description": "Blockade Breaker",
+      "source": "build/level-1-s6/void-strike-65.atr"
+    },
+    {
+      "path": "build/play/v040-debug/boss-r2.atr",
+      "bytes": 133136,
+      "sha256": "6d32f90a463db4fbe03ccd2c1d0237af3f79140f016d61fc728f70b3f2785816",
+      "description": "Void Citadel",
+      "source": "build/boss-region-2-level-1-s6/void-strike-65.atr"
+    },
+    {
+      "path": "build/play/v040-debug/boss-r3.atr",
+      "bytes": 133136,
+      "sha256": "3d9bfeb757759ac2fc99364c86ba5fc8d1e57cb1b0842301520ea499d7c89186",
+      "description": "Siege Spine, B3 links",
+      "source": "build/boss-region-3-level-1-s6/void-strike-65.atr"
+    },
+    {
+      "path": "build/play/v040-debug/boss-r4.atr",
+      "bytes": 133136,
+      "sha256": "359d565eb9d47f79e78131f876ecedb952c4c53f9b831ed2d729b0213fb613ed",
+      "description": "Bastion",
+      "source": "build/boss-region-4-level-1-s6/void-strike-65.atr"
+    }
+  ]
+}

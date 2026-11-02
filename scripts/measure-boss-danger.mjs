@@ -34,6 +34,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { readTraceCsv } from "./measure-boss-fight.mjs";
+import {bossDefeat, readBossTransitions} from "./boss-trace-completion.mjs";
 
 const PLAIN_MAIN = [3834, 4612, 5964];
 const AIM_MAIN = [1847, 2231, 2663];
@@ -103,7 +104,7 @@ export function bossDanger(csvFile) {
   };
   const entry = rows.find((row) => row.boss_entry === 1);
   const engaged = rows.find((row) => row.boss_state === 1 && row.boss_entry !== 1);
-  const chain = rows.find((row) => row.boss_state >= 3);
+  const chain = bossDefeat(rows, readBossTransitions(csvFile));
   const road = tally();
   const boss = tally();
   const danger = { warnOrBeam: 0, beam: 0, gravity: 0, finale: 0, escortLive: 0 };

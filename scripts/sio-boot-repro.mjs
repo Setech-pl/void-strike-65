@@ -88,10 +88,20 @@ export function prepareSioDiagEmulator(sourceDirectory, diagDirectory) {
     fs.cpSync(sourceDirectory, diagDirectory, { recursive: true });
   }
   fs.writeFileSync(path.join(diagDirectory, "src", "voidstrike65_trace.h"), header);
-  const cpuText = fs.readFileSync(path.join(diagDirectory, "src", "cpu.c"), "utf8");
+  let cpuText = fs.readFileSync(path.join(diagDirectory, "src", "cpu.c"), "utf8");
   invariant(cpuText.includes('#include "voidstrike65_trace.h"') &&
     cpuText.includes("DFTrace_Observe(GET_PC(), A, X, Y, S);"),
   "The Atari800 copy is not prepared (run the wall trace's --prepare on its source first)");
+  // The L2 wall observer wraps CPU reads, including opcode fetches. Its
+  // functions disappear when the header is replaced by the SIO observer.
+  // Restore the ordinary emulator reads in this private diagnostic copy.
+  cpuText = cpuText.replace(/\/\* L2 actual CPU reads \*\/\n(?:#(?:undef|define) MEMORY_[^\n]*\n)+/, "");
+  for (const [from, to] of [["dfl2_get_direct", "MEMORY_dGetByte"],
+    ["dfl2_get_byte", "MEMORY_GetByte"], ["dfl2_get_word", "MEMORY_dGetWord"],
+    ["dfl2_get_aligned", "MEMORY_dGetWordAligned"]]) {
+    cpuText = cpuText.replaceAll(`${from}(`, `${to}(`);
+  }
+  fs.writeFileSync(path.join(diagDirectory, "src", "cpu.c"), cpuText);
   const sioPath = path.join(diagDirectory, "src", "sio.c");
   let sio = fs.readFileSync(sioPath, "utf8");
   if (!sio.includes("voidstrike65_sio_event")) {

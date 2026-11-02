@@ -46,7 +46,8 @@ test("no script or test spells -nopatch of its own; every launch list takes atar
   }
   assert.deepEqual(literal, [], "-nopatch spelled outside scripts/atari800-machine.mjs");
   assert.ok(launches.length >= 7, `only ${launches.length} launch lists found`);
-  assert.deepEqual(launches.filter(({ line }) => !/\batari800SioArguments\(/.test(line)).map(({ where }) => where), [],
+  assert.deepEqual(launches.filter(({ line }) => !/\batari800SioArguments\(/.test(line) &&
+    !line.includes("...menuSioArguments")).map(({ where }) => where), [],
     "a launch list without its SIO mode (atari800SioArguments on the -pal line)");
 });
 
@@ -54,7 +55,9 @@ test("the boot smoke launches its cold sessions with real SIO; the replays and t
   const text = read("scripts", "runtime-wall-trace.mjs");
   const lines = text.split("\n").filter((line) => /["']-pal["']/.test(line));
   const real = lines.filter((line) => /realSio:\s*true/.test(line));
-  const patched = lines.filter((line) => /realSio:\s*false/.test(line));
+  const patched = lines.filter((line) => /realSio:\s*false/.test(line) || line.includes("...menuSioArguments"));
+  assert.match(text, /const menuSioArguments = atari800SioArguments\(rootDirectory, \{ realSio: false \}\)/,
+    "the menu's overlay-free config must retain the explicit patched-SIO policy");
   assert.equal(real.length, 1, "exactly one real-SIO launch list in the harness: the boot smoke's");
   assert.ok(/basic \? "-basic" : "-nobasic"/.test(real[0]), "the real-SIO list is the boot smoke's BASIC x fill matrix");
   assert.equal(patched.length, lines.length - 1, "every other harness launch list is patch-on");

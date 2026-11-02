@@ -1,0 +1,747 @@
+{
+  "observer": "Host-only accesses; opcode fetch identified by !write,address==pc; boss overlay distinguished from content",
+  "routes": 37,
+  "mandatoryRoutes": 28,
+  "extendedLightRoutes": 9,
+  "invalidContentExecutions": 0,
+  "rows": [
+    {
+      "route": "boss-r1",
+      "bytes": 50752759,
+      "sha256": "0fb4cd511a16deb0760388be8a4b5d71a44e7c5acd72c43feb58b93cdaa7dad0",
+      "accesses": 2034708,
+      "contentFetches": 96,
+      "bossOwnedFetches": 772390,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "boss-r2",
+      "bytes": 50727947,
+      "sha256": "105aa47f99d67c5714bc5c12ac1a5001a21871a5ba347fe51ff422e0cd19e3cd",
+      "accesses": 2033699,
+      "contentFetches": 96,
+      "bossOwnedFetches": 771744,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "boss-r3",
+      "bytes": 60167725,
+      "sha256": "9cb3ebf9e843c4da201250fe9d8847610b51606df40e6ec7967572d44507955a",
+      "accesses": 2411297,
+      "contentFetches": 96,
+      "bossOwnedFetches": 915246,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "boss-r4",
+      "bytes": 50705401,
+      "sha256": "0dfa707c4f9a72048a0abc838875f7a153f3fd8ff062b38bbcc1eca594b7fb19",
+      "accesses": 2032817,
+      "contentFetches": 96,
+      "bossOwnedFetches": 772020,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "campaign-0-flight-home",
+      "bytes": 18345078,
+      "sha256": "87e28b4af7cca03c5f1f664057d3116d43aebd8de014c562dafeeedc1536d60d",
+      "accesses": 734077,
+      "contentFetches": 200398,
+      "bossOwnedFetches": 67156,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "campaign-1-flight-home",
+      "bytes": 18841120,
+      "sha256": "1af9643ab4a7908e9cf32012ab89eb921b591a8faf8c1fed51dbea06f8b97ff6",
+      "accesses": 754377,
+      "contentFetches": 208986,
+      "bossOwnedFetches": 66532,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "campaign-1-spread-capital-home",
+      "bytes": 5417943,
+      "sha256": "ab7dea6ca6f908ac7e84e8e45202f720e00606e0acecf3da12b722d41d0be469",
+      "accesses": 217832,
+      "contentFetches": 78532,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "campaign-2-brake-home",
+      "bytes": 19893803,
+      "sha256": "c5a5d222b1f9bd58e38d8660813b633e620e82cd06f1be10635a2183801c3e12",
+      "accesses": 796110,
+      "contentFetches": 223724,
+      "bossOwnedFetches": 67356,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-480-0-brake-home",
+      "bytes": 15761939,
+      "sha256": "b5a4bfe1dc89bf49901339753789c0013b0290f9cb201ed3700084a0ccd4c6a1",
+      "accesses": 630461,
+      "contentFetches": 161770,
+      "bossOwnedFetches": 67126,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-480-0-flight-home",
+      "bytes": 15525444,
+      "sha256": "1a5c42c6d67c619b12cf90a6307fc51f47e31eca179a2672fbb71e690f86f540",
+      "accesses": 621119,
+      "contentFetches": 157954,
+      "bossOwnedFetches": 66966,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-480-1-brake-home",
+      "bytes": 15824190,
+      "sha256": "89c0782ae2e182a9c9dd76331374b5369347df31947f6debab1026ed4d83add5",
+      "accesses": 633084,
+      "contentFetches": 162988,
+      "bossOwnedFetches": 67130,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-480-1-flight-home",
+      "bytes": 16324211,
+      "sha256": "c4f77b13cf374836618abec8775ffda8612d0dda92039b4e40b5c4d5e8188239",
+      "accesses": 653308,
+      "contentFetches": 169612,
+      "bossOwnedFetches": 67270,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-480-2-brake-home",
+      "bytes": 16985510,
+      "sha256": "6f8a3d8868eff9f2dacd16fd7811bfd85affdd11c887fa58118b54adde278989",
+      "accesses": 679436,
+      "contentFetches": 179626,
+      "bossOwnedFetches": 67356,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-480-2-flight-home",
+      "bytes": 16843541,
+      "sha256": "cbee630f330ab3803331b84cd336d9066cbaee4a567281a00dcb56deccfafd44",
+      "accesses": 673890,
+      "contentFetches": 176916,
+      "bossOwnedFetches": 67496,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-960-0-brake-home",
+      "bytes": 18207155,
+      "sha256": "0c1537387a05870337d9af010140938caceb2dfb5620309ecb615cba5b762e12",
+      "accesses": 728276,
+      "contentFetches": 199226,
+      "bossOwnedFetches": 66966,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-960-0-flight-home",
+      "bytes": 18133895,
+      "sha256": "ca959d0fabbd07e85f4c03a78abc1b579453d9c5168898abcc1cdf555b1df6b8",
+      "accesses": 725457,
+      "contentFetches": 197510,
+      "bossOwnedFetches": 66966,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-960-1-brake-home",
+      "bytes": 18573992,
+      "sha256": "b35892b66909e0fa694b60eea79fd128b4f0e044adfdd5dd4b342a5dd8d8c876",
+      "accesses": 743076,
+      "contentFetches": 204266,
+      "bossOwnedFetches": 67130,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-960-1-flight-home",
+      "bytes": 18696112,
+      "sha256": "7018ddf3ab06b15976221e1bc113760a1b5a1545bea33affeb20d301e82e50ab",
+      "accesses": 748184,
+      "contentFetches": 205486,
+      "bossOwnedFetches": 67270,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-960-2-brake-home",
+      "bytes": 19545646,
+      "sha256": "01adbeede178552a8a6c90c136c44e515eb03b23a5400d579bd4e3b45ea045b0",
+      "accesses": 781844,
+      "contentFetches": 218366,
+      "bossOwnedFetches": 67356,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-960-2-flight-home",
+      "bytes": 19602040,
+      "sha256": "6232b3a0df323856012d7be766ca7ec7a21e465c9143d08da8f17c217475a3bc",
+      "accesses": 784235,
+      "contentFetches": 218758,
+      "bossOwnedFetches": 67356,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-480-game-over",
+      "bytes": 3797719,
+      "sha256": "bfc50ff9074338038aa6ec1d42b11d444cb763da2576bf25b59018dae79b8762",
+      "accesses": 152313,
+      "contentFetches": 53622,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-480-level-end",
+      "bytes": 3742569,
+      "sha256": "0a1173e173fd995f1ee6ed23cfd6e02541ef72365619ed8fde79eb12a72a5c8a",
+      "accesses": 150107,
+      "contentFetches": 52812,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-480-quit",
+      "bytes": 3797719,
+      "sha256": "4532ea8707f02f97e5f3603e4830deb84220f7431b6846ad3a1d657d51f274de",
+      "accesses": 152313,
+      "contentFetches": 53622,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-480-reset",
+      "bytes": 3997499,
+      "sha256": "029dcb3cf42b26adc444f31c153eb559a312517c7370dae6f1ddb1fd4bd792b2",
+      "accesses": 159997,
+      "contentFetches": 53624,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 15360
+    },
+    {
+      "route": "l2-exit-960-game-over",
+      "bytes": 3858919,
+      "sha256": "e438e29e2ad368d6beac8a6939bb7067e7a77d81f1bc3d9a1d3928c21b9cbe72",
+      "accesses": 154761,
+      "contentFetches": 54534,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-960-level-end",
+      "bytes": 3803894,
+      "sha256": "b881e5fc9f871f949d8c77ccff45e1bba654a2338eaedc6eb87ca37eac256227",
+      "accesses": 152560,
+      "contentFetches": 53726,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-960-quit",
+      "bytes": 3858919,
+      "sha256": "3c63c0d85ae960a83dd89e8e760c43eda21bfed7842ce00043f92b92f0919478",
+      "accesses": 154761,
+      "contentFetches": 54534,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "l2-exit-960-reset",
+      "bytes": 4058699,
+      "sha256": "3e4ce7de703970ae8b8089bbb7324866cd93780655e48e39f7a5f1bb30844a74",
+      "accesses": 162445,
+      "contentFetches": 54536,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 15360
+    },
+    {
+      "route": "v040-path-0",
+      "bytes": 42443583,
+      "sha256": "926ffb0f9c0f4edc26f81b65750981c08e0c1658b758ea0b4209feebdcbf91cd",
+      "accesses": 1700427,
+      "contentFetches": 601012,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-path-1",
+      "bytes": 43500716,
+      "sha256": "67efe52cc511822bea30ab249e8b569553274956a056de3774c40f2ecef41d4d",
+      "accesses": 1744901,
+      "contentFetches": 617070,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-path-2",
+      "bytes": 44585097,
+      "sha256": "414e808bd0a0946e431e4ee31bf845edc855b076d0070db8c9123b74a3305ef9",
+      "accesses": 1786175,
+      "contentFetches": 632770,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-pilot-0",
+      "bytes": 140411090,
+      "sha256": "3ec4abdc682bfc8a4cc0c3ed41d652fd345625d382a026aad5c8d3dc67e77239",
+      "accesses": 5620782,
+      "contentFetches": 1991810,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-pilot-1",
+      "bytes": 99033162,
+      "sha256": "c4187f899fc13ce5b810baed7b73c3b15e52d151a185ee49b7bbb3cddf784e9a",
+      "accesses": 3971153,
+      "contentFetches": 1408542,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-pilot-2",
+      "bytes": 60917991,
+      "sha256": "3ebb475ef68d6e78c6493aeaae9c990f3436ed97c73479ff766bfcd352d8cf91",
+      "accesses": 2442077,
+      "contentFetches": 867240,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-volley-0",
+      "bytes": 63844124,
+      "sha256": "836a9fbd8bbe30e2c5c4789b7e918a15dd5921b8cba7d21ae086a4425ca40797",
+      "accesses": 2558948,
+      "contentFetches": 904814,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-volley-1",
+      "bytes": 64998424,
+      "sha256": "ed26f25f1d6506f2850a42550fe45f3e1debe6b7ae4cd85e316b8545d598187d",
+      "accesses": 2611736,
+      "contentFetches": 924902,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    },
+    {
+      "route": "v040-volley-2",
+      "bytes": 66535496,
+      "sha256": "4dd99866834a95e72146e92b4cf1ec68dce12217ee728fef9421a47cfe16eca7",
+      "accesses": 2666724,
+      "contentFetches": 946370,
+      "bossOwnedFetches": 0,
+      "invalidContentFetches": 0,
+      "bootAccesses": 7680
+    }
+  ],
+  "exits": [
+    {
+      "rows": 480,
+      "path": "quit",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 1,
+        "capital_death_valid": 3,
+        "respawn": 3,
+        "game_over": 0,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 480,
+      "path": "game-over",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 1,
+        "capital_death_valid": 3,
+        "respawn": 3,
+        "game_over": 1,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 480,
+      "path": "level-end",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 1,
+        "capital_death_valid": 3,
+        "respawn": 3,
+        "game_over": 0,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 960,
+      "path": "quit",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 1,
+        "capital_death_valid": 2,
+        "respawn": 2,
+        "game_over": 0,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 480,
+      "path": "reset",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 2,
+        "capital_death_valid": 3,
+        "respawn": 3,
+        "game_over": 0,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 960,
+      "path": "game-over",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 1,
+        "capital_death_valid": 2,
+        "respawn": 2,
+        "game_over": 1,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 960,
+      "path": "level-end",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 1,
+        "capital_death_valid": 2,
+        "respawn": 2,
+        "game_over": 0,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    },
+    {
+      "rows": 960,
+      "path": "reset",
+      "counts": {
+        "checked_l2_init": 2,
+        "boot_ready_disarmed": 2,
+        "capital_death_valid": 2,
+        "respawn": 2,
+        "game_over": 0,
+        "stale_access": 0,
+        "exit_fixture": 1
+      },
+      "diagnostic_only": true
+    }
+  ],
+  "bosses": [
+    {
+      "region": 1,
+      "records": [
+        {
+          "coldLevelReadBegin": 691,
+          "coldLevelReadEnd": 751,
+          "coldL2Init": 804,
+          "coldL2Done": 861,
+          "coldGameStart": 863
+        },
+        {
+          "entryFrames": 324.916
+        },
+        {
+          "readPauseFrames": 91.587
+        },
+        {
+          "pauseHostFrames": 94,
+          "pauseClockFrames": 93.248
+        },
+        {
+          "peakPreFence": 13808,
+          "peakDmaOn": 29535,
+          "minimumFence": 11031,
+          "dliCount": 1925
+        },
+        {
+          "postLevelReadBegin": 1754,
+          "postLevelReadEnd": 1815,
+          "postL2Init": 1867,
+          "postL2Done": 1924,
+          "restartHost": 1926
+        },
+        {
+          "stripFrames": 0,
+          "rngErrors": 0,
+          "restoredVscrol": 0,
+          "restoreErrors": 0
+        },
+        {
+          "restartedLevel": 1,
+          "summary": true,
+          "frames": 175,
+          "misses": 0,
+          "hudErrors": 0,
+          "shipErrors": 0,
+          "dliErrors": 0,
+          "returnedToMenu": 1,
+          "readImageChecks": 90,
+          "readImageErrors": 0,
+          "readAttempts": 24,
+          "sioFailures": 0,
+          "readDlis": 275,
+          "readDliErrors": 0,
+          "strobeFrames": 92,
+          "strobeDliWallPeak": 356,
+          "strobeCpuTop": 109,
+          "strobeCpuRing": 94,
+          "strobeCpuHud": 57,
+          "strobeBlockPeak": 382
+        }
+      ]
+    },
+    {
+      "region": 2,
+      "records": [
+        {
+          "coldLevelReadBegin": 691,
+          "coldLevelReadEnd": 751,
+          "coldL2Init": 804,
+          "coldL2Done": 861,
+          "coldGameStart": 863
+        },
+        {
+          "entryFrames": 339.916
+        },
+        {
+          "readPauseFrames": 91.586
+        },
+        {
+          "pauseHostFrames": 94,
+          "pauseClockFrames": 93.248
+        },
+        {
+          "peakPreFence": 14222,
+          "peakDmaOn": 29360,
+          "minimumFence": 10617,
+          "dliCount": 1925
+        },
+        {
+          "postLevelReadBegin": 1769,
+          "postLevelReadEnd": 1830,
+          "postL2Init": 1882,
+          "postL2Done": 1939,
+          "restartHost": 1941
+        },
+        {
+          "stripFrames": 0,
+          "rngErrors": 0,
+          "restoredVscrol": 0,
+          "restoreErrors": 0
+        },
+        {
+          "restartedLevel": 4,
+          "summary": true,
+          "frames": 175,
+          "misses": 0,
+          "hudErrors": 0,
+          "shipErrors": 0,
+          "dliErrors": 0,
+          "returnedToMenu": 1,
+          "readImageChecks": 90,
+          "readImageErrors": 0,
+          "readAttempts": 24,
+          "sioFailures": 0,
+          "readDlis": 275,
+          "readDliErrors": 0,
+          "strobeFrames": 92,
+          "strobeDliWallPeak": 356,
+          "strobeCpuTop": 109,
+          "strobeCpuRing": 94,
+          "strobeCpuHud": 57,
+          "strobeBlockPeak": 382
+        }
+      ]
+    },
+    {
+      "region": 3,
+      "records": [
+        {
+          "coldLevelReadBegin": 691,
+          "coldLevelReadEnd": 751,
+          "coldL2Init": 804,
+          "coldL2Done": 861,
+          "coldGameStart": 863
+        },
+        {
+          "entryFrames": 343.916
+        },
+        {
+          "readPauseFrames": 91.584
+        },
+        {
+          "pauseHostFrames": 95,
+          "pauseClockFrames": 94.246
+        },
+        {
+          "peakPreFence": 21655,
+          "peakDmaOn": 29532,
+          "minimumFence": 3184,
+          "dliCount": 1925
+        },
+        {
+          "postLevelReadBegin": 1774,
+          "postLevelReadEnd": 1835,
+          "postL2Init": 1887,
+          "postL2Done": 1944,
+          "restartHost": 1946
+        },
+        {
+          "stripFrames": 0,
+          "rngErrors": 0,
+          "restoredVscrol": 0,
+          "restoreErrors": 0
+        },
+        {
+          "restartedLevel": 7,
+          "summary": true,
+          "frames": 175,
+          "misses": 0,
+          "hudErrors": 0,
+          "shipErrors": 0,
+          "dliErrors": 0,
+          "returnedToMenu": 1,
+          "readImageChecks": 90,
+          "readImageErrors": 0,
+          "readAttempts": 24,
+          "sioFailures": 0,
+          "readDlis": 275,
+          "readDliErrors": 0,
+          "strobeFrames": 92,
+          "strobeDliWallPeak": 356,
+          "strobeCpuTop": 109,
+          "strobeCpuRing": 94,
+          "strobeCpuHud": 57,
+          "strobeBlockPeak": 382
+        }
+      ]
+    },
+    {
+      "region": 4,
+      "records": [
+        {
+          "coldLevelReadBegin": 691,
+          "coldLevelReadEnd": 751,
+          "coldL2Init": 804,
+          "coldL2Done": 861,
+          "coldGameStart": 863
+        },
+        {
+          "entryFrames": 343.916
+        },
+        {
+          "readPauseFrames": 91.586
+        },
+        {
+          "pauseHostFrames": 94,
+          "pauseClockFrames": 93.248
+        },
+        {
+          "peakPreFence": 14222,
+          "peakDmaOn": 29537,
+          "minimumFence": 10617,
+          "dliCount": 1925
+        },
+        {
+          "postLevelReadBegin": 1773,
+          "postLevelReadEnd": 1834,
+          "postL2Init": 1886,
+          "postL2Done": 1943,
+          "restartHost": 1945
+        },
+        {
+          "stripFrames": 0,
+          "rngErrors": 0,
+          "restoredVscrol": 0,
+          "restoreErrors": 0
+        },
+        {
+          "restartedLevel": 10,
+          "summary": true,
+          "frames": 175,
+          "misses": 0,
+          "hudErrors": 0,
+          "shipErrors": 0,
+          "dliErrors": 0,
+          "returnedToMenu": 1,
+          "readImageChecks": 90,
+          "readImageErrors": 0,
+          "readAttempts": 24,
+          "sioFailures": 0,
+          "readDlis": 275,
+          "readDliErrors": 0,
+          "strobeFrames": 92,
+          "strobeDliWallPeak": 356,
+          "strobeCpuTop": 109,
+          "strobeCpuRing": 94,
+          "strobeCpuHud": 57,
+          "strobeBlockPeak": 382
+        }
+      ]
+    }
+  ]
+}

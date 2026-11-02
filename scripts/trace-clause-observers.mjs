@@ -68,6 +68,13 @@ export function pickupTraversalFrameIntact(row) {
     row.pickup_draw_calls === 1;
 }
 
+/* Capsule release owns slot 1 and P3. Independent debris in slot 0 may live. */
+export function pickupTraversalReleased(row) {
+  return row.pickup_state === 0 && row.pickup_y === 240 && row.pickup_plane_rows === 0 &&
+    (row.entity_active_mask & ~DEBRIS_SLOT_BIT) === 0 &&
+    ((row.entity_active_mask & DEBRIS_SLOT_BIT) === 0 || row.slot0_type === ENTITY_TYPE_DEBRIS);
+}
+
 /* "Every Raider kill generates the main explosion." The unit is the kill
  * request. One Spread fan can kill both Raiders in the same frame: two
  * requests, one frame, one shared flash, two awards. Each request on a frame
@@ -465,4 +472,44 @@ export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, bl
       "at a boss entry, and the field's code into its own state bytes, in every replay and boot-smoke session",
     sessions: watches.length, subject, fieldWrites, writers: [...writers.values()], violations,
   };
+}
+
+
+/* LIFE is a fourth capsule type, not an ordinary weapon-rotation grant.
+ * The observed slot type distinguishes a LIFE pickup while a booster persists. */
+export function pickupGrantRotation(collections) {
+  const weapons = [], lives = [], violations = [], previous = new Map();
+  for (const row of collections) {
+    if (row.slot1_type === 3) { lives.push(row); continue; }
+    if (![0, 1, 2].includes(row.slot1_type) || row.pickup_booster_state !== row.slot1_type + 3 ||
+      previous.get(row.session) === row.slot1_type) violations.push(row);
+    previous.set(row.session, row.slot1_type);
+    weapons.push(row);
+  }
+  return {weapons, lives, violations, held: weapons.length >= 3 && violations.length === 0};
+}
+
+
+/* A second shell may enter the canonical gate during cooldown and do no
+ * damage. Observe health/lives and the exact cooldown, not invocation count. */
+export function capitalCooldownWindowHeld(rows) {
+  if (rows.length < 16 || rows.length > 25 || rows[0].player_damage_cooldown_after !== 25) return false;
+  const first = rows[0];
+  return rows.slice(1).every((row, index) =>
+    row.player_health === first.player_health_after &&
+    row.player_health_after === first.player_health_after &&
+    row.player_lives_after === first.player_lives_after &&
+    row.player_damage_cooldown_after === 24 - index);
+}
+
+
+export function capitalDamageOutcomeHeld(contact, after) {
+  const lethal = contact.player_health_after === 0;
+  return contact.player_health >= 2 && contact.player_health_after === contact.player_health - 2 &&
+    contact.player_lives_after === contact.player_lives - (lethal ? 1 : 0) &&
+    contact.player_lifecycle_after === (lethal ? 1 : 0) &&
+    contact.player_damage_cooldown_after === 25 &&
+    after.player_health_after === contact.player_health_after &&
+    after.player_lives_after === contact.player_lives_after &&
+    after.player_damage_cooldown_after === 24;
 }

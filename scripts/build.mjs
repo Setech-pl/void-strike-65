@@ -4558,10 +4558,10 @@ async function build() {
       buildTag: buildTag(segment.transportPacked ?? segment.packed),
     });
   }
-  // Roadmap 4.3: the sector reader is the ninth record owner decision B
-  // opened. RAW, not LZ, so the transport size stays a pure function of the
-  // source and the build stays single-pass (plan §4); it lands directly at
-  // $A000 the way the arena record lands at $7BD0. It is pushed before the
+  // The reader uses the existing stage-2 LZ record decoder (v0.4.0 boot
+  // packing). Its linked bytes and $A000 destination stay unchanged; packing
+  // is performed after its directories are linked, so the build stays
+  // single-pass. It is pushed before the
   // Director record so `transport.records.at(-1)` still names the Director and
   // the `2 + index` mapping over codeSegments keeps its meaning.
   // Light multiplicity step 1b: the Light ASM kernel's own record, landing
@@ -4577,14 +4577,15 @@ async function build() {
     destination: packedResidentStagingAddress,
     buildTag: buildTag(lightKernelModule.packed),
   });
+  const packedSectorReader = packBroadsideLzss(sectorReaderModule.raw);
   transportChunks.push({
-    packed: sectorReaderModule.raw,
+    packed: packedSectorReader,
     raw: sectorReaderModule.raw,
     finalDestination: sectorReaderAddress,
-    type: chunkLoaderConstants.chunkTypeRaw,
+    type: chunkLoaderConstants.chunkTypeLz,
     stagingId: chunkLoaderConstants.stagingExtension,
     destination: packedResidentStagingAddress,
-    buildTag: buildTag(sectorReaderModule.raw),
+    buildTag: buildTag(packedSectorReader),
   });
   transportChunks.push({
     packed: directorModule.packed,
@@ -5183,7 +5184,7 @@ async function build() {
       bytes: sectorReaderModule.raw.length,
       capacityBytes: sectorReaderCapacityBytes,
       freeBytes: sectorReaderCapacityBytes - sectorReaderModule.raw.length,
-      transport: "own DFMC record, RAW, direct landing at $A000",
+      transport: "own DFMC LZ record, existing stage-2 decoder, final landing at $A000",
       levelBuffer: {
         address: levelBufferAddress,
         capacityBytes: levelBufferCapacityBytes,

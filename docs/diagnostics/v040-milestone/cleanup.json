@@ -1,0 +1,39 @@
+{
+  "earlier_initial_stop_cleanup": {
+    "task_cache": ".cache/v040-milestone",
+    "before": "246M",
+    "after": "324K",
+    "worktree_cache_before": "246M",
+    "worktree_cache_after": "324K",
+    "build_before": "142M",
+    "build_after": "996K",
+    "df_before": "926Gi total, 629Gi used, 272Gi available, 70%",
+    "df_after": "926Gi total, 629Gi used, 273Gi available, 70%",
+    "start_df": "926Gi total, 617Gi used, 284Gi available, 69%",
+    "process_groups": {
+      "30566": "absent after unified-exec interruption",
+      "42443": "absent after unified-exec interruption"
+    },
+    "persistent_servers_or_ports": "None started",
+    "node_modules": "13M retained",
+    "scope": "Only own cache and build outputs; build and .cache did not exist at task start. Canonical dist restored from initial HEAD. Evidence total under 2 MB, excluding retained node_modules."
+  },
+  "final_before": {
+    "task_cache": "1.3G\t.cache/v040-milestone",
+    "worktree_cache": "1.3G\t.cache",
+    "build": "2.5G\tbuild",
+    "disk": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   926Gi   681Gi   217Gi    76%    6.9M  2.3G    0%   /System/Volumes/Data"
+  },
+  "final_after": {
+    "task_cache": "0B\t.cache/v040-milestone",
+    "worktree_cache": "0B\t.cache",
+    "build": "1.1M\tbuild",
+    "disk": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   926Gi   677Gi   221Gi    76%    6.9M  2.3G    0%   /System/Volumes/Data"
+  },
+  "retained": "Task reports/results/final PNGs/test logs in docs/diagnostics/v040-milestone; final release media in docs/media and dist; seven requested debug ATRs plus delivery.json in build/play/v040-debug; build/npm-test.log is the original full task run. Root node_modules retained.",
+  "removed": "Own emulator source/build copies, main export and its node_modules, variant builds, raw CSV/profile/snapshot streams, intermediate screenshots, archive downloads, scratch packages and cache files. No files in another worktree/cache or asset archive were touched.",
+  "processes": "All tracked task CLI sessions completed or were interrupted and closed. No web server/browser/worker or task port was started.",
+  "exception": "Seven debug ATRs (7 \u00d7 133136 B = 931952 B) are explicitly requested hardware-smoke delivery; distribution ATR133136 B remains in dist. These are intentionally retained outside cache.",
+  "retained_evidence_size": "1.9M\tdocs/diagnostics/v040-milestone",
+  "root_node_modules": "13M\tnode_modules"
+}

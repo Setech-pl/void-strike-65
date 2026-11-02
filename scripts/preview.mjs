@@ -117,6 +117,8 @@ const SOURCE_HEIGHT = SCREEN_ROWS * CHARACTER_HEIGHT;
 
 export const PREVIEW_WIDTH = SOURCE_WIDTH * PREVIEW_SCALE;
 export const PREVIEW_HEIGHT = SOURCE_HEIGHT * PREVIEW_SCALE;
+export const GAMEPLAY_PREVIEW_HEIGHT =
+  (canonicalPlayfield.hudBottom - canonicalPlayfield.activeImageTop) * PREVIEW_SCALE;
 export const DEFAULT_PREVIEW_PATH = path.join(
   rootDirectory,
   "build",
@@ -1530,7 +1532,18 @@ function drawAnticScreen(
 // The preview is the display's first 192 lines (8-199). M6 stage 1b (journal
 // §BK 1): their first 8 are blank - the HUD's line is 240-247, below the crop;
 // the divider and the ring keep their lines.
-function drawGameplayMixedScreen(colorRegisters, screen, graphics) {
+function drawGameplayMixedScreen(colorRegisters, screen, graphics, fullHeight = false) {
+  if (fullHeight) {
+    // Follow the decoded display list through the bottom ANTIC 2 HUD.
+    return drawMixedMainMenuScreen(screen, {
+      ...graphics,
+      mainMenuLayout: graphics.gameplayLayout,
+      mainMenuHardwareState: colorRegisters,
+      frontendCharset: graphics.hudCharset,
+      mode4Charset: graphics.charset,
+      frontendHintHardwareState: graphics.hudHardwareState,
+    });
+  }
   const pixels = drawAnticScreen(colorRegisters, screen, graphics);
   pixels.fill(requireValue(colorRegisters, "COLBK"), 0, CHARACTER_HEIGHT * SOURCE_WIDTH);
   return pixels;
@@ -1568,7 +1581,7 @@ function drawMixedMainMenuScreen(screen, graphics) {
           screenCode & 0x80 ? "COLPF3" : "COLPF2",
         );
         for (let line = 0; line < 8; line += 1) {
-          const pattern = graphics.frontendCharset[characterIndex * 8 + line];
+          const pattern = (graphics.mode4Charset ?? graphics.frontendCharset)[characterIndex * 8 + line];
           for (let pixel = 0; pixel < 4; pixel += 1) {
             const pixelValue = (pattern >>> (6 - pixel * 2)) & 3;
             const color = pixelValue === 3 ? thirdColor : playfieldColors[pixelValue];
@@ -1641,7 +1654,7 @@ function drawPlayer(
     const hardwareY = verticalPosition + row;
     if (hardwareY < clipTop || hardwareY >= clipBottom) continue;
     const y = top + row;
-    if (y < 0 || y >= SOURCE_HEIGHT) {
+    if (y < 0 || y >= pixels.length / SOURCE_WIDTH) {
       continue;
     }
 
@@ -2078,7 +2091,7 @@ export function readGameplayRuntimeState(
 ) {
   const graphics = readGameGraphicsSource(source, capitalHullsDefinition);
   const screen = createCanonicalScreen(graphics);
-  const registerPixels = drawGameplayMixedScreen(graphics.hardwareState, screen, graphics);
+  const registerPixels = drawGameplayMixedScreen(graphics.hardwareState, screen, graphics, true);
   overlayCanonicalPmg(registerPixels, graphics);
   return { graphics, screen, registerPixels };
 }
@@ -2104,7 +2117,10 @@ export function createGameplayPreview(
   capitalHullsDefinition = loadCapitalHullsDefinition(DEFAULT_CAPITAL_HULLS_DEFINITION_PATH),
 ) {
   const { registerPixels } = readGameplayRuntimeState(source, capitalHullsDefinition);
-  return encodePng(scaleAndConvertToRgb(registerPixels));
+  return encodePng(
+    scaleAndConvertToRgb(registerPixels, SOURCE_WIDTH, GAMEPLAY_PREVIEW_HEIGHT / PREVIEW_SCALE),
+    PREVIEW_WIDTH, GAMEPLAY_PREVIEW_HEIGHT,
+  );
 }
 
 export function readExplosionFlashRuntimeState(

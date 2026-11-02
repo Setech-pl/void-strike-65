@@ -27,6 +27,7 @@ import {
   createSpreadShotHullPreview,
   createSpreadShotHullTrace,
   PREVIEW_HEIGHT,
+  GAMEPLAY_PREVIEW_HEIGHT,
   PREVIEW_WIDTH,
   createGameplayPreview,
   createStartMenuPreview,
@@ -67,8 +68,8 @@ test("gameplay preview is a structurally valid RGB PNG", () => {
 test("gameplay preview has the expected enlarged mixed-mode dimensions", () => {
   const info = inspectPng(createGameplayPreview(source));
   assert.equal(info.width, PREVIEW_WIDTH);
-  assert.equal(info.height, PREVIEW_HEIGHT);
-  assert.deepEqual([info.width, info.height], [640, 384]);
+  assert.equal(info.height, GAMEPLAY_PREVIEW_HEIGHT);
+  assert.deepEqual([info.width, info.height], [640, 480]);
 });
 
 test("gameplay preview output is byte-for-byte deterministic", () => {
@@ -134,10 +135,8 @@ test("preview consumes the canonical charset, screen, PMG, and palette source", 
     // level data on top of it (tests/level-hull-block.test.mjs).
     // RE-PINNED 2026-10-01 (recorded failures review, A3): COLPM2 is $44, as COLPM1 - both
     // Raiders take ENEMY_RUNTIME_BODY_COLOR. It was $46.
-    // This test stays a RECORDED FAILURE for its real reason, below: the
-    // gameplay preview draws 24 of the 29 rows, the fighter starts in the
-    // clipped ones, and so the `player_shape` variant does not change the
-    // image (review section 6, C2; follow-up chore/preview-29-rows).
+    // v0.4.0 includes the full gameplay image; the shape mutation below
+    // guards the formerly clipped initial fighter.
     // RE-PINNED 2026-10-08 (AUD-05, chore/evidence-integrity): COLPF2 is the
     // player side, mint $AE since plasma FX B2 (src/main.s:566
     // GAMEPLAY_COLPF2 = PLAYER_SIDE_COLOUR, assets/graphics/fighter-weapons.json;

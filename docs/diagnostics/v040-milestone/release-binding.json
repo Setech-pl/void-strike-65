@@ -1,0 +1,34 @@
+{
+  "version": "0.4.0",
+  "status": "UNCOMMITTED_OWNER_COMMIT_AND_SMOKE_PENDING",
+  "post_cleanup": true,
+  "artifacts": {
+    "void-strike-65-boot.bin": {
+      "path": "dist/void-strike-65-boot.bin",
+      "bytes": 27264,
+      "sha256": "d2094a183be7a864a6024f6740d66bdf9900d226250280ca96cde573077eab29"
+    },
+    "void-strike-65.atr": {
+      "path": "dist/void-strike-65.atr",
+      "bytes": 133136,
+      "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
+    }
+  },
+  "trace_sha256": "56cbe1c90ce4b8e850573486e90b6ff49d2f0cc9b8b656c7d059cd3d85154f87",
+  "manifest_sha256": "b296f329adea23458ba3ab7f8eb02385235a79f3ddb566626bd087aaaa9f2b71",
+  "binding": true,
+  "external_release_gate": {
+    "passed": true,
+    "unrecorded": [],
+    "clearedRecorded": [],
+    "countConsistent": true,
+    "timingAndDliPassed": true,
+    "passedFieldConsistent": true,
+    "observedCount": 0,
+    "recordedCount": 0
+  },
+  "manifest_phase": "release",
+  "manifest_status": "final-bound",
+  "media_binding": true,
+  "debug_atrs_verified": 7
+}

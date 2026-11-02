@@ -87,7 +87,7 @@ fragments instead. Pickup capsules can appear in open space and capital runs.
 | --- | --- |
 | Joystick, port 1 | Move |
 | Fire | Shoot |
-| Fire + joystick forward, held 1.5 s, in a boss fight | VOID LANCE, once it is ready |
+| Fire + joystick forward, held 1 s, in a boss fight | VOID LANCE, once it is ready |
 | Space | Pause |
 | Space or Fire, during the boot splash | Skip the title screen |
 
@@ -267,15 +267,18 @@ banner reminds you how to fire it: `VOID LANCE: HOLD FIRE+FORWARD`.
   turns green and a tone sounds. A mark under the boss shows where the lance
   will strike: a full crosshair over a module it can destroy, a hollow mark
   over anything else.
-- **Charge.** Hold Fire and push the joystick forward for 1.5 s. Your ship
-  slows to half speed and brightens towards white as the charge builds. Let go
-  of either and the charge is lost; nothing else breaks it. Your ordinary
-  shots keep firing while you charge.
-- **The shot.** The beam destroys the one module above your ship, whatever
-  hits it has left. It never hits the core, or anything your ordinary shots
-  could not hurt at that moment: armour, a shield, a powered field.
-- **A miss is free.** Fired over empty space, the beam flies but you keep the
-  lance: the ship stays green. Line up and try again.
+- **Charge.** Hold Fire and push the joystick forward for 1 s (50 PAL frames).
+  Forward movement slows to half speed; sideways movement stays at full speed.
+  The ship brightens towards white. Releasing either input cancels the charge.
+  Ordinary shots stop while aiming and return one second after launch. If you
+  cancel while still holding Fire, release Fire before firing normally again.
+- **The shot.** A locked torpedo flies to one module above your ship and
+  destroys it, whatever hits it has left. It never targets the core, armour,
+  a shield or a powered field that your ordinary shots cannot hurt.
+- **Wait for a lock.** Over empty space or an ineligible module, a full charge
+  waits while you keep holding Fire and forward. Line up with a full crosshair
+  to launch, or release to cancel. The lance meter stays full until a kill;
+  if its locked target disappears in flight, you keep the lance.
 - **One at a time.** After a kill the next lance is ready 25 s later. An unused
   lance does not carry over to the next boss.
 

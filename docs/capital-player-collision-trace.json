@@ -4,23 +4,18 @@
   "artifacts": {
     "void-strike-65-boot.bin": {
       "path": "dist/void-strike-65-boot.bin",
-      "bytes": 20608,
-      "sha256": "4e2c0042e9420b1a76da638640de16a507b975c021f63c42d88580a104fcdbb0"
-    },
-    "void-strike-65.xex": {
-      "path": "dist/void-strike-65.xex",
-      "bytes": 21399,
-      "sha256": "ab682d8477723c8b5b911a712a39d8cb54ab72d557c9a3ba50346730f1e51ed9"
+      "bytes": 27264,
+      "sha256": "d2094a183be7a864a6024f6740d66bdf9900d226250280ca96cde573077eab29"
     },
     "void-strike-65.atr": {
       "path": "dist/void-strike-65.atr",
-      "bytes": 92176,
-      "sha256": "71feea6985c2fd552e9143cb1b716e331473f4da0e78f0cde7bf9aa67e893afc"
+      "bytes": 133136,
+      "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
     },
     "void-strike-65-manifest.json": {
       "path": "dist/void-strike-65-manifest.json",
-      "bytes": 833915,
-      "sha256": "15666031630325b82ff85520134de881dd805b4383725d1f8463ad0ed6f5e821"
+      "bytes": 883563,
+      "sha256": "67871187b3bf5b66478468b0847dab05a5a06521e4bfa8c6907e869fc9482762"
     }
   },
   "geometry": {
@@ -40,7 +35,7 @@
     }
   },
   "checkpoint_counterexample": {
-    "artifact": "build/runtime-wall-trace/capital-player-xex-1-allied-top-hitboxes.png",
+    "artifact": "build/runtime-wall-trace/capital-player-atr-1-allied-top-hitboxes.png",
     "player_logical_y": 110,
     "player_pmg_dma_rows": [
       110,
@@ -64,20 +59,20 @@
       113,
       116
     ],
-    "conclusion": "the former top label was a four-scanline lower-Player Fighter contact"
+    "conclusion": "the former top label was a four-scanline lower-PlayerFighter contact"
   },
   "sessions": [
     {
-      "session": "capital-player-xex-1-allied-top",
-      "artifact": "XEX",
+      "session": "capital-player-atr-1-allied-top",
+      "artifact": "ATR",
       "difficulty": "MEDIUM",
       "owner": "Allied",
       "contact": "top",
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 22613834
+        "pc": 35716,
+        "clock": 56830758
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -86,24 +81,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 124,
+          "right": 139,
           "top": 118,
           "bottom": 132
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 116,
+          "previous_right": 123,
+          "current_left": 120,
+          "current_right": 127,
+          "sweep_left": 116,
+          "sweep_right": 127,
           "top": 113,
           "bottom": 118
         },
         "overlap": {
-          "left": 148,
-          "right": 151,
+          "left": 124,
+          "right": 127,
           "top": 118,
           "bottom": 118
         },
@@ -113,29 +108,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            124,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             126,
             140
           ],
           "raster": [
-            148,
-            163,
+            124,
+            139,
             118,
             132
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 17,
           "screen_codes": [
             126,
             127
@@ -145,8 +140,8 @@
             6
           ],
           "raster": [
-            140,
-            147,
+            116,
+            123,
             113,
             118
           ],
@@ -155,12 +150,12 @@
       },
       "frames": {
         "before": {
-          "frame": 250,
+          "frame": 725,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 126,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 10,
+            "hull_after": 10,
             "life": 3,
             "cooldown": 0
           },
@@ -168,20 +163,20 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 118,
             "logical_y": 108,
-            "raster_x": 140,
-            "physical_row_pointer": 33408,
+            "raster_x": 116,
+            "physical_row_pointer": 33488,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 251,
+          "frame": 726,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 126,
-            "hull_before": 8,
-            "hull_after": 6,
+            "hull_before": 10,
+            "hull_after": 8,
             "life": 3,
             "cooldown": 25
           },
@@ -189,20 +184,20 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 120,
             "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33368,
+            "raster_x": 120,
+            "physical_row_pointer": 33448,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 252,
+          "frame": 727,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 125,
-            "hull_before": 6,
-            "hull_after": 6,
+            "hull_before": 8,
+            "hull_after": 8,
             "life": 3,
             "cooldown": 24
           },
@@ -210,17 +205,17 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 120,
             "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33368,
-            "collision_or_backing": 0
+            "raster_x": 120,
+            "physical_row_pointer": 33448,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25963,
-        "gate_headroom": 6605,
+        "maximum_wall_cycles": 30007,
+        "gate_headroom": 2561,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -229,9 +224,9 @@
       "orphan_pmg_scanlines": 0,
       "missing_pmg_scanlines": 0,
       "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-allied-top-sequence.png",
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-allied-top-sequence.png",
       "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-allied-top-hitboxes.png",
+        "path": "build/runtime-wall-trace/capital-player-atr-1-allied-top-hitboxes.png",
         "frames": [
           "before",
           "contact",
@@ -243,25 +238,25 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7544,
-        "sha256": "53bc0074bb1561166fe323b5d831a24a1bcb13f469b4f0971364ae07ae8d36d8"
+        "width": 768,
+        "height": 192,
+        "bytes": 3015,
+        "sha256": "44e3dba818440b935f8666e8b437db8a8fa10c433645c3d87c4b2f476c8a16a4"
       },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-top.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-top-broadside-compositor.jsonl"
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-top.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-top-broadside-compositor.jsonl"
     },
     {
-      "session": "capital-player-xex-1-allied-middle",
-      "artifact": "XEX",
+      "session": "capital-player-atr-1-allied-middle",
+      "artifact": "ATR",
       "difficulty": "MEDIUM",
       "owner": "Allied",
       "contact": "middle",
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 22613834
+        "pc": 35716,
+        "clock": 56830758
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -270,24 +265,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 124,
+          "right": 139,
           "top": 109,
           "bottom": 123
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 116,
+          "previous_right": 123,
+          "current_left": 120,
+          "current_right": 127,
+          "sweep_left": 116,
+          "sweep_right": 127,
           "top": 113,
           "bottom": 118
         },
         "overlap": {
-          "left": 148,
-          "right": 151,
+          "left": 124,
+          "right": 127,
           "top": 113,
           "bottom": 118
         },
@@ -297,29 +292,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            124,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             117,
             131
           ],
           "raster": [
-            148,
-            163,
+            124,
+            139,
             109,
             123
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 17,
           "screen_codes": [
             126,
             127
@@ -329,8 +324,8 @@
             6
           ],
           "raster": [
-            140,
-            147,
+            116,
+            123,
             113,
             118
           ],
@@ -339,12 +334,12 @@
       },
       "frames": {
         "before": {
-          "frame": 250,
+          "frame": 725,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 117,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 10,
+            "hull_after": 10,
             "life": 3,
             "cooldown": 0
           },
@@ -352,20 +347,20 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 118,
             "logical_y": 108,
-            "raster_x": 140,
-            "physical_row_pointer": 33408,
+            "raster_x": 116,
+            "physical_row_pointer": 33488,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 251,
+          "frame": 726,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 117,
-            "hull_before": 8,
-            "hull_after": 6,
+            "hull_before": 10,
+            "hull_after": 8,
             "life": 3,
             "cooldown": 25
           },
@@ -373,20 +368,20 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 120,
             "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33368,
+            "raster_x": 120,
+            "physical_row_pointer": 33448,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 252,
+          "frame": 727,
           "player": {
-            "x": 148,
-            "y": 116,
-            "hull_before": 6,
-            "hull_after": 6,
+            "x": 124,
+            "y": 118,
+            "hull_before": 8,
+            "hull_after": 8,
             "life": 3,
             "cooldown": 24
           },
@@ -394,17 +389,17 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 120,
             "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33368,
-            "collision_or_backing": 0
+            "raster_x": 120,
+            "physical_row_pointer": 33448,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25963,
-        "gate_headroom": 6605,
+        "maximum_wall_cycles": 30007,
+        "gate_headroom": 2561,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -413,9 +408,9 @@
       "orphan_pmg_scanlines": 0,
       "missing_pmg_scanlines": 0,
       "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-allied-middle-sequence.png",
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-allied-middle-sequence.png",
       "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-allied-middle-hitboxes.png",
+        "path": "build/runtime-wall-trace/capital-player-atr-1-allied-middle-hitboxes.png",
         "frames": [
           "before",
           "contact",
@@ -427,25 +422,25 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7545,
-        "sha256": "5014b35ee4752d6db05ace0caae27384c006418fb775d8ad4982ff960dc4e840"
+        "width": 768,
+        "height": 192,
+        "bytes": 3015,
+        "sha256": "ad6ff49996293c043be6132d4155c057dcfd3ce1e64cde7f416166d2b5294ef0"
       },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-middle.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-middle-broadside-compositor.jsonl"
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-middle.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-middle-broadside-compositor.jsonl"
     },
     {
-      "session": "capital-player-xex-1-allied-bottom",
-      "artifact": "XEX",
+      "session": "capital-player-atr-1-allied-bottom",
+      "artifact": "ATR",
       "difficulty": "MEDIUM",
       "owner": "Allied",
       "contact": "bottom",
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 22613834
+        "pc": 35716,
+        "clock": 59498811
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -454,24 +449,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 124,
+          "right": 139,
           "top": 99,
           "bottom": 113
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 124,
+          "previous_right": 131,
+          "current_left": 128,
+          "current_right": 135,
+          "sweep_left": 124,
+          "sweep_right": 135,
           "top": 113,
           "bottom": 118
         },
         "overlap": {
-          "left": 148,
-          "right": 151,
+          "left": 124,
+          "right": 135,
           "top": 113,
           "bottom": 113
         },
@@ -481,29 +476,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            124,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             107,
             121
           ],
           "raster": [
-            148,
-            163,
+            124,
+            139,
             99,
             113
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 19,
           "screen_codes": [
             126,
             127
@@ -513,8 +508,8 @@
             6
           ],
           "raster": [
-            140,
-            147,
+            124,
+            131,
             113,
             118
           ],
@@ -523,10 +518,10 @@
       },
       "frames": {
         "before": {
-          "frame": 250,
+          "frame": 800,
           "player": {
-            "x": 148,
-            "y": 107,
+            "x": 124,
+            "y": 106,
             "hull_before": 8,
             "hull_after": 8,
             "life": 3,
@@ -536,17 +531,17 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 126,
             "logical_y": 108,
-            "raster_x": 140,
-            "physical_row_pointer": 33408,
+            "raster_x": 124,
+            "physical_row_pointer": 33208,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 251,
+          "frame": 801,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 107,
             "hull_before": 8,
             "hull_after": 6,
@@ -557,17 +552,17 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 128,
             "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33368,
+            "raster_x": 128,
+            "physical_row_pointer": 33208,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 252,
+          "frame": 802,
           "player": {
-            "x": 148,
+            "x": 124,
             "y": 108,
             "hull_before": 6,
             "hull_after": 6,
@@ -578,17 +573,17 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 128,
             "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33368,
-            "collision_or_backing": 0
+            "raster_x": 128,
+            "physical_row_pointer": 33168,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25953,
-        "gate_headroom": 6615,
+        "maximum_wall_cycles": 30007,
+        "gate_headroom": 2561,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -597,9 +592,9 @@
       "orphan_pmg_scanlines": 0,
       "missing_pmg_scanlines": 0,
       "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-allied-bottom-sequence.png",
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-allied-bottom-sequence.png",
       "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-allied-bottom-hitboxes.png",
+        "path": "build/runtime-wall-trace/capital-player-atr-1-allied-bottom-hitboxes.png",
         "frames": [
           "before",
           "contact",
@@ -611,25 +606,25 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7555,
-        "sha256": "ffad7304d59a085e9db8a2b28ddcee8286183c1bd7efebe5596f3dcc3e1ffa9e"
+        "width": 768,
+        "height": 192,
+        "bytes": 3193,
+        "sha256": "0b68383c82f151ae96484a6c4215fb987cb54da31dbb2afad7b8545f68639307"
       },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-bottom.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-bottom-broadside-compositor.jsonl"
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-bottom.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-bottom-broadside-compositor.jsonl"
     },
     {
-      "session": "capital-player-xex-1-allied-near",
-      "artifact": "XEX",
+      "session": "capital-player-atr-1-allied-near",
+      "artifact": "ATR",
       "difficulty": "MEDIUM",
       "owner": "Allied",
       "contact": "near",
       "expected_hit": false,
       "collision_decision": {
         "branch": "player_aabb_miss",
-        "pc": 36480,
-        "clock": 20052929
+        "pc": 35718,
+        "clock": 56830750
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -638,18 +633,18 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 124,
+          "right": 139,
           "top": 119,
           "bottom": 133
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 116,
+          "previous_right": 123,
+          "current_left": 120,
+          "current_right": 127,
+          "sweep_left": 116,
+          "sweep_right": 127,
           "top": 113,
           "bottom": 118
         },
@@ -660,32 +655,584 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            124,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             127,
             141
           ],
           "raster": [
-            148,
-            163,
+            124,
+            139,
             119,
             133
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 17,
           "screen_codes": [
             126,
             127
+          ],
+          "glyph_rows": [
+            1,
+            6
+          ],
+          "raster": [
+            116,
+            123,
+            113,
+            118
+          ],
+          "cache_top": 113
+        }
+      },
+      "frames": {
+        "before": {
+          "frame": 725,
+          "player": {
+            "x": 124,
+            "y": 127,
+            "hull_before": 10,
+            "hull_after": 10,
+            "life": 3,
+            "cooldown": 0
+          },
+          "projectile": {
+            "slot": 0,
+            "owner": 0,
+            "state": 2,
+            "logical_x": 118,
+            "logical_y": 108,
+            "raster_x": 116,
+            "physical_row_pointer": 33488,
+            "collision_or_backing": 0
+          }
+        },
+        "contact": {
+          "frame": 726,
+          "player": {
+            "x": 124,
+            "y": 127,
+            "hull_before": 10,
+            "hull_after": 10,
+            "life": 3,
+            "cooldown": 0
+          },
+          "projectile": {
+            "slot": 0,
+            "owner": 0,
+            "state": 2,
+            "logical_x": 120,
+            "logical_y": 108,
+            "raster_x": 120,
+            "physical_row_pointer": 33448,
+            "collision_or_backing": 0
+          }
+        },
+        "after": {
+          "frame": 727,
+          "player": {
+            "x": 124,
+            "y": 127,
+            "hull_before": 10,
+            "hull_after": 10,
+            "life": 3,
+            "cooldown": 0
+          },
+          "projectile": {
+            "slot": 0,
+            "owner": 0,
+            "state": 2,
+            "logical_x": 122,
+            "logical_y": 108,
+            "raster_x": 120,
+            "physical_row_pointer": 33448,
+            "collision_or_backing": 0
+          }
+        }
+      },
+      "timing": {
+        "maximum_wall_cycles": 30007,
+        "gate_headroom": 2561,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0
+      },
+      "orphan_glyphs": 0,
+      "orphan_pmg_scanlines": 0,
+      "missing_pmg_scanlines": 0,
+      "transient_backing_glyphs": 0,
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-allied-near-sequence.png",
+      "hitbox_screenshot_sequence": {
+        "path": "build/runtime-wall-trace/capital-player-atr-1-allied-near-hitboxes.png",
+        "frames": [
+          "before",
+          "contact",
+          "after"
+        ],
+        "legend": {
+          "player_16x15": "cyan",
+          "bolt_current_8x6": "yellow",
+          "bolt_sweep": "red"
+        },
+        "overlay_asserted_against_physical_oracle": true,
+        "width": 768,
+        "height": 192,
+        "bytes": 2858,
+        "sha256": "1b1980d01e1ec20436424432947156870de8c92f0dd3919e8331dc407c139136"
+      },
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-near.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-allied-near-broadside-compositor.jsonl"
+    },
+    {
+      "session": "capital-player-atr-1-hostile-top",
+      "artifact": "ATR",
+      "difficulty": "MEDIUM",
+      "owner": "Hostile",
+      "contact": "top",
+      "expected_hit": true,
+      "collision_decision": {
+        "branch": "player_aabb_hit",
+        "pc": 35716,
+        "clock": 57755433
+      },
+      "raster_geometry": {
+        "rule": "inclusive swept-AABB",
+        "oracle": {
+          "player": "P0/P3 bytes + HPOSP0/HPOSP3 + SIZEP0/SIZEP3 + capture DMA origin",
+          "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
+        },
+        "player": {
+          "left": 106,
+          "right": 121,
+          "top": 118,
+          "bottom": 132
+        },
+        "bolt": {
+          "previous_left": 120,
+          "previous_right": 127,
+          "current_left": 116,
+          "current_right": 123,
+          "sweep_left": 116,
+          "sweep_right": 127,
+          "top": 113,
+          "bottom": 118
+        },
+        "overlap": {
+          "left": 116,
+          "right": 121,
+          "top": 118,
+          "bottom": 118
+        },
+        "hit": true
+      },
+      "physical_oracle": {
+        "player": {
+          "valid": 1,
+          "hpos": [
+            106,
+            0
+          ],
+          "size": [
+            1,
+            0
+          ],
+          "pmg_dma": [
+            126,
+            140
+          ],
+          "raster": [
+            106,
+            121,
+            118,
+            132
+          ]
+        },
+        "bolt": {
+          "valid": 1,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 18,
+          "screen_codes": [
+            254,
+            255
+          ],
+          "glyph_rows": [
+            1,
+            6
+          ],
+          "raster": [
+            120,
+            127,
+            113,
+            118
+          ],
+          "cache_top": 113
+        }
+      },
+      "frames": {
+        "before": {
+          "frame": 751,
+          "player": {
+            "x": 104,
+            "y": 126,
+            "hull_before": 8,
+            "hull_after": 8,
+            "life": 3,
+            "cooldown": 0
+          },
+          "projectile": {
+            "slot": 1,
+            "owner": 1,
+            "state": 2,
+            "logical_x": 120,
+            "logical_y": 108,
+            "raster_x": 120,
+            "physical_row_pointer": 34088,
+            "collision_or_backing": 0
+          }
+        },
+        "contact": {
+          "frame": 752,
+          "player": {
+            "x": 106,
+            "y": 126,
+            "hull_before": 8,
+            "hull_after": 6,
+            "life": 3,
+            "cooldown": 25
+          },
+          "projectile": {
+            "slot": 1,
+            "owner": 1,
+            "state": 3,
+            "logical_x": 118,
+            "logical_y": 108,
+            "raster_x": 116,
+            "physical_row_pointer": 34088,
+            "collision_or_backing": 1
+          }
+        },
+        "after": {
+          "frame": 753,
+          "player": {
+            "x": 104,
+            "y": 125,
+            "hull_before": 6,
+            "hull_after": 6,
+            "life": 3,
+            "cooldown": 24
+          },
+          "projectile": {
+            "slot": 1,
+            "owner": 1,
+            "state": 3,
+            "logical_x": 118,
+            "logical_y": 108,
+            "raster_x": 116,
+            "physical_row_pointer": 34048,
+            "collision_or_backing": 1
+          }
+        }
+      },
+      "timing": {
+        "maximum_wall_cycles": 30113,
+        "gate_headroom": 2455,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0
+      },
+      "orphan_glyphs": 0,
+      "orphan_pmg_scanlines": 0,
+      "missing_pmg_scanlines": 0,
+      "transient_backing_glyphs": 0,
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-hostile-top-sequence.png",
+      "hitbox_screenshot_sequence": {
+        "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-top-hitboxes.png",
+        "frames": [
+          "before",
+          "contact",
+          "after"
+        ],
+        "legend": {
+          "player_16x15": "cyan",
+          "bolt_current_8x6": "yellow",
+          "bolt_sweep": "red"
+        },
+        "overlay_asserted_against_physical_oracle": true,
+        "width": 768,
+        "height": 192,
+        "bytes": 2871,
+        "sha256": "d54e310a2134a0c8099e0b014a13ea0699604785c50b9d2812371b3b3ea30e47"
+      },
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-top.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-top-broadside-compositor.jsonl"
+    },
+    {
+      "session": "capital-player-atr-1-hostile-middle",
+      "artifact": "ATR",
+      "difficulty": "MEDIUM",
+      "owner": "Hostile",
+      "contact": "middle",
+      "expected_hit": true,
+      "collision_decision": {
+        "branch": "player_aabb_hit",
+        "pc": 35716,
+        "clock": 57613167
+      },
+      "raster_geometry": {
+        "rule": "inclusive swept-AABB",
+        "oracle": {
+          "player": "P0/P3 bytes + HPOSP0/HPOSP3 + SIZEP0/SIZEP3 + capture DMA origin",
+          "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
+        },
+        "player": {
+          "left": 112,
+          "right": 127,
+          "top": 109,
+          "bottom": 123
+        },
+        "bolt": {
+          "previous_left": 128,
+          "previous_right": 135,
+          "current_left": 124,
+          "current_right": 131,
+          "sweep_left": 124,
+          "sweep_right": 135,
+          "top": 113,
+          "bottom": 118
+        },
+        "overlap": {
+          "left": 124,
+          "right": 127,
+          "top": 113,
+          "bottom": 118
+        },
+        "hit": true
+      },
+      "physical_oracle": {
+        "player": {
+          "valid": 1,
+          "hpos": [
+            112,
+            0
+          ],
+          "size": [
+            1,
+            0
+          ],
+          "pmg_dma": [
+            117,
+            131
+          ],
+          "raster": [
+            112,
+            127,
+            109,
+            123
+          ]
+        },
+        "bolt": {
+          "valid": 1,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 20,
+          "screen_codes": [
+            254,
+            255
+          ],
+          "glyph_rows": [
+            1,
+            6
+          ],
+          "raster": [
+            128,
+            135,
+            113,
+            118
+          ],
+          "cache_top": 113
+        }
+      },
+      "frames": {
+        "before": {
+          "frame": 747,
+          "player": {
+            "x": 110,
+            "y": 117,
+            "hull_before": 8,
+            "hull_after": 8,
+            "life": 3,
+            "cooldown": 0
+          },
+          "projectile": {
+            "slot": 1,
+            "owner": 1,
+            "state": 2,
+            "logical_x": 128,
+            "logical_y": 108,
+            "raster_x": 128,
+            "physical_row_pointer": 33088,
+            "collision_or_backing": 0
+          }
+        },
+        "contact": {
+          "frame": 748,
+          "player": {
+            "x": 112,
+            "y": 117,
+            "hull_before": 8,
+            "hull_after": 6,
+            "life": 3,
+            "cooldown": 25
+          },
+          "projectile": {
+            "slot": 1,
+            "owner": 1,
+            "state": 3,
+            "logical_x": 126,
+            "logical_y": 108,
+            "raster_x": 124,
+            "physical_row_pointer": 34128,
+            "collision_or_backing": 1
+          }
+        },
+        "after": {
+          "frame": 749,
+          "player": {
+            "x": 110,
+            "y": 116,
+            "hull_before": 6,
+            "hull_after": 6,
+            "life": 3,
+            "cooldown": 24
+          },
+          "projectile": {
+            "slot": 1,
+            "owner": 1,
+            "state": 3,
+            "logical_x": 126,
+            "logical_y": 108,
+            "raster_x": 124,
+            "physical_row_pointer": 34128,
+            "collision_or_backing": 1
+          }
+        }
+      },
+      "timing": {
+        "maximum_wall_cycles": 30113,
+        "gate_headroom": 2455,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0
+      },
+      "orphan_glyphs": 0,
+      "orphan_pmg_scanlines": 0,
+      "missing_pmg_scanlines": 0,
+      "transient_backing_glyphs": 0,
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-hostile-middle-sequence.png",
+      "hitbox_screenshot_sequence": {
+        "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-middle-hitboxes.png",
+        "frames": [
+          "before",
+          "contact",
+          "after"
+        ],
+        "legend": {
+          "player_16x15": "cyan",
+          "bolt_current_8x6": "yellow",
+          "bolt_sweep": "red"
+        },
+        "overlay_asserted_against_physical_oracle": true,
+        "width": 768,
+        "height": 192,
+        "bytes": 2830,
+        "sha256": "9f88660d7250bda124bb15a3469fd194268e945f9c11a77bf290667645a10edf"
+      },
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-middle.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-middle-broadside-compositor.jsonl"
+    },
+    {
+      "session": "capital-player-atr-1-hostile-bottom",
+      "artifact": "ATR",
+      "difficulty": "MEDIUM",
+      "owner": "Hostile",
+      "contact": "bottom",
+      "expected_hit": true,
+      "collision_decision": {
+        "branch": "player_aabb_hit",
+        "pc": 35716,
+        "clock": 57399764
+      },
+      "raster_geometry": {
+        "rule": "inclusive swept-AABB",
+        "oracle": {
+          "player": "P0/P3 bytes + HPOSP0/HPOSP3 + SIZEP0/SIZEP3 + capture DMA origin",
+          "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
+        },
+        "player": {
+          "left": 124,
+          "right": 139,
+          "top": 99,
+          "bottom": 113
+        },
+        "bolt": {
+          "previous_left": 140,
+          "previous_right": 147,
+          "current_left": 136,
+          "current_right": 143,
+          "sweep_left": 136,
+          "sweep_right": 147,
+          "top": 113,
+          "bottom": 118
+        },
+        "overlap": {
+          "left": 136,
+          "right": 139,
+          "top": 113,
+          "bottom": 113
+        },
+        "hit": true
+      },
+      "physical_oracle": {
+        "player": {
+          "valid": 1,
+          "hpos": [
+            124,
+            0
+          ],
+          "size": [
+            1,
+            0
+          ],
+          "pmg_dma": [
+            107,
+            121
+          ],
+          "raster": [
+            124,
+            139,
+            99,
+            113
+          ]
+        },
+        "bolt": {
+          "valid": 1,
+          "display_list": 32619,
+          "display_instruction": 32658,
+          "screen_column": 23,
+          "screen_codes": [
+            254,
+            255
           ],
           "glyph_rows": [
             1,
@@ -702,582 +1249,30 @@
       },
       "frames": {
         "before": {
-          "frame": 178,
+          "frame": 741,
           "player": {
-            "x": 148,
-            "y": 127,
+            "x": 122,
+            "y": 107,
             "hull_before": 8,
             "hull_after": 8,
             "life": 3,
-            "cooldown": 20
+            "cooldown": 1
           },
           "projectile": {
-            "slot": 0,
-            "owner": 0,
+            "slot": 1,
+            "owner": 1,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 140,
             "logical_y": 108,
             "raster_x": 140,
-            "physical_row_pointer": 33608,
+            "physical_row_pointer": 33208,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 179,
+          "frame": 742,
           "player": {
-            "x": 148,
-            "y": 127,
-            "hull_before": 8,
-            "hull_after": 8,
-            "life": 3,
-            "cooldown": 19
-          },
-          "projectile": {
-            "slot": 0,
-            "owner": 0,
-            "state": 2,
-            "logical_x": 144,
-            "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33568,
-            "collision_or_backing": 0
-          }
-        },
-        "after": {
-          "frame": 180,
-          "player": {
-            "x": 148,
-            "y": 127,
-            "hull_before": 8,
-            "hull_after": 8,
-            "life": 3,
-            "cooldown": 18
-          },
-          "projectile": {
-            "slot": 0,
-            "owner": 0,
-            "state": 2,
-            "logical_x": 146,
-            "logical_y": 108,
-            "raster_x": 144,
-            "physical_row_pointer": 33568,
-            "collision_or_backing": 0
-          }
-        }
-      },
-      "timing": {
-        "maximum_wall_cycles": 25247,
-        "gate_headroom": 7321,
-        "missed_frames": 0,
-        "extra_vbi_boundaries": 0,
-        "physical_overruns": 0
-      },
-      "orphan_glyphs": 0,
-      "orphan_pmg_scanlines": 0,
-      "missing_pmg_scanlines": 0,
-      "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-allied-near-sequence.png",
-      "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-allied-near-hitboxes.png",
-        "frames": [
-          "before",
-          "contact",
-          "after"
-        ],
-        "legend": {
-          "player_16x15": "cyan",
-          "bolt_current_8x6": "yellow",
-          "bolt_sweep": "red"
-        },
-        "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 5873,
-        "sha256": "ec9dd5813ad7fc8d2dc58c4c24114b13b0480597905c2fb3b0af8634c30a2b6b"
-      },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-near.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-allied-near-broadside-compositor.jsonl"
-    },
-    {
-      "session": "capital-player-xex-1-hostile-top",
-      "artifact": "XEX",
-      "difficulty": "MEDIUM",
-      "owner": "Hostile",
-      "contact": "top",
-      "expected_hit": true,
-      "collision_decision": {
-        "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 20978139
-      },
-      "raster_geometry": {
-        "rule": "inclusive swept-AABB",
-        "oracle": {
-          "player": "P0/P3 bytes + HPOSP0/HPOSP3 + SIZEP0/SIZEP3 + capture DMA origin",
-          "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
-        },
-        "player": {
-          "left": 84,
-          "right": 99,
-          "top": 118,
-          "bottom": 132
-        },
-        "bolt": {
-          "previous_left": 100,
-          "previous_right": 107,
-          "current_left": 96,
-          "current_right": 103,
-          "sweep_left": 96,
-          "sweep_right": 107,
-          "top": 113,
-          "bottom": 118
-        },
-        "overlap": {
-          "left": 96,
-          "right": 99,
-          "top": 118,
-          "bottom": 118
-        },
-        "hit": true
-      },
-      "physical_oracle": {
-        "player": {
-          "valid": 1,
-          "hpos": [
-            84,
-            84
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "pmg_dma": [
-            126,
-            140
-          ],
-          "raster": [
-            84,
-            99,
-            118,
-            132
-          ]
-        },
-        "bolt": {
-          "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 13,
-          "screen_codes": [
-            254,
-            255
-          ],
-          "glyph_rows": [
-            1,
-            6
-          ],
-          "raster": [
-            100,
-            107,
-            113,
-            118
-          ],
-          "cache_top": 113
-        }
-      },
-      "frames": {
-        "before": {
-          "frame": 204,
-          "player": {
-            "x": 84,
-            "y": 126,
-            "hull_before": 8,
-            "hull_after": 8,
-            "life": 3,
-            "cooldown": 0
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 2,
-            "logical_x": 100,
-            "logical_y": 108,
-            "raster_x": 100,
-            "physical_row_pointer": 33128,
-            "collision_or_backing": 2
-          }
-        },
-        "contact": {
-          "frame": 205,
-          "player": {
-            "x": 84,
-            "y": 126,
-            "hull_before": 8,
-            "hull_after": 6,
-            "life": 3,
-            "cooldown": 25
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 3,
-            "logical_x": 98,
-            "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33128,
-            "collision_or_backing": 1
-          }
-        },
-        "after": {
-          "frame": 206,
-          "player": {
-            "x": 84,
-            "y": 125,
-            "hull_before": 6,
-            "hull_after": 6,
-            "life": 3,
-            "cooldown": 24
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 3,
-            "logical_x": 98,
-            "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33088,
-            "collision_or_backing": 0
-          }
-        }
-      },
-      "timing": {
-        "maximum_wall_cycles": 24625,
-        "gate_headroom": 7943,
-        "missed_frames": 0,
-        "extra_vbi_boundaries": 0,
-        "physical_overruns": 0
-      },
-      "orphan_glyphs": 0,
-      "orphan_pmg_scanlines": 0,
-      "missing_pmg_scanlines": 0,
-      "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-hostile-top-sequence.png",
-      "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-hostile-top-hitboxes.png",
-        "frames": [
-          "before",
-          "contact",
-          "after"
-        ],
-        "legend": {
-          "player_16x15": "cyan",
-          "bolt_current_8x6": "yellow",
-          "bolt_sweep": "red"
-        },
-        "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7403,
-        "sha256": "2fca5d3e89574169dfa884b0d79ce67228a60abd4349eb5b6f52ddf33c4374aa"
-      },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-top.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-top-broadside-compositor.jsonl"
-    },
-    {
-      "session": "capital-player-xex-1-hostile-middle",
-      "artifact": "XEX",
-      "difficulty": "MEDIUM",
-      "owner": "Hostile",
-      "contact": "middle",
-      "expected_hit": true,
-      "collision_decision": {
-        "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 20978135
-      },
-      "raster_geometry": {
-        "rule": "inclusive swept-AABB",
-        "oracle": {
-          "player": "P0/P3 bytes + HPOSP0/HPOSP3 + SIZEP0/SIZEP3 + capture DMA origin",
-          "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
-        },
-        "player": {
-          "left": 84,
-          "right": 99,
-          "top": 109,
-          "bottom": 123
-        },
-        "bolt": {
-          "previous_left": 100,
-          "previous_right": 107,
-          "current_left": 96,
-          "current_right": 103,
-          "sweep_left": 96,
-          "sweep_right": 107,
-          "top": 113,
-          "bottom": 118
-        },
-        "overlap": {
-          "left": 96,
-          "right": 99,
-          "top": 113,
-          "bottom": 118
-        },
-        "hit": true
-      },
-      "physical_oracle": {
-        "player": {
-          "valid": 1,
-          "hpos": [
-            84,
-            84
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "pmg_dma": [
-            117,
-            131
-          ],
-          "raster": [
-            84,
-            99,
-            109,
-            123
-          ]
-        },
-        "bolt": {
-          "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 13,
-          "screen_codes": [
-            254,
-            255
-          ],
-          "glyph_rows": [
-            1,
-            6
-          ],
-          "raster": [
-            100,
-            107,
-            113,
-            118
-          ],
-          "cache_top": 113
-        }
-      },
-      "frames": {
-        "before": {
-          "frame": 204,
-          "player": {
-            "x": 84,
-            "y": 117,
-            "hull_before": 8,
-            "hull_after": 8,
-            "life": 3,
-            "cooldown": 0
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 2,
-            "logical_x": 100,
-            "logical_y": 108,
-            "raster_x": 100,
-            "physical_row_pointer": 33128,
-            "collision_or_backing": 2
-          }
-        },
-        "contact": {
-          "frame": 205,
-          "player": {
-            "x": 84,
-            "y": 117,
-            "hull_before": 8,
-            "hull_after": 6,
-            "life": 3,
-            "cooldown": 25
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 3,
-            "logical_x": 98,
-            "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33128,
-            "collision_or_backing": 1
-          }
-        },
-        "after": {
-          "frame": 206,
-          "player": {
-            "x": 84,
-            "y": 116,
-            "hull_before": 6,
-            "hull_after": 6,
-            "life": 3,
-            "cooldown": 24
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 3,
-            "logical_x": 98,
-            "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33088,
-            "collision_or_backing": 0
-          }
-        }
-      },
-      "timing": {
-        "maximum_wall_cycles": 24625,
-        "gate_headroom": 7943,
-        "missed_frames": 0,
-        "extra_vbi_boundaries": 0,
-        "physical_overruns": 0
-      },
-      "orphan_glyphs": 0,
-      "orphan_pmg_scanlines": 0,
-      "missing_pmg_scanlines": 0,
-      "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-hostile-middle-sequence.png",
-      "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-hostile-middle-hitboxes.png",
-        "frames": [
-          "before",
-          "contact",
-          "after"
-        ],
-        "legend": {
-          "player_16x15": "cyan",
-          "bolt_current_8x6": "yellow",
-          "bolt_sweep": "red"
-        },
-        "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7438,
-        "sha256": "ddeee8396124e73949e1f6a978420d60f348e82c6219485014c013b8eb6ce89f"
-      },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-middle.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-middle-broadside-compositor.jsonl"
-    },
-    {
-      "session": "capital-player-xex-1-hostile-bottom",
-      "artifact": "XEX",
-      "difficulty": "MEDIUM",
-      "owner": "Hostile",
-      "contact": "bottom",
-      "expected_hit": true,
-      "collision_decision": {
-        "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 20978139
-      },
-      "raster_geometry": {
-        "rule": "inclusive swept-AABB",
-        "oracle": {
-          "player": "P0/P3 bytes + HPOSP0/HPOSP3 + SIZEP0/SIZEP3 + capture DMA origin",
-          "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
-        },
-        "player": {
-          "left": 84,
-          "right": 99,
-          "top": 99,
-          "bottom": 113
-        },
-        "bolt": {
-          "previous_left": 100,
-          "previous_right": 107,
-          "current_left": 96,
-          "current_right": 103,
-          "sweep_left": 96,
-          "sweep_right": 107,
-          "top": 113,
-          "bottom": 118
-        },
-        "overlap": {
-          "left": 96,
-          "right": 99,
-          "top": 113,
-          "bottom": 113
-        },
-        "hit": true
-      },
-      "physical_oracle": {
-        "player": {
-          "valid": 1,
-          "hpos": [
-            84,
-            84
-          ],
-          "size": [
-            1,
-            1
-          ],
-          "pmg_dma": [
-            107,
-            121
-          ],
-          "raster": [
-            84,
-            99,
-            99,
-            113
-          ]
-        },
-        "bolt": {
-          "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 13,
-          "screen_codes": [
-            254,
-            255
-          ],
-          "glyph_rows": [
-            1,
-            6
-          ],
-          "raster": [
-            100,
-            107,
-            113,
-            118
-          ],
-          "cache_top": 113
-        }
-      },
-      "frames": {
-        "before": {
-          "frame": 204,
-          "player": {
-            "x": 84,
-            "y": 107,
-            "hull_before": 8,
-            "hull_after": 8,
-            "life": 3,
-            "cooldown": 0
-          },
-          "projectile": {
-            "slot": 1,
-            "owner": 1,
-            "state": 2,
-            "logical_x": 100,
-            "logical_y": 108,
-            "raster_x": 100,
-            "physical_row_pointer": 33128,
-            "collision_or_backing": 2
-          }
-        },
-        "contact": {
-          "frame": 205,
-          "player": {
-            "x": 84,
+            "x": 124,
             "y": 107,
             "hull_before": 8,
             "hull_after": 6,
@@ -1288,18 +1283,18 @@
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 98,
+            "logical_x": 138,
             "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33128,
+            "raster_x": 136,
+            "physical_row_pointer": 33168,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 206,
+          "frame": 743,
           "player": {
-            "x": 84,
-            "y": 106,
+            "x": 122,
+            "y": 108,
             "hull_before": 6,
             "hull_after": 6,
             "life": 3,
@@ -1309,17 +1304,17 @@
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 98,
+            "logical_x": 138,
             "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33088,
-            "collision_or_backing": 0
+            "raster_x": 136,
+            "physical_row_pointer": 33168,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 24625,
-        "gate_headroom": 7943,
+        "maximum_wall_cycles": 30113,
+        "gate_headroom": 2455,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -1328,9 +1323,9 @@
       "orphan_pmg_scanlines": 0,
       "missing_pmg_scanlines": 0,
       "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-hostile-bottom-sequence.png",
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-hostile-bottom-sequence.png",
       "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-hostile-bottom-hitboxes.png",
+        "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-bottom-hitboxes.png",
         "frames": [
           "before",
           "contact",
@@ -1342,25 +1337,25 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7442,
-        "sha256": "4b550c22767c7a1c7b55170eed6c309986068bc09280dc410c087d0c3e564e88"
+        "width": 768,
+        "height": 192,
+        "bytes": 2854,
+        "sha256": "42962e83586b6a59ee9e6fbc5fa7a62eb69556edc2f0383939aeb0105c4a019c"
       },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-bottom.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-bottom-broadside-compositor.jsonl"
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-bottom.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-bottom-broadside-compositor.jsonl"
     },
     {
-      "session": "capital-player-xex-1-hostile-near",
-      "artifact": "XEX",
+      "session": "capital-player-atr-1-hostile-near",
+      "artifact": "ATR",
       "difficulty": "MEDIUM",
       "owner": "Hostile",
       "contact": "near",
       "expected_hit": false,
       "collision_decision": {
         "branch": "player_aabb_miss",
-        "pc": 36480,
-        "clock": 20978131
+        "pc": 35718,
+        "clock": 57755425
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -1369,18 +1364,18 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 84,
-          "right": 99,
+          "left": 104,
+          "right": 119,
           "top": 119,
           "bottom": 133
         },
         "bolt": {
-          "previous_left": 100,
-          "previous_right": 107,
-          "current_left": 96,
-          "current_right": 103,
-          "sweep_left": 96,
-          "sweep_right": 107,
+          "previous_left": 120,
+          "previous_right": 127,
+          "current_left": 116,
+          "current_right": 123,
+          "sweep_left": 116,
+          "sweep_right": 127,
           "top": 113,
           "bottom": 118
         },
@@ -1391,29 +1386,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            84,
-            84
+            104,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             127,
             141
           ],
           "raster": [
-            84,
-            99,
+            104,
+            119,
             119,
             133
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32570,
-          "screen_column": 13,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 18,
           "screen_codes": [
             254,
             255
@@ -1423,8 +1418,8 @@
             6
           ],
           "raster": [
-            100,
-            107,
+            120,
+            127,
             113,
             118
           ],
@@ -1433,9 +1428,9 @@
       },
       "frames": {
         "before": {
-          "frame": 204,
+          "frame": 751,
           "player": {
-            "x": 84,
+            "x": 102,
             "y": 127,
             "hull_before": 8,
             "hull_after": 8,
@@ -1446,17 +1441,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 100,
+            "logical_x": 120,
             "logical_y": 108,
-            "raster_x": 100,
-            "physical_row_pointer": 33128,
-            "collision_or_backing": 2
+            "raster_x": 120,
+            "physical_row_pointer": 34088,
+            "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 205,
+          "frame": 752,
           "player": {
-            "x": 84,
+            "x": 104,
             "y": 127,
             "hull_before": 8,
             "hull_after": 8,
@@ -1467,17 +1462,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 98,
+            "logical_x": 118,
             "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33128,
+            "raster_x": 116,
+            "physical_row_pointer": 34088,
             "collision_or_backing": 0
           }
         },
         "after": {
-          "frame": 206,
+          "frame": 753,
           "player": {
-            "x": 84,
+            "x": 106,
             "y": 127,
             "hull_before": 8,
             "hull_after": 8,
@@ -1488,17 +1483,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 96,
+            "logical_x": 116,
             "logical_y": 108,
-            "raster_x": 96,
-            "physical_row_pointer": 33088,
+            "raster_x": 116,
+            "physical_row_pointer": 34048,
             "collision_or_backing": 0
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25223,
-        "gate_headroom": 7345,
+        "maximum_wall_cycles": 30113,
+        "gate_headroom": 2455,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -1507,9 +1502,9 @@
       "orphan_pmg_scanlines": 0,
       "missing_pmg_scanlines": 0,
       "transient_backing_glyphs": 0,
-      "screenshot_sequence": "build/runtime-wall-trace/capital-player-xex-1-hostile-near-sequence.png",
+      "screenshot_sequence": "build/runtime-wall-trace/capital-player-atr-1-hostile-near-sequence.png",
       "hitbox_screenshot_sequence": {
-        "path": "build/runtime-wall-trace/capital-player-xex-1-hostile-near-hitboxes.png",
+        "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-near-hitboxes.png",
         "frames": [
           "before",
           "contact",
@@ -1521,13 +1516,13 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 6307,
-        "sha256": "6df1d2145ffe92fab589a34562110ee1cb8317d48396e682489db631e73a7ba1"
+        "width": 768,
+        "height": 192,
+        "bytes": 2722,
+        "sha256": "3f23650ff4e68de85e5a73c09dd1565fdf40c9bf36db16bc99ead1055f08155a"
       },
-      "raw_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-near.csv",
-      "compositor_trace": "build/runtime-wall-trace/capital-player-xex-1-hostile-near-broadside-compositor.jsonl"
+      "raw_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-near.csv",
+      "compositor_trace": "build/runtime-wall-trace/capital-player-atr-1-hostile-near-broadside-compositor.jsonl"
     },
     {
       "session": "capital-player-atr-2-allied-top",
@@ -1538,8 +1533,8 @@
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 27024372
+        "pc": 35716,
+        "clock": 66469797
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -1576,11 +1571,11 @@
           "valid": 1,
           "hpos": [
             148,
-            148
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             134,
@@ -1595,8 +1590,8 @@
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32618,
-          "display_instruction": 32663,
+          "display_list": 32529,
+          "display_instruction": 32571,
           "screen_column": 23,
           "screen_codes": [
             126,
@@ -1617,12 +1612,12 @@
       },
       "frames": {
         "before": {
-          "frame": 234,
+          "frame": 940,
           "player": {
-            "x": 148,
+            "x": 150,
             "y": 134,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 6,
+            "hull_after": 6,
             "life": 3,
             "cooldown": 0
           },
@@ -1633,17 +1628,17 @@
             "logical_x": 142,
             "logical_y": 116,
             "raster_x": 140,
-            "physical_row_pointer": 33248,
+            "physical_row_pointer": 33168,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 235,
+          "frame": 941,
           "player": {
             "x": 148,
             "y": 134,
-            "hull_before": 8,
-            "hull_after": 6,
+            "hull_before": 6,
+            "hull_after": 4,
             "life": 3,
             "cooldown": 25
           },
@@ -1654,17 +1649,17 @@
             "logical_x": 144,
             "logical_y": 116,
             "raster_x": 144,
-            "physical_row_pointer": 33208,
+            "physical_row_pointer": 33128,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 236,
+          "frame": 942,
           "player": {
-            "x": 148,
+            "x": 150,
             "y": 133,
-            "hull_before": 6,
-            "hull_after": 6,
+            "hull_before": 4,
+            "hull_after": 4,
             "life": 3,
             "cooldown": 24
           },
@@ -1675,14 +1670,14 @@
             "logical_x": 144,
             "logical_y": 116,
             "raster_x": 144,
-            "physical_row_pointer": 33208,
-            "collision_or_backing": 0
+            "physical_row_pointer": 33128,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 26397,
-        "gate_headroom": 6171,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -1705,10 +1700,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7622,
-        "sha256": "e636458993e0b2de28c15003d7c8a284cef2dbf7dd272e24df8a345815a46df8"
+        "width": 768,
+        "height": 192,
+        "bytes": 2914,
+        "sha256": "fbe324b2f24340b0d47e7e402f70cd084395f3f0ac82da36e1c3c8b23a318306"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-top.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-top-broadside-compositor.jsonl"
@@ -1722,8 +1717,8 @@
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 27024366
+        "pc": 35716,
+        "clock": 64015605
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -1732,24 +1727,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 142,
+          "right": 157,
           "top": 117,
           "bottom": 131
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 132,
+          "previous_right": 139,
+          "current_left": 136,
+          "current_right": 143,
+          "sweep_left": 132,
+          "sweep_right": 143,
           "top": 121,
           "bottom": 126
         },
         "overlap": {
-          "left": 148,
-          "right": 151,
+          "left": 142,
+          "right": 143,
           "top": 121,
           "bottom": 126
         },
@@ -1759,29 +1754,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            142,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             125,
             139
           ],
           "raster": [
-            148,
-            163,
+            142,
+            157,
             117,
             131
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32618,
-          "display_instruction": 32663,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 21,
           "screen_codes": [
             126,
             127
@@ -1791,8 +1786,8 @@
             6
           ],
           "raster": [
-            140,
-            147,
+            132,
+            139,
             121,
             126
           ],
@@ -1801,12 +1796,12 @@
       },
       "frames": {
         "before": {
-          "frame": 234,
+          "frame": 871,
           "player": {
-            "x": 148,
+            "x": 144,
             "y": 125,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 4,
+            "hull_after": 4,
             "life": 3,
             "cooldown": 0
           },
@@ -1814,20 +1809,20 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 134,
             "logical_y": 116,
-            "raster_x": 140,
-            "physical_row_pointer": 33248,
+            "raster_x": 132,
+            "physical_row_pointer": 33448,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 235,
+          "frame": 872,
           "player": {
-            "x": 148,
+            "x": 142,
             "y": 125,
-            "hull_before": 8,
-            "hull_after": 6,
+            "hull_before": 4,
+            "hull_after": 2,
             "life": 3,
             "cooldown": 25
           },
@@ -1835,20 +1830,20 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 136,
             "logical_y": 116,
-            "raster_x": 144,
-            "physical_row_pointer": 33208,
+            "raster_x": 136,
+            "physical_row_pointer": 33448,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 236,
+          "frame": 873,
           "player": {
-            "x": 148,
+            "x": 144,
             "y": 124,
-            "hull_before": 6,
-            "hull_after": 6,
+            "hull_before": 2,
+            "hull_after": 2,
             "life": 3,
             "cooldown": 24
           },
@@ -1856,17 +1851,17 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 136,
             "logical_y": 116,
-            "raster_x": 144,
-            "physical_row_pointer": 33208,
-            "collision_or_backing": 0
+            "raster_x": 136,
+            "physical_row_pointer": 33408,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 26815,
-        "gate_headroom": 5753,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -1889,10 +1884,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7611,
-        "sha256": "e54c5bcae56c07634f63c1b301de072011343c738797e49b4447c8a18a0091e2"
+        "width": 768,
+        "height": 192,
+        "bytes": 3220,
+        "sha256": "27484ea61efbe180dea351af831f8ad779a15c407368336a386ec2b71d5d61b5"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-middle.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-middle-broadside-compositor.jsonl"
@@ -1906,8 +1901,8 @@
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 27024372
+        "pc": 35716,
+        "clock": 67323209
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -1916,24 +1911,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 130,
+          "right": 145,
           "top": 107,
           "bottom": 121
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 124,
+          "previous_right": 131,
+          "current_left": 128,
+          "current_right": 135,
+          "sweep_left": 124,
+          "sweep_right": 135,
           "top": 121,
           "bottom": 126
         },
         "overlap": {
-          "left": 148,
-          "right": 151,
+          "left": 130,
+          "right": 135,
           "top": 121,
           "bottom": 121
         },
@@ -1943,29 +1938,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            130,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             115,
             129
           ],
           "raster": [
-            148,
-            163,
+            130,
+            145,
             107,
             121
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32618,
-          "display_instruction": 32663,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 19,
           "screen_codes": [
             126,
             127
@@ -1975,8 +1970,8 @@
             6
           ],
           "raster": [
-            140,
-            147,
+            124,
+            131,
             121,
             126
           ],
@@ -1985,12 +1980,12 @@
       },
       "frames": {
         "before": {
-          "frame": 234,
+          "frame": 964,
           "player": {
-            "x": 148,
+            "x": 132,
             "y": 115,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 6,
+            "hull_after": 6,
             "life": 3,
             "cooldown": 0
           },
@@ -1998,20 +1993,20 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 126,
             "logical_y": 116,
-            "raster_x": 140,
-            "physical_row_pointer": 33248,
+            "raster_x": 124,
+            "physical_row_pointer": 33768,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 235,
+          "frame": 965,
           "player": {
-            "x": 148,
+            "x": 130,
             "y": 115,
-            "hull_before": 8,
-            "hull_after": 6,
+            "hull_before": 6,
+            "hull_after": 4,
             "life": 3,
             "cooldown": 25
           },
@@ -2019,20 +2014,20 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 128,
             "logical_y": 116,
-            "raster_x": 144,
-            "physical_row_pointer": 33208,
+            "raster_x": 128,
+            "physical_row_pointer": 33728,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 236,
+          "frame": 966,
           "player": {
-            "x": 148,
+            "x": 132,
             "y": 114,
-            "hull_before": 6,
-            "hull_after": 6,
+            "hull_before": 4,
+            "hull_after": 4,
             "life": 3,
             "cooldown": 24
           },
@@ -2040,17 +2035,17 @@
             "slot": 0,
             "owner": 0,
             "state": 3,
-            "logical_x": 144,
+            "logical_x": 128,
             "logical_y": 116,
-            "raster_x": 144,
-            "physical_row_pointer": 33208,
-            "collision_or_backing": 0
+            "raster_x": 128,
+            "physical_row_pointer": 33728,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25852,
-        "gate_headroom": 6716,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -2073,10 +2068,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7647,
-        "sha256": "f6c6054d87cbb2c62fd103deb22770577ff5732a7e2f9d4dec4ac3ba8aa40c73"
+        "width": 768,
+        "height": 192,
+        "bytes": 2893,
+        "sha256": "887c08268b7ed5c185a3d5c1190f7b45ae4bbc306417f8eec71c5290ab0f96c0"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-bottom.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-bottom-broadside-compositor.jsonl"
@@ -2090,8 +2085,8 @@
       "expected_hit": false,
       "collision_decision": {
         "branch": "player_aabb_miss",
-        "pc": 36480,
-        "clock": 27024364
+        "pc": 35718,
+        "clock": 56510644
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -2100,18 +2095,18 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 148,
-          "right": 163,
+          "left": 134,
+          "right": 149,
           "top": 127,
           "bottom": 141
         },
         "bolt": {
-          "previous_left": 140,
-          "previous_right": 147,
-          "current_left": 144,
-          "current_right": 151,
-          "sweep_left": 140,
-          "sweep_right": 151,
+          "previous_left": 124,
+          "previous_right": 131,
+          "current_left": 128,
+          "current_right": 135,
+          "sweep_left": 124,
+          "sweep_right": 135,
           "top": 121,
           "bottom": 126
         },
@@ -2122,29 +2117,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            148,
-            148
+            134,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             135,
             149
           ],
           "raster": [
-            148,
-            163,
+            134,
+            149,
             127,
             141
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32618,
-          "display_instruction": 32663,
-          "screen_column": 23,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 19,
           "screen_codes": [
             126,
             127
@@ -2154,8 +2149,8 @@
             6
           ],
           "raster": [
-            140,
-            147,
+            124,
+            131,
             121,
             126
           ],
@@ -2164,12 +2159,12 @@
       },
       "frames": {
         "before": {
-          "frame": 234,
+          "frame": 660,
           "player": {
-            "x": 148,
+            "x": 136,
             "y": 135,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 10,
+            "hull_after": 10,
             "life": 3,
             "cooldown": 0
           },
@@ -2177,20 +2172,20 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 142,
+            "logical_x": 126,
             "logical_y": 116,
-            "raster_x": 140,
-            "physical_row_pointer": 33248,
+            "raster_x": 124,
+            "physical_row_pointer": 33368,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 235,
+          "frame": 661,
           "player": {
-            "x": 148,
+            "x": 134,
             "y": 135,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 10,
+            "hull_after": 10,
             "life": 3,
             "cooldown": 0
           },
@@ -2198,20 +2193,20 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 144,
+            "logical_x": 128,
             "logical_y": 116,
-            "raster_x": 144,
-            "physical_row_pointer": 33208,
+            "raster_x": 128,
+            "physical_row_pointer": 33328,
             "collision_or_backing": 0
           }
         },
         "after": {
-          "frame": 236,
+          "frame": 662,
           "player": {
-            "x": 148,
+            "x": 132,
             "y": 135,
-            "hull_before": 8,
-            "hull_after": 8,
+            "hull_before": 10,
+            "hull_after": 10,
             "life": 3,
             "cooldown": 0
           },
@@ -2219,17 +2214,17 @@
             "slot": 0,
             "owner": 0,
             "state": 2,
-            "logical_x": 146,
+            "logical_x": 130,
             "logical_y": 116,
-            "raster_x": 144,
-            "physical_row_pointer": 33208,
+            "raster_x": 128,
+            "physical_row_pointer": 33328,
             "collision_or_backing": 0
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25949,
-        "gate_headroom": 6619,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -2252,10 +2247,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 6339,
-        "sha256": "f469c32af5dbaadaec2d918360ba7682b6f6944365dafd773916fd15a105500b"
+        "width": 768,
+        "height": 192,
+        "bytes": 2815,
+        "sha256": "18625b9600f1c66c10faba897d16aa3e7c7f43058d266d55fa87dafcd32b8f70"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-near.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-allied-near-broadside-compositor.jsonl"
@@ -2269,8 +2264,8 @@
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 31969358
+        "pc": 35716,
+        "clock": 57328916
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -2279,24 +2274,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 96,
-          "right": 111,
+          "left": 98,
+          "right": 113,
           "top": 126,
           "bottom": 140
         },
         "bolt": {
-          "previous_left": 92,
-          "previous_right": 99,
-          "current_left": 88,
-          "current_right": 95,
-          "sweep_left": 88,
-          "sweep_right": 99,
+          "previous_left": 116,
+          "previous_right": 123,
+          "current_left": 112,
+          "current_right": 119,
+          "sweep_left": 112,
+          "sweep_right": 123,
           "top": 121,
           "bottom": 126
         },
         "overlap": {
-          "left": 96,
-          "right": 99,
+          "left": 112,
+          "right": 113,
           "top": 126,
           "bottom": 126
         },
@@ -2306,29 +2301,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            96,
-            96
+            98,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             134,
             148
           ],
           "raster": [
-            96,
-            111,
+            98,
+            113,
             126,
             140
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32618,
-          "display_instruction": 32663,
-          "screen_column": 11,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 17,
           "screen_codes": [
             254,
             255
@@ -2338,8 +2333,8 @@
             6
           ],
           "raster": [
-            92,
-            99,
+            116,
+            123,
             121,
             126
           ],
@@ -2348,10 +2343,10 @@
       },
       "frames": {
         "before": {
-          "frame": 373,
+          "frame": 683,
           "player": {
             "x": 96,
-            "y": 135,
+            "y": 134,
             "hull_before": 8,
             "hull_after": 8,
             "life": 3,
@@ -2361,17 +2356,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 92,
+            "logical_x": 116,
             "logical_y": 116,
-            "raster_x": 92,
-            "physical_row_pointer": 33688,
-            "collision_or_backing": 1
+            "raster_x": 116,
+            "physical_row_pointer": 33968,
+            "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 374,
+          "frame": 684,
           "player": {
-            "x": 96,
+            "x": 98,
             "y": 134,
             "hull_before": 8,
             "hull_after": 6,
@@ -2382,15 +2377,15 @@
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 90,
+            "logical_x": 114,
             "logical_y": 116,
-            "raster_x": 88,
-            "physical_row_pointer": 33688,
+            "raster_x": 112,
+            "physical_row_pointer": 33968,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 375,
+          "frame": 685,
           "player": {
             "x": 96,
             "y": 133,
@@ -2403,17 +2398,17 @@
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 90,
+            "logical_x": 114,
             "logical_y": 116,
-            "raster_x": 88,
-            "physical_row_pointer": 33648,
-            "collision_or_backing": 0
+            "raster_x": 112,
+            "physical_row_pointer": 33928,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 26053,
-        "gate_headroom": 6515,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -2436,10 +2431,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7236,
-        "sha256": "6932df7200d8216550c9aa6c75d395045594826a134da1ca675177c75acf27d6"
+        "width": 768,
+        "height": 192,
+        "bytes": 2897,
+        "sha256": "70687853b8262c4aa0e172f34ec6fab5ead12b0cce8560d98c621a0f121bfe01"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-top.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-top-broadside-compositor.jsonl"
@@ -2453,8 +2448,8 @@
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 25495233
+        "pc": 35716,
+        "clock": 65154120
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -2463,24 +2458,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 88,
-          "right": 103,
+          "left": 108,
+          "right": 123,
           "top": 117,
           "bottom": 131
         },
         "bolt": {
-          "previous_left": 104,
-          "previous_right": 111,
-          "current_left": 100,
-          "current_right": 107,
-          "sweep_left": 100,
-          "sweep_right": 111,
+          "previous_left": 124,
+          "previous_right": 131,
+          "current_left": 120,
+          "current_right": 127,
+          "sweep_left": 120,
+          "sweep_right": 131,
           "top": 121,
           "bottom": 126
         },
         "overlap": {
-          "left": 100,
-          "right": 103,
+          "left": 120,
+          "right": 123,
           "top": 121,
           "bottom": 126
         },
@@ -2490,29 +2485,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            88,
-            88
+            108,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             125,
             139
           ],
           "raster": [
-            88,
-            103,
+            108,
+            123,
             117,
             131
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32573,
-          "screen_column": 14,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 19,
           "screen_codes": [
             254,
             255
@@ -2522,8 +2517,8 @@
             6
           ],
           "raster": [
-            104,
-            111,
+            124,
+            131,
             121,
             126
           ],
@@ -2532,12 +2527,12 @@
       },
       "frames": {
         "before": {
-          "frame": 191,
+          "frame": 903,
           "player": {
-            "x": 88,
+            "x": 106,
             "y": 125,
-            "hull_before": 10,
-            "hull_after": 10,
+            "hull_before": 2,
+            "hull_after": 2,
             "life": 3,
             "cooldown": 0
           },
@@ -2545,59 +2540,59 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 104,
+            "logical_x": 124,
             "logical_y": 116,
-            "raster_x": 104,
-            "physical_row_pointer": 34088,
+            "raster_x": 124,
+            "physical_row_pointer": 33888,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 192,
+          "frame": 904,
           "player": {
-            "x": 88,
+            "x": 108,
             "y": 125,
-            "hull_before": 10,
-            "hull_after": 8,
-            "life": 3,
+            "hull_before": 2,
+            "hull_after": 0,
+            "life": 2,
             "cooldown": 25
           },
           "projectile": {
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 102,
+            "logical_x": 122,
             "logical_y": 116,
-            "raster_x": 100,
-            "physical_row_pointer": 34088,
+            "raster_x": 120,
+            "physical_row_pointer": 33888,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 193,
+          "frame": 905,
           "player": {
-            "x": 88,
-            "y": 124,
-            "hull_before": 8,
-            "hull_after": 8,
-            "life": 3,
+            "x": 108,
+            "y": 125,
+            "hull_before": 0,
+            "hull_after": 0,
+            "life": 2,
             "cooldown": 24
           },
           "projectile": {
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 102,
+            "logical_x": 122,
             "logical_y": 116,
-            "raster_x": 100,
-            "physical_row_pointer": 34048,
-            "collision_or_backing": 0
+            "raster_x": 120,
+            "physical_row_pointer": 33848,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 26880,
-        "gate_headroom": 5688,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -2620,10 +2615,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7578,
-        "sha256": "c72fe4ab49abc835f7e7c3cf0361041049527714239147f47bd89578a573b9fe"
+        "width": 768,
+        "height": 192,
+        "bytes": 3150,
+        "sha256": "a31a7236033892eb7ac2d8e6f48db4b64a172ad103cad53be3b46c453e1df305"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-middle.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-middle-broadside-compositor.jsonl"
@@ -2637,8 +2632,8 @@
       "expected_hit": true,
       "collision_decision": {
         "branch": "player_aabb_hit",
-        "pc": 36478,
-        "clock": 25353275
+        "pc": 35716,
+        "clock": 56902341
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -2647,24 +2642,24 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 96,
-          "right": 111,
+          "left": 122,
+          "right": 137,
           "top": 107,
           "bottom": 121
         },
         "bolt": {
-          "previous_left": 112,
-          "previous_right": 119,
-          "current_left": 108,
-          "current_right": 115,
-          "sweep_left": 108,
-          "sweep_right": 119,
+          "previous_left": 140,
+          "previous_right": 147,
+          "current_left": 136,
+          "current_right": 143,
+          "sweep_left": 136,
+          "sweep_right": 147,
           "top": 121,
           "bottom": 126
         },
         "overlap": {
-          "left": 108,
-          "right": 111,
+          "left": 136,
+          "right": 137,
           "top": 121,
           "bottom": 121
         },
@@ -2674,29 +2669,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            96,
-            96
+            122,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             115,
             129
           ],
           "raster": [
-            96,
-            111,
+            122,
+            137,
             107,
             121
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32573,
-          "screen_column": 16,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 23,
           "screen_codes": [
             254,
             255
@@ -2706,8 +2701,8 @@
             6
           ],
           "raster": [
-            112,
-            119,
+            140,
+            147,
             121,
             126
           ],
@@ -2716,9 +2711,9 @@
       },
       "frames": {
         "before": {
-          "frame": 187,
+          "frame": 671,
           "player": {
-            "x": 96,
+            "x": 120,
             "y": 115,
             "hull_before": 10,
             "hull_after": 10,
@@ -2729,17 +2724,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 112,
+            "logical_x": 140,
             "logical_y": 116,
-            "raster_x": 112,
-            "physical_row_pointer": 33088,
+            "raster_x": 140,
+            "physical_row_pointer": 33128,
             "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 188,
+          "frame": 672,
           "player": {
-            "x": 96,
+            "x": 122,
             "y": 115,
             "hull_before": 10,
             "hull_after": 8,
@@ -2750,17 +2745,17 @@
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 110,
+            "logical_x": 138,
             "logical_y": 116,
-            "raster_x": 108,
-            "physical_row_pointer": 33088,
+            "raster_x": 136,
+            "physical_row_pointer": 33128,
             "collision_or_backing": 1
           }
         },
         "after": {
-          "frame": 189,
+          "frame": 673,
           "player": {
-            "x": 96,
+            "x": 120,
             "y": 114,
             "hull_before": 8,
             "hull_after": 8,
@@ -2771,17 +2766,17 @@
             "slot": 1,
             "owner": 1,
             "state": 3,
-            "logical_x": 110,
+            "logical_x": 138,
             "logical_y": 116,
-            "raster_x": 108,
-            "physical_row_pointer": 34128,
-            "collision_or_backing": 0
+            "raster_x": 136,
+            "physical_row_pointer": 33088,
+            "collision_or_backing": 1
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 25991,
-        "gate_headroom": 6577,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -2804,10 +2799,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 7577,
-        "sha256": "57f5d904907f966d4d47d5ac1ca95f9ffad8dca85d7a7b3576cfbe22a196c333"
+        "width": 768,
+        "height": 192,
+        "bytes": 2877,
+        "sha256": "5ed86bd6b204a3fa0acf8b770c38952b2f45e01e92e05cbfad9585302583d35e"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-bottom.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-bottom-broadside-compositor.jsonl"
@@ -2821,8 +2816,8 @@
       "expected_hit": false,
       "collision_decision": {
         "branch": "player_aabb_miss",
-        "pc": 36480,
-        "clock": 31933726
+        "pc": 35718,
+        "clock": 57364470
       },
       "raster_geometry": {
         "rule": "inclusive swept-AABB",
@@ -2831,18 +2826,18 @@
           "bolt": "cached physical row pointer + displayed LMS + screen codes + glyph rows"
         },
         "player": {
-          "left": 96,
-          "right": 111,
+          "left": 98,
+          "right": 113,
           "top": 127,
           "bottom": 141
         },
         "bolt": {
-          "previous_left": 92,
-          "previous_right": 99,
-          "current_left": 92,
-          "current_right": 99,
-          "sweep_left": 92,
-          "sweep_right": 99,
+          "previous_left": 112,
+          "previous_right": 119,
+          "current_left": 112,
+          "current_right": 119,
+          "sweep_left": 112,
+          "sweep_right": 119,
           "top": 121,
           "bottom": 126
         },
@@ -2853,29 +2848,29 @@
         "player": {
           "valid": 1,
           "hpos": [
-            96,
-            96
+            98,
+            0
           ],
           "size": [
             1,
-            1
+            0
           ],
           "pmg_dma": [
             135,
             149
           ],
           "raster": [
-            96,
-            111,
+            98,
+            113,
             127,
             141
           ]
         },
         "bolt": {
           "valid": 1,
-          "display_list": 32528,
-          "display_instruction": 32573,
-          "screen_column": 11,
+          "display_list": 32529,
+          "display_instruction": 32571,
+          "screen_column": 16,
           "screen_codes": [
             254,
             255
@@ -2885,8 +2880,8 @@
             6
           ],
           "raster": [
-            92,
-            99,
+            112,
+            119,
             121,
             126
           ],
@@ -2895,10 +2890,10 @@
       },
       "frames": {
         "before": {
-          "frame": 372,
+          "frame": 684,
           "player": {
             "x": 96,
-            "y": 136,
+            "y": 135,
             "hull_before": 8,
             "hull_after": 8,
             "life": 3,
@@ -2908,17 +2903,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 94,
+            "logical_x": 114,
             "logical_y": 116,
-            "raster_x": 92,
-            "physical_row_pointer": 33728,
-            "collision_or_backing": 1
+            "raster_x": 112,
+            "physical_row_pointer": 33968,
+            "collision_or_backing": 0
           }
         },
         "contact": {
-          "frame": 373,
+          "frame": 685,
           "player": {
-            "x": 96,
+            "x": 98,
             "y": 135,
             "hull_before": 8,
             "hull_after": 8,
@@ -2929,17 +2924,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 92,
+            "logical_x": 112,
             "logical_y": 116,
-            "raster_x": 92,
-            "physical_row_pointer": 33688,
-            "collision_or_backing": 1
+            "raster_x": 112,
+            "physical_row_pointer": 33928,
+            "collision_or_backing": 0
           }
         },
         "after": {
-          "frame": 374,
+          "frame": 686,
           "player": {
-            "x": 96,
+            "x": 100,
             "y": 135,
             "hull_before": 8,
             "hull_after": 8,
@@ -2950,17 +2945,17 @@
             "slot": 1,
             "owner": 1,
             "state": 2,
-            "logical_x": 90,
+            "logical_x": 110,
             "logical_y": 116,
-            "raster_x": 88,
-            "physical_row_pointer": 33688,
+            "raster_x": 108,
+            "physical_row_pointer": 33928,
             "collision_or_backing": 0
           }
         }
       },
       "timing": {
-        "maximum_wall_cycles": 26053,
-        "gate_headroom": 6515,
+        "maximum_wall_cycles": 29852,
+        "gate_headroom": 2716,
         "missed_frames": 0,
         "extra_vbi_boundaries": 0,
         "physical_overruns": 0
@@ -2983,10 +2978,10 @@
           "bolt_sweep": "red"
         },
         "overlay_asserted_against_physical_oracle": true,
-        "width": 1008,
-        "height": 240,
-        "bytes": 6171,
-        "sha256": "1e3c1c6f3ab7dd9951d252d7429d588f1fd5c148a647c4215bac103465ecf472"
+        "width": 768,
+        "height": 192,
+        "bytes": 2739,
+        "sha256": "73911a99a89772b885ff0f15383b94ee764aebca7a21519bb0bbdf633d2020c1"
       },
       "raw_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-near.csv",
       "compositor_trace": "build/runtime-wall-trace/capital-player-atr-2-hostile-near-broadside-compositor.jsonl"
@@ -2994,32 +2989,6 @@
   ],
   "passed": true,
   "durable_evidence": true,
-  "source_report_sha256": "8cd1de2834bc6cabdcc1611984d2af84768a1b5e7004ebb4dddaf7c771abdbbb",
-  "provenance": "independent physical oracle; not a byte copy of the build report",
-  "brand_transfer": {
-    "runtime_sessions_regenerated": false,
-    "basis": "The linked collision module and every executable gameplay module are byte-identical to the pre-rebrand checkpoint.",
-    "previous_artifacts": {
-      "void-strike-65-boot.bin": {
-        "path": "dist/void-strike-65-boot.bin",
-        "bytes": 20608,
-        "sha256": "3f7f1a9682c6dd80757cec020da8de6aff7165ea52dd354f10f2a54273f7d913"
-      },
-      "void-strike-65.xex": {
-        "path": "dist/void-strike-65.xex",
-        "bytes": 21399,
-        "sha256": "a90bee1db299f75e2faa0f69a07f1a2674d6c2c31cc6adef0ad2edd2bf4777e3"
-      },
-      "void-strike-65.atr": {
-        "path": "dist/void-strike-65.atr",
-        "bytes": 92176,
-        "sha256": "0cf4bd874465573cac888050e8639c783a6de95b60891e0984b735e5043700e7"
-      },
-      "void-strike-65-manifest.json": {
-        "path": "dist/void-strike-65-manifest.json",
-        "bytes": 821945,
-        "sha256": "ae316bcaed2a95033a8fba2a7e3a5796810999a6e23dd3b8bd05b6e8554678a6"
-      }
-    }
-  }
+  "source_report_sha256": "5338d3ff2d95f413fe6f64016a299173f8f6571744e01345c328de42075092f3",
+  "provenance": "independent physical oracle; not a byte copy of the build report"
 }

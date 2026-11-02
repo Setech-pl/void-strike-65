@@ -90,7 +90,7 @@ w otwartej przestrzeni i podczas przelotu korytarzem.
 | --- | --- |
 | Joystick, port 1 | Ruch |
 | Fire | Strzał |
-| Fire + joystick do przodu, trzymane 1,5 s, w walce z bossem | VOID LANCE, gdy jest gotowa |
+| Fire + joystick do przodu, trzymane 1 s, w walce z bossem | VOID LANCE, gdy jest gotowa |
 | Spacja | Pauza |
 | Spacja lub Fire, na ekranie startowym | Pominięcie ekranu tytułowego |
 
@@ -276,16 +276,20 @@ każdego bossa przypomina, jak go oddać: `VOID LANCE: HOLD FIRE+FORWARD`
   robi się zielony i rozlega się dźwięk. Znacznik pod bossem pokazuje, gdzie
   uderzy lanca: pełny celownik nad modułem, który może zniszczyć, pusty
   znacznik nad czymkolwiek innym.
-- **Ładowanie.** Trzymaj Fire i pchnij joystick do przodu przez 1,5 s. Myśliwiec
-  zwalnia o połowę i w miarę ładowania rozjaśnia się aż do bieli. Puść któreś
-  z nich, a ładowanie przepada; nic innego go nie przerywa. Zwykłe strzały
-  lecą dalej, kiedy ładujesz.
-- **Strzał.** Promień niszczy jeden moduł nad Twoim myśliwcem, niezależnie od
-  tego, ile trafień mu zostało. Nigdy nie trafia rdzenia ani niczego, czego
-  Twoje zwykłe strzały nie mogłyby w tej chwili uszkodzić: pancerza, osłony,
-  zasilanego pola.
-- **Pudło nic nie kosztuje.** Oddany nad pustym miejscem promień leci, ale
-  lanca zostaje: myśliwiec dalej jest zielony. Ustaw się i spróbuj jeszcze raz.
+- **Ładowanie.** Trzymaj Fire i joystick do przodu przez 1 s (50 klatek PAL).
+  Ruch do przodu zwalnia o połowę, a ruch w bok zachowuje pełną prędkość.
+  Myśliwiec rozjaśnia się ku bieli. Puszczenie któregoś wejścia anuluje
+  ładowanie. Zwykłe strzały ustają podczas celowania i wracają sekundę po
+  wystrzeleniu torpedy. Jeśli anulujesz, nadal trzymając Fire, puść Fire przed
+  wznowieniem zwykłego ostrzału.
+- **Strzał.** Torpeda leci do namierzonego modułu nad myśliwcem i niszczy go
+  niezależnie od pozostałych trafień. Nie wybiera rdzenia, pancerza, osłony ani
+  zasilanego pola, których zwykłe strzały nie mogą w tej chwili uszkodzić.
+- **Czekanie na cel.** Nad pustą przestrzenią lub niedostępnym modułem pełne
+  naładowanie czeka, dopóki trzymasz Fire i joystick do przodu. Ustaw się pod
+  pełnym celownikiem, aby wystrzelić, albo puść wejście, aby anulować. Wskaźnik
+  lancy pozostaje pełny do zniszczenia celu. Jeśli namierzony cel zniknie w
+  czasie lotu torpedy, zachowujesz lancę.
 - **Jedna naraz.** Po trafieniu następna lanca jest gotowa po 25 s.
   Niewykorzystana nie przechodzi na następnego bossa.
 

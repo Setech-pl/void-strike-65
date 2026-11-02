@@ -6,6 +6,16 @@ solid PMG pickup. Exact address ownership is in [memory-map.md](memory-map.md), 
 CPU/RAM figures in [STATUS.md](STATUS.md), and historical experiments in
 [history/](history/) and [diagnostics/](diagnostics/).
 
+## v0.4.0 boot record packing (2026-11-02)
+
+The reader's boot record now uses the existing stage-2 LZ decoder instead
+of RAW transport. Its linked 1512 bytes and $A000 destination are unchanged.
+The payload packs to 1329 bytes; with the existing 21-byte record footer it
+occupies 11 instead of 12 sectors. Every other record keeps its sector count,
+and the total falls 214→213 sectors. No runtime instruction, reservation,
+C/ASM boundary or loading path is added. See the
+[per-record evidence](diagnostics/v040-milestone/boot-packing.json).
+
 ## Hybrid C foundation — 2026-09-15
 
 **Hybrid C Director is owner-accepted and is now the project foundation.**

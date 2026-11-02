@@ -1,0 +1,188 @@
+{
+  "cause": "Host oracle scanned the first126/127 pair in a row for every slot, mistaking the allied footprint for the hostile one when both share a row. Published footprint tokens20 and30 identify separate pairs; old physical column19 is incorrectly shared.",
+  "event": {
+    "frame": 729,
+    "host_frame": 1600,
+    "clock": 56937469,
+    "event": "erase_begin",
+    "slot": 1,
+    "address": [
+      33437,
+      33438
+    ],
+    "cell": [
+      254,
+      255
+    ],
+    "orphan_codes": 0,
+    "pmg_tables": [
+      168,
+      240,
+      64,
+      192,
+      64,
+      208,
+      3,
+      76,
+      149,
+      56,
+      192,
+      128
+    ],
+    "player_physical": {
+      "valid": 1,
+      "hpos": [
+        124,
+        0
+      ],
+      "size": [
+        1,
+        0
+      ],
+      "pmg_dma": [
+        96,
+        110
+      ],
+      "raster": [
+        124,
+        139,
+        88,
+        102
+      ]
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "owner": 0,
+        "state": 2,
+        "x": 124,
+        "y": 108,
+        "raster_x": 124,
+        "raster_y": 108,
+        "row_pointer": 33408,
+        "previous_token": 20,
+        "backing": [
+          0,
+          0
+        ],
+        "footprint_address": [
+          33427,
+          33428
+        ],
+        "footprint_cell": [
+          126,
+          127
+        ],
+        "physical": {
+          "valid": 1,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 19,
+          "screen_codes": [
+            126,
+            127
+          ],
+          "glyph_rows": [
+            1,
+            6
+          ],
+          "raster": [
+            124,
+            131,
+            113,
+            118
+          ],
+          "cache_top": 113
+        }
+      },
+      {
+        "slot": 1,
+        "owner": 1,
+        "state": 2,
+        "x": 166,
+        "y": 108,
+        "raster_x": 164,
+        "raster_y": 108,
+        "row_pointer": 33408,
+        "previous_token": 30,
+        "backing": [
+          0,
+          0
+        ],
+        "footprint_address": [
+          33437,
+          33438
+        ],
+        "footprint_cell": [
+          254,
+          255
+        ],
+        "physical": {
+          "valid": 1,
+          "display_list": 32529,
+          "display_instruction": 32568,
+          "screen_column": 19,
+          "screen_codes": [
+            126,
+            127
+          ],
+          "glyph_rows": [
+            1,
+            6
+          ],
+          "raster": [
+            124,
+            131,
+            113,
+            118
+          ],
+          "cache_top": 113
+        }
+      },
+      {
+        "slot": 2,
+        "owner": 0,
+        "state": 0,
+        "x": 0,
+        "y": 0,
+        "raster_x": 0,
+        "raster_y": 0,
+        "row_pointer": 0,
+        "previous_token": 0,
+        "backing": [
+          0,
+          0
+        ],
+        "footprint_address": [
+          0,
+          0
+        ],
+        "footprint_cell": [
+          0,
+          0
+        ],
+        "physical": {
+          "valid": 0,
+          "display_list": 0,
+          "display_instruction": 0,
+          "screen_column": 0,
+          "screen_codes": [
+            0,
+            0
+          ],
+          "glyph_rows": [
+            0,
+            0
+          ],
+          "raster": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "cache_top": 0
+        }
+      }
+    ]
+  }
+}

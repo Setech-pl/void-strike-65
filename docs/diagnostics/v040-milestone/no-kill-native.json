@@ -1,0 +1,109 @@
+{
+  "classification": "Real authored-wave admission omission on a native NORMAL no-fire route; host EASY/MEDIUM assertion remains open. Exact introduction not established.",
+  "command": "VS65_L2_SESSION=v040-no-kill-D VS65_L2_POLICY=neutral VS65_SMOKE_FIRE_DELAY=10000 DFTRACE_HOLD_PLAYER_LIVES=3 node scripts/runtime-wall-trace.mjs --artifacts=build/level-1-s0 --smoke-frames=5000 --smoke-difficulty=D --hit-trace --atari800-source=build/atari800-trace",
+  "runs": [
+    {
+      "difficulty": 0,
+      "csvSha256": "e7fb83482b0c1684769175302761e9453beb366cab8326c1f266f4f3489b34ed",
+      "fighterShotFrames": 0,
+      "sectors": [
+        {
+          "sector": 3,
+          "frames": 300,
+          "range": [
+            3087,
+            3386
+          ],
+          "heavyAdmissions": [
+            3088
+          ],
+          "states": [
+            0,
+            1
+          ]
+        },
+        {
+          "sector": 4,
+          "frames": 585,
+          "range": [
+            3387,
+            3971
+          ],
+          "heavyAdmissions": [
+            3734
+          ],
+          "states": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sector": 5,
+          "frames": 500,
+          "range": [
+            3972,
+            4471
+          ],
+          "heavyAdmissions": [
+            4339
+          ],
+          "states": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "difficulty": 1,
+      "csvSha256": "dd9672fff71da4aef88985e3c0d972fac0b2137f314c2704dd6e9c22a21ae0fe",
+      "fighterShotFrames": 0,
+      "sectors": [
+        {
+          "sector": 3,
+          "frames": 266,
+          "range": [
+            2822,
+            3087
+          ],
+          "heavyAdmissions": [
+            2823
+          ],
+          "states": [
+            0,
+            1
+          ]
+        },
+        {
+          "sector": 4,
+          "frames": 523,
+          "range": [
+            3088,
+            3610
+          ],
+          "heavyAdmissions": [
+            3463
+          ],
+          "states": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sector": 5,
+          "frames": 468,
+          "range": [
+            3611,
+            4078
+          ],
+          "heavyAdmissions": [],
+          "states": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

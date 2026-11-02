@@ -166,6 +166,14 @@ The detailed boundary, ABI and placement contract is
 
 ---
 
+## Balance
+
+Balance tuning (speeds, HP, cadence and pickup rates) is out of scope for
+feature and bug tasks unless the feature cannot be judged without it. Record
+balance observations in `docs/balance-backlog.md` for M8 hardware tuning.
+
+---
+
 ## Gate policy
 
 Owner decision, 2026-10-30. This section takes precedence over conflicting

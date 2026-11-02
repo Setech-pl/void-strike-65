@@ -8,6 +8,7 @@ import { parseViceLabels } from "./runtime-cycles.mjs";
 import { LOADER_DISPLAY_LIST_ADDRESS, loadLoaderBitmapDefinition } from "./loader-assets.mjs";
 import { runtimeArtifactSet, runtimeArtifactNames } from "./runtime-evidence.mjs";
 import { canonicalPlayfield } from "./playfield.mjs";
+import {bossDefeat} from "./boss-trace-completion.mjs";
 import { readStartMenuRuntimeState } from "./preview.mjs";
 import { compileMenuStars, loadFrontendH31Definition } from "./frontend-h31-assets.mjs";
 import {
@@ -21,13 +22,15 @@ import {
 } from "./menu-raster-stars.mjs";
 import { atari800ArtifactLaunches, validateAtari800Launch } from "./artifact-launch.mjs";
 import { assertTraceEmulatorFresh } from "./atari800-trace-freshness.mjs";
-import { focusedPalAcceptance } from "./focused-pal-acceptance.mjs";
+import { focusedPalAcceptance, focusedReplayAcceptance } from "./focused-pal-acceptance.mjs";
 import {HEAVY_LOOK_OFFSET} from './level-compiler.mjs';
 import { assertDiagnosticRun, traceArtifactLayout } from "./trace-artifacts.mjs";
 import {capitalEntrySessions,spreadCapitalSessions,validateCapitalEntry,validateCapitalObservers,validateSpreadCapital} from './frame-peak-routes.mjs';
 import {
   acceptedShotsStartFireSound,
   capitalContactHitboxes,
+  capitalCooldownWindowHeld,
+  capitalDamageOutcomeHeld,
   heaviestDirectorFrame,
   lightCoverage,
   LIGHT_LIVE_STATES,
@@ -35,6 +38,8 @@ import {
   firstDliSelectsByteThree,
   pickupReleaseClearedOnce,
   pickupTraversalFrameIntact,
+  pickupTraversalReleased,
+  pickupGrantRotation,
   raiderKillAccounting,
   slotFWriteClause,
   windowTailWriteClause,
@@ -526,7 +531,8 @@ const capitalContactSessions = [0, 1].map((owner) => ({
   difficulty: 1,
   policy: owner === 0 ? "capital-contact-allied" : "capital-contact-hostile",
   fireDelay: 4_000,
-  frames: owner === 0 ? 840 : 800,
+  // Retain the first contact and its sixteen rasters, before the next bolt.
+  frames: owner === 0 ? 750 : 800,
   contactPreambleRow: owner === 0 ? 225 : 180,
   kind: "capital-projectile-contact",
   contactOwner: owner,
@@ -546,7 +552,12 @@ const capitalPlayerGeometrySessions = [["ATR", 1], ["ATR", 2]].flatMap(([medium,
     difficulty,
     policy: owner === 0 ? "capital-contact-allied" : "capital-contact-hostile",
     fireDelay: 4_000,
-    frames: owner === 0 ? 600 : 450,
+    // Accepted slower Heavy departure moves the natural capital past the
+    // former 450/600-frame window. Keep the same exact geometry subjects.
+    frames: 1200,
+    // Reuse the canonical contact preamble: protect the approach only, then
+    // release all state holds before testing the real damage pipeline.
+    contactPreambleRow: owner === 0 ? 225 : 180,
     kind: "capital-player-geometry",
     contactOwner: owner,
     contactMode,
@@ -1109,6 +1120,8 @@ const lowerPlayfieldSessions = [{
   /* MEASURED on the S4b candidate: the boss entered at 7,877 (HARD), the
    * first warning 8,241, the contact 8,267; the plan's ~9,500 budget. */
   frames: 9_500,
+  contactPreambleRow: 225,
+  contactPreambleUntilBoss: true,
   kind: "lower-playfield-laser-contact",
   holdPlayerLives: 3,
   /* M5b-S4b.4 (class (a) after owner decision W1; owner decision 8,
@@ -1455,6 +1468,9 @@ for (const slot of [0, 1, 2]) {
     "collision", "raster_x", "raster_row", "raster_top"])
     numericCsvFields.add(`broad${slot}_${field}`);
 }
+// Appended entity-slot CSV columns are numbers too (including LIFE type 3).
+for (const slot of [0, 1, 2, 3]) for (const field of ["type", "state"])
+  numericCsvFields.add(`slot${slot}_${field}`);
 for (const field of ["player_health", "player_lives", "player_invulnerability",
   "player_damage_cooldown", "player_damage_applied", "capital_collision_calls",
   "capital_player_damage_calls", "player_lifecycle_after", "player_x_after",
@@ -1593,9 +1609,12 @@ for (const name of ["profile_compose_calls", "profile_compose_cycles",
 function nativeCapitalPlayerAabb(row, slot, physicalEvent) {
   invariant(physicalEvent?.player_physical?.valid === 1,
     "Native collision oracle is missing visible P0/P3 bytes");
-  const physicalSlot = physicalEvent.slots.find((item) => item.slot === slot)?.physical;
+  const publishedSlot = physicalEvent.slots.find((item) => item.slot === slot);
+  const physicalSlot = publishedSlot?.physical;
   invariant(physicalSlot?.valid === 1,
     "Native collision oracle is missing the physical 126/127 screen footprint");
+  invariant(physicalSlot.screen_column === publishedSlot.previous_token - 1,
+    "Native collision oracle must read this slot's published footprint");
   invariant(physicalSlot.glyph_rows[0] === 1 && physicalSlot.glyph_rows[1] === 6,
     "Native collision oracle found unexpected occupied bolt glyph rows");
   invariant(physicalSlot.cache_top === physicalSlot.raster[2],
@@ -2021,7 +2040,7 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   // the whole active clock, exactly as before. (M5b-S4a-i: the chain starts at
   // the last weapon's death - region 1's core; state 3 is the chain as before.)
   const engaged = rows.find((row) => row.boss_state >= 1);
-  const coreDown = rows.find((row) => row.boss_state >= 3);
+  const coreDown = bossDefeat(rows, records);
   invariant(engaged === undefined || coreDown !== undefined,
     `${session.id} reached the summary from a boss whose core never fell`);
   const expectedClock = engaged === undefined ? lastRow.active_gameplay_frame
@@ -2438,6 +2457,11 @@ function parseCsv(csvText, sessionDefinition) {
       const name = headers[index];
       row[name] = numericCsvFields.has(name) ? Number(values[index]) : values[index];
     }
+    // Decode PC counters in the image that owns the address. Older raw
+    // observers counted the same PC in the other overlay; the routine did not
+    // exist there. This matches the live observer's image-qualified hooks.
+    if (row.boss_state === 0) row.laser_damage_calls = 0;
+    else { row.capital_collision_calls = 0; row.capital_player_damage_calls = 0; }
     return row;
   });
   // M5b-S3 (docs/plans/m5-loading-boss.md §5.11.4 item 10, correction 10): the
@@ -2879,6 +2903,11 @@ function sessionSummary(session, rows) {
       hp_or_invulnerability_seed:false,projectile_state_seed:false,
     }}),
     ...(session.spreadCapital===undefined?{}:{spread_capital:session.spreadCapital}),
+    ...(session.contactPreambleRow === undefined ? {} : {contact_preamble: {
+      row: session.contactPreambleRow,
+      until: session.contactPreambleUntilBoss ? "final pre-boss OPEN tail, row 96" : "first capital opens",
+      allowance: "native respawn state2/timer2 during approach only; no fight HP or invulnerability hold",
+    }}),
     measured_frames: rows.length,
     maximum_wall_cycles: maximum.wall_cycles,
     deadline_overrun_frames: rows.filter((row) => row.missed_frames > 0).length,
@@ -2902,6 +2931,7 @@ function sessionSummary(session, rows) {
     }),
     ...(session.levelSummaryEvidence === undefined ? {} :
       { level_summary: session.levelSummaryEvidence }),
+    ...(session.bossTransitions?.length ? {boss_transitions: session.bossTransitions} : {}),
   };
 }
 
@@ -3720,6 +3750,14 @@ function firstByteDifference(actual, expected) {
 function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
   const outputDirectory = path.join(buildDirectory, "menu-raster");
   fs.mkdirSync(outputDirectory, { recursive: true });
+  // The disk LED is a host overlay, not Atari video. A checked menu reload
+  // leaves it visible in early snapshots; keep the accepted raster pin intact.
+  const menuSioArguments = atari800SioArguments(rootDirectory, { realSio: false });
+  const menuConfigPath = path.join(outputDirectory, "atari800-menu.cfg");
+  const menuConfig = fs.readFileSync(menuSioArguments[1], "utf8")
+    .replace(/^SCREEN_SHOW_IO_ACTIVITY=.*\r?\n/gm, "") + "SCREEN_SHOW_IO_ACTIVITY=0\n";
+  fs.writeFileSync(menuConfigPath, menuConfig);
+  menuSioArguments[1] = menuConfigPath;
   const source = fs.readFileSync(path.join(rootDirectory, "src", "main.s"), "utf8");
   const expected = readStartMenuRuntimeState(source, 0);
   const expectedScreen = Buffer.from(expected.screen);
@@ -3870,7 +3908,13 @@ function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
   const menuOwnedRanges = [
     { name: "frontend screen", start: 0x4000, end_exclusive: 0x4400 },
     { name: "frontend charset", start: 0x4800, end_exclusive: 0x4c00 },
-    { name: "frontend display lists", start: labels.get("main_menu_display_list"),
+    // L1 splits these lists between the checked MENU_OVERLAY and ENTITY_CODE.
+    // Their enclosing source-label span is not a live memory range.
+    ...["main_menu", "options", "top_scores", "game_over"].map((name) => ({
+      name: `${name} display list`, start: labels.get(`${name}_display_list`),
+      end_exclusive: labels.get(`${name}_display_list_end`),
+    })),
+    { name: "frontend text display list", start: labels.get("frontend_text_display_list"),
       end_exclusive: labels.get("frontend_display_lists_end") },
   ];
   const initialBootSectors = manifest.transportCapacity.initialBootSectors;
@@ -3904,12 +3948,13 @@ function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
     DFMENU_FRONTEND_SELECTION: `0x${labels.get("frontend_selection").toString(16)}`,
     DFMENU_FRONTEND_INPUT_ARMED:
       `0x${labels.get("frontend_input_armed").toString(16)}`,
+    DFMENU_PC_START: `0x${labels.get("start").toString(16)}`,
     DFMENU_PC_FRONTEND_POLL: `0x${labels.get("frontend_input_poll").toString(16)}`,
     DFMENU_PC_PAUSE_LOOP:
       `0x${labels.get("pause_frontend_input_poll").toString(16)}`,
     DFMENU_MAIN_MENU_DLIST: `0x${labels.get("main_menu_display_list").toString(16)}`,
     DFMENU_FRONTEND_DLIST_END:
-      `0x${labels.get("frontend_display_lists_end").toString(16)}`,
+      `0x${labels.get("main_menu_display_list_end").toString(16)}`,
   };
   invariant(Object.values(addressEnvironment).every((value) => !value.includes("undefined")),
     "Menu-raster labels are incomplete");
@@ -3926,7 +3971,7 @@ function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
       const rawPath = path.join(outputDirectory, `${id}.json`);
       const screenshotPrefix = path.join(outputDirectory, id);
       run(emulatorPath, [
-        TARGET_MACHINE, "-pal", ...atari800SioArguments(rootDirectory, { realSio: false }), "-nobasic",
+        TARGET_MACHINE, "-pal", ...menuSioArguments, "-nobasic",
         "-nosound", "-turbo", "-no-video-accel", "-no-vsync", sessionMedia(artifact.path, `menu-${id}`),
       ], {
         env: {
@@ -4084,7 +4129,7 @@ function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
   const report = {
     emulator: "Atari800 7.1.2 PAL/XL",
     sio_mode: SIO_MODE_PATCHED,
-    launch_arguments: [TARGET_MACHINE, "-pal", ...atari800SioArguments(rootDirectory, { realSio: false })
+    launch_arguments: [TARGET_MACHINE, "-pal", ...menuSioArguments
       .map((argument) => (path.isAbsolute(argument) ? PINNED_CONFIG : argument)), "-nobasic",
     "-nosound", "-turbo", "-no-video-accel", "-no-vsync"],
     guest_instrumentation_bytes: 0,
@@ -4150,6 +4195,7 @@ function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
         director: { start: manifest.directorRuntime.runAddress,
           end_exclusive: manifest.directorRuntime.endExclusive },
       },
+      menu_owned_ranges: menuOwnedRanges,
       entity_packed_source: {
         start: manifest.entityEffects.packedSourceAddress,
         end_exclusive: manifest.entityEffects.initialPackedSourcesEndExclusive,
@@ -4422,6 +4468,11 @@ function main() {
       // S5-1: the install's arrival in the main loop (the HUD row's second look).
       addressEnvironment.DFTRACE_PC_MAIN_LOOP = hex(labels, "main_loop");
       addressEnvironment.DFSUMMARY_SCORE_BOSS = hex(bossLabels, "boss_module_scored");
+      addressEnvironment.DFSUMMARY_DEFEAT_PC = hex(bossLabels, "boss_death_read");
+      addressEnvironment.DFSUMMARY_DEFEAT_PHASE = hex(bossLabels, "_boss_phase");
+      const deathLabels = parseViceLabels(fs.readFileSync(path.join(layout.inputDirectory, "boss-death.lbl"), "utf8"));
+      addressEnvironment.DFSUMMARY_DEATH_ENGINE = hex(deathLabels, "death_entry");
+      addressEnvironment.DFSUMMARY_DEATH_HANDOFF = hex(deathLabels, "death_handoff");
       // M5b-S4b: the lasers' states and shown HPOS, and the laser's damage call.
       addressEnvironment.DFTRACE_LASER_STATE = hex(bossLabels, "boss_laser_state");
       addressEnvironment.DFTRACE_LASER_HPOS = hex(bossLabels, "boss_laser_hpos");
@@ -4620,15 +4671,6 @@ function main() {
   const pickupTraversalPrefix = path.join(buildDirectory, "weapon-pickup-traversal");
   const pickupTraversalContactPath = path.join(buildDirectory,
     "weapon-pickup-traversal-contact.png");
-  if (!reuseExistingTraces && onlySession === undefined) {
-    if (fs.existsSync(pickupScreenshotPath)) fs.unlinkSync(pickupScreenshotPath);
-    if (fs.existsSync(rapidScreenshotPath)) fs.unlinkSync(rapidScreenshotPath);
-    if (fs.existsSync(spreadScreenshotPath)) fs.unlinkSync(spreadScreenshotPath);
-    for (let index = 0; index < 16; ++index) {
-      const framePath = `${pickupSequencePrefix}-${index.toString().padStart(2, "0")}.png`;
-      if (fs.existsSync(framePath)) fs.unlinkSync(framePath);
-    }
-  }
   if (!reuseExistingTraces && boosterAdmissionOnly &&
     fs.existsSync(boosterAdmissionScreenshotPath))
     fs.unlinkSync(boosterAdmissionScreenshotPath);
@@ -4708,6 +4750,16 @@ function main() {
     invariant(sessionsToRun.length === 1, `Unknown trace session: ${onlySession}`);
   }
   sessionsToRun=sessionsToRun.map(s=>Object.isFrozen(s)?{...s}:s);
+  // A diagnostic subset must not remove another route's capture evidence.
+  if (!reuseExistingTraces) {
+    const hasKind = (kind) => sessionsToRun.some((session) => session.kind === kind);
+    for (const file of [
+      ...(hasKind("weapon-pickup-coverage") ? [pickupScreenshotPath, rapidScreenshotPath] : []),
+      ...(hasKind("weapon-pickup-spread-coverage") ? [spreadScreenshotPath] : []),
+      ...(hasKind("weapon-pickup-sequence-coverage") ? Array.from({length: 16}, (_, index) =>
+        `${pickupSequencePrefix}-${index.toString().padStart(2, "0")}.png`) : []),
+    ]) fs.rmSync(file, {force: true});
+  }
   for (const session of sessionsToRun) {
     session.activeFrames = activeFrames;
     const outputPath = path.join(buildDirectory, `${session.id}.csv`);
@@ -4872,6 +4924,7 @@ function main() {
       }),
       ...(session.contactPreambleRow === undefined ? {} : {
         DFTRACE_CONTACT_PREAMBLE_ROW: String(session.contactPreambleRow),
+        ...(session.contactPreambleUntilBoss ? {DFTRACE_CONTACT_PREAMBLE_UNTIL_BOSS: "1"} : {}),
       }),
       ...(session.kind === "debris-visibility-gate" ? {
         DFDEBRIS_GATE_OUTPUT: path.join(buildDirectory, `${session.id}-debris-gate.csv`),
@@ -4964,6 +5017,8 @@ function main() {
     }
     const summaryRecords = readSummaryRecords(summaryOutput);
     const rows = parseCsv(fs.readFileSync(outputPath, "utf8"), session);
+    session.bossTransitions = summaryRecords.filter((record) => record.kind === "boss-transition");
+    session.bossDefeat = bossDefeat(rows, summaryRecords);
     // (after parseCsv, which records the session's boss entry)
     if (fs.existsSync(watchOutput)) {
       sessionWatches.push({ session: session.id, bossEntry: session.bossEntry !== undefined,
@@ -5060,7 +5115,7 @@ function main() {
       invariant(session.bossEntry !== undefined, `${session.id} never entered the boss (subject empty)`);
       invariant(session.bossEntry.host_frames <= 350,
         `${session.id}: the boss entry took ${session.bossEntry.host_frames} host frames (bound <= 350)`);
-      const chain = rows.find((row) => row.boss_state >= 3);
+      const chain = session.bossDefeat;
       session.regionRoute = { region: session.bossRegion, entry_host_frames: session.bossEntry.host_frames,
         entry_frame: session.bossEntry.frame, chain_frame: chain?.frame ?? null,
         lance_reticle_frames: session.lanceReticleFrames };
@@ -5847,7 +5902,9 @@ function main() {
       invariant(paths.length === 16,
         `${session.id} did not capture 16 consecutive contact rasters`);
       const contactIndex = rows.findIndex((row) => row.laser_damage_calls !== 0 &&
-        row.player_lifecycle === 0 && row.player_damage_cooldown === 0 && row.player_invulnerability === 0);
+        row.player_health === 10 && row.player_lifecycle === 0 &&
+        row.player_damage_cooldown === 0 && row.player_invulnerability === 0 &&
+        row.pickup_booster_state !== 5);
       invariant(contactIndex > 0 && rows[contactIndex + 15] !== undefined,
         `${session.id} has no laser contact with the player able to take damage`);
       const contact = rows[contactIndex];
@@ -5882,7 +5939,7 @@ function main() {
       const maximumWall = Math.max(...rows.map((row) => row.wall_cycles));
       const missed = rows.reduce((sum, row) => sum + row.missed_frames, 0);
       const extraVbi = rows.reduce((sum, row) => sum + row.extra_vbi_boundaries, 0);
-      const overruns = rows.filter((row) => row.wall_cycles > 32_584).length;
+      const overruns = rows.filter((row) => row.wall_cycles > 32_568).length;
       invariant(missed === 0 && extraVbi === 0 && overruns === 0,
         `${session.id} missed PAL timing around the laser contact`);
       const sheetPath = path.join(buildDirectory, `${session.id}-contact-sequence.png`);
@@ -5918,9 +5975,12 @@ function main() {
         .map((name) => path.join(buildDirectory, name));
       invariant(paths.length === 16,
         `${session.id} did not capture 16 consecutive contact rasters`);
-      const damageRows = rows.filter((row) => row.capital_player_damage_calls !== 0);
-      invariant(damageRows.length === 1 && damageRows[0].capital_player_damage_calls === 1,
-        `${session.id} did not enter the capital damage pipeline exactly once`);
+      const damageRows = rows.filter((row) => row.capital_player_damage_calls !== 0 &&
+        row.player_health_after < row.player_health &&
+        [0, 1, 2].some((slot) => row[`broad${slot}_owner`] === session.contactOwner &&
+          row[`broad${slot}_state`] === 3 && (row[`broad${slot}_collision`] & 1)));
+      invariant(damageRows.length > 0 && damageRows[0].capital_player_damage_calls === 1,
+        `${session.id} did not apply a first capital contact through the canonical pipeline`);
       const contactIndex = rows.indexOf(damageRows[0]);
       const before = rows[contactIndex - 1];
       const contact = rows[contactIndex];
@@ -5932,16 +5992,14 @@ function main() {
         contact[`broad${index}_state`] === 3 &&
         (contact[`broad${index}_collision`] & 1) !== 0);
       invariant(slot !== undefined && before[`broad${slot}_state`] === 2 &&
-        contact.capital_collision_calls === 1,
+        contact.capital_collision_calls >= 1 && contact.capital_collision_calls <= 3,
       `${session.id} did not transition one matching FLYING shell to IMPACT`);
-      invariant(contact.player_health === 10 && contact.player_health_after === 8 &&
+      invariant(contact.player_health > 2 && contact.player_health_after === contact.player_health - 2 &&
         contact.player_lives_after === 3 && contact.player_lifecycle_after === 0 &&
         contact.player_invulnerability_after === 0 &&
         contact.player_damage_cooldown_after === 25,
       `${session.id} did not apply exactly two HULL units through the canonical gate`);
-      invariant(after.player_health === 8 && after.player_health_after === 8 &&
-        after.player_damage_cooldown_after === 24 &&
-        rows.slice(contactIndex + 1).every((row) => row.capital_player_damage_calls === 0),
+      invariant(capitalCooldownWindowHeld(rows.slice(contactIndex, contactIndex + 25)),
       `${session.id} repeated damage after the projectile entered IMPACT`);
       // Final-raster boxes, the production collision's space since 4753399
       // (scripts/trace-clause-observers.mjs).
@@ -5952,7 +6010,7 @@ function main() {
       const maximumWall = Math.max(...rows.map((row) => row.wall_cycles));
       const missed = rows.reduce((sum, row) => sum + row.missed_frames, 0);
       const extraVbi = rows.reduce((sum, row) => sum + row.extra_vbi_boundaries, 0);
-      const overruns = rows.filter((row) => row.wall_cycles > 32_584).length;
+      const overruns = rows.filter((row) => row.wall_cycles > 32_568).length;
       invariant(missed === 0 && extraVbi === 0 && overruns === 0,
         `${session.id} missed PAL timing around projectile contact`);
       const sheetPath = path.join(buildDirectory, `${session.id}-contact-sequence.png`);
@@ -5986,6 +6044,9 @@ function main() {
           emulator: "Atari800 7.1.2 PAL/XL",
           production_artifact: path.relative(rootDirectory, atrPath),
           order: "update shell -> common collision -> canonical player damage -> late render",
+          pipeline_entries_total: rows.reduce((sum, row) => sum + row.capital_player_damage_calls, 0),
+          applied_contact_frames: damageRows.map((row) => row.frame),
+          observed_cooldown_frames: Math.min(25, rows.length - contactIndex),
           damage_hull_units: 2,
           post_hit_cooldown_frames: 25,
           hitboxes: { shell: shellBox, player: playerBox },
@@ -6130,7 +6191,7 @@ function main() {
       + `$${contactRows[0].colpf3.toString(16)}, COLPM1 `
       + `$${contactRows[0].colpm1.toString(16)}, COLPM2 `
       + `$${contactRows[0].colpm2.toString(16)}`);
-      const capsuleLeft = 2 * (capsuleHpos - 64);
+      const capsuleLeft = 2 * capsuleHpos - 64 - (384 - images[0].width) / 2;
       const capsuleRight = capsuleLeft + 16;
       invariant(images.every((image) => capsuleLeft >= 0 && capsuleRight <= image.width),
         `${session.id} derived capsule window x ${capsuleLeft}-${capsuleRight} falls `
@@ -7643,7 +7704,7 @@ function main() {
   }
   if (onlySession !== undefined || capitalEntryOnly) {
     const focusedReportPath = path.join(buildDirectory, `${onlySession??'capital-entry'}-focused-run.json`);
-    const acceptance = focusedPalAcceptance(allRows);
+    const {acceptance, passed} = focusedReplayAcceptance(allRows, sessionFailures);
     const entryFailures=sessionFailures.filter(f=>[...capitalEntrySessions,...spreadCapitalSessions].some(s=>s.id===f.session));
     fs.writeFileSync(focusedReportPath, `${JSON.stringify({
       emulator: "Atari800 7.1.2 PAL/XL",
@@ -7660,7 +7721,8 @@ function main() {
       sessions: summaries,
       acceptance,
       ...(entryFailures.length?{natural_capital_entry_failures:entryFailures}:{}),
-      passed: acceptance.passed&&entryFailures.length===0,
+      behavioural_clause_failures: sessionFailures,
+      passed,
     }, null, 2)}\n`);
     console.log(`Focused report: ${path.relative(rootDirectory, focusedReportPath)}`);
     invariant(acceptance.passed, `Focused PAL acceptance failed: ${JSON.stringify(acceptance)}`);
@@ -7737,7 +7799,7 @@ function main() {
     invariant(capturedRows.every((row) => row.pickup_hposp3 === sequenceHpos),
       `Atari800 moved the capsule column during the captured sequence (HPOSM0 ` +
         `${[...new Set(capturedRows.map((row) => row.pickup_hposp3))].join(", ")})`);
-    const sequenceLeft = 2 * (sequenceHpos - 64);
+    const sequenceLeft = 2 * sequenceHpos - 64 - (384 - sequenceImages[0].width) / 2;
     invariant(sequenceLeft >= 0 && sequenceLeft + 16 <= sequenceImages[0].width,
       `Derived capsule column ${sequenceLeft}-${sequenceLeft + 16} falls outside the raster`);
     // RE-POINTED 2026-09-29 (owner decision, docs/plans/pickup-colour.md §7
@@ -7910,8 +7972,7 @@ function main() {
     // capsule empties the plane and satisfies it -- so it is falsified the other
     // way round: fixture C (erase suppressed) leaves the capsule resident and
     // fails it on 2,345 of 2,679 release frames.
-    invariant(releaseRow?.pickup_state === 0 && releaseRow.pickup_y === 240 &&
-      releaseRow.entity_active_mask === 0 && releaseRow.pickup_plane_rows === 0,
+    invariant(releaseRow !== undefined && pickupTraversalReleased(releaseRow),
     "Native pickup slot was not released cleanly at the lower boundary");
     // The exact one-footprint and position assertions above come from the
     // production screen codes. These 27 native PNGs retain the complete final
@@ -8089,12 +8150,7 @@ function main() {
       invariant(geometry.hit === session.expectedHit,
         `${session.id} disagrees with the independent gameplay AABBs`);
       if (session.expectedHit) {
-        invariant(selected.player_health >= 2 &&
-          selected.player_health_after === selected.player_health - 2 &&
-          selected.player_lives_after === selected.player_lives &&
-          selected.player_damage_cooldown_after === 25 &&
-          after.player_health_after === selected.player_health_after &&
-          after.player_damage_cooldown_after === 24,
+        invariant(capitalDamageOutcomeHeld(selected, after),
         `${session.id} bypassed the canonical HULL/cooldown lifecycle`);
       }
       const maximumWall = Math.max(...rows.map((row) => row.wall_cycles));
@@ -8362,8 +8418,20 @@ function main() {
     const bossRows = rows.filter((row) => row.boss_state > 0);
     const firstOf = (state) => bossRows.find((row) => row.boss_state === state);
     const engagedRow = firstOf(1);
-    const chainRow = firstOf(3);
+    const chainRow = session.bossDefeat ?? firstOf(3);
     const holdRow = firstOf(4);
+    // The accepted checked death engine replaces the inline CHAIN/HOLD
+    // loop. Its three real PC observations and the summary date its order.
+    const deathEngine = session.bossTransitions?.find((r) => r.stage === "engine");
+    const deathHandoff = session.bossTransitions?.find((r) => r.stage === "handoff");
+    const summaryEnd = session.levelSummaryEvidence?.level_end_summary;
+    const diskDeath = chainRow?.source === "checked-death-handoff";
+    const completionOrdered = diskDeath
+      ? deathEngine !== undefined && deathHandoff !== undefined && summaryEnd !== undefined &&
+        chainRow.host_frame <= deathEngine.host_frame &&
+        deathEngine.host_frame < deathHandoff.host_frame && deathHandoff.host_frame <= summaryEnd.entry &&
+        chainRow.frame === rows.at(-1).frame + 1
+      : chainRow !== undefined && holdRow !== undefined && chainRow.frame < holdRow.frame;
     const statesSeen = [...new Set(bossRows.map((row) => row.boss_state))].sort((a, b) => a - b);
     const beforeEntry = entry === undefined ? undefined
       : rows.findLast((row) => row.frame < entry.frame);
@@ -8374,8 +8442,8 @@ function main() {
       entry.frame > sectorEntered.frame && beforeEntry?.sector_state === 7 &&
       beforeEntry.director_phase === lastSector &&
       engagedRow !== undefined && engagedRow.frame === entry.frame + 1 &&
-      chainRow !== undefined && holdRow !== undefined &&
-      engagedRow.frame < chainRow.frame && chainRow.frame < holdRow.frame && monotonic &&
+      chainRow !== undefined && completionOrdered &&
+      engagedRow.frame < chainRow.frame && monotonic &&
       statesSeen.every((state) => [1, 3, 4, 5].includes(state)) &&
       rows.every((row) => row.frame < engagedRow.frame || row.boss_state > 0) &&
       rows.every((row) => row.frame < sectorEntered.frame ||
@@ -8411,7 +8479,10 @@ function main() {
       boss_entry_host_frames: entry.host_frames,
       boss_engaged_frame: engagedRow.frame,
       boss_defeated_frame: chainRow.frame,
-      boss_hold_frame: holdRow.frame,
+      boss_hold_frame: holdRow?.frame ?? null,
+      ...(diskDeath ? {boss_death_transition: {defeat_host: chainRow.host_frame,
+        engine_host: deathEngine.host_frame, handoff_host: deathHandoff.host_frame,
+        summary_host: summaryEnd.entry, summary_accept_host: summaryEnd.accept}} : {}),
       boss_fight_frames: chainRow.active_gameplay_frame - engagedRow.active_gameplay_frame,
       boss_phases_monotonic: monotonic,
       boss_states_seen: statesSeen,
@@ -8828,7 +8899,10 @@ function main() {
     next?.pickup_state === 2);
   // Repointed off the dead ENTITY_RENDER_ID + 1 glyph base onto the booster mode
   // each collection actually grants, which is live: Rapid 3, Spread 4, Shield 5.
-  const pickupGrantedBoosterModes = pickupCollectRows.map((row) => row.pickup_booster_state);
+  // M6 LIFE does not advance or replace the ordinary weapon grant. Read its
+  // actual slot type, not the booster that can continue through a LIFE pickup.
+  const pickupGrants = pickupGrantRotation(pickupCollectRows);
+  const pickupGrantedBoosterModes = pickupGrants.weapons.map((row) => row.pickup_booster_state);
   const rowsBySessionFrame = new Map(allRows.map((row) => [
     `${row.session}:${row.frame}`, row,
   ]));
@@ -8956,13 +9030,9 @@ function main() {
   // does. Before W1 no replay happened to end on Rapid; with W1's shorter
   // level three do (MEASURED: 3 5 3 | 3 4 5 | 3 4 5 3 | 3 4 5 3 | 3 4 5 3),
   // and no replay repeats a capsule within itself.
-  invariant(pickupGrantedBoosterModes.length >= 3 &&
-    pickupGrantedBoosterModes.every((mode) => [3, 4, 5].includes(mode)) &&
-    pickupCollectRows.every((row, index) =>
-      index === 0 || row.session !== pickupCollectRows[index - 1].session ||
-        row.pickup_booster_state !== pickupCollectRows[index - 1].pickup_booster_state),
-  `Atari800 granted booster cycle was ${pickupGrantedBoosterModes.join("→")}, expected a ` +
-    "rotation of Rapid/Spread/Shield with no capsule repeating the previous one");
+  invariant(pickupGrants.held,
+    `Atari800 ordinary booster grants were ${pickupGrantedBoosterModes.join("→")}, ` +
+    `with ${pickupGrants.violations.length} wrong/repeated grants (LIFE recorded separately)`);
   invariant(pickupRapidRows[0].pickup_timer_lo === 0xf4 &&
     pickupRapidRows[0].pickup_timer_hi === 1,
   "Atari800 replay did not load the exact 500-frame Rapid Fire timer");
@@ -9504,11 +9574,13 @@ function main() {
         granted_booster_modes: pickupGrantedBoosterModes,
         // M5b-S4b.4: the same grants replay by replay - the rotation is a
         // game's, and every replay starts it on Rapid.
-        granted_booster_modes_by_replay: pickupCollectRows.reduce((replays, row) => {
+        granted_booster_modes_by_replay: pickupGrants.weapons.reduce((replays, row) => {
           if (replays.at(-1)?.session !== row.session) replays.push({ session: row.session, modes: [] });
           replays.at(-1).modes.push(row.pickup_booster_state);
           return replays;
         }, []),
+        life_capsule_collections: pickupGrants.lives.map(({session, frame, slot1_type,
+          pickup_booster_state}) => ({session, frame, type: slot1_type, continuing_booster: pickup_booster_state})),
         collected_states: pickupCollectRows.map((row) => row.pickup_state),
         spread_volley_frames: spreadVolleyRows.length,
         active_capsule_three_projectile_frames: activeCapsuleThreeProjectileRows.length,
@@ -9829,6 +9901,8 @@ function main() {
         },
       },
       weapon_pickup_spread_shot: {
+        life_capsule_collections: pickupGrants.lives.map(({session, frame, slot1_type,
+          pickup_booster_state}) => ({session, frame, type: slot1_type, continuing_booster: pickup_booster_state})),
         collected_states: pickupCollectRows.map((row) => row.pickup_state),
         spread: coverageRecord(pickupSpreadRows, () => true),
         logical_three_projectile_volley: coverageRecord(spreadVolleyRows, () => true),

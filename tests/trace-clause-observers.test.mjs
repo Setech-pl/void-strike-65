@@ -4,11 +4,15 @@ import test from "node:test";
 import {
   acceptedShotsStartFireSound,
   capitalContactHitboxes,
+  capitalCooldownWindowHeld,
+  capitalDamageOutcomeHeld,
   DIRECTOR_EVENT_BITS,
   firstDliSelectsByteThree,
   heaviestDirectorFrame,
   pickupReleaseClearedOnce,
   pickupTraversalFrameIntact,
+  pickupTraversalReleased,
+  pickupGrantRotation,
   raiderKillAccounting,
 } from "../scripts/trace-clause-observers.mjs";
 
@@ -253,4 +257,53 @@ test("Director clause: a heaviest Director frame over the 32,568 DMA-on gate fai
   const verdict = heaviestDirectorFrame([directorRow(1, 32_569, 1 << 22, 1_000)], marginOf);
   assert.equal(verdict.held, false);
   assert.match(verdict.reason, /DMA-on 32569 is over 32568/);
+});
+
+
+test("capsule release permits unrelated debris but rejects a remaining capsule or foreign slot", () => {
+  const empty = {pickup_state: 0, pickup_y: 240, pickup_plane_rows: 0, entity_active_mask: 0, slot0_type: 0};
+  assert.equal(pickupTraversalReleased(empty), true);
+  assert.equal(pickupTraversalReleased({...empty, entity_active_mask: 1, slot0_type: 1}), true);
+  for (const broken of [{pickup_plane_rows: 16}, {entity_active_mask: 2}, {entity_active_mask: 4},
+    {entity_active_mask: 1, slot0_type: 2}, {pickup_state: 2}, {pickup_y: 238}])
+    assert.equal(pickupTraversalReleased({...empty, ...broken}), false);
+});
+
+
+test("ordinary weapon rotation ignores LIFE without accepting repeated or wrong weapon grants", () => {
+  const row = (type, mode = type + 3, session = 'a') => ({slot1_type: type, pickup_booster_state: mode, session});
+  const good = [row(0), row(3, 3), row(1), row(3, 0), row(2), row(0, 3, 'b')];
+  const result = pickupGrantRotation(good);
+  assert.equal(result.held, true);
+  assert.equal(result.lives.length, 2);
+  assert.deepEqual(result.weapons.map(r => r.pickup_booster_state), [3, 4, 5, 3]);
+  for (const bad of [[row(0), row(3, 3), row(0), row(2)],
+    [row(0), row(1, 0), row(2)], [row(0), row(7, 4), row(2)]])
+    assert.equal(pickupGrantRotation(bad).held, false);
+});
+
+
+test("capital cooldown tolerates blocked pipeline entries while rejecting repeated damage", () => {
+  const rows=Array.from({length:25},(_,i)=>({player_health:i?8:10,player_health_after:8,
+    player_lives_after:3,player_damage_cooldown_after:25-i,capital_player_damage_calls:i===0||i===11?1:0}));
+  assert.equal(capitalCooldownWindowHeld(rows),true);
+  for(const change of [{player_health_after:6},{player_lives_after:2},{player_damage_cooldown_after:25}]) {
+    const broken=structuredClone(rows);Object.assign(broken[11],change);
+    assert.equal(capitalCooldownWindowHeld(broken),false);
+  }
+  assert.equal(capitalCooldownWindowHeld(rows.slice(0,15)),false);
+});
+
+
+test("capital geometry validates the canonical surviving and lethal two-unit outcomes", () => {
+  const hit={player_health:10,player_health_after:8,player_lives:3,player_lives_after:3,
+    player_lifecycle_after:0,player_damage_cooldown_after:25};
+  const next={player_health_after:8,player_lives_after:3,player_damage_cooldown_after:24};
+  assert.equal(capitalDamageOutcomeHeld(hit,next),true);
+  const fatal={...hit,player_health:2,player_health_after:0,player_lives_after:2,player_lifecycle_after:1};
+  const deadNext={...next,player_health_after:0,player_lives_after:2};
+  assert.equal(capitalDamageOutcomeHeld(fatal,deadNext),true);
+  for(const wrong of [{player_lives_after:3},{player_lifecycle_after:0},{player_health_after:1}])
+    assert.equal(capitalDamageOutcomeHeld({...fatal,...wrong},deadNext),false);
+  assert.equal(capitalDamageOutcomeHeld(hit,{...next,player_lives_after:2}),false);
 });

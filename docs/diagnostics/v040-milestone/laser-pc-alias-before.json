@@ -1,0 +1,13 @@
+{
+  "cause": "Unqualified boss_laser_damage PC aliases capital code before the boss overlay is loaded. It falsely marks laser contact and changes the diagnostic input policy.",
+  "first": {
+    "frame": "763",
+    "start_host_frame": "1690",
+    "sector_state": "1",
+    "boss_state": "0",
+    "laser_states": "0",
+    "laser_damage_calls": "1",
+    "player_health": "10",
+    "player_health_after": "10"
+  }
+}

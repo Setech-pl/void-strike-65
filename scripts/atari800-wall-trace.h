@@ -603,6 +603,7 @@ static int dftrace_laser_after_contact(unsigned frame)
 /* chore/contact-scenario-redesign: the PMG row the fighter-phase preamble of
  * the contact sessions holds (dftrace_contact_preamble). Zero means off. */
 static unsigned dftrace_contact_preamble_row;
+static int dftrace_contact_preamble_until_boss;
 static unsigned dftrace_difficulty;
 static const char *dftrace_policy;
 static const char *dftrace_pmg_lab_screenshot;
@@ -888,6 +889,58 @@ static unsigned dftrace_near_mode;
 #ifdef SUPPORTS_CHANGE_VIDEOMODE
 #include "videomode.h"
 #endif
+
+/* A full PAL capture is independent of the dummy driver's centre crop.
+ * Save/restore host viewport fields only; no emulated state is changed. */
+static int dftrace_save_full_screenshot(const char *path)
+{
+    int x1 = Screen_visible_x1, x2 = Screen_visible_x2;
+    int y1 = Screen_visible_y1, y2 = Screen_visible_y2;
+    int saved;
+#ifdef SUPPORTS_CHANGE_VIDEOMODE
+    unsigned int left = VIDEOMODE_src_offset_left, width = VIDEOMODE_src_width;
+    VIDEOMODE_src_offset_left = 0; VIDEOMODE_src_width = Screen_WIDTH;
+#endif
+    Screen_visible_x1 = 0; Screen_visible_x2 = Screen_WIDTH;
+    Screen_visible_y1 = 0; Screen_visible_y2 = Screen_HEIGHT;
+    saved = Screen_SaveScreenshot(path, 0);
+    Screen_visible_x1 = x1; Screen_visible_x2 = x2;
+    Screen_visible_y1 = y1; Screen_visible_y2 = y2;
+#ifdef SUPPORTS_CHANGE_VIDEOMODE
+    VIDEOMODE_src_offset_left = left; VIDEOMODE_src_width = width;
+#endif
+    return saved;
+}
+
+
+/* Headless showcase viewport, matching desktop's native 336x240 capture.
+ * This changes host image cropping only; menu raster audits keep their crop. */
+static int dftrace_save_screenshot(const char *path, int interlaced)
+{
+    int x1, x2, y1, y2, saved;
+#ifdef SUPPORTS_CHANGE_VIDEOMODE
+    unsigned int left, width;
+#endif
+    if (getenv("DFTRACE_FULL_PAL_SCREENSHOTS") == NULL)
+        return Screen_SaveScreenshot(path, interlaced);
+    x1 = Screen_visible_x1; x2 = Screen_visible_x2;
+    y1 = Screen_visible_y1; y2 = Screen_visible_y2;
+#ifdef SUPPORTS_CHANGE_VIDEOMODE
+    left = VIDEOMODE_src_offset_left; width = VIDEOMODE_src_width;
+    VIDEOMODE_src_offset_left = 24; VIDEOMODE_src_width = 336;
+#endif
+    Screen_visible_x1 = 24; Screen_visible_x2 = 360;
+    Screen_visible_y1 = 0; Screen_visible_y2 = 240;
+    saved = Screen_SaveScreenshot(path, interlaced);
+    Screen_visible_x1 = x1; Screen_visible_x2 = x2;
+    Screen_visible_y1 = y1; Screen_visible_y2 = y2;
+#ifdef SUPPORTS_CHANGE_VIDEOMODE
+    VIDEOMODE_src_offset_left = left; VIDEOMODE_src_width = width;
+#endif
+    return saved;
+}
+
+
 static const char *dftrace_engine_screenshot_prefix;
 static unsigned dftrace_engine_screenshot_count;
 static unsigned dftrace_engine_screenshot_generation;
@@ -1460,6 +1513,8 @@ static unsigned dfsummary_score_pc[3], dfsummary_projectile_active, dfsummary_fa
 /* M5b-S3: a boss module destroyed for score is a kill too; its routine is in
  * overlay slot A, so it counts only while the reader's slot-A flag is set. */
 static unsigned dfsummary_score_boss, dfsummary_boss_flag;
+static unsigned dfsummary_defeat_pc, dfsummary_defeat_phase, dfsummary_death_engine, dfsummary_death_handoff;
+static unsigned dfsummary_death_stage;
 static unsigned dfsummary_level_loaded, dfsummary_resident_flag;
 static int dfsummary_open;
 static unsigned dfsummary_kind, dfsummary_entry_frame, dfsummary_display_frame;
@@ -1531,6 +1586,10 @@ static void dfsummary_init(void)
 		dfsummary_env("DFSUMMARY_SCORE_BOSS");
 	dfsummary_boss_flag = getenv("DFTRACE_BOSS_FLAG") == NULL ? 0u :
 		dfsummary_env("DFTRACE_BOSS_FLAG");
+	dfsummary_defeat_pc = getenv("DFSUMMARY_DEFEAT_PC") ? dfsummary_env("DFSUMMARY_DEFEAT_PC") : 0u;
+	dfsummary_defeat_phase = getenv("DFSUMMARY_DEFEAT_PHASE") ? dfsummary_env("DFSUMMARY_DEFEAT_PHASE") : 0u;
+	dfsummary_death_engine = getenv("DFSUMMARY_DEATH_ENGINE") ? dfsummary_env("DFSUMMARY_DEATH_ENGINE") : 0u;
+	dfsummary_death_handoff = getenv("DFSUMMARY_DEATH_HANDOFF") ? dfsummary_env("DFSUMMARY_DEATH_HANDOFF") : 0u;
 	dfsummary_projectile_active = dfsummary_env("DFSUMMARY_PROJECTILE_ACTIVE");
 	dfsummary_frame_counter = dfsummary_env("DFSUMMARY_FRAME_COUNTER");
 	dfsummary_stats_scan = dfsummary_env("DFSUMMARY_STATS_SCAN");
@@ -1591,6 +1650,33 @@ static void dfsummary_observe(unsigned pc)
 		dfsummary_init();
 	if (!dfsummary_enabled)
 		return;
+	/* The checked death engine bypasses the fighter's frame-end hook. Observe
+	 * actual transition PCs; never infer defeat merely from a summary. */
+	{
+		const char *stage = NULL;
+		if (dftrace_active && dfsummary_defeat_pc && pc == dfsummary_defeat_pc &&
+			dfsummary_boss_flag && MEMORY_mem[dfsummary_boss_flag] &&
+			MEMORY_mem[dfsummary_defeat_phase] == 2u && !dfsummary_death_stage) {
+			stage = "defeat"; dfsummary_death_stage = 1u;
+			/* This real boundary replaces the ordinary boss DLI with the
+			 * checked death strobe/read. Its dedicated observer owns that phase. */
+			dftrace_dli_integrity_enabled = 0;
+			dftrace_dli_integrity_complete_frame_seen = 0;
+			dftrace_row_switch_phase0 = dftrace_row_switch_phase1 = 0;
+		} else if (dfsummary_death_stage == 1u && dfsummary_death_engine && pc == dfsummary_death_engine) {
+			stage = "engine"; dfsummary_death_stage = 2u;
+		} else if (dfsummary_death_stage == 2u && dfsummary_death_handoff && pc == dfsummary_death_handoff) {
+			stage = "handoff"; dfsummary_death_stage = 3u;
+		}
+		if (stage) {
+			fprintf(dfsummary_file, "{\"kind\":\"boss-transition\",\"stage\":\"%s\",\"failed\":0,"
+				"\"host_frame\":%u,\"trace_frame\":%u,\"active_gameplay_frame\":%u,\"fight_clock\":%u,\"phase\":%u}\n",
+				stage, frame, dftrace_count, dftrace_current.active_gameplay_frame,
+				MEMORY_mem[0x4ff8u] | ((unsigned)MEMORY_mem[0x4ff9u] << 8),
+				strcmp(stage,"defeat") == 0 ? MEMORY_mem[dfsummary_defeat_phase] : 0u);
+			fflush(dfsummary_file);
+		}
+	}
 	/* The observer's own counters, every instruction. */
 	for (slot = 0; slot < 3u; ++slot)
 		if (pc == dfsummary_score_pc[slot])
@@ -1659,6 +1745,7 @@ static void dfsummary_observe(unsigned pc)
 		if (dfsummary_kind == 0u) {
 			/* A new game: the observer's counters start with it. */
 			dfsummary_kills = dfsummary_shots = dfsummary_cancelled = 0u;
+			dfsummary_death_stage = 0u;
 			dfsummary_scan_shots = dfsummary_scan_cancelled = 0u;
 		}
 	}
@@ -1776,7 +1863,7 @@ static void dfboot_blank_observe(unsigned frame)
 		w->first_dirty = frame - 1u;
 		snprintf(name, sizeof(name), "%s-dirty%u-frame%04u.png",
 			dfboot_screenshot_prefix, dfboot_blank_phase, frame - 1u);
-		Screen_SaveScreenshot(name, 0);
+		dftrace_save_screenshot(name, 0);
 	}
 }
 
@@ -1840,7 +1927,7 @@ static void dfboot_capture(unsigned frame, unsigned pc)
 	if (dfboot_screenshot_prefix != NULL && *dfboot_screenshot_prefix != '\0') {
 		snprintf(screenshot, sizeof(screenshot), "%s-frame%03u.png",
 			dfboot_screenshot_prefix, frame);
-		if (!Screen_SaveScreenshot(screenshot, 0)) {
+		if (!dftrace_save_screenshot(screenshot, 0)) {
 			fprintf(stderr, "voidstrike65 boot smoke: screenshot failed: %s\n", screenshot);
 			exit(2);
 		}
@@ -2262,6 +2349,8 @@ static unsigned dfmenu_pc_frontend_poll;
 static unsigned dfmenu_pc_pause_loop;
 static unsigned dfmenu_main_menu_dlist;
 static unsigned dfmenu_frontend_dlist_end;
+static unsigned dfmenu_pc_start;
+static int dfmenu_started, dfmenu_ready, dfmenu_pending;
 static unsigned dfmenu_cycles;
 static unsigned dfmenu_generation = 0xffffffffu;
 static unsigned dfmenu_menu_start_frame;
@@ -2368,7 +2457,7 @@ static void dfmenu_capture(unsigned frame, unsigned pc)
 		snprintf(snapshot->screenshot, sizeof(snapshot->screenshot),
 			"%s-menu%u-age%03u.png", dfmenu_screenshot_prefix,
 			snapshot->generation, snapshot->menu_age);
-		if (!Screen_SaveScreenshot(snapshot->screenshot, 0)) {
+		if (!dftrace_save_screenshot(snapshot->screenshot, 0)) {
 			fprintf(stderr, "voidstrike65 menu audit: screenshot failed: %s\n",
 				snapshot->screenshot);
 			exit(2);
@@ -2467,6 +2556,7 @@ static void dfmenu_init(void)
 	dfmenu_game_state = dfmenu_env_u("DFMENU_GAME_STATE");
 	dfmenu_frontend_selection = dfmenu_env_u("DFMENU_FRONTEND_SELECTION");
 	dfmenu_frontend_input_armed = dfmenu_env_u("DFMENU_FRONTEND_INPUT_ARMED");
+	dfmenu_pc_start = dfmenu_env_u("DFMENU_PC_START");
 	dfmenu_pc_frontend_poll = dfmenu_env_u("DFMENU_PC_FRONTEND_POLL");
 	dfmenu_pc_pause_loop = dfmenu_env_u("DFMENU_PC_PAUSE_LOOP");
 	dfmenu_main_menu_dlist = dfmenu_env_u("DFMENU_MAIN_MENU_DLIST");
@@ -2518,15 +2608,28 @@ static void dfmenu_observe(unsigned pc)
 	if (!dfmenu_initialised)
 		dfmenu_init();
 	dfmenu_track_watch(pc);
+	/* OS startup can execute the same PC and leave a menu-like state byte.
+	 * Arm only after the real entry and the first published menu input poll. */
+	if (pc == dfmenu_pc_start) dfmenu_started = 1;
+	if (!dfmenu_ready) {
+		if (!dfmenu_started || pc != dfmenu_pc_frontend_poll ||
+			MEMORY_mem[dfmenu_game_state] != 1u || ANTIC_NMIEN != 0x80u)
+			return;
+		dfmenu_ready = 1;
+	}
 	frame = (unsigned) Atari800_nframes;
 	state = MEMORY_mem[dfmenu_game_state];
 	selection = MEMORY_mem[dfmenu_frontend_selection];
 	armed = MEMORY_mem[dfmenu_frontend_input_armed];
 	INPUT_key_consol = INPUT_CONSOL_NONE;
 
-	if (state == 1u && dfmenu_last_state != 1u) {
+	if (state == 1u && dfmenu_last_state != 1u) dfmenu_pending = 1;
+	/* State changes before the checked disk reload. Date a complete menu
+	 * from its first input poll, after publication, on every generation. */
+	if (state == 1u && dfmenu_pending && pc == dfmenu_pc_frontend_poll) {
 		++dfmenu_generation;
 		dfmenu_menu_start_frame = frame;
+		dfmenu_pending = 0;
 	}
 	if (state == 6u && dfmenu_last_state != 6u)
 		dfmenu_gameplay_start_frame = frame;
@@ -2539,6 +2642,7 @@ static void dfmenu_observe(unsigned pc)
 	if (state != dfmenu_last_state)
 		dfmenu_set_input(0x0fu, 1u);
 	dfmenu_last_state = state;
+	if (state == 1u && dfmenu_pending) return;
 
 	if (state == 1u) {
 		menu_age = frame - dfmenu_menu_start_frame;
@@ -2577,7 +2681,9 @@ static void dfmenu_observe(unsigned pc)
 			fflush(NULL);
 			exit(0);
 		}
-		if (frame > 2500u) {
+		/* Checked reloads add host frames; this is an observer timeout,
+		 * separate from the real-SIO frontend deadline. */
+		if (frame > 5000u) {
 			dfmenu_write();
 			fflush(NULL);
 			exit(3);
@@ -3389,12 +3495,13 @@ static DFTracePhysicalBounds dftrace_bolt_physical_bounds(unsigned slot,
 	}
 	if (character_top == 0xffffffffu)
 		return result;
-	for (column = 0u; column < 39u; ++column) {
-		if ((MEMORY_mem[pointer + column] & 0x7fu) == 126u &&
-			(MEMORY_mem[pointer + column + 1u] & 0x7fu) == 127u)
-			break;
-	}
-	if (column == 39u)
+	/* Multiple bolts can share a row. The renderer's published footprint
+	 * token names this slot's pair; scanning the row picks a different bolt. */
+	column = MEMORY_mem[dftrace_broad_state + 21u + slot];
+	if (column == 0u || column > 39u) return result;
+	--column;
+	if ((MEMORY_mem[pointer + column] & 0x7fu) != 126u ||
+		(MEMORY_mem[pointer + column + 1u] & 0x7fu) != 127u)
 		return result;
 	result.glyph_first_row = 0xffffffffu;
 	for (row = 0u; row < 8u; ++row) {
@@ -3534,7 +3641,17 @@ static int dftrace_contact_preamble(unsigned frame, unsigned x, unsigned y,
 	unsigned sector = MEMORY_mem[dftrace_sector_state];
 	if (dftrace_contact_preamble_row == 0u || sector_opened)
 		return 0;
-	if (sector == 7u)
+	if (dftrace_contact_preamble_until_boss) {
+		/* Release the native respawn before the final OPEN tail enters the
+         * checked boss read: the HUD must be stable during installation. */
+        unsigned row = dftrace_sector_row == 0u ? 0u :
+            MEMORY_mem[dftrace_sector_row] | ((unsigned) MEMORY_mem[dftrace_sector_row + 1u] << 8);
+        if (dftrace_boss_active() || (dftrace_director_sector != 0u &&
+            MEMORY_mem[dftrace_director_sector] == 6u && row >= 96u)) {
+            sector_opened = 1; return 0;
+        }
+	}
+	else if (sector == 7u)
 		seen_open = 1;
 	else if (seen_open) {
 		sector_opened = 1;
@@ -3542,7 +3659,8 @@ static int dftrace_contact_preamble(unsigned frame, unsigned x, unsigned y,
 	}
 	MEMORY_mem[dftrace_player_lifecycle] = 2u;
 	MEMORY_mem[dftrace_player_lifecycle + 2u] = 2u;
-	*trigger = 0u;
+	/* Respawn requires FIRE release before its next accepted edge. */
+    *trigger = dftrace_contact_preamble_until_boss ? 1u : 0u;
 	*stick = ((frame / 72u) & 1u) == 0 ? (x < 154u ? 0x07u : 0x0fu) :
 		(x > 94u ? 0x0bu : 0x0fu);
 	if (y > dftrace_contact_preamble_row)
@@ -3679,21 +3797,35 @@ static void dftrace_set_gameplay_input(unsigned frame)
 	}
 	if (dftrace_contact_preamble(frame, x, y, &stick, &trigger))
 		;	/* the preamble owns this frame's input */
-	else if (strcmp(dftrace_policy, "capital-contact-allied") == 0 ||
+	else if (dftrace_pickup_sequence_prefix != NULL &&
+        dftrace_pickup_sequence_count < 16u &&
+        MEMORY_mem[dftrace_entity_state + 1u] != 0u) {
+        /* This dedicated raster fixture must not chase/occlude its capsule.
+         * Ordinary input only: release FIRE and park clear while it is queued
+         * or drawn, then resume the collection bot after sixteen captures. */
+        trigger = 1u;
+        stick = x < 200u ? 0x07u : 0x0fu;
+        if (y < DFTRACE_PLAYER_MAX_Y) stick &= 0x0du;
+    }
+    else if (strcmp(dftrace_policy, "capital-contact-allied") == 0 ||
 		strcmp(dftrace_policy, "capital-contact-hostile") == 0) {
 		unsigned slot;
 		unsigned target_owner = strcmp(dftrace_policy, "capital-contact-hostile") == 0;
-		unsigned target_x = target_owner ?
-			(dftrace_difficulty == 1u ? 84u :
-			 dftrace_capital_contact_mode == 1u ? 88u : 96u) : 148u;
+		/* The accepted slalom hulls can touch the old edge positions before
+		 * the bolt. Isolate projectile geometry in the clear middle corridor. */
+		unsigned target_x = 124u;
+		/* NORMAL Allied already aligns on the original centre approach.
+         * Hostile and HARD need staging before the faster encounter. */
+        int exact_geometry = dftrace_capital_contact_limit == 32u &&
+            (target_owner || dftrace_difficulty == 2u);
 		/* Drive from reconstructed displayed PMG/screen bounds, never BROAD_Y or
 		 * scenario names. player_y remains the PMG DMA index, hence the final +8. */
-		int target_y = target_owner ? 102 : 112;
+		int target_y = exact_geometry ? 112 : target_owner ? 102 : 112;
 		for (slot = 0u; slot < 3u; ++slot) {
 			unsigned state = MEMORY_mem[dftrace_broad_state + slot];
 			if ((state == 1u || state == 2u) &&
 				MEMORY_mem[dftrace_broad_state + 3u + slot] == target_owner) {
-				if (state == 1u && MEMORY_mem[dftrace_broad_raster_top + slot] != 0u) {
+				if (!exact_geometry && state == 1u && MEMORY_mem[dftrace_broad_raster_top + slot] != 0u) {
 					int bolt_top = MEMORY_mem[dftrace_broad_raster_top + slot];
 					int player_top;
 					if (dftrace_capital_contact_mode == 0u)
@@ -3774,6 +3906,10 @@ static void dftrace_set_gameplay_input(unsigned frame)
 		if (target_y < 40) target_y = 40;
 		if (target_y > (int) DFTRACE_PLAYER_MAX_Y)
 			target_y = (int) DFTRACE_PLAYER_MAX_Y;
+		/* Align vertically before entering the bolt's horizontal sweep.
+		 * Warning rows scroll rapidly; wait at a neutral row until launch. */
+		if (exact_geometry && (int) y != target_y)
+			target_x = target_owner ? 84u : 164u;
 		if (x < target_x)
 			stick = 0x07u;
 		else if (x > target_x)
@@ -5220,7 +5356,9 @@ static void dftrace_capture_capital_contact_decision(unsigned pc, unsigned slot)
 		dftrace_capital_contact_mode == 2u ?
 		bolt->top == player->bottom :
 		bolt->bottom + 1u == player->top;
-	if (!requested_geometry)
+	/* The 16-raster lifecycle fixture asks for a real hit, not one exact
+	 * edge alignment. The 32-raster geometry fixtures retain exact modes. */
+	if (!requested_geometry && dftrace_capital_contact_limit != 16u)
 		return;
 	/* At the branch PC, screen RAM still represents the completed preceding
 	 * raster.  Retain it as frame zero; subsequent main-loop entries capture
@@ -5228,7 +5366,7 @@ static void dftrace_capture_capital_contact_decision(unsigned pc, unsigned slot)
 	dftrace_broad_compositor_event("screenshot_capture_begin", slot);
 	snprintf(path, sizeof(path), "%s-%02u.png",
 		dftrace_capital_contact_prefix, dftrace_capital_contact_count);
-	if (!Screen_SaveScreenshot(path, 0)) {
+	if (!dftrace_save_screenshot(path, 0)) {
 		fprintf(stderr, "voidstrike65 trace: capital contact screenshot failed: %s\n",
 			path);
 		exit(2);
@@ -7926,6 +8064,7 @@ static void dftrace_init(void)
 		dftrace_env_u("DFTRACE_HOLD_PLAYER_LIVES");
 	dftrace_contact_preamble_row = getenv("DFTRACE_CONTACT_PREAMBLE_ROW") == NULL ? 0u :
 		dftrace_env_u("DFTRACE_CONTACT_PREAMBLE_ROW");
+	dftrace_contact_preamble_until_boss = getenv("DFTRACE_CONTACT_PREAMBLE_UNTIL_BOSS") != NULL;
 	dftrace_difficulty = dftrace_env_u("DFTRACE_DIFFICULTY");
 	dftrace_frontend_delay = getenv("DFTRACE_FRONTEND_DELAY") == NULL ? 0u :
 		dftrace_env_u("DFTRACE_FRONTEND_DELAY");
@@ -8430,7 +8569,7 @@ static void dfshot_observe(void)
 		if ((unsigned) strtoul(list, NULL, 10) == host) {
 			last = host;
 			snprintf(name, sizeof(name), "%s-host%u.png", prefix, host);
-			if (!Screen_SaveScreenshot(name, 0)) { perror("shot"); exit(2); }
+			if (!dftrace_save_screenshot(name, 0)) { perror("shot"); exit(2); }
 			return;
 		}
 		while (*list != '\0' && *list != ',') ++list;
@@ -8460,7 +8599,7 @@ static void dffence_observe(unsigned pc, unsigned x_register)
 			 (MEMORY_mem[dftrace_entity_state + 1u] == 2u && MEMORY_mem[dftrace_entity_y + 1u] <= 44u))) {
 			char screenshot[1024];
 			snprintf(screenshot, sizeof(screenshot), "%s-host%u.png", getenv("DFTRACE_FENCE_OUTPUT"), host);
-			if (!Screen_SaveScreenshot(screenshot, 0)) { perror("fence screenshot"); exit(2); }
+			if (!dftrace_save_screenshot(screenshot, 0)) { perror("fence screenshot"); exit(2); }
 		}
 	}
 	if (host != dffence_host) { dffence_host = host; dffence_event("host_frame", pc); }
@@ -8649,7 +8788,11 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	}
 	if (pc == dftrace_pc_dlist_publish && MEMORY_mem[dftrace_dli_phase] == 0u)
 		dftrace_published_dlist_lo = MEMORY_mem[dftrace_active_dlist_lo];
-	if (pc == dftrace_pc_gameplay_init) {
+	/* start_gameplay can be visited by the OS before takeover and re-entered
+	 * after the checked L2 read. Count completed gameplay initialization once,
+	 * after a real checked start-summary transaction. */
+	if (pc == dftrace_pc_hull_maps_built && MEMORY_mem[dftrace_game_state] == 6u &&
+		dfsummary_enabled && dfsummary_count > 0u) {
 		++dftrace_gameplay_generation;
 		if (dftrace_gameplay_generation == dftrace_engine_screenshot_generation)
 			dftrace_engine_screenshot_count = 0u;
@@ -8707,7 +8850,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	 * when phase 1 (the band's last line) ran too: the pause's entry turns
 	 * DMA off mid-frame, and a frame ANTIC never drew to the band's end is
 	 * counted apart (cut). */
-	if (dftrace_pc_boss_pal_dli != 0u && dftrace_boss_active() &&
+	if (!dfsummary_death_stage && dftrace_pc_boss_pal_dli != 0u && dftrace_boss_active() &&
 		(pc == dftrace_pc_boss_dli || pc == dftrace_pc_boss_pal_dli || pc == dftrace_pc_boss_pal_landed)) {
 		unsigned host_frame = (unsigned) Atari800_nframes;
 		if (host_frame != dftrace_row_switch_host_frame) {
@@ -8731,7 +8874,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 			if ((unsigned) ANTIC_xpos > dftrace_row_switch_max_cycle) dftrace_row_switch_max_cycle = (unsigned) ANTIC_xpos;
 		}
 	}
-	if (dftrace_dli_integrity_enabled && (pc == dftrace_pc_dli ||
+	if (!dfsummary_death_stage && dftrace_dli_integrity_enabled && (pc == dftrace_pc_dli ||
 		(dftrace_pc_boss_dli != 0u && pc == dftrace_pc_boss_dli && dftrace_boss_active()))) {
 		unsigned host_frame = (unsigned) Atari800_nframes;
 		unsigned phase = MEMORY_mem[dftrace_dli_phase];
@@ -8793,7 +8936,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 		if (dftrace_pmg_lab_variant() && dftrace_pmg_lab_presentations >= 5u &&
 			dftrace_pmg_lab_screenshot != NULL && *dftrace_pmg_lab_screenshot != '\0' &&
 			dftrace_pmg_lab_screenshot_frame == 0xffffffffu) {
-			if (!Screen_SaveScreenshot(dftrace_pmg_lab_screenshot, 0)) {
+			if (!dftrace_save_screenshot(dftrace_pmg_lab_screenshot, 0)) {
 				fprintf(stderr, "voidstrike65 trace: PMG-lab screenshot failed: %s\n",
 					dftrace_pmg_lab_screenshot);
 				exit(2);
@@ -8812,7 +8955,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				rapid.rapid_projectile_screen_code >= 11u &&
 				rapid.rapid_projectile_screen_code < 47u &&
 				dftrace_is_ring_address(rapid.rapid_projectile_address)) {
-				if (!Screen_SaveScreenshot(dftrace_rapid_screenshot, 0)) {
+				if (!dftrace_save_screenshot(dftrace_rapid_screenshot, 0)) {
 					fprintf(stderr, "voidstrike65 trace: Rapid Fire screenshot failed: %s\n",
 						dftrace_rapid_screenshot);
 					exit(2);
@@ -8828,7 +8971,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 			dftrace_snapshot_rapid_projectile(&spread);
 			if (spread.player_fighter_projectiles >= 3u &&
 				MEMORY_mem[dftrace_effect_active_count] == 0u) {
-				if (!Screen_SaveScreenshot(dftrace_spread_screenshot, 0)) {
+				if (!dftrace_save_screenshot(dftrace_spread_screenshot, 0)) {
 					fprintf(stderr, "voidstrike65 trace: Spread Shot screenshot failed: %s\n",
 						dftrace_spread_screenshot);
 					exit(2);
@@ -8885,7 +9028,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 			if (dftrace_pickup_screenshot != NULL && *dftrace_pickup_screenshot != '\0' &&
 				dftrace_pickup_screenshot_frame == 0xffffffffu &&
 				dftrace_pickup_visible_passes == 5u &&
-				!Screen_SaveScreenshot(dftrace_pickup_screenshot, 0)) {
+				!dftrace_save_screenshot(dftrace_pickup_screenshot, 0)) {
 				fprintf(stderr, "voidstrike65 trace: pickup screenshot failed: %s\n",
 					dftrace_pickup_screenshot);
 				exit(2);
@@ -8920,7 +9063,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				char path[1024];
 				snprintf(path, sizeof(path), "%s-%02u.png",
 					dftrace_pickup_sequence_prefix, dftrace_pickup_sequence_count);
-				if (!Screen_SaveScreenshot(path, 0)) {
+				if (!dftrace_save_full_screenshot(path)) {
 					fprintf(stderr, "voidstrike65 trace: pickup sequence screenshot failed: %s\n",
 						path);
 					exit(2);
@@ -8953,7 +9096,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 			char path[1024];
 			snprintf(path, sizeof(path), "%s-%02u.png",
 				dftrace_pickup_traversal_prefix, dftrace_pickup_traversal_count);
-			if (!Screen_SaveScreenshot(path, 0)) {
+			if (!dftrace_save_full_screenshot(path)) {
 				fprintf(stderr, "voidstrike65 trace: pickup traversal screenshot failed: %s\n",
 					path);
 				exit(2);
@@ -8977,7 +9120,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				char path[1024];
 				snprintf(path, sizeof(path), "%s-%02u.png",
 					dftrace_pickup_contact_prefix, dftrace_pickup_contact_count);
-				if (!Screen_SaveScreenshot(path, 0)) {
+				if (!dftrace_save_full_screenshot(path)) {
 					fprintf(stderr, "voidstrike65 trace: pickup contact screenshot failed: %s\n",
 						path);
 					exit(2);
@@ -8998,7 +9141,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				char path[1024];
 				snprintf(path, sizeof(path), "%s-%02u.png",
 					dftrace_muzzle_screenshot_prefix, dftrace_muzzle_screenshot_count);
-				if (!Screen_SaveScreenshot(path, 0)) {
+				if (!dftrace_save_full_screenshot(path)) {
 					fprintf(stderr, "voidstrike65 trace: muzzle screenshot failed: %s\n", path);
 					exit(2);
 				}
@@ -9012,7 +9155,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				char path[1024];
 				snprintf(path, sizeof(path), "%s-%02u.png",
 					dftrace_capital_contact_prefix, dftrace_capital_contact_count);
-				if (!Screen_SaveScreenshot(path, 0)) {
+				if (!dftrace_save_full_screenshot(path)) {
 					fprintf(stderr, "voidstrike65 trace: capital contact screenshot failed: %s\n",
 						path);
 					exit(2);
@@ -9098,7 +9241,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 			}
 			snprintf(path, sizeof(path), "%s-%03u.png",
 				dftrace_engine_screenshot_prefix, dftrace_engine_screenshot_count);
-			saved = Screen_SaveScreenshot(path, 0);
+			saved = dftrace_save_screenshot(path, 0);
 			Screen_visible_x1 = vx1;
 			Screen_visible_x2 = vx2;
 			Screen_visible_y1 = vy1;
@@ -9135,23 +9278,29 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 		++dftrace_current.player_draw_calls;
 		dftrace_current.player_draw_scanline = ANTIC_ypos;
 	}
-	if (pc == dftrace_pc_capital_collision)
+	if (!dftrace_boss_active() && pc == dftrace_pc_capital_collision)
 		++dftrace_current.capital_collision_calls;
-	if (pc == dftrace_pc_capital_player_damage)
+	if (!dftrace_boss_active() && pc == dftrace_pc_capital_player_damage)
 		++dftrace_current.capital_player_damage_calls;
 	/* M5b-S4b: the laser's damage call site. The first entry that will apply
 	 * damage (the player ALIVE, no cooldown) starts the contact capture: frame
 	 * zero is the completed preceding raster, as for a capital contact. */
-	if (dftrace_pc_laser_damage != 0u && pc == dftrace_pc_laser_damage) {
-		++dftrace_current.laser_damage_calls;
-		dftrace_laser_contact_seen = 1u;
-		if (dftrace_capital_contact_prefix != NULL && *dftrace_capital_contact_prefix != '\0' &&
-			dftrace_capital_contact_count == 0u &&
+	if (dftrace_pc_laser_damage != 0u && pc == dftrace_pc_laser_damage &&
+        dftrace_boss_active() && !dfsummary_death_stage) {
+		int whole_contact = MEMORY_mem[dftrace_broad_state + 29u] == 10u &&
 			MEMORY_mem[dftrace_player_lifecycle] == 0u &&
-			MEMORY_mem[dftrace_broad_state + 30u] == 0u) {
+			MEMORY_mem[dftrace_player_lifecycle + 2u] == 0u &&
+			MEMORY_mem[dftrace_broad_state + 30u] == 0u &&
+			MEMORY_mem[dftrace_entity_state + 2u] != 5u;
+		++dftrace_current.laser_damage_calls;
+		/* Incidental damaged/shielded contacts are still counted. Only the
+		 * whole-hull subject completes this diagnostic's requested setup. */
+		if (whole_contact) dftrace_laser_contact_seen = 1u;
+		if (whole_contact && dftrace_capital_contact_prefix != NULL &&
+			*dftrace_capital_contact_prefix != '\0' && dftrace_capital_contact_count == 0u) {
 			char path[1024];
 			snprintf(path, sizeof(path), "%s-%02u.png", dftrace_capital_contact_prefix, 0u);
-			if (!Screen_SaveScreenshot(path, 0)) {
+			if (!dftrace_save_full_screenshot(path)) {
 				fprintf(stderr, "voidstrike65 trace: laser contact screenshot failed: %s\n", path);
 				exit(2);
 			}
@@ -9208,6 +9357,11 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	if (dftrace_current.profile_next < DFTRACE_PROFILE_COUNT &&
 		pc == dftrace_pc_profile[dftrace_current.profile_next]) {
 		dftrace_current.profile_clock[dftrace_current.profile_next] = dftrace_clock();
+		/* Profile 2 follows the real active-clock tick, before boss damage can
+		 * replace that clock with the frozen fight duration for the summary. */
+		if (dftrace_current.profile_next == 2u)
+			dftrace_current.active_gameplay_frame = MEMORY_mem[dftrace_active_gameplay_frame_lo] |
+				((unsigned)MEMORY_mem[dftrace_active_gameplay_frame_lo + 1u] << 8);
 		/* Profile 17 ends broadside rendering immediately before the final
 		 * entity/effect pass. Discard the earlier resident-capsule call so the
 		 * nested render markers describe only that final layer pass. */

@@ -21,3 +21,8 @@ export function focusedPalAcceptance(rows) {
     result.dli_ordering_errors === 0;
   return result;
 }
+
+export function focusedReplayAcceptance(rows, behaviouralFailures = []) {
+  const acceptance = focusedPalAcceptance(rows);
+  return {acceptance, passed: acceptance.passed && behaviouralFailures.length === 0};
+}

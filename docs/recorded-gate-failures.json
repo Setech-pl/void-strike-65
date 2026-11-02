@@ -1,15 +1,140 @@
 {
-  "m3_endings_unit_debt_2026_11_02": {"main":"eaae85a","comparison":"docs/diagnostics/m3-endings/tests-ab.json","classification":"PRE_EXISTING_MAIN_DEBT","count":11,"ABC":{"A":11,"B":0,"C":1},"note":"Fresh full main1665/12/5, task raw1670/12/6. One authorised43-B content-size pin corrected; complete Heavy file18 PASS/1 optional SKIP. Audited task1671/11/6. All11 shared tuples match canonical name/first assertion/message. Main-only stale ceiling3 assertion was already corrected in m3-tune. Existing32 milestone trace debts retained; no release evidence regenerated."},
-  "m3_wave_fix_unit_debt_2026_11_02": {"main":"eaae85a","comparison":"docs/diagnostics/m3-wave-fix/tests-ab.json","classification":"PRE_EXISTING_MAIN_DEBT","count":11,"ABC":{"A":11,"B":0,"C":1},"note":"Fresh full main1665/12/5 and task1669/11/5. All11 shared unit tuples match name, first assertion and message and canonical recorded-test-failures. Main-only stale ceiling3 expectation was already fixed on m3-tune before this follow-up. Existing32 milestone debts retained; no trace regeneration."},
-  "m3_tune_unit_debt_2026_11_01": {"main":"eaae85a","comparison":"docs/diagnostics/m3-tune/tests-ab.json","classification":"PRE_EXISTING_MAIN_DEBT","count":11,"ABC":{"A":11,"B":0,"C":1},"note":"One full suite per revision. Main raw1662/15/5, task1665/15/5. Three baseline data-exposure setup cases pass complete affected-file rerun; four stale expectations corrected and complete affected files pass. Existing11 canonical unit tuples match name/first assertion/message. C1 is existing ceiling4 documentation regex repair. All32 milestone trace debts retained; no fresh release evidence."},
-  "m3_final_unit_debt_2026_11_01": {"main":"8da7c66","comparison":"docs/diagnostics/m3/final/tests-ab.json","classification":"PRE_EXISTING_MAIN_DEBT","count":11,"ABC":{"A":11,"B":0,"C":0},"note":"Fresh full suites:main1632/11/4, task raw1664/13/5. Two accepted ceiling3→4 expectations corrected and full affected files pass. Canonical11 unit entries and32 unresolved milestone trace entries retained."},
-  "m3_checkpoint4_skin_unit_debt_2026_11_01": {"comparedMain":"8da7c66","measurement":"docs/diagnostics/m3/checkpoint-4/c-skin/tests-ab.json","count":11,"classification":"PRE_EXISTING_MAIN_DEBT","ABC":{"A":11,"B":0,"C":0},"note":"One full frozen suite per revision, exact file/name/first assertion/message.14 stale owner-approved placement/data expectations repaired and complete affected files pass. Canonical11 unit entries imported from accepted main test-debt part2, not reclassified; canonical trace unchanged and not current release evidence."},
-  "m3_wave_checkpoint2_unit_debt_2026_10_31": {"comparedMain":"4e84bc4e688a968910f8135ddb1ca2ba875ccee0","measurement":"docs/diagnostics/m3/checkpoint-2/tests-ab.json","exactTuples":"docs/diagnostics/m3/checkpoint-2/tests-ab-raw.json shared","count":120,"classification":"pre-existing-unclassified","ABC":{"A":120,"B":0,"C":0},"note":"Main test-debt part1 baseline;120 identical first assertions/messages. Raw6 task cases self-resolved and pass focused. Canonical unit/trace release predicates unchanged."},
-  "m3_regional_skins_plan_debt_2026_10_31": {"baseline":"6046c0b6beb25f15c53ca15cda8f39a431983cd3","comparison":"docs/diagnostics/m3-regional-skins/tests-ab.json","classification":"PRE_EXISTING_TASK_START_MAIN_DEBT","count":137,"existing_entries_reference":"m3_plan_unit_debt_2026_10_31 (same 137 exact tuples)","new_entries":[],"note":"Planning only, one full suite 1512 PASS/137 FAIL/4 SKIP; source-identity A137/B0/C0 against immutable task-start main6046c0b. Main advanced to4e84bc4 with test-debt fixes during the task; those test edits are not imported and this is not a fresh comparison with advanced main. No runtime/test source or release predicate changed."},
-  "m3_plan_unit_debt_2026_10_31": {"baseline":"6046c0b6beb25f15c53ca15cda8f39a431983cd3","comparison":"docs/diagnostics/m3-plan/tests-ab.json","classification":"PRE_EXISTING_MAIN_DEBT","count":137,"existing_entries_reference":"capital_strips_smoke_repair_unit_debt_2026_10_31 (same 137 exact tuples)","new_entries":[],"note":"Planning only, one full npm test on inputs identical to current main: 1512 PASS/137 FAIL/4 SKIP, A137/B0/C0 by file/name/first assertion/message. Every tuple matches the latest main debt exactly. Canonical legacy reconciliation remains nonzero; no release predicate or runtime/test source changed."},
-  "test_debt_part2_2026_10_31": {"report":"docs/diagnostics/test-debt/part2/report.md","group":"G7","count":32,"fix_class":"needs milestone release trace","subgroups":{"boss_completion":8,"pickup":5,"contact":4,"capture_restart":14,"dli":1},"note":"First observations already reproduced on 5053697. No native predicate, measurement or cleared status changed."},
-  "test_debt_triage_2026_10_31": {"report":"docs/diagnostics/test-debt/report.md","gate_entries":32,"classification":"e: unresolved after registry/provenance and canonical membership inspection","note":"Recorded predicates and canonical runtime measurements unchanged. Synthetic unit fixture is not release evidence."},
-  "capital_strips_smoke_repair_unit_debt_2026_10_31": {"comparedMain":"71a38a8","comparison":"docs/diagnostics/capital-strips/tests-ab.json","classification":"PRE_EXISTING_MAIN_DEBT","count":137,"existing_entries_reference":"m3h_session2_finish_unit_debt_2026_10_31 (same137 exact tuples)","new_entries":[],"note":"One fresh full run on each revision. Raw candidate1510 PASS/139 FAIL/4 SKIP; main1483/137/3. Generated map refreshed and a Heavy comment reworded to avoid an unrelated ALTERNATE source regex; focused checks pass. Audited1512/137/4; A137/B0/C0 by file/name/first assertion/message. Canonical legacy reconciliation remains nonzero; no new gameplay regression."},
+  "v040_milestone_boot_debt_2026_11_02": {
+    "main": "094eeabe550a5edca26cbd8c3612b933705cac5d",
+    "status": "RESOLVED_BOOT_PACKING",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "measurement": "docs/diagnostics/v040-milestone/boot-attribution.json",
+    "frontend_host_frames": 1401,
+    "maximum_host_frames": 1402,
+    "minimum_recovery_host_frames": 4,
+    "first_bad_recent_merge": "1d6143e",
+    "good_first_parent": "8da7c66",
+    "note": "Initial main failure attributed to M3 window +1 sector. Owner authorized one bounded packing attempt on 2026-11-02. Existing stage-2 LZ packing of the linked reader saves one sector (reader12→11, total214→213); complete boot smoke7/7 passes, max frontend1401. Existing1402 ceiling remains; conditional1410 fallback was not needed. No gameplay/residency change. Canonical native failures are reconciled separately after the fresh release trace.",
+    "initial_status": "BLOCKED_BOOT_FRONTEND",
+    "initial_frontend_host_frames": 1406,
+    "remaining_recovery_host_frames": 0,
+    "resolution": "docs/diagnostics/v040-milestone/boot-packing.json"
+  },
+  "m3_endings_unit_debt_2026_11_02": {
+    "main": "eaae85a",
+    "comparison": "docs/diagnostics/m3-endings/tests-ab.json",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "count": 11,
+    "ABC": {
+      "A": 11,
+      "B": 0,
+      "C": 1
+    },
+    "note": "Fresh full main1665/12/5, task raw1670/12/6. One authorised43-B content-size pin corrected; complete Heavy file18 PASS/1 optional SKIP. Audited task1671/11/6. All11 shared tuples match canonical name/first assertion/message. Main-only stale ceiling3 assertion was already corrected in m3-tune. Existing32 milestone trace debts retained; no release evidence regenerated."
+  },
+  "m3_wave_fix_unit_debt_2026_11_02": {
+    "main": "eaae85a",
+    "comparison": "docs/diagnostics/m3-wave-fix/tests-ab.json",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "count": 11,
+    "ABC": {
+      "A": 11,
+      "B": 0,
+      "C": 1
+    },
+    "note": "Fresh full main1665/12/5 and task1669/11/5. All11 shared unit tuples match name, first assertion and message and canonical recorded-test-failures. Main-only stale ceiling3 expectation was already fixed on m3-tune before this follow-up. Existing32 milestone debts retained; no trace regeneration."
+  },
+  "m3_tune_unit_debt_2026_11_01": {
+    "main": "eaae85a",
+    "comparison": "docs/diagnostics/m3-tune/tests-ab.json",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "count": 11,
+    "ABC": {
+      "A": 11,
+      "B": 0,
+      "C": 1
+    },
+    "note": "One full suite per revision. Main raw1662/15/5, task1665/15/5. Three baseline data-exposure setup cases pass complete affected-file rerun; four stale expectations corrected and complete affected files pass. Existing11 canonical unit tuples match name/first assertion/message. C1 is existing ceiling4 documentation regex repair. All32 milestone trace debts retained; no fresh release evidence."
+  },
+  "m3_final_unit_debt_2026_11_01": {
+    "main": "8da7c66",
+    "comparison": "docs/diagnostics/m3/final/tests-ab.json",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "count": 11,
+    "ABC": {
+      "A": 11,
+      "B": 0,
+      "C": 0
+    },
+    "note": "Fresh full suites:main1632/11/4, task raw1664/13/5. Two accepted ceiling3→4 expectations corrected and full affected files pass. Canonical11 unit entries and32 unresolved milestone trace entries retained."
+  },
+  "m3_checkpoint4_skin_unit_debt_2026_11_01": {
+    "comparedMain": "8da7c66",
+    "measurement": "docs/diagnostics/m3/checkpoint-4/c-skin/tests-ab.json",
+    "count": 11,
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "ABC": {
+      "A": 11,
+      "B": 0,
+      "C": 0
+    },
+    "note": "One full frozen suite per revision, exact file/name/first assertion/message.14 stale owner-approved placement/data expectations repaired and complete affected files pass. Canonical11 unit entries imported from accepted main test-debt part2, not reclassified; canonical trace unchanged and not current release evidence."
+  },
+  "m3_wave_checkpoint2_unit_debt_2026_10_31": {
+    "comparedMain": "4e84bc4e688a968910f8135ddb1ca2ba875ccee0",
+    "measurement": "docs/diagnostics/m3/checkpoint-2/tests-ab.json",
+    "exactTuples": "docs/diagnostics/m3/checkpoint-2/tests-ab-raw.json shared",
+    "count": 120,
+    "classification": "pre-existing-unclassified",
+    "ABC": {
+      "A": 120,
+      "B": 0,
+      "C": 0
+    },
+    "note": "Main test-debt part1 baseline;120 identical first assertions/messages. Raw6 task cases self-resolved and pass focused. Canonical unit/trace release predicates unchanged."
+  },
+  "m3_regional_skins_plan_debt_2026_10_31": {
+    "baseline": "6046c0b6beb25f15c53ca15cda8f39a431983cd3",
+    "comparison": "docs/diagnostics/m3-regional-skins/tests-ab.json",
+    "classification": "PRE_EXISTING_TASK_START_MAIN_DEBT",
+    "count": 137,
+    "existing_entries_reference": "m3_plan_unit_debt_2026_10_31 (same 137 exact tuples)",
+    "new_entries": [],
+    "note": "Planning only, one full suite 1512 PASS/137 FAIL/4 SKIP; source-identity A137/B0/C0 against immutable task-start main6046c0b. Main advanced to4e84bc4 with test-debt fixes during the task; those test edits are not imported and this is not a fresh comparison with advanced main. No runtime/test source or release predicate changed."
+  },
+  "m3_plan_unit_debt_2026_10_31": {
+    "baseline": "6046c0b6beb25f15c53ca15cda8f39a431983cd3",
+    "comparison": "docs/diagnostics/m3-plan/tests-ab.json",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "count": 137,
+    "existing_entries_reference": "capital_strips_smoke_repair_unit_debt_2026_10_31 (same 137 exact tuples)",
+    "new_entries": [],
+    "note": "Planning only, one full npm test on inputs identical to current main: 1512 PASS/137 FAIL/4 SKIP, A137/B0/C0 by file/name/first assertion/message. Every tuple matches the latest main debt exactly. Canonical legacy reconciliation remains nonzero; no release predicate or runtime/test source changed."
+  },
+  "test_debt_part2_2026_10_31": {
+    "report": "docs/diagnostics/test-debt/part2/report.md",
+    "group": "G7",
+    "count": 32,
+    "fix_class": "needs milestone release trace",
+    "subgroups": {
+      "boss_completion": 8,
+      "pickup": 5,
+      "contact": 4,
+      "capture_restart": 14,
+      "dli": 1
+    },
+    "note": "First observations already reproduced on 5053697. No native predicate, measurement or cleared status changed."
+  },
+  "test_debt_triage_2026_10_31": {
+    "report": "docs/diagnostics/test-debt/report.md",
+    "gate_entries": 32,
+    "classification": "e: unresolved after registry/provenance and canonical membership inspection",
+    "note": "Recorded predicates and canonical runtime measurements unchanged. Synthetic unit fixture is not release evidence."
+  },
+  "capital_strips_smoke_repair_unit_debt_2026_10_31": {
+    "comparedMain": "71a38a8",
+    "comparison": "docs/diagnostics/capital-strips/tests-ab.json",
+    "classification": "PRE_EXISTING_MAIN_DEBT",
+    "count": 137,
+    "existing_entries_reference": "m3h_session2_finish_unit_debt_2026_10_31 (same137 exact tuples)",
+    "new_entries": [],
+    "note": "One fresh full run on each revision. Raw candidate1510 PASS/139 FAIL/4 SKIP; main1483/137/3. Generated map refreshed and a Heavy comment reworded to avoid an unrelated ALTERNATE source regex; focused checks pass. Audited1512/137/4; A137/B0/C0 by file/name/first assertion/message. Canonical legacy reconciliation remains nonzero; no new gameplay regression."
+  },
   "m3h_session2_finish_unit_debt_2026_10_31": {
     "status": "PRE_EXISTING_MAIN_DEBT",
     "main": "71a38a8",
@@ -33,10 +158,42 @@
     "evidence": "docs/diagnostics/m3h-session2/session-finish/tests-ab.json",
     "note": "Exact file/name/first-assertion/message diff. One stale generated map regenerated and focused PASS; three emulator-location skips pass prepared focused rerun. One full npm test. Canonical legacy registry reconciliation remains nonzero; trace has no new/moved clauses."
   },
-  "m3h_session2_plan_unit_debt_2026_10_30":{"baseline":"7fe90409bd09db58ff263806bec711db21a76457","comparison":"docs/diagnostics/m3h-session2-plan/tests-ab.json","classification":"pre-existing-unclassified","count":139,"existing_entries_reference":"phase_resync_unit_debt_2026_10_30.entries","new_entries":[],"note":"Planning-only task: source-identity current-main comparison A139/B0/C0, 1484 PASS/139 FAIL of 1623. All 139 tuples match existing debt exactly by file, test, first assertion and message; no new, moved or cleared tuple. Canonical release failures and unit registry remain unchanged."},
-  "m3h_session2_unit_debt_2026_10_30":{"baseline":"7fe9040","comparedMain":"71a38a847ab1d3702b77b292d6873159ecf4c2ff","comparison":"docs/diagnostics/m3h-session2/checkpoint-2-tests-ab.json","classification":"pre-existing-unclassified","count":137,"existing_entries_reference":"phase_resync_unit_debt_2026_10_30.entries (excluding repaired hardware-audio/hardware-boot fixture cases)","note":"A137/B0/C0 matched by file, name, first assertion and first message. Raw task140 failures: one accepted payload-art SHA correction plus two private SIO-emulator setup repairs pass focused. No new gameplay regression; canonical release predicates and unit registry unchanged."},
-  "m3h_session2_checkpoint6_unit_debt_2026_10_30":{"comparedMain":"71a38a847ab1d3702b77b292d6873159ecf4c2ff","comparison":"docs/diagnostics/m3h-session2/checkpoint-6-final-tests-ab.json","classification":"pre-existing-unclassified","count":137,"existing_entries_reference":"m3h_session2_unit_debt_2026_10_30 (same137 exact tuples)","new_entries":[],"note":"A137/B0/C0 by file/name/first assertion/message after one accepted packing-pin correction, passing focused. Raw1507/138/1 skip of1646; audited1508/137/1 skip. Canonical release predicates and unit registry unchanged."},
-  "m3h_session2_visual_tuning_unit_debt_2026_10_31":{"comparedMain":"71a38a847ab1d3702b77b292d6873159ecf4c2ff","comparison":"docs/diagnostics/m3h-session2/checkpoint-6-tuned/tests-ab.json","classification":"pre-existing-unclassified","count":137,"existing_entries_reference":"m3h_session2_checkpoint6_unit_debt_2026_10_30 (same 137 exact tuples)","new_entries":[],"note":"One full run: raw1505/139/4 skip of1648. Owner-requested palette hash and equivalent compiler-call expectation corrected; both pass focused. Three optional source-location skips pass after private emulator setup. Audited1510/137/1 skip, A137/B0/C0. Canonical unit/trace release predicates unchanged."},
+  "m3h_session2_plan_unit_debt_2026_10_30": {
+    "baseline": "7fe90409bd09db58ff263806bec711db21a76457",
+    "comparison": "docs/diagnostics/m3h-session2-plan/tests-ab.json",
+    "classification": "pre-existing-unclassified",
+    "count": 139,
+    "existing_entries_reference": "phase_resync_unit_debt_2026_10_30.entries",
+    "new_entries": [],
+    "note": "Planning-only task: source-identity current-main comparison A139/B0/C0, 1484 PASS/139 FAIL of 1623. All 139 tuples match existing debt exactly by file, test, first assertion and message; no new, moved or cleared tuple. Canonical release failures and unit registry remain unchanged."
+  },
+  "m3h_session2_unit_debt_2026_10_30": {
+    "baseline": "7fe9040",
+    "comparedMain": "71a38a847ab1d3702b77b292d6873159ecf4c2ff",
+    "comparison": "docs/diagnostics/m3h-session2/checkpoint-2-tests-ab.json",
+    "classification": "pre-existing-unclassified",
+    "count": 137,
+    "existing_entries_reference": "phase_resync_unit_debt_2026_10_30.entries (excluding repaired hardware-audio/hardware-boot fixture cases)",
+    "note": "A137/B0/C0 matched by file, name, first assertion and first message. Raw task140 failures: one accepted payload-art SHA correction plus two private SIO-emulator setup repairs pass focused. No new gameplay regression; canonical release predicates and unit registry unchanged."
+  },
+  "m3h_session2_checkpoint6_unit_debt_2026_10_30": {
+    "comparedMain": "71a38a847ab1d3702b77b292d6873159ecf4c2ff",
+    "comparison": "docs/diagnostics/m3h-session2/checkpoint-6-final-tests-ab.json",
+    "classification": "pre-existing-unclassified",
+    "count": 137,
+    "existing_entries_reference": "m3h_session2_unit_debt_2026_10_30 (same137 exact tuples)",
+    "new_entries": [],
+    "note": "A137/B0/C0 by file/name/first assertion/message after one accepted packing-pin correction, passing focused. Raw1507/138/1 skip of1646; audited1508/137/1 skip. Canonical release predicates and unit registry unchanged."
+  },
+  "m3h_session2_visual_tuning_unit_debt_2026_10_31": {
+    "comparedMain": "71a38a847ab1d3702b77b292d6873159ecf4c2ff",
+    "comparison": "docs/diagnostics/m3h-session2/checkpoint-6-tuned/tests-ab.json",
+    "classification": "pre-existing-unclassified",
+    "count": 137,
+    "existing_entries_reference": "m3h_session2_checkpoint6_unit_debt_2026_10_30 (same 137 exact tuples)",
+    "new_entries": [],
+    "note": "One full run: raw1505/139/4 skip of1648. Owner-requested palette hash and equivalent compiler-call expectation corrected; both pass focused. Three optional source-location skips pass after private emulator setup. Audited1510/137/1 skip, A137/B0/C0. Canonical unit/trace release predicates unchanged."
+  },
   "schema_version": 1,
   "purpose": "The single source of truth for behavioural clause failures the owner has accepted as open in docs/runtime-wall-trace.json. Read by scripts/build.mjs (the release gate) and by tests/runtime-evidence-binding.test.mjs (the tripwire), so the build and the tripwire cannot disagree about what is recorded. An entry's `message` is its clause's first failing assertion - the text the harness throws - so the records are matched by session and first assertion; scripts/reconcile-failures.mjs --trace prints new, moved and disappeared failures against this file (chore/evidence-integrity).",
   "owner_decision": "2026-09-21 — release gate semantics. The default build passes when there is no UNRECORDED gate failure and gate.timing_and_dli_passed is true. A new failure, or a recorded failure that silently disappears, fails the build exactly as it fails the tripwire. gate.passed keeps its meaning: false while any failure is recorded.",
@@ -46,259 +203,7 @@
     "c-real-failure": "(c) A real failure of the build. Neither fixed nor weakened here; recorded so the evidence stays a truthful description of the build.",
     "pre-existing-unclassified": "Pre-existing failure carried unchanged; no session has classified it into (a), (b) or (c) yet."
   },
-  "failures": [
-    {
-      "session": "director-complete-0-natural-sweep-fire0",
-      "message": "director-complete-0-natural-sweep-fire0 reached the summary from a boss whose core never fell",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/verification-100db9a.json",
-      "note": "Same first assertion reproduced on 5053697 with identical boss-aim policy inputs. Recorded under owner decision 2026-10-28; no validator or replay change. Root classification remains unresolved."
-    },
-    {
-      "session": "director-complete-1-natural-sweep-fire0",
-      "message": "director-complete-1-natural-sweep-fire0 reached the summary from a boss whose core never fell",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/verification-100db9a.json",
-      "note": "Same first assertion reproduced on 5053697 with identical boss-aim policy inputs. Recorded under owner decision 2026-10-28; no validator or replay change. Root classification remains unresolved."
-    },
-    {
-      "session": "director-complete-2-natural-sweep-fire0",
-      "message": "director-complete-2-natural-sweep-fire0 reached the summary from a boss whose core never fell",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/verification-100db9a.json",
-      "note": "Same first assertion reproduced on 5053697 with identical boss-aim policy inputs. Recorded under owner decision 2026-10-28; no validator or replay change. Root classification remains unresolved."
-    },
-    {
-      "session": "director-complete-2-write-protected",
-      "message": "director-complete-2-write-protected reached the summary from a boss whose core never fell",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/verification-100db9a.json",
-      "note": "Exact write-protected case also reproduces the same first assertion on 5053697. Recorded under owner decision 2026-10-28; validator and inputs unchanged."
-    },
-    {
-      "session": "weapon-pickup-overlap-2-hunt-fire5",
-      "message": "weapon-pickup-overlap-2-hunt-fire5 final raster contains a cut capsule or stale post-collection footprint (COLPM3 $1c in x 56-72: 216, 216, 216, 216, 216, 216, 216, 216, 216, 188, 156, 132, 108, 84, 60, 28, 0, 0, 0, 0, 0, 0)",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/pickup-cef036b.json",
-      "note": "Owner decision 2026-10-29: same named replay on 5053697 fails with the exact same 22 raster counts. Recorded as pre-existing debt; no input, validator or production change. Root cause remains unclassified."
-    },
-    {
-      "session": "capital-contact-allied-medium",
-      "message": "capital-contact-allied-medium did not capture 16 consecutive contact rasters",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:5882",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "lower-playfield-laser-contact-atr-hard",
-      "message": "lower-playfield-laser-contact-atr-hard: band frames saw 0 to 2 row switches (one count a region)",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:2282",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "lower-playfield-allied-contact-atr-hard",
-      "message": "lower-playfield-allied-contact-atr-hard did not enter the capital damage pipeline exactly once",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:5885",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "weapon-pickup-sequence-2-hunt-fire3",
-      "message": "Expected one complete smooth final-raster capsule sequence in COLPM3 $1c at x 56-72, found 0/11 (largest silhouette 144 px)",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:7792",
-      "note": "Owner decision2026-10-29, checkpoint8763397: confirmed in the existing complete5053697 comparison output with the same predicate and exact values as current. Pre-existing release debt on main as well; strict release / release-evidence refresh required before v0.4.0, not a merge gate for increments1+0. No production or predicate change. Confirmation: docs/diagnostics/capital-content-v2/merge-2026-10-28/merge-ready-8763397.json"
-    },
-    {
-      "session": "weapon-pickup-traversal-2-observe-fire8",
-      "message": "Native pickup did not remain one logical slot and one whole 16-row capsule",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:7858",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "weapon-pickup-traversal-2-observe-fire8",
-      "message": "Native pickup slot was not released cleanly at the lower boundary",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:7874",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "lower-playfield-atr-hard",
-      "message": "Lower-playfield replay is missing a selected native raster",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:7939",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "aggregate/director-completion-evidence",
-      "message": "Director completion trace measured 15927 frames and 0/3 level-end summaries",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8259",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "director-complete-0-natural-sweep-fire0",
-      "message": "director-complete-0-natural-sweep-fire0 did not execute LAST-SECTOR ROW CLOCK -> DRAINED BOSS ENTRY -> FIGHT -> CHAIN -> HOLD (entered 3532, entry 3613, engaged 3614, chain undefined, hold undefined, states 1)",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8333",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "director-complete-1-natural-sweep-fire0",
-      "message": "director-complete-1-natural-sweep-fire0 did not execute LAST-SECTOR ROW CLOCK -> DRAINED BOSS ENTRY -> FIGHT -> CHAIN -> HOLD (entered 2913, entry 2981, engaged 2982, chain undefined, hold undefined, states 1)",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8333",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "director-complete-2-natural-sweep-fire0",
-      "message": "director-complete-2-natural-sweep-fire0 did not execute LAST-SECTOR ROW CLOCK -> DRAINED BOSS ENTRY -> FIGHT -> CHAIN -> HOLD (entered 2747, entry 2776, engaged 2777, chain undefined, hold undefined, states 1)",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8333",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-a5-0-immediate",
-      "message": "engine-atr-a5-0-immediate did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-a5-0-delayed",
-      "message": "engine-atr-a5-0-delayed did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-a5-1-immediate",
-      "message": "engine-atr-a5-1-immediate did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-a5-1-delayed",
-      "message": "engine-atr-a5-1-delayed did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-a5-2-immediate",
-      "message": "engine-atr-a5-2-immediate did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-a5-2-delayed",
-      "message": "engine-atr-a5-2-delayed did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-5a-0-immediate",
-      "message": "engine-atr-5a-0-immediate did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-5a-0-delayed",
-      "message": "engine-atr-5a-0-delayed did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-5a-1-immediate",
-      "message": "engine-atr-5a-1-immediate did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-5a-1-delayed",
-      "message": "engine-atr-5a-1-delayed did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-5a-2-immediate",
-      "message": "engine-atr-5a-2-immediate did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-atr-5a-2-delayed",
-      "message": "engine-atr-5a-2-delayed did not save all 150 consecutive Atari800 screenshots",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8418",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-restart-atr-a5",
-      "message": "engine-restart-atr-a5 did not reach a second game after GAME OVER",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8488",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "engine-restart-atr-a5",
-      "message": "engine-restart-atr-a5 did not execute 150 frames of the restarted game",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8490",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    },
-    {
-      "session": "aggregate/dli-order",
-      "message": "DLI phase/order violations observed: 92",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8640",
-      "note": "Owner decision2026-10-29, checkpoint8763397: confirmed in the existing complete5053697 comparison output with the same predicate and exact values as current. Pre-existing release debt on main as well; strict release / release-evidence refresh required before v0.4.0, not a merge gate for increments1+0. No production or predicate change. Confirmation: docs/diagnostics/capital-content-v2/merge-2026-10-28/merge-ready-8763397.json"
-    },
-    {
-      "session": "aggregate/booster-rotation",
-      "message": "Atari800 granted booster cycle was 3→3→4→5→3→4→4→5→3→4→3→4→3→4→3→4→0→5→3→4→3→4→5→0→3→4, expected a rotation of Rapid/Spread/Shield with no capsule repeating the previous one",
-      "class": "pre-existing-unclassified",
-      "measurement": "docs/diagnostics/capital-content-v2/merge-2026-10-28/full-comparison-fde1748.json",
-      "assertion": "scripts/runtime-wall-trace.mjs:8920",
-      "note": "Owner full-comparison decision2026-10-29: identical assertion fails on5053697 with the common diagnostic harness. Aggregate/ contexts identify global checks without a replay id. Exact current message retained; no predicate or threshold change."
-    }
-  ],
+  "failures": [],
   "removed_2026_10_01": {
     "note": "Left the recorded set in trace-clause-repairs (docs/plans/trace-clause-repairs.md). Each was an observer error, class (b); the clause's assertion is unchanged and passes on the regenerated evidence.",
     "count": 13,
@@ -2262,5 +2167,13 @@
     "classification": "shared bot-completion clause; native frame gates pass on main and candidate",
     "main_peak_cycles": 30372,
     "candidate_peak_cycles": 30369
+  },
+  "v040_milestone_native_reconciliation_2026_11_02": {
+    "main": "094eeabe550a5edca26cbd8c3612b933705cac5d",
+    "observed": 0,
+    "removed": 32,
+    "resolution": "docs/diagnostics/v040-milestone/debt-audit.md",
+    "measurement": "docs/runtime-wall-trace.json",
+    "note": "All 62 complete release replays pass their behavioral clauses with fresh current-ATR traces and repaired host observers/fixtures. No gameplay change. Original exact tuples retained in native-debt-before.json."
   }
 }

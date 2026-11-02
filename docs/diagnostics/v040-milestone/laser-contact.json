@@ -1,0 +1,40 @@
+{
+  "session": "lower-playfield-laser-contact-atr-hard",
+  "source": "the boss's laser (boss_laser_damage)",
+  "emulator": "Atari800 7.1.2 PAL/XL",
+  "production_artifact": "dist/void-strike-65.atr",
+  "contact_frame": 4306,
+  "laser": 1,
+  "warning_frames": 25,
+  "beam_frame": 4305,
+  "beam_hpos": 158,
+  "player": {
+    "x": 154,
+    "y": 225,
+    "hull": [
+      10,
+      0
+    ],
+    "lifecycle_after": 1,
+    "cooldown_after": 25
+  },
+  "damage_hull_units": 10,
+  "timing": {
+    "maximum_wall_cycles": 30863,
+    "pal_headroom": 4705,
+    "missed_frames": 0,
+    "deadline_overruns": 0,
+    "extra_vbi_boundaries": 0
+  },
+  "screenshot_sequence": {
+    "path": "build/runtime-wall-trace/lower-playfield-laser-contact-atr-hard-contact-sequence.png",
+    "frames": 16,
+    "columns": 4,
+    "width": 1536,
+    "height": 960,
+    "bytes": 24208,
+    "sha256": "b2fd9a736b2eb68385ec3d1d38991e60ec39bf8c7980d42a9c50c6cddd3f1cda"
+  },
+  "raw_trace": "build/runtime-wall-trace/lower-playfield-laser-contact-atr-hard.csv",
+  "passed": true
+}

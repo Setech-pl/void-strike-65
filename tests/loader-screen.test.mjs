@@ -609,7 +609,7 @@ test("capital-hull integration preserves gameplay preview dimensions", () => {
   const preview = createGameplayPreview(source);
   assert.deepEqual(
     [inspectPng(preview).width, inspectPng(preview).height],
-    [640, 384],
+    [640, 480],
   );
 });
 

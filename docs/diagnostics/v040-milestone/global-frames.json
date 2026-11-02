@@ -1,0 +1,2402 @@
+{
+  "measurement": "MEASURED Atari800 PAL, DMA on. All completed milestone native, extended Light, curve, geometry and complete-release replays; unique raw path once. Checked multi-frame SIO and RESET transactions are not ordinary frames. Dedicated boss-death observer is documented in home-observer.json.",
+  "target_cycles": 31500,
+  "hard_gate_cycles": 32568,
+  "frames": 683271,
+  "hard_overruns": 0,
+  "top10": [
+    {
+      "route": "v040-volley-0",
+      "gate": "extended-light",
+      "frame": 924,
+      "host_frame": 1851,
+      "cycles": 32224,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-0",
+      "gate": "extended-light",
+      "frame": 912,
+      "host_frame": 1839,
+      "cycles": 32193,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-1",
+      "gate": "extended-light",
+      "frame": 924,
+      "host_frame": 1795,
+      "cycles": 32184,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-1",
+      "gate": "extended-light",
+      "frame": 906,
+      "host_frame": 1777,
+      "cycles": 32132,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-2",
+      "gate": "extended-light",
+      "frame": 913,
+      "host_frame": 1840,
+      "cycles": 32033,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-1",
+      "gate": "extended-light",
+      "frame": 926,
+      "host_frame": 1797,
+      "cycles": 32021,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-2",
+      "gate": "extended-light",
+      "frame": 925,
+      "host_frame": 1852,
+      "cycles": 32015,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-1",
+      "gate": "extended-light",
+      "frame": 913,
+      "host_frame": 1784,
+      "cycles": 32015,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-2",
+      "gate": "extended-light",
+      "frame": 917,
+      "host_frame": 1844,
+      "cycles": 32012,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    },
+    {
+      "route": "v040-volley-1",
+      "gate": "extended-light",
+      "frame": 917,
+      "host_frame": 1788,
+      "cycles": 32009,
+      "scene": "SPACE",
+      "active_lights": 4,
+      "player_shots": 0,
+      "hostile_shots": 5
+    }
+  ],
+  "sources": [
+    {
+      "gate": "native-matrix",
+      "route": "campaign-0-flight",
+      "path": "build/frame-peak-fixed-campaign/runtime-wall-trace/campaign-0-flight.csv",
+      "sha256": "ceb294abf48f9d6a162c4e9aeb759b366085e0c83d94d207c37d46bf6ce5e975",
+      "frames": 3789,
+      "peak": 31050,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "campaign-1-flight",
+      "path": "build/frame-peak-fixed-campaign/runtime-wall-trace/campaign-1-flight.csv",
+      "sha256": "88bec09910c714b1ef2ab87a84468e71ab1a29dc5824b41ca98bf1fcd871465f",
+      "frames": 3517,
+      "peak": 31100,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "campaign-1-spread-capital",
+      "path": "build/frame-peak-fixed-campaign/runtime-wall-trace/campaign-1-spread-capital.csv",
+      "sha256": "76d305c0a6ce43f53655762c25f3e5e8402c5f698baba83ed72e570eab379aa2",
+      "frames": 1800,
+      "peak": 30465,
+      "excluded": {}
+    },
+    {
+      "gate": "native-matrix",
+      "route": "campaign-2-brake",
+      "path": "build/frame-peak-fixed-campaign/runtime-wall-trace/campaign-2-brake.csv",
+      "sha256": "7dda413f18587a63d8fb9ebedc2f07149ee04baa710468167f0ebca95c3e4cc9",
+      "frames": 4164,
+      "peak": 31484,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-480-0-brake",
+      "path": "build/frame-peak-fixed-480/runtime-wall-trace/l2-480-0-brake.csv",
+      "sha256": "a78ee2a73fc83b2fab59d6abb9ec41acffce0f8e25e4662390ede11c4c0ae2d9",
+      "frames": 4057,
+      "peak": 30900,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-480-0-flight",
+      "path": "build/frame-peak-fixed-480/runtime-wall-trace/l2-480-0-flight.csv",
+      "sha256": "de0a5332f2b52b6d91f8c0d4e66fe5b3e1680c1a652a5f17350e919340590da3",
+      "frames": 3069,
+      "peak": 30994,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-480-1-brake",
+      "path": "build/frame-peak-fixed-480/runtime-wall-trace/l2-480-1-brake.csv",
+      "sha256": "78eb6a2a717f857ba785bbd55ad6cd60d189d6678ab099a2c1a3f19c6aded5d7",
+      "frames": 3702,
+      "peak": 31106,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-480-1-flight",
+      "path": "build/frame-peak-fixed-480/runtime-wall-trace/l2-480-1-flight.csv",
+      "sha256": "6ef4f9b74019815f5e5206f79ac539fb501c7275d4712de745c96829d6bcc734",
+      "frames": 2939,
+      "peak": 31095,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-480-2-brake",
+      "path": "build/frame-peak-fixed-480/runtime-wall-trace/l2-480-2-brake.csv",
+      "sha256": "8d0d5278e14bda45d391452d4cc01d17db998add8f22b7f82a5f669e46e5438d",
+      "frames": 3600,
+      "peak": 31460,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-480-2-flight",
+      "path": "build/frame-peak-fixed-480/runtime-wall-trace/l2-480-2-flight.csv",
+      "sha256": "71be6d4c56bf2b20bcd857b9a66a6c6fd3985477e3b28f1559204583eae67053",
+      "frames": 2777,
+      "peak": 31356,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-960-0-brake",
+      "path": "build/frame-peak-fixed-960/runtime-wall-trace/l2-960-0-brake.csv",
+      "sha256": "0eec4c7137faeb52b4f46d88d8c74003d9a5e70274e1e9ea1bc845242aa8ec94",
+      "frames": 5515,
+      "peak": 31046,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-960-0-flight",
+      "path": "build/frame-peak-fixed-960/runtime-wall-trace/l2-960-0-flight.csv",
+      "sha256": "772821cc2ca8a22fecf8045e83eea728e9f9ad4c82c7ba318ec55837031f417b",
+      "frames": 4264,
+      "peak": 31078,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-960-1-brake",
+      "path": "build/frame-peak-fixed-960/runtime-wall-trace/l2-960-1-brake.csv",
+      "sha256": "4999ce9c3cea47ab8a2b8dc5a6af4db305679cbb101022c9bda7334ad291cca7",
+      "frames": 4988,
+      "peak": 31161,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-960-1-flight",
+      "path": "build/frame-peak-fixed-960/runtime-wall-trace/l2-960-1-flight.csv",
+      "sha256": "a6f4f873c395ea6516d931184e65944f562bfc60ca5c95568b140ac29542be6e",
+      "frames": 3967,
+      "peak": 31156,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-960-2-brake",
+      "path": "build/frame-peak-fixed-960/runtime-wall-trace/l2-960-2-brake.csv",
+      "sha256": "e4849ec8d95c7a8dce8d7b0eec5a85dcf458ddf9799842c14cfe96fa9ee71a7e",
+      "frames": 4741,
+      "peak": 31316,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "native-matrix",
+      "route": "l2-960-2-flight",
+      "path": "build/frame-peak-fixed-960/runtime-wall-trace/l2-960-2-flight.csv",
+      "sha256": "d9873ab5a8b7db546b8f58dfbf24533e738a91d178d447c60ec1529323b732b1",
+      "frames": 3759,
+      "peak": 31319,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-path-0",
+      "path": ".cache/v040-milestone/resume/four-light/v040-path-0.csv",
+      "sha256": "ad593b4af6c9da4bf74c26ca7a76184250bb32cd20c357ef2e699362f13a82d5",
+      "frames": 2400,
+      "peak": 31650,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-path-1",
+      "path": ".cache/v040-milestone/resume/four-light/v040-path-1.csv",
+      "sha256": "cd79296e7e819b4b414b2bb02dabb2964450100e4fcac2975157b31e86eacf3a",
+      "frames": 2400,
+      "peak": 31637,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-path-2",
+      "path": ".cache/v040-milestone/resume/four-light/v040-path-2.csv",
+      "sha256": "dc3020aff3f5dbb76e81f350e5b5ce083a806345cad9f9b9658afeca3acc034b",
+      "frames": 2400,
+      "peak": 31541,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-pilot-0",
+      "path": ".cache/v040-milestone/resume/four-light/v040-pilot-0.csv",
+      "sha256": "1418c480b420a0ab179dbae84eadc3b74666b3e8d93e07bef1c7df37bc43cf2c",
+      "frames": 3200,
+      "peak": 31940,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-pilot-1",
+      "path": ".cache/v040-milestone/resume/four-light/v040-pilot-1.csv",
+      "sha256": "46e43c5d0b9356b40acd236f021fef645f548d78fa373ac4e7b3b3eb09327285",
+      "frames": 3200,
+      "peak": 31260,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-pilot-2",
+      "path": ".cache/v040-milestone/resume/four-light/v040-pilot-2.csv",
+      "sha256": "cf19a4591e81c60c07e3b97ca54462c22af0fe5d28ff9c16e4c53c9ce7e80055",
+      "frames": 3200,
+      "peak": 31131,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-volley-0",
+      "path": ".cache/v040-milestone/resume/four-light/v040-volley-0.csv",
+      "sha256": "961fa820c4597317fab38e2c13358fae2abf4769fc2de765e2f2b72b5696d0f4",
+      "frames": 2400,
+      "peak": 32224,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-volley-1",
+      "path": ".cache/v040-milestone/resume/four-light/v040-volley-1.csv",
+      "sha256": "5bb81b5cbbd571e53a517a499ad8b8690ffb64039b64d01eace67ab3f2bf387d",
+      "frames": 2400,
+      "peak": 32184,
+      "excluded": {}
+    },
+    {
+      "gate": "extended-light",
+      "route": "v040-volley-2",
+      "path": ".cache/v040-milestone/resume/four-light/v040-volley-2.csv",
+      "sha256": "62322e2cb2ea1d226ca61ad7d6758ac27af0e86b98cf5fa07c4b74a12efc1399",
+      "frames": 2400,
+      "peak": 32033,
+      "excluded": {}
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s0/boss-aim-0",
+      "path": "build/boss-curve/boss-region-2-level-1-s0/boss-aim-0.csv",
+      "sha256": "2c5de20682599057e6f75f71180aa6c173e8d109938fcf4a8003a5c9d63991a4",
+      "frames": 5646,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s0/boss-aim-1",
+      "path": "build/boss-curve/boss-region-2-level-1-s0/boss-aim-1.csv",
+      "sha256": "12685d4263300ba85337bf0e6327a7e854b2dad91d765890ed81381c5d178b25",
+      "frames": 5431,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s0/boss-aim-2",
+      "path": "build/boss-curve/boss-region-2-level-1-s0/boss-aim-2.csv",
+      "sha256": "cfebe50d139aa77d0a14fb3d5541d50e86e19c75826d22afd04a54b61490176f",
+      "frames": 5916,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s0/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-2-level-1-s0/boss-aim-careful-dodge-0.csv",
+      "sha256": "70f4aeff3adc412ab78ef5e148cb16681ee749a6ad66e2759811a75194b62057",
+      "frames": 5621,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s0/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-2-level-1-s0/boss-aim-careful-dodge-1.csv",
+      "sha256": "0b508b7929d6f0b7a609a860f7f08bb6e1119739df70059a126c2c640045c18f",
+      "frames": 5565,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s0/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-2-level-1-s0/boss-aim-careful-dodge-2.csv",
+      "sha256": "cb6fddac2c13e92ca0d1d1767d78c85c53b8eb5ff76c525bc398923bc9edb7d1",
+      "frames": 6069,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s3/boss-aim-0",
+      "path": "build/boss-curve/boss-region-2-level-1-s3/boss-aim-0.csv",
+      "sha256": "1e15a056490017cb96ddd20c5bafde28d12ce7b7cd64bccfd4d14c0a8b6cdd0c",
+      "frames": 2605,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s3/boss-aim-1",
+      "path": "build/boss-curve/boss-region-2-level-1-s3/boss-aim-1.csv",
+      "sha256": "7dd2d2c064133ab5e99e855f2df5aa5bc907fe10e4c70096f304c504863443da",
+      "frames": 3229,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s3/boss-aim-2",
+      "path": "build/boss-curve/boss-region-2-level-1-s3/boss-aim-2.csv",
+      "sha256": "9299109c585e98d61ee9cb57596463380ac36fafcf38c02e7212275afcbb507f",
+      "frames": 3244,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s3/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-2-level-1-s3/boss-aim-careful-dodge-0.csv",
+      "sha256": "a07614694c87f8a38e27ef270a14770097340a801c80aad65c0400105329b9ab",
+      "frames": 2650,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s3/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-2-level-1-s3/boss-aim-careful-dodge-1.csv",
+      "sha256": "fff60b99aaf90079e6e453cd5b018f60ff030a94aa8a541591b6aedf124b1ff7",
+      "frames": 3367,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s3/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-2-level-1-s3/boss-aim-careful-dodge-2.csv",
+      "sha256": "c8f5ef9acef6c60649036b6a8fec7d7ef186dd5173d32656de7d8a700479f141",
+      "frames": 3593,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s5/boss-aim-0",
+      "path": "build/boss-curve/boss-region-2-level-1-s5/boss-aim-0.csv",
+      "sha256": "e61e9e38c6e761cd3d26de7457b30dc9250652f14530c4da136947dee744ca50",
+      "frames": 2089,
+      "peak": 30212,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s5/boss-aim-1",
+      "path": "build/boss-curve/boss-region-2-level-1-s5/boss-aim-1.csv",
+      "sha256": "ea96ace58dea60916743a1704cc3ac80589e80c44e6f5aeb7798c38b87416702",
+      "frames": 2594,
+      "peak": 30026,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s5/boss-aim-2",
+      "path": "build/boss-curve/boss-region-2-level-1-s5/boss-aim-2.csv",
+      "sha256": "354cc2503d73d2d54f599ce954c084f1e27f8a7c14d9e3ad017ee45babda28dc",
+      "frames": 3032,
+      "peak": 30117,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s5/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-2-level-1-s5/boss-aim-careful-dodge-0.csv",
+      "sha256": "3a72fc94b6f69efd2ce11be967a9fbf2a37c76298cfdb131851bfbfd59a80a65",
+      "frames": 2114,
+      "peak": 30212,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s5/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-2-level-1-s5/boss-aim-careful-dodge-1.csv",
+      "sha256": "116a81f3c61d7f8b80f72b61e21e56cc0db11fd7d0e7edcb2e051e9ab2e2a896",
+      "frames": 2701,
+      "peak": 30026,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-2-level-1-s5/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-2-level-1-s5/boss-aim-careful-dodge-2.csv",
+      "sha256": "cf359f75ff06b9df08e9b1590a78fc0ea5252efaaec407db645a622c7188b67a",
+      "frames": 3078,
+      "peak": 30117,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s0/boss-aim-0",
+      "path": "build/boss-curve/boss-region-3-level-1-s0/boss-aim-0.csv",
+      "sha256": "b61604086900087b742a5830b66324a2f7f05a4f7d88c17149ebc3a700b217ae",
+      "frames": 6312,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s0/boss-aim-1",
+      "path": "build/boss-curve/boss-region-3-level-1-s0/boss-aim-1.csv",
+      "sha256": "685d872ab11b6aae638a65d0cce38a68e0cdd2652f0d411dc4ce82d388d77006",
+      "frames": 5683,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s0/boss-aim-2",
+      "path": "build/boss-curve/boss-region-3-level-1-s0/boss-aim-2.csv",
+      "sha256": "426bfb13eeeaad2a62244e7d7a5f80530a03ea9d5c46584b12392b03aa236ed7",
+      "frames": 6230,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s0/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-3-level-1-s0/boss-aim-careful-dodge-0.csv",
+      "sha256": "ef626fdd90ad4a0df74fc7029335034bb1af710536d281f885c07086389a7f94",
+      "frames": 5807,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s0/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-3-level-1-s0/boss-aim-careful-dodge-1.csv",
+      "sha256": "bb8190d5080c2980c3fbb8a75ff164ec5d9071aff5b2ecbe95dbe7e05a2b3a3c",
+      "frames": 5932,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s0/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-3-level-1-s0/boss-aim-careful-dodge-2.csv",
+      "sha256": "7a109cb57c86bd4c0e9465df75293665505c06c893c7b2e7f5bfce75b2aad806",
+      "frames": 6480,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s3/boss-aim-0",
+      "path": "build/boss-curve/boss-region-3-level-1-s3/boss-aim-0.csv",
+      "sha256": "6096c3590f3c64661489378704c8304901a41916b45834d7ad3b5b2bee75c671",
+      "frames": 3278,
+      "peak": 30636,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s3/boss-aim-1",
+      "path": "build/boss-curve/boss-region-3-level-1-s3/boss-aim-1.csv",
+      "sha256": "81beebdd7a0dc2093791aab7bed4fd5cc3227c278f01e1ef3c81d7e5ee3f50bb",
+      "frames": 3508,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s3/boss-aim-2",
+      "path": "build/boss-curve/boss-region-3-level-1-s3/boss-aim-2.csv",
+      "sha256": "4034a910748445999138f7d898b7f4c1377ca4d318c5cbd9f4d9b0bd7b7957d6",
+      "frames": 3997,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s3/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-3-level-1-s3/boss-aim-careful-dodge-0.csv",
+      "sha256": "da65836252250b983ca172d8ab3a3d51b2edebe3e26dd5f7c2a0a39cdc8c95da",
+      "frames": 3526,
+      "peak": 30394,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s3/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-3-level-1-s3/boss-aim-careful-dodge-1.csv",
+      "sha256": "2db69fb565aac15b802b23fbadd25494a6ad3bf1c2ccb1fd732fb8c8b6a755e5",
+      "frames": 4517,
+      "peak": 30496,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s3/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-3-level-1-s3/boss-aim-careful-dodge-2.csv",
+      "sha256": "7cc33fb1b6780a861ae13d06c9dcc7510e5ef202772d2d8bfbe785358cb9332b",
+      "frames": 3720,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s5/boss-aim-0",
+      "path": "build/boss-curve/boss-region-3-level-1-s5/boss-aim-0.csv",
+      "sha256": "178f6c0c93adb130f34bc7550ef8d994a745c88b33f5294b8dde7f71d8017f54",
+      "frames": 2279,
+      "peak": 30383,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s5/boss-aim-1",
+      "path": "build/boss-curve/boss-region-3-level-1-s5/boss-aim-1.csv",
+      "sha256": "337574697c554c749020718222dcf4a8354048ffd5d0250a42a9dee9d6ab0618",
+      "frames": 2573,
+      "peak": 30369,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s5/boss-aim-2",
+      "path": "build/boss-curve/boss-region-3-level-1-s5/boss-aim-2.csv",
+      "sha256": "101bbe105c884bca954d0229f592904fe1623710b28073294d53531d488d2944",
+      "frames": 3339,
+      "peak": 30636,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s5/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-3-level-1-s5/boss-aim-careful-dodge-0.csv",
+      "sha256": "80d1a9eb04c9dec1c8363bb18c32f3bd579b0975e1faf6ac1ba598fdbf881fce",
+      "frames": 2102,
+      "peak": 29877,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s5/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-3-level-1-s5/boss-aim-careful-dodge-1.csv",
+      "sha256": "7cb401cded2abe0625a78c765b48b78561df6f7ea3cb687253330e51acf355fa",
+      "frames": 3066,
+      "peak": 29960,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-3-level-1-s5/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-3-level-1-s5/boss-aim-careful-dodge-2.csv",
+      "sha256": "d4d2c37dbe4eacccada80607f0dc8bf21a1276581f111cdd4ef9208bad625cf8",
+      "frames": 3076,
+      "peak": 30322,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s0/boss-aim-0",
+      "path": "build/boss-curve/boss-region-4-level-1-s0/boss-aim-0.csv",
+      "sha256": "d6c76bf73eb077ff1814d0abd6c66a9a7e398e8c89fb87890f887b8046b9db9d",
+      "frames": 5899,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s0/boss-aim-1",
+      "path": "build/boss-curve/boss-region-4-level-1-s0/boss-aim-1.csv",
+      "sha256": "0a6d14279da820503b44aa9470dc3c36e6b6034a731476f1c42e4c5d4ffeead9",
+      "frames": 5852,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s0/boss-aim-2",
+      "path": "build/boss-curve/boss-region-4-level-1-s0/boss-aim-2.csv",
+      "sha256": "f9ef27fafb026a3379618825463510b7384e378d6a5756f49b1b84c097cd8c4a",
+      "frames": 6617,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s0/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-4-level-1-s0/boss-aim-careful-dodge-0.csv",
+      "sha256": "ab65ad85324e5de3705ccda2858b78533e7dc6733015140502a8ba4cc92aa392",
+      "frames": 5989,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s0/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-4-level-1-s0/boss-aim-careful-dodge-1.csv",
+      "sha256": "c6cce5b5c522de465c3e17cc691cccdb79bc21dad873d3caef3ddfc95c3e0ff9",
+      "frames": 6035,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s0/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-4-level-1-s0/boss-aim-careful-dodge-2.csv",
+      "sha256": "d09cb8cf47af51f8932c624d1d82b5eff8e7e1c6c6b6c00a232eea4d3e1d746e",
+      "frames": 6677,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s3/boss-aim-0",
+      "path": "build/boss-curve/boss-region-4-level-1-s3/boss-aim-0.csv",
+      "sha256": "fcd5ecf01cfdc96e0a6b3f35b050477e4f654dab8af1dc7dba96013a924d1eaa",
+      "frames": 2890,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s3/boss-aim-1",
+      "path": "build/boss-curve/boss-region-4-level-1-s3/boss-aim-1.csv",
+      "sha256": "380fd3d9d6a30a79c4d113389510e0c7a89683c8c56ed1fd0766b02c9a7f3594",
+      "frames": 3465,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s3/boss-aim-2",
+      "path": "build/boss-curve/boss-region-4-level-1-s3/boss-aim-2.csv",
+      "sha256": "8c64d7a71f6d74b94b27990b1241891f5e2b15caca5a39aca10b0da4446adabc",
+      "frames": 4027,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s3/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-4-level-1-s3/boss-aim-careful-dodge-0.csv",
+      "sha256": "9cd4ca3bbf5d4cb9aec1038ca3b38fc4e165b2c7c504feebebc9c88ac42ec125",
+      "frames": 2944,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s3/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-4-level-1-s3/boss-aim-careful-dodge-1.csv",
+      "sha256": "b1a2859c9c9cd28c874cf6373d37526be74a9b158c2eda726a6db850be37328b",
+      "frames": 3391,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s3/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-4-level-1-s3/boss-aim-careful-dodge-2.csv",
+      "sha256": "f1dfb078c914f53cded5b19955e42c627639313a0c4d8b9aa4791561ff36c91c",
+      "frames": 4087,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s5/boss-aim-0",
+      "path": "build/boss-curve/boss-region-4-level-1-s5/boss-aim-0.csv",
+      "sha256": "d1fd51de377458d29f17f6757095680633d6c825025ab98c4503a1feca135783",
+      "frames": 2768,
+      "peak": 29541,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s5/boss-aim-1",
+      "path": "build/boss-curve/boss-region-4-level-1-s5/boss-aim-1.csv",
+      "sha256": "1d99ccf6e5a62281a4531e04e6fe4752b91beb8be9abc13b02e0b214ead21bb5",
+      "frames": 3103,
+      "peak": 29547,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s5/boss-aim-2",
+      "path": "build/boss-curve/boss-region-4-level-1-s5/boss-aim-2.csv",
+      "sha256": "ef990f291e1e7728174c818ebadb05775ac9169174d9fc024c51a988ec8101f2",
+      "frames": 3753,
+      "peak": 29797,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s5/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/boss-region-4-level-1-s5/boss-aim-careful-dodge-0.csv",
+      "sha256": "ca7fc323cf9e8592184ec9196672be41e814431bfd02d9edb1811b49e7ffea51",
+      "frames": 2729,
+      "peak": 29541,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s5/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/boss-region-4-level-1-s5/boss-aim-careful-dodge-1.csv",
+      "sha256": "d4abf84f6bb63c31f8daf2a9b2f08a730180fe15b9f740acd323a5296ace42f1",
+      "frames": 3183,
+      "peak": 29566,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "boss-region-4-level-1-s5/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/boss-region-4-level-1-s5/boss-aim-careful-dodge-2.csv",
+      "sha256": "3c6168c625f3bd98ce1b64b739122a2a391f4da6e46f3418e0f7f7ee82398be7",
+      "frames": 3633,
+      "peak": 29509,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s0/boss-aim-0",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s0/boss-aim-0.csv",
+      "sha256": "1f6e0e179025b9a57ca4d796c84456e18fd2418b3e6c39e8d165e66b8b57bd52",
+      "frames": 6013,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s0/boss-aim-1",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s0/boss-aim-1.csv",
+      "sha256": "463a528ac32e56add4ada9618b2ec4e17dc077928bf501b18084b8c811a4545f",
+      "frames": 5811,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s0/boss-aim-2",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s0/boss-aim-2.csv",
+      "sha256": "c4eed72688ea3003367ddb9ec20eb8328c13e42064b98c4d3ba5ebceaca33639",
+      "frames": 6266,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s0/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s0/boss-aim-careful-dodge-0.csv",
+      "sha256": "2c21de454260fcc6a9ec4b68a294c98c6c18f2be622f3f08dbf69bdb3f5ed55b",
+      "frames": 6089,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s0/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s0/boss-aim-careful-dodge-1.csv",
+      "sha256": "c18b5486d9c6097df264a8f2c9f12dd2b6eb276fa4d4ab9a2b5d1848b107d905",
+      "frames": 6089,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s0/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s0/boss-aim-careful-dodge-2.csv",
+      "sha256": "056ab073dc0c9041fb06b87da3edecad6ded92fc007b38cba73fd31493ed78ce",
+      "frames": 6415,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s3/boss-aim-0",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s3/boss-aim-0.csv",
+      "sha256": "e6b8267e8f6d9c6afec544f76f69e23ff1c4f6e01d85202e0e32d4249a5f7cc7",
+      "frames": 2833,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s3/boss-aim-1",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s3/boss-aim-1.csv",
+      "sha256": "97f33508eb0a298ca2b1f22c2b385f016bc1a3fa91f3d3ae308bad3ed96eb3ee",
+      "frames": 3347,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s3/boss-aim-2",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s3/boss-aim-2.csv",
+      "sha256": "b1ef2eacf3a7b46b64f8d17199e9d4e4663e6c6f7620a79c287dcd71f4ba659f",
+      "frames": 3784,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s3/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s3/boss-aim-careful-dodge-0.csv",
+      "sha256": "794fc3fb9658d418bcbe8c0f46f4a967ef714d94f02ec82b92cc093bce6a4bd9",
+      "frames": 3119,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s3/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s3/boss-aim-careful-dodge-1.csv",
+      "sha256": "4904fef910e351fadc1a02cae160ce0b32ad5d36e810aba3477e44458278822d",
+      "frames": 3523,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s3/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s3/boss-aim-careful-dodge-2.csv",
+      "sha256": "d5f7e570879f35e53f69a213fedb8ad27f9653a2aa36aa136221081c942664e3",
+      "frames": 4112,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s5/boss-aim-0",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s5/boss-aim-0.csv",
+      "sha256": "0a97aa340dad5e00d737c9759508ba28088e25a9db4df345b6be76745b66ddc8",
+      "frames": 2641,
+      "peak": 30064,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s5/boss-aim-1",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s5/boss-aim-1.csv",
+      "sha256": "fca62c05814c0e3b368736e0dfa8ffce6f3fb06ff14f96b7c73599687e9382df",
+      "frames": 3204,
+      "peak": 30026,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s5/boss-aim-2",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s5/boss-aim-2.csv",
+      "sha256": "ed4f66d321754c4b6ec2e660dd9d2e4fcc8fa8f862f6c61f9032015efe80fd09",
+      "frames": 3588,
+      "peak": 30246,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s5/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s5/boss-aim-careful-dodge-0.csv",
+      "sha256": "5eb68507a4451992b477ac2c778515ced62f25de791a152fef15090cc2325fb1",
+      "frames": 2621,
+      "peak": 29603,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s5/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s5/boss-aim-careful-dodge-1.csv",
+      "sha256": "a41b8ab22418d82549bccff28c339810cf9a17649c9e8822ee642776ac3c21b8",
+      "frames": 3548,
+      "peak": 30026,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-2-boss-region-2-level-1-s5/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/laser-tier-2-boss-region-2-level-1-s5/boss-aim-careful-dodge-2.csv",
+      "sha256": "209b1b7d65b1f4550067040e56cb604587a207234c368743ea6879d9b8b3c673",
+      "frames": 4522,
+      "peak": 30246,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s0/boss-aim-0",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s0/boss-aim-0.csv",
+      "sha256": "19711105f35cdb3263d3dae5fc95343d284adb4abe5f73d97904da711ac3e37a",
+      "frames": 5804,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s0/boss-aim-1",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s0/boss-aim-1.csv",
+      "sha256": "61ae0da51231d81acc03819a59280604b20610236994f86e331d02080a94074b",
+      "frames": 5694,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s0/boss-aim-2",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s0/boss-aim-2.csv",
+      "sha256": "4a30defa0c206e2b1892b89f7ca6bec5c125bfd16e3143aa0902a71917faf5d2",
+      "frames": 6182,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s0/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s0/boss-aim-careful-dodge-0.csv",
+      "sha256": "e2f57a827d312d6228211db1f3afbd1f32b956819ed134ce1241a28bfce797d9",
+      "frames": 6797,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s0/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s0/boss-aim-careful-dodge-1.csv",
+      "sha256": "37abc16580fed1eae57a70c47265cf7ef89bc6d7ff22f813fe93f5a9d90cbb44",
+      "frames": 5866,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s0/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s0/boss-aim-careful-dodge-2.csv",
+      "sha256": "0c852123f8a25a2f590cef66c3b1221260b87ec816a16ee0a5981ac73431aadd",
+      "frames": 6419,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s3/boss-aim-0",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s3/boss-aim-0.csv",
+      "sha256": "f645433b102863c18c5ad6aa2b7971c0c9d22e2005d06bf808eec6c07c15531a",
+      "frames": 3281,
+      "peak": 30783,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s3/boss-aim-1",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s3/boss-aim-1.csv",
+      "sha256": "8e8691697b3a0256b2d516c609a54e453124c661727c8392f0c65c684cda1733",
+      "frames": 4250,
+      "peak": 30547,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s3/boss-aim-2",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s3/boss-aim-2.csv",
+      "sha256": "f0618738612061ffab6ed3f787252924c84535ad2b71868a6f0b5d36ae007b14",
+      "frames": 4176,
+      "peak": 30702,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s3/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s3/boss-aim-careful-dodge-0.csv",
+      "sha256": "1b2be0697e4e2bec843a93461258e293ae049487629334598cd2deea720fce60",
+      "frames": 3011,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s3/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s3/boss-aim-careful-dodge-1.csv",
+      "sha256": "af1693ecc971aeac3d574829c16b0d53e14516100a0ab807d0607dfd1891db2d",
+      "frames": 4490,
+      "peak": 30495,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s3/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s3/boss-aim-careful-dodge-2.csv",
+      "sha256": "f3b9cd5e76aa76fc787d3cb1e11ac7c7324b726fa19fb1273f200240eff563f1",
+      "frames": 4928,
+      "peak": 30380,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s5/boss-aim-0",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s5/boss-aim-0.csv",
+      "sha256": "6610a5e741ff860213b2054ced512fdf8d5e553f2a112b365045b3e29f35170c",
+      "frames": 2279,
+      "peak": 30384,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s5/boss-aim-1",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s5/boss-aim-1.csv",
+      "sha256": "84d8fc0f4533d042a569991c269419d3eb155bd6183039014673fe0cf9d1f7f3",
+      "frames": 2774,
+      "peak": 30456,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s5/boss-aim-2",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s5/boss-aim-2.csv",
+      "sha256": "f20df7749765b9e9dbee330ec18190beb64a405e1143abefaacfc3b510a6539b",
+      "frames": 3572,
+      "peak": 30628,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s5/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s5/boss-aim-careful-dodge-0.csv",
+      "sha256": "c41a04e67ddb23b51964d0fd01cbb8b890df64f8a29580b8f3079e72a67b31ad",
+      "frames": 2354,
+      "peak": 30321,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s5/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s5/boss-aim-careful-dodge-1.csv",
+      "sha256": "21fa1e618f98566f343c694552375aea3bb6ef15e63041f6e0bf09a787675e94",
+      "frames": 3094,
+      "peak": 30083,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "laser-tier-4-boss-region-3-level-1-s5/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/laser-tier-4-boss-region-3-level-1-s5/boss-aim-careful-dodge-2.csv",
+      "sha256": "eea9741388a3ff467b2dacea30b9597a96565fce9dc609cf46ab9283b4741064",
+      "frames": 3048,
+      "peak": 30632,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s0/boss-aim-0",
+      "path": "build/boss-curve/level-1-s0/boss-aim-0.csv",
+      "sha256": "28ec71112bf00f027cf8cc0e76fa48446b5741872c5373f3a522ba3f49a3ad41",
+      "frames": 5236,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s0/boss-aim-1",
+      "path": "build/boss-curve/level-1-s0/boss-aim-1.csv",
+      "sha256": "8812505ddbdbcfcbe1c64877b1f03379903e60c237696f3f20420f3c40c9100d",
+      "frames": 5232,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s0/boss-aim-2",
+      "path": "build/boss-curve/level-1-s0/boss-aim-2.csv",
+      "sha256": "1a401dbb554ecf4c172cdbbf810b53fade94b17e82dd87efa131a0e656c6c699",
+      "frames": 5459,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s0/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/level-1-s0/boss-aim-careful-dodge-0.csv",
+      "sha256": "12e3ca682fd00a949659ab8c8aed19f1efa3f3d8d32467e00e6685f5ea8cdc09",
+      "frames": 5618,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s0/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/level-1-s0/boss-aim-careful-dodge-1.csv",
+      "sha256": "04bc9cd833a7e2e71b6fa0f5601fad176fac6dbe8ed97b05ae88dfd6dff14fb1",
+      "frames": 5043,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s0/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/level-1-s0/boss-aim-careful-dodge-2.csv",
+      "sha256": "5bd63f2bfba028260e59b8d2c44e1a6ffeb2287aef55f126423c0d044807d3fb",
+      "frames": 5529,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s3/boss-aim-0",
+      "path": "build/boss-curve/level-1-s3/boss-aim-0.csv",
+      "sha256": "3cc0d273d6ab4c9be1b80612e28a138ab19ce534797d3ae233e1ce891d1681d5",
+      "frames": 2170,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s3/boss-aim-1",
+      "path": "build/boss-curve/level-1-s3/boss-aim-1.csv",
+      "sha256": "95fca21d9b8028ad40542b58f796fce08c9692762d62c5957d9736a4f155be82",
+      "frames": 2777,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s3/boss-aim-2",
+      "path": "build/boss-curve/level-1-s3/boss-aim-2.csv",
+      "sha256": "0013fd2faa1ae234868b79431a06fd7e7609334fee7029ad5ddc2faef03e1e94",
+      "frames": 3222,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s3/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/level-1-s3/boss-aim-careful-dodge-0.csv",
+      "sha256": "e0ecb088d555e266bef2372aaef42c1a62d5238d1e3720d5828633a8ba964292",
+      "frames": 2083,
+      "peak": 30312,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s3/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/level-1-s3/boss-aim-careful-dodge-1.csv",
+      "sha256": "143d30982a459ba34a16505ea30dc88c5156a9e1dd566d68d3bf3096653aa234",
+      "frames": 3261,
+      "peak": 30427,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s3/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/level-1-s3/boss-aim-careful-dodge-2.csv",
+      "sha256": "a8e435a9ffa584d8daee745e48d3580a297af2985fe74dfd4c3ca18d1bbc9b65",
+      "frames": 3075,
+      "peak": 30303,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s5/boss-aim-0",
+      "path": "build/boss-curve/level-1-s5/boss-aim-0.csv",
+      "sha256": "68b48f0e090b0e967ceecbfc4304188375bdf6d04e3140987d573e15c9670a61",
+      "frames": 2129,
+      "peak": 29715,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s5/boss-aim-1",
+      "path": "build/boss-curve/level-1-s5/boss-aim-1.csv",
+      "sha256": "d79e9e934ee7d13663a7e8c8343a96c8d6e8c1a9f4c206ff9ba657290d561112",
+      "frames": 2172,
+      "peak": 29926,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s5/boss-aim-2",
+      "path": "build/boss-curve/level-1-s5/boss-aim-2.csv",
+      "sha256": "93d201b164b0cafca1135af859c70bf42274b279f76ff7a7686363ef0f5c5d6e",
+      "frames": 2375,
+      "peak": 30190,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s5/boss-aim-careful-dodge-0",
+      "path": "build/boss-curve/level-1-s5/boss-aim-careful-dodge-0.csv",
+      "sha256": "a1b06da96dd941ee7fe894b71920dab289e6dad37d159d623e6171b1fcd438a7",
+      "frames": 1891,
+      "peak": 29559,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s5/boss-aim-careful-dodge-1",
+      "path": "build/boss-curve/level-1-s5/boss-aim-careful-dodge-1.csv",
+      "sha256": "9fc829cefe4f2235f1ca19f049e1e8d14e92f042adeb15ab6e7ba09c84a3c8ec",
+      "frames": 2234,
+      "peak": 29989,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "boss-curve",
+      "route": "level-1-s5/boss-aim-careful-dodge-2",
+      "path": "build/boss-curve/level-1-s5/boss-aim-careful-dodge-2.csv",
+      "sha256": "ebdfc1fd86710c161647a1641a0c593be381d91094e224d01f33ff7698726c58",
+      "frames": 2500,
+      "peak": 30083,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-allied-top",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-allied-top.csv",
+      "sha256": "4e95e30c9c9cb5b1f4912d7689d5bb2503e6f0c7722e65000a20d8ee7cbad2b4",
+      "frames": 1200,
+      "peak": 30007,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-allied-middle",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-allied-middle.csv",
+      "sha256": "d24eb40f0bd8125de95b02df4d856d8c2a95395d3e06ec5800551ef576a1c816",
+      "frames": 1200,
+      "peak": 30007,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-allied-bottom",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-allied-bottom.csv",
+      "sha256": "6c44836ac16633517cfccd77fdeae8aa99e30d7da09e86ba302559ed48c1b8dd",
+      "frames": 1200,
+      "peak": 30007,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-allied-near",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-allied-near.csv",
+      "sha256": "1f02c3c3df57bfb5cf025abc541df0d15bd9a44e3f1368f14ab6e2c78e34e801",
+      "frames": 1200,
+      "peak": 30007,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-hostile-top",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-top.csv",
+      "sha256": "19ebab9206a487a593118ecf2f8452d65d1f7ee879f7da0e8cb119d9d9b08062",
+      "frames": 1200,
+      "peak": 30113,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-hostile-middle",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-middle.csv",
+      "sha256": "d1c7ec551fee29b3052368d4bbe4ce43c788cc4eba1860a3686fdd1f55978363",
+      "frames": 1200,
+      "peak": 30113,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-hostile-bottom",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-bottom.csv",
+      "sha256": "7b25a7800291402995206ace3e194cb8024787d73a101cd353c48ea8a9eb8b19",
+      "frames": 1200,
+      "peak": 30113,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-1-hostile-near",
+      "path": "build/runtime-wall-trace/capital-player-atr-1-hostile-near.csv",
+      "sha256": "552c713679c6e6d96533a802a123dca1a7e95f91aa9e52e2eedecd2edda4de97",
+      "frames": 1200,
+      "peak": 30113,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-allied-top",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-allied-top.csv",
+      "sha256": "cde2058b4e78ae09e3eb39c6f97a17daa97f2fad6fea423988dd17a987a95464",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-allied-middle",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-allied-middle.csv",
+      "sha256": "5bfb98192ae027ec54e7a6a7aea54a883b3d8c95b9fbba10fb47869eb4ba96e3",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-allied-bottom",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-allied-bottom.csv",
+      "sha256": "1ce61b57b2d020f302ee20a53c4025638427f3473ff682cce4a05a16ffd7ed0f",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-allied-near",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-allied-near.csv",
+      "sha256": "7f75863a83ecc5d2b04815ee674af476259c57320f28b3d7f1d493711873a068",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-hostile-top",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-hostile-top.csv",
+      "sha256": "b1a9f7d2ba1d12692d837606a89180dcaeff5f7314dd99d6ffacbd76539ad585",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-hostile-middle",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-hostile-middle.csv",
+      "sha256": "b1c9f8cb9e579210833b393292cc5330103f8da7e71274aabe7dec60c66be16a",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-hostile-bottom",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-hostile-bottom.csv",
+      "sha256": "508a0cc2b1f8a8ae85d9feeddfb2c72cccf1d34868ea3dd3f15fde9751c9ee09",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "capital-player-geometry",
+      "route": "capital-player-atr-2-hostile-near",
+      "path": "build/runtime-wall-trace/capital-player-atr-2-hostile-near.csv",
+      "sha256": "e83414dce1e5b2e6a964fe4945d224ef8a215a427049f13e44221647f1e93996",
+      "frames": 1200,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-neutral-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-neutral-fire0.csv",
+      "sha256": "b41d946dd4938f693deb7442ca384f925a0da2b7774133aa89e6594807cb3069",
+      "frames": 760,
+      "peak": 30650,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-sweep-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-sweep-fire0.csv",
+      "sha256": "de89c76a6b553bd7e1745d214569290c975f98c95c2f2b4d4312103a31a4dd22",
+      "frames": 920,
+      "peak": 30734,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-evasive-fire1",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-evasive-fire1.csv",
+      "sha256": "0b057899c9378f51206d5e51ed4f2185a3a653808bfcc954ec25c64c6e5f49a6",
+      "frames": 920,
+      "peak": 31068,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-sweep-fire2",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-sweep-fire2.csv",
+      "sha256": "0bd3121ad40f2668e43f0543bdf1043be95e2bf27507f6610b2974d19f173f11",
+      "frames": 920,
+      "peak": 31349,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-evasive-fire3",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-evasive-fire3.csv",
+      "sha256": "1c33b342e39285a7573152a6e1e3b06543071c100df0fd8c755ff1ad8468cc20",
+      "frames": 920,
+      "peak": 30625,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-sweep-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-sweep-fire4.csv",
+      "sha256": "203b0c8bb98859dae947f04005824c04303537d2673aff2b45504996b160a4e9",
+      "frames": 920,
+      "peak": 31059,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-sweep-fire5",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-sweep-fire5.csv",
+      "sha256": "3dbcfbdd74cfee00e7e725f09e230aa667d71956ad62e16d72189e614abcaec9",
+      "frames": 920,
+      "peak": 30798,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-sweep-fire6",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-sweep-fire6.csv",
+      "sha256": "ecef9ceebfe7e2704f43050f9b2e39aee9ecc9b41ffb3bb1061e1d4cfbac255d",
+      "frames": 920,
+      "peak": 31079,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "2-evasive-fire7",
+      "reset": null,
+      "path": "build/runtime-wall-trace/2-evasive-fire7.csv",
+      "sha256": "db074c63bf3b3200681d50a8ba7147612de5421bcda98354ae51248febfab12c",
+      "frames": 920,
+      "peak": 30868,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "1-evasive-fire3",
+      "reset": null,
+      "path": "build/runtime-wall-trace/1-evasive-fire3.csv",
+      "sha256": "7eddd58417962c1acdcb119d11326f79b4a7ad84dda2fd02aceb6e9c77a1a657",
+      "frames": 920,
+      "peak": 31044,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "targeted-2-sweep-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/targeted-2-sweep-fire4.csv",
+      "sha256": "23573cde8126cf1d26ad6a83aacef780fedc2f27b485111116995bf1becfa728",
+      "frames": 920,
+      "peak": 31059,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "cadence-0-sweep-nofire",
+      "reset": null,
+      "path": "build/runtime-wall-trace/cadence-0-sweep-nofire.csv",
+      "sha256": "b0d79a3a90e7f852dcd7101689fcf04bfdc522e86044b81c2b1723b8dd417333",
+      "frames": 400,
+      "peak": 29972,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "cadence-1-sweep-nofire",
+      "reset": null,
+      "path": "build/runtime-wall-trace/cadence-1-sweep-nofire.csv",
+      "sha256": "fe523b7342818bfda99cdc832fcb61a5e6cc07ad5e6b77e3fba455530c9e0bfd",
+      "frames": 400,
+      "peak": 29999,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "cadence-2-sweep-nofire",
+      "reset": null,
+      "path": "build/runtime-wall-trace/cadence-2-sweep-nofire.csv",
+      "sha256": "c89bf931c6f647c2d6c7d2bd1d266185e342f61df28ae861921642aad20ec05b",
+      "frames": 400,
+      "peak": 29831,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "flash-2-neutral-nofire",
+      "reset": null,
+      "path": "build/runtime-wall-trace/flash-2-neutral-nofire.csv",
+      "sha256": "f429c477a120fc3f8eef467d95054892f7358536e9a2bfa127b303127d727330",
+      "frames": 1600,
+      "peak": 30784,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "debris-effects-2-sweep-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/debris-effects-2-sweep-fire4.csv",
+      "sha256": "281156072532a22d9acd9691ad19d107ea271518d07bd18da07827a773296f87",
+      "frames": 4999,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "weapon-pickup-2-hunt-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/weapon-pickup-2-hunt-fire4.csv",
+      "sha256": "5166739a3f7d1de9bd42baa0c3b2447d941f6fac0a2114f10ceb3902ff041da4",
+      "frames": 3200,
+      "peak": 31312,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "weapon-pickup-spread-0-hunt-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/weapon-pickup-spread-0-hunt-fire4.csv",
+      "sha256": "1aaaa0e69e79a3c0b3844c016761bc5bc6a0db95f2b1f0dec16b338493cd324a",
+      "frames": 5999,
+      "peak": 30811,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "weapon-pickup-sequence-2-hunt-fire3",
+      "reset": null,
+      "path": "build/runtime-wall-trace/weapon-pickup-sequence-2-hunt-fire3.csv",
+      "sha256": "c85d8b4ac2eeef67c39744c1888b0eeba7779cc8546660f5f475fc03aa481c8b",
+      "frames": 600,
+      "peak": 30776,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "director-complete-0-natural-sweep-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/director-complete-0-natural-sweep-fire0.csv",
+      "sha256": "70c3646c3c3557ec21fde7c4ed1587875f6433aba390cc9563b186fc87dccedc",
+      "frames": 5236,
+      "peak": 30962,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "director-complete-1-natural-sweep-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/director-complete-1-natural-sweep-fire0.csv",
+      "sha256": "3001057b3c1dce8905b5b6face3f1bbb9174cb2cff9e01f61c91ef3674bd8d55",
+      "frames": 5232,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "director-complete-2-natural-sweep-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/director-complete-2-natural-sweep-fire0.csv",
+      "sha256": "9646871efe21fd87ca09cd7277188842f9c3a422f616460fb4fb4ebd291d2371",
+      "frames": 5459,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "summary-record-readback-1",
+      "reset": null,
+      "path": "build/runtime-wall-trace/summary-record-readback-1.csv",
+      "sha256": "fe918c5c8248cc2702ecc535238f3dbf66e26b1a4102d27b280ca1ff3c76c74f",
+      "frames": 8,
+      "peak": 27536,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "director-complete-2-write-protected",
+      "reset": null,
+      "path": "build/runtime-wall-trace/director-complete-2-write-protected.csv",
+      "sha256": "acdc8961e4ae3243587546b95afe238cd7aee9c56802dd7bb9808ec64d7b303e",
+      "frames": 5459,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "weapon-pickup-traversal-2-observe-fire8",
+      "reset": null,
+      "path": "build/runtime-wall-trace/weapon-pickup-traversal-2-observe-fire8.csv",
+      "sha256": "bf6c78bf9f6d8fdaa4376fb3c1f04cc514174aec4005299bbd09182ea2e66f0e",
+      "frames": 1800,
+      "peak": 31039,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "weapon-pickup-contact-2-hunt-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/weapon-pickup-contact-2-hunt-fire4.csv",
+      "sha256": "77b883d632e852116592eb5b490f57e66f473ba6a99a740ae8b603197c7b79cc",
+      "frames": 1300,
+      "peak": 30808,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "weapon-pickup-overlap-2-hunt-fire5",
+      "reset": null,
+      "path": "build/runtime-wall-trace/weapon-pickup-overlap-2-hunt-fire5.csv",
+      "sha256": "9fcf1fd2a9341fd7e8d489c05bbda7dd3a057fd25e086e1f82b32495418ea749",
+      "frames": 1300,
+      "peak": 30815,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "capital-muzzle-ring-2-sweep-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/capital-muzzle-ring-2-sweep-fire4.csv",
+      "sha256": "8d6681425b67af0534dd717019149e054d48ea52a7be2689c086a8b3447e54b1",
+      "frames": 5999,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "early-enemy-atr-0-cold-hunt-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/early-enemy-atr-0-cold-hunt-fire4.csv",
+      "sha256": "c4868732aeb2ac2a1846230e72dc39d9692732693f1b1c0207ae0b3daa2a78d2",
+      "frames": 1500,
+      "peak": 30811,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "early-enemy-atr-1-cold-hunt-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/early-enemy-atr-1-cold-hunt-fire4.csv",
+      "sha256": "01877d86db772ea4aba26137d14a003aae6653bb79f4b59377cdac68d4aecbfa",
+      "frames": 1500,
+      "peak": 30945,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "early-enemy-atr-2-cold-hunt-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/early-enemy-atr-2-cold-hunt-fire4.csv",
+      "sha256": "f697362a02c90214fd160a9d7c52012c318d45fa1052bfb70f523c26fa5c2165",
+      "frames": 1500,
+      "peak": 30808,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "capital-contact-allied-medium",
+      "reset": null,
+      "path": "build/runtime-wall-trace/capital-contact-allied-medium.csv",
+      "sha256": "18d42fb625eff8dba2829274415ef35fdd26bcd34dc35cb4f5992ca45c7c3368",
+      "frames": 750,
+      "peak": 30007,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "capital-contact-hostile-medium",
+      "reset": null,
+      "path": "build/runtime-wall-trace/capital-contact-hostile-medium.csv",
+      "sha256": "3b9c8fda15517bbdc1537c61576a360055c9d66f2761980985dc53367020b7db",
+      "frames": 800,
+      "peak": 30113,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "memory-integrity-atr-2-evasive-fire4",
+      "reset": null,
+      "path": "build/runtime-wall-trace/memory-integrity-atr-2-evasive-fire4.csv",
+      "sha256": "e26502526d80d8ce83760eb655339179f1f6df099c1159c2977f2248fb256bc5",
+      "frames": 4000,
+      "peak": 31441,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "memory-integrity-atr-2-hunt-fire5",
+      "reset": null,
+      "path": "build/runtime-wall-trace/memory-integrity-atr-2-hunt-fire5.csv",
+      "sha256": "1c20ecbceb3accf7bd7837eeb6d9b6b3785af7d064b067171dfedeb32d4bb958",
+      "frames": 4899,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "memory-integrity-atr-2-hunt-fire6",
+      "reset": null,
+      "path": "build/runtime-wall-trace/memory-integrity-atr-2-hunt-fire6.csv",
+      "sha256": "d1ed7c8ba7d54f7294d3040cdc51d464073e764e55cec8be574ee5f0a4874d16",
+      "frames": 5000,
+      "peak": 31319,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "memory-integrity-atr-2-hunt-fire7",
+      "reset": null,
+      "path": "build/runtime-wall-trace/memory-integrity-atr-2-hunt-fire7.csv",
+      "sha256": "5b4fbf2be29194e51307464252c125066540b8ee59e6025eb80b641bca02c8ab",
+      "frames": 3999,
+      "peak": 31328,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "memory-integrity-atr-0-hunt-fire5",
+      "reset": null,
+      "path": "build/runtime-wall-trace/memory-integrity-atr-0-hunt-fire5.csv",
+      "sha256": "67e507d1f91772a658bab4bdad9181d0ca296c3d5196109011f77a9aa454ae6f",
+      "frames": 5099,
+      "peak": 30810,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "lower-playfield-atr-hard",
+      "reset": null,
+      "path": "build/runtime-wall-trace/lower-playfield-atr-hard.csv",
+      "sha256": "cf155bcd7d5c20ee6731a30d86397d86dfbe8a9f6833f5329492eaca304c8f55",
+      "frames": 1400,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "lower-playfield-laser-contact-atr-hard",
+      "reset": null,
+      "path": "build/runtime-wall-trace/lower-playfield-laser-contact-atr-hard.csv",
+      "sha256": "d14d56a6ca40fc6bf573c9fc8ac919659b37c6ade21f94c648a5e71bde609ad7",
+      "frames": 9499,
+      "peak": 30863,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "lower-playfield-allied-contact-atr-hard",
+      "reset": null,
+      "path": "build/runtime-wall-trace/lower-playfield-allied-contact-atr-hard.csv",
+      "sha256": "9702f6a5018f908581766a46cc7f064929f8ac76980b4f86f168cb4e4b5889a5",
+      "frames": 1000,
+      "peak": 29852,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "slot-e-pause-2-sweep-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/slot-e-pause-2-sweep-fire0.csv",
+      "sha256": "62fbbfd5bae7e503c11041d579ba8658678acf5df27924bb9b20d84e5f05580f",
+      "frames": 4299,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "slot-e-game-over-2-sweep-fire0",
+      "reset": null,
+      "path": "build/runtime-wall-trace/slot-e-game-over-2-sweep-fire0.csv",
+      "sha256": "43cc990cdfccc68e76e2cff87100f6bd878a91a7acacaa52bc764be023539321",
+      "frames": 5099,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "slot-e-reset-2-sweep-fire0",
+      "reset": {
+        "frame": 3075,
+        "host_frames": 921
+      },
+      "path": "build/runtime-wall-trace/slot-e-reset-2-sweep-fire0.csv",
+      "sha256": "7ef81bf191ce498759b2563e14cc079fd5d414f610b2fb6e1789650251afca51",
+      "frames": 5098,
+      "peak": 31327,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1,
+        "reset_transaction": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "boss-edge-left-1",
+      "reset": null,
+      "path": "build/runtime-wall-trace/boss-edge-left-1.csv",
+      "sha256": "8199cdf733327228524b81ae14847b98a8267ceab73e30829a1a2acbeb7e7d5a",
+      "frames": 7799,
+      "peak": 31077,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "campaign-1-spread-capital",
+      "reset": null,
+      "path": "build/runtime-wall-trace/campaign-1-spread-capital.csv",
+      "sha256": "6e4decee77d0acf504d74bc0e0c6e47dad6aaa02e2e1a5a6afbcb92254df848a",
+      "frames": 1800,
+      "peak": 30465,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "campaign-0-flight",
+      "reset": null,
+      "path": "build/runtime-wall-trace/campaign-0-flight.csv",
+      "sha256": "f2b207fbc5b191fccecb229177ed6f8241fbb7155bc1c9a0325a0969278dc769",
+      "frames": 3789,
+      "peak": 31050,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "campaign-1-flight",
+      "reset": null,
+      "path": "build/runtime-wall-trace/campaign-1-flight.csv",
+      "sha256": "1c67baf988ac7b66b8848c5af267ef102b194c5f201f250f66139366b6d09bc4",
+      "frames": 3517,
+      "peak": 31100,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "campaign-2-brake",
+      "reset": null,
+      "path": "build/runtime-wall-trace/campaign-2-brake.csv",
+      "sha256": "bd871cfad47780b9aa8f2bf44133d14233d719d2703d0e807bca15e1f98f658b",
+      "frames": 4164,
+      "peak": 31484,
+      "excluded": {
+        "checked_multi_frame_boss_read": 1
+      }
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-a5-0-immediate",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-a5-0-immediate.csv",
+      "sha256": "2d906751bd76701b8fa190993fb316b59807775af257ccd2edbbc5569690c3f7",
+      "frames": 150,
+      "peak": 29904,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-a5-0-delayed",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-a5-0-delayed.csv",
+      "sha256": "c0e6e75f1586a5b511fb83fc82a1d5a991a34e5e159d265c3affd95f50d55f80",
+      "frames": 150,
+      "peak": 29904,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-a5-1-immediate",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-a5-1-immediate.csv",
+      "sha256": "8873450a531ff18389d82541141949e0709adcbaa4655a5745bfecd96f926e6d",
+      "frames": 150,
+      "peak": 29971,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-a5-1-delayed",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-a5-1-delayed.csv",
+      "sha256": "c722f52226ec4b3b50c2173a654edd897281c12307c7a3cf223f1215e0d75c69",
+      "frames": 150,
+      "peak": 29971,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-a5-2-immediate",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-a5-2-immediate.csv",
+      "sha256": "a94191d8372936bdb3fb7a12fed3afac883090b3da4605d5c0d9d981ce2a3705",
+      "frames": 150,
+      "peak": 29840,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-a5-2-delayed",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-a5-2-delayed.csv",
+      "sha256": "751296d1c3417164e46d52a0ac17b0a8d75a3a8a94a809479bc5417f1bf28dc3",
+      "frames": 150,
+      "peak": 29840,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-5a-0-immediate",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-5a-0-immediate.csv",
+      "sha256": "3da1cea54c2acb53dbc1d81d99f8ab66d30f19cf4d09f369dcf7f36e827ffffa",
+      "frames": 150,
+      "peak": 29904,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-5a-0-delayed",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-5a-0-delayed.csv",
+      "sha256": "60f3a926fec5cfae771c6410a89a96a853ad1c812e0152d052e6bec1f080cd38",
+      "frames": 150,
+      "peak": 29904,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-5a-1-immediate",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-5a-1-immediate.csv",
+      "sha256": "429d5d0450507812506075cfe0539260cbbe791bbd841286f8b6aef6b3bd4ef3",
+      "frames": 150,
+      "peak": 29971,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-5a-1-delayed",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-5a-1-delayed.csv",
+      "sha256": "cfd88f4c1302b09b0988ba529a917aa246d8da88e350f67d54303f910c95d140",
+      "frames": 150,
+      "peak": 29971,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-5a-2-immediate",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-5a-2-immediate.csv",
+      "sha256": "d41ba2523798f01d197ceb6ddf629876a338947963f67ba97bc39eb9b92ff7a0",
+      "frames": 150,
+      "peak": 29840,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-atr-5a-2-delayed",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-atr-5a-2-delayed.csv",
+      "sha256": "15f0086cfb5d0f4b752bba16ef779d10ec7a013806720a20d504625d539fa33c",
+      "frames": 150,
+      "peak": 29840,
+      "excluded": {}
+    },
+    {
+      "gate": "release-trace",
+      "route": "engine-restart-atr-a5",
+      "reset": null,
+      "path": "build/runtime-wall-trace/engine-restart-atr-a5.csv",
+      "sha256": "f9486959562569f8b9b81a891f940a300efcfc64ae2328f086520b6f0353dddb",
+      "frames": 3200,
+      "peak": 30863,
+      "excluded": {}
+    }
+  ],
+  "dedicated_boss_death_observer": {
+    "source": "docs/diagnostics/v040-milestone/home-observer.json",
+    "frames": 700,
+    "peaks": [
+      {
+        "region": 1,
+        "peakPreFence": 13808,
+        "peakDmaOn": 29535,
+        "minimumFence": 11031,
+        "dliCount": 1925
+      },
+      {
+        "region": 2,
+        "peakPreFence": 14222,
+        "peakDmaOn": 29360,
+        "minimumFence": 10617,
+        "dliCount": 1925
+      },
+      {
+        "region": 3,
+        "peakPreFence": 21655,
+        "peakDmaOn": 29532,
+        "minimumFence": 3184,
+        "dliCount": 1925
+      },
+      {
+        "region": 4,
+        "peakPreFence": 14222,
+        "peakDmaOn": 29537,
+        "minimumFence": 10617,
+        "dliCount": 1925
+      }
+    ]
+  }
+}

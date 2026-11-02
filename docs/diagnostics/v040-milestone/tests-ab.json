@@ -1,0 +1,548 @@
+{
+  "method": "Match file, test name, first failing assertion and first message. Raw full runs plus audited focused corrections. Supplement baseline with the same newly exposed curve assertion reproduced on unchanged main with only fresh curve copied. No second full-suite claim.",
+  "raw_full_runs": {
+    "baseline": {
+      "totals": {
+        "tests": 1688,
+        "suites": 0,
+        "pass": 1672,
+        "fail": 13,
+        "cancelled": 0,
+        "skipped": 3,
+        "todo": 0,
+        "duration_ms": 1475285.969959
+      },
+      "failures": [
+        {
+          "file": "tests/boss-order-scale.test.mjs",
+          "declared_at": "tests/boss-order-scale.test.mjs:67",
+          "test": "the curve evidence was measured on this data, three replays a cell, every fight finished",
+          "message": "the curve is stale: the boss data or the bossDef changed since",
+          "first_failing_assertion": "tests/boss-order-scale.test.mjs:70"
+        },
+        {
+          "file": "tests/broadside-fire.test.mjs",
+          "declared_at": "tests/broadside-fire.test.mjs:443",
+          "test": "capital/player collision agrees with independently reconstructed final raster Y",
+          "message": "owner 0, slot 0, ring 0: lower third; PMG 93..107, screen $8320 glyph 105..110, cache 113",
+          "first_failing_assertion": "tests/broadside-fire.test.mjs:468"
+        },
+        {
+          "file": "tests/gameplay-music-placement.test.mjs",
+          "declared_at": "tests/gameplay-music-placement.test.mjs:165",
+          "test": "the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/gameplay-music-placement.test.mjs:184"
+        },
+        {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:34",
+          "test": "showcase manifest binds every image to the current packed release",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:37"
+        },
+        {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:74",
+          "test": "showcase and asset sheets regenerate without ignored capture files",
+          "message": "Error: Runtime wall trace does not match the current release ATR",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:76"
+        },
+        {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:189",
+          "test": "gameplay GIF is bound to the current ATR and stays within budget",
+          "message": "the GIF predates the current ATR; rerun npm run showcase:gif",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:194"
+        },
+        {
+          "file": "tests/hardware-audio.test.mjs",
+          "declared_at": "tests/hardware-audio.test.mjs:94",
+          "test": "the boss entry's loads leave async receive off (debug route --level=1:sector=6, real SIO)",
+          "message": "AssertionError [ERR_ASSERTION]:",
+          "first_failing_assertion": "tests/hardware-audio.test.mjs:103"
+        },
+        {
+          "file": "tests/hardware-boot.test.mjs",
+          "declared_at": "tests/hardware-boot.test.mjs:33",
+          "test": "the built ATR boots through real SIO to gameplay, BASIC on and off (scripts/sio-boot-repro.mjs)",
+          "message": "AssertionError [ERR_ASSERTION]:",
+          "first_failing_assertion": "tests/hardware-boot.test.mjs:39"
+        },
+        {
+          "file": "tests/level-one-waves.test.mjs",
+          "declared_at": "tests/level-one-waves.test.mjs:200",
+          "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+          "message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+          "first_failing_assertion": "tests/level-one-waves.test.mjs:223"
+        },
+        {
+          "file": "tests/menu-raster.test.mjs",
+          "declared_at": "tests/menu-raster.test.mjs:24",
+          "test": "native menu raster is exact for the ATR and four cold RAM fills",
+          "message": "atr-00 evidence must describe the current artifact",
+          "first_failing_assertion": "tests/menu-raster.test.mjs:41"
+        },
+        {
+          "file": "tests/package-release.test.mjs",
+          "declared_at": "tests/package-release.test.mjs:38",
+          "test": "M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+          "message": "Error: Runtime wall trace binding mismatch for void-strike-65-boot.bin",
+          "first_failing_assertion": "tests/package-release.test.mjs:44"
+        },
+        {
+          "file": "tests/preview.test.mjs",
+          "declared_at": "tests/preview.test.mjs:121",
+          "test": "preview consumes the canonical charset, screen, PMG, and palette source",
+          "message": "the gameplay preview must change when player_shape changes",
+          "first_failing_assertion": "tests/preview.test.mjs:164"
+        },
+        {
+          "file": "tests/sio-patch-policy.test.mjs",
+          "declared_at": "tests/sio-patch-policy.test.mjs:79",
+          "test": "the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+          "message": "atr-a5 stage-2 SIOV reads",
+          "first_failing_assertion": "tests/sio-patch-policy.test.mjs:98"
+        }
+      ],
+      "hasFailingSection": true
+    },
+    "task": {
+      "totals": {
+        "tests": 1692,
+        "suites": 0,
+        "pass": 1678,
+        "fail": 11,
+        "cancelled": 0,
+        "skipped": 3,
+        "todo": 0,
+        "duration_ms": 1020580.523416
+      },
+      "failures": [
+        {
+          "file": "tests/boss-order-scale.test.mjs",
+          "declared_at": "tests/boss-order-scale.test.mjs:67",
+          "test": "the curve evidence was measured on this data, three replays a cell, every fight finished",
+          "message": "the curve is stale: the boss data or the bossDef changed since",
+          "first_failing_assertion": "tests/boss-order-scale.test.mjs:70"
+        },
+        {
+          "file": "tests/gameplay-music-placement.test.mjs",
+          "declared_at": "tests/gameplay-music-placement.test.mjs:165",
+          "test": "the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/gameplay-music-placement.test.mjs:184"
+        },
+        {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:34",
+          "test": "showcase manifest binds every image to the current packed release",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:37"
+        },
+        {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:74",
+          "test": "showcase and asset sheets regenerate without ignored capture files",
+          "message": "Error: Runtime wall trace does not match the current release ATR",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:76"
+        },
+        {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:189",
+          "test": "gameplay GIF is bound to the current ATR and stays within budget",
+          "message": "the GIF predates the current ATR; rerun npm run showcase:gif",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:194"
+        },
+        {
+          "file": "tests/hybrid-c-arena.test.mjs",
+          "declared_at": "tests/hybrid-c-arena.test.mjs:103",
+          "test": "the arena lands directly as its own DFMC record and is the only owner of its range",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/hybrid-c-arena.test.mjs:178"
+        },
+        {
+          "file": "tests/level-one-waves.test.mjs",
+          "declared_at": "tests/level-one-waves.test.mjs:200",
+          "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+          "message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+          "first_failing_assertion": "tests/level-one-waves.test.mjs:223"
+        },
+        {
+          "file": "tests/loader-screen.test.mjs",
+          "declared_at": "tests/loader-screen.test.mjs:608",
+          "test": "capital-hull integration preserves gameplay preview dimensions",
+          "message": "Expected values to be strictly deep-equal:",
+          "first_failing_assertion": "tests/loader-screen.test.mjs:610"
+        },
+        {
+          "file": "tests/menu-raster.test.mjs",
+          "declared_at": "tests/menu-raster.test.mjs:24",
+          "test": "native menu raster is exact for the ATR and four cold RAM fills",
+          "message": "atr-00 evidence must describe the current artifact",
+          "first_failing_assertion": "tests/menu-raster.test.mjs:41"
+        },
+        {
+          "file": "tests/package-release.test.mjs",
+          "declared_at": "tests/package-release.test.mjs:38",
+          "test": "M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+          "message": "Error: Runtime wall trace binding mismatch for void-strike-65-boot.bin",
+          "first_failing_assertion": "tests/package-release.test.mjs:44"
+        },
+        {
+          "file": "tests/sio-patch-policy.test.mjs",
+          "declared_at": "tests/sio-patch-policy.test.mjs:79",
+          "test": "the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+          "message": "atr-a5 stage-2 SIOV reads",
+          "first_failing_assertion": "tests/sio-patch-policy.test.mjs:98"
+        }
+      ],
+      "hasFailingSection": true
+    },
+    "shared": [
+      {
+        "test": "tests/boss-order-scale.test.mjs > the curve evidence was measured on this data, three replays a cell, every fight finished",
+        "before": {
+          "file": "tests/boss-order-scale.test.mjs",
+          "declared_at": "tests/boss-order-scale.test.mjs:67",
+          "test": "the curve evidence was measured on this data, three replays a cell, every fight finished",
+          "message": "the curve is stale: the boss data or the bossDef changed since",
+          "first_failing_assertion": "tests/boss-order-scale.test.mjs:70"
+        },
+        "after": {
+          "file": "tests/boss-order-scale.test.mjs",
+          "declared_at": "tests/boss-order-scale.test.mjs:67",
+          "test": "the curve evidence was measured on this data, three replays a cell, every fight finished",
+          "message": "the curve is stale: the boss data or the bossDef changed since",
+          "first_failing_assertion": "tests/boss-order-scale.test.mjs:70"
+        }
+      },
+      {
+        "test": "tests/gameplay-music-placement.test.mjs > the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+        "before": {
+          "file": "tests/gameplay-music-placement.test.mjs",
+          "declared_at": "tests/gameplay-music-placement.test.mjs:165",
+          "test": "the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/gameplay-music-placement.test.mjs:184"
+        },
+        "after": {
+          "file": "tests/gameplay-music-placement.test.mjs",
+          "declared_at": "tests/gameplay-music-placement.test.mjs:165",
+          "test": "the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/gameplay-music-placement.test.mjs:184"
+        }
+      },
+      {
+        "test": "tests/github-showcase.test.mjs > showcase manifest binds every image to the current packed release",
+        "before": {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:34",
+          "test": "showcase manifest binds every image to the current packed release",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:37"
+        },
+        "after": {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:34",
+          "test": "showcase manifest binds every image to the current packed release",
+          "message": "Expected values to be strictly equal:",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:37"
+        }
+      },
+      {
+        "test": "tests/github-showcase.test.mjs > showcase and asset sheets regenerate without ignored capture files",
+        "before": {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:74",
+          "test": "showcase and asset sheets regenerate without ignored capture files",
+          "message": "Error: Runtime wall trace does not match the current release ATR",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:76"
+        },
+        "after": {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:74",
+          "test": "showcase and asset sheets regenerate without ignored capture files",
+          "message": "Error: Runtime wall trace does not match the current release ATR",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:76"
+        }
+      },
+      {
+        "test": "tests/github-showcase.test.mjs > gameplay GIF is bound to the current ATR and stays within budget",
+        "before": {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:189",
+          "test": "gameplay GIF is bound to the current ATR and stays within budget",
+          "message": "the GIF predates the current ATR; rerun npm run showcase:gif",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:194"
+        },
+        "after": {
+          "file": "tests/github-showcase.test.mjs",
+          "declared_at": "tests/github-showcase.test.mjs:189",
+          "test": "gameplay GIF is bound to the current ATR and stays within budget",
+          "message": "the GIF predates the current ATR; rerun npm run showcase:gif",
+          "first_failing_assertion": "tests/github-showcase.test.mjs:194"
+        }
+      },
+      {
+        "test": "tests/level-one-waves.test.mjs > sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+        "before": {
+          "file": "tests/level-one-waves.test.mjs",
+          "declared_at": "tests/level-one-waves.test.mjs:200",
+          "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+          "message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+          "first_failing_assertion": "tests/level-one-waves.test.mjs:223"
+        },
+        "after": {
+          "file": "tests/level-one-waves.test.mjs",
+          "declared_at": "tests/level-one-waves.test.mjs:200",
+          "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+          "message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+          "first_failing_assertion": "tests/level-one-waves.test.mjs:223"
+        }
+      },
+      {
+        "test": "tests/menu-raster.test.mjs > native menu raster is exact for the ATR and four cold RAM fills",
+        "before": {
+          "file": "tests/menu-raster.test.mjs",
+          "declared_at": "tests/menu-raster.test.mjs:24",
+          "test": "native menu raster is exact for the ATR and four cold RAM fills",
+          "message": "atr-00 evidence must describe the current artifact",
+          "first_failing_assertion": "tests/menu-raster.test.mjs:41"
+        },
+        "after": {
+          "file": "tests/menu-raster.test.mjs",
+          "declared_at": "tests/menu-raster.test.mjs:24",
+          "test": "native menu raster is exact for the ATR and four cold RAM fills",
+          "message": "atr-00 evidence must describe the current artifact",
+          "first_failing_assertion": "tests/menu-raster.test.mjs:41"
+        }
+      },
+      {
+        "test": "tests/package-release.test.mjs > M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+        "before": {
+          "file": "tests/package-release.test.mjs",
+          "declared_at": "tests/package-release.test.mjs:38",
+          "test": "M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+          "message": "Error: Runtime wall trace binding mismatch for void-strike-65-boot.bin",
+          "first_failing_assertion": "tests/package-release.test.mjs:44"
+        },
+        "after": {
+          "file": "tests/package-release.test.mjs",
+          "declared_at": "tests/package-release.test.mjs:38",
+          "test": "M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+          "message": "Error: Runtime wall trace binding mismatch for void-strike-65-boot.bin",
+          "first_failing_assertion": "tests/package-release.test.mjs:44"
+        }
+      },
+      {
+        "test": "tests/sio-patch-policy.test.mjs > the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+        "before": {
+          "file": "tests/sio-patch-policy.test.mjs",
+          "declared_at": "tests/sio-patch-policy.test.mjs:79",
+          "test": "the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+          "message": "atr-a5 stage-2 SIOV reads",
+          "first_failing_assertion": "tests/sio-patch-policy.test.mjs:98"
+        },
+        "after": {
+          "file": "tests/sio-patch-policy.test.mjs",
+          "declared_at": "tests/sio-patch-policy.test.mjs:79",
+          "test": "the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+          "message": "atr-a5 stage-2 SIOV reads",
+          "first_failing_assertion": "tests/sio-patch-policy.test.mjs:98"
+        }
+      }
+    ],
+    "taskOnly": [
+      {
+        "file": "tests/hybrid-c-arena.test.mjs",
+        "declared_at": "tests/hybrid-c-arena.test.mjs:103",
+        "test": "the arena lands directly as its own DFMC record and is the only owner of its range",
+        "message": "Expected values to be strictly equal:",
+        "first_failing_assertion": "tests/hybrid-c-arena.test.mjs:178"
+      },
+      {
+        "file": "tests/loader-screen.test.mjs",
+        "declared_at": "tests/loader-screen.test.mjs:608",
+        "test": "capital-hull integration preserves gameplay preview dimensions",
+        "message": "Expected values to be strictly deep-equal:",
+        "first_failing_assertion": "tests/loader-screen.test.mjs:610"
+      }
+    ],
+    "cleared": [
+      {
+        "file": "tests/broadside-fire.test.mjs",
+        "declared_at": "tests/broadside-fire.test.mjs:443",
+        "test": "capital/player collision agrees with independently reconstructed final raster Y",
+        "message": "owner 0, slot 0, ring 0: lower third; PMG 93..107, screen $8320 glyph 105..110, cache 113",
+        "first_failing_assertion": "tests/broadside-fire.test.mjs:468"
+      },
+      {
+        "file": "tests/hardware-audio.test.mjs",
+        "declared_at": "tests/hardware-audio.test.mjs:94",
+        "test": "the boss entry's loads leave async receive off (debug route --level=1:sector=6, real SIO)",
+        "message": "AssertionError [ERR_ASSERTION]:",
+        "first_failing_assertion": "tests/hardware-audio.test.mjs:103"
+      },
+      {
+        "file": "tests/hardware-boot.test.mjs",
+        "declared_at": "tests/hardware-boot.test.mjs:33",
+        "test": "the built ATR boots through real SIO to gameplay, BASIC on and off (scripts/sio-boot-repro.mjs)",
+        "message": "AssertionError [ERR_ASSERTION]:",
+        "first_failing_assertion": "tests/hardware-boot.test.mjs:39"
+      },
+      {
+        "file": "tests/preview.test.mjs",
+        "declared_at": "tests/preview.test.mjs:121",
+        "test": "preview consumes the canonical charset, screen, PMG, and palette source",
+        "message": "the gameplay preview must change when player_shape changes",
+        "first_failing_assertion": "tests/preview.test.mjs:164"
+      }
+    ]
+  },
+  "final_focused": {
+    "totals": {
+      "tests": 108,
+      "suites": 0,
+      "pass": 106,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 14711.548833
+    },
+    "failures": [
+      {
+        "file": "tests/boss-order-scale.test.mjs",
+        "declared_at": "tests/boss-order-scale.test.mjs:82",
+        "test": "the fight's length meets the owner's targets in every region and difficulty, and rises at every step",
+        "message": "region 3 L7-8 E: 104.3 s, target 90 +- 8",
+        "first_failing_assertion": "tests/boss-order-scale.test.mjs:86"
+      },
+      {
+        "file": "tests/level-one-waves.test.mjs",
+        "declared_at": "tests/level-one-waves.test.mjs:200",
+        "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+        "message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+        "first_failing_assertion": "tests/level-one-waves.test.mjs:223"
+      }
+    ],
+    "hasFailingSection": true
+  },
+  "main_fresh_curve_proof": "logs/main-fresh-curve-tests.log",
+  "A": [
+    {
+      "file": "tests/boss-order-scale.test.mjs",
+      "declared_at": "tests/boss-order-scale.test.mjs:82",
+      "test": "the fight's length meets the owner's targets in every region and difficulty, and rises at every step",
+      "message": "region 3 L7-8 E: 104.3 s, target 90 +- 8",
+      "first_failing_assertion": "tests/boss-order-scale.test.mjs:86"
+    },
+    {
+      "file": "tests/level-one-waves.test.mjs",
+      "declared_at": "tests/level-one-waves.test.mjs:200",
+      "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+      "message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+      "first_failing_assertion": "tests/level-one-waves.test.mjs:223"
+    }
+  ],
+  "B": [],
+  "C": [
+    {
+      "file": "tests/boss-order-scale.test.mjs",
+      "declared_at": "tests/boss-order-scale.test.mjs:67",
+      "test": "the curve evidence was measured on this data, three replays a cell, every fight finished",
+      "message": "the curve is stale: the boss data or the bossDef changed since",
+      "first_failing_assertion": "tests/boss-order-scale.test.mjs:70"
+    },
+    {
+      "file": "tests/broadside-fire.test.mjs",
+      "declared_at": "tests/broadside-fire.test.mjs:443",
+      "test": "capital/player collision agrees with independently reconstructed final raster Y",
+      "message": "owner 0, slot 0, ring 0: lower third; PMG 93..107, screen $8320 glyph 105..110, cache 113",
+      "first_failing_assertion": "tests/broadside-fire.test.mjs:468"
+    },
+    {
+      "file": "tests/gameplay-music-placement.test.mjs",
+      "declared_at": "tests/gameplay-music-placement.test.mjs:165",
+      "test": "the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+      "message": "Expected values to be strictly equal:",
+      "first_failing_assertion": "tests/gameplay-music-placement.test.mjs:184"
+    },
+    {
+      "file": "tests/github-showcase.test.mjs",
+      "declared_at": "tests/github-showcase.test.mjs:34",
+      "test": "showcase manifest binds every image to the current packed release",
+      "message": "Expected values to be strictly equal:",
+      "first_failing_assertion": "tests/github-showcase.test.mjs:37"
+    },
+    {
+      "file": "tests/github-showcase.test.mjs",
+      "declared_at": "tests/github-showcase.test.mjs:74",
+      "test": "showcase and asset sheets regenerate without ignored capture files",
+      "message": "Error: Runtime wall trace does not match the current release ATR",
+      "first_failing_assertion": "tests/github-showcase.test.mjs:76"
+    },
+    {
+      "file": "tests/github-showcase.test.mjs",
+      "declared_at": "tests/github-showcase.test.mjs:189",
+      "test": "gameplay GIF is bound to the current ATR and stays within budget",
+      "message": "the GIF predates the current ATR; rerun npm run showcase:gif",
+      "first_failing_assertion": "tests/github-showcase.test.mjs:194"
+    },
+    {
+      "file": "tests/hardware-audio.test.mjs",
+      "declared_at": "tests/hardware-audio.test.mjs:94",
+      "test": "the boss entry's loads leave async receive off (debug route --level=1:sector=6, real SIO)",
+      "message": "AssertionError [ERR_ASSERTION]:",
+      "first_failing_assertion": "tests/hardware-audio.test.mjs:103"
+    },
+    {
+      "file": "tests/hardware-boot.test.mjs",
+      "declared_at": "tests/hardware-boot.test.mjs:33",
+      "test": "the built ATR boots through real SIO to gameplay, BASIC on and off (scripts/sio-boot-repro.mjs)",
+      "message": "AssertionError [ERR_ASSERTION]:",
+      "first_failing_assertion": "tests/hardware-boot.test.mjs:39"
+    },
+    {
+      "file": "tests/menu-raster.test.mjs",
+      "declared_at": "tests/menu-raster.test.mjs:24",
+      "test": "native menu raster is exact for the ATR and four cold RAM fills",
+      "message": "atr-00 evidence must describe the current artifact",
+      "first_failing_assertion": "tests/menu-raster.test.mjs:41"
+    },
+    {
+      "file": "tests/package-release.test.mjs",
+      "declared_at": "tests/package-release.test.mjs:38",
+      "test": "M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+      "message": "Error: Runtime wall trace binding mismatch for void-strike-65-boot.bin",
+      "first_failing_assertion": "tests/package-release.test.mjs:44"
+    },
+    {
+      "file": "tests/preview.test.mjs",
+      "declared_at": "tests/preview.test.mjs:121",
+      "test": "preview consumes the canonical charset, screen, PMG, and palette source",
+      "message": "the gameplay preview must change when player_shape changes",
+      "first_failing_assertion": "tests/preview.test.mjs:164"
+    },
+    {
+      "file": "tests/sio-patch-policy.test.mjs",
+      "declared_at": "tests/sio-patch-policy.test.mjs:79",
+      "test": "the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+      "message": "atr-a5 stage-2 SIOV reads",
+      "first_failing_assertion": "tests/sio-patch-policy.test.mjs:98"
+    }
+  ],
+  "counts": {
+    "A": 2,
+    "B": 0,
+    "C": 12
+  },
+  "expectation_audit": "debt-audit.md",
+  "notes": [
+    "Raw task-only arena transport and loader preview expectations corrected; affected files passed.",
+    "Fresh evidence exposed START GAME cold-run/read-band and integrity entry-subtraction stale expectations in three tests; corrected and full affected files passed.",
+    "The interrupted redundant broadside rerun is not counted; exhaustive swept-AABB already passed in the task full suite."
+  ]
+}

@@ -1,0 +1,563 @@
+{
+  "method": "Existing stage-2 LZ record type used for the reader; same linked raw bytes and destination, no added runtime instruction or path. Single bounded attempt.",
+  "beforeInitial": 101,
+  "afterInitial": 101,
+  "beforeExtension": 113,
+  "afterExtension": 112,
+  "records": [
+    {
+      "record": 0,
+      "destination": "0x5e10",
+      "rawBytesBefore": 6653,
+      "rawBytesAfter": 6653,
+      "packedBefore": 5592,
+      "packedAfter": 5592,
+      "sectorsBefore": 44,
+      "sectorsAfter": 44,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 1,
+      "destination": "0x8c80",
+      "rawBytesBefore": 1185,
+      "rawBytesAfter": 1185,
+      "packedBefore": 1185,
+      "packedAfter": 1185,
+      "sectorsBefore": 10,
+      "sectorsAfter": 10,
+      "typeBefore": 0,
+      "typeAfter": 0
+    },
+    {
+      "record": 2,
+      "destination": "0x8018",
+      "rawBytesBefore": 106,
+      "rawBytesAfter": 106,
+      "packedBefore": 105,
+      "packedAfter": 105,
+      "sectorsBefore": 1,
+      "sectorsAfter": 1,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 3,
+      "destination": "0x9b40",
+      "rawBytesBefore": 498,
+      "rawBytesAfter": 498,
+      "packedBefore": 444,
+      "packedAfter": 444,
+      "sectorsBefore": 4,
+      "sectorsAfter": 4,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 4,
+      "destination": "0x7810",
+      "rawBytesBefore": 753,
+      "rawBytesAfter": 753,
+      "packedBefore": 753,
+      "packedAfter": 753,
+      "sectorsBefore": 7,
+      "sectorsAfter": 7,
+      "typeBefore": 0,
+      "typeAfter": 0
+    },
+    {
+      "record": 5,
+      "destination": "0x9d5e",
+      "rawBytesBefore": 21,
+      "rawBytesAfter": 21,
+      "packedBefore": 23,
+      "packedAfter": 23,
+      "sectorsBefore": 1,
+      "sectorsAfter": 1,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 6,
+      "destination": "0x7bd0",
+      "rawBytesBefore": 830,
+      "rawBytesAfter": 830,
+      "packedBefore": 702,
+      "packedAfter": 702,
+      "sectorsBefore": 6,
+      "sectorsAfter": 6,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 7,
+      "destination": "0xae00",
+      "rawBytesBefore": 2437,
+      "rawBytesAfter": 2437,
+      "packedBefore": 1987,
+      "packedAfter": 1987,
+      "sectorsBefore": 16,
+      "sectorsAfter": 16,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 8,
+      "destination": "0x3643",
+      "rawBytesBefore": 1196,
+      "rawBytesAfter": 1196,
+      "packedBefore": 1036,
+      "packedAfter": 1036,
+      "sectorsBefore": 9,
+      "sectorsAfter": 9,
+      "typeBefore": 1,
+      "typeAfter": 1
+    },
+    {
+      "record": 9,
+      "destination": "0xa000",
+      "rawBytesBefore": 1512,
+      "rawBytesAfter": 1512,
+      "packedBefore": 1512,
+      "packedAfter": 1329,
+      "sectorsBefore": 12,
+      "sectorsAfter": 11,
+      "typeBefore": 0,
+      "typeAfter": 1
+    },
+    {
+      "record": 10,
+      "destination": "0x9d75",
+      "rawBytesBefore": 324,
+      "rawBytesAfter": 324,
+      "packedBefore": 289,
+      "packedAfter": 289,
+      "sectorsBefore": 3,
+      "sectorsAfter": 3,
+      "typeBefore": 1,
+      "typeAfter": 1
+    }
+  ],
+  "changedBuildBinFiles": [
+    "build/void-strike-65.bin",
+    "build/chunk-manifest.bin",
+    "build/broadside-extension.bin",
+    "build/weapon-pickup-extension.bin",
+    "build/boot-stage2.bin",
+    "build/initial-boot.bin"
+  ],
+  "beforeLinked": {
+    "build/level-1.bin": {
+      "bytes": 2048,
+      "sha256": "1b952ea2a2c0b0bf91d2be1c9027d90e4257f515bf1fd19c0d99ce024c4188dd"
+    },
+    "build/boss-region-1-theme.bin": {
+      "bytes": 256,
+      "sha256": "ddf7c5798c215f81598cba82f8a10685111af518b04043ea905c19e8cfdfd3a7"
+    },
+    "build/boss.bin": {
+      "bytes": 10237,
+      "sha256": "ae7c29e7f08dc9b270df68d210435ff7dadf6cecd1839434c55ca9d4ec92bd5c"
+    },
+    "build/broadside-runtime.bin": {
+      "bytes": 6653,
+      "sha256": "0b6197709a54fd9a38bde9e2b6e5b8cc4b9e439eafcd2087709e743b7f947875"
+    },
+    "build/broadside-runtime-packed.bin": {
+      "bytes": 5592,
+      "sha256": "7547fb31bd277309ab652fec6d393b371cdb84329e889bb00b511a4acecf32b6"
+    },
+    "build/content-module.bin": {
+      "bytes": 1920,
+      "sha256": "51123c399706065ea6c2d067a73b195b2168d486613dafcad8ab6e0fcaa79c47"
+    },
+    "build/overlay-boss-lance-page.bin": {
+      "bytes": 256,
+      "sha256": "fb5a16776fda23b71f652551a8297a371f417cd2d615214e55500b1053de6172"
+    },
+    "build/boss-region-2-block.bin": {
+      "bytes": 512,
+      "sha256": "ede9776fe9dbc5e759d2b9839a1488098d7bfcb2f81c002b44ec15ebddd18133"
+    },
+    "build/overlay-capital-slot-a.bin": {
+      "bytes": 2048,
+      "sha256": "40a01835f212044983174ef27a36f5c46aa6a05ed7f10a40bee27ec80b1b285b"
+    },
+    "build/a2-kernel-runtime.bin": {
+      "bytes": 237,
+      "sha256": "49b3dc1aa6adf475ea12218fe27422a155531c269f6f38564cfce4074497ae63"
+    },
+    "build/boss-region-2-band-b.bin": {
+      "bytes": 384,
+      "sha256": "f403e050e0721411452b4125bd89b3eee5b331d6a8852676e129151865a35515"
+    },
+    "build/void-strike-65.bin": {
+      "bytes": 27392,
+      "sha256": "65d444e57208ce7af0d71ed00d5105ca464458ab3294748843ed16f9d1138b2f"
+    },
+    "build/encounter-director-code-extension-packed.bin": {
+      "bytes": 753,
+      "sha256": "034620b398dc49a6f0f1e3b037087c1f5c1a5ccc9e62621c59af7113b607ab2b"
+    },
+    "build/boss-death-engine.bin": {
+      "bytes": 2560,
+      "sha256": "e30fcce1bf9bd6f50ff79a537f1f03c2f2a2deef537a8bf33a57affd60e0c68d"
+    },
+    "build/encounter-director-code-hybrid-window.bin": {
+      "bytes": 2437,
+      "sha256": "1566394b210586a8c628185cdc4195b8951771543d406dc0c18238f72844273f"
+    },
+    "build/starfield-runtime-packed.bin": {
+      "bytes": 1322,
+      "sha256": "29fbcf15c42d355c155d305c3e20b0ef304ad2cc9d8a924eb3e74d3900c72e0d"
+    },
+    "build/boss-region-3-banner.bin": {
+      "bytes": 1280,
+      "sha256": "30fb519fc02428064f904dd3f99267e3cbec545b8cc07fd3b2fc2b88eef32615"
+    },
+    "build/resident-runtime-suffix.bin": {
+      "bytes": 7743,
+      "sha256": "30fb9b8d1c342d802e91f0b6ec30116d87d4e251ce4a1abfcf134982777de463"
+    },
+    "build/boss-region-2-band-a.bin": {
+      "bytes": 384,
+      "sha256": "7f962808fd6b996d7615d867d9aebf78e286b300fdafa97d7432bc2ca0998821"
+    },
+    "build/pickup-code-runtime.bin": {
+      "bytes": 1008,
+      "sha256": "0b67d3efcfb71ca993cce4f29ca9133d347a0c38a2a9be2aecd79ab6472adc83"
+    },
+    "build/boss-region-4-block.bin": {
+      "bytes": 512,
+      "sha256": "38e945bcd5570eefcd8143d5282759102ee9c90009420b820faef9da5275c181"
+    },
+    "build/capital-player-collision-packed.bin": {
+      "bytes": 35,
+      "sha256": "7e5a0ae3b6e9c21a7690cc9d217e96465402525c96aee6ba88d806dbd0cfd830"
+    },
+    "build/chunk-manifest.bin": {
+      "bytes": 190,
+      "sha256": "f9902070eeba116d7b33538caf0d349d1734a1c565b737307121d716e6f87157"
+    },
+    "build/integration-glue.bin": {
+      "bytes": 250,
+      "sha256": "998d2ff2924cc1736360bc1fa5c880a681d612e7f5f60658f0b95817a99e621f"
+    },
+    "build/light-kernel.bin": {
+      "bytes": 1196,
+      "sha256": "a09d3ee96540a47e0eb936dbce01c8e53fd64b5ba94f7beac86f227dc5c99616"
+    },
+    "build/encounter-director-code-arena-packed.bin": {
+      "bytes": 702,
+      "sha256": "155014db5e596ea69134328362c7325b854d4473e3c8032e73ef463f073baf41"
+    },
+    "build/weapon-pickup-phase-runtime-packed.bin": {
+      "bytes": 1185,
+      "sha256": "22316727c2b3c4bae97f69c52aba618bba20195744257274b7732245a64b8fba"
+    },
+    "build/broadside-extension.bin": {
+      "bytes": 5632,
+      "sha256": "3418e1611b0257403c3dba0b012a175701a49de63de0cb503a0b21821ca0362e"
+    },
+    "build/boss-death-boot.bin": {
+      "bytes": 512,
+      "sha256": "c69c5b001bc125620332160a615ad6b93415911607874d5c9ef88ee07c0a12fd"
+    },
+    "build/resident-window-runtime.bin": {
+      "bytes": 244,
+      "sha256": "05ed53671e0cf4d8618100ea040aeea63a2a8d702aa1e73d73dc8e6bbd1b143e"
+    },
+    "build/boss-region-3-charset.bin": {
+      "bytes": 1024,
+      "sha256": "7fdb0477fde6b55c658bc9f4844a4cf692d3f86ac3053449800653c9c7262fd9"
+    },
+    "build/level-core.bin": {
+      "bytes": 256,
+      "sha256": "0f6f3b19e2d14ffc337f6445335dd987cf97d87111cac4f51e29e76ed95d64f0"
+    },
+    "build/capital-player-collision.bin": {
+      "bytes": 33,
+      "sha256": "0b5547299fcd44db2dfe8d7f21046fd19b1b6aeaa2aa514d4aad8d83baebdfc2"
+    },
+    "build/boss-region-4-banner.bin": {
+      "bytes": 1280,
+      "sha256": "5c225ff690e789f56a9794129ea6b5ceaeb870218f7364fd3e7d10798cd79004"
+    },
+    "build/level-summary-art-4.bin": {
+      "bytes": 896,
+      "sha256": "b7b8d64e1dd7f9f30e9706c7f5ecf87958dfb379f9ffa69436b78abceae515af"
+    },
+    "build/encounter-director-code.bin": {
+      "bytes": 4489,
+      "sha256": "08197c679d711c4540530dde1b7c1f32dc48ee73393ccc055d0d4665f8bd5962"
+    },
+    "build/boss-region-3-block.bin": {
+      "bytes": 384,
+      "sha256": "591f82f62809e7b2ba30ad1aba6f2bfc738830fd69ab30666e1f422667a7672c"
+    },
+    "build/encounter-director-code-low-packed.bin": {
+      "bytes": 197,
+      "sha256": "39591e202dd0fd33be8c67d0e4e5bc13a6ced89dc9b36bc983812ab19131f991"
+    },
+    "build/overlay-boss-lance.bin": {
+      "bytes": 768,
+      "sha256": "ceee87f059d5a2c7afe22d8d8826221cc9a3728a7e3459ac7b9736c5fb62fca5"
+    },
+    "build/boss-region-1-banner.bin": {
+      "bytes": 1152,
+      "sha256": "cc700fd963702462989039518bd03884f4e458772f36d3ecdf08c0583259869c"
+    },
+    "build/weapon-pickup-phases.bin": {
+      "bytes": 1152,
+      "sha256": "efdaf4ec8092970a87573f231dbe03fb345c9da2507b7b1ab16da6c2e9602afc"
+    },
+    "build/level-summary-art-1.bin": {
+      "bytes": 896,
+      "sha256": "0367e8a39d120c8d3fff028b650568c01813c92a886445339aadc69523ce9c51"
+    },
+    "build/overlay-boss-install.bin": {
+      "bytes": 384,
+      "sha256": "1322f8c1110a57166fbaf1ffe51a4a3ade0f163b1ce710222968a29f3a59f9ed"
+    },
+    "build/encounter-director-code-low-transport.bin": {
+      "bytes": 498,
+      "sha256": "b64cc223a35c205b9d2b1ee20f6314816da1c47473acefea0b4eb356f279441f"
+    },
+    "build/weapon-pickup-phase-runtime.bin": {
+      "bytes": 1042,
+      "sha256": "3b8512eb05db6376187ddda6d165604ec7f7ca383c64fc62bcb1b556809cfbbb"
+    },
+    "build/level-summary-art-2.bin": {
+      "bytes": 896,
+      "sha256": "c3af5e0cd699f1d19704e404980796e49268c34dd32a9b5309cc61b601d93d45"
+    },
+    "build/l2.bin": {
+      "bytes": 1792,
+      "sha256": "bc10ff31923d909e18fbede32b57caca5ef616ffbd9c80cb223da8cb7abf1387"
+    },
+    "build/level-summary-art-3.bin": {
+      "bytes": 896,
+      "sha256": "e48aabbc32707be687e1575eb2791fdfc927f06fefcb761eb27251d16191e545"
+    },
+    "build/encounter-director-code-pre.bin": {
+      "bytes": 21,
+      "sha256": "bfcf0e9895d278d4d866cedb04d310c5baa5fa1c99fe83413607f03c9547e932"
+    },
+    "build/resident-runtime.bin": {
+      "bytes": 8192,
+      "sha256": "9126e26106b7a75b3ef5e45e5370827a155140680e043067f61d1fd79ac3c521"
+    },
+    "build/entity-code-runtime.bin": {
+      "bytes": 3161,
+      "sha256": "412f29db78d387231b84819b702ad72dabc6c6ba69f6521823d03fefc6f71386"
+    },
+    "build/integration-glue-packed.bin": {
+      "bytes": 245,
+      "sha256": "450ee2aa03a62353a8bc798632ec64a79d5d67e8ccf7142b291ca8b362405068"
+    },
+    "build/boss-region-3-band-b.bin": {
+      "bytes": 384,
+      "sha256": "7a84f52900652292c652351005349d6bea11fe0d00dea76420b0f6b5f3e07d86"
+    },
+    "build/encounter-director-code-abi-packed.bin": {
+      "bytes": 105,
+      "sha256": "cc0842694713f25acbdfba7c29fed6fe3e3317f660b61498cc0384d8735313d1"
+    },
+    "build/boss-region-2-banner.bin": {
+      "bytes": 1152,
+      "sha256": "ab4f56d27d95200e3158ba5e5d510b11cb88df36f1e7de8f048da9c6d464918d"
+    },
+    "build/level-hull-block.bin": {
+      "bytes": 280,
+      "sha256": "e9e39ec1e358a8b8841d7a700821a4dd4dad9d2ce1f550e8e697500dfd8e2674"
+    },
+    "build/resident-runtime-suffix-packed.bin": {
+      "bytes": 6332,
+      "sha256": "4eca1d0f73fec7fb1d8bcea16c5b4bfbea520790ed733c4e0f970bb445ae1256"
+    },
+    "build/boss-region-3-theme.bin": {
+      "bytes": 256,
+      "sha256": "e954825061b7512d6dff8535f0eef2246679757d1dee50ca47591b46de058497"
+    },
+    "build/boss-region-3-band-a.bin": {
+      "bytes": 384,
+      "sha256": "ce9da830fde7b6701df2e17f633624d4734f41fbc79d5cfb2d1900a5ccce0f8d"
+    },
+    "build/boss-region-1-charset.bin": {
+      "bytes": 768,
+      "sha256": "b156b27c0d08439d72db3f9de0bda21b51201f702cf379f265f45088379284dd"
+    },
+    "build/light-resident-runtime.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build/gameplay-music.bin": {
+      "bytes": 512,
+      "sha256": "9ad57bd1989f056ee365cc080293014c4653ae7e7bf46e8b4d43a1712d84c44f"
+    },
+    "build/boss-region-4-charset.bin": {
+      "bytes": 896,
+      "sha256": "8f0b3042d8d569b59cd1e35439f55c1e5f0caf624c1a0d0dd90279935c981021"
+    },
+    "build/level-geometry.bin": {
+      "bytes": 256,
+      "sha256": "8b638c90ae45ff5234516c8f0f1364b83861cc46dcf46b4fc1a7fef2fddd8819"
+    },
+    "build/starfield-runtime.bin": {
+      "bytes": 1428,
+      "sha256": "dbeffed2d3e0fd2a40380fd56fc967f2b5396fb67c1357123fb0f4c4ba0f55fb"
+    },
+    "build/boss-death.bin": {
+      "bytes": 2559,
+      "sha256": "9f6fc071475ce824ab26d0d04b6da9b636c0c2ff3829972e4b308f479b85b864"
+    },
+    "build/weapon-pickup-extension.bin": {
+      "bytes": 1280,
+      "sha256": "26712bd69d3b5e38d812a0813056797e3b378c606161381ab5b24a20c7fa611f"
+    },
+    "build/boot-stage2.bin": {
+      "bytes": 1446,
+      "sha256": "c4127ba16d092d316f53148f4df837256ca9ebc6c8ea4f54db554e6c93f8e339"
+    },
+    "build/encounter-director-code-extension.bin": {
+      "bytes": 878,
+      "sha256": "fad534031855152b9b1cf0620fe7fe7fd9480f85e29aae06ce4f614c177e53eb"
+    },
+    "build/encounter-director-code-low.bin": {
+      "bytes": 217,
+      "sha256": "b61c7fd06c7d04a37d0b039f03b4632d10e2262a4fc5c6ddcd78fdd11a81c1ce"
+    },
+    "build/encounter-director-packed.bin": {
+      "bytes": 289,
+      "sha256": "6074c3927e86d7f495e6107853b7d782accdf3e625ba0b8218a396818f0217c6"
+    },
+    "build/starfield-runtime-packed-b.bin": {
+      "bytes": 408,
+      "sha256": "650c373382d83c50ecf4a213e49818f87aa6f7fac5f74e2695efe0e571e6537c"
+    },
+    "build/encounter-director-code-hybrid-window-packed.bin": {
+      "bytes": 1987,
+      "sha256": "f565dd511b1303153cd6d3aa16677dec71e85bb055d2519cda4bd06b828ce658"
+    },
+    "build/encounter-director-code-packed.bin": {
+      "bytes": 3767,
+      "sha256": "fa5498eb608badab522f822f432bc24cacaff48c7e6457c8bc4bb9d4519fdf49"
+    },
+    "build/boss-region-2-theme.bin": {
+      "bytes": 256,
+      "sha256": "f21f38f8e080d8d734765aa4b6c20c4f2747abf52907f312740fce99da3cdb35"
+    },
+    "build/encounter-director-code-pre-packed.bin": {
+      "bytes": 23,
+      "sha256": "ce16fcf11e834e94e905c49c15302ca186b22b6c13a2fbaddb6bf3e8c4268c2e"
+    },
+    "build/level-payload.bin": {
+      "bytes": 256,
+      "sha256": "683c46256e6e6d304751da0443bbbd224f8468073ee34bf17d4a128648bde21e"
+    },
+    "build/entity-code-runtime-packed.bin": {
+      "bytes": 2563,
+      "sha256": "0ae32b406d6fdd647fd71e100330539b1f3476e0a7fe86c93e4bb60c8468d1b0"
+    },
+    "build/boss-region-1-band-b.bin": {
+      "bytes": 384,
+      "sha256": "6e3cc55f49045e68e63da11184b169dd85d921743ccaa333b38e0b6f6f66fc06"
+    },
+    "build/encounter-director.bin": {
+      "bytes": 324,
+      "sha256": "c9c1b66dbb6754a22e034c3b17d9692d64f05b58aaf0b02bcaf4ab40c8d250c1"
+    },
+    "build/boot-splash.bin": {
+      "bytes": 512,
+      "sha256": "720e1bce3596e8628aba589490381e41907c00b8b50c04f39a3965df57436073"
+    },
+    "build/starfield-runtime-packed-a.bin": {
+      "bytes": 914,
+      "sha256": "3b5fecf57605fa00b189b8c74609aaada5d1ea76eb225b6dad754ea407acc6c9"
+    },
+    "build/boss-region-1-block.bin": {
+      "bytes": 128,
+      "sha256": "0015ece28d9c9fc444fcd56537f819e5eb05c92cc221d431f91d92edd8bb7852"
+    },
+    "build/sector-reader.bin": {
+      "bytes": 1512,
+      "sha256": "723a99ff034e1a373cd59ed76623b525a650f3be77374f2c27a853ef08d5b5f5"
+    },
+    "build/overlay-boss-slot-c.bin": {
+      "bytes": 1920,
+      "sha256": "af24a34e20308f6f60c909ebcdeae1adea15b3eacc0b98e7778d98edaf9571c4"
+    },
+    "build/hull-style-R4.bin": {
+      "bytes": 280,
+      "sha256": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1"
+    },
+    "build/boss-region-1-band-a.bin": {
+      "bytes": 384,
+      "sha256": "d3d5c1756ba71ee6ec7a5a4c89b94a90ba20bb70cde2b4b4be82376a070f4c9c"
+    },
+    "build/boss-region-4-theme.bin": {
+      "bytes": 256,
+      "sha256": "9bdc27051de00ab6016284e7c7baa438c4fa555924368da45a8f8830b4a0ebb5"
+    },
+    "build/resident-window-runtime-packed.bin": {
+      "bytes": 188,
+      "sha256": "98f6afc437737d32340ad41ff5996a9610398744b0b9de1b66abda72656ff8bf"
+    },
+    "build/encounter-director-code-arena.bin": {
+      "bytes": 830,
+      "sha256": "2e533ef17ef84d76837d07acb092687c1c4432c82b903ebd07c8538728684c56"
+    },
+    "build/level-summary.bin": {
+      "bytes": 1792,
+      "sha256": "d37cbfc59762fe4a673a5ae5fd015c6e2250fab04dff07cdc4d8150f6b8febcf"
+    },
+    "build/boss-region-2-charset.bin": {
+      "bytes": 896,
+      "sha256": "482dc4d2039f4f3bab60e0cb15eba37a7bfcf4c1e076dd1ea08772541d66f8ed"
+    },
+    "build/hull-style-R1.bin": {
+      "bytes": 280,
+      "sha256": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3"
+    },
+    "build/boss-region-4-band-a.bin": {
+      "bytes": 384,
+      "sha256": "92951ccf8bf531e23010ed489900ee69648e9c7ad67bcd2af3d508acffee26a4"
+    },
+    "build/overlay-boss-code.bin": {
+      "bytes": 2048,
+      "sha256": "5d4baa933526abb3ace64db635d5a8f11e8c37af47b165c117121dcba15fd4ae"
+    },
+    "build/hull-style-R3.bin": {
+      "bytes": 280,
+      "sha256": "6ecd32d2e5812b8efd0235d3133dc261687a2c0b02535941f9359a808531408a"
+    },
+    "build/overlay-boss-slot-d.bin": {
+      "bytes": 1792,
+      "sha256": "8f0bd84b0ff9ded40578950c226a89fedb2758f7c6b5696da95006ccc35ddbf3"
+    },
+    "build/overlay-boss-slot-e.bin": {
+      "bytes": 512,
+      "sha256": "6fc6f92cf1ad0c4cac18790778b89c5faf46c8b486bd5da4be55baea6a86aa58"
+    },
+    "build/encounter-director-code-abi.bin": {
+      "bytes": 106,
+      "sha256": "e67747097a10793960da01173cb6b8fd39730c34a9fbb878c3a7b0f763323cb8"
+    },
+    "build/hull-style-R2.bin": {
+      "bytes": 280,
+      "sha256": "5d27060aa1fe04b4a844bad858957336dc48e152b52cc5d00693a8967b791f0e"
+    },
+    "build/boss-region-4-band-b.bin": {
+      "bytes": 384,
+      "sha256": "7bb332c205786299b92262fd906c7be4d25bca77703192df60c0c79919c8a5cf"
+    },
+    "build/initial-boot.bin": {
+      "bytes": 12928,
+      "sha256": "7c84ec8298d945defa1c365b835e641122e4dabf97a0c279467d86c3195133a4"
+    },
+    "build/menu-overlay.bin": {
+      "bytes": 1408,
+      "sha256": "8406387f52690664b733b693ea29d01cb7264c5423c11a87ae78853607683dbb"
+    }
+  }
+}

@@ -63,6 +63,7 @@ cost of keeping them true. The line follows the audience, not the directory.
 | The whole picture in one document, pinned to a HEAD | [project-overview.md](project-overview.md) |
 | Current state, accepted vs candidate, CPU/RAM, current task | [STATUS.md](STATUS.md) |
 | Development rules and process | [reguly-projektu.txt](reguly-projektu.txt) |
+| Balance observations awaiting M8 hardware tuning | [balance-backlog.md](balance-backlog.md) |
 | What we do next | [plan-realizacji.md](plan-realizacji.md) |
 | Task workflows for agents | [agent-workflows/](agent-workflows/) |
 | How the game plays, for a player | [how-to-play.md](how-to-play.md) — also [po polsku](how-to-play.pl.md) |

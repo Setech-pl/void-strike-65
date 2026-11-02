@@ -344,6 +344,7 @@ function playerBoundsFromPmg(memory) {
 
 function displayListModeHeight(opcode) {
   const mode = opcode & 0x0f;
+  if (mode === 0) return 1 + ((opcode >>> 4) & 7);
   if (mode === 2 || mode === 3 || mode === 4 || mode === 5 || mode === 6 || mode === 7)
     return 8;
   assert.fail(`Unsupported oracle display-list mode $${opcode.toString(16)}`);
@@ -351,7 +352,14 @@ function displayListModeHeight(opcode) {
 
 function displayRowForPhysicalPointer(memory, displayList, targetPointer) {
   let address = displayList;
-  let rasterTop = 0;
+  // M6 moved the HUD below the ring. The active continuation now follows
+  // the previous frame's one-line JMP and the shared blank-line header.
+  const wrap = labels.get("PLAYFIELD_DLIST_ENTRY");
+  const header = memory[wrap + 1] | (memory[wrap + 2] << 8);
+  assert.equal(memory[wrap], 0x01, "oracle requires the real wrapping JMP");
+  assert.equal(header, labels.get("PLAYFIELD_DLIST_HEADER"));
+  assert.equal(memory[header] & 15, 0, "shared header must be blank lines");
+  let rasterTop = 1 + displayListModeHeight(memory[header]);
   for (let instructions = 0; instructions < 64; instructions += 1) {
     const opcode = memory[address];
     if ((opcode & 0x0f) === 1) break;
@@ -409,8 +417,10 @@ function prepareIndependentRasterScene({ owner, slot, ringRotations, position })
   runAssembledRoutine(memory, "init_playfield_display_lists");
   for (let rotation = 0; rotation < ringRotations; rotation += 1) {
     runAssembledRoutine(memory, "rotate_playfield_rows");
-    runAssembledRoutine(memory, "prebuild_next_playfield_display_list");
   }
+  // Rebuild the active list for these physical rows. Merely prebuilding the
+  // next list leaves the old active continuation on screen after rotation.
+  runAssembledRoutine(memory, "init_playfield_display_lists");
   const broadState = labels.get("BROAD_STATE");
   memory[broadState + slot] = BROADSIDE_STATES.FLYING;
   memory[broadState + 3 + slot] = owner;

@@ -71,7 +71,19 @@ function routeStamp(cell) {
 }
 const measured = (route, id) => {
   const log = path.join(OUT, route, `${id}.log`);
-  return fs.existsSync(log) && fs.readFileSync(log, "utf8").includes("Focused report:");
+  const report = path.join(OUT, route, `${id}-focused-run.json`);
+  if (!fs.existsSync(log) || !fs.existsSync(report)) return false;
+  let value;
+  try { value = JSON.parse(fs.readFileSync(report, "utf8")); } catch { return false; }
+  const atr = path.join(root, "build", route, "void-strike-65.atr");
+  if (!fs.existsSync(atr) || value.artifact_sha256?.["void-strike-65.atr"]?.sha256 !==
+    crypto.createHash("sha256").update(fs.readFileSync(atr)).digest("hex")) return false;
+  const logText = fs.readFileSync(log, "utf8");
+  return value.passed === true && logText.includes("Focused report:") &&
+    !logText.includes("CLAUSE FAILURE") &&
+    value.sessions.some((s) => s.level_summary?.level_end_summary &&
+      s.boss_transitions?.some((r) => r.stage === "defeat" && r.phase === 2) &&
+      s.boss_transitions?.some((r) => r.stage === "handoff"));
 };
 
 async function runAll() {
@@ -128,6 +140,7 @@ async function runAll() {
     for (let j = 0; j < jobs; j += 1) launch();
   });
   console.log(`done: ${sessions.length} sessions, ${failed} exited non-zero`);
+  if (failed) throw new Error(`${failed} curve replays failed; resume --run after repairing the cause`);
 }
 
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -175,6 +188,10 @@ if (isMain) {
         `d${c.dodgeDeaths} | entry ${c.entryHostFrames}${c.finished ? "" : " UNFINISHED"}`);
     }
     if (args.get("write")) {
+      for (const cell of CELLS) for (const start of STARTS)
+        for (const bot of BOTS) for (const d of DIFFICULTIES)
+          if (!measured(routeName(cell, start), `${bot}-${d}`))
+            throw new Error(`Incomplete/unbound curve replay: ${routeName(cell, start)} ${bot}-${d}`);
       const evidence = { generated: "scripts/measure-boss-curve.mjs --run --fresh --report --write", order: order(),
         inputsSha256: curveInputsHash(), starts: STARTS, bots: BOTS, cells };
       fs.writeFileSync(path.join(root, "docs", "boss-curve.json"), `${JSON.stringify(evidence, null, 1)}\n`);

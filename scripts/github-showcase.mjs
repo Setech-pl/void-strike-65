@@ -378,15 +378,12 @@ export function createAssetSheets() {
   return results;
 }
 
-// The harness runs Atari800 under SDL_VIDEODRIVER=dummy unless the caller
-// sets a driver, and under the dummy driver a screenshot is the 256x192 centre
-// of the display (no HUD, no border). The gallery and the GIF need the native
-// 336x240 frame, which a desktop driver gives (MEASURED 2026-10-02,
-// docs/plans/showcase-atr.md §1). The emulator opens a window while it runs.
+// Export the desktop 336x240 viewport explicitly so headless SDL works too.
+// The observer restores the host crop after each capture; guest state is untouched.
 export function desktopVideoEnvironment() {
   const driver = process.env.SHOWCASE_SDL_VIDEODRIVER ??
     { darwin: "cocoa", win32: "windows" }[process.platform] ?? "x11";
-  return { SDL_VIDEODRIVER: driver };
+  return { SDL_VIDEODRIVER: driver, DFTRACE_FULL_PAL_SCREENSHOTS: "1" };
 }
 
 // AGENTS.md: the trace runs pass the in-repo emulator copy.
@@ -412,19 +409,19 @@ function runTrace(argumentsList, environment, label) {
 }
 
 // Frames of the observer smoke (level 1, HARD, neutral policy) on the ATR.
-// Chosen by inspection on ATR f127d7a4 (2026-10-02, docs/plans/showcase-atr.md
-// §3.3): the level is driven by world rows, so a level change can move what a
-// frame shows — look at the gallery after every recapture.
+// Re-inspected on the v0.4.0 ATR (2026-11-02). The level is driven by world
+// rows, so a level change can move what a frame shows. Captions describe the
+// current capture; they do not infer a breakup or engine phase from an old pin.
 const OBSERVER_FRAMES = 1100;
 const OBSERVER_SHOTS = Object.freeze({
-  standard: 25, breakup: 184, engines: 904, broadside: 990, debris: 1088,
+  standard: 25, breakup: 40, engines: 904, broadside: 990, debris: 1088,
 });
 const observerShot = (name) => path.join(captureDirectory,
   `neutral-combat-${String(OBSERVER_SHOTS[name]).padStart(3, "0")}.png`);
 
 // Every source frame the gallery reads, captured from the current ATR. The
 // observer smoke also runs the boot smoke, which writes the loader frame; it
-// clears the pickup evidence, so the focused pickup sessions run after it.
+// leaves unrelated captures intact; focused pickup sessions refresh their own images.
 function captureBreakupFrames() {
   fs.mkdirSync(captureDirectory, { recursive: true });
   const prefix = path.join(captureDirectory, "neutral-combat");
@@ -482,6 +479,10 @@ export function createGameplayGallery() {
   const sources = requireCaptureSources();
   const runtimeReport = JSON.parse(fs.readFileSync(
     path.join(rootDirectory, "docs", "runtime-wall-trace.json"), "utf8"));
+  const pickupCaptureFrame = runtimeReport.coverage?.weapon_pickup_rapid_fire?.screenshot?.capture_frame;
+  const rapidCaptureFrame = runtimeReport.coverage?.weapon_pickup_rapid_fire?.yellow_projectiles?.screenshot?.capture_frame;
+  invariant(Number.isInteger(pickupCaptureFrame) && Number.isInteger(rapidCaptureFrame),
+    "Runtime report is missing the authentic capsule/Rapid Fire capture frames");
   const spreadCaptureFrame =
     runtimeReport.coverage?.weapon_pickup_spread_shot?.screenshot?.capture_frame;
   invariant(Number.isInteger(spreadCaptureFrame),
@@ -489,12 +490,12 @@ export function createGameplayGallery() {
   const definitions = [
     ["01-title-loader.png", sources.loader, "ATR", atrLoaderCapture().frame, "Loader title and capital-ship art"],
     ["02-standard-combat.png", sources.standard, "ATR", OBSERVER_SHOTS.standard, "PlayerFighter, a Raider and the starfield in open space"],
-    ["03-heavy-breakup.png", sources.breakup, "ATR", OBSERVER_SHOTS.breakup, "Raider break-up fragments after a PairShot kill, a Light enemy and the next weapon capsule"],
-    ["04-debris-breakup.png", sources.debris, "ATR", OBSERVER_SHOTS.debris, "Destructible debris breaking up in the capital corridor"],
-    ["05-rapid-fire-pickup.png", sources.pickup, "ATR", 385, "Static 2x2 Rapid Fire capsule in active gameplay"],
-    ["06-rapid-fire-active.png", sources.rapid, "ATR", 449, "Full BOOST HUD label, energy cells, and yellow Rapid Fire projectiles"],
+    ["03-heavy-breakup.png", sources.breakup, "ATR", OBSERVER_SHOTS.breakup, "Heavy break-up fragments during the opening engagement"],
+    ["04-debris-breakup.png", sources.debris, "ATR", OBSERVER_SHOTS.debris, "Capital corridor, internal island and projectile fire"],
+    ["05-rapid-fire-pickup.png", sources.pickup, "ATR", pickupCaptureFrame, "Static 2x2 Rapid Fire capsule in active gameplay"],
+    ["06-rapid-fire-active.png", sources.rapid, "ATR", rapidCaptureFrame, "Full BOOST HUD label, energy cells, and yellow Rapid Fire projectiles"],
     ["07-capital-broadside.png", sources.broadside, "ATR", OBSERVER_SHOTS.broadside, "Capital corridor: turrets on both hulls and BROADSIDE fire"],
-    ["08-capital-engines.png", sources.engines, "ATR", OBSERVER_SHOTS.engines, "Capital corridor entry with the hostile engine bank in its bright phase"],
+    ["08-capital-engines.png", sources.engines, "ATR", OBSERVER_SHOTS.engines, "Capital corridor with both hulls and visible engine banks"],
     ["09-spread-shot-active.png", sources.spread, "ATR", spreadCaptureFrame, "Full BOOST HUD label, energy cells, and all-yellow three-projectile fan"],
   ];
   return definitions.map(([fileName, sourcePath, medium, frame, description]) => {

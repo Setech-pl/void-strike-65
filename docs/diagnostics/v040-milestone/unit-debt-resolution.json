@@ -1,0 +1,133 @@
+{
+  "removed": [
+    {
+      "file": "tests/boss-order-scale.test.mjs",
+      "test": "the curve evidence was measured on this data, three replays a cell, every fight finished",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/boss-order-scale.test.mjs:70",
+      "first_failing_message": "the curve is stale: the boss data or the bossDef changed since",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/broadside-fire.test.mjs",
+      "test": "capital/player collision agrees with independently reconstructed final raster Y",
+      "class": "C",
+      "group": "G2",
+      "first_failing_assertion": "tests/broadside-fire.test.mjs:468",
+      "first_failing_message": "owner 0, slot 0, ring 0: lower third; PMG 93..107, screen $8320 glyph 105..110, cache 113",
+      "reason": "Corrected raster premise exposes an NMOS collision/cache discrepancy; binary first bad 5bc8d51. Native calibration/impact still requires confirmation.",
+      "cleared_by": "Follow up docs/diagnostics/test-debt/part2/defects.md (U016)"
+    },
+    {
+      "file": "tests/gameplay-music-placement.test.mjs",
+      "test": "the ATR START GAME read grows by the planned five plus three plus five sectors and no more",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/gameplay-music-placement.test.mjs:184",
+      "first_failing_message": "Expected values to be strictly equal:",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/github-showcase.test.mjs",
+      "test": "showcase manifest binds every image to the current packed release",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/github-showcase.test.mjs:37",
+      "first_failing_message": "Expected values to be strictly equal:",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/github-showcase.test.mjs",
+      "test": "showcase and asset sheets regenerate without ignored capture files",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/github-showcase.test.mjs:76",
+      "first_failing_message": "Error: Runtime wall trace does not match the current release ATR",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/github-showcase.test.mjs",
+      "test": "gameplay GIF is bound to the current ATR and stays within budget",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/github-showcase.test.mjs:194",
+      "first_failing_message": "the GIF predates the current ATR; rerun npm run showcase:gif",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/menu-raster.test.mjs",
+      "test": "native menu raster is exact for the ATR and four cold RAM fills",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/menu-raster.test.mjs:41",
+      "first_failing_message": "atr-00 evidence must describe the current artifact",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/package-release.test.mjs",
+      "test": "M5-05: the release zip carries LICENSE, LICENSE-ASSETS and THIRD_PARTY_NOTICES.md",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/package-release.test.mjs:44",
+      "first_failing_message": "Error: Runtime wall trace binding mismatch for void-strike-65-boot.bin",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    },
+    {
+      "file": "tests/preview.test.mjs",
+      "test": "preview consumes the canonical charset, screen, PMG, and palette source",
+      "class": "C",
+      "group": "G8",
+      "first_failing_assertion": "tests/preview.test.mjs:164",
+      "first_failing_message": "the gameplay preview must change when player_shape changes",
+      "reason": "The static preview allocates 24×8 rows while the fighter initial Y moved beyond that canvas; changing player_shape therefore leaves the image unchanged.",
+      "cleared_by": "Follow up docs/diagnostics/test-debt/part2/defects.md (U091)"
+    },
+    {
+      "file": "tests/sio-patch-policy.test.mjs",
+      "test": "the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster",
+      "class": "F",
+      "group": "G7",
+      "first_failing_assertion": "tests/sio-patch-policy.test.mjs:98",
+      "first_failing_message": "atr-a5 stage-2 SIOV reads",
+      "reason": "Committed traces, boot/menu captures, curve measurements, media and package evidence describe older ATRs; a normal pending build deliberately supplies no fresh DMA-on measurements.",
+      "cleared_by": "Milestone release evidence refresh"
+    }
+  ],
+  "remaining": [
+    {
+      "file": "tests/level-one-waves.test.mjs",
+      "test": "sector flow: with no kills the swarm's three waves arm and drain, (a) opens within its ceiling, (b)'s Raiders arrive",
+      "class": "C",
+      "group": "M8",
+      "first_failing_assertion": "tests/level-one-waves.test.mjs:223",
+      "first_failing_message": "difficulty 0: (b)'s Raiders never arrived with no kills",
+      "reason": "Linked no-kill assertion remains unchanged; native NORMAL no-fire route also omits a new formation in elite (b). Prior Bomber lifetime/capacity spans the admission window. Exact historical introduction/owner intent remain unconfirmed; no balance or gameplay change made.",
+      "cleared_by": "Separate M8 content/balance review; docs/diagnostics/v040-milestone/debt-audit.md"
+    },
+    {
+      "file": "tests/boss-order-scale.test.mjs",
+      "test": "the fight's length meets the owner's targets in every region and difficulty, and rises at every step",
+      "class": "C",
+      "group": "M8",
+      "first_failing_assertion": "tests/boss-order-scale.test.mjs:86",
+      "first_failing_message": "region 3 L7-8 E: 104.3 s, target 90 +- 8",
+      "reason": "Fresh 108-replay curve exposes a pre-existing balance-target mismatch: Spine EASY calibrated104.3 versus89.6±8. Unchanged main export reproduces the exact same assertion with this fresh curve; game sources/data are unchanged by the milestone. No balance tuning authorized in this verification task.",
+      "cleared_by": "M8 balance review; docs/balance-backlog.md and docs/diagnostics/v040-milestone/debt-audit.md"
+    }
+  ],
+  "all_eight_evidence_tests_passed": true,
+  "proof": "logs/focused-final-tests.log",
+  "ABC": {
+    "A": 2,
+    "B": 0,
+    "C": 12
+  }
+}

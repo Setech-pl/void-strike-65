@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { auditSamples } from "./pal-timing-audit.mjs";
+import {bossDefeat, readBossTransitions} from "./boss-trace-completion.mjs";
 
 export function readTraceCsv(file) {
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter((line) => line.length > 0);
@@ -33,12 +34,12 @@ export function readTraceCsv(file) {
 
 const lightLive = (row) => [0, 1, 2, 3].some((i) => (row[`light_state${i}`] ?? 0) !== 0);
 
-export function bossFight(rows, sessionId = "session") {
+export function bossFight(rows, sessionId = "session", transitions = []) {
   const entry = rows.find((row) => row.boss_entry === 1);
   // The entry row is the WARNING screen and the read (a transition, set aside
   // as the evidence sets it aside); the fight is engaged on the next row.
   const engaged = rows.find((row) => row.boss_state === 1 && row.boss_entry !== 1);
-  const chain = rows.find((row) => row.boss_state >= 3);
+  const chain = bossDefeat(rows, transitions);
   const bossRows = rows.filter((row) => row.boss_state >= 1 && row.boss_entry !== 1 &&
     (chain === undefined || row.frame < chain.frame));
   const { samples } = auditSamples(sessionId, rows);
@@ -91,7 +92,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   const json = process.argv.includes("--json");
   const results = process.argv.slice(2).filter((a) => !a.startsWith("--"))
-    .map((file) => bossFight(readTraceCsv(file), path.relative(process.cwd(), file)));
+    .map((file) => bossFight(readTraceCsv(file), path.relative(process.cwd(), file), readBossTransitions(file)));
   if (json) console.log(JSON.stringify(results, null, 1));
   else {
     for (const r of results) {

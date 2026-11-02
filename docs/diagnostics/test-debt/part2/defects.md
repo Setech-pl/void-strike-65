@@ -1,4 +1,9 @@
-# Remaining behaviour discrepancies — no production fixes
+# Historical behaviour discrepancies — original observations
+
+Milestone follow-up (2026-11-02): preview clipping and the collision oracle are
+resolved in tooling; the no-kill wave case is reproduced and remains open.
+See [the milestone audit](../../v040-milestone/report.md). The observations
+below preserve the earlier investigation, not the current defect classification.
 
 ## Confirmed preview-tool bug: clipped fighter
 

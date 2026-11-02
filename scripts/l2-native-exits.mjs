@@ -1,8 +1,10 @@
 // DIAGNOSTIC ONLY: real exit paths, explicit GAME OVER/terminal-state seeds.
 // Exact frame/PAL/image gates remain fatal; no release evidence is written.
-import fs from 'node:fs';import {spawn}from'node:child_process';
+import fs from 'node:fs';import {spawn,execFileSync}from'node:child_process';
 const out=process.env.CC2_EXIT_OUTPUT??'build/l2-audit-exits';fs.mkdirSync(out,{recursive:true});
 const jobs=[480,960].flatMap(length=>['quit','game-over','level-end','reset'].map(kind=>({length,kind})));
+for(const dir of ['build/level-1-s1','build/l2-capital-960'])
+ execFileSync(process.execPath,['scripts/l2-observer-images.mjs',dir],{stdio:'ignore'});
 const results=[];let stopped=false;
 async function run({length,kind},prepare=false){
  const id=`l2-exit-${length}-${kind}`,dir=length===480?'level-1-s1':'l2-capital-960';

@@ -1,0 +1,398 @@
+{
+  "status": "INCOMPLETE_STOPPED_ON_BOOT_GATE",
+  "coverage": "7 of 16 registered routes completed; no Spread or 4-Light route certified. Open CSV tails are sampled evidence only. Boss-entry multi-frame rows excluded as defined by the harness.",
+  "completed_routes": [
+    {
+      "id": "l2-480-0-flight",
+      "length": 480,
+      "difficulty": 0,
+      "brake": false,
+      "dir": "build/frame-peak-main-480",
+      "code": 0
+    },
+    {
+      "id": "l2-480-1-flight",
+      "length": 480,
+      "difficulty": 1,
+      "brake": false,
+      "dir": "build/frame-peak-main-480",
+      "code": 0
+    },
+    {
+      "id": "l2-480-1-brake",
+      "length": 480,
+      "difficulty": 1,
+      "brake": true,
+      "dir": "build/frame-peak-main-480",
+      "code": 0
+    },
+    {
+      "id": "l2-480-0-brake",
+      "length": 480,
+      "difficulty": 0,
+      "brake": true,
+      "dir": "build/frame-peak-main-480",
+      "code": 0
+    },
+    {
+      "id": "l2-480-2-flight",
+      "length": 480,
+      "difficulty": 2,
+      "brake": false,
+      "dir": "build/frame-peak-main-480",
+      "code": 0
+    },
+    {
+      "id": "l2-480-2-brake",
+      "length": 480,
+      "difficulty": 2,
+      "brake": true,
+      "dir": "build/frame-peak-main-480",
+      "code": 0
+    },
+    {
+      "id": "l2-960-0-flight",
+      "length": 960,
+      "difficulty": 0,
+      "brake": false,
+      "dir": "build/frame-peak-main-960",
+      "code": 0
+    }
+  ],
+  "routes": [
+    {
+      "route": "l2-480-0-brake",
+      "completed": true,
+      "frames": 4057,
+      "peak": 30900,
+      "trace_sha256": "f8b4d08dc5f7f797252bdce95755b56f487a7e415e143701237f8d11319b15c3"
+    },
+    {
+      "route": "l2-480-0-flight",
+      "completed": true,
+      "frames": 3069,
+      "peak": 30994,
+      "trace_sha256": "ec7a58162ced69a8bc48b7a38000eee552f38226bbe3a5fca63988abf9814576"
+    },
+    {
+      "route": "l2-480-1-brake",
+      "completed": true,
+      "frames": 3702,
+      "peak": 31106,
+      "trace_sha256": "2e0581b66bc173ceb94bcfdb14ad52d51b4eb689cbfb02691fe38a44432f005c"
+    },
+    {
+      "route": "l2-480-1-flight",
+      "completed": true,
+      "frames": 2939,
+      "peak": 31095,
+      "trace_sha256": "adc01596f31865745e682fc833d3414e2bed93e6bba5797b611e2e9c305aa2e2"
+    },
+    {
+      "route": "l2-480-2-brake",
+      "completed": true,
+      "frames": 3600,
+      "peak": 31460,
+      "trace_sha256": "6c2848989521b5a23b997ed42d005ea23bc26705bb19ab398c4681ea32638d4f"
+    },
+    {
+      "route": "l2-480-2-flight",
+      "completed": true,
+      "frames": 2777,
+      "peak": 31356,
+      "trace_sha256": "3f930f0f8ab9143fab46b2452f43a9118b62506e28197c81673269fb9cb0f50a"
+    },
+    {
+      "route": "observer-smoke",
+      "completed": false,
+      "frames": 60,
+      "peak": 27373,
+      "trace_sha256": "ba474f25bc157c8a8c7a67cb0d18e62d1640bd5fed23ed430f681cbbb123de11"
+    },
+    {
+      "route": "l2-960-0-flight",
+      "completed": true,
+      "frames": 4264,
+      "peak": 31078,
+      "trace_sha256": "d6ea79e73acab62b6c9184f07fde89b8177703aca69459cd723faa666ddf3511"
+    }
+  ],
+  "focused_acceptance": [
+    {
+      "file": "build/frame-peak-main-960/runtime-wall-trace/l2-960-0-flight-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 4264,
+        "maximum_wall_cycles": 31078,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4490,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/l2-480-0-brake-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 4057,
+        "maximum_wall_cycles": 30900,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4668,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/observer-smoke-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 60,
+        "maximum_wall_cycles": 27373,
+        "wall_ceiling": 32568,
+        "physical_headroom": 8195,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/l2-480-2-brake-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 3600,
+        "maximum_wall_cycles": 31460,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4108,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/l2-480-0-flight-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 3069,
+        "maximum_wall_cycles": 30994,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4574,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/l2-480-1-brake-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 3702,
+        "maximum_wall_cycles": 31106,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4462,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/l2-480-2-flight-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 2777,
+        "maximum_wall_cycles": 31356,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4212,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "file": "build/frame-peak-main-480/runtime-wall-trace/l2-480-1-flight-focused-run.json",
+      "passed": true,
+      "acceptance": {
+        "measured_frames": 2939,
+        "maximum_wall_cycles": 31095,
+        "wall_ceiling": 32568,
+        "physical_headroom": 4473,
+        "missed_frames": 0,
+        "extra_vbi_boundaries": 0,
+        "physical_overruns": 0,
+        "deadline_overruns": 0,
+        "dli_ordering_errors": 0,
+        "passed": true
+      }
+    }
+  ],
+  "sampled_frames": 24468,
+  "sampled_worst": {
+    "route": "l2-480-2-brake",
+    "frame": 2436,
+    "host_frame": 3363,
+    "scene": "SPACE",
+    "cycles": 31460,
+    "completed_route": true,
+    "lights": 3,
+    "Heavy": 0,
+    "player_shots": 4,
+    "enemy_shots": 4,
+    "effects": 0
+  },
+  "top10_sampled": [
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2436,
+      "host_frame": 3363,
+      "scene": "SPACE",
+      "cycles": 31460,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2076,
+      "host_frame": 3003,
+      "scene": "SPACE",
+      "cycles": 31443,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2016,
+      "host_frame": 2943,
+      "scene": "SPACE",
+      "cycles": 31424,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2466,
+      "host_frame": 3393,
+      "scene": "SPACE",
+      "cycles": 31422,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2046,
+      "host_frame": 2973,
+      "scene": "SPACE",
+      "cycles": 31410,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2406,
+      "host_frame": 3333,
+      "scene": "SPACE",
+      "cycles": 31363,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-flight",
+      "frame": 1284,
+      "host_frame": 2211,
+      "scene": "SPACE",
+      "cycles": 31356,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-flight",
+      "frame": 1644,
+      "host_frame": 2571,
+      "scene": "SPACE",
+      "cycles": 31335,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-flight",
+      "frame": 1285,
+      "host_frame": 2212,
+      "scene": "SPACE",
+      "cycles": 31332,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    },
+    {
+      "route": "l2-480-2-brake",
+      "frame": 2047,
+      "host_frame": 2974,
+      "scene": "SPACE",
+      "cycles": 31331,
+      "completed_route": true,
+      "lights": 3,
+      "Heavy": 0,
+      "player_shots": 4,
+      "enemy_shots": 4,
+      "effects": 0
+    }
+  ],
+  "over_hard_gate": 0,
+  "global_worst": null
+}

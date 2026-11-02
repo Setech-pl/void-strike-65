@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-02 (M3 endings-only smoke repair candidate)
+Last update: 2026-11-02 (v0.4.0 milestone verification complete; owner commit/smoke pending)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,48 @@ the values below.
 ---
 
 ## Checkpoint
+
+### v0.4.0 milestone — uncommitted release preparation; owner smoke pending
+
+Milestone verification is complete on `codex/v0.4.0-milestone`, based on main
+`094eeab`. Strict release and release binding PASS; version 0.4.0 ATR SHA-256
+`9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5`.
+Git metadata writes remain sandbox-blocked. No commit, merge, tag, push or
+publication occurred; neither owner acceptance nor a committed candidate is
+claimed.
+
+Owner continuation, 2026-11-02: the single bounded boot-packing attempt succeeded.
+The existing LZ decoder packs the unchanged reader 1512→1329 B; its record 12→11
+sectors, total 214→213. Complete boot smoke 7/7 PASS, frontend maximum 1401≤1402.
+The conditional 1410 fallback was not activated; the 1402 deadline remains.
+No new guest runtime path, gameplay tuning or reserved-memory change.
+
+Native 16/16, extended Light 9/9, home 28+9, all four checked boss-death/restart
+routes, stress, menu raster and complete release trace 62/62 PASS. Global worst
+32224 cycles (four-Light volley EASY), 344 below hard 32568; target 31500 excess 724
+is report-only. Global raw scan 683271 ordinary frames; dedicated death 700,
+maximum 29537. Curve 108/108 valid and finished; maximum boss entry 344≤350.
+Main-loop CPU and RAM/residency delta 0. Boot transport saves one sector.
+
+Native debt 32→0; all eight evidence-bound unit cases clear. Full raw main
+1672/13/3, task 1678/11/3; audited A2/B0/C12 after justified fixture/expectation
+repairs. Final focused 106 PASS/2 shared FAIL. Remaining: no-kill elite(b)
+admission (native NORMAL reproduction), and Spine EASY calibrated 104.3s versus
+89.6±8 target, reproduced on unchanged main with the fresh curve. Both are
+recorded for M8 without tuning. Preview clipping, collision oracle and bilingual
+HUD/lance contract are repaired; no game source/assets/level/configuration diff.
+
+[Final gates, top ten, debt audit, cleanup and release identity](diagnostics/v040-milestone/report.md).
+[EN notes](releases/v0.4.0.md), [PL notes](releases/v0.4.0.pl.md).
+Release disk remains in `dist/`; seven owner debug disks remain in
+`build/play/v040-debug/` ([hashes](diagnostics/v040-milestone/debug-delivery.json)).
+Own task cache and entire worktree cache 1.3G→0B; own builds 2.5G→1.1M; Data free
+217→221Gi. Root node_modules retained; all tracked processes closed, no task port.
+
+**NEXT TASK: owner commits the [exact chunks](diagnostics/v040-milestone/commit-plan.md)
+and performs the [SIO2SD smoke](diagnostics/v040-milestone/hardware-smoke.md).**
+No tag, push, publication or automatic M8 work. Older checkpoints below are
+historical; their debt/readiness counts do not describe this milestone.
 
 ### M3 varied endings — OWNER-SMOKE CANDIDATE
 

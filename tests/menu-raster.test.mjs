@@ -102,8 +102,10 @@ test("menu evidence preserves the audited boot streams and independent charsets"
       `staged source ${index + 1} does not describe its own stream`);
   }
 
-  const menuOwned = [audit.ranges.frontend_screen, audit.ranges.frontend_charset,
-    audit.ranges.main_menu_display_list];
+  const menuOwned = audit.menu_owned_ranges;
+  assert.equal(menuOwned.length, 7, "screen, charset and five separately linked display lists");
+  for (const range of menuOwned) assert.ok(range.start < range.end_exclusive,
+    `invalid menu-owned range: ${range.name}`);
   assert.ok(audit.dfmc_records.length > 0);
   for (const [index, record] of audit.dfmc_records.entries()) {
     const previous = audit.dfmc_records[index - 1];

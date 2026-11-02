@@ -4,12 +4,12 @@
   "runtimeEvidence": {
     "atr": {
       "path": "dist/void-strike-65.atr",
-      "bytes": 92176,
-      "sha256": "30b94e6565f979ff68cc62c565c6e4f5ab8574ccf9edf6433236de5fc3f1fd84"
+      "bytes": 133136,
+      "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
     },
     "wallTrace": {
       "path": "docs/runtime-wall-trace.json",
-      "sha256": "fcd7be4c6185c816ee05c82f871ee2e10cb9910edc4df87ff750adf72a390349"
+      "sha256": "56cbe1c90ce4b8e850573486e90b6ff49d2f0cc9b8b656c7d059cd3d85154f87"
     },
     "note": "Gameplay images are unenhanced 320x240 crops of Atari800's packed-release framebuffer. The eight-pixel emulator side borders are the only pixels removed."
   },
@@ -17,10 +17,10 @@
     {
       "path": "docs/media/gameplay/01-title-loader.png",
       "description": "Loader title and capital-ship art",
-      "source": "build/runtime-wall-trace/boot-smoke/atr-a5-frame296.png",
+      "source": "build/runtime-wall-trace/boot-smoke/atr-a5-frame1105.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 296,
+      "frame": 1105,
       "width": 320,
       "height": 240,
       "source_sha256": "76681a9664f089c26516f4d3aff3a09977d9ad78902238eb41b1d0b8b9039e15",
@@ -36,35 +36,35 @@
       "frame": 25,
       "width": 320,
       "height": 240,
-      "source_sha256": "6134cbd87b802c763ec8898bd9f7a3518d6f1de7c4ec8efcf9b534889c035654",
-      "sha256": "1b8b77e679857e01e14b5f674aef2f4c03baeac87b5afa6448c3e1c2137e7c13",
-      "bytes": 947
+      "source_sha256": "2fc0de4bd2c4a1e8439d87bbbcb3def60badb2abc20ab109d1f7eedd30dbf1da",
+      "sha256": "cfb22dfc2f1e070ba7855a7c10164826d4ce77302495a1d4019afd02a7794716",
+      "bytes": 888
     },
     {
       "path": "docs/media/gameplay/03-heavy-breakup.png",
-      "description": "Raider break-up fragments after a PairShot kill, a Light enemy and the next weapon capsule",
-      "source": "build/github-showcase/neutral-combat-184.png",
+      "description": "Heavy break-up fragments during the opening engagement",
+      "source": "build/github-showcase/neutral-combat-040.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 184,
+      "frame": 40,
       "width": 320,
       "height": 240,
-      "source_sha256": "cd2ad82b49138e0503afd91eff2537e97a53f9d30a8e41e57e94f72d55341173",
-      "sha256": "5cad4366984afb286bc841e391b1f09175c3cbd856a79c6f31cd27a01f1b51d5",
-      "bytes": 1061
+      "source_sha256": "6a882365b7a60bee660946faaa560a2ed67bab1b5e2df815e3dad835ac64b1ef",
+      "sha256": "5e5286047e5663b0c483ee8804f4435ea32b63761e520c8a4659c6d8da0ce129",
+      "bytes": 1044
     },
     {
       "path": "docs/media/gameplay/04-debris-breakup.png",
-      "description": "Destructible debris breaking up in the capital corridor",
+      "description": "Capital corridor, internal island and projectile fire",
       "source": "build/github-showcase/neutral-combat-1088.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
       "frame": 1088,
       "width": 320,
       "height": 240,
-      "source_sha256": "f2e89fc21dd226158e02abba06d3181c528ebc1880912e1841092e5ca726de95",
-      "sha256": "9095f6f9fd0b67b187df9323b71eaf6312854a8ad2b7cf0c7fa9098aeec4edd9",
-      "bytes": 1708
+      "source_sha256": "a9d36ac9f0a5e0d277b6218cc7ccdb682892d94f77dfbfba69ddfc54f02f03cf",
+      "sha256": "ff7c635dd6240f52bc27264a2046a90380bea65860a6065380b12c8c4f2a21b0",
+      "bytes": 1946
     },
     {
       "path": "docs/media/gameplay/05-rapid-fire-pickup.png",
@@ -72,12 +72,12 @@
       "source": "build/runtime-wall-trace/weapon-pickup-static-atari800.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 385,
+      "frame": 226,
       "width": 320,
       "height": 240,
-      "source_sha256": "19bd638fdebe706b763470eaa30b5dd247e95b4400d7a36db3eda66034e3fd98",
-      "sha256": "e83916c8f496e8b991fcc4b71dfce293557d3e8a9b207c585718e653646114d5",
-      "bytes": 1129
+      "source_sha256": "74061af17b1f180fb3e1d55cf6582de3720a95b586e481aafa5a8482f486a0d4",
+      "sha256": "20024d83acd802b19573df70954fa875f9a767bef083229b69516c4c6ecbfb98",
+      "bytes": 1074
     },
     {
       "path": "docs/media/gameplay/06-rapid-fire-active.png",
@@ -85,12 +85,12 @@
       "source": "build/runtime-wall-trace/weapon-pickup-rapid-projectiles-atari800.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 449,
+      "frame": 244,
       "width": 320,
       "height": 240,
-      "source_sha256": "a37abbbfec95807215fe6c0583cf533a0a548430f410dc2592db298e47168098",
-      "sha256": "360a23c759dc338ee16351ddc38d14cbef5e098dca48456712c24d17c50477e4",
-      "bytes": 1092
+      "source_sha256": "45a0ba28a2310fcf2d6affcbb8cd10fabf1e222266fe5d78b388581c87e9e094",
+      "sha256": "6a686ec60a09ef61d263699dd9fe990376f2a10722fafd40d1592e20853fd1e3",
+      "bytes": 962
     },
     {
       "path": "docs/media/gameplay/07-capital-broadside.png",
@@ -101,22 +101,22 @@
       "frame": 990,
       "width": 320,
       "height": 240,
-      "source_sha256": "99ac9cc9765180c73eb20d1d1bec9765a3ceff71ea2d93dc0d2ab497a79446c7",
-      "sha256": "ae954fe130bfd26169fc69f7adc0a2b54fb2ca35f3f1bfdd017148c939443ae5",
-      "bytes": 1699
+      "source_sha256": "5a705197dafed747916e93e8ca5f6d5803aaf0b2600657a082ec15e8b08f8d42",
+      "sha256": "7008445aecb4eec49edf2aae0cb6768d20797e3356119fed9ca049d2730a3d04",
+      "bytes": 1681
     },
     {
       "path": "docs/media/gameplay/08-capital-engines.png",
-      "description": "Capital corridor entry with the hostile engine bank in its bright phase",
+      "description": "Capital corridor with both hulls and visible engine banks",
       "source": "build/github-showcase/neutral-combat-904.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
       "frame": 904,
       "width": 320,
       "height": 240,
-      "source_sha256": "67cdb878b00cc686efda0c6b24f83ec83e9bf88fdb1b82f12c313132d4f98d88",
-      "sha256": "58d559de3887214d7a456d6a784dc78af434095461ea21ff87e5cd893e420d9e",
-      "bytes": 1513
+      "source_sha256": "7b05378e2dd77b5dd998deef98b380327e6d44ebcfd880f8fd8b6a0e5447e4d5",
+      "sha256": "310b35e041bc8383aab5f2ed12a9e702a7b2eefe99a285e53a769aa0240659ff",
+      "bytes": 1557
     },
     {
       "path": "docs/media/gameplay/09-spread-shot-active.png",
@@ -124,19 +124,19 @@
       "source": "build/runtime-wall-trace/weapon-pickup-spread-projectiles-atari800.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 812,
+      "frame": 2641,
       "width": 320,
       "height": 240,
-      "source_sha256": "a5ad590242c4fb8c178b69ffc91960f0951aa83a1a90b480f170ee572941ea43",
-      "sha256": "c1220163299a8de4a94efedffe1aea06e3ee04ef189787981529231f59a027e9",
-      "bytes": 1063
+      "source_sha256": "34ffc8a8cdf1cedee8b8544fe3d9180ef10075c3fb7e4bfc8a62171ba3893f71",
+      "sha256": "7b1ae2d3152ec92ee8c408c87da66f96ec6b7850dcd745680558ad4a448081bb",
+      "bytes": 902
     }
   ],
   "assetSheets": [
     {
       "path": "docs/media/assets/fighter-and-enemies.png",
-      "bytes": 4498,
-      "sha256": "822905064e915e0a48c0c110b34d6c05cb5baca9107a1bedf319a700515f6b89",
+      "bytes": 4476,
+      "sha256": "42ac17d5f55a6c78b8903e1ad129ff2c0776f43ac58b8bb2d81a0f1c5ab49ff7",
       "width": 960,
       "height": 400,
       "sources": [
@@ -146,8 +146,8 @@
     },
     {
       "path": "docs/media/assets/weapons-and-effects.png",
-      "bytes": 6996,
-      "sha256": "0e1c2cb32333f5fa9e43f6de20b242b14a4b568f7c881a1b55220d5d85cfe945",
+      "bytes": 6984,
+      "sha256": "c11de6f6ed532acd3385846badf63e09471bb808fa7e266984f8b7a32495c9ef",
       "width": 960,
       "height": 520,
       "sources": [
@@ -158,8 +158,8 @@
     },
     {
       "path": "docs/media/assets/debris-and-pickups.png",
-      "bytes": 5783,
-      "sha256": "d5f7b92ad257277c53ad34d8593fdd2ae5df62109821228a6deb7c4293c1309e",
+      "bytes": 5774,
+      "sha256": "72494d7ea0d0b584b2d8a0d8b42fc7fb15b8bc5c756f9b37dbfabdd5329fef99",
       "width": 960,
       "height": 560,
       "sources": [
@@ -169,8 +169,8 @@
     },
     {
       "path": "docs/media/assets/capital-ship-modules.png",
-      "bytes": 11125,
-      "sha256": "b2238fbb1fea5b66add58c0655aa37bff3a9115252be7b68dcc4f489e69ef774",
+      "bytes": 11096,
+      "sha256": "97eb3e692c92c142175e337be4ebe212c897dce3b6105d5f17832e0bab764297",
       "width": 960,
       "height": 680,
       "sources": [
@@ -206,33 +206,33 @@
       "path": "docs/media/showcase/void-strike-65-level-1.gif",
       "description": "Level 1 from the ATR: a Bomber and an Interceptor, the Spread Shot capsule and its three-shot fan with the single follow-up, then the capital corridor and the first BROADSIDE",
       "source_medium": "ATR",
-      "atr_sha256": "30b94e6565f979ff68cc62c565c6e4f5ab8574ccf9edf6433236de5fc3f1fd84",
+      "atr_sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5",
       "emulator": "Atari800 7.1.2 PAL XL",
       "replay": "weapon-pickup-spread-0-hunt-fire4",
       "generatedBy": "scripts/showcase-gif.mjs",
       "gameplay_frames": [
-        450,
-        1149
+        372,
+        894
       ],
       "landmarks": {
-        "spread_collected": 537,
-        "first_broadside": 1024
+        "spread_collected": 459,
+        "first_broadside": 769
       },
-      "source_frames": 700,
-      "gif_frames": 700,
-      "seconds": 14,
+      "source_frames": 523,
+      "gif_frames": 523,
+      "seconds": 10.46,
       "frame_delay_centiseconds": 2,
-      "colours": 17,
+      "colours": 14,
       "width": 320,
       "height": 240,
-      "bytes": 392082,
-      "sha256": "708a796a27f961a9d166c799c52262b2f9edbf083ef5bb7a704d98efc41d9db2"
+      "bytes": 275830,
+      "sha256": "c3fb9fc107a45dfb165f8f80399d28640a6c4c6befe6aaf7f401276c9e9b612d"
     }
   ],
   "charts": [
     {
       "path": "docs/media/showcase/timing-history.svg",
-      "description": "Worst line-238 fence margin and DMA-on maximum at releases and key merges, against GO 500, the 31,200 target and the 32,568 hard gate",
+      "description": "Worst line-238 fence margin and DMA-on maximum at releases and key merges, against GO 500, the 31,500 target (31,200 until M6 stage 1b) and the 32,568 hard gate",
       "generatedBy": "scripts/showcase-timing-chart.mjs",
       "data": {
         "path": "docs/media/timing-history.json",

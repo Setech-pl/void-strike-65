@@ -355,12 +355,15 @@ function displayRowForPhysicalPointer(memory, displayList, targetPointer) {
   let address = displayList;
   // M6 moved the HUD below the ring. The active continuation now follows
   // the previous frame's one-line JMP and the shared blank-line header.
-  const wrap = labels.get("PLAYFIELD_DLIST_ENTRY");
-  const header = memory[wrap + 1] | (memory[wrap + 2] << 8);
-  assert.equal(memory[wrap], 0x01, "oracle requires the real wrapping JMP");
-  assert.equal(header, labels.get("PLAYFIELD_DLIST_HEADER"));
+  // VS65-8 candidate S: an install enters at the header itself, so the frame
+  // starts there on line 8 and the list's JMP is line 247 (no JMP line on top).
+  const entry = labels.get("PLAYFIELD_DLIST_ENTRY");
+  const header = labels.get("PLAYFIELD_DLIST_HEADER");
+  const jmpOnTop = memory[entry] === 0x01;
+  if (jmpOnTop) assert.equal(memory[entry + 1] | (memory[entry + 2] << 8), header);
+  else assert.equal(entry, header, "oracle requires the entry at the JMP or the header");
   assert.equal(memory[header] & 15, 0, "shared header must be blank lines");
-  let rasterTop = 1 + displayListModeHeight(memory[header]);
+  let rasterTop = (jmpOnTop ? 1 : 0) + displayListModeHeight(memory[header]);
   for (let instructions = 0; instructions < 64; instructions += 1) {
     const opcode = memory[address];
     if ((opcode & 0x0f) === 1) break;

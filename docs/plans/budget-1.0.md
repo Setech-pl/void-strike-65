@@ -515,6 +515,13 @@ shifts, as it did at Director step 2 (Director plan §11 items 9–14).
 
 ### M4 — Campaign loop
 
+**Note, 2026-11-18.** [M4 campaign plan](m4-campaign.md) re-prices these rows
+against v0.4.0 candidate `48996f9`. The checked sizing probe fits the twelve
+16-sector level images and a post-menu campaign overlay without adding a
+boot sector. The plan budgets up to 442 B in a 512-B overlay, with 5 packed B
+left in the probe's reader record. Its ledger supersedes the older M4 window,
+disk and transition allowances below.
+
 | Item | Bytes | Lives in | Basis |
 | --- | ---: | --- | --- |
 | Level id, advance, call `sector_reader_load` (vector `$A003` exists) | 50 → 60 | window | **AN** `sector_reader_start_gameplay` (33 B) |

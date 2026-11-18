@@ -25,6 +25,9 @@
 .setcpu "6502"
 
 .include "level-summary-abi.inc"
+.include "campaign-layout.inc"
+.include "campaign-abi.inc"
+.include "campaign-labels.inc"
 .include "level-summary-layout.inc"
 .include "summary-main-abi.inc"
 .include "summary-reader-abi.inc"
@@ -111,6 +114,7 @@ summary_start_game:
         sta summary_level
         lda #$00
         sta PLAYER_LIFECYCLE            ; a quit while dying must not mute the music
+        sta _campaign_deaths
         ; Owner review (2026-10-03): START GAME keeps the old loader's top line,
         ; the reader's record, which the session's first START GAME already
         ; shows alone on the interim screen at the same scanline. That screen
@@ -174,10 +178,16 @@ summary_start_game:
         bcs summary_failed
 summary_level_loaded:                   ; the level read's end, for the harness
         jsr summary_load_l2              ; same-size replacement preserves $0B58
-        bne summary_wait
+        bne :+
         jsr GAMEPLAY_MUSIC_START
-        jmp summary_wait
+:
+        lda _campaign_next             ; a finished summary already accepted fresh FIRE
+        beq summary_wait
+        rts
 summary_failed:
+        ldx #0
+        stx _campaign_next
+        stx LEVEL_BUFFER
         jmp sector_reader_failure_screen
 
 ; ---------------------------------------------------------------------------
@@ -188,13 +198,6 @@ summary_level_end:
         sta summary_level
         jsr summary_time
         jsr summary_accuracy
-        lda #PLAYER_STARTING_LIVES
-        sec
-        sbc PLAYER_LIVES
-        bcs :+
-        lda #$00
-:
-        sta summary_lives_lost
         jsr summary_grade
         sta summary_grade_code
         jsr summary_bonus
@@ -230,6 +233,11 @@ summary_wait:
         bpl @clear
         lda #<summary_fire_records
         ldx #>summary_fire_records
+        bit _campaign_next
+        bpl :+
+        lda #<campaign_final_records
+        ldx #>campaign_final_records
+:
         jsr summary_records
 summary_release_loop:
         jsr summary_frame
@@ -296,8 +304,8 @@ summary_publish:
 summary_draw_stats:
         lda #SUMMARY_ROW_SCORE
         jsr summary_row
-        ldx score_bcd_lo
-        lda score_bcd_hi
+        ldx summary_score_lo
+        lda summary_score_hi
         jsr summary_bcd_score
         lda #SUMMARY_ROW_KILLS
         jsr summary_row
@@ -326,7 +334,7 @@ summary_draw_stats:
         jsr summary_two_digits
         lda #SUMMARY_ROW_LIVES
         jsr summary_row
-        lda summary_lives_lost
+        lda _campaign_deaths
         ldx #$00
         ldy #VALUE_FIELD
         jsr summary_print
@@ -483,25 +491,17 @@ summary_art:
         sbc #1
         ldx #$00
 @region:
-        cmp #3
+        cmp #LEVELS_PER_REGION
         bcc @found
-        sbc #3
+        sbc #LEVELS_PER_REGION
         inx
         cpx #SUMMARY_LAST_REGION
         bcc @region
 @found:
-        txa
-        sta summary_tmp
-        asl
-        asl
-        asl
-        sec
-        sbc summary_tmp                 ; region x 7
-        clc
-        adc overlay_directory + OVERLAY_SUMMARY_ART * 5
+        stx summary_tmp
+        lda summary_art_start_lo,x
         sta sr_sector_lo
-        lda overlay_directory + OVERLAY_SUMMARY_ART * 5 + 1
-        adc #$00
+        lda #SUMMARY_ART_SECTOR_HI
         sta sr_sector_hi
         jsr guard_reset                 ; audit-hardening: the run, folded
         ldx #SUMMARY_ART_SECTORS
@@ -562,15 +562,13 @@ summary_read_record:
         ldx #OVERLAY_SAVE_RECORD
         jsr sector_reader_read_run      ; one sector to RECORD
         bcs @empty
-        lda RECORD
-        cmp #RECORD_MAGIC_0
+        ldx #2
+@check:
+        lda RECORD,x
+        cmp summary_record_header,x
         bne @empty
-        lda RECORD+1
-        cmp #RECORD_MAGIC_1
-        bne @empty
-        lda RECORD+2
-        cmp #RECORD_VERSION
-        bne @empty
+        dex
+        bpl @check
         jsr summary_checksum
         cmp RECORD+3
         beq @done
@@ -581,14 +579,16 @@ summary_read_record:
         sta RECORD,x
         dex
         bpl @clear
-        lda #RECORD_MAGIC_0
-        sta RECORD
-        lda #RECORD_MAGIC_1
-        sta RECORD+1
-        lda #RECORD_VERSION
-        sta RECORD+2
+        ldx #2
+@header:
+        lda summary_record_header,x
+        sta RECORD,x
+        dex
+        bpl @header
 @done:
         rts
+summary_record_header:
+        .byte RECORD_MAGIC_0, RECORD_MAGIC_1, RECORD_VERSION
 
 ; The level's best is replaced by a better grade or a higher score (each on its
 ; own), and only a change is written: then the write, then the read-back.
@@ -606,18 +606,18 @@ summary_update_record:
 @score:
         lda RECORD+1,x                  ; a stored top byte beats four digits
         bne @write
-        lda score_bcd_hi
+        lda summary_score_hi
         cmp RECORD+2,x
         bcc @write
         bne @better
-        lda score_bcd_lo
+        lda summary_score_lo
         cmp RECORD+3,x
         bcc @write
         beq @write
 @better:
-        lda score_bcd_hi
+        lda summary_score_hi
         sta RECORD+2,x
-        lda score_bcd_lo
+        lda summary_score_lo
         sta RECORD+3,x
         inc summary_changed
 @write:
@@ -627,10 +627,7 @@ summary_update_record:
         sta RECORD+3
         jsr summary_write_save
         bcs @done                       ; refused: the RAM copy stands, silently
-        lda #<SAVE_RECORD_SECTOR
-        sta sr_sector_lo
-        lda #>SAVE_RECORD_SECTOR
-        sta sr_sector_hi
+        ; The successful PUT leaves SAVE_RECORD_SECTOR selected for read-back.
         ldx #1
         lda #<SAVE_VERIFY_BUFFER
         ldy #>SAVE_VERIFY_BUFFER
@@ -942,11 +939,11 @@ summary_grade:
         inx
 @lives:
         lda GRADE_LIVES_1
-        cmp summary_lives_lost
+        cmp _campaign_deaths
         bcc @map
         inx
         lda GRADE_LIVES_2
-        cmp summary_lives_lost
+        cmp _campaign_deaths
         bcc @map
         inx
 @map:
@@ -983,12 +980,15 @@ summary_bonus:
         lda score_bcd_hi
         adc summary_bonus_total+1
         sta score_bcd_hi
-        bcc @done
-        lda #$99                        ; the four digits saturate
-        sta score_bcd_lo
-        sta score_bcd_hi
-@done:
-        cld
+        ; Keep the live campaign total and store the modular level delta for BEST.
+        sec
+        lda score_bcd_lo
+        sbc _campaign_score_lo
+        sta summary_score_lo
+        lda score_bcd_hi
+        sbc _campaign_score_hi
+        sta summary_score_hi
+        cld                            ; discard the borrow for the modular delta
         rts
 
 ; ---------------------------------------------------------------------------
@@ -1047,7 +1047,9 @@ summary_animate:
 ; indicator C restores COLPM0 too: one entry, 3 B of the 4. The capsule
 ; selector restores two more operands; move summary_letters (5 B) past the
 ; lists, using the last padding byte while preserving the $0B58 contract.
-        .res 9 - 3 * (BOSS_RESTORE_COUNT - 18), $00
+summary_letters:
+        .byte 0, CH_FRONT_A + 2, CH_FRONT_A + 1, CH_FRONT_A, CH_FRONT_A + 18  ; -, C, B, A, S
+        .res $0B58 - SUMMARY_MODULE - (* - summary_vectors), $00
 summary_display_list:
         .byte $70, $70
         .byte $42, <SUMMARY_SCREEN, >SUMMARY_SCREEN
@@ -1093,9 +1095,6 @@ summary_start_display_list:
         .byte $41, <summary_start_display_list, >summary_start_display_list
 summary_display_list_end:
 
-summary_letters:
-        .byte 0, CH_FRONT_A + 2, CH_FRONT_A + 1, CH_FRONT_A, CH_FRONT_A + 18  ; -, C, B, A, S
-
 summary_powers_lo:
         .byte <1, <10, <100, <1000, <10000
 summary_powers_hi:
@@ -1107,13 +1106,15 @@ summary_anim:           .byte 0
 summary_tmp:            .byte 0
 summary_number:         .word 0
 summary_hits:           .word 0
+summary_score_lo = summary_hits            ; accuracy has finished before the score delta
+summary_score_hi = summary_hits+1
 summary_digit:          .byte 0
 summary_seen:           .byte 0
 summary_percent:        .byte 0
 summary_seconds:        .word 0
 summary_minutes:        .byte 0
 summary_seconds_part:   .byte 0
-summary_lives_lost:     .byte 0
+summary_lives_lost = _campaign_deaths
 summary_grade_code:     .byte 0
 summary_bonus_total:    .word 0
 summary_changed:        .byte 0
@@ -1151,3 +1152,5 @@ summary_load_l2:
         jsr L2_INIT
         lda MUSIC_ACTIVE                ; displaced instruction
         rts
+
+        .res $0700 - (* - summary_vectors), $00

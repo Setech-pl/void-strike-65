@@ -44,6 +44,7 @@ const readerLabels = readLabels("sector-reader.lbl");
 const summaryLabels = readLabels("level-summary.lbl");
 const mainLabels = readLabels("void-strike-65.lbl");
 const kernelLabels = readLabels("light-kernel.lbl");
+const campaignLabels = readLabels("campaign.lbl");
 const readerImage = fs.readFileSync(build("sector-reader.bin"));
 const summaryImage = fs.readFileSync(build("level-summary.bin"));
 const levelOneImage = fs.readFileSync(build("level-1.bin"));
@@ -78,7 +79,7 @@ const LEVEL_BUFFER = 0xa600;
 const SECTOR_BYTES = 128;
 const ATR_HEADER_BYTES = 16;
 // The stat block in zero page (src/hybrid/level-summary-abi.inc).
-const ZP = { shots: 0xac, hits: 0xae, kills: 0xb0, endHold: 0xb2, frames: 0xb3, bonus: 0xb4 };
+const ZP = { shots: 0xac, hits: 0xae, kills: 0xb0, endHold: 0xb2, frames: 0xb3, bonus: 0xb4, deaths: campaignLabels.get("_campaign_deaths") };
 const SAVE_SECTOR = 599;
 const PAYLOAD_SUMMARY = LEVEL_BUFFER + 0x500 + 184;
 
@@ -783,10 +784,12 @@ test("the art and the restore precede the level, the level is read tail first, t
   assert.equal(run.end, "start_gameplay");
   const sectors = drive.readSectors;
   const code = manifest.levelSummary.code;
+  const campaign = manifest.campaign.module;
   const art = manifest.levelSummary.art.runs[0];
   const level = manifest.sectorReader.levels.find((entry) => entry.id === 1);
   const expected = [
     ...Array.from({ length: code.sectors }, (_, i) => code.startSector + i),
+    ...Array.from({ length: campaign.sectors }, (_, i) => campaign.startSector + i),
     ...Array.from({ length: art.sectors }, (_, i) => art.startSector + i),
     ...Array.from({ length: 16 }, (_, i) => 512 + i),
     SAVE_SECTOR,
@@ -988,8 +991,9 @@ test("the summary changes display lists on a frame's edge, before ANTIC fetches 
 });
 
 // The level's end, from the reader's exit with the stats of a played level.
-function levelEnd(drive, { setup = () => {}, watch: watchFor = null } = {}) {
-  const memory = runtimeMemory();
+function levelEnd(drive, {
+  setup = () => {}, watch: watchFor = null, campaignLevel = null, memory = runtimeMemory(),
+} = {}) {
   memory.set(levelOneImage, LEVEL_BUFFER);
   memory.set([50, 75, 200, 0, 170, 0, 1, 0, 0x00, 0x00], PAYLOAD_SUMMARY);
   setWord(memory, ZP.shots, 300);
@@ -999,7 +1003,17 @@ function levelEnd(drive, { setup = () => {}, watch: watchFor = null } = {}) {
   setWord(memory, main("ACTIVE_GAMEPLAY_FRAME_LO"), 8249);   // 2:44, 164 s
   memory[main("score_bcd_hi")] = 0x12;
   memory[main("score_bcd_lo")] = 0x34;
-  memory[main("PLAYER_LIFECYCLE") + 1] = 2;   // one life lost
+  memory[main("PLAYER_LIVES")] = 2;
+  memory[ZP.deaths] = 1;
+  if (campaignLevel !== null) {
+    memory[LEVEL_BUFFER + 3] = campaignLevel;
+    memory[campaignLabels.get("_campaign_id")] = campaignLevel;
+    // The focused fixture enters at the real handoff after boss teardown.
+    memory[LEVEL_BUFFER] = 0;
+    memory[reader("sr_slot_a_overlaid")] = 1;
+    memory[reader("sr_summary_resident")] = 1;
+    memory.set(summaryImage, SUMMARY_BASE);
+  }
   setup(memory);
   const cpu = cpuOver(drive, memory);
   cpu.sp = 0xf0;
@@ -1008,11 +1022,22 @@ function levelEnd(drive, { setup = () => {}, watch: watchFor = null } = {}) {
   let firstSummaryFrame = null;
   const ticks = [];
   const extra = watchFor?.(memory);
+  let entry = null;
   const end = runUntil(cpu, {
+    ...(campaignLevel === null ? {} : { next: main("main_loop") }),
     menu: main("quit_gameplay_to_menu"),
     failure: reader("sector_reader_failure_screen"),
   }, {
     watch: (pc) => {
+      if (campaignLevel === null && pc === campaignLabels.get("_campaign_classify")) {
+        // A standalone summary fixture reaches the same terminal route as
+        // --level=1. Its synthetic death happened after the checked load.
+        memory[pc] = 0x60;
+        memory[ZP.deaths] = 1;
+      }
+      if (pc === main("start_gameplay")) {
+        entry = Uint8Array.from(memory);
+      }
       extra?.(pc);
       if (pc === 0xa60b) ticks.push(drive.frames);
       if (snapshot === null) {
@@ -1025,7 +1050,7 @@ function levelEnd(drive, { setup = () => {}, watch: watchFor = null } = {}) {
       }
     },
   });
-  return { end, memory, snapshot, firstSummaryFrame, ticks, frames: drive.frames };
+  return { end, memory, entry, snapshot, firstSummaryFrame, ticks, frames: drive.frames };
 }
 
 const fireLate = (frame) => (frame > 220 && frame % 8 < 4 ? 0 : 1);
@@ -1033,7 +1058,7 @@ const fireLate = (frame) => (frame > 220 && frame % 8 < 4 ? 0 : 1);
 test("at the level's end every stat is on the summary's first frame", () => {
   const drive = new Drive({ trig: fireLate });
   const run = levelEnd(drive);
-  assert.equal(run.end, "menu", "FIRE after the summary returns to the menu until M4");
+  assert.equal(run.end, "menu", "the isolated debug route ends at the menu");
   assert.ok(run.snapshot, "the summary's display list was never shown");
   const row = (name) => rowText(run.snapshot, ROWS[name]);
   assert.match(row("score"), /\b01234\b/);
@@ -1330,4 +1355,161 @@ test("P3: START GAME shows no statistic without its value - only BEST, which the
     .find((row) => /\bBEST\b/.test(row.text));
   assert.ok(best, "START GAME no longer shows the level's best");
   assert.match(best.text, /A\s+01234\b/, "BEST without its value");
+});
+
+test("M4 retail runs fill levels 1–12 in three-level regions", () => {
+  assert.deepEqual(manifest.sectorReader.levels.map(({ id, startSector, sectors }) =>
+    [id, startSector, sectors]), Array.from({ length: 12 }, (_, index) =>
+    [index + 1, 320 + index * 16, 16]));
+  assert.deepEqual(manifest.campaign.levels.map(({ region }) => region),
+    ["breaker", "breaker", "breaker", "citadel", "citadel", "citadel",
+      "spine", "spine", "spine", "bastion", "bastion", "bastion"]);
+});
+
+test("M4 fresh FIRE after level 1 installs level 2 with the run state", () => {
+  let polls = 0;
+  let held = true;
+  const drive = new Drive({ trig: () => held ? 0 : 1 });
+  const carry = { type: 5, lo: 9, hi: 0 };
+  const meter = [28, 8, 0, 0, 0];
+  const run = levelEnd(drive, {
+    campaignLevel: 1,
+    setup: (memory) => {
+      memory[main("BOOST_STATE")] = carry.type;
+      memory[main("BOOST_TIMER_LO")] = carry.lo;
+      memory[main("BOOST_TIMER_HI")] = carry.hi;
+      memory.set(meter, SCREEN + 9);
+    },
+    watch: () => (pc) => {
+      if (pc === summary("summary_fire_release") && ++polls === 35) held = false;
+      if (pc === summary("summary_fire_press")) held = true;
+    },
+  });
+  assert.equal(polls, 35, "held FIRE could not dismiss the results");
+  assert.equal(run.end, "next");
+  assert.equal(run.memory[LEVEL_BUFFER + 3], 2);
+  assert.equal(run.entry[campaignLabels.get("_campaign_id")], 1, "old ID stays active through checked reads");
+  assert.equal(run.memory[campaignLabels.get("_campaign_id")], 2);
+  assert.equal(run.memory[campaignLabels.get("_campaign_next")], 0);
+  assert.equal(run.memory[main("score_bcd_hi")], 0x12);
+  assert.equal(run.memory[main("score_bcd_lo")], 0x34);
+  assert.equal(run.memory[main("PLAYER_LIVES")], 2);
+  assert.equal(run.memory[main("BROAD_PLAYER_HEALTH")], 10);
+  assert.equal(run.memory[main("BOOST_STATE")], carry.type);
+  assert.equal(run.memory[main("BOOST_TIMER_LO")], carry.lo);
+  assert.equal(run.memory[main("BOOST_TIMER_HI")], carry.hi);
+  assert.deepEqual([...run.memory.subarray(SCREEN + 9, SCREEN + 14)], meter);
+  assert.equal(run.memory[main("gameplay_fire_gate")], 0);
+  assert.equal(run.memory[ZP.deaths], 0);
+  assert.equal(run.memory[reader("sr_slot_a_overlaid")], 0);
+  assert.equal(run.memory[0x86b3], 1);
+});
+
+test("M4 twelve checked boundaries run in order, award K, call the stub and rank only at victory", () => {
+  const memory = runtimeMemory();
+  const stubCalls = [];
+  const rankCalls = [];
+  const idAddr = campaignLabels.get("_campaign_id");
+  const scoreLo = campaignLabels.get("_campaign_score_lo");
+  const scoreHi = campaignLabels.get("_campaign_score_hi");
+  for (let id = 1; id <= 12; ++id) {
+    const drive = new Drive({ trig: fireLate });
+    const lives = id === 3 ? 8 : 2;
+    const run = levelEnd(drive, {
+      campaignLevel: id, memory,
+      setup: (mem) => {
+        mem[main("PLAYER_LIVES")] = lives;
+        mem[scoreLo] = 0x90;
+        mem[scoreHi] = 0x99; // play crossed 10,000 once, yielding 1,244 this level
+      },
+      watch: () => pc => {
+        if (pc === campaignLabels.get("campaign_minigame")) stubCalls.push(id);
+        if (pc === main("insert_top_score")) rankCalls.push(id);
+      },
+    });
+    assert.match(rowText(run.snapshot, ROWS.score), /\b01244\b/, `level ${id} uses the modular delta`);
+    const record = drive.writes.find(write => write.applied)?.data;
+    assert.deepEqual([...record.subarray(66 + 4 * (id - 1), 68 + 4 * (id - 1))], [0x12, 0x44]);
+    if (id === 12) {
+      assert.equal(run.end, "menu");
+      assert.match(rowText(run.memory, 11), /VICTORY\s+FIRE/);
+      assert.equal(memory[idAddr], id);
+      assert.ok(!drive.readSectors.some(sector => sector >= 320 && sector < 512));
+    } else {
+      assert.equal(run.end, "next", `level ${id}`);
+      assert.equal(memory[idAddr], id + 1);
+      assert.equal(memory[main("PLAYER_LIVES")], [5, 7, 9, 11].includes(id) ? 3 : lives);
+      assert.equal(memory[main("score_bcd_hi")], 0x12);
+      assert.equal(memory[main("score_bcd_lo")], 0x34);
+    }
+  }
+  assert.deepEqual(stubCalls, [3, 6, 9]);
+  assert.deepEqual(rankCalls, [12]);
+});
+
+test("M4 a corrupted campaign run never executes and leaves the pair of modules nonresident", () => {
+  const { address, startSector } = manifest.campaign.module;
+  const drive = new Drive({ atr: atrWithFlip(startSector + 1, 30), trig: fireAfter });
+  const run = startGame(drive, { watch: (pc) => assert.ok(pc < address || pc >= address + 512) });
+  assert.equal(run.end, "failure");
+  assert.equal(run.cpu.a, SR_BAD_IMAGE);
+  assert.equal(run.memory[reader("sr_summary_resident")], 0);
+});
+
+test("M4 failed next images invalidate the cache and discard pending carry", () => {
+  const levelTwo = manifest.sectorReader.levels[1];
+  for (const part of ["tail", "head", "fold"]) {
+    const drive = new Drive({
+      atr: part === "fold" ? atrWithFlip(levelTwo.startSector + 1, 20) : builtAtr,
+      trig: fireLate,
+    });
+    if (part !== "fold") {
+      const shortSector = levelTwo.startSector + (part === "tail" ? 10 : 1);
+      const respond = drive.respond.bind(drive);
+      drive.respond = frame => {
+        const reply = respond(frame);
+        return (frame[2] | (frame[3] << 8)) === shortSector ? reply.slice(0, 12) : reply;
+      };
+    }
+    const run = levelEnd(drive, { campaignLevel: 1 });
+    assert.equal(run.end, "failure", part);
+    assert.equal(run.memory[LEVEL_BUFFER], 0, part);
+    assert.equal(run.memory[campaignLabels.get("_campaign_id")], 1, part);
+    assert.equal(run.memory[campaignLabels.get("_campaign_next")], 0, part);
+    assert.equal(run.memory[0x86b3], 0, part);
+    assert.equal(run.entry, null, part);
+  }
+});
+
+test("M4 a new game after victory clears the run and keeps its one Top Scores entry", () => {
+  const victory = levelEnd(new Drive({ trig: fireLate }), { campaignLevel: 12 });
+  assert.equal(victory.end, "menu");
+  const table = main("TOP_SCORE_TABLE");
+  const tableEnd = main("TOP_SCORE_TABLE_END");
+  const ranking = victory.memory.slice(table, tableEnd);
+  assert.ok(ranking.some(Boolean));
+  const drive = new Drive({ trig: fireLate });
+  const restart = startGame(drive, { memory: victory.memory });
+  assert.equal(restart.end, "start_gameplay");
+  assert.equal(runUntil(restart.cpu, { next: main("main_loop") }), "next");
+  const memory = restart.memory;
+  assert.equal(memory[campaignLabels.get("_campaign_id")], 1);
+  assert.equal(memory[main("PLAYER_LIVES")], 3);
+  assert.equal(word(memory, main("score_bcd_lo")), 0);
+  assert.equal(memory[main("BOOST_STATE")], 0);
+  assert.deepEqual(memory.slice(table, tableEnd), ranking);
+  assert.ok(!drive.readSectors.includes(manifest.campaign.module.startSector));
+});
+
+test("M4 missing media can be retried from a fresh START without a partial resident module", () => {
+  const missing = new Drive();
+  missing.respond = () => [];
+  const failed = startGame(missing);
+  assert.equal(failed.end, "failure");
+  assert.equal(failed.cpu.a, 1, "NO DRIVE");
+  assert.equal(failed.memory[reader("sr_summary_resident")], 0);
+  const retry = startGame(new Drive({ trig: fireLate }), { memory: failed.memory });
+  assert.equal(retry.end, "start_gameplay");
+  assert.equal(retry.memory[reader("sr_summary_resident")], 1);
+  assert.equal(retry.memory[LEVEL_BUFFER + 3], 1);
 });

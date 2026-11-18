@@ -21,3 +21,7 @@ Fresh milestone curve (2026-11-02): Siege Spine EASY at levels 7–8 measures
 upper bound). This is the existing §AH bot-calibrated metric, not measured
 hardware play time. The same assertion fails on the unchanged main export with
 the fresh curve. Review in M8; no HP, cadence, speed or target tuning was made.
+
+M4 campaign check (2026-11-18) exercised the four-digit wrap and the modular
+BEST for a synthetic score crossing 10,000. Check how early real runs wrap on
+the M7 level set when tuning campaign scoring in M8.

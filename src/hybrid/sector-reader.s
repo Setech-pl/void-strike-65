@@ -32,6 +32,8 @@
 .include "director-abi.inc"
 ; M5a-S2: the stat block, the summary module's entries and its layout.
 .include "level-summary-abi.inc"
+.include "campaign-abi.inc"
+.include "campaign-labels.inc"
 ; The Light kernel's linked entries and cold guard (it links before the reader).
 .include "light-kernel-labels.inc"
 .include "life-capsule-layout.inc"
@@ -239,6 +241,7 @@ sector_reader_vectors:
 ; loader-mode display can be DLI-free.
 ; ===========================================================================
 sector_reader_start_gameplay:
+.assert sector_reader_start_gameplay = CAMPAIGN_START_READER, error, "Campaign reader start moved"
         jsr sector_reader_blank
         jsr music_stop                  ; the menu theme off, every channel silent
         ; The stat block starts every level at zero (§4.8.2).
@@ -253,19 +256,18 @@ sector_reader_start_gameplay:
 
         ; Roadmap 4.6 step 2, the debug route (plan §7). A review build made
         ; with --level=N[:sector=M] assembles this file with -D LEVEL_DEBUG_ID
-        ; so the owner can reach a level the campaign does not offer yet; the
-        ; .ifndef keeps the default build's byte identical.
+        ; Legacy debug disks start at their effective ID. A campaign-start
+        ; diagnostic selects its first ID with the same vector.
 .ifdef LEVEL_DEBUG_ID
         lda #LEVEL_DEBUG_ID
 .else
-        lda #$01                        ; level 1; 4.9 supplies the real id
+        lda #$01                        ; cold retail NEW GAME
 .endif
         ; The summary screen (§4.8.1, Q17): the level's best and an empty panel
         ; while the art, the capital restore (variant (b), Q6), the save record
-        ; and the level image land behind it. It returns once the 3-second
-        ; minimum (Q15) and the data are both done and FIRE has been pressed; a
-        ; read the game cannot run without ends at the failure screen instead.
-        jsr SUMMARY_START_GAME
+        ; and the level image land behind it. New Game waits for fresh FIRE
+        ; after the minimum. Carry uses the FIRE already accepted at results.
+        jsr campaign_start
         jmp start_gameplay
 @failed:
         jmp sector_reader_failure_screen
@@ -288,8 +290,8 @@ sector_reader_blank:
 ; ===========================================================================
 ; M5a-S2: the level's end (§4.8.5, decision 30). Reached from the capital-frame
 ; hook once the Director has completed the level and the terminal COMPLETE has
-; been held LEVEL_END_HOLD_FRAMES. Until M4 there is no next level, so the
-; summary hands back to the menu, as the boss fight will (M5b).
+; been held LEVEL_END_HOLD_FRAMES, or by the boss destruction handoff. The
+; checked campaign module returns here only for a terminal result.
 ; ===========================================================================
 sector_reader_level_end:
         ldx #$FF                        ; nothing below the main loop returns
@@ -303,17 +305,16 @@ sector_reader_level_end:
         sta AUDCTL                      ; channel 2 is the music's: blank took the hit's
         jsr sector_reader_ensure_summary
         bcs @failed
-        jsr SUMMARY_LEVEL_END
-        ; The game ends here until M4: the score, bonus included, goes to the
-        ; TOP SCORES table as a game over would put it there.
+        jsr campaign_end
+        ; An intermediate completion continues inside campaign_end.
         jsr insert_top_score
         jmp quit_gameplay_to_menu
 @failed:
         jmp sector_reader_failure_screen
 
-; The $0500 module, once per session (§4.8.1): RESET is a cold start, so the
-; flag in the reader's own transported image is clear at every power-on and
-; nothing else writes the splash RAM after the boot. C=0 resident; C=1, A=status.
+; The summary and campaign modules, once per session. RESET reloads the
+; reader image with the flag clear. Mark the pair resident after both folds
+; pass. C=0 resident; C=1, A=status.
 ; Owner review (2026-10-03): while the module lands, the screen shows the
 ; START GAME summary's top line alone, at its scanline (row 0 of the frontend
 ; text list, scanline 32), column and luminance, so the summary arriving reads
@@ -325,7 +326,7 @@ sector_reader_ensure_summary:
         ldx #>sr_engaging_record
         jsr sector_reader_show_records
         ldx #OVERLAY_SUMMARY_CODE
-        jsr sector_reader_read_run
+        jsr CAMPAIGN_LOAD_GUARD
         bcs @done
         inc sr_summary_resident
 @resident:
@@ -518,21 +519,21 @@ sector_reader_load:
         ; Medium-agnostic resident skip (owner decision 1): if the buffer
         ; already holds this image — the XEX carries level 1 as an XEX-only
         ; block — no command frame is ever sent.
-        jsr sector_reader_resident_hit
-        bcs @not_resident
-        jmp sector_reader_report_ok
-@not_resident:
         jsr sector_reader_lookup
-        bcc @have_directory
+        bcc @known
         jmp sector_reader_report_bad_image
+@known:
+        jsr sector_reader_resident_hit
+        bcs @have_directory
+        jmp sector_reader_report_ok
 @have_directory:
         ; M5a-S2 (§4.8.1, §4.8.6): the tail first - sectors 6..N, the hull block,
         ; the LevelDef pages and the geometry - while the music block in sectors
         ; 1-5 may still be playing; then the head. The header is in the head, so
         ; a load cut short never validates.
-        lda sr_sector_total
-        sec
-        sbc #LEVEL_HEAD_SECTORS
+        lda #0
+        jsr sector_reader_begin_level_tail
+        nop
         beq @head                       ; five sectors or fewer: no tail
         bcc @head
         sta sr_sectors_left
@@ -1310,6 +1311,20 @@ sector_reader_l2_guard:
         lda #<L2_EXPECTED_FOLD
         ldy #>L2_EXPECTED_FOLD
         jmp guard_compare
-.assert sector_reader_l2_guard = $A5E1, lderror, "Checked-run fold pin moved"
-.assert OVERLAY_L2 = 11 && OVERLAY_DIRECTORY_ENTRIES = 13, error, "Checked directory coverage changed"
+.assert sector_reader_l2_guard = $A5E6, lderror, "Checked-run fold pin moved"
+.assert OVERLAY_L2 = 11 && OVERLAY_CAMPAIGN = 13 && OVERLAY_DIRECTORY_ENTRIES = 14, error, "Checked directory coverage changed"
 .export sector_reader_l2_guard
+
+sector_reader_campaign_guard:
+        lda #<CAMPAIGN_EXPECTED_FOLD
+        ldy #>CAMPAIGN_EXPECTED_FOLD
+        jmp guard_compare
+.assert sector_reader_campaign_guard = $A5ED, lderror, "Campaign fold pin moved"
+.export sector_reader_campaign_guard
+
+sector_reader_begin_level_tail:
+        sta LEVEL_BUFFER                 ; old magic cannot survive a partial tail
+        lda sr_sector_total
+        sec
+        sbc #LEVEL_HEAD_SECTORS
+        rts

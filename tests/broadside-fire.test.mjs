@@ -2191,7 +2191,7 @@ test("impact and offscreen paths erase a slot, while zero health enters guarded 
   assert.equal(lethal.lives, 2);
   assert.equal(lethal.playerLifecycle, PLAYER_LIFECYCLE_STATES.DYING);
   assert.match(routine("apply_broadside_player_damage", "update_hud_status"),
-    /PLAYER_DYING[\s\S]+dec PLAYER_LIVES[\s\S]+SHARED_FIGHTER_EXPLOSION_TOTAL[\s\S]+jsr erase_bullet/);
+    /PLAYER_DYING[\s\S]+jsr CAMPAIGN_DEATH[\s\S]+SHARED_FIGHTER_EXPLOSION_TOTAL[\s\S]+jsr erase_bullet/);
   assert.match(routine("main_loop", "wait_frame"),
     /jsr integration_update_player_death[\s\S]+jsr clear_pmg[\s\S]+jsr silence_audio[\s\S]+jsr enter_game_over[\s\S]+jmp frontend_loop/);
 });

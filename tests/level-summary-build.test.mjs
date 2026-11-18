@@ -49,16 +49,20 @@ test("the save record has one fixed sector, named once and placed by the directo
 // RE-POINTED 2026-10-07 (audit-hardening, owner decision 1): a tenth entry,
 // the disk's identity sector (598, one sector, to the record's read-back
 // buffer), which the summary reads before every PUT.
-test("the overlay directory has eleven entries; the summary code is entry 8 at $0500", () => {
+test("the overlay directory preserves summary entry 8 and checks campaign entry 13", () => {
   const names = manifest.sectorReader.overlayDirectory.names;
   // L1 adds the checked menu run as entry 10; existing entries keep their indices.
-  assert.equal(names.length, 13);
+  assert.equal(names.length, 14);
   assert.equal(names[10], "menu data (L1)");
   assert.equal(names[8], "level summary code (M5a-S2)");
   assert.equal(names[9], "disk identity (audit-hardening)");
   const directory = readerLabels.get("overlay_directory") - 0xa000;
   const entry = (index) => [...readerImage.subarray(directory + index * 5, directory + index * 5 + 5)];
   const { code, art } = levelSummary;
+  const campaign = manifest.campaign.module;
+  assert.deepEqual(entry(13), [0x74, 2, 2, 0, 0x5c]);
+  assert.deepEqual(atrSectors(campaign.startSector, campaign.sectors),
+    fs.readFileSync(path.join(root, "build", campaign.file)));
   assert.deepEqual(entry(8), [code.startSector & 0xff, code.startSector >> 8, code.sectors, 0x00, 0x05]);
   assert.deepEqual(entry(6), [art.runs[0].startSector & 0xff, art.runs[0].startSector >> 8,
     art.sectorsPerRegion, 0x10, 0x78], "entry 6 names region 1's art; regions follow at the stride");

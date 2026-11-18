@@ -412,7 +412,13 @@ if (bossRegionValue !== null && levelDebugId !== 1) {
   throw new Error("--boss-region=N rides level 1's debug route: pass --level=1:sector=M with it");
 }
 // The level run's id: the debug level's, or the boss region's first level.
-const levelRunId = bossRegionValue !== null ? 1 + 3 * (bossRegionValue - 1) : levelDebugId;
+const campaignStartArg = process.argv.find(arg => arg.startsWith("--campaign-start="));
+const campaignStartMatch = campaignStartArg?.match(/^--campaign-start=(\d+)(?::sector=(\d+))?$/);
+if (campaignStartArg && (!campaignStartMatch || levelDebugId !== null)) {
+  throw new Error("Use --campaign-start=N[:sector=M] without --level");
+}
+const campaignStartId = campaignStartMatch ? Number(campaignStartMatch[1]) : null;
+const startSectorIndex = campaignStartMatch ? Number(campaignStartMatch[2] ?? 0) : null;
 // feat/boss-r1-tuning (owner smoke 2026-10-09): --boss-variant=NAME builds the
 // game with region 1's boss draft from build/boss-variants/NAME/region-1/ and,
 // when that directory has one, level 1's source from
@@ -453,7 +459,7 @@ if (levelDebugId !== null && (levelDebugId < 1 || levelDebugId > 16)) {
 // never dist/.
 const escortVariantId = parseEscortVariant(process.argv);
 const escortVariant = escortVariantId === null ? null : installEscortVariant(rootDirectory, escortVariantId);
-const isReviewVariant = escortVariantId !== null || enemyReviewHarness || enemyCombatReviewHarness ||
+const isReviewVariant = campaignStartId !== null || escortVariantId !== null || enemyReviewHarness || enemyCombatReviewHarness ||
   Boolean(enemyPaletteSlug) || alliedSteelValue !== null || menuSteelTwinkle ||
   hullStyleValue !== null || bomberHullValue !== null || levelDebugId !== null ||
   pickupColourValue !== null || playerColourValue !== null || laserFixtureTier !== null ||
@@ -516,7 +522,8 @@ const m3PathReview=process.argv.includes("--m3-path-review") || m3VolleyReview;
 if(m3PathReview && (levelDebugId!==2 || levelDebugSector!==0))
   throw Error("--m3-path-review requires --level=2:sector=0");
 if(longCapital && (levelDebugId!==1 || levelDebugSector!==1 || bossRegionValue!==null)) throw new Error("--l2-long-capital requires --level=1:sector=1");
-const variantDirectoryName = heavyDamageReview?`heavy-damage-review${levelDebugSuffix}`:longCapital?"l2-capital-960":m3Tempo!==null?`m3-tempo-${m3Tempo}-${variantDirectoryNameInner}`:variantDirectoryNameInner;
+const variantDirectoryName = campaignStartId !== null ?
+  `campaign-start-${campaignStartId}-s${startSectorIndex}` : heavyDamageReview?`heavy-damage-review${levelDebugSuffix}`:longCapital?"l2-capital-960":m3Tempo!==null?`m3-tempo-${m3Tempo}-${variantDirectoryNameInner}`:variantDirectoryNameInner;
 const buildDirectory = variantDirectoryName === null
   ? defaultBuildDirectory
   : path.join(defaultBuildDirectory, variantDirectoryName);
@@ -577,20 +584,28 @@ const hybridWindowEndExclusive = 0xbc00;
 const hybridWindowCapacityBytes = hybridWindowEndExclusive - hybridWindowAddress;
 const LEVEL_FORMAT_VERSION = 1;
 const LEVEL_MAX_ID = 16;
-// Decision 1: the enemy hull style is level data — one region per quarter of
-// the campaign. The campaign length is NOT hardcoded here: it is LEVEL_MAX_ID,
-// the same constant src/hybrid/sector-reader.s asserts its directory against.
-// At 16 that is the owner's 1-4 / 5-8 / 9-12 / 13-16; the arithmetic is right
-// for any campaign length.
-function hullStyleIdForLevel(level) {
-  return Math.min(4, 1 + Math.floor(((level - 1) * 4) / LEVEL_MAX_ID));
+const campaign = JSON.parse(fs.readFileSync(path.join(rootDirectory, "assets/levels/campaign.json")));
+const { levelsPerRegion, regions: campaignRegions, levels: campaignLevels } = campaign;
+if (levelsPerRegion !== 3 || campaignRegions.length !== 4 ||
+    campaignLevels.length !== campaignRegions.length * levelsPerRegion ||
+    new Set(campaignRegions.map(region => region.key)).size !== campaignRegions.length ||
+    campaignRegions.some((region, index) => region.hullStyle !== index + 1 ||
+      region.summaryArt !== index + 1 || region.steel !== (index < 2 ? 0x88 : 0x84)) ||
+    campaignLevels.some((level, index) => level.id !== index + 1 ||
+      level.region !== campaignRegions[Math.floor(index / levelsPerRegion)].key ||
+      !/^level-\d{2}\.json$/.test(level.source))) {
+  throw new Error("Campaign requires twelve dense levels in four ordered three-level regions");
 }
-
-// Decision 2: the allied hull colour is level data too, one byte, the
-// GAMEPLAY_COLPF1 the gameplay DLI writes.
-function alliedColpf1ForLevel(level) {
-  return level * 2 <= LEVEL_MAX_ID ? alliedSteelFirstHalf : alliedSteelSecondHalf;
+if (campaignStartId !== null && (campaignStartId < 1 || campaignStartId > campaignLevels.length)) {
+  throw new Error("--campaign-start requires a campaign ID in 1..12");
 }
+const campaignAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/campaign-abi.inc"));
+const campaignLayoutInclude = Buffer.from(`LEVELS_PER_REGION = ${levelsPerRegion}\n`);
+const levelRunId = bossRegionValue !== null ? 1 + levelsPerRegion * (bossRegionValue - 1) : levelDebugId;
+const regionIndexForLevel = level => Math.min(campaignRegions.length - 1,
+  Math.floor((level - 1) / levelsPerRegion));
+const hullStyleIdForLevel = level => campaignRegions[regionIndexForLevel(level)].hullStyle;
+const alliedColpf1ForLevel = level => campaignRegions[regionIndexForLevel(level)].steel;
 
 // The fixed base sector every level run is placed from. It is deliberately a
 // constant and not a function of the transport: the reader's directory holds
@@ -619,6 +634,7 @@ const OVERLAY_DIRECTORY = Object.freeze([
   "menu data (L1)",
   "fighter/capital L2 (§BW)",
   "checked content module",
+  "checked campaign module (M4)",
 ]);
 // M5a-S2 (§4.8, §6.3): the summary's runs. The code reads once per session at
 // $0500; the art, one run per region at a fixed stride, is read first at every
@@ -636,6 +652,12 @@ const OVERLAY_IDENTITY = 9;
 const OVERLAY_MENU = 10;
 const OVERLAY_L2 = 11;
 const OVERLAY_CONTENT = 12;
+const OVERLAY_CAMPAIGN = 13;
+const campaignAddress = 0x5c00;
+const campaignCapacityBytes = 512;
+const campaignSector = 628;
+const campaignReservedSectors = 4;
+const campaignLoadSectors = 2;
 const identitySectorNumber = 598;
 const summaryCodeSector = 584;
 // Owner decision 2026-10-03: the module's home is $0500-$0BFF (1,792 B), so its
@@ -716,6 +738,7 @@ const diskLayout = Object.freeze({
   levelBaseSector, levelBufferSectors, overlayBaseSector, identitySector: identitySectorNumber,
   saveRecordSector, summaryCodeSector, summaryCodeMaxSectors, summaryArtBaseSector,
   summaryArtSectors: SUMMARY_ART_SECTORS, bossReservationSector, bossReservationSectors,
+  campaignSector, campaignReservedSectors,
   bossRegionBaseSector, bossRegionSectors: BOSS_REGION_SECTORS, bossRegionCount,
   // S5-1: the region blocks' reservation (slot F's runs).
   bossBlockBaseSector: BOSS_BLOCK_BASE_SECTOR, bossBlockSectors: BOSS_BLOCK_SECTORS,
@@ -1353,6 +1376,7 @@ function renderOverlayDirectoryInclude({ runs, slotAddress, slotBytes, vectorIma
     `OVERLAY_IDENTITY = ${OVERLAY_IDENTITY}`,
     `OVERLAY_MENU = ${OVERLAY_MENU}`,
     `OVERLAY_L2 = ${OVERLAY_L2}`,
+    `OVERLAY_CAMPAIGN = ${OVERLAY_CAMPAIGN}`,
     `CAPITAL_SLOT_A = $${slotAddress.toString(16).toUpperCase()}`,
     `CAPITAL_SLOT_A_BYTES = ${slotBytes}`,
     "overlay_directory:",
@@ -2221,7 +2245,7 @@ async function build() {
         },
       }
     : await buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
-      levelDefHeader, levelDebugId !== null, bossLayoutInclude, heavyDamageInclude);
+      levelDefHeader, levelDebugId !== null || campaignStartId !== null, bossLayoutInclude, heavyDamageInclude);
   if (process.argv.includes("--director-only")) {
     writeFile(path.join(buildDirectory, "encounter-director.map"), directorModule.map);
     writeFile(path.join(buildDirectory, "encounter-director.lbl"), directorModule.labels);
@@ -2262,6 +2286,7 @@ async function build() {
   } finally {
     fs.rmSync(directorAbiStagedPath, { force: true });
   }
+  writeFile(path.join(buildDirectory, "campaign-layout.inc"), campaignLayoutInclude);
   // Music v2 §1.4: main.s reaches the gameplay music player only through the
   // three frozen vectors at the head of the level image's music block. They
   // are fixed constants of the image layout, so this include is generated
@@ -2276,6 +2301,8 @@ async function build() {
     "ca65",
     {
       "/project/src/main.s": source,
+      "/project/build/campaign-layout.inc": campaignLayoutInclude,
+      "/project/build/campaign-abi.inc": campaignAbiInclude,
       "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory,"src/hybrid/l2-abi.inc")),
       "/project/build/life-capsule-layout.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule-layout.inc")),
       "/project/build/loader-screen.inc": loaderInclude,
@@ -2660,30 +2687,23 @@ async function build() {
   writeFile(path.join(buildDirectory, "gameplay-music.bin"), gameplayMusicModule.raw);
   writeFile(path.join(buildDirectory, "gameplay-music.lbl"), gameplayMusicModule.labels);
   writeFile(path.join(buildDirectory, "gameplay-music.map"), gameplayMusicModule.map);
-  // Debug route (plan §7): the build bakes level N's image where level 1's
-  // would go - the ATR's first level run - so START GAME loads it. The
-  // default build is unchanged.
-  const levelRuns = [
-    { id: levelRunId ?? 1, startSector: levelBaseSector, sectors: levelOneSectors },
-  ];
-  // S5-1: a boss-region route compiles level 1's source under its run's id.
-  const levelSourceIdForRun = (id) => (bossRegionValue !== null ? 1 : id);
-  // --boss-variant: level 1's source from the variant's directory when it has
-  // one (the run's own id: a boss-region route takes level 1's source anyway).
-  const bossVariantLevel = (id) => {
-    const variantLevel = bossVariantDirectory === null || levelSourceIdForRun(id) !== 1
+  const levelRuns = levelDebugId === null
+    ? campaignLevels.map(({ id }) => ({
+      id, startSector: levelBaseSector + (id - 1) * levelBufferSectors, sectors: levelOneSectors,
+    }))
+    : [{ id: levelRunId, startSector: levelBaseSector, sectors: levelOneSectors }];
+  const levelSourceForRun = id => levelDebugId === null
+    ? path.join(rootDirectory, "assets/levels", campaignLevels[id - 1].source)
+    : levelSourcePath(bossRegionValue !== null ? 1 : id);
+  const bossVariantLevel = id => {
+    const variantLevel = bossVariantDirectory === null ||
+      path.basename(levelSourceForRun(id)) !== "level-01.json"
       ? null : path.join(bossVariantDirectory, "level-01.json");
     return variantLevel !== null && fs.existsSync(variantLevel) ? variantLevel : null;
   };
-  // Decision 1: the region owns the style. --hull-style=Rn forces one region
-  // onto every level so the owner can smoke a quarter of the campaign before
-  // the campaign exists (§7); the default build reads the level's own region.
-  const hullStyleIdForRun = (id) => hullStyleValue ?? hullStyleIdForLevel(id);
-  // A forced region carries its own half of the campaign with it: R1/R2 are the
-  // brighter steel, R3/R4 the colder one, whichever level the build stamps.
-  const regionFirstLevel = (styleId) => 1 + Math.floor(((styleId - 1) * LEVEL_MAX_ID) / 4);
-  const alliedColpf1ForRun = (id) => alliedSteelValue ??
-    alliedColpf1ForLevel(hullStyleValue === null ? id : regionFirstLevel(hullStyleValue));
+  const hullStyleIdForRun = id => hullStyleValue ?? hullStyleIdForLevel(id);
+  const alliedColpf1ForRun = id => alliedSteelValue ??
+    (hullStyleValue === null ? alliedColpf1ForLevel(id) : campaignRegions[hullStyleValue - 1].steel);
   // Roadmap 4.6 step 1: the authored level compiles here, so a level file that
   // asks for something the runtime cannot honour fails the build, not the
   // owner's smoke (plan §5).
@@ -2692,7 +2712,7 @@ async function build() {
       ? path.join(rootDirectory,m3VolleyReview?"assets/levels/diagnostics/m3-volley-review.json":"assets/levels/diagnostics/m3-path-review.json")
       : bossVariantLevel(run.id) ?? (longCapital
       ? path.join(rootDirectory,"assets/levels/diagnostics/l2-capital-960.json")
-      : levelSourcePath(levelSourceIdForRun(run.id)));
+      : levelSourceForRun(run.id));
     return [run.id, levelDebugId === 2 && levelDebugSector === 5
       ? compileLevel(heavySmokeLevelSource(loadLevelSource(file),levelDebugId,levelDebugSector),
         {file,hullAsset:capitalHullsAsset})
@@ -2700,13 +2720,13 @@ async function build() {
   }));
   // ... and stamps the sector to enter into the core page's own byte, which
   // director_c_init reads only under LEVEL_DEBUG_START.
-  if (levelDebugId !== null) {
-    const compiled = compiledLevels.get(levelRunId);
-    if (levelDebugSector >= compiled.sectors.length) {
-      throw new Error(`--level=${levelDebugId}:sector=${levelDebugSector} is outside the ` +
-        `level's ${compiled.sectors.length} sectors`);
+  if (levelDebugId !== null || campaignStartId !== null) {
+    const compiled = compiledLevels.get(campaignStartId ?? levelRunId);
+    const sector = startSectorIndex ?? levelDebugSector;
+    if (sector >= compiled.sectors.length) {
+      throw new Error(`Debug start sector ${sector} is outside the level's ${compiled.sectors.length} sectors`);
     }
-    compiled.pages.core[CORE_DEBUG_START_SECTOR_OFFSET] = levelDebugSector;
+    compiled.pages.core[CORE_DEBUG_START_SECTOR_OFFSET] = sector;
   }
   for (const [id,compiled] of compiledLevels) writeFile(path.join(buildDirectory,`level-${id}-timeline.json`),
     Buffer.from(JSON.stringify({chains:compiled.chainExpansions,timeline:compiled.timeline},null,2)+"\n"));
@@ -2716,7 +2736,11 @@ async function build() {
   // feat/boss-escort-flow: a level and its boss region agree on the escort
   // (the region of level N is min(3, (N - 1) / 3), as boss_head picks it).
   for (const [id, compiled] of compiledLevels) {
-    const problem = bossEscortPairingProblem(compiled, bossRegions[Math.min(3, Math.floor((id - 1) / 3))]);
+    if (levelDebugId === null && (compiled.sectors.at(-1).kindName !== "boss" ||
+        compiled.sectors.filter(sector => sector.kindName === "boss").length !== 1)) {
+      throw new Error(`Campaign level ${id} requires one terminal boss`);
+    }
+    const problem = bossEscortPairingProblem(compiled, bossRegions[regionIndexForLevel(id)]);
     if (problem !== null) throw new Error(`level run ${id}: ${problem}`);
   }
   const levelImages = new Map(levelRuns.map((run) =>
@@ -2732,7 +2756,7 @@ async function build() {
   // 2026-09-30, docs/plans/director-4.6.md §11 item 17): a hard-coded 1 here
   // made every --level=N build but N = 1 throw, because the map above is keyed
   // by the run's id and holds no level 1 on the debug route.
-  const [startRun] = levelRuns;
+  const startRun = levelRuns.find(run => run.id === (campaignStartId ?? levelRunId ?? 1));
   const startLevelImage = levelImages.get(startRun.id);
   // The block exactly as that level carries it, colour byte and all: the
   // runtime harnesses install it at $A880 the way they install the music block.
@@ -2997,6 +3021,9 @@ async function build() {
     sectors: SUMMARY_ART_SECTORS,
     file: `level-summary-art-${run.region}.bin`,
   }));
+  if (summaryArtRuns.some(run => (run.startSector >> 8) !== (summaryArtBaseSector >> 8))) {
+    throw new Error("Summary art starts must share a sector high byte");
+  }
   const summaryLayoutInclude = renderSummaryLayoutInclude();
   writeFile(path.join(buildDirectory, "level-summary-layout.inc"), summaryLayoutInclude);
   // The summary module links after the reader (it calls the reader), but the
@@ -3011,7 +3038,71 @@ async function build() {
     if (!match) throw new Error("audit-hardening: level-summary-abi.inc has no SAVE_VERIFY_BUFFER");
     return Number.parseInt(match[1], 16);
   })();
+  const campaignPolicy = await runWasmTool("cc65", {
+    "/project/campaign.c": fs.readFileSync(path.join(rootDirectory, "src/c/campaign.c")),
+    "/cc65/include/stdint.h": fs.readFileSync(path.join(shareDir, "include/stdint.h")),
+  }, ["--cpu", "6502", "-Oirs", "-I", "/cc65/include",
+    "-D", `CAMPAIGN_LEVEL_COUNT=${campaignLevels.length}`,
+    "-D", `CAMPAIGN_DEBUG_TERMINAL=${Number(levelDebugId !== null)}`,
+    "-o", "/project/campaign-policy.s", "/project/campaign.c"], ["/project/campaign-policy.s"]);
+  for (const [name, address] of Object.entries({
+    PLAYER_LIVES: 0x4eab, score_bcd_lo: 0x8d, score_bcd_hi: 0x8e,
+    BOOST_STATE: 0x8016, BOOST_TIMER_LO: 0x8032, BOOST_TIMER_HI: 0x802e,
+  })) {
+    if (labels.get(name) !== address) throw new Error(`Campaign policy ABI moved: ${name}`);
+  }
+  const campaignMainNames = [
+    "PLAYER_LIVES", "init_screen", "backup_weapon_booster_hud", "restore_weapon_booster_hud",
+    "update_shield_player_fighter_colors", "BOOST_STATE", "SHIELD_STATE",
+    "HUD_BOOSTER_BACKING", "HUD_BOOSTER_CELLS",
+    "score_bcd_lo", "score_bcd_hi",
+  ];
+  const labelInclude = (map, names) => Buffer.from(names.map(name => {
+    const address = map.get(name);
+    if (!Number.isInteger(address)) throw new Error(`Campaign cross-link has no ${name}`);
+    return `${name} = $${address.toString(16)}\n`;
+  }).join(""));
+  const campaignModule = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src/hybrid/campaign.s"),
+    configPath: path.join(rootDirectory, "cfg/campaign.cfg"),
+    stem: "campaign",
+    includeDirectories: ["/cc65/asminc"],
+    extraInputs: {
+      "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
+      "/project/build/campaign-policy.inc": Buffer.from(campaignPolicy.outputs["/project/campaign-policy.s"]
+        .toString().replace(/^\s*\.importzp.*$/gmi, "").replace(/^\s*\.include.*$/gmi, "")),
+      "/project/build/campaign-main-abi.inc": labelInclude(labels, campaignMainNames),
+      "/project/build/campaign-abi.inc": campaignAbiInclude,
+      "/project/build/campaign-layout.inc": campaignLayoutInclude,
+      "/project/build/level-summary-abi.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/level-summary-abi.inc")),
+    },
+  });
+  const campaignLabels = parseViceLabels(campaignModule.labels.toString());
+  const campaignModuleBytes = campaignLabels.get("__CAMPAIGN_STATE_RUN__") +
+    campaignLabels.get("__CAMPAIGN_STATE_SIZE__") - campaignAddress;
+  if (campaignModuleBytes > campaignLoadSectors * 128 ||
+      campaignAddress < starfieldRunAddress + starfieldRuntime.length) {
+    throw new Error(`Campaign overlay uses ${campaignModuleBytes} B; cannot land at $5C00 in two sectors`);
+  }
+  const campaignDiskRun = {
+    startSector: campaignSector, sectors: campaignLoadSectors, destination: campaignAddress,
+    data: Buffer.concat([campaignModule.raw,
+      Buffer.alloc(campaignLoadSectors * 128 - campaignModule.raw.length)]),
+  };
+  const campaignFold = guardFold(campaignDiskRun.data);
+  const campaignLabelsInclude = Buffer.concat([
+    labelInclude(campaignLabels, ["campaign_start", "campaign_end", "campaign_final_records",
+      "_campaign_next", "_campaign_score_lo", "_campaign_score_hi", "_campaign_deaths"]),
+    Buffer.from(`CAMPAIGN_EXPECTED_FOLD = ${(campaignFold.hi << 8) | campaignFold.lo}
+`),
+  ]);
+  writeFile(path.join(buildDirectory, "campaign.bin"), campaignDiskRun.data);
+  writeFile(path.join(buildDirectory, "campaign.map"), campaignModule.map);
+  writeFile(path.join(buildDirectory, "campaign.o"), campaignModule.object);
+  writeFile(path.join(buildDirectory, "campaign.lst"), campaignModule.listing);
+  writeFile(path.join(buildDirectory, "campaign.lbl"), campaignModule.labels);
   const summaryDirectoryEntries = (codeSectors, bossCodeSectors = bossCodeMaxSectors) => [
+    { index: OVERLAY_CAMPAIGN, ...campaignDiskRun },
     { index: OVERLAY_IDENTITY, startSector: identitySectorNumber, sectors: 1,
       destination: saveVerifyBuffer },
     { index: OVERLAY_SUMMARY_ART, startSector: summaryArtRuns[0].startSector,
@@ -3061,9 +3152,12 @@ async function build() {
     stem: "sector-reader",
     // Debug route (plan §7): the only difference the reader sees is WHICH
     // level id START GAME asks for.
-    defines: levelDebugId === null ? [] : [`LEVEL_DEBUG_ID=${levelRunId}`],
+    defines: levelDebugId === null && campaignStartId === null ? [] :
+      [`LEVEL_DEBUG_ID=${campaignStartId ?? levelRunId}`],
     extraInputs: {
       "/project/build/level-directory.inc": Buffer.from(levelDirectoryInclude),
+      "/project/build/campaign-abi.inc": campaignAbiInclude,
+      "/project/build/campaign-labels.inc": campaignLabelsInclude,
       "/project/build/main-abi.inc": Buffer.from(sectorReaderMainAbiInclude),
       "/project/build/director-abi.inc": directorAbiInclude,
       "/project/build/overlay-directory.inc": Buffer.from(overlayDirectoryInclude),
@@ -3081,7 +3175,9 @@ async function build() {
     ["sector_reader_report_bad_image",0xa21e], ["sector_reader_failure_screen",0xa0d6]]) {
     if(sectorReaderLabels.get(name)!==pin) throw new Error(`L2 cold cross-link ${name} moved`);
   }
-  if (sectorReaderLabels.get("sector_reader_l2_guard") !== 0xa5e1 ||
+  if (sectorReaderLabels.get("sector_reader_l2_guard") !== 0xa5e6 ||
+      sectorReaderLabels.get("sector_reader_campaign_guard") !== 0xa5ed ||
+      lifetimeLabels.get("campaign_load_guard") !== 0x8696 ||
       lightKernelModule.raw[lightKernelLabels.get("guard_check")-lightKernelAddress] !== 0x4c ||
       lightKernelModule.raw.readUInt16LE(lightKernelLabels.get("guard_check")-lightKernelAddress+1) !== 0x867d ||
       lifetimeLabels.get("l2_checksum_dispatch") !== 0x867d ||
@@ -3146,6 +3242,9 @@ async function build() {
     "; Generated by scripts/build.mjs (audit-hardening) - do not edit.",
     "; The expected fold of each region's art run and each level image's read.",
     renderSumTable("summary_art_sums", summaryArtSums),
+    `SUMMARY_ART_SECTOR_HI = ${summaryArtBaseSector >> 8}`,
+    "summary_art_start_lo:",
+    `        .byte ${summaryArtRuns.map(run => run.startSector & 0xff).join(", ")}`,
     renderSumTable("summary_level_sums", summaryLevelSums),
     "summary_sums_end:",
     "",
@@ -3241,6 +3340,8 @@ async function build() {
     extraInputs: {
       "/project/build/level-summary-abi.inc": levelSummaryAbiInclude,
       "/project/build/level-summary-layout.inc": Buffer.from(summaryLayoutInclude),
+      "/project/build/campaign-layout.inc": campaignLayoutInclude,
+      "/project/build/campaign-abi.inc": campaignAbiInclude,
       "/project/build/summary-main-abi.inc": Buffer.from(summaryMainAbiInclude),
       "/project/build/summary-reader-abi.inc": Buffer.from(summaryReaderAbiInclude),
       "/project/build/gameplay-music-abi.inc": Buffer.from(gameplayMusicAbiInclude),
@@ -3248,6 +3349,7 @@ async function build() {
       "/project/build/capital-hulls.inc": capitalHullsInclude,
       "/project/build/boss-restore.inc": Buffer.from(bossRestoreInclude),
       "/project/build/summary-sums.inc": Buffer.from(summarySumsInclude),
+      "/project/build/campaign-labels.inc": campaignLabelsInclude,
     },
   });
   writeFile(path.join(buildDirectory, "level-summary.lst"), levelSummaryModule.listing);
@@ -4108,6 +4210,7 @@ async function build() {
     for (const other of [...levelRuns.map((level) => ({ startSector: level.startSector,
       sectors: levelBufferSectors })), ...overlayRuns, ...summaryArtRuns,
       { startSector: summaryCodeSector, sectors: summaryCodeMaxSectors },
+      { startSector: campaignSector, sectors: campaignReservedSectors },
       { startSector: saveRecordSector, sectors: 1 }]) {
       if (run.startSector < other.startSector + other.sectors &&
         other.startSector < run.startSector + run.sectors) {
@@ -4139,7 +4242,7 @@ async function build() {
     data: Buffer.concat([levelSummaryModule.raw,
       Buffer.alloc(summaryCodeSectors * 128 - levelSummaryModule.raw.length)]),
   };
-  const summaryDiskRuns = [summaryCodeRun, ...summaryArtRuns];
+  const summaryDiskRuns = [summaryCodeRun, campaignDiskRun, ...summaryArtRuns];
   for (const run of summaryDiskRuns) {
     const last = run.startSector + run.sectors - 1;
     if (run.data.length > run.sectors * 128 || last > chunkLoaderConstants.atrSectors) {
@@ -4184,6 +4287,7 @@ async function build() {
     if (index === OVERLAY_SAVE_RECORD) return null;
     if (index === OVERLAY_SUMMARY_CODE) return summaryCodeRun.data;
     if (index === OVERLAY_IDENTITY) return identitySectorData;
+    if (index === OVERLAY_CAMPAIGN) return campaignDiskRun.data;
     if (index === OVERLAY_MENU || index === OVERLAY_L2 || index === OVERLAY_CONTENT) return overlayRuns.find((run) => run.index === index).data;
     throw new Error(`audit-hardening: no run for directory entry ${index}`);
   });
@@ -4727,7 +4831,10 @@ async function build() {
   const runtimeArtifacts = runtimeArtifactSet({ boot: transportPayload, atr });
   const cpuRuntimeTiming = isReviewVariant || twoPmgRaiderPrototype || skipRuntimeMeasurement
     ? null : measureRuntimeCycles({
-    loadPhaseModules: memory => loadCheckedL2Image(memory,atr,sectorReaderLabels),
+    loadPhaseModules: memory => {
+      loadCheckedL2Image(memory, atr, sectorReaderLabels);
+      memory.set(campaignDiskRun.data, campaignAddress);
+    },
     residentMain,
     loadAddress,
     broadsideRuntime,
@@ -4948,7 +5055,7 @@ async function build() {
       guard: { address: directorGuardAddress, bytes: 6 },
     },
     lightForcePopulation: forceLightPopulation,
-    buildVariant: longCapital || m3Tempo!==null ? variantDirectoryName : playerColourValue !== null || bomberColourValue !== null || laserFixtureTier !== null ||
+    buildVariant: campaignStartId !== null || longCapital || m3Tempo!==null ? variantDirectoryName : playerColourValue !== null || bomberColourValue !== null || laserFixtureTier !== null ||
       laserTierValue !== null || bossVariantSlug !== undefined || escortVariantId !== null
       ? variantDirectoryName
       : enemyReviewHarness
@@ -5179,6 +5286,18 @@ async function build() {
     // Roadmap 4.3. The reader and the level buffer are both window residents;
     // the ATR carries each level image as its own sector run and the reader
     // reads it over SIO at START GAME.
+    campaign: {
+      levelsPerRegion,
+      startId: startRun.id,
+      debugTerminal: levelDebugId !== null,
+      module: {
+        address: campaignAddress, capacityBytes: campaignCapacityBytes, bytes: campaignModuleBytes,
+        startSector: campaignSector, sectors: campaignLoadSectors, file: "campaign.bin",
+        fold: campaignFold,
+      },
+      regions: campaignRegions.map((region, index) => ({ ...region, bossAsset: bossOrder[index] })),
+      levels: campaignLevels.map(level => ({ ...level, bossAsset: bossOrder[regionIndexForLevel(level.id)] })),
+    },
     sectorReader: {
       address: sectorReaderAddress,
       bytes: sectorReaderModule.raw.length,
@@ -6073,8 +6192,7 @@ async function build() {
       // Step 2: the per-level hull style. The mapping is build-time data — the
       // runtime carries no selector — and the block's home in the level image
       // is what main.s reads through build/level-hull-block.inc.
-      levelStyles: Array.from({ length: LEVEL_MAX_ID }, (unused, index) => {
-        const level = index + 1;
+      levelStyles: campaignLevels.map(({ id: level }) => {
         const styleId = hullStyleIdForRun(level);
         return {
           level,
@@ -6524,6 +6642,9 @@ async function build() {
         levelDebugId === null ? null : `level ${levelDebugId} entered at sector ${levelDebugSector + 1}`,
       ].filter(Boolean).join(", "));
       console.log(`  output  : ${path.relative(rootDirectory, artifactDirectory)}`);
+    } else if (campaignStartId !== null) {
+      console.log(`  variant : campaign starts at level ${campaignStartId}, sector ${startSectorIndex + 1}`);
+      console.log(`  output  : ${path.relative(rootDirectory, artifactDirectory)}`);
     } else if (levelDebugId !== null) {
       console.log(`  variant : debug route - level ${levelDebugId}` +
         `${bossRegionValue === null ? "" : ` as level ${levelRunId} (boss region ${bossRegionValue})`}` +
@@ -6532,7 +6653,7 @@ async function build() {
     } else if (hullStyleValue !== null) {
       console.log(`  variant : hull region ${hullStyleSlug.toUpperCase()} on every level ` +
         `(allied steel $${(alliedSteelValue ?? alliedColpf1ForLevel(
-          1 + Math.floor(((hullStyleValue - 1) * LEVEL_MAX_ID) / 4))).toString(16)})`);
+          1 + (hullStyleValue - 1) * levelsPerRegion)).toString(16)})`);
       console.log(`  output  : ${path.relative(rootDirectory, artifactDirectory)}`);
     }
   }

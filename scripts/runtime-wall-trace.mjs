@@ -1936,6 +1936,7 @@ function summaryTraceEnvironment(inputDirectory, labels) {
   const summary = readLabels("level-summary.lbl");
   const reader = readLabels("sector-reader.lbl");
   const music = readLabels("gameplay-music.lbl");
+  const campaign = readLabels("campaign.lbl");
   const address = (map, name) => {
     const value = map.get(name);
     invariant(Number.isInteger(value), `summary observer label ${name} is missing`);
@@ -1955,6 +1956,10 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_EXIT_END: address(labels, "quit_gameplay_to_menu"),
     DFSUMMARY_FAILURE: address(reader, "sector_reader_failure_screen"),
     DFSUMMARY_RESIDENT_FLAG: address(reader, "sr_summary_resident"),
+    DFSUMMARY_CAMPAIGN_NEXT: address(campaign, "_campaign_next"),
+    DFSUMMARY_DEATH_COUNTER: address(campaign, "_campaign_deaths"),
+    DFSUMMARY_ENTERING_SCORE_LO: address(campaign, "_campaign_score_lo"),
+    DFSUMMARY_ENTERING_SCORE_HI: address(campaign, "_campaign_score_hi"),
     DFSUMMARY_TX_DONE: address(reader, "sector_reader_tx_loop_end"),
     DFSUMMARY_FRAME_BYTES: address(reader, "sr_frame"),
     DFSUMMARY_TICK: `0x${(music.get("gameplay_music_vectors") + 3).toString(16)}`,
@@ -1984,8 +1989,9 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   invariant(interimScreenHolds(starts[0], { first: true }),
     `${session.id} the first START GAME's interim screen: ${interimScreenText(starts[0])}`);
   for (const record of starts) {
-    invariant(record.display >= 0 && record.accept - record.display >= 150 &&
-      record.ready >= record.display + 150 && record.ready >= lastRead(record) &&
+    const earliest = record.display + (record.target === 0 ? 150 : 0);
+    invariant(record.display >= 0 && record.ready >= earliest &&
+      record.accept >= record.ready && record.ready >= lastRead(record) &&
       summaryRowText(record.first_screen, 0) === START_TOP_LINE &&
       interimScreenHolds(record) &&
       record.frames.every(([command]) => command === 0x52),
@@ -1995,7 +2001,7 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   }
   const evidence = {
     start_summaries: starts.map((record) => ({
-      entry: record.entry, display: record.display, loaded: record.loaded,
+      level: record.level, target: record.target, entry: record.entry, display: record.display, loaded: record.loaded,
       ready: record.ready, accept: record.accept, reads: record.frames.length,
       shown_frames: record.accept - record.display,
       best: summaryRowText(record.final_screen, 9).trim(),
@@ -2053,14 +2059,14 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   // RE-POINTED M5b-S3 (plan §5.6, decision 30): the summary adds the boss
   // bonus (STATS_BONUS, stats 8-9, packed BCD) to the score before its first
   // frame, as summary_bonus always did; level 1's bonus per tier point is 0
-  // until M8, so that term stays zero. Packed BCD, saturating at 9999.
+  // until M8, so that term stays zero. Use the modular delta from entry.
   const fromBcd = (value) => Number.parseInt(value.toString(16).padStart(4, "0"), 10);
   const bonusTotal = fromBcd(end.stats[8] | (end.stats[9] << 8));
-  const shownScore = Math.min(9999, fromBcd(end.stats[11]) + bonusTotal);
+  const shownScore = (10000 + fromBcd(end.stats[11]) + bonusTotal - fromBcd(end.entering_score)) % 10000;
   const score = `0${String(shownScore).padStart(4, "0")}`;
   const row = (index) => summaryRowText(end.first_screen, index);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  const lives = 3 - (session.holdPlayerLives ?? 3);
+  const lives = end.deaths;
   invariant(row(2).includes(score) && row(3).trim().endsWith(String(kills)) &&
     row(4).includes(`${percent}%`) && row(5).trim().endsWith(time) &&
     row(6).trim().endsWith(String(lives)) && /[SABC]$/.test(row(8).trim()),
@@ -2090,10 +2096,32 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   const best = summaryRowText(end.final_screen, 9).trim();
   invariant(/[SABC]\s+0\d{4}/.test(best),
     `${session.id}: BEST reads "${best}" after the level-end summary`);
+  let outcome = "menu";
+  let firstFrame;
+  if (end.target === 255) {
+    invariant(end.level === 12 && starts.length === 1 &&
+      /VICTORY\s+FIRE/.test(summaryRowText(end.final_screen, 11)),
+    `${session.id}: no finale after level 12`);
+    outcome = "success";
+  } else if (end.target !== 0) {
+    const next = starts.find(record => record.entry >= end.accept && record.target === end.target);
+    invariant(next !== undefined && end.target === end.level + 1 && next.level === end.target &&
+      next.loaded >= next.entry && next.ready >= lastRead(next),
+    `${session.id}: WIN→SUMMARY→NEXT did not install checked level ${end.level + 1}`);
+    firstFrame = records.find(record => record.kind === "first-frame");
+    invariant(firstFrame?.level === next.level && firstFrame.pending === 0 &&
+      firstFrame.l2_valid === 1 && firstFrame.dma === 0x3e &&
+      firstFrame.cycles > 0 && firstFrame.cycles <= 32_568,
+    `${session.id}: invalid first DMA-on frame after install ${JSON.stringify(firstFrame)}`);
+    outcome = "next";
+  } else {
+    invariant(starts.length === 1, `${session.id}: terminal debug replay started another level`);
+  }
   const shown = end.accept - end.display;
   invariant(end.music_ticks === 0 || end.tick_frames >= shown - 4,
     `${session.id}: the music ticked on ${end.tick_frames} of ${shown} summary frames`);
   evidence.level_end_summary = {
+    level: end.level, outcome, target: end.target, first_frame: firstFrame,
     entry: end.entry, display: end.display, ready: end.ready, accept: end.accept,
     shown_frames: shown, reads: end.frames.filter(([command]) => command === 0x52).length,
     writes: writes.length, write_sector: 599, write_protected: session.kind === "summary-write-protected",
@@ -2987,7 +3015,7 @@ function readBootDeadline() {
   return deadline;
 }
 
-function runBootSmoke({ emulatorPath, labels, atrPath, manifest }) {
+function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = false }) {
   const bootDeadline = readBootDeadline();
   const outputDirectory = path.join(buildDirectory, "boot-smoke");
   fs.mkdirSync(outputDirectory, { recursive: true });
@@ -3185,26 +3213,32 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest }) {
     }
   }
 
-  // boot-loading-blank-screen (2026-10-01): RESET during gameplay. The OS
-  // turns it into a cold start (COLDST stays $FF: the boot never returns to
-  // it) and, OPTION being up, maps BASIC, so this is the reboot the player gets.
-  const nobasic = definitions.find(({ basic, fill }) => !basic && fill === 0xa5);
-  definitions.push({ ...nobasic, id: `${nobasic.id}-reset`, reset: true });
-  // M5a-S1: START GAME after an overlay used slot A. The observer marks the
-  // slot overlaid and zeroes it and the table at the reader's entry, exactly
-  // what a boss would leave; the session must then reach gameplay with both
-  // back to the shipped bytes, one command frame per restored sector.
-  definitions.push({ ...nobasic, id: `${nobasic.id}-force-restore`, forceRestore: true });
-  // S5-1 (plan s5-boss-regions §4.7): every session above runs on the target,
-  // the 64 KB machine; one cold boot on the 130XE stays as its compatibility
-  // check, labelled in the evidence and kept out of the BASIC x fill matrix.
-  definitions.push({ ...nobasic, id: `${nobasic.id}-130xe`, compatibility: true,
-    arguments: nobasic.arguments.map((argument) =>
-      (argument === TARGET_MACHINE ? COMPATIBILITY_MACHINE : argument)) });
-  invariant(definitions.filter(({ arguments: args }) => args.includes(COMPATIBILITY_MACHINE)).length === 1 &&
-    definitions.every(({ arguments: args, compatibility }) =>
-      args.includes(compatibility ? COMPATIBILITY_MACHINE : TARGET_MACHINE)),
-  "Boot smoke: every session but the one compatibility session must run on the target machine");
+  if (frontendOnly) {
+    // Same register-level SIO path and gates. The full matrix belongs to release.
+    definitions.splice(1);
+  } else {
+    // boot-loading-blank-screen (2026-10-01): RESET during gameplay. The OS
+    // turns it into a cold start (COLDST stays $FF: the boot never returns to
+    // it) and, OPTION being up, maps BASIC, so this is the reboot the player gets.
+    const nobasic = definitions.find(({ basic, fill }) => !basic && fill === 0xa5);
+    definitions.push({ ...nobasic, id: `${nobasic.id}-reset`, reset: true });
+    // M5a-S1: START GAME after an overlay used slot A. The observer marks the
+    // slot overlaid and zeroes it and the table at the reader's entry, exactly
+    // what a boss would leave; the session must then reach gameplay with both
+    // back to the shipped bytes, one command frame per restored sector.
+    definitions.push({ ...nobasic, id: `${nobasic.id}-force-restore`, forceRestore: true });
+    // S5-1 (plan s5-boss-regions §4.7): every session above runs on the target,
+    // the 64 KB machine; one cold boot on the 130XE stays as its compatibility
+    // check, labelled in the evidence and kept out of the BASIC x fill matrix.
+    definitions.push({ ...nobasic, id: `${nobasic.id}-130xe`, compatibility: true,
+      arguments: nobasic.arguments.map((argument) =>
+        (argument === TARGET_MACHINE ? COMPATIBILITY_MACHINE : argument)) });
+    invariant(definitions.filter(({ arguments: args }) => args.includes(COMPATIBILITY_MACHINE)).length === 1 &&
+      definitions.every(({ arguments: args, compatibility }) =>
+        args.includes(compatibility ? COMPATIBILITY_MACHINE : TARGET_MACHINE)),
+    "Boot smoke: every session but the one compatibility session must run on the target machine");
+
+  }
 
   const allSessions = definitions.map((definition) => {
     const outputPath = path.join(outputDirectory, `${definition.id}.json`);
@@ -3439,7 +3473,8 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest }) {
       `${definition.id}-summary.jsonl`));
     const startSummary = summaryRecords.find((record) => record.kind === "start");
     const levelSummary = manifest.levelSummary;
-    const summarySectors = levelSummary.code.sectors + levelSummary.art.sectorsPerRegion + 1;
+    const summarySectors = levelSummary.code.sectors + levelSummary.art.sectorsPerRegion + 1 +
+      manifest.campaign.module.sectors;
     invariant(startSummary !== undefined && startSummary.failed === 0,
       `${definition.id} did not pass a START GAME summary`);
     const firstTitle = summaryRowText(startSummary.first_screen, 0);
@@ -4236,7 +4271,8 @@ function main() {
   const sourceDirectory = path.resolve(argumentValue("atari800-source") ??
     process.env.ATARI800_TRACE_SOURCE ?? "/tmp/atari800-7.1.2");
   const shouldPrepare = process.argv.includes("--prepare");
-  const bootSmokeOnly = process.argv.includes("--boot-smoke-only");
+  const bootFrontendOnly = process.argv.includes("--boot-frontend-only");
+  const bootSmokeOnly = bootFrontendOnly || process.argv.includes("--boot-smoke-only");
   const menuRasterOnly = process.argv.includes("--menu-raster-only");
   const capitalPlayerCollisionOnly = process.argv.includes("--capital-player-collision-only");
   const broadsideTransientOnly = process.argv.includes("--broadside-transient-only");
@@ -4614,7 +4650,7 @@ function main() {
   }
   // A debug-route run never boot-smokes: that audit reads the default build/.
   const bootSmoke = skipBootSmoke || layout.variant !== null || capitalEntryOnly ? null :
-    runBootSmoke({ emulatorPath, labels, atrPath, manifest });
+    runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly: bootFrontendOnly });
   assertPublishedAtrUntouched("boot smoke");
   if (bootSmoke !== null)
     console.log(`Boot smoke: ${bootSmoke.sessions.length} ATR cold-start sessions and ` +
@@ -4731,6 +4767,15 @@ function main() {
       endAtBossFrames: Number(process.env.DFTRACE_L2_BOSS_FRAMES ?? 0),
       bossPath: process.env.VS65_L2_BOSS_PATH }];
   if(capitalEntryOnly)sessionsToRun=[...capitalEntrySessions];
+  if (layout.variant?.startsWith("campaign-start-") &&
+      onlySession === `campaign-win-${manifest.campaign.startId}`) {
+    const region = Math.floor((manifest.campaign.startId - 1) / manifest.campaign.levelsPerRegion);
+    sessionsToRun = [{
+      id: onlySession, difficulty: 1, kind: "campaign-win", holdPlayerLives: 3,
+      policy: manifest.campaign.regions[region].bossAsset === 2 ? "boss-aim-careful" : "boss-aim",
+      fireDelay: 0, frames: DIRECTOR_COMPLETION_FRAMES, endAtSummary: true,
+    }];
+  }
   if(capitalEntrySessions.some(s=>s.id===onlySession))sessionsToRun=capitalEntrySessions.filter(s=>s.id===onlySession);
   if(spreadCapitalSessions.some(s=>s.id===onlySession))sessionsToRun=spreadCapitalSessions.filter(s=>s.id===onlySession);
   if (onlySession?.startsWith("pmg-lab-"))

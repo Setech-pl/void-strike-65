@@ -16,6 +16,7 @@ import path from "node:path";
 // M6: and the VOID LANCE's comparison routes (journal §BG: the readiness
 // indicator; stage 1b's comparisons are gone since the owner's pick, journal §BL).
 const DEBUG_ROUTE_VARIANT = /^(?:m3-tempo-(?:easy|normal|hard)-|boss-variant-[a-z0-9]+-|escort-variant-[a-z0-9]+-|field-variant-[ab]-)?(?:laser-fixture-[24]-|laser-tier-[124]-)?(?:boss-region-[2-4]-)?level-\d+-s\d+$/;
+const CAMPAIGN_START_VARIANT = /^campaign-start-\d+-s\d+$/;
 const FRAME_PEAK_VARIANT = /^frame-peak-(?:main|baseline|fixed|ab)-(480|960|campaign)$/;
 // The flags a diagnostic run may carry. Every other mode either writes docs/
 // (boot smoke, menu raster, capital/player collision, the full run) or reuses
@@ -38,7 +39,7 @@ export function traceArtifactLayout(rootDirectory, artifacts) {
   const directory = path.resolve(rootDirectory, artifacts);
   const variant = path.basename(directory);
   if (path.dirname(directory) !== path.join(rootDirectory, "build") ||
-      !(DEBUG_ROUTE_VARIANT.test(variant) || FRAME_PEAK_VARIANT.test(variant) || variant === 'l2-capital-960' || variant === 'l2-main-control')) {
+      !(DEBUG_ROUTE_VARIANT.test(variant) || CAMPAIGN_START_VARIANT.test(variant) || FRAME_PEAK_VARIANT.test(variant) || variant === 'l2-capital-960' || variant === 'l2-main-control')) {
     throw new Error(`--artifacts=${artifacts} is not a debug-route build; ` +
       "it must name build/level-N-sM (node scripts/build.mjs --level=N[:sector=M])");
   }

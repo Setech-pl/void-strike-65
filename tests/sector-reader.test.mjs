@@ -387,13 +387,14 @@ test("image: a header sector count disagreeing with the directory is BAD_IMAGE",
   assert.equal(result.status, status.BAD_IMAGE);
 });
 
-test("directory: a level the build never placed is rejected without touching SIO", () => {
-  const stub = new PokeyStub({ respond: () => { throw new Error("SIO was touched"); } });
-  const result = runLoad(stub, { levelId: 5 });
-
-  assert.equal(result.failed, true);
-  assert.equal(result.status, status.BAD_IMAGE);
-  assert.equal(stub.commandFrames.length, 0);
+test("directory: unused campaign slots are rejected before SIO even with matching RAM magic", () => {
+  for (const levelId of [13, 14, 15, 16]) {
+    const stub = new PokeyStub({ respond: () => { throw new Error("SIO was touched"); } });
+    const result = runLoad(stub, { levelId, buffer: levelImage({ id: levelId }) });
+    assert.equal(result.failed, true);
+    assert.equal(result.status, status.BAD_IMAGE);
+    assert.equal(stub.commandFrames.length, 0);
+  }
 });
 
 // Owner decision X (2026-09-21) made the level buffer 32 sectors, not 44; Q-1
@@ -758,7 +759,7 @@ function runStartGame(stub, { overlaid, residentLevel = false }) {
 const overlaySectors = (stub) => stub.commandFrames.map((frame) => frame[2] | (frame[3] << 8))
   .filter((sector) => sector >= 512 && sector < 528);
 const summarySectorCount = manifest.levelSummary.code.sectors +
-  manifest.levelSummary.art.sectorsPerRegion + 1;
+  manifest.levelSummary.art.sectorsPerRegion + 1 + manifest.campaign.module.sectors;
 
 test("the run read at $A006 lands the capital restore run in slot A byte for byte", () => {
   assert.equal(slotA.bytes, 2048, "the manifest declares no 16-sector slot A");

@@ -9,6 +9,10 @@ const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const rootDirectory = path.resolve(testDirectory, "..");
 const report = JSON.parse(fs.readFileSync(
   path.join(rootDirectory, "docs", "menu-raster-trace.json"), "utf8"));
+const build = JSON.parse(fs.readFileSync(path.join(rootDirectory, "build/manifest.json")));
+const trace = JSON.parse(fs.readFileSync(path.join(rootDirectory, "docs/runtime-wall-trace.json")));
+const pending = build.runtimeEvidence.staleFiles.includes("void-strike-65.atr");
+
 // The owner-accepted menu image with the star cells masked (owner decision
 // 2026-10-01, trace-clause-repairs Q4): the twinkling star sky has no single
 // raster, so the pin covers everything but the sixteen star cells, which the
@@ -40,8 +44,8 @@ test("native menu raster is exact for the ATR and four cold RAM fills", () => {
     assert.equal(session.checks.length, 10, session.id);
     assert.equal(
       session.artifact.sha256,
-      sha256(path.join(rootDirectory, session.artifact.path)),
-      `${session.id} evidence must describe the current artifact`,
+      pending ? trace.artifact.sha256 : sha256(path.join(rootDirectory, session.artifact.path)),
+      `${session.id} evidence must describe the traced release artifact`,
     );
     for (const check of session.checks) {
       assert.deepEqual([

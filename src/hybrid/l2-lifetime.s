@@ -20,7 +20,7 @@ l2_load_guard:
     bne @read
     jsr l2_invalidate               ; preserves X and the summary display
 @read:
-    cpx #13                        ; displaced directory bound, cross-link checked
+    cpx #14                        ; displaced directory bound, cross-link checked
     bcs @bad
     jmp $A124                      ; sector_reader_read_run_inline, checked
 @bad:
@@ -33,13 +33,26 @@ l2_checksum_dispatch:
     cmp #11
     bcc @inline
     bne @content
-    jmp $A5E1                       ; reader owns the expected L2 fold
+    jmp $A5E6                       ; reader owns the expected L2 fold
 @inline:
     jmp $3996                       ; guard_check_inline
 @content:
+    cmp #13
+    beq @campaign
     jmp $1E03                       ; l2_content_fold, checked L2 installed
+@campaign:
+    jmp $A5ED                       ; reader owns the expected campaign fold
 .assert l2_checksum_dispatch = $867D, lderror, "Cold checksum dispatch moved"
 .export l2_checksum_dispatch
+.export campaign_load_guard
+campaign_load_guard:
+    jsr $A006                       ; X = summary, still in the reader
+    bcs @failed
+    ldx #13                         ; OVERLAY_CAMPAIGN
+    jmp $A006
+@failed:
+    rts
+.assert campaign_load_guard = $8696, lderror, "Campaign load guard moved"
     .res 96-(*-l2_pin_start),0
 l2_valid: .byte 0
 .assert l2_valid = $86B3, lderror, "L2 validity pin moved"

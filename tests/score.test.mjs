@@ -335,6 +335,12 @@ function executeScoreRoutine(memory, startAddress, {
         setAccumulator(difference);
         break;
       }
+      case 0xee: { // INC abs - the campaign overlay's level death count.
+        const address = readWord();
+        memory[address] = memory[address] + 1 & 0xff;
+        zero = memory[address] === 0;
+        break;
+      }
       case 0xf0: // BEQ rel
         branch(zero);
         break;

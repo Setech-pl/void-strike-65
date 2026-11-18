@@ -50,7 +50,7 @@ const LISTING_MODULES = [
 // from the label files below); encounter-director-asm.cfg is the ASM-baseline
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
-  "level-summary.cfg", "integration-glue.cfg", "capital-player-collision.cfg"];
+  "level-summary.cfg", "campaign.cfg", "integration-glue.cfg", "capital-player-collision.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
 // addresses are positions in the link image, not RAM.
@@ -75,6 +75,9 @@ const PHASES = [
 // Every linked segment of the default build: owner and phases. A segment
 // without a row here stops the generator - add the row, do not skip it.
 const SEGMENTS = {
+  CAMPAIGN_ABI: ["checked campaign transition and publication veneers", "session"],
+  CAMPAIGN_CODE: ["cc65 campaign classification, carry and install", "session"],
+  CAMPAIGN_STATE: ["campaign ID, pending ID/result, entering BCD score, lives, death count and timed boost", "session"],
   CONTENT_HEADER: ["checked content entry header", "level"],
   CONTENT_CODE: ["phase-exclusive content C policy", "level"],
   CONTENT_DATA: ["checked content state, reset on level load", "level"],
@@ -647,6 +650,8 @@ function reservationTails(build, rows, reservations) {
 // lands on it. tests/cfg-overlaps.test.mjs fails on any overlap not named here
 // and on any entry here that no longer matches one.
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
+  { areas: ["CAMPAIGN_RAM", "STARFIELD_RAM"], name: "campaign in the STARFIELD tail",
+    reason: "the checked campaign overlay lands at $5C00 after the menu starts; boot staging is dead and linked STARFIELD ends below it" },
   ...["BOSS_SLOT_D_RAM", "BUFFER"].map(area => ({
     areas: ["M3_L2_RAM", area], name: "M3 fighter-only L2 tail",
     reason: "Owner-approved volley preparation uses the checked L2 tail; boss/death overwrite it only after resident validity/phase guards disarm fighter execution" })),

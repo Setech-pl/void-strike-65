@@ -513,15 +513,12 @@ test("levels:check runs the validator alone and the build compiles the authored 
   assert.ok(fs.existsSync(path.join(rootDirectory, "docs/level-authoring.md")),
     "the authoring vocabulary the plan §6 asks for");
   const buildSource = readText("scripts/build.mjs");
-  // RE-POINTED S5-1 (plan s5-boss-regions §5): a --boss-region route compiles
-  // level 1's authored file under its run's id (levelSourceIdForRun); every
-  // other build compiles the run's own file, as before.
-  // Owner 2026-10-31: the Heavy shortcut applies its data-only override to
-  // this same authored source; ordinary builds compile the selected file.
-  assert.match(buildSource, /: levelSourcePath\(levelSourceIdForRun\(run\.id\)\)\);/,
-    "the build must compile the authored JSON, not carry the bytes");
+  // Retail sources come from the campaign table. Legacy debug builds still
+  // accept the authored level or reuse level 1 for --boss-region.
+  assert.match(buildSource, /campaignLevels\[id - 1\]\.source/);
+  assert.match(buildSource, /levelSourcePath\(bossRegionValue !== null \? 1 : id\)/);
+  assert.match(buildSource, /: levelSourceForRun\(run\.id\)\);/);
   assert.match(buildSource, /: compileLevel\(m3TempoSource\(loadLevelSource\(file\),m3Tempo\?\?"normal"\),\{file,hullAsset:capitalHullsAsset\}\)/);
-  assert.match(buildSource, /const levelSourceIdForRun = \(id\) => \(bossRegionValue !== null \? 1 : id\);/);
 });
 
 // RE-PINNED at step 2. The step-1 version of this test asserted the OPPOSITE -

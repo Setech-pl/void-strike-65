@@ -53,7 +53,7 @@ test("HUD template keeps compact LIFE/HULL labels and four fixed hull plates", (
   assert.match(source,
     /update_hud_status:[\s\S]+lda PLAYER_LIVES[\s\S]+sta SCREEN\+HUD_LIFE_DIGIT_OFFSET[\s\S]+lda BROAD_PLAYER_HEALTH/);
   assert.match(source,
-    /apply_player_damage:[\s\S]+sta BROAD_PLAYER_HEALTH[\s\S]+dec PLAYER_LIVES[\s\S]+jmp update_hud_status/);
+    /apply_player_damage:[\s\S]+sta BROAD_PLAYER_HEALTH[\s\S]+jsr CAMPAIGN_DEATH[\s\S]+jmp update_hud_status/);
   assert.match(source,
     /respawn_player:[\s\S]+PLAYER_HEALTH_UNITS[\s\S]+sta BROAD_PLAYER_HEALTH[\s\S]+jsr update_hud_status/);
   assert.ok([LIFE_OFFSET, 25, 26, 27, 28]

@@ -51,20 +51,7 @@ const BLOCK_BYTES = 280;
 const FIRST_HALF_COLPF1 = 0x88;
 const SECOND_HALF_COLPF1 = 0x84;
 
-// The campaign length is not a constant of this test: it is read from the two
-// places the repository defines it, which must agree (decision 1).
-function campaignLength() {
-  const fromBuild = /const LEVEL_MAX_ID = (\d+);/.exec(buildSource);
-  const fromReader = /^LEVEL_MAX_ID\s+= (\d+)$/m.exec(readerSource);
-  assert.ok(fromBuild && fromReader, "LEVEL_MAX_ID is missing from build.mjs or sector-reader.s");
-  assert.equal(fromBuild[1], fromReader[1],
-    "the build and the reader disagree about the campaign length");
-  return Number(fromBuild[1]);
-}
-
-function expectedStyleId(level, levels) {
-  return Math.min(4, 1 + Math.floor(((level - 1) * 4) / levels));
-}
+const campaignLength = () => manifest.campaign.levels.length;
 
 function blockOf(styleName) {
   return fs.readFileSync(path.join(rootDirectory, "build", `hull-style-${styleName}.bin`));
@@ -94,15 +81,12 @@ test("the region mapping divides the campaign into four equal quarters", () => {
   const levels = campaignLength();
   assert.equal(manifest.capitalHulls.levelStyles.length, levels);
   for (const entry of manifest.capitalHulls.levelStyles) {
-    assert.equal(entry.styleId, expectedStyleId(entry.level, levels),
+    assert.equal(entry.styleId, 1 + Math.floor((entry.level - 1) / manifest.campaign.levelsPerRegion),
       `level ${entry.level} is in the wrong region`);
     assert.equal(entry.styleName, `R${entry.styleId}`);
   }
-  // At LEVEL_MAX_ID = 16 that is the owner's 1-4 / 5-8 / 9-12 / 13-16.
-  if (levels === 16) {
-    assert.deepEqual(manifest.capitalHulls.levelStyles.map(({ styleId }) => styleId),
-      [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4]);
-  }
+  assert.deepEqual(manifest.capitalHulls.levelStyles.map(({ styleId }) => styleId),
+    [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]);
   // Nothing in the runtime selects a style: the build stamps the block.
   assert.ok(!mainSource.includes("hull_style_for_level"),
     "the style selector is build-time data, not a runtime table");

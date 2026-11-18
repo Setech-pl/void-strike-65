@@ -1516,7 +1516,10 @@ static unsigned dfsummary_score_boss, dfsummary_boss_flag;
 static unsigned dfsummary_defeat_pc, dfsummary_defeat_phase, dfsummary_death_engine, dfsummary_death_handoff;
 static unsigned dfsummary_death_stage;
 static unsigned dfsummary_level_loaded, dfsummary_resident_flag;
-static int dfsummary_open;
+static unsigned dfsummary_campaign_next, dfsummary_entering_score_lo, dfsummary_entering_score_hi;
+static unsigned dfsummary_target, dfsummary_entering_score, dfsummary_deaths, dfsummary_death_counter;
+static int dfsummary_open, dfsummary_after_install;
+static uint64_t dfsummary_first_frame_start;
 static unsigned dfsummary_kind, dfsummary_entry_frame, dfsummary_display_frame;
 static unsigned dfsummary_ready_frame, dfsummary_loaded_frame, dfsummary_ticks;
 static unsigned dfsummary_tick_frames, dfsummary_last_tick_frame;
@@ -1579,6 +1582,10 @@ static void dfsummary_init(void)
 	dfsummary_frame_bytes = dfsummary_env("DFSUMMARY_FRAME_BYTES");
 	dfsummary_level_loaded = dfsummary_env("DFSUMMARY_LEVEL_LOADED");
 	dfsummary_resident_flag = dfsummary_env("DFSUMMARY_RESIDENT_FLAG");
+	dfsummary_campaign_next = dfsummary_env("DFSUMMARY_CAMPAIGN_NEXT");
+	dfsummary_death_counter = dfsummary_env("DFSUMMARY_DEATH_COUNTER");
+	dfsummary_entering_score_lo = dfsummary_env("DFSUMMARY_ENTERING_SCORE_LO");
+	dfsummary_entering_score_hi = dfsummary_env("DFSUMMARY_ENTERING_SCORE_HI");
 	dfsummary_score_pc[0] = dfsummary_env("DFSUMMARY_SCORE_HEAVY");
 	dfsummary_score_pc[1] = dfsummary_env("DFSUMMARY_SCORE_LIGHT");
 	dfsummary_score_pc[2] = dfsummary_env("DFSUMMARY_SCORE_DEBRIS");
@@ -1633,6 +1640,8 @@ static void dfsummary_close(unsigned frame, int failed)
 		"\"entry_colpf2\":%u,\"entry_colbk\":%u,\"entry_chbase\":%u",
 		dfsummary_entry_dlist, dfsummary_entry_dma, dfsummary_entry_colpf1,
 		dfsummary_entry_colpf2, dfsummary_entry_colbk, dfsummary_entry_chbase);
+	fprintf(dfsummary_file, ",\"level\":%u,\"target\":%u,\"entering_score\":%u,\"deaths\":%u",
+		MEMORY_mem[0xA603u], dfsummary_target, dfsummary_entering_score, dfsummary_deaths);
 	fprintf(dfsummary_file, ",\"record\":");
 	dfsummary_hex(&MEMORY_mem[0x7810u], 128u);
 	fprintf(dfsummary_file, "}\n");
@@ -1650,6 +1659,19 @@ static void dfsummary_observe(unsigned pc)
 		dfsummary_init();
 	if (!dfsummary_enabled)
 		return;
+	if (dfsummary_after_install) {
+		if (pc == dftrace_pc_active)
+			dfsummary_first_frame_start = dftrace_clock();
+		if (pc == dftrace_pc_end && dfsummary_first_frame_start != 0u) {
+			fprintf(dfsummary_file, "{\"kind\":\"first-frame\",\"failed\":0,"
+				"\"level\":%u,\"pending\":%u,\"dma\":%u,\"l2_valid\":%u,\"cycles\":%llu}\n",
+				MEMORY_mem[0xA603u], MEMORY_mem[dfsummary_campaign_next], ANTIC_DMACTL,
+				MEMORY_mem[0x86B3u], (unsigned long long)(dftrace_clock() - dfsummary_first_frame_start));
+			dftrace_write();
+			fflush(NULL);
+			exit(0);
+		}
+	}
 	/* The checked death engine bypasses the fighter's frame-end hook. Observe
 	 * actual transition PCs; never infer defeat merely from a summary. */
 	{
@@ -1720,7 +1742,17 @@ static void dfsummary_observe(unsigned pc)
 	resident = MEMORY_mem[dfsummary_resident_flag & 0xffffu] != 0u;
 	if (resident && (pc == dfsummary_start_entry || pc == dfsummary_end_entry)) {
 		unsigned index;
+		if (dfsummary_open && dfsummary_kind && pc == dfsummary_start_entry) {
+			dfsummary_close(frame, 0);
+			/* The defeated boss tail-jumped out of its last iteration.
+			 * Discard that unfinished iteration before the new DMA-on frame. */
+			dftrace_active = 0;
+		}
 		dfsummary_open = 1;
+		dfsummary_target = MEMORY_mem[dfsummary_campaign_next];
+		dfsummary_entering_score = MEMORY_mem[dfsummary_entering_score_lo] |
+			((unsigned) MEMORY_mem[dfsummary_entering_score_hi] << 8);
+		dfsummary_deaths = MEMORY_mem[dfsummary_death_counter];
 		dfsummary_kind = pc == dfsummary_end_entry;
 		dfsummary_entry_frame = frame;
 		dfsummary_display_frame = dfsummary_ready_frame = dfsummary_loaded_frame = 0xffffffffu;
@@ -1790,9 +1822,15 @@ static void dfsummary_observe(unsigned pc)
 		return;
 	}
 	if (pc == (dfsummary_kind == 0u ? dfsummary_exit_start : dfsummary_exit_end)) {
-		int ended = dfsummary_kind == 1u;
+		int ended = dfsummary_kind == 1u || dfsummary_target != 0u;
+		if (!dfsummary_kind && dfsummary_target)
+			dfsummary_ready_frame = frame;  /* continued load skips a second FIRE wait */
 		dfsummary_close(frame, 0);
 		if (ended && dfsummary_end_session) {
+			if (!dfsummary_kind) {
+				dfsummary_after_install = 1;
+				return;
+			}
 			dftrace_write();
 			fflush(NULL);
 			exit(0);

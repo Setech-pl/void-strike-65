@@ -192,6 +192,10 @@ function createBootedArtifactRuntimeMemory(artifact, fill = 0) {
     "init_fighter_projectiles",
     "init_broadside",
   ]) runRoutine(memory, name);
+  // This fixture bypasses START GAME after testing the cold boot publication.
+  // Install the post-menu campaign code used by the shared lethal-damage hook.
+  const { address, file } = manifest.campaign.module;
+  memory.set(fs.readFileSync(path.join(root, "build", file)), address);
   // FIXTURE 2026-10-01 (recorded failures review, D3): the kill path awards
   // ENEMY_PROFILE_SCORE_BCD, which only the C admission path publishes.
   publishEnemyProfileScore(memory, root);

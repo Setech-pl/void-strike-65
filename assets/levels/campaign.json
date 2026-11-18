@@ -1,0 +1,23 @@
+{
+  "levelsPerRegion": 3,
+  "regions": [
+    {"key": "breaker", "hullStyle": 1, "summaryArt": 1, "steel": 136},
+    {"key": "citadel", "hullStyle": 2, "summaryArt": 2, "steel": 136},
+    {"key": "spine", "hullStyle": 3, "summaryArt": 3, "steel": 132},
+    {"key": "bastion", "hullStyle": 4, "summaryArt": 4, "steel": 132}
+  ],
+  "levels": [
+    {"id": 1, "region": "breaker", "source": "level-01.json"},
+    {"id": 2, "region": "breaker", "source": "level-01.json"},
+    {"id": 3, "region": "breaker", "source": "level-01.json"},
+    {"id": 4, "region": "citadel", "source": "level-01.json"},
+    {"id": 5, "region": "citadel", "source": "level-01.json"},
+    {"id": 6, "region": "citadel", "source": "level-01.json"},
+    {"id": 7, "region": "spine", "source": "level-01.json"},
+    {"id": 8, "region": "spine", "source": "level-01.json"},
+    {"id": 9, "region": "spine", "source": "level-01.json"},
+    {"id": 10, "region": "bastion", "source": "level-01.json"},
+    {"id": 11, "region": "bastion", "source": "level-01.json"},
+    {"id": 12, "region": "bastion", "source": "level-01.json"}
+  ]
+}

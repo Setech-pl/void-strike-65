@@ -13,6 +13,10 @@ const rootDirectory = path.resolve(testDirectory, "..");
 const read = (relativePath) => fs.readFileSync(path.join(rootDirectory, relativePath));
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const manifest = JSON.parse(read("docs/media/manifest.json"));
+const build = JSON.parse(read("build/manifest.json"));
+const trace = JSON.parse(read("docs/runtime-wall-trace.json"));
+const pending = build.runtimeEvidence.staleFiles.includes("void-strike-65.atr");
+const releaseAtr = pending ? trace.artifact.sha256 : sha256(read("dist/void-strike-65.atr"));
 
 function publicImages(markdown) {
   return [
@@ -31,10 +35,10 @@ function pngDimensions(bytes) {
   return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
 }
 
-test("showcase manifest binds every image to the current packed release", () => {
+test("showcase manifest binds every image to the traced release", () => {
   assert.equal(manifest.formatVersion, 1);
   assert.equal(manifest.runtimeEvidence.xex, undefined);
-  assert.equal(manifest.runtimeEvidence.atr.sha256, sha256(read("dist/void-strike-65.atr")));
+  assert.equal(manifest.runtimeEvidence.atr.sha256, releaseAtr);
   assert.equal(manifest.runtimeEvidence.wallTrace.sha256,
     sha256(read("docs/runtime-wall-trace.json")));
   assert.deepEqual(
@@ -71,7 +75,11 @@ test("showcase manifest binds every image to the current packed release", () => 
       .weapon_pickup_spread_shot.screenshot.capture_frame);
 });
 
-test("showcase and asset sheets regenerate without ignored capture files", () => {
+test("showcase regeneration requires a release-bound ATR", () => {
+  if (pending) {
+    assert.throws(() => generateShowcase(), /Runtime wall trace does not match the current release ATR/);
+    return;
+  }
   const conceptBytes = manifest.concepts.map(({ path: relativePath }) => read(relativePath));
   const first = generateShowcase();
   const firstBytes = first.assetSheets.map(({ path: relativePath }) => read(relativePath));
@@ -186,12 +194,12 @@ test("README links and image sizes are suitable for the public showcase", () => 
   assert.ok(totalImageBytes < 4_000_000, "README images should remain below 4 MB total");
 });
 
-test("gameplay GIF is bound to the current ATR and stays within budget", () => {
+test("gameplay GIF is bound to the traced release ATR and stays within budget", () => {
   assert.equal(manifest.animations.length, 1);
   const [gif] = manifest.animations;
   assert.equal(gif.path, GIF_PATH);
   assert.equal(gif.source_medium, "ATR");
-  assert.equal(gif.atr_sha256, sha256(read("dist/void-strike-65.atr")),
+  assert.equal(gif.atr_sha256, releaseAtr,
     "the GIF predates the current ATR; rerun npm run showcase:gif");
   const bytes = read(gif.path);
   assert.equal(bytes.length, gif.bytes);

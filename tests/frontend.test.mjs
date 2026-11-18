@@ -171,13 +171,15 @@ test("menu actions use explicit transitions and one gameplay reset path", () => 
     "clear_pmg",
     "clear_screen",
     "init_state",
-    "init_screen",
+    "CAMPAIGN_INIT_SCREEN",
     "draw_player",
     "draw_enemy",
     "update_score_display",
   ]) {
     assert.match(startGameplay, new RegExp(`jsr ${resetCall}`));
   }
+  const campaign = fs.readFileSync(path.join(rootDirectory, "src/hybrid/campaign.s"), "utf8");
+  assert.match(campaign, /campaign_init_screen:\s+jsr init_screen\s+jsr _campaign_install/);
   assert.doesNotMatch(routine("frontend_loop"), /update_enemy|handle_collisions|update_sound/);
 });
 

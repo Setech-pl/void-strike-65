@@ -139,7 +139,11 @@ export function installRuntimeSegments(memory, rootDirectory, buildDirectory) {
   invariant(memory.length >= 0x10000, "Runtime memory must cover the 6502 address space");
   const runtime = loadRuntimeSegments(rootDirectory, buildDirectory);
   for (const segment of runtime.segments) memory.set(segment.data, segment.start);
-  loadCheckedL2(memory, rootDirectory, buildDirectory ?? path.join(rootDirectory,"build"), runtime.manifest);
+  const directory = buildDirectory ?? path.join(rootDirectory, "build");
+  loadCheckedL2(memory, rootDirectory, directory, runtime.manifest);
+  // Isolated gameplay fixtures start after the reader's checked overlay load.
+  const campaign = runtime.manifest.campaign?.module;
+  if (campaign) memory.set(fs.readFileSync(path.join(directory, campaign.file)), campaign.address);
   return runtime;
 }
 

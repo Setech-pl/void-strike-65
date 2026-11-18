@@ -165,7 +165,7 @@ test("Q-1: the window record lands at $AE00 and costs no extra transport", () =>
 
 test("Q-1: level 1 still loads the same image the same way", () => {
   const levels = manifest.sectorReader.levels;
-  assert.equal(levels.length, 1);
+  assert.equal(levels.length, 12);
   const [levelOne] = levels;
   // Re-pinned for roadmap 4.6 step 1 (plan §2.1, §8): the image carries the
   // three LevelDef pages, 8 -> 13 sectors. Q-1 sized the buffer for exactly

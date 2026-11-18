@@ -54,7 +54,9 @@ test('L2 lifetime: complete boss main-loop bodies use installed images until rea
  const checked=Uint8Array.from(image);checked[0x86b3]=0;
  const init=cpuOver(new Drive(),checked);init.push(0x7f);init.push(0xfe);init.pc=0x1900;
  runUntil(init,{returned:0x7fff});
- assert.equal(init.cycles,313589,'checked content read plus INIT/SPACE publication CPU');
+ // The cold dispatcher distinguishes checked content (12) from campaign (13):
+ // CMP and an untaken BEQ add four cycles to the content read.
+ assert.equal(init.cycles,313589+4,'checked content read plus INIT/SPACE publication CPU');
  let commands=0;
  const entered=runBossEntry({onCommand:(_sector,cpu)=>{commands++;
   assert.equal(word(cpu.memory,main('profile_after_player')+1),main('integration_update_enemy'));

@@ -123,7 +123,7 @@ test("LIFE saturates at zero and dead-state damage cannot consume it again", () 
   assert.equal(corruptedZeroLife.lives, 0);
 
   assert.match(block("apply_player_damage", "update_hud_status"),
-    /lda PLAYER_LIVES\s+beq [^\n]+\s+dec PLAYER_LIVES/);
+    /lda PLAYER_LIVES\s+beq [^\n]+\s+jsr CAMPAIGN_DEATH/);
 });
 
 test("GAME OVER leaves the gameplay loop before control, combat, spawn, and scoring", () => {

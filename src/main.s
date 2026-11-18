@@ -1,5 +1,7 @@
 .setcpu "6502"
 .include "l2-abi.inc"
+.include "campaign-layout.inc"
+.include "campaign-abi.inc"
 
 ; Void Strike 65 0.1 vertical slice
 ; Target: stock Atari 65XE PAL, 64 KB
@@ -2744,7 +2746,7 @@ start_gameplay:
 ; on a line and reads start_gameplay's stores to its end.
 hull_maps_built := *
     jsr CAPITAL_VECTOR_INIT
-    jsr init_screen
+    jsr CAMPAIGN_INIT_SCREEN
     lda player_x
     sta HPOSP0
     jsr draw_player
@@ -8427,7 +8429,7 @@ apply_player_damage:
     jsr clear_transient_effects
     lda PLAYER_LIVES
     beq :+
-    dec PLAYER_LIVES
+    jsr CAMPAIGN_DEATH
 :
     ; DYING lasts one frame longer than the explosion: the PMG explosion begins
     ; on the first DYING tick (player_dying_tick), so the death frame pays no
@@ -13535,9 +13537,9 @@ boss_enter_head:
     ; until S5-1 put regions 2-4 on the disk; the same bytes, reordered.)
     cpx #(BOSS_ENTRY_REGION_ENTRY + BOSS_ENTRY_REGIONS - 1)
     beq @read_region
-    cmp #$03
+    cmp #LEVELS_PER_REGION
     bcc @read_region
-    sbc #$03                    ; C=1 from the CMP
+    sbc #LEVELS_PER_REGION                    ; C=1 from the CMP
     inx
     bne @region
 @read_region:
@@ -13573,3 +13575,13 @@ SPLASH_SPACE_KEY = $21          ; POKEY key code for SPACE, KBCODE bits 0-5
 .export weapon_pickup_release_active_mask, weapon_pickup_collect_booster
 .export integration_pickup_reveal_body, EFFECT_GROWTH_GLYPH_BASE, PICKUP_BOOST_COLOUR
 .export FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
+
+; Cross-link names for the checked campaign overlay.
+.export PLAYER_LIVES, init_screen, restore_weapon_booster_hud, backup_weapon_booster_hud
+.export HUD_BOOSTER_BACKING, BROAD_PLAYER_HEALTH
+.export update_shield_player_fighter_colors
+BOOST_STATE = ENTITY_STATE+WEAPON_BOOSTER_SLOT
+BOOST_TIMER_LO = ENTITY_TIMER+WEAPON_BOOSTER_SLOT
+BOOST_TIMER_HI = ENTITY_MOVE_ACCUMULATOR+WEAPON_BOOSTER_SLOT
+SHIELD_STATE = WEAPON_PICKUP_STATE_SHIELD
+.export BOOST_STATE, BOOST_TIMER_LO, BOOST_TIMER_HI, SHIELD_STATE

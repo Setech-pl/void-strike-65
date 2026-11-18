@@ -1420,6 +1420,16 @@ test("M4 fresh FIRE after level 1 installs level 2 with the run state", () => {
   assert.equal(run.memory[ZP.deaths], 0);
   assert.equal(run.memory[reader("sr_slot_a_overlaid")], 0);
   assert.equal(run.memory[0x86b3], 1);
+  const bonus = readLabels("asteroid-bonus.lbl");
+  const worldRow = readLabels("integration-glue.lbl").get("integration_director_world_row");
+  const pickup = main("ENTITY_STATE") + 1;
+  assert.equal(run.memory[bonus.get("_bonus_active")], 0x20, "checked level 2 opens with the asteroid sector");
+  assert.equal(run.memory[pickup], 0, "first gameplay frame starts without a LIFE capsule");
+  assert.equal(run.memory[bonus.get("_bonus_cursor")], 0);
+  for (let row = 0; row < 8; row++) callRoutine(run.memory, worldRow);
+  assert.equal(run.memory[pickup], 2);
+  assert.equal(run.memory[main("ENTITY_TYPE") + 1], 0x83);
+  assert.equal(run.memory[main("BOOST_TIMER_LO")], carry.lo);
 });
 
 test("M4 twelve checked boundaries run in order, award K, call the stub and rank only at victory", () => {
@@ -1475,9 +1485,10 @@ test("M4 a corrupted campaign run never executes and leaves the pair of modules 
 
 test("M4 failed next images invalidate the cache and discard pending carry", () => {
   const levelTwo = manifest.sectorReader.levels[1];
-  for (const part of ["tail", "head", "fold", "roles"]) {
+  for (const part of ["tail", "head", "fold", "roles", "bonus"]) {
     const drive = new Drive({
       atr: part === "roles" ? atrWithFlip(manifest.weaponRoles.startSector, 20)
+        : part === "bonus" ? atrWithFlip(manifest.weaponRoles.startSector + 2, 8)
         : part === "fold" ? atrWithFlip(levelTwo.startSector + 1, 20) : builtAtr,
       trig: fireLate,
     });

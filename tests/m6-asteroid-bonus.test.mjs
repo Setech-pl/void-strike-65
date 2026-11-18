@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { compileLevel, defaultHullAsset, SECTOR_ARRAY_OFFSET } from "../scripts/level-compiler.mjs";
+import { atrRun, bossGateMemory, call, label, mainAddress, manifest, readLabels } from "./boss-harness.mjs";
+
+const source = JSON.parse(readFileSync(new URL("../assets/levels/level-02.json", import.meta.url)));
+const bonus = {
+  kind: "space", subtype: "asteroid", rows: 200,
+  hazards: { debris: 1 },
+  bonusPickups: [
+    { row: 8, hpos: 124, type: "score" },
+    { row: 72, hpos: 92, type: "score" },
+    { row: 136, hpos: 160, type: "score" },
+  ],
+};
+const compile = (sectors) => compileLevel({ ...source, sectors }, { hullAsset: defaultHullAsset() });
+const ordinary = { kind: "space", rows: 128 };
+
+test("asteroid pickup records occupy only their 12 reserved island-page bytes", () => {
+  const level = compile([bonus, ordinary]);
+  assert.equal(level.core[SECTOR_ARRAY_OFFSET.kind], 0x20);
+  assert.equal(level.core[SECTOR_ARRAY_OFFSET.kind + 1], 0xc0);
+  assert.equal(level.core[SECTOR_ARRAY_OFFSET.waveCount], 0);
+  assert.deepEqual([...level.pages.islands.subarray(0x46, 0x52)],
+    [1, 124, 0x83, 9, 92, 0x83, 17, 160, 0x83, 0, 0, 0]);
+  assert.ok(compile([ordinary]).pages.islands.subarray(0x46, 0x52).every((value) => value === 0));
+});
+
+test("asteroid compiler rejects unsafe or misplaced pickup records", () => {
+  assert.throws(() => compile([ordinary, bonus]), /first sector/);
+  assert.throws(() => compile([{ ...bonus, hazards: { debris: 1, pickups: true } }, ordinary]), /ordinary hazards/);
+  for (const rows of [[72, 8], [8, 64], [0], [200], [9]]) {
+    const bonusPickups = rows.map((row) => ({ row, hpos: 124, type: "score" }));
+    assert.throws(() => compile([{ ...bonus, bonusPickups }, ordinary]), /pickup/);
+  }
+  for (const hpos of [0, 255]) {
+    assert.throws(() => compile([{ ...bonus, bonusPickups: [{ row: 8, hpos, type: "score" }] }, ordinary]), /hpos/);
+  }
+  assert.throws(() => compile([{ ...bonus, bonusPickups: [] }, ordinary]), /1–4/);
+  assert.throws(() => compile([{ ...bonus, bonusPickups: [{ row: 8, hpos: 124, type: "life" }] }, ordinary]), /type/);
+  assert.throws(() => compile([{ ...ordinary, bonusPickups: bonus.bonusPickups }]), /asteroid/);
+});
+
+test("checked asteroid pickups score once, expire and clear on death and sector exit", () => {
+  const m = bossGateMemory();
+  const main = name => label("main", name);
+  const director = name => label("director", name);
+  const bonusLabels = readLabels("asteroid-bonus.lbl");
+  const worldRow = readLabels("integration-glue.lbl").get("integration_director_world_row");
+  const slot = main("ENTITY_STATE") + 1;
+  const type = main("ENTITY_TYPE") + 1;
+  const x = main("ENTITY_X") + 1;
+  const y = main("ENTITY_Y") + 1;
+  const cursor = bonusLabels.get("_bonus_cursor");
+  const sector = director("_life_sector");
+  const row = director("_sector_row_lo");
+  const lives = main("PLAYER_LIVES");
+  const boost = main("BOOST_STATE");
+  const score = main("score_bcd_lo");
+  const scoreHi = main("score_bcd_hi");
+  const updateCapsule = () => call(m, main("update_fighter_pickup_pmg"));
+  const ticks = count => {
+    for (let index = 0; index < count; index++) call(m, worldRow);
+  };
+
+  const levelTwo = manifest.sectorReader.levels.find(({ id }) => id === 2);
+  m.set(atrRun(levelTwo.startSector, levelTwo.sectors), 0xa600);
+  m[lives] = 2;
+  m[boost] = 4;
+  m[score] = 0x85;
+  m[scoreHi] = 0;
+  m[0x86b4] = 18;
+  call(m, director("director_init"));
+  assert.deepEqual([m[sector], m[slot], m[cursor]], [0, 0, 0]);
+  for (let shot = 0; shot < 8; shot++) call(m, main("debris_shot_reward"));
+  assert.equal(m[slot], 0, "debris never produces an ordinary pickup in the asteroid run");
+  assert.equal(m[scoreHi], 2, "debris keeps its ordinary 25-point reward");
+  ticks(7);
+  assert.equal(m[slot], 0);
+  ticks(1);
+  assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor]], [2, 0x83, 124, 96, 3]);
+  let vcount = 0;
+  const hooks = {
+    read: (address) => {
+      if (address === 0xd40b) return vcount++ & 1;
+      if (address === 0xd300) return 0x0f;
+      if (address === 0xd010) return 1;
+      return m[address];
+    },
+  };
+  const pauseLoop = main("pause_loop");
+  call(m, main("enter_pause"), { hooks, stopAt: [pauseLoop] });
+  for (let poll = 0; poll < 8; poll++) {
+    call(m, main("pause_frontend_input_poll"), { hooks, stopAt: [pauseLoop] });
+  }
+  call(m, main("resume_gameplay"), { hooks, stopAt: [main("main_loop")] });
+  assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor], m[row]], [2, 0x83, 124, 96, 3, 8]);
+  call(m, label("kernel", "life_colour_vector"));
+  assert.equal(m[0xd015], 0x28);
+  m[main("player_x")] = m[x];
+  m[main("player_y")] = m[y] + 5;
+  updateCapsule();
+  updateCapsule();
+  assert.deepEqual([m[slot], m[score], m[scoreHi], m[lives], m[boost]], [0, 0x10, 3, 2, 4]);
+
+  ticks(64);
+  assert.deepEqual([m[slot], m[x], m[cursor]], [2, 92, 6]);
+  m[main("player_x")] = 220;
+  for (let tick = 0; tick < 80; tick++) updateCapsule();
+  assert.equal(m[slot], 0, "a missed capsule completes its bounded exposure");
+  assert.equal(m[score], 0x10);
+  ticks(64);
+  assert.deepEqual([m[slot], m[x], m[cursor]], [2, 160, 9]);
+
+  // Death/respawn do not reinitialize the Director's sector state.
+  m[main("PLAYER_LIFECYCLE")] = 1;
+  call(m, main("weapon_pickup_clear_lifecycle"));
+  ticks(8);
+  assert.deepEqual([m[slot], m[cursor], m[row]], [0, 9, 136]);
+  m[main("PLAYER_LIFECYCLE")] = 2;
+  ticks(1);
+  assert.deepEqual([m[slot], m[cursor], m[row]], [0, 9, 137]);
+
+  // Move the third threshold close to exit in a second checked-state
+  // fixture to exercise exit while the slot is visibly occupied.
+  const thirdThreshold = manifest.asteroidBonus.recordsAddress + 6;
+  m[thirdThreshold] = 24;
+  call(m, director("director_init"));
+  ticks(72);
+  assert.equal(m[cursor], 6);
+  call(m, main("weapon_pickup_release"));
+  ticks(120);
+  assert.deepEqual([m[slot], m[type], m[row]], [2, 0x83, 192]);
+  call(m, main("publish_fighter_pickup_pmg"));
+  const plane = mainAddress("PLAYER3");
+  assert.ok(m.subarray(plane, plane + 256).some(Boolean));
+  ticks(8);
+  assert.deepEqual([m[sector], m[slot], m[type]], [1, 0, 0]);
+  assert.ok(m.subarray(plane, plane + 256).every(byte => byte === 0));
+});

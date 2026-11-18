@@ -44,6 +44,7 @@ import {
   loadLevelSource,
   compileLevelFile,
   levelSourcePath,
+  LEVEL_BUFFER_ADDRESS,
   LEVEL_CORE_OFFSET,
   LEVEL_PAYLOAD_OFFSET,
   LEVEL_GEOMETRY_OFFSET,
@@ -56,6 +57,12 @@ import {
   LEVEL_GEOMETRY_ADDRESS,
   GEOMETRY_OFFSET,
   LEVEL_CORE_MAGIC,
+  BONUS_PICKUP_OFFSET,
+  BONUS_PICKUP_BYTES,
+  BONUS_PICKUP_TOP,
+  BONUS_PICKUP_MIN_HPOS,
+  BONUS_PICKUP_MAX_HPOS,
+  SECTOR_SUBTYPE,
   CORE_HEADER_BYTES,
   SECTOR_ARRAY_OFFSET,
   WAVE_ARRAY_OFFSET,
@@ -193,6 +200,7 @@ const quiet = process.argv.includes("--quiet");
 const evidencePhase = runtimeEvidencePhase(process.argv);
 const candidateBuild = evidencePhase === "candidate";
 const releaseBuild = evidencePhase === "release";
+const godMode = process.argv.includes("--god-mode");
 const asmDirectorBaseline = process.argv.includes("--asm-director");
 const skipRuntimeMeasurement = process.argv.includes("--skip-runtime-measurement");
 const twoPmgRaiderPrototype = process.argv.includes("--two-pmg-raiders");
@@ -464,6 +472,7 @@ const isReviewVariant = campaignStartId !== null || escortVariantId !== null || 
   hullStyleValue !== null || bomberHullValue !== null || levelDebugId !== null ||
   pickupColourValue !== null || playerColourValue !== null || laserFixtureTier !== null ||
   laserTierValue !== null || bossVariantSlug !== undefined;
+if (releaseBuild && godMode) throw new Error("--release refuses --god-mode");
 if (releaseBuild && (isReviewVariant || twoPmgRaiderPrototype)) {
   throw new Error("--release requires the campaign build with all computed gates");
 }
@@ -522,8 +531,11 @@ const m3PathReview=process.argv.includes("--m3-path-review") || m3VolleyReview;
 if(m3PathReview && (levelDebugId!==2 || levelDebugSector!==0))
   throw Error("--m3-path-review requires --level=2:sector=0");
 if(longCapital && (levelDebugId!==1 || levelDebugSector!==1 || bossRegionValue!==null)) throw new Error("--l2-long-capital requires --level=1:sector=1");
-const variantDirectoryName = campaignStartId !== null ?
+const routeDirectoryName = campaignStartId !== null ?
   `campaign-start-${campaignStartId}-s${startSectorIndex}` : heavyDamageReview?`heavy-damage-review${levelDebugSuffix}`:longCapital?"l2-capital-960":m3Tempo!==null?`m3-tempo-${m3Tempo}-${variantDirectoryNameInner}`:variantDirectoryNameInner;
+const variantDirectoryName = godMode
+  ? ["god-mode", routeDirectoryName].filter(Boolean).join("-")
+  : routeDirectoryName;
 const buildDirectory = variantDirectoryName === null
   ? defaultBuildDirectory
   : path.join(defaultBuildDirectory, variantDirectoryName);
@@ -654,6 +666,7 @@ const OVERLAY_L2 = 11;
 const OVERLAY_CONTENT = 12;
 const OVERLAY_CAMPAIGN = 13;
 const weaponRolesAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/weapon-roles-abi.inc"));
+const asteroidBonusAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/asteroid-bonus-abi.inc"));
 const weaponRolesAbi = new Map([...weaponRolesAbiInclude.toString().matchAll(
   /^(WEAPON_ROLES_\w+)\s*=\s*(\$[0-9a-f]+|\d+)$/gmi)].map(([, name, number]) =>
   [name, Number(number.replace("$", "0x"))]));
@@ -2324,6 +2337,7 @@ async function build() {
       "/project/build/enemy-roster.inc": enemyRosterInclude,
       "/project/build/fighter-weapons.inc": fighterWeaponsInclude,
       "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
+      "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
       "/project/build/starfield.inc": starfieldInclude,
       "/project/build/menu-music.inc": menuMusicInclude,
       "/project/build/gameplay-music-abi.inc": gameplayMusicAbiInclude,
@@ -2349,6 +2363,7 @@ async function build() {
       "6502",
       "-g",
       ...(enemyReviewHarness ? ["-D", "ENEMY_REVIEW_HARNESS=1"] : []),
+      ...(godMode ? ["-D", "VS65_GOD_MODE=1"] : []),
       ...(enemyCombatReviewHarness || paletteCandidate
         ? ["-D", "ENEMY_COMBAT_REVIEW_HARNESS=1"] : []),
       ...(paletteCandidate
@@ -2726,10 +2741,15 @@ async function build() {
       : bossVariantLevel(run.id) ?? (longCapital
       ? path.join(rootDirectory,"assets/levels/diagnostics/l2-capital-960.json")
       : levelSourceForRun(run.id));
+    let source = loadLevelSource(file);
+    const openingSector = levelDebugId === null ? campaignLevels[run.id - 1].openingSector : undefined;
+    if (openingSector !== undefined) {
+      source = { ...source, level: run.id, sectors: [openingSector, ...source.sectors] };
+    }
     return [run.id, levelDebugId === 2 && levelDebugSector === 5
-      ? compileLevel(heavySmokeLevelSource(loadLevelSource(file),levelDebugId,levelDebugSector),
+      ? compileLevel(heavySmokeLevelSource(source,levelDebugId,levelDebugSector),
         {file,hullAsset:capitalHullsAsset})
-      : compileLevel(m3TempoSource(loadLevelSource(file),m3Tempo??"normal"),{file,hullAsset:capitalHullsAsset})];
+      : compileLevel(m3TempoSource(source,m3Tempo??"normal"),{file,hullAsset:capitalHullsAsset})];
   }));
   // ... and stamps the sector to enter into the core page's own byte, which
   // director_c_init reads only under LEVEL_DEBUG_START.
@@ -2838,6 +2858,7 @@ async function build() {
     stem: "light-kernel",
     extraInputs: {
       "/project/build/life-capsule.s": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule.s")),
+      "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
       "/project/build/life-capsule-layout.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule-layout.inc")),
       "/project/build/life-capsule-shapes.inc": lifeShapesInclude,
       "/project/build/disk-guard.s": fs.readFileSync(
@@ -2945,6 +2966,47 @@ async function build() {
   });
   const weaponRolesLabels = parseViceLabels(weaponRolesModule.labels.toString());
   const weaponRolesBytes = weaponRolesModule.raw.length;
+  const bonusAddress = weaponRolesAddress + weaponRolesCapacity;
+  const bonusCapacity = 156;
+  const bonusPolicy = await runWasmTool("cc65", {
+    "/project/asteroid-bonus.c": fs.readFileSync(path.join(rootDirectory, "src/c/asteroid-bonus.c")),
+  }, ["--cpu", "6502", "-Oirs", "-o", "/project/asteroid-bonus-policy.s", "/project/asteroid-bonus.c"],
+  ["/project/asteroid-bonus-policy.s"]);
+  const bonusPolicyAsm = bonusPolicy.outputs["/project/asteroid-bonus-policy.s"].toString()
+    .replace(/^\s*\.importzp.*$/gmi, "")
+    .replace(/^\s*\.import\s+_bonus_(?:cursor|world_module|records)\s*$/gm, "");
+  const bonusLabels = new Map([...weaponRolesMain, ...labels]);
+  const bonusModule = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src/hybrid/asteroid-bonus.s"),
+    configPath: path.join(rootDirectory, "cfg/asteroid-bonus.cfg"),
+    stem: "asteroid-bonus", includeDirectories: ["/cc65/asminc"],
+    extraInputs: {
+      "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
+      "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
+      "/project/build/asteroid-bonus-policy.inc": Buffer.from(bonusPolicyAsm),
+      "/project/build/asteroid-bonus-main.inc": labelInclude(bonusLabels, [
+        "_life_sector", "_sector_row_lo", "_sector_row_hi", "weapon_pickup_release",
+        "integration_pickup_reveal_body", "add_score_bcd_low",
+      ]),
+      "/project/build/asteroid-bonus-data.inc": Buffer.from(
+        `_bonus_records = ${LEVEL_BUFFER_ADDRESS + 0x700 + BONUS_PICKUP_OFFSET}\n` +
+        `ASTEROID_BONUS_SUBTYPE = ${SECTOR_SUBTYPE.asteroid << 4}\n` +
+        `ASTEROID_PICKUP_TOP = ${BONUS_PICKUP_TOP}\n` +
+        ["x", "y", "type"].map(field => `pickup_${field} = ${labels.get(`ENTITY_${field.toUpperCase()}`) + 1}\n`).join("")),
+      "/project/build/director-abi.inc": directorAbiInclude,
+      "/project/build/level-def.inc": levelDefInclude,
+      "/project/build/life-capsule-layout.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule-layout.inc")),
+    },
+  });
+  if (bonusModule.raw.length > bonusCapacity || bonusAddress + bonusCapacity > weaponRolesAddress + weaponRolesSectors * 128 ||
+      labels.get("ENTITY_CORRIDOR_LEFT_HPOS") !== BONUS_PICKUP_MIN_HPOS ||
+      labels.get("ENTITY_CORRIDOR_RIGHT_HPOS") - labels.get("WEAPON_PICKUP_WIDTH_HPOS") !== BONUS_PICKUP_MAX_HPOS) {
+    throw new Error("M6 asteroid bonus exceeds its phase or corridor allocation");
+  }
+  for (const [ext, data] of [["bin", bonusModule.raw], ["map", bonusModule.map],
+    ["lbl", bonusModule.labels], ["lst", bonusModule.listing], ["o", bonusModule.object]]) {
+    writeFile(path.join(buildDirectory, `asteroid-bonus.${ext}`), data);
+  }
   if (weaponRolesBytes > weaponRolesCapacity || weaponRolesAddress < starfieldRunAddress + starfieldRuntime.length ||
       weaponRolesAddress + weaponRolesSectors * 128 > campaignAddress ||
       weaponRolesSector !== m6BaseSector || weaponRolesSector + weaponRolesSectors > m6BaseSector + m6ReservedSectors ||
@@ -2958,7 +3020,10 @@ async function build() {
   }
   const weaponRolesDiskRun = {
     startSector: weaponRolesSector, sectors: weaponRolesSectors, destination: weaponRolesAddress,
-    data: Buffer.concat([weaponRolesModule.raw, Buffer.alloc(weaponRolesSectors * 128 - weaponRolesBytes)]),
+    data: Buffer.concat([
+      weaponRolesModule.raw, Buffer.alloc(weaponRolesCapacity - weaponRolesBytes),
+      bonusModule.raw, Buffer.alloc(weaponRolesSectors * 128 - weaponRolesCapacity - bonusModule.raw.length),
+    ]),
     file: "weapon-roles.bin",
   };
   const weaponRolesFold = guardFold(weaponRolesDiskRun.data);
@@ -3019,6 +3084,8 @@ ${proc}`);
     sourcePath: path.join(rootDirectory, "src/hybrid/l2.s"),
     configPath: path.join(rootDirectory, "cfg/l2.cfg"), stem: "l2", includeDirectories:["/cc65/asminc"],
     extraInputs: { "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory,"src/hybrid/l2-abi.inc")),
+      "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
+      "/project/build/director-abi.inc": directorAbiInclude,
       "/project/build/l2-c.inc": Buffer.from(l2Generated),
       "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
       "/project/build/weapon-roles-load.inc": weaponRolesLoadInclude,
@@ -4500,6 +4567,7 @@ ${proc}`);
     extraInputs: {
       "/project/build/capital-hulls.inc": capitalHullsInclude,
       "/project/build/integration-abi.inc": integrationAbiInclude,
+      "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
       "/project/build/director-abi.inc": directorAbiInclude,
     },
   });
@@ -5385,6 +5453,12 @@ ${proc}`);
       startSector: weaponRolesSector, sectors: weaponRolesSectors, file: weaponRolesDiskRun.file,
       fold: weaponRolesFold,
     },
+    asteroidBonus: {
+      address: bonusAddress, capacityBytes: bonusCapacity, bytes: bonusModule.raw.length,
+      recordsAddress: LEVEL_BUFFER_ADDRESS + 0x700 + BONUS_PICKUP_OFFSET,
+      recordBytes: BONUS_PICKUP_BYTES,
+    },
+    ...(godMode ? { godMode: true } : {}),
     campaign: {
       levelsPerRegion,
       startId: startRun.id,

@@ -1,5 +1,6 @@
 .setcpu "6502"
 .include "l2-abi.inc"
+.include "asteroid-bonus-abi.inc"
 .include "campaign-layout.inc"
 .include "campaign-abi.inc"
 
@@ -365,6 +366,7 @@ SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 .export CAPITAL_HULL_GLYPH_BASE, CAPITAL_HULL_ENEMY_SURFACE_BASE
 .export CAPITAL_HULL_SECTOR_MODULE_COUNT, CAPITAL_HULL_SECTOR_ROWS
 .export CORRIDOR_LEFT_HPOS, CORRIDOR_RIGHT_HPOS, PLAYER_Y_MAX
+.export ENTITY_CORRIDOR_LEFT_HPOS, ENTITY_CORRIDOR_RIGHT_HPOS, WEAPON_PICKUP_WIDTH_HPOS
 .export CAPITAL_HULL_STATE_DRAIN, CAPITAL_HULL_STATE_OPEN
 .export DIFFICULTY_SETTING, CAPITAL_SECTOR_STATE, PLAYER_LIFECYCLE
 .export CAPITAL_EXPLOSION_TIMER, CAPITAL_EXPLOSION_SOUND_TIMER, ENEMY_ACTIVE
@@ -8401,7 +8403,12 @@ apply_player_damage:
     ; existing one-event latch without changing HULL, LIFE, SCORE or hit SFX.
     lda ENTITY_STATE+WEAPON_BOOSTER_SLOT
     cmp #WEAPON_PICKUP_STATE_SHIELD
+.ifdef VS65_GOD_MODE
+    bne :+                      ; same-width branch to the shield path
+:
+.else
     bne @ordinary_damage
+.endif
     lda BROAD_DAMAGE_APPLIED
     bne @done
     lda #$01
@@ -10508,7 +10515,7 @@ weapon_pickup_collide_player:
     cmp #(256-(PLAYER_COLLISION_WIDTH-1))
     bcc weapon_pickup_collision_done
 weapon_pickup_collect:
-    jmp LIFE_CAPSULE_COLLECT
+    jmp pickup_collect_dispatch
 weapon_pickup_collect_booster:
     lda ENTITY_STATE+WEAPON_BOOSTER_SLOT
     bne @hud_backed_up
@@ -10639,7 +10646,18 @@ weapon_pickup_spawn_capsule_at:
     jmp LIFE_CAPSULE_PICK
 weapon_pickup_select_operand = *-2
     .assert weapon_pickup_select_operand = LIFE_CAPSULE_SELECT_OPERAND, lderror, "LIFE selector patch operand moved"
-    .res 18, $00                 ; unreachable; preserves ENTITY_CODE ABI
+; The score tag retains the LIFE mask in its low nibble for the existing
+; renderer. The high bit selects the distinct award rule.
+pickup_collect_dispatch:
+    bit ENTITY_TYPE+WEAPON_PICKUP_SLOT
+    bpl @ordinary
+    jmp ASTEROID_BONUS_COLLECT
+@ordinary:
+    jmp LIFE_CAPSULE_COLLECT
+pickup_debris_drop_gate:
+    lda ENTITY_STATE+WEAPON_PICKUP_SLOT
+    ora ASTEROID_BONUS_ACTIVE
+    rts
 ; The count is not complete yet, so nothing is spawned. A global label because
 ; weapon_pickup_spawn_capsule_at above it fences the cheap @locals it used to
 ; share with the branch.
@@ -10909,10 +10927,11 @@ entity_debris_shot = entity_player_fighter_projectile_debris_target
 ; per-object state, no new RAM.
 ; MEASURED-ESTIMATE ~105 cycles, only on a debris-kill frame.
 add_debris_score:
+    lda #DEBRIS_SCORE
+add_score_bcd_low = *
     sed
     clc
-    lda score_bcd_lo
-    adc #DEBRIS_SCORE
+    adc score_bcd_lo
     sta score_bcd_lo
     lda score_bcd_hi
     adc #$00
@@ -12430,7 +12449,7 @@ heavy_breakup_offsets:
 ; the frame a shot destroys debris.
 debris_shot_reward:
     jsr SECTOR_READER_STATS_DEBRIS_SHOT ; M5a-S2 (Q14): a kill, three hits, the score
-    lda ENTITY_STATE+WEAPON_PICKUP_SLOT
+    jsr pickup_debris_drop_gate
     bne @done
     inc ENTITY_HP+WEAPON_PICKUP_SLOT
     lda ENTITY_HP+WEAPON_PICKUP_SLOT
@@ -13558,7 +13577,7 @@ boss_enter_head:
 ; existing star-publication call through this six-byte PICKUP_CODE tail.
 life_capsule_star_continuation:
     jsr DIRECTOR_STAR_PIXEL
-    jmp LIFE_CAPSULE_ENTER
+    jmp ASTEROID_BONUS_ENTER
 .assert life_capsule_star_continuation = LIFE_CAPSULE_STAR_CONTINUATION, lderror, "LIFE sector-entry continuation moved"
 
 ; -----------------------------------------------------------------------------
@@ -13582,6 +13601,7 @@ SPLASH_SPACE_KEY = $21          ; POKEY key code for SPACE, KBCODE bits 0-5
 .assert __BOOT_STAGE2_SIZE__ + __BOOT_SPLASH_SIZE__ <= $0800, error, "stage-2 plus the splash blob exceed the BOOT2FILE area they share"
 
 .export weapon_pickup_release_active_mask, weapon_pickup_collect_booster
+.export add_score_bcd_low
 .export integration_pickup_reveal_body, EFFECT_GROWTH_GLYPH_BASE, PICKUP_BOOST_COLOUR
 .export FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
 

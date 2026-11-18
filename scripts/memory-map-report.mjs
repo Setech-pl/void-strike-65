@@ -37,6 +37,7 @@ const LISTING_MODULES = [
   ["light-kernel.lst", "light-kernel.map", "light-kernel.o", "light-kernel.lbl"],
   ["sector-reader.lst", "sector-reader.map", "sector-reader.o", "sector-reader.lbl"],
   ["weapon-roles.lst", "weapon-roles.map", "weapon-roles.o", "weapon-roles.lbl"],
+  ["asteroid-bonus.lst", "asteroid-bonus.map", "asteroid-bonus.o", "asteroid-bonus.lbl"],
   ["level-summary.lst", "level-summary.map", "level-summary.o", "level-summary.lbl"],
   ["integration-glue.lst", "integration-glue.map", "integration-glue.o",
     "integration-glue.lbl"],
@@ -51,7 +52,8 @@ const LISTING_MODULES = [
 // from the label files below); encounter-director-asm.cfg is the ASM-baseline
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
-  "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "integration-glue.cfg", "capital-player-collision.cfg"];
+  "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "asteroid-bonus.cfg",
+  "integration-glue.cfg", "capital-player-collision.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
 // addresses are positions in the link image, not RAM.
@@ -78,6 +80,7 @@ const PHASES = [
 const SEGMENTS = {
   WEAPON_ROLES: ["checked fighter extension, retained through the boss for fire and HUD calls", "level"],
   WEAPON_ROLES_DATA: ["cc65 booster tags and matchup policy", "level"],
+  ASTEROID_BONUS: ["checked score capsule scheduler, publication veneers and state", "level"],
   CAMPAIGN_ABI: ["checked campaign transition and publication veneers", "session"],
   CAMPAIGN_CODE: ["cc65 campaign classification, carry and install", "session"],
   CAMPAIGN_STATE: ["campaign ID, pending ID/result, entering BCD score, lives, death count and timed boost", "session"],
@@ -507,6 +510,10 @@ function collectRows(build) {
   add(m.levelDef.payload.blockAddress, m.levelDef.payload.blockAddress + m.levelDef.payload.blockBytes - 1, "slot", "LevelDef payload page", "level", "manifest `levelDef.payload`");
   const levelBytes = Math.max(...m.sectorReader.levels.map((level) => level.bytes));
   add(m.levelDef.geometry.blockAddress, buffer + levelBytes - 1, "slot", "HullGeometry page (after its linked 8-B header)", "level", "manifest `levelDef.geometry`, `sectorReader.levels`");
+  if (m.asteroidBonus) {
+    const { recordsAddress, recordBytes } = m.asteroidBonus;
+    add(recordsAddress, recordsAddress + recordBytes - 1, "slot", "checked asteroid sector pickup records in the island page", "level", "manifest `asteroidBonus`");
+  }
 
   // Overlay slot A, the capital vector table, the summary module's region.
   add(m.overlays.slotA.address, m.overlays.slotA.endExclusive - 1, "slot", `overlay slot A (\`${m.overlays.slotA.firstRoutine}\` onward; run \`${m.overlays.runs[0].name}\`)`, "overlay", "manifest `overlays.slotA`");
@@ -655,6 +662,8 @@ function reservationTails(build, rows, reservations) {
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
   { areas: ["WEAPON_ROLES_RAM", "STARFIELD_RAM"], name: "weapon roles in the STARFIELD tail",
     reason: "the fighter run is checked at level install, after boot staging is dead and above the linked STARFIELD image" },
+  { areas: ["ASTEROID_BONUS_RAM", "STARFIELD_RAM"], name: "asteroid bonus in the STARFIELD tail",
+    reason: "the bonus shares the checked fighter run and lands after all boot staging reads" },
   { areas: ["CAMPAIGN_RAM", "STARFIELD_RAM"], name: "campaign in the STARFIELD tail",
     reason: "the checked campaign overlay lands at $5C00 after the menu starts; boot staging is dead and linked STARFIELD ends below it" },
   ...["BOSS_SLOT_D_RAM", "BUFFER"].map(area => ({

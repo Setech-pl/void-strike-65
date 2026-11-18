@@ -1,5 +1,6 @@
 ; M6 stage 2: append to the bottom of the window tail; the lance stays at $B900.
 .include "life-capsule-layout.inc"
+.include "asteroid-bonus-abi.inc"
 _life_c_pick = LIFE_C_PICK
 _life_c_collect = LIFE_C_COLLECT
 _life_c_enter = LIFE_C_ENTER
@@ -93,12 +94,11 @@ life_colour_operand = *-1
     ldx FIGHTER_EXPLOSION_TIMER+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
     bne @publish
     ldx ENTITY_TYPE+WEAPON_PICKUP_SLOT
-    cpx #WEAPON_PICKUP_TYPE_LIFE
-    bne @publish
-    lda #$AC
+    jmp ASTEROID_BONUS_COLOUR
 @publish:
     sta $D015
     rts
+    .res 3, $00                ; keep the following pause marker ABI pinned
 
 .assert life_capsule_start = LIFE_CAPSULE_BASE, lderror, "LIFE tail does not start at its MAIN pin"
 .assert fighter_pickup_pmg_shape = LIFE_CAPSULE_SHAPES, lderror, "LIFE mask ABI moved"

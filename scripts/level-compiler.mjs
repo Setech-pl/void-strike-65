@@ -63,6 +63,15 @@ export const CORE_DEBUG_START_SECTOR_OFFSET = 12;
 export const MAX_SECTORS = 10;
 export const MAX_WAVES = 20;
 export const MAX_LEVEL_NUMBER = 12;
+export const BONUS_PICKUP_OFFSET = 0x46;
+export const BONUS_PICKUP_BYTES = 12;
+export const BONUS_PICKUP_TOP = 96;
+export const BONUS_PICKUP_MIN_HPOS = 84;
+export const BONUS_PICKUP_MAX_HPOS = 164;
+const BONUS_PICKUP_TYPE = Object.freeze({ score: 0x83 });
+// One world row scrolls four capsule scanlines. The scripted 96..239
+// exposure fits in 36 rows, with room for phase rounding within this gap.
+const BONUS_PICKUP_GAP_ROWS = 64;
 
 // SectorDef SoA - eight arrays of MAX_SECTORS, plan §2.2.
 export const CORE_HEADER_BYTES = 16;
@@ -141,7 +150,7 @@ export const HULL_ROW_STEPS = Object.freeze([288, 352, 416, 480]);
 // ---------------------------------------------------------------------------
 
 export const SECTOR_KIND = Object.freeze({ space: 0, capital: 1, boss: 2 });
-export const SECTOR_SUBTYPE = Object.freeze({ swarm: 0, elite: 1 });
+export const SECTOR_SUBTYPE = Object.freeze({ swarm: 0, elite: 1, asteroid: 2 });
 // The frozen four-record roster (ROSTER FREEZE, decision 21). A level file
 // names an archetype; the byte it compiles to is that record's offset into
 // enemy_archetypes, which is the only thing a level can say about code.
@@ -165,6 +174,7 @@ export const PATH_ARCHETYPE_DEFAULT = 0xff;
 export const SUBTYPE_CEILING = Object.freeze({
   "space/swarm": { heavy: 0, light: 4 },
   "space/elite": { heavy: 2, light: 1 },
+  "space/asteroid": { heavy: 0, light: 0 },
   capital: { heavy: 0, light: 0 },
   // M5b-S3 (docs/plans/m5-loading-boss.md §5.1, decision 5a): one Light may
   // escort the boss; no Heavy (owner decision, §1.1).
@@ -623,6 +633,30 @@ function compileSummary(source, context) {
     time[1] & 0xff, time[1] >> 8, lives[0], lives[1], bcd, 0]);
 }
 
+function compileBonusPickups(raw, context, where) {
+  const records = raw.bonusPickups;
+  if (!Array.isArray(records) || records.length < 1 || records.length > BONUS_PICKUP_BYTES / 3) {
+    fail(context, where, "bonusPickups must contain 1–4 records");
+  }
+  const bytes = Buffer.alloc(BONUS_PICKUP_BYTES);
+  let previousRow = -BONUS_PICKUP_GAP_ROWS;
+  for (const [index, record] of records.entries()) {
+    const at = `${where} pickup ${index + 1}`;
+    if (!record || typeof record !== "object" || Array.isArray(record)) {
+      fail(context, at, "must be a row/hpos/type record");
+    }
+    const row = requireInteger(context, at, "row", record.row, HULL_MODULE_ROWS, raw.rows - HULL_MODULE_ROWS);
+    if (row % HULL_MODULE_ROWS || row - previousRow < BONUS_PICKUP_GAP_ROWS) {
+      fail(context, at, `rows must be on module boundaries and at least ${BONUS_PICKUP_GAP_ROWS} rows apart in increasing order`);
+    }
+    const hpos = requireInteger(context, at, "hpos", record.hpos, BONUS_PICKUP_MIN_HPOS, BONUS_PICKUP_MAX_HPOS);
+    const type = requireName(context, at, "type", record.type, BONUS_PICKUP_TYPE);
+    bytes.set([row / HULL_MODULE_ROWS, hpos, type], index * 3);
+    previousRow = row;
+  }
+  return bytes;
+}
+
 function compileSectors(source, context, warnings) {
   if (!Array.isArray(source.sectors) || source.sectors.length === 0) {
     fail(context, "sectors", "must be a non-empty array");
@@ -633,6 +667,7 @@ function compileSectors(source, context, warnings) {
   }
   const sectors = [];
   const waves = [];
+  let bonusBytes;
   let bossSectorIndex = -1;
   for (const [index, raw] of source.sectors.entries()) {
     const where = `sector ${index + 1}`;
@@ -643,6 +678,13 @@ function compileSectors(source, context, warnings) {
     const subtype = isSpace
       ? requireName(context, where, "subtype", subtypeName, SECTOR_SUBTYPE)
       : 0;
+    const asteroid = subtype === SECTOR_SUBTYPE.asteroid;
+    if (asteroid && (index !== 0 || source.level === 1 || source.sectors.length < 2)) {
+      fail(context, where, "an asteroid run must be the first sector of a later level with a following sector");
+    }
+    if (!asteroid && raw.bonusPickups !== undefined) {
+      fail(context, where, "bonusPickups belong to an asteroid sector");
+    }
     if (!isSpace && raw.subtype !== undefined) {
       fail(context, where, `is a ${kindName} sector; only a space sector takes a subtype`);
     }
@@ -736,6 +778,15 @@ function compileSectors(source, context, warnings) {
 
     const sectorWaves = raw.waves ?? [];
     if (!Array.isArray(sectorWaves)) fail(context, where, "\"waves\" must be an array");
+    if (asteroid) {
+      if (debris !== 1 || pickups || broadside) {
+        fail(context, where, "an asteroid run uses sparse debris and no ordinary hazards");
+      }
+      if (lights || heavies || mask || sectorWaves.length) {
+        fail(context, where, "an asteroid run cannot admit enemies or waves");
+      }
+      bonusBytes = compileBonusPickups(raw, context, where);
+    }
     const waveFirst = waves.length;
     if (waveFirst + sectorWaves.length > MAX_WAVES) {
       fail(context, where, `takes the level past ${MAX_WAVES} waves; the core page holds ` +
@@ -891,7 +942,7 @@ function compileSectors(source, context, warnings) {
       waveFirst, waveCount: sectorWaves.length,
     });
   }
-  return { sectors, waves, bossSectorIndex };
+  return { sectors, waves, bossSectorIndex, bonusBytes };
 }
 
 export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
@@ -927,7 +978,7 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
     source.debugStartSector ?? 0, 0, MAX_SECTORS - 1);
 
   const hull = compileHull(source, context);
-  const { sectors, waves, bossSectorIndex } = compileSectors(source, context, warnings);
+  const { sectors, waves, bossSectorIndex, bonusBytes } = compileSectors(source, context, warnings);
   let paths;
   try { paths=packWavePaths(waves,source.payload?.paths); }
   catch(error) { fail(context,"paths",error.message); }
@@ -942,6 +993,7 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
   const { page: geometryPage, geometry } = compileGeometryPage(hull, hullAsset, context);
 
   const islandPage = compileIslandExtension(source,hull,geometry);
+  bonusBytes?.copy(islandPage, BONUS_PICKUP_OFFSET);
   const core = Buffer.alloc(LEVEL_CORE_BYTES);
   core[0] = LEVEL_CORE_MAGIC;
   core[1] = level;
@@ -956,7 +1008,8 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
   core[10] = debrisDensity;
   core[11] = spacingScale;
   core[12] = debugStartSector;
-  const lastSpaceSector = sectors.findLastIndex((sector) => sector.kind === 0);
+  const lastSpaceSector = sectors.findLastIndex((sector) =>
+    sector.kind === SECTOR_KIND.space && sector.subtype !== SECTOR_SUBTYPE.asteroid);
   for (const sector of sectors) {
     const last = sector.index === sectors.length - 1 ? 0x80 : 0;
     core[SECTOR_ARRAY_OFFSET.kind + sector.index] =

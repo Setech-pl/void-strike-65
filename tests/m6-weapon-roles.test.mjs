@@ -25,7 +25,11 @@ test("fighter extension publishes the checked wire image using only the roles sh
   assert.deepEqual([overlay.address, overlay.startSector, overlay.sectors], [0x5a78, 224, 3]);
   assert.ok(overlay.bytes <= 216);
   assert.deepEqual(Buffer.from(m.subarray(overlay.address, overlay.address + 384)), atrRun(224, 3));
-  assert.ok(atrRun(224, 3).subarray(216).every(byte => byte === 0));
+  const bonus = manifest.asteroidBonus;
+  assert.equal(bonus.address, overlay.address + overlay.capacityBytes);
+  const run = atrRun(224, 3);
+  assert.ok(run.subarray(overlay.bytes, overlay.capacityBytes).every(byte => byte === 0));
+  assert.ok(run.subarray(overlay.capacityBytes + bonus.bytes).every(byte => byte === 0));
   assert.ok(atrRun(251, 14).subarray(1536).every(byte => byte === 0));
 });
 

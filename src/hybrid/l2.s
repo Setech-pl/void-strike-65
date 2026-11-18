@@ -473,8 +473,26 @@ l2_checked_content_and_roles:
     jmp l2_roles_read
 @failed:
     rts
+l2_roles_end:
+.assert l2_roles_end-l2_checked_content_and_roles <= 31, error, "L2 roles adapter exceeds unallocated tail"
+
+.include "asteroid-bonus-abi.inc"
+.include "director-abi.inc"
+.export l2_asteroid_row
+l2_asteroid_row:
+    lda ASTEROID_BONUS_ACTIVE
+    bne @bonus
+    jmp DIRECTOR_WORLD_ROW_TICK
+@bonus:
+    jsr DIRECTOR_WORLD_ROW_TICK
+    lda ASTEROID_BONUS_ACTIVE    ; Director may have entered the next sector
+    beq @done
+    jmp ASTEROID_BONUS_ROW
+@done:
+    rts
 l2_end:
-.assert l2_end-l2_checked_content_and_roles <= 31, error, "L2 roles adapter exceeds unallocated tail"
+.assert l2_asteroid_row = L2_ASTEROID_ROW, lderror, "asteroid row gate moved"
+.assert l2_end-l2_asteroid_row <= 24, error, "L2 asteroid veneer exceeds allocation"
 .export l2_content_fold
 .export l2_start,l2_end,l2_interval,l2_draw_row,l2_contact,l2_island_contact,l2_commit_row,l2_recipes
 .export l2_space,l2_enter,l2_rearm

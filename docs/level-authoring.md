@@ -108,7 +108,7 @@ A level has 1-10 sectors, played in order.
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
 | `kind` | `space`, `capital`, `boss` | `space` | `boss` must be the last sector |
-| `subtype` | `swarm`, `elite` | `swarm` | space sectors only |
+| `subtype` | `swarm`, `elite`, `asteroid` | `swarm` | space sectors only |
 | `rows` | a multiple of 8, 8-2040 | required for `space` | how long the sector runs. A `capital` sector's clock is the hull traversal; a `boss` sector's is the boss's death — neither takes `rows` |
 | `archetypes` | `raider`, `wingman`, `interceptor`, `bomber` | `[]` | **which enemies may appear here at all.** Every wave must name one of them, and admission refuses anything outside the mask |
 | `lights` | 0-4 | 0 | requested Light ceiling |
@@ -121,6 +121,21 @@ A level has 1-10 sectors, played in order.
 | `look.nebula` | `false` | false | not built (variant S3); `true` is refused |
 | `look.variant` | 0-7 | 0 | capital section variant |
 | `waves` | array | `[]` | 0 waves is legal: a quiet sector |
+
+An `asteroid` run opens a level after level 1 and must have a following
+sector. Use `hazards.debris: 1`, zero enemy caps and no ordinary waves or
+drops. Its `bonusPickups` array contains one to four `{ row, hpos, type }`
+records in increasing row order. Rows are multiples of eight strictly
+inside the sector and at least 64 rows apart. HPOS is 84–164 and the
+currently supported type is `score`. A missed capsule expires or clears
+at sector exit. The sector does not count as the last ordinary SPACE
+sector for the LIFE fallback.
+
+The build places the records in twelve bytes beginning at `$AD46`, each
+as row divided by eight, HPOS and type. Zero records pad the tail. Campaign
+level 2 uses an `openingSector` in `assets/levels/campaign.json`, prepended
+to the same authored route used before the bonus. M7 owns the final
+asteroid-sector content.
 
 **Capital sectors carry no enemies in 1.0** (owner decision, plan §11 item 1):
 their Light and Heavy ceilings are zero, so `archetypes` must be empty. They

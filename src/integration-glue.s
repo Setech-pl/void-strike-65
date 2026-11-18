@@ -1,6 +1,7 @@
 .setcpu "6502"
 .include "capital-hulls.inc"
 .include "director-abi.inc"
+.include "asteroid-bonus-abi.inc"
 PLAYER_LIFECYCLE = $4EAA
 CAPITAL_SECTOR_STATE = $4EA5
 ENTITY_SPAWN_TIMER_LO = $8003
@@ -48,7 +49,7 @@ integration_director_world_row:
     beq @frozen
     cmp #PLAYER_GAME_OVER
     beq @frozen
-    jmp DIRECTOR_WORLD_ROW_TICK
+    jmp L2_ASTEROID_ROW
 @frozen:
     rts
 integration_debris_spawn:

@@ -8,7 +8,17 @@
   ],
   "levels": [
     {"id": 1, "region": "breaker", "source": "level-01.json"},
-    {"id": 2, "region": "breaker", "source": "level-01.json"},
+    {"id": 2, "region": "breaker", "source": "level-01.json",
+      "openingSector": {
+        "kind": "space", "subtype": "asteroid", "rows": 200,
+        "hazards": {"debris": 1},
+        "bonusPickups": [
+          {"row": 8, "hpos": 124, "type": "score"},
+          {"row": 72, "hpos": 92, "type": "score"},
+          {"row": 136, "hpos": 160, "type": "score"}
+        ]
+      }
+    },
     {"id": 3, "region": "breaker", "source": "level-01.json"},
     {"id": 4, "region": "citadel", "source": "level-01.json"},
     {"id": 5, "region": "citadel", "source": "level-01.json"},

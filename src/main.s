@@ -421,10 +421,17 @@ PLAYFIELD_DLIST_HEADER = $7F10
 PLAYFIELD_DLIST_A = PLAYFIELD_DLIST_HEADER+1
 PLAYFIELD_DLIST_B = PLAYFIELD_DLIST_A+PLAYFIELD_DLIST_BYTES
 PLAYFIELD_DLIST_END = PLAYFIELD_DLIST_B+PLAYFIELD_DLIST_BYTES
-; A display install's DLISTL: list A's JMP (line 8), then the header; the
-; first DLI continues at the active list's divider (in the boss sector A is
-; the list, right after the header).
-PLAYFIELD_DLIST_ENTRY = PLAYFIELD_DLIST_A+PLAYFIELD_DLIST_BYTES-3
+; A display install's DLISTL. VS65-8 candidate S (AHRM §4.6, "hi-res last
+; scan line"): with the HUD's ANTIC 2 line on 240-247 and the playfield width
+; on, real ANTIC sends a hi-res pattern instead of vertical sync and a PAL set
+; rolls (Atari800 does not model it). An install now enters at the shared
+; header itself, so ANTIC runs it on lines 8-14 (the first DLI on line 14),
+; the divider on 15-22, the ring on 23-238 and the HUD on 239-246; the list's
+; JMP is then fetched on line 247, a blank line, and the next frame starts at
+; the header again. Every playfield line is one scanline higher; PMG is not
+; moved. The first DLI continues at the active list's divider (in the boss
+; sector A is the list, right after the header).
+PLAYFIELD_DLIST_ENTRY = PLAYFIELD_DLIST_HEADER
 PLAYFIELD_ROW_LO = GAMEPLAY_RING_SCREEN_END
 PLAYFIELD_ROW_HI = PLAYFIELD_ROW_LO+PLAYFIELD_RING_ROWS
 PLAYFIELD_ACTIVE_DLIST_LO = PLAYFIELD_ROW_HI+PLAYFIELD_RING_ROWS
@@ -3736,6 +3743,7 @@ copy_hud_glyphs:
     dex
     bne @glyph
     rts
+    .res 2,$EA                  ; M6 stage 1b's size pad (the top separator's loop is 2 B shorter): never executed
 
 ; The HUD follows the ring (240-247); its first scanline is blank (M6 stage
 ; 1b, journal §BL 1: no separator). The first DLI, on the last of the
@@ -3744,36 +3752,27 @@ copy_hud_glyphs:
 ; the HUD's line right after it.
 ; A is the only modified register and is preserved; X and Y remain untouched.
 ; AUD-03 (docs/plans/audit-hardening.md §4): the NMI keeps the interrupted D,
-; and the gameplay score adds run between SED and CLD with this DLI live.
-; Since VS65-8 A the routine has no ADC or SBC (INC is binary in either mode),
-; so D cannot change a write and its CLD went. The routine keeps its end -
-; BROADSIDE holds slot A at a fixed address behind it: it begins two bytes
-; earlier, in M6 stage 1b's old size pad.
-; VS65-8 candidate A (AHRM §4.6, "hi-res last scan line"): with the HUD's
-; ANTIC 2 line on 240-247 and the playfield width on, real ANTIC sends a
-; hi-res pattern instead of vertical sync and a PAL set rolls (Atari800 does
-; not model it). The HUD's instruction now carries a DLI on 247 too. Both HUD
-; DLIs (239 and 247; the boss and boss-death chains reach the same tail) end
-; by writing DMACTL from VCOUNT: $3E on line 240 (no change), $3C on 248 -
-; the playfield width off over vertical blank and sync, PM and list DMA on.
-; The frame's first DLI (line 15) writes $3E back before the divider. VCOUNT
-; tells the HUD DLIs from that one, so the phase byte is the boss chain's.
+; and the gameplay score adds run between SED and CLD with this DLI live, so
+; the first thing after the PHA is CLD (the RTI restores D). The routine keeps
+; its size - BROADSIDE holds slot A at a fixed address behind it: phase 0's
+; dead `lda #$00` before its WSYNC went, and a pad byte follows its RTI.
 gameplay_dli:
     pha
+    cld
     ; Both display lists share one header (M6 stage 1b). Before ANTIC reaches
     ; the fixed divider, continue from the divider - the first byte - of the
     ; selector chosen by the latest A2 rotation. This publishes the
     ; row-table/list swap in the same frame without restarting the header and
-    ; creating an odd extra DLI.
-    bit VCOUNT                  ; V: VCOUNT 64+, the HUD's DLIs (239, 247)
-    bvs gameplay_dli_sync_hud
-    ; Hardware PAL-frame source. The HUD DLIs take the branch above, so
-    ; the display list produces exactly one token despite having three DLIs.
+    ; creating an odd third DLI.
+    lda gameplay_dli_phase
+    bne gameplay_dli_sync_hud
+    ; Hardware PAL-frame source. The final-row DLI takes the branch above, so
+    ; the display list produces exactly one token despite having two DLIs.
     inc PHYSICAL_PAL_FRAME_ID
-    lda #$3E                    ; the playfield width back, on a blank line
-    sta DMACTL
     lda PLAYFIELD_ACTIVE_DLIST_LO
-    sta DLISTL                  ; the divider is the list's first byte
+    clc
+    adc #$00                    ; the divider's offset (it was the HUD's 3 bytes on)
+    sta DLISTL
 gameplay_dli_sync_gameplay = *
     sta WSYNC                   ; a strobe: A's value is not read
 
@@ -3791,11 +3790,14 @@ gameplay_dli_allied_colpf1_load = *    ; operand patched per level by publish_le
     sta COLPF2
     lda #GAMEPLAY_COLPF3
     sta COLPF3
+    inc gameplay_dli_phase
     pla
 profile_gameplay_dli_end = *
     rti
+    .byte $EA                   ; AUD-03's size pad: never executed
 
 gameplay_dli_sync_hud = *
+    lda #$00
     sta WSYNC
 gameplay_dli_hud = *
     lda #>HUD_CHARSET
@@ -3804,13 +3806,10 @@ gameplay_dli_hud = *
     sta COLPF1
     lda #HUD_COLPF2
     sta COLPF2
-    ; VCOUNT 120-121 (lines 240-243) gives $3E, 124-125 (248-251) $3C.
-    lda VCOUNT
-    lsr
-    eor #$02
-    sta DMACTL
-    ; The active list's JMP follows this final mode line; ANTIC fetches it on
-    ; line 8 of the next frame. No visible-frame code writes DLISTL.
+    lda #$00
+    sta gameplay_dli_phase
+    ; The active list's own JVB follows this final mode line and publishes its
+    ; base for the next frame; no visible-frame code writes DLISTL.
 publish_playfield_display_list = gameplay_dli_hud
     pla
 profile_gameplay_dli_hud_end = *
@@ -5959,7 +5958,7 @@ build_playfield_display_list:
 :
     cpy #(PLAYFIELD_DLIST_BYTES-6)
     bne @lms
-    lda #$C2                    ; the HUD's line, 240-247, after the ring's DLI; its own DLI on 247 (VS65-8 A)
+    lda #$42                    ; the HUD's line, 239-246 since VS65-8 S, after the ring's DLI
     sta (dst_ptr),y
     iny
     lda #<SCREEN
@@ -5968,7 +5967,7 @@ build_playfield_display_list:
     lda #>SCREEN
     sta (dst_ptr),y
     iny
-    lda #$01                    ; JMP, not JVB: it waits through vertical blank as line 8
+    lda #$01                    ; JMP, not JVB: since VS65-8 S it is line 247, a blank line
     sta (dst_ptr),y
     iny
     lda #<PLAYFIELD_DLIST_HEADER

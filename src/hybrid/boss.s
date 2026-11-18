@@ -367,21 +367,17 @@ boss_head_check:
 ;   phase 1, the band's last line: the gameplay charset and the ring's
 ;            palette back; then, with the band behind ANTIC, next frame's
 ;            HSCROL and, on a coarse step, the band rows' LMS;
-;   the HUD's DLIs, the last ring line (239) and the HUD's last (247, VS65-8
-;            candidate A): exactly as gameplay_dli's, told apart by VCOUNT;
-;            phase 1 goes back to 0, so the phase only counts the band.
+;   phase 2, the last ring line: the HUD, exactly as gameplay_dli's tail.
 ; A is the only register it may assume saved; X is saved where it is used.
 ; ===========================================================================
 boss_dli:
     pha
     cld                                 ; AUD-03: the NMI keeps the interrupted D (the scoring's SED); the RTI restores it
-    bit VCOUNT                          ; VS65-8 A: V, VCOUNT 64+ - the HUD's DLIs
-    bvs @hud
     lda gameplay_dli_phase
-    bne @below_band
     beq @top
-@hud:
-    ; The HUD, ahead of phase 1's code (the owner's smoke of e76ddee,
+    lsr                                 ; phase 1 -> C=1; phase 2 -> C=0
+    bcs @below_band
+    ; Phase 2, the HUD, ahead of phase 1's code (the owner's smoke of e76ddee,
     ; M6 stage 1b - MEASURED, plan m6-gauges §9): the OS's NMI dispatch and
     ; line 239's DMA bring this DLI in at cycle ~60 of the line, and through
     ; the old order its WSYNC was written past the line's WSYNC point on ~57%
@@ -396,8 +392,6 @@ boss_dli:
     jmp gameplay_dli_hud
 @top:
     inc PHYSICAL_PAL_FRAME_ID
-    lda #$3E                            ; VS65-8 A: the width back after vertical blank
-    sta DMACTL
     sta WSYNC
     lda #>BOSS_CHARSET
     sta CHBASE
@@ -432,7 +426,7 @@ boss_dli:
     sta COLPF1
     lda #GAMEPLAY_COLPF3
     sta COLPF3
-    dec gameplay_dli_phase              ; VS65-8 A: 1 -> 0, the HUD's DLIs read VCOUNT
+    inc gameplay_dli_phase
 boss_dli_publish = @publish + 1
 boss_dli_motion = *
     lda boss_dli_pos

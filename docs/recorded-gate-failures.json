@@ -2175,5 +2175,21 @@
     "resolution": "docs/diagnostics/v040-milestone/debt-audit.md",
     "measurement": "docs/runtime-wall-trace.json",
     "note": "All 62 complete release replays pass their behavioral clauses with fresh current-ATR traces and repaired host observers/fixtures. No gameplay change. Original exact tuples retained in native-debt-before.json."
+  },
+  "m6_weapon_roles_base_debt_2026_11_18": {
+    "base": "9855738",
+    "classification": "PRE_EXISTING_BASE_DEBT",
+    "count": 2,
+    "assertions": [
+      {
+        "source": "tests/boss-order-scale.test.mjs:86",
+        "message": "region 3 L7-8 E: 104.3 s, target 90 +- 8"
+      },
+      {
+        "source": "tests/level-one-waves.test.mjs:223",
+        "message": "difficulty 0: (b)'s Raiders never arrived with no kills"
+      }
+    ],
+    "note": "The clean base suite and the final linked candidate reproduce the same test names and first assertions. Both are recorded in docs/recorded-test-failures.json for M8."
   }
 }

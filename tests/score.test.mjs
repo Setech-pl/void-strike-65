@@ -393,12 +393,18 @@ test("score is written by new-game and the three BCD award paths, and no award i
   assert.doesNotMatch(routine("init_state"), /TOP_SCORE_TABLE/);
   assert.match(routine("finish_startup_after_loader"),
     /ldx #\(TOP_SCORE_TABLE_BYTES-1\)[\s\S]+sta TOP_SCORE_TABLE,x[\s\S]+bpl @clear_top_scores/);
-  for (const award of ["add_archetype_score_tail", "light_add_score", "add_debris_score"]) {
+  for (const award of ["add_archetype_score_tail", "light_add_score"]) {
     assert.match(routine(award),
       /sed\s+clc\s+lda score_bcd_lo\s+adc [^\n]+\s+sta score_bcd_lo\s+lda score_bcd_hi\s+adc #\$00\s+sta score_bcd_hi\s+cld/,
       `${award} must be one packed-BCD add`);
     assert.doesNotMatch(routine(award), /insert_top_score/, award);
   }
+  // Load the addend first so the score capsule can share the exact BCD tail
+  // without taking the debris award's kill-observer entry.
+  const debrisAward = routine("add_debris_score");
+  assert.match(debrisAward,
+    /lda #DEBRIS_SCORE\s+add_score_bcd_low = \*\s+sed\s+clc\s+adc score_bcd_lo\s+sta score_bcd_lo\s+lda score_bcd_hi\s+adc #\$00\s+sta score_bcd_hi\s+cld/);
+  assert.doesNotMatch(debrisAward, /insert_top_score/);
   // Assembled source only: the `.if 0` block keeps the retired table-indexed add.
   const assembled = source.replace(/^\.if 0\n[\s\S]*?^\.endif\n/gm, "");
   assert.equal((assembled.match(/sta score_bcd_lo/g) ?? []).length, 4,

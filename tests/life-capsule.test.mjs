@@ -17,9 +17,13 @@ function harness() {
   // The effects-only harness does not preserve low C during its abbreviated
   // startup. Install its linked runtime image for these isolated policy calls.
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const low = loadRuntimeSegments(root).segments.find(s => s.name === "encounterDirectorCode-low");
+  const { manifest, segments } = loadRuntimeSegments(root);
+  const low = segments.find(s => s.name === "encounterDirectorCode-low");
   assert.ok(low, "linked low-C runtime exists");
   h.memory.set(low.data, low.start);
+  // The isolated publication call stands in for a frame after START GAME.
+  const { address, file } = manifest.weaponRoles;
+  h.memory.set(fs.readFileSync(new URL(`../build/${file}`, import.meta.url)), address);
   return h;
 }
 

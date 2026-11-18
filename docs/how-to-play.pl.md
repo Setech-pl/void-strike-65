@@ -40,12 +40,10 @@ tak, jak została zaprojektowana, więc części tego, co niżej, nie ma w v0.3.
 - Poziomy od 2 do 12: kampania na dwanaście poziomów.
 - Pozostali trzej bossowie: Void Citadel, Siege Spine i Bastion. Są już
   zbudowani i pojawią się, gdy dojdą prowadzące do nich poziomy.
-- Stałe ulepszenie broni.
 - Start od najdalszego osiągniętego poziomu.
 
-Wszystko poniżej, co dotyczy poziomów po pierwszym, pozostałych trzech bossów,
-ulepszenia broni albo postępu, jest projektem gry, a nie tym, co robi v0.3.0.
-VOID LANCE jest zbudowana, ale doszła po v0.3.0.
+Opis poniżej obejmuje projekt kampanii oraz role czasowych boosterów
+z wersji próbnej M6. VOID LANCE i role boosterów powstały po v0.3.0.
 
 ## Co to za gra
 
@@ -196,11 +194,14 @@ Kapsuły z ulepszeniami pojawiają się w trakcie lotu. Zwykłe kapsuły broni s
 „ulepszenie”, i którego nie nosi żaden przeciwnik. To, co kapsuła niesie, poznasz
 po jej kształcie, nie po kolorze.
 
-Ulepszenie broni jest stałe. Każda kapsuła broni podnosi broń o jeden poziom,
-maksymalnie do pięciu. Poziom widać po kształcie pocisków i słychać w dźwięku
-strzału.
+- **Rapid Fire** zwiększa szybkostrzelność i zadaje dodatkowy punkt obrażeń opancerzonym Raiderom i Bomberom. Działa przez 12 sekund.
+- **Spread Shot** strzela szerokim wachlarzem w zwrotne lekkie myśliwce. Trafienie lekkiego myśliwca poza walką z bossem zadaje do dwóch punktów obrażeń. Działa przez 12 sekund.
+- **Shield** pochłania jedno trafienie na klatkę, także zderzenie z ciężkim myśliwcem. Działa przez 6 sekund.
 
-Śmierć kosztuje jeden poziom. Nie wszystkie.
+Cztery pola na HUD-zie pokazują pozostały ładunek. Kolejna kapsuła tego samego
+typu uzupełnia ładunek, a inny typ zastępuje dotychczasowy. Licznik zatrzymuje
+się podczas pauzy i między poziomami. Pozostały ładunek przechodzi na kolejny
+poziom, a utrata życia usuwa aktywny booster.
 
 **Miętowy krzyż ratunkowy** daje dodatkowe życie, maksymalnie do **ośmiu**,
 bez zmiany aktywnego boostera. Pojawia się tylko w otwartej przestrzeni:

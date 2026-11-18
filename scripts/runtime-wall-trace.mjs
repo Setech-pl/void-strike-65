@@ -3113,6 +3113,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const l2Run = overlays.runs.find((run) => run.index === 11);
   const l2Sectors=l2Run?.sectors ?? 0;
   const contentSectors=overlays.runs.find(run=>run.index===manifest.contentModule?.runIndex)?.sectors ?? 0;
+  const fighterExtensionSectors = manifest.weaponRoles?.sectors ?? 0;
   const l2Checksum=l2Run ? fs.readFileSync(path.join(rootDirectory,"build",l2Run.file)).reduce((v,b)=>(Math.imul(v,33)+b)>>>0,0) : 0;
   invariant(menuRun?.sectors === 11 && menuRun.destination === 0x0c00,
     "L1 boot smoke needs the checked 11-sector menu run");
@@ -3496,7 +3497,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
     const sectorReaderResult = {
       medium: medium.toUpperCase(),
       command_frames: result.sio.command_frames,
-      expected_command_frames: levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors,
+      expected_command_frames: levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors,
       summary: {
         entry_frame: startSummary.entry,
         first_display_frame: startSummary.display,
@@ -3579,9 +3580,9 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
     invariant(sio.wire_retries === 0,
       `${definition.id} needed ${sio.wire_retries} wire retries; the emulator's ` +
       "wire is lossless, so any retry is a reader defect");
-    invariant(sio.command_frames === levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors,
+    invariant(sio.command_frames === levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors,
       `${definition.id} put ${sio.command_frames} command frames on the wire, ` +
-      `expected exactly ${levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors} - one per ` +
+      `expected exactly ${levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors} - one per ` +
       "sector, no retries");
     invariant(sio.level_load_begin >= 0 && sio.level_load_end >= sio.level_load_begin,
       `${definition.id} did not record a level load window`);
@@ -9078,15 +9079,15 @@ function main() {
   invariant(pickupGrants.held,
     `Atari800 ordinary booster grants were ${pickupGrantedBoosterModes.join("→")}, ` +
     `with ${pickupGrants.violations.length} wrong/repeated grants (LIFE recorded separately)`);
-  invariant(pickupRapidRows[0].pickup_timer_lo === 0xf4 &&
-    pickupRapidRows[0].pickup_timer_hi === 1,
-  "Atari800 replay did not load the exact 500-frame Rapid Fire timer");
-  invariant(pickupSpreadRows[0].pickup_timer_lo === 0xf4 &&
-    pickupSpreadRows[0].pickup_timer_hi === 1,
-  "Atari800 replay did not load the exact 500-frame Spread Shot timer");
-  invariant(pickupShieldRows[0].pickup_timer_lo === 0xfa &&
-    pickupShieldRows[0].pickup_timer_hi === 0,
-  "Atari800 replay did not load the exact 250-frame Shield timer");
+  invariant(pickupRapidRows[0].pickup_timer_lo === 0x58 &&
+    pickupRapidRows[0].pickup_timer_hi === 2,
+  "Atari800 replay did not load the exact 600-frame Rapid Fire timer");
+  invariant(pickupSpreadRows[0].pickup_timer_lo === 0x58 &&
+    pickupSpreadRows[0].pickup_timer_hi === 2,
+  "Atari800 replay did not load the exact 600-frame Spread Shot timer");
+  invariant(pickupShieldRows[0].pickup_timer_lo === 0x2c &&
+    pickupShieldRows[0].pickup_timer_hi === 1,
+  "Atari800 replay did not load the exact 300-frame Shield timer");
   invariant(rapidProjectileRows.length > 0 && rapidProjectileRows.every((row) =>
     row.rapid_projectile_slot < 5 && row.pickup_booster_state === 3) &&
     rapidProjectileVisibleRows.length > 0,
@@ -9968,8 +9969,8 @@ function main() {
       weapon_pickup_shield: {
         shield: coverageRecord(pickupShieldRows, () => true),
         exact_initial_timer_observed: pickupShieldRows.some((row) =>
-          row.pickup_timer_lo === 0xfa && row.pickup_timer_hi === 0),
-        player_fighter_colour_phase_source: "authoritative 250-frame booster timer bit 3",
+          row.pickup_timer_lo === 0x2c && row.pickup_timer_hi === 1),
+        player_fighter_colour_phase_source: "authoritative 300-frame booster timer bit 3",
       },
       debris_shot_post_capital: coverageRecord(allRows, (row) =>
         row.sector_state === 7 && (row.events & (1 << 12)) !== 0),

@@ -583,6 +583,10 @@ export function executeInterceptorBreakupTrace({
   runRoutine(memory, labels, "unpack_weapon_pickup_phase_runtime");
   runRoutine(memory, labels, "unpack_loader_bitmap");
   runRoutine(memory, labels, "unpack_starfield_runtime");
+  // This isolated combat fixture skips START GAME's checked level install.
+  // Give it the linked extension before it can take a confirmed shot hit.
+  const roles = manifest.weaponRoles;
+  memory.set(fs.readFileSync(path.join(root, "build", roles.file)), roles.address);
   if (legacyEffectOverlapResolver) {
     memory[requiredLabel(labels,
       "resolve_effect_backing_below_transient_effect_regular")] = 0x60;

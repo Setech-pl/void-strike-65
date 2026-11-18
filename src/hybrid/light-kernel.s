@@ -23,6 +23,7 @@
 .setcpu "6502"
 
 .include "fighter-weapons.inc"
+.include "weapon-roles-abi.inc"
 .include "entity-effects.inc"
 .include "capital-hulls.inc"
 .include "starfield.inc"
@@ -166,9 +167,9 @@ light_shot:
     sbc LIGHT_X,y
     cmp #LIGHT_WIDTH_HPOS
     bcs @next
-    lda #FIGHTER_PROJECTILE_FREE
-    sta FIGHTER_PROJECTILE_ACTIVE,x
-    jsr SECTOR_READER_STATS_LIGHT_HIT ; M5a-S2: one hit, then ENEMY_LIGHT_HIT
+    lda FIGHTER_PROJECTILE_ACTIVE,x
+    and #$70                     ; all three existing Spread launch tags
+    jsr WEAPON_ROLES_LIGHT_HIT   ; consumes the slot and tail-calls the hit stat
     jsr light_hit_landed
     ldx LIGHT_SLOT_SAVE
     clc

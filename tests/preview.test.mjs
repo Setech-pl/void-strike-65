@@ -339,7 +339,7 @@ test("Rapid Fire owner preview executes the packed ATR pickup lifecycle", () => 
   const trace = createWeaponPickupRapidFireTrace();
   assert.equal(trace, createWeaponPickupRapidFireTrace());
   const rows = trace.trimEnd().split("\n");
-  assert.equal(rows.filter((row) => row.startsWith("atr,")).length, 588);
+  assert.equal(rows.filter((row) => row.startsWith("atr,")).length, 688);
   assert.ok(rows.some((row) => row.startsWith("atr,KILL_2,0,2,0,1,2,2,0,0,")));
   assert.ok(rows.some((row) => row.startsWith("atr,KILL_3,0,3,0,1,0,0,0,1,")));
   assert.ok(rows.some((row) => row.startsWith("atr,PENDING,29,")));
@@ -363,12 +363,12 @@ test("Rapid Fire owner preview executes the packed ATR pickup lifecycle", () => 
     const fields = row.split(",");
     return fields[9] === "3" && fields[10] === "0" && fields[11] === "0" &&
       fields[12] === "128" && Number(fields[13]) >= 40 && Number(fields[13]) <= 184 &&
-      fields[14] === "500" && fields[15] === "0" &&
+      fields[14] === "600" && fields[15] === "0" &&
       fields.slice(16, 21).every((value) => value === "0") &&
       fields.slice(27, 31).join(",") === "7,7,7,7" && fields[31] === "0";
   }));
   assert.ok(rows.some((row) => {
-    if (!row.startsWith("atr,RAPID_TIMER,499,")) return false;
+    if (!row.startsWith("atr,RAPID_TIMER,599,")) return false;
     const fields = row.split(",");
     return fields[9] === "0" && fields[14] === "0" && fields[16] === "0" &&
       fields.slice(27, 31).every((value) => value === "0");

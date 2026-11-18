@@ -1,6 +1,8 @@
 .setcpu "6502"
 .include "l2-abi.inc"
 .include "l2-main.inc"
+.include "weapon-roles-abi.inc"
+.include "weapon-roles-load.inc"
 .segment "L2"
 l2_start:
     jmp l2_init
@@ -119,7 +121,11 @@ l2_interval:
     lda #0
     rts
 
-    .res 7,0                       ; state gate moved resident; retain hot addresses
+; Old state-gate padding. The fold is trusted only because L2 already checked.
+l2_roles_fold:
+    lda #<WEAPON_ROLES_EXPECTED_FOLD
+    ldy #>WEAPON_ROLES_EXPECTED_FOLD
+    jmp CONTENT_GUARD_COMPARE
 l2_contact:
     lda player_x
     cmp #168
@@ -436,9 +442,10 @@ l2_content_brake:
     jmp _l2_brake_tick
 l2_content_load:
     ldx #12
-    jsr $A006
+    jsr l2_checked_content_and_roles
     bcc :+
-    jmp $A0D6                    ; same mandatory-read error/FIRE-to-menu path
+    rts                         ; return the failure to the summary transaction
+    .res 2,0
 :
     inc L2_VALID
     jmp l2_space
@@ -449,7 +456,25 @@ l2_content_fold:
     jmp CONTENT_GUARD_COMPARE
 .assert * = $1E0A, lderror, "M3 L2 append pin moved"
 .incbin "m3-l2.bin"
+; The checked content path returns A=0 and a cleared fold on success. Reuse
+; both for this fixed descriptor. No hot caller reaches the adapter.
+l2_checked_content_and_roles:
+    jsr $A006
+    bcs @failed
+    sta sr_sector_hi
+    lda #WEAPON_ROLES_SECTOR
+    sta sr_sector_lo
+    lda #WEAPON_ROLES_SECTORS
+    sta sr_sectors_left
+    lda #<WEAPON_ROLES_FIRE
+    sta sr_dst
+    lda #>WEAPON_ROLES_FIRE
+    sta sr_dst+1
+    jmp l2_roles_read
+@failed:
+    rts
 l2_end:
+.assert l2_end-l2_checked_content_and_roles <= 31, error, "L2 roles adapter exceeds unallocated tail"
 .export l2_content_fold
 .export l2_start,l2_end,l2_interval,l2_draw_row,l2_contact,l2_island_contact,l2_commit_row,l2_recipes
 .export l2_space,l2_enter,l2_rearm

@@ -72,7 +72,7 @@ const env={...process.env,SDL_VIDEODRIVER:"dummy",DFTRACE_FRAMES:"10000",DFTRACE
   DFTRACE_OUTPUT:path.join(out,"unused.csv"),DFTRACE_FRONTEND_DELAY:"300",DFDB_OUTPUT:log,DFDB_FIXTURE:fixture,DFDB_POSITION_VALUE:arg("position","65535"),DFDB_PHOTOS:scene?"0":"1",DFDB_FRAMES:String(frames),DFDB_RATES:arg("rates",""),DFDB_CROWN_DIR:arg("crown-dir","0"),DFDB_SHAKE_FORCE:arg("shake","-1")};
 env.DFDB_LEVEL_LOAD=String(reader.get("sector_reader_load"));
 env.DFDB_LEVEL_LOADED=String(summary.get("summary_level_loaded"));
-env.DFDB_L2_DONE=String(m.l2 ? summary.get("summary_load_l2")+13 : 0);
+env.DFDB_L2_DONE=String(m.l2 ? summary.get("summary_l2_done") : 0);
 if(m.l2){
  env.DFTRACE_L2_LIFETIME=log+".lifetime.jsonl";
  env.DFTRACE_L2_OWNERSHIP=path.join(dir,"l2-ownership.bin");

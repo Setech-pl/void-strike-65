@@ -2141,7 +2141,9 @@ test("both capital factions can hit a fighter while scoring remains source-owned
   assert.match(routine("handle_collisions", "update_score_display"),
     /jsr update_fighter_projectiles[\s\S]+jsr CAPITAL_VECTOR_UPDATE[\s\S]+jsr resolve_enemy_damage/);
   assert.match(routine("update_fighter_projectiles", "player_fighter_projectile_hits_enemy"),
-    /DAMAGE_PLAYER_PROJECTILE[\s\S]+jsr queue_enemy_damage/);
+    /jsr entity_player_fighter_projectile_target_with_light\s+bcc @player_fighter_next[\s\S]+jsr WEAPON_ROLES_HEAVY_HIT/);
+  const roles = fs.readFileSync(path.join(rootDirectory, "src/hybrid/weapon-roles.s"), "utf8");
+  assert.match(roles, /@queue:\s+ldy #0[^\n]*DAMAGE_PLAYER_PROJECTILE\s+jmp queue_enemy_damage/);
   assert.match(routine("update_broadside", "schedule_broadside"),
     /@flying:[\s\S]+jmp @targets[\s\S]+@targets:[\s\S]+jsr capital_shell_collision_flags/);
 });

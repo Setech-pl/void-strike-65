@@ -44,7 +44,7 @@ const ART = Object.freeze({
   "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "1b01457cd77aede933543419631336993ab60ced6ea23e4c399c8ba6a73ee13c",
+  "fighter-weapons.inc": "51172664ef75813b5b9ac19b792c1405c12cae4d103db22f98155448eb839386",
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
   "loader-screen.inc": "718cd7bc49b6c21ad66e8d598e7a8d2eee6ba90d385476afd099d7dfc4e27f42",

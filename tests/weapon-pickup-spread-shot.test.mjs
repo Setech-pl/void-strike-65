@@ -101,7 +101,7 @@ test("the release ATR executes the deterministic Rapid Spread Shield drop cycle"
   "visible Spread capsule must coexist with the non-rendered Rapid controller");
   assert.deepEqual([
     atr.spreadPickup.capsuleState, atr.spreadPickup.boosterState, atr.spreadPickup.timer,
-  ], [0, 4, 500], "collecting Spread must naturally replace Rapid at full duration");
+  ], [0, 4, 600], "collecting Spread must naturally replace Rapid at full duration");
   assert.equal(atr.killRecords.length, 9);
   assert.equal(atr.killRecords.every(({ damageSource, projectileConsumed }) =>
     damageSource === 0 && projectileConsumed), true);
@@ -120,19 +120,19 @@ test("the release ATR executes the deterministic Rapid Spread Shield drop cycle"
 // since f6eee5c, so the trail the todo waited on cannot occur and there is no
 // backing. tests/pickup-pmg-raster-visibility.test.mjs covers the PMG capsule.
 
-test("Spread collection lasts exactly 500 active PAL frames and pause freezes it", () => {
+test("Spread collection lasts exactly 600 active PAL frames and pause freezes it", () => {
   const trace = executeSpreadShotTrace({ root, artifact: "atr" });
   assert.deepEqual([
     trace.spreadPickup.state, trace.spreadPickup.timer, trace.spreadPickup.hudCodes,
-  ], [4, 500, [7, 7, 7, 7]]);
-  assert.equal(trace.spreadTimerFrames.length, 500);
+  ], [4, 600, [7, 7, 7, 7]]);
+  assert.equal(trace.spreadTimerFrames.length, 600);
   assert.deepEqual(trace.spreadTimerFrames.map(({ timer }) => timer),
-    Array.from({ length: 500 }, (_, index) => 499 - index));
-  assert.equal(trace.frozenTimer, 449);
+    Array.from({ length: 600 }, (_, index) => 599 - index));
+  assert.equal(trace.frozenTimer, 549);
   assert.equal(trace.pauseFrames.length, 10);
   assert.equal(trace.pauseFrames.every(({ timer, hudCodes }) =>
-    timer === 449 && hudCodes.join() === "7,7,7,7"), true);
-  assert.deepEqual(trace.spreadTimerFrames[449].hudCodes, [0, 0, 0, 0]);
+    timer === 549 && hudCodes.join() === "7,7,7,7"), true);
+  assert.deepEqual(trace.spreadTimerFrames[464].hudCodes, [0, 0, 0, 0]);
   assert.deepEqual([
     trace.spreadExpired.state, trace.spreadExpired.timer, trace.spreadExpired.hudCodes,
   ], [0, 0, [0, 0, 0, 0]]);
@@ -142,15 +142,15 @@ test("Rapid and Spread replace or refresh one another without combining cadence"
   const trace = executeWeaponBoosterReplacementTrace({ root, artifact: "atr" });
   assert.deepEqual([
     trace.rapid.state, trace.rapid.timer, trace.rapid.hudCodes,
-  ], [3, 500, [7, 7, 7, 7]]);
+  ], [3, 600, [7, 7, 7, 7]]);
   assert.deepEqual([
     trace.spreadReplacesRapid.state, trace.spreadReplacesRapid.timer,
     trace.spreadReplacesRapid.hudCodes,
-  ], [4, 500, [7, 7, 7, 7]]);
+  ], [4, 600, [7, 7, 7, 7]]);
   assert.deepEqual([
     trace.spreadRefresh.state, trace.spreadRefresh.timer,
     trace.rapidReplacesSpread.state, trace.rapidReplacesSpread.timer,
-  ], [4, 500, 3, 500]);
+  ], [4, 600, 3, 600]);
   assert.match(source,
     /player_fighter_fire_intervals:[\s\S]+PLAYER_FIGHTER_RAPID_FIRE_INTERVAL,PLAYER_FIGHTER_SPREAD_COOLDOWN/);
   const cadence = source.slice(source.indexOf("update_player_fighter_weapon:"),
@@ -168,7 +168,7 @@ test("one Spread emission is an unambiguous three-projectile fan", () => {
     weapons.player_fighter.spreadShotLateralStepHpos,
     weapons.player_fighter.spreadShotLateralPeriodFrames,
     weapons.player_fighter.spreadShotCooldownFrames,
-  ], [500, 3, 4, 1, 2, 28]);
+  ], [600, 3, 4, 1, 2, 28]);
   // Re-pinned 2026-09-30 (docs/plans/spread-volley-fix.md §5). The volley used
   // to be read off executeSpreadShotTrace's drop cycle, which no longer reaches
   // Spread because Interceptor kills stopped counting toward the capsule (the
@@ -447,7 +447,7 @@ test("Spread follows Rapid lifecycle semantics for life, New Game, Game Over and
     lifecycle.sectorSpread.state,
     lifecycle.sectorSpread.timer,
     lifecycle.sectorSpread.hudCodes,
-  ], [4, 500, [7, 7, 7, 7]]);
+  ], [4, 600, [7, 7, 7, 7]]);
   assert.equal(lifecycle.newGameSpread.nextPickupType, 0,
     "New Game must restore Rapid as the first drop");
 });

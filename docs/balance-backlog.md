@@ -25,3 +25,7 @@ the fresh curve. Review in M8; no HP, cadence, speed or target tuning was made.
 M4 campaign check (2026-11-18) exercised the four-digit wrap and the modular
 BEST for a synthetic score crossing 10,000. Check how early real runs wrap on
 the M7 level set when tuning campaign scoring in M8.
+
+M6 weapon roles (2026-11-18): assess how often the Rapid armour bonus and
+Spread's extra damage to multi-HP Lights change the pickup choice on the M7
+waves. Review the 12/12/6-second durations during hardware play.

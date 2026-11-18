@@ -36,6 +36,7 @@ const LISTING_MODULES = [
     "encounter-director.lbl"],
   ["light-kernel.lst", "light-kernel.map", "light-kernel.o", "light-kernel.lbl"],
   ["sector-reader.lst", "sector-reader.map", "sector-reader.o", "sector-reader.lbl"],
+  ["weapon-roles.lst", "weapon-roles.map", "weapon-roles.o", "weapon-roles.lbl"],
   ["level-summary.lst", "level-summary.map", "level-summary.o", "level-summary.lbl"],
   ["integration-glue.lst", "integration-glue.map", "integration-glue.o",
     "integration-glue.lbl"],
@@ -50,7 +51,7 @@ const LISTING_MODULES = [
 // from the label files below); encounter-director-asm.cfg is the ASM-baseline
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
-  "level-summary.cfg", "campaign.cfg", "integration-glue.cfg", "capital-player-collision.cfg"];
+  "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "integration-glue.cfg", "capital-player-collision.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
 // addresses are positions in the link image, not RAM.
@@ -75,6 +76,8 @@ const PHASES = [
 // Every linked segment of the default build: owner and phases. A segment
 // without a row here stops the generator - add the row, do not skip it.
 const SEGMENTS = {
+  WEAPON_ROLES: ["checked fighter extension, retained through the boss for fire and HUD calls", "level"],
+  WEAPON_ROLES_DATA: ["cc65 booster tags and matchup policy", "level"],
   CAMPAIGN_ABI: ["checked campaign transition and publication veneers", "session"],
   CAMPAIGN_CODE: ["cc65 campaign classification, carry and install", "session"],
   CAMPAIGN_STATE: ["campaign ID, pending ID/result, entering BCD score, lives, death count and timed boost", "session"],
@@ -650,6 +653,8 @@ function reservationTails(build, rows, reservations) {
 // lands on it. tests/cfg-overlaps.test.mjs fails on any overlap not named here
 // and on any entry here that no longer matches one.
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
+  { areas: ["WEAPON_ROLES_RAM", "STARFIELD_RAM"], name: "weapon roles in the STARFIELD tail",
+    reason: "the fighter run is checked at level install, after boot staging is dead and above the linked STARFIELD image" },
   { areas: ["CAMPAIGN_RAM", "STARFIELD_RAM"], name: "campaign in the STARFIELD tail",
     reason: "the checked campaign overlay lands at $5C00 after the menu starts; boot staging is dead and linked STARFIELD ends below it" },
   ...["BOSS_SLOT_D_RAM", "BUFFER"].map(area => ({

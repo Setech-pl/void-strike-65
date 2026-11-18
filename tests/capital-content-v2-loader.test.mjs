@@ -9,9 +9,14 @@ for(const corrupt of [false,true])test(`content checked load ${corrupt?'rejects 
  const drive=new Drive({sectorOf:n=>{const bytes=Buffer.from(atrSector(n));if(corrupt&&n===content.startSector)bytes[0]^=1;return bytes;},
   onCommand:()=>assert.equal(memory[0x86b3],0,'unverified module armed during load')});
  const cpu=cpuOver(drive,memory);cpu.pc=0x1900;cpu.sp=255;
- const end=runUntil(cpu,{armed:space,rejected:label('reader','sector_reader_failure_screen')});
+ cpu.push(0x02);cpu.push(0xff); // RTS returns a failed read to the summary caller.
+ const end=runUntil(cpu,{armed:space,rejected:0x0300});
  assert.equal(end,corrupt?'rejected':'armed');assert.equal(memory[0x86b3],corrupt?0:1);
- assert.deepEqual(drive.readSectors,Array.from({length:content.sectors},(_,i)=>content.startSector+i));
+ if(corrupt)assert.equal(cpu.p&1,1,'a failed check must return carry set');
+ const { startSector, sectors } = manifest.weaponRoles;
+ const reads = Array.from({length:content.sectors},(_,i)=>content.startSector+i);
+ if(!corrupt)reads.push(...Array.from({length:sectors},(_,i)=>startSector+i));
+ assert.deepEqual(drive.readSectors,reads);
 });
 test('content call requires loaded validity and GAMEPLAY for every byte-valued phase',()=>{
  const initial=bossGateMemory();initial.set(fs.readFileSync(buildPath('content-module.bin')),0x1180);

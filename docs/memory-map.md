@@ -206,12 +206,11 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$18FB-$18FF` | 5 B | segment | `BOSS_HUD_BACKUP` — the HUD's five booster cells across the boss entry (S5-1; five since journal §BL 2), the scratch page's last five bytes | `overlay` | build/boss.map |
 | `$1900-$1FFF` | 1,792 B | slot | boss slot D: the lasers and the boss's shots in the band, run `boss-slot-d` (14 sectors) | `overlay` | manifest `boss.slotD` |
 | `$1900-$1F93` | 1,684 B | segment | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the publish's tail jump to the gravity column's M0, S5-4, a build with the well), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install | `overlay` | build/boss.map |
-| `$1900-$1EB0` | 1,457 B | segment | `L2` — checked fighter/capital phase module; overwritten by boss D/death | `level` | build/l2.map |
+| `$1900-$1ECE` | 1,487 B | segment | `L2` — checked fighter/capital phase module; overwritten by boss D/death | `level` | build/l2.map |
 | `$1950-$19FE` | 175 B | segment | `DEATH_DATA` — boss breakup: all four regions' source-row palettes and glyph codes | `boss` `death` | build/boss-death.map |
 | `$1E00-$1FFF` | 512 B | slot | boss breakup: second wing buffer, published after the fence; reuses dead boss claim | `boss` `death` | cfg/boss-death.cfg |
 | `$1E00-$1FFF` | 512 B | segment | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D | `boss` `death` | build/boss-death.map |
 | `$1E0A-$1EB0` | 167 B | segment | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death | `level` | build/encounter-director.map |
-| `$1EB1-$1EFF` | 79 B | reserved | free tail of `M3_L2_RAM` | `level` | cfg/encounter-director.cfg |
 | `$1F94-$1FFB` | 104 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
 | `$2000-$5240` | 12,865 B | transient | initial boot block image, 101 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
 | `$2000-$316F` | 4,464 B | segment | `CODE` — main: resident code | `resident` | build/void-strike-65.map |
@@ -270,7 +269,9 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$54BE-$54C5` | 8 B | state | M3-H render metadata: body indices, stages, retry, profile/copy flags and scratch; initialized at admission | `resident` | src/main.s `M3H_BODY_INDEX` |
 | `$54C6-$54E3` | 30 B | reserved | free tail of `PROJECTILE_RAM` | `resident` | cfg/atari-boot.cfg |
 | `$54E4-$5A77` | 1,428 B | segment | `STARFIELD` — relocated STARFIELD segment (see contents) | `resident` | build/void-strike-65.map |
-| `$5A78-$5BFF` | 392 B | reserved | free tail of `STARFIELD_RAM` | `resident` | cfg/atari-boot.cfg |
+| `$5A78-$5ADE` | 103 B | segment | `WEAPON_ROLES` — checked fighter extension, retained through the boss for fire and HUD calls | `level` | build/weapon-roles.map |
+| `$5ADF-$5AE8` | 10 B | segment | `WEAPON_ROLES_DATA` — cc65 booster tags and matchup policy | `level` | build/weapon-roles.map |
+| `$5AE9-$5B4F` | 103 B | reserved | free tail of `WEAPON_ROLES_RAM` | `level` | cfg/weapon-roles.cfg |
 | `$5C00-$5C78` | 121 B | segment | `CAMPAIGN_ABI` — checked campaign transition and publication veneers | `session` | build/campaign.map |
 | `$5C79-$5CF6` | 126 B | segment | `CAMPAIGN_CODE` — cc65 campaign classification, carry and install | `session` | build/campaign.map |
 | `$5CF7-$5CFF` | 9 B | segment | `CAMPAIGN_STATE` — campaign ID, pending ID/result, entering BCD score, lives, death count and timed boost | `session` | build/campaign.map |
@@ -408,10 +409,11 @@ Bytes only boot-phase rows (`boot`, `splash`, `loader`) use: no runtime row and 
 | Range | Size | Used during boot by | Inside cfg area | Evidence |
 | --- | ---: | --- | --- | --- |
 | `$4FFA-$4FFF` | 6 B | initial boot block image, 101 sectors (code, data and packed sources); loader bitmap lines 0-101; packed ENTITY_CODE source | `GLUE_RAM` | not measured |
+| `$5B50-$5BFF` | 176 B | loader bitmap lines 102-191 (second LMS); ENTITY_CODE packed source after its backward staging copy | `STARFIELD_RAM` | not measured |
 | `$5E00-$5E0A` | 11 B | loader bitmap lines 102-191 (second LMS) | `STARFIELD_RAM` | not measured |
 | `$85EE` | 1 B | DFMC record sector staging (largest record); packed resident-suffix staging (`PACKED_RESIDENT_STAGING`) | none | not measured |
 
-Total: 18 B free after boot.
+Total: 194 B free after boot.
 
 ### Reservation free tails
 
@@ -419,9 +421,8 @@ Bytes a cfg area reserves past its own segments, up to the next byte another row
 
 | Range | Size | Area | Segments in it |
 | --- | ---: | --- | --- |
-| `$1EB1-$1EFF` | 79 B | `M3_L2_RAM` (encounter-director.cfg) | `M3_L2` |
 | `$54C6-$54E3` | 30 B | `PROJECTILE_RAM` (atari-boot.cfg) | `PROJECTILES` |
-| `$5A78-$5BFF` | 392 B | `STARFIELD_RAM` (atari-boot.cfg) | `STARFIELD` |
+| `$5AE9-$5B4F` | 103 B | `WEAPON_ROLES_RAM` (weapon-roles.cfg) | `WEAPON_ROLES`, `WEAPON_ROLES_DATA` |
 | `$5D00-$5DFF` | 256 B | `CAMPAIGN_RAM` (campaign.cfg) | `CAMPAIGN_ABI`, `CAMPAIGN_CODE`, `CAMPAIGN_STATE` |
 | `$780D-$780F` | 3 B | `BROADSIDE_RAM` (atari-boot.cfg) | `BROADSIDE` |
 | `$7F0E-$7F0F` | 2 B | `HYBRID_C_ARENA_RAM` (encounter-director.cfg) | `HYBRID_ASM_ARENA`, `HYBRID_C_ARENA`, `HYBRID_C_ARENA_RODATA` |
@@ -447,6 +448,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | --- | ---: | --- | --- | --- |
 | `$0500-$06FF` | 512 B | `LEVEL_SUMMARY_RAM` `$0500-$0BFF` (level-summary.cfg) | `SPLASH_RAM` `$0500-$06FF` (atari-boot.cfg) | summary over the splash |
 | `$21C1-$29C0` | 2,048 B | `MAIN` `$2000-$3FFF` (atari-boot.cfg) | `BOOT2_RAM` `$21C1-$29C0` (atari-boot.cfg) | stage 2 inside MAIN |
+| `$5A78-$5B4F` | 216 B | `STARFIELD_RAM` `$54E4-$5E0F` (atari-boot.cfg) | `WEAPON_ROLES_RAM` `$5A78-$5B4F` (weapon-roles.cfg) | weapon roles in the STARFIELD tail |
 | `$5C00-$5DFF` | 512 B | `STARFIELD_RAM` `$54E4-$5E0F` (atari-boot.cfg) | `CAMPAIGN_RAM` `$5C00-$5DFF` (campaign.cfg) | campaign in the STARFIELD tail |
 | `$80F4-$80FF` | 12 B | `ENTITY_STATE_RAM` `$8000-$80FF` (atari-boot.cfg) | `DIRECTOR_BSS` `$80F4-$80FF` (encounter-director.cfg) | Director state in the entity page |
 | `$9000-$90FF` | 256 B | `A2KERNEL_RAM` `$9000-$90FF` (atari-boot.cfg) | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | A2 kernel page |
@@ -500,12 +502,11 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$18FB-$18FF` | `overlay` | `BOSS_HUD_BACKUP` — the HUD's five booster cells across the boss entry (S5-1; five since journal §BL 2), the scratch page's last five bytes |
 | `$1900-$1FFF` | `overlay` | boss slot D: the lasers and the boss's shots in the band, run `boss-slot-d` (14 sectors) |
 | `$1900-$1F93` | `overlay` | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the publish's tail jump to the gravity column's M0, S5-4, a build with the well), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install |
-| `$1900-$1EB0` | `level` | `L2` — checked fighter/capital phase module; overwritten by boss D/death |
+| `$1900-$1ECE` | `level` | `L2` — checked fighter/capital phase module; overwritten by boss D/death |
 | `$1950-$19FE` | `boss` `death` | `DEATH_DATA` — boss breakup: all four regions' source-row palettes and glyph codes |
 | `$1E00-$1FFF` | `boss` `death` | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D |
 | `$1E00-$1FFF` | `boss` `death` | boss breakup: second wing buffer, published after the fence; reuses dead boss claim |
 | `$1E0A-$1EB0` | `level` | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death |
-| `$1EB1-$1EFF` | `level` | free tail of `M3_L2_RAM` |
 | `$1F94-$1FFB` | `overlay` | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) |
 
 **`$2000-$37FF` — the initial block over `MAIN` (stage 2 and its suffix)**
@@ -585,7 +586,9 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$54BE-$54C5` | `resident` | M3-H render metadata: body indices, stages, retry, profile/copy flags and scratch; initialized at admission |
 | `$54C6-$54E3` | `resident` | free tail of `PROJECTILE_RAM` |
 | `$54E4-$5A77` | `resident` | `STARFIELD` — relocated STARFIELD segment (see contents) |
-| `$5A78-$5BFF` | `resident` | free tail of `STARFIELD_RAM` |
+| `$5A78-$5ADE` | `level` | `WEAPON_ROLES` — checked fighter extension, retained through the boss for fire and HUD calls |
+| `$5ADF-$5AE8` | `level` | `WEAPON_ROLES_DATA` — cc65 booster tags and matchup policy |
+| `$5AE9-$5B4F` | `level` | free tail of `WEAPON_ROLES_RAM` |
 | `$5C00-$5C78` | `session` | `CAMPAIGN_ABI` — checked campaign transition and publication veneers |
 | `$5C79-$5CF6` | `session` | `CAMPAIGN_CODE` — cc65 campaign classification, carry and install |
 | `$5CF7-$5CFF` | `session` | `CAMPAIGN_STATE` — campaign ID, pending ID/result, entering BCD score, lives, death count and timed boost |
@@ -884,11 +887,11 @@ By topic: Light enemies 57%, Director, sectors and waves 23%, Heavy, Raider and 
 
 By topic: Light enemies 67%, Director, sectors and waves 23%, Heavy, Raider and Interceptor 6%, unclassified 3%.
 
-#### `L2` `$1900-$1EB0`, 1,457 B (build/l2.map)
+#### `L2` `$1900-$1ECE`, 1,487 B (build/l2.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| (unlabelled head of l2.o) | `$1900` | 1,457 B | 100.0% | unclassified |
+| (unlabelled head of l2.o) | `$1900` | 1,487 B | 100.0% | unclassified |
 
 By topic: unclassified 100%.
 
@@ -922,9 +925,9 @@ By topic: unclassified 100%.
 | `boss_restore_lo` | `$09F6` | 21 B | 1.2% | unclassified |
 | `boss_restore_hi` | `$0A0B` | 21 B | 1.2% | unclassified |
 | `boss_restore_value` | `$0A20` | 21 B | 1.2% | unclassified |
-| `summary_load_l2` | `$0BED` | 19 B | 1.1% | level summary |
 | `summary_record_slot` | `$0952` | 18 B | 1.0% | level summary |
-| 41 smaller items | — | 223 B | 12.4% | — |
+| `summary_load_l2` | `$0BED` | 18 B | 1.0% | level summary |
+| 42 smaller items | — | 224 B | 12.5% | — |
 
 By topic: level summary 96%, unclassified 4%.
 
@@ -1187,11 +1190,10 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `player_contacts_enemy` | `$64E7` | 80 B | 1.2% | Heavy, Raider and Interceptor |
 | `track_top_muzzles` | `$65B8` | 79 B | 1.2% | capital ship |
 | `copy_hud_charset` | `$619C` | 76 B | 1.1% | frontend and HUD |
-| `update_weapon_booster_hud` | `$6D7F` | 72 B | 1.1% | frontend and HUD |
 | `restore_capital_explosion` | `$7317` | 72 B | 1.1% | capital ship |
 | `draw_enemy_member` | `$6385` | 71 B | 1.1% | Heavy, Raider and Interceptor |
 | `pause_screen_data` | `$6B4C` | 68 B | 1.0% | frontend and HUD |
-| 162 smaller items | — | 3,178 B | 47.8% | — |
+| 167 smaller items | — | 3,250 B | 48.9% | — |
 
 By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 13%, player, input and weapons 4%, Director, sectors and waves 4%, music and audio 3%, unclassified 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, padding and slack 0%, pickups and boosters 0%.
 
@@ -1275,7 +1277,7 @@ By topic: player, input and weapons 25%, debris and effects 20%, capital ship 16
 | `HYBRID_C_ARENA` | 644 B | placement name | — | Heavy, Raider and Interceptor (89%) | not judged |
 | `HYBRID_C_EXT` | 699 B | placement name | — | Light enemies (57%) | not judged |
 | `HYBRID_C_WINDOW` | 1,575 B | placement name | — | Light enemies (67%) | not judged |
-| `L2` | 1,457 B | placement name | — | unclassified (100%) | not judged |
+| `L2` | 1,487 B | placement name | — | unclassified (100%) | not judged |
 | `LEVEL_SUMMARY` | 1,792 B | level summary | 96% | level summary (96%) | fits |
 | `LIGHT_KERNEL` | 822 B | Light enemies | 96% | Light enemies (96%) | fits |
 | `SECTOR_READER` | 1,534 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |

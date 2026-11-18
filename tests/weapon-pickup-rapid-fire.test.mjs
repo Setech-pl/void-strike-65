@@ -441,7 +441,7 @@ test("pickup collection is single-shot and changes neither score, HULL nor LIFE"
   const pickup = trace.records.find(({ phase }) => phase === "PICKUP");
   assert.deepEqual([
     pickup.state, pickup.activeMask, pickup.activeCount, pickup.timer,
-  ], [3, 0, 0, 500]);
+  ], [3, 0, 0, 600]);
   assert.deepEqual([
     pickup.scoreHi, pickup.scoreLo, pickup.playerHealth, pickup.playerLives,
   ], [before.scoreHi, before.scoreLo, before.playerHealth, before.playerLives]);
@@ -475,12 +475,12 @@ test("weapon boosters use four proportional ANTIC 2 segments with a timer-derive
     "blink-visible-resumed": [7, 0, 0, 0],
   });
   assert.deepEqual(atr.paused.map(({ timer, hudCodes }) => [timer, hudCodes]),
-    Array.from({ length: 16 }, () => [112, [0, 0, 0, 0]]),
+    Array.from({ length: 16 }, () => [128, [0, 0, 0, 0]]),
     "pause must freeze both the timer and its current hidden blink phase");
   assert.deepEqual([
     atr.activation.state, atr.activation.timer, atr.activation.hudCodes,
     atr.refreshed.state, atr.refreshed.timer, atr.refreshed.hudCodes,
-  ], [3, 500, [7, 7, 7, 7], 4, 500, [7, 7, 7, 7]]);
+  ], [3, 600, [7, 7, 7, 7], 4, 600, [7, 7, 7, 7]]);
   assert.deepEqual([
     atr.backingBeforeRefresh, atr.backingAfterRefresh,
     atr.expired.state, atr.expired.timer, atr.expired.hudRegionCodes,
@@ -530,19 +530,19 @@ test("HULL plates and the ten-cell BOOST field remain distinct at native screen 
     hullCodes, boosterCodes }) =>
     [name, health, timer, boosterState, hullCodes, boosterCodes]), [
     ["full-hull-no-booster", 10, 0, 0, [5, 5, 5, 5], Array(5).fill(0)],
-    ["full-hull-full-boost", 10, 500, 3, [5, 5, 5, 5],
+    ["full-hull-full-boost", 10, 600, 3, [5, 5, 5, 5],
       [34, 7, 7, 7, 7]],
     // RE-PINNED fix/boss-polish (owner request 2026-10-12): a spent HULL
     // quarter is the HUD's blank (0), as a spent BOOST cell is, no longer the
     // cracked plate (12); the two fields stay disjoint.
-    ["partial-hull-half-boost", 7, 250, 3, [5, 5, 0, 0],
+    ["partial-hull-half-boost", 7, 300, 3, [5, 5, 0, 0],
       [34, 7, 7, 0, 0]],
     ["critical-hull-blinking-boost", 1, 111, 3, [0, 0, 0, 0],
       [34, 7, 0, 0, 0]],
   ]);
 });
 
-test("Rapid Fire lasts 500 active frames and keeps its accepted accelerated burst", () => {
+test("Rapid Fire lasts 600 active frames and keeps its accepted accelerated burst", () => {
   const trace = executeWeaponPickupTrace({ root, artifact: "atr" });
   // RE-PINNED 2026-10-01 (recorded failures review, D1): a burst is 4 PairShots, a Rapid burst 5
   // and a Spread burst 2 fire events, in a pool of 5
@@ -550,25 +550,25 @@ test("Rapid Fire lasts 500 active frames and keeps its accepted accelerated burs
   // pins were for 8, 10 and 8 single shots in a pool of 10.
   assert.deepEqual(trace.normalBurstFrames, [0, 9, 18, 27]);
   assert.deepEqual(trace.rapidBurstFrames, [0, 6, 12, 18, 24]);
-  assert.equal(trace.activeRapidFrames, 500);
-  assert.equal(trace.rapidTimerFrames.length, 500);
+  assert.equal(trace.activeRapidFrames, 600);
+  assert.equal(trace.rapidTimerFrames.length, 600);
   assert.deepEqual(trace.rapidTimerFrames.map(({ timer }) => timer),
-    Array.from({ length: 500 }, (_, index) => 499 - index));
+    Array.from({ length: 600 }, (_, index) => 599 - index));
   assert.deepEqual(trace.rapidTimerFrames[0].hudCodes, [7, 7, 7, 7]);
-  assert.deepEqual(trace.rapidTimerFrames[123].hudCodes, [7, 7, 7, 7]);
-  assert.deepEqual(trace.rapidTimerFrames[124].hudCodes, [7, 7, 7, 0]);
-  assert.deepEqual(trace.rapidTimerFrames[249].hudCodes, [7, 7, 0, 0]);
-  assert.deepEqual(trace.rapidTimerFrames[374].hudCodes, [7, 7, 0, 0]);
-  assert.deepEqual(trace.rapidTimerFrames[375].hudCodes, [7, 0, 0, 0]);
-  assert.deepEqual(trace.rapidTimerFrames[380].hudCodes, [0, 0, 0, 0]);
-  assert.deepEqual(trace.rapidTimerFrames[388].hudCodes, [7, 0, 0, 0]);
-  assert.deepEqual(trace.rapidTimerFrames[499].hudCodes, [0, 0, 0, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[148].hudCodes, [7, 7, 7, 7]);
+  assert.deepEqual(trace.rapidTimerFrames[149].hudCodes, [7, 7, 7, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[299].hudCodes, [7, 7, 0, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[449].hudCodes, [7, 7, 0, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[450].hudCodes, [7, 0, 0, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[464].hudCodes, [0, 0, 0, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[472].hudCodes, [7, 0, 0, 0]);
+  assert.deepEqual(trace.rapidTimerFrames[599].hudCodes, [0, 0, 0, 0]);
   const hudChangeFrames = trace.rapidTimerFrames.filter((record, index, frames) =>
     index === 0 || record.hudCodes.join() !== frames[index - 1].hudCodes.join())
     .map(({ frame }) => frame);
   assert.deepEqual(hudChangeFrames,
-    [0, 124, 249, 375, 380, 388, 396, 404, 412, 420, 428, 436, 444, 452,
-      460, 468, 476, 484, 492]);
+    [0, 149, 299, 450, 464, 472, 480, 488, 496, 504, 512, 520, 528, 536,
+      544, 552, 560, 568, 576, 584, 592]);
   assert.equal(trace.pauseFrames.length, 10);
   assert.equal(trace.pauseFrames.every(({ timer, hudCodes }) =>
     timer === trace.frozenTimer && hudCodes.join() === "7,7,7,7"), true);
@@ -584,7 +584,7 @@ test("Rapid Fire lasts 500 active frames and keeps its accepted accelerated burs
     weapons.player_fighter.rapidFireIntervalFrames, weapons.player_fighter.rapidFireDurationFrames,
     weapons.player_fighter.poolSlots, weapons.player_fighter.speedScanlines,
     weapons.player_fighter.widthHpos, weapons.player_fighter.heightScanlines,
-  ], [4, 5, 2, 9, 6, 500, 5, 6, 1, 2]);
+  ], [4, 5, 2, 9, 6, 600, 5, 6, 1, 2]);
 });
 
 test("packed runtime distinguishes accepted Normal, Rapid and Spread cadence", () => {
@@ -678,10 +678,10 @@ test("Normal and Rapid projectiles render through the PlayerFighter COLPF2 bank"
   assert.deepEqual([
     atr.normalAtSpawn, atr.normalAfterPickup, atr.rapidAtSpawn,
     atr.rapidAfterExpiry, atr.normalAfterExpiry,
-  ], [0x01, 0x01, 0x01, 0x01, 0x01]);
-  assert.equal(atr.rapidTimerAtSpawn, 500);
+  ], [0x01, 0x01, 0x81, 0x81, 0x01]);
+  assert.equal(atr.rapidTimerAtSpawn, 600);
   assert.deepEqual(atr.rendered.map(({ activeRenderId, code, screenCodeAfter }) =>
-    [activeRenderId, code, screenCodeAfter]), [[1, 15, 15], [1, 15, 15], [1, 15, 15]]);
+    [activeRenderId, code, screenCodeAfter]), [[1, 15, 15], [0x81, 15, 15], [1, 15, 15]]);
   assert.deepEqual(atr.rendered.map(({ inverse }) => inverse), [0, 0, 0]);
   assert.equal(new Set(atr.rendered.map(({ glyphCode }) => glyphCode)).size, 1,
     "Normal and Rapid projectiles must use byte-identical glyph geometry");
@@ -753,7 +753,7 @@ test("new game, life loss and Game Over clear RF while a live sector transition 
   assert.deepEqual([
     lifecycle.newGame.qualifiedKillCounter,
     lifecycle.sectorRapid.state, lifecycle.sectorRapid.timer,
-  ], [0, 3, 500]);
+  ], [0, 3, 600]);
   assert.deepEqual(lifecycle.sectorRapid.hudCodes, [7, 7, 7, 7]);
 });
 
@@ -763,5 +763,5 @@ test("release trace CSV exposes the authoritative counter, state, timing and sco
   assert.match(csv, /^artifact,phase,frame,kill,damage_source,projectile_consumed,/);
   assert.match(csv, /atr,KILL_3,0,3,0,1,0,0,0,1,/);
   assert.match(csv, /atr,PICKUP,0,,,0,0,0,0,3,/);
-  assert.match(csv, /atr,RAPID_TIMER,499,,,0,0,0,0,0,/);
+  assert.match(csv, /atr,RAPID_TIMER,599,,,0,0,0,0,0,/);
 });

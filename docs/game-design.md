@@ -1,7 +1,8 @@
 # Void Strike 65 game design
 
 This document defines the player-visible rules of the accepted checkpoint named
-in [STATUS.md](STATUS.md). Technical implementation
+in [STATUS.md](STATUS.md). The timed weapon roles and durations describe the
+M6 owner-smoke candidate. Technical implementation
 belongs in [architecture.md](architecture.md), numeric memory ownership in
 [memory-map.md](memory-map.md), and planned work in
 [plan-realizacji.md](plan-realizacji.md).
@@ -29,13 +30,10 @@ spent quarter vanishes, as a spent `BOOST` cell does (fix/boss-polish, owner
 request 2026-10-12; the boss sector's HUD the same). The plates never blink;
 an empty hull shows the label alone until the respawn's four plates.
 
-While Rapid Fire, Spread Shot, or Shield is active, the ten cells to the right show the
-full `BOOST` label, one blank separator, and four tall, narrow energy cells.
-The bar has four segments above 75% remaining time, three above 50%, two from
-25% through 50%, and one below 25%. Only the last segment blinks in an
-eight-frame visible/eight-frame hidden rhythm. Expiry restores all ten cells
-to their prior blank contents. The optional type glyph is omitted because the
-40-column HUD has exactly ten unclaimed cells and one active booster at a time.
+While Rapid Fire, Spread Shot, or Shield is active, five HUD cells show the
+`B` label and four tall energy cells. The cells step down with the remaining
+charge. The last cell blinks every eight active frames. Expiry restores the
+five backing cells. Shield uses its distinct energy glyph.
 
 - A new game starts with three playable Player Fighters and a full 100% hull.
   **Planned (owner decision K, 2026-09-20):** one extra life after completing
@@ -325,23 +323,25 @@ their timers; life loss, Game Over, and New Game clear them; a live sector
 transition preserves them.
 
 The `BOOST` label and energy bar are driven by the active booster's own timer:
-500 frames for Rapid/Spread or 250 for Shield. Picking up any type immediately
-shows the full ten-cell
+600 frames for Rapid/Spread or 300 for Shield. Picking up any type immediately
+shows the full five-cell
 field with four energy segments; refreshing or replacing an active type also
 returns it to four segments. Pause freezes both the timer and the current blink
 phase.
 
 ### Rapid Fire — implemented
 
-Rapid Fire lasts exactly 500 active PAL frames (10 seconds). It expands the
+Rapid Fire lasts exactly 600 active PAL frames (12 seconds). It expands the
 burst to five PairShots / ten visible impulses, keeps the 12-frame post-burst
 pause, and reduces the in-burst interval from nine frames to six. At most five
 PairShots remain active, and they retain the Player Fighter's established
 colour, mint `$AE` (plasma FX, owner 2026-10-06; it was yellow/gold `$1E`).
+Each Rapid PairShot carries its launch tag until it is retired and deals two
+damage units to an armoured Raider or a Bomber. Other targets use their ordinary hit rules.
 
 ### Spread Shot — implemented
 
-Spread Shot lasts exactly 500 active PAL frames (10 seconds), uses four
+Spread Shot lasts exactly 600 active PAL frames (12 seconds), uses four
 PairShots / eight visible impulses and retains the 12-frame post-burst pause.
 The burst is two fire events at the 28-active-frame interval: it opens with a
 simultaneous left/centre/right volley and then fires a single centre follow-up,
@@ -370,18 +370,20 @@ by one horizontal-position unit every two active frames. The phase comes from
 the existing projectile lifetime, so no extra timer or state array is required.
 All travel upward at the normal Player Fighter speed, use the Player Fighter's
 weapon colour (mint `$AE`), create one collision event, and obey ordinary score
-rules.
+rules. Spread PairShots deal up to two damage to Light fighters during
+ordinary combat, including a delayed hit after the booster is replaced.
+Light boss escorts and boss modules keep their ordinary damage rule.
 
 ### Shield Booster — implemented
 
-Shield lasts exactly 250 active PAL frames (5 seconds), keeps the normal weapon,
+Shield lasts exactly 300 active PAL frames (6 seconds), keeps the normal weapon,
 and uses a separate damage gate rather than extending hit or respawn
 invulnerability. It absorbs at most one valid damage event per frame without
 changing HULL, LIFE, SCORE, the ordinary damage cooldown, hit flash, or HULL-hit
 SFX. Its capsule is the crest tapering to a point, in the shared boost colour
 like every other capsule; the steel-blue/white casing with a black shield
 symbol belonged to the retired character compositor. Its continuous HUD
-bar uses a dense cross-core pattern and exact thresholds 188, 126, and 63; the
+bar uses a dense cross-core pattern and exact thresholds 226, 151, and 76; the
 last segment uses the shared timer's 8+8 blink phase. A solid steel/white Player Fighter
 colour pulse is derived from the same timer and never makes the craft disappear.
 
@@ -775,13 +777,11 @@ section "Decyzje literowe 2026-09-20".
 - **High scores (M).** RAM only — confirms existing behaviour. (The TOP SCORES
   table is never written; the level-summary screen's per-level best is a
   separate save record on the game's own disk, M5a-S2.)
-- **Permanent weapon booster (N).** Collecting it raises the player's weapon
+- **Permanent weapon booster (N), deferred beyond the M6 freeze.** Collecting it raises the player's weapon
   level by one, up to five; collecting the same booster again raises another
   level. The level sets projectile damage, and the player reads his current
   strength off the shot itself **with no HUD**. Dying costs **one** level, not
-  all of them. The other boosters keep working as they do today. No existing
-  booster modifies damage (MEASURED: `src/main.s:4105`), so the level stays
-  one variable rather than a system of composing modifiers.
+  all of them. M6 ships the timed roles documented above.
 - **Booster level signalling (U).** **Shape and sound, not colour.**
   - **Shape.** A thicker or doubled bolt per level. Player projectile glyphs
     are their own bank — 45 glyphs, codes 11-55, ceiling

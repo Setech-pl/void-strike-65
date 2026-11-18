@@ -2913,7 +2913,7 @@ static void dftrace_snapshot_rapid_projectile(DFTraceFrame *frame)
 		unsigned state = MEMORY_mem[dftrace_projectile_active + slot];
 		if (state != 0u && MEMORY_mem[dftrace_projectile_rendered + slot] != 0u)
 			frame->player_fighter_projectiles++;
-		if (state == 1u && MEMORY_mem[dftrace_projectile_rendered + slot] != 0u &&
+		if ((state & 0x80u) != 0u && MEMORY_mem[dftrace_projectile_rendered + slot] != 0u &&
 			MEMORY_mem[dftrace_entity_state + 2u] == 3u) {
 			unsigned address = MEMORY_mem[dftrace_projectile_screen_lo + slot] |
 				(MEMORY_mem[dftrace_projectile_screen_hi + slot] << 8);

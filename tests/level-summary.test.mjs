@@ -69,10 +69,10 @@ const main = (name) => {
 };
 
 // §BW + capital content: checked L2/content reloads follow the level, even on cache hits.
-const checkedReloadSectors = () => ["fighter-capital-l2", "content-module"].flatMap(name => {
-  const run = manifest.overlays.runs.find(r => r.name === name);
-  return Array.from({length: run.sectors}, (_, i) => run.startSector + i);
-});
+const checkedReloadSectors = () => [
+  ...manifest.overlays.runs.filter(run => ["fighter-capital-l2", "content-module"].includes(run.name)),
+  manifest.weaponRoles,
+].flatMap(run => Array.from({ length: run.sectors }, (_, i) => run.startSector + i));
 const READER_BASE = 0xa000;
 const SUMMARY_BASE = 0x0500;
 const LEVEL_BUFFER = 0xa600;
@@ -1299,6 +1299,23 @@ test("AUD-02: a changed byte in the level image is refused before its music play
   assert.equal(played, false, "the damaged image's music player ran");
 });
 
+test("M6 rejects a damaged fighter extension on a cached level before gameplay", () => {
+  const memory = runtimeMemory();
+  const level = manifest.sectorReader.levels[0];
+  memory.set(builtAtr.subarray(atrSectorOffset(level.startSector),
+    atrSectorOffset(level.startSector + level.sectors)), LEVEL_BUFFER);
+  const { address, startSector, sectors } = manifest.weaponRoles;
+  const drive = new Drive({ atr: atrWithFlip(startSector + sectors - 1, 127), trig: fireAfter });
+  const run = startGame(drive, { memory, watch: pc => {
+    assert.ok(pc < address || pc >= address + sectors * 128, "unchecked extension executed");
+  } });
+  assert.equal(run.end, "failure");
+  assert.equal(run.cpu.a, SR_BAD_IMAGE);
+  assert.equal(run.memory[0x86b3], 0);
+  assert.deepEqual(drive.readSectors.slice(-sectors), [224, 225, 226]);
+  assert.ok(!drive.readSectors.includes(manifest.sectorReader.levels[0].startSector));
+});
+
 test("AUD-02: a changed byte in the capital restore run is refused before gameplay starts", () => {
   const memory = runtimeMemory();
   memory[reader("sr_slot_a_overlaid")] = 1;
@@ -1370,8 +1387,8 @@ test("M4 fresh FIRE after level 1 installs level 2 with the run state", () => {
   let polls = 0;
   let held = true;
   const drive = new Drive({ trig: () => held ? 0 : 1 });
-  const carry = { type: 5, lo: 9, hi: 0 };
-  const meter = [28, 8, 0, 0, 0];
+  const carry = { type: 5, lo: 9, hi: 1 }; // 265 frames, before Shield rollover
+  const meter = [28, 8, 8, 8, 8];
   const run = levelEnd(drive, {
     campaignLevel: 1,
     setup: (memory) => {
@@ -1458,12 +1475,13 @@ test("M4 a corrupted campaign run never executes and leaves the pair of modules 
 
 test("M4 failed next images invalidate the cache and discard pending carry", () => {
   const levelTwo = manifest.sectorReader.levels[1];
-  for (const part of ["tail", "head", "fold"]) {
+  for (const part of ["tail", "head", "fold", "roles"]) {
     const drive = new Drive({
-      atr: part === "fold" ? atrWithFlip(levelTwo.startSector + 1, 20) : builtAtr,
+      atr: part === "roles" ? atrWithFlip(manifest.weaponRoles.startSector, 20)
+        : part === "fold" ? atrWithFlip(levelTwo.startSector + 1, 20) : builtAtr,
       trig: fireLate,
     });
-    if (part !== "fold") {
+    if (part === "tail" || part === "head") {
       const shortSector = levelTwo.startSector + (part === "tail" ? 10 : 1);
       const respond = drive.respond.bind(drive);
       drive.respond = frame => {

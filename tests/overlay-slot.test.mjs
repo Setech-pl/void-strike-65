@@ -136,7 +136,7 @@ test("nothing outside the capital group names a label inside slot A", () => {
     return !(owner !== null && (group.has(owner) || inSlot(mainLabels.get(owner) ?? -1)));
   });
   assert.deepEqual(strays.map(({ file, line, owner, target }) =>
-    `${file}:${line} ${owner} -> ${target}`), ["src/hybrid/l2.s:161 l2_island_contact -> visible_hull_sector_row"],
+    `${file}:${line} ${owner} -> ${target}`), ["src/hybrid/l2.s:167 l2_island_contact -> visible_hull_sector_row"],
   "code outside the capital group reaches into slot A without the vector table");
 });
 

@@ -1146,11 +1146,15 @@ summary_level_read:     .byte 0     ; audit-hardening: START GAME reads the leve
 summary_load_l2:
         ldx #OVERLAY_L2
         jsr sector_reader_read_run
-        bcc :+
+        bcs @failed
+        jsr L2_INIT                      ; checks content and the fighter extension
+        bcc @ready
+@failed:
         jmp summary_failed
-:
-        jsr L2_INIT
+@ready:
         lda MUSIC_ACTIVE                ; displaced instruction
+summary_l2_done:
         rts
 
+.export summary_l2_done
         .res $0700 - (* - summary_vectors), $00

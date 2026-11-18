@@ -1352,8 +1352,10 @@ export function executeWeaponPickupLifecycleTrace({ root = defaultRoot, artifact
     const controllerSlot = state >= 3 ? 2 : 1;
     memory[requiredLabel(labels, "ENTITY_STATE") + controllerSlot] = state;
     memory[requiredLabel(labels, "ENTITY_HP") + controllerSlot] = state >= 3 ? 26 : counter;
-    memory[requiredLabel(labels, "ENTITY_TIMER") + controllerSlot] = state === 5 ? 0xfa : 0xf4;
-    memory[requiredLabel(labels, "ENTITY_MOVE_ACCUMULATOR") + controllerSlot] = state === 5 ? 0 : 1;
+    const weapons = manifest.fighterWeapons.player_fighter;
+    const duration = state === 5 ? weapons.shieldDurationFrames : weapons.rapidFireDurationFrames;
+    memory[requiredLabel(labels, "ENTITY_TIMER") + controllerSlot] = duration & 255;
+    memory[requiredLabel(labels, "ENTITY_MOVE_ACCUMULATOR") + controllerSlot] = duration >> 8;
     memory[requiredLabel(labels, "ENTITY_OWNER") + controllerSlot] = 50;
     memory[requiredLabel(labels, "PLAYER_LIFECYCLE")] = lifecycle;
     if (state >= 3) {
@@ -1421,11 +1423,11 @@ export function executeWeaponBoosterHudTrace({ root = defaultRoot, artifact = "a
   });
   const samples = [snapshot("100%")];
   const wanted = new Map([
-    [380, "76%"], [375, "75%"], [255, "51%"], [250, "50%"],
-    [130, "26%"], [125, "25%"], [124, "below-25-visible"],
-    [120, "blink-visible"], [119, "blink-hidden-boundary"], [112, "blink-hidden"],
+    [456, "76%"], [450, "75%"], [306, "51%"], [300, "50%"],
+    [156, "26%"], [150, "25%"], [149, "below-25-visible"],
+    [136, "blink-visible"], [135, "blink-hidden-boundary"], [128, "blink-hidden"],
   ]);
-  while ((memory[timerLow] | memory[timerHigh] << 8) > 112) {
+  while ((memory[timerLow] | memory[timerHigh] << 8) > 128) {
     runRoutine(memory, labels, "update_weapon_booster_active", { x: 3 });
     const timer = memory[timerLow] | memory[timerHigh] << 8;
     if (wanted.has(timer)) samples.push(snapshot(wanted.get(timer)));
@@ -1517,14 +1519,15 @@ export function executeHudPresentationTrace({ root = defaultRoot, artifact = "at
   const frames = [snapshot("full-hull-no-booster")];
   runRoutine(memory, labels, "backup_weapon_booster_hud");
   memory[boosterState] = 3;
-  memory[timerLow] = 0xf4;
-  memory[timerHigh] = 1;
+  const duration = manifest.fighterWeapons.player_fighter.rapidFireDurationFrames;
+  memory[timerLow] = duration & 255;
+  memory[timerHigh] = duration >> 8;
   runRoutine(memory, labels, "show_weapon_booster_hud");
   frames.push(snapshot("full-hull-full-boost"));
 
   memory[health] = 7;
   runRoutine(memory, labels, "update_hud_status");
-  while ((memory[timerLow] | memory[timerHigh] << 8) > 250) {
+  while ((memory[timerLow] | memory[timerHigh] << 8) > duration / 2) {
     runRoutine(memory, labels, "update_weapon_booster_active", { x: 3 });
   }
   frames.push(snapshot("partial-hull-half-boost"));
@@ -1716,13 +1719,14 @@ export function executeSpreadShotTrace({
   const frozenTimer = spreadTimerFrames.at(-1).timer;
   const pauseFrames = Array.from({ length: 10 }, (_, frame) =>
     pickupSnapshot(memory, labels, manifest, { phase: "SPREAD_PAUSE", frame }));
-  for (let frame = 51; frame < 500; frame += 1) {
+  const duration = manifest.fighterWeapons.player_fighter.spreadShotDurationFrames;
+  for (let frame = 51; frame < duration; frame += 1) {
     runRoutine(memory, labels, "update_weapon_booster_active", { x: 4 });
     spreadTimerFrames.push(pickupSnapshot(memory, labels, manifest,
       { phase: "SPREAD_TIMER", frame }));
   }
   const spreadExpired = pickupSnapshot(memory, labels, manifest,
-    { phase: "SPREAD_EXPIRED", frame: 500 });
+    { phase: "SPREAD_EXPIRED", frame: duration });
   triggerDrop(3);
 
   return {
@@ -2442,8 +2446,9 @@ export function executeShieldBoosterTrace({
   const sector = snapshot("sector");
   const boundaries = [];
   const activeUpdateCycles = [];
-  const wanted = new Set([249, 188, 187, 126, 125, 63, 62, 56, 55, 48, 47, 40, 39, 1, 0]);
-  for (let tick = 1; tick <= 250; tick += 1) {
+  const duration = manifest.fighterWeapons.player_fighter.shieldDurationFrames;
+  const wanted = new Set([299, 256, 255, 226, 225, 151, 150, 76, 75, 72, 71, 64, 63, 55, 1, 0]);
+  for (let tick = 1; tick <= duration; tick += 1) {
     const cycles = runRoutine(memory, labels, "update_weapon_booster_active", { x: 5 });
     activeUpdateCycles.push(cycles);
     const timer = memory[timerLow] | memory[timerHigh] << 8;
@@ -2571,7 +2576,8 @@ export function executeShieldBoosterTrace({
   }
   const sameFrame = {
     state: debrisSameFrame.memory[requiredLabel(debrisSameFrame.labels, "ENTITY_STATE") + 2],
-    timer: debrisSameFrame.memory[requiredLabel(debrisSameFrame.labels, "ENTITY_TIMER") + 2],
+    timer: debrisSameFrame.memory[requiredLabel(debrisSameFrame.labels, "ENTITY_TIMER") + 2] |
+      debrisSameFrame.memory[requiredLabel(debrisSameFrame.labels, "ENTITY_MOVE_ACCUMULATOR") + 2] << 8,
     health: debrisSameFrame.memory[fixedStateAddress(debrisSameFrame.labels,
       "BROAD_PLAYER_HEALTH")],
     debrisActive: debrisSameFrame.memory[requiredLabel(debrisSameFrame.labels,

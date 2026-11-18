@@ -653,6 +653,17 @@ const OVERLAY_MENU = 10;
 const OVERLAY_L2 = 11;
 const OVERLAY_CONTENT = 12;
 const OVERLAY_CAMPAIGN = 13;
+const weaponRolesAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/weapon-roles-abi.inc"));
+const weaponRolesAbi = new Map([...weaponRolesAbiInclude.toString().matchAll(
+  /^(WEAPON_ROLES_\w+)\s*=\s*(\$[0-9a-f]+|\d+)$/gmi)].map(([, name, number]) =>
+  [name, Number(number.replace("$", "0x"))]));
+const weaponRolesAddress = weaponRolesAbi.get("WEAPON_ROLES_FIRE");
+const weaponRolesSector = weaponRolesAbi.get("WEAPON_ROLES_SECTOR");
+const weaponRolesSectors = weaponRolesAbi.get("WEAPON_ROLES_SECTORS");
+const weaponRolesCapacity = weaponRolesAbi.get("WEAPON_ROLES_CAPACITY");
+// Reserve the full M6 range, with only the checked fighter run installed here.
+const m6BaseSector = 224;
+const m6ReservedSectors = 14;
 const campaignAddress = 0x5c00;
 const campaignCapacityBytes = 512;
 const campaignSector = 628;
@@ -739,6 +750,7 @@ const diskLayout = Object.freeze({
   saveRecordSector, summaryCodeSector, summaryCodeMaxSectors, summaryArtBaseSector,
   summaryArtSectors: SUMMARY_ART_SECTORS, bossReservationSector, bossReservationSectors,
   campaignSector, campaignReservedSectors,
+  m6BaseSector, m6ReservedSectors,
   bossRegionBaseSector, bossRegionSectors: BOSS_REGION_SECTORS, bossRegionCount,
   // S5-1: the region blocks' reservation (slot F's runs).
   bossBlockBaseSector: BOSS_BLOCK_BASE_SECTOR, bossBlockSectors: BOSS_BLOCK_SECTORS,
@@ -2311,6 +2323,7 @@ async function build() {
       "/project/build/level-def.inc": levelDefInclude,
       "/project/build/enemy-roster.inc": enemyRosterInclude,
       "/project/build/fighter-weapons.inc": fighterWeaponsInclude,
+      "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
       "/project/build/starfield.inc": starfieldInclude,
       "/project/build/menu-music.inc": menuMusicInclude,
       "/project/build/gameplay-music-abi.inc": gameplayMusicAbiInclude,
@@ -2836,6 +2849,7 @@ async function build() {
         path.join(rootDirectory, "src", "hybrid", "level-summary-abi.inc")),
       "/project/build/capital-vectors.inc": Buffer.from(capitalVectorsInclude),
       "/project/build/director-abi.inc": directorAbiInclude,
+      "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
       "/project/build/fighter-weapons.inc": fighterWeaponsInclude,
       "/project/build/entity-effects.inc": entityEffectsInclude,
       "/project/build/capital-hulls.inc": capitalHullsInclude,
@@ -2897,12 +2911,84 @@ async function build() {
   if(!Buffer.from([...capitalHullsAsset.worldScrollRateBytes].map(v=>v*2)).equals(capitalHullsAsset.hullScrollRateBytes))
     throw new Error("L2 requires the same numerator for world and capital hull clocks");
   writeFile(path.join(buildDirectory,"l2-abi.h"),Buffer.from(l2CHeader));
+  const labelInclude = (map, names) => Buffer.from(names.map(name => {
+    const address = map.get(name);
+    if (!Number.isInteger(address)) throw new Error(`Overlay cross-link has no ${name}`);
+    return `${name} = $${address.toString(16)}\n`;
+  }).join(""));
+  const weaponRolesPolicy = await runWasmTool("cc65", {
+    "/project/weapon-roles.c": fs.readFileSync(path.join(rootDirectory, "src/c/weapon-roles.c")),
+  }, ["--cpu", "6502", "-o", "/project/weapon-roles-policy.s", "/project/weapon-roles.c"],
+  ["/project/weapon-roles-policy.s"]);
+  const statsLightHitPin = 0xa3cb;
+  const weaponRolesMain = new Map([...labels,
+    ...parseViceLabels(directorModule.labels.toString()), ["stats_light_hit", statsLightHitPin]]);
+  const weaponRolesModule = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src/hybrid/weapon-roles.s"),
+    configPath: path.join(rootDirectory, "cfg/weapon-roles.cfg"),
+    stem: "weapon-roles", includeDirectories: ["/cc65/asminc"],
+    extraInputs: {
+      "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
+      "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
+      "/project/build/weapon-roles-policy.inc": Buffer.from(
+        weaponRolesPolicy.outputs["/project/weapon-roles-policy.s"].toString().replace(/^\s*\.importzp.*$/gmi, "")),
+      "/project/build/weapon-roles-main.inc": labelInclude(weaponRolesMain, [
+        "allocate_player_fighter_projectile_one", "queue_enemy_damage", "FIGHTER_PROJECTILE_ACTIVE",
+        "ENEMY_ARCHETYPE", "light_hp", "WEAPON_ROLES_TIMER_LO", "WEAPON_ROLES_TIMER_HI",
+        "update_shield_booster_hud", "HUD_BOOSTER_THREE_SEGMENT_MIN",
+        "HUD_BOOSTER_FOUR_SEGMENT_MIN", "weapon_hud_two_segments", "weapon_hud_three_segments", "stats_light_hit",
+      ]),
+      "/project/build/director-abi.inc": directorAbiInclude,
+      "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/l2-abi.inc")),
+      "/project/build/level-summary-abi.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/level-summary-abi.inc")),
+    },
+  });
+  const weaponRolesLabels = parseViceLabels(weaponRolesModule.labels.toString());
+  const weaponRolesBytes = weaponRolesModule.raw.length;
+  if (weaponRolesBytes > weaponRolesCapacity || weaponRolesAddress < starfieldRunAddress + starfieldRuntime.length ||
+      weaponRolesAddress + weaponRolesSectors * 128 > campaignAddress ||
+      weaponRolesSector !== m6BaseSector || weaponRolesSector + weaponRolesSectors > m6BaseSector + m6ReservedSectors ||
+      m6BaseSector + m6ReservedSectors > 240) {
+    throw new Error("M6 fighter extension exceeds its phase allocation");
+  }
+  for (const name of ["FIRE", "HEAVY_HIT", "LIGHT_HIT", "HUD_HIGH", "SHIELD_HUD"]) {
+    if (weaponRolesAbi.get(`WEAPON_ROLES_${name}`) !== weaponRolesLabels.get(`weapon_roles_${name.toLowerCase()}`)) {
+      throw new Error(`M6 weapon role vector moved: ${name}`);
+    }
+  }
+  const weaponRolesDiskRun = {
+    startSector: weaponRolesSector, sectors: weaponRolesSectors, destination: weaponRolesAddress,
+    data: Buffer.concat([weaponRolesModule.raw, Buffer.alloc(weaponRolesSectors * 128 - weaponRolesBytes)]),
+    file: "weapon-roles.bin",
+  };
+  const weaponRolesFold = guardFold(weaponRolesDiskRun.data);
+  for (const [extension, bytes] of [["bin", weaponRolesDiskRun.data], ["map", weaponRolesModule.map],
+    ["lbl", weaponRolesModule.labels], ["lst", weaponRolesModule.listing], ["o", weaponRolesModule.object]]) {
+    writeFile(path.join(buildDirectory, `weapon-roles.${extension}`), bytes);
+  }
+  const weaponRolesReaderPins = new Map([
+    ["sector_reader_read_sectors", 0xa1b7], ["sr_dst", 0xa0], ["sr_sector_lo", 0xbc06],
+    ["sr_sector_hi", 0xbc07], ["sr_sectors_left", 0xbc08],
+  ]);
+  const weaponRolesLoadInclude = Buffer.concat([
+    labelInclude(weaponRolesReaderPins, [...weaponRolesReaderPins.keys()]),
+    Buffer.from(`WEAPON_ROLES_EXPECTED_FOLD = ${(weaponRolesFold.hi << 8) | weaponRolesFold.lo}\n`),
+  ]);
   const l2Compiled = await runWasmTool("cc65", {
     "/project/l2.c": fs.readFileSync(path.join(rootDirectory,"src/c/l2.c")),
     "/project/l2-abi.h": Buffer.from(l2CHeader),
   }, ["--cpu","6502","-Oirs","-o","/project/l2-generated.s","/project/l2.c"], ["/project/l2-generated.s"]);
   let l2Generated=l2Compiled.outputs["/project/l2-generated.s"].toString().replace(/^\s*\.importzp.*$/gmi, "").replace(/^\s*\.import\s+_l2_rate\s*$/gmi, "");
-  l2Generated=l2Generated.replace(/(\.proc\s+_l2_warning_set_timer:)/,(_,proc)=>`.align $100\n${proc}`);
+  l2Generated = l2Generated.replace(/(\.proc\s+_l2_warning_set_timer:)/, (_, proc) => `
+; Cold fighter extension read in the existing warning alignment pad.
+l2_roles_read:
+    jsr sector_reader_read_sectors
+    bcs @failed
+    jmp l2_roles_fold
+@failed:
+    rts
+.align $100
+${proc}`);
   const warningBody=/\.proc\s+_l2_warning_set_timer:[\s\S]*?\.endproc/.exec(l2Generated)?.[0];
   const warningJumps=[...(warningBody??'').matchAll(/^\s*jmp[ \t]+([A-Za-z_]\w*)/gmi)].map(m=>m[1]);
   if(!warningBody || /^\s*(?:ldx|tax|tsx|inx|dex|jsr)\b/mi.test(warningBody) ||
@@ -2934,6 +3020,8 @@ async function build() {
     configPath: path.join(rootDirectory, "cfg/l2.cfg"), stem: "l2", includeDirectories:["/cc65/asminc"],
     extraInputs: { "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory,"src/hybrid/l2-abi.inc")),
       "/project/build/l2-c.inc": Buffer.from(l2Generated),
+      "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
+      "/project/build/weapon-roles-load.inc": weaponRolesLoadInclude,
       "/project/build/m3-l2.bin": directorModule.m3L2Raw,
       "/project/build/l2-main.inc": Buffer.from(l2MainInclude),
       "/project/build/l2-recipes.inc": Buffer.from(l2RecipesInclude),
@@ -3057,11 +3145,6 @@ async function build() {
     "HUD_BOOSTER_BACKING", "HUD_BOOSTER_CELLS",
     "score_bcd_lo", "score_bcd_hi",
   ];
-  const labelInclude = (map, names) => Buffer.from(names.map(name => {
-    const address = map.get(name);
-    if (!Number.isInteger(address)) throw new Error(`Campaign cross-link has no ${name}`);
-    return `${name} = $${address.toString(16)}\n`;
-  }).join(""));
   const campaignModule = await buildResidentModule({
     sourcePath: path.join(rootDirectory, "src/hybrid/campaign.s"),
     configPath: path.join(rootDirectory, "cfg/campaign.cfg"),
@@ -3171,6 +3254,13 @@ async function build() {
   });
   let sectorReaderModule = await linkSectorReader();
   let sectorReaderLabels = parseViceLabels(sectorReaderModule.labels.toString("utf8"));
+  for (const [name, address] of weaponRolesReaderPins) {
+    if (sectorReaderLabels.get(name) !== address) throw new Error(`Weapon roles reader pin moved: ${name}`);
+  }
+  if (sectorReaderLabels.get("stats_light_hit") !== statsLightHitPin) throw new Error("Weapon roles Light hit stat pin moved");
+  if (l2Labels.get("_l2_warning_set_timer") !== 0x1d00 || l2Labels.get("l2_contact") !== 0x19cc) {
+    throw new Error("Weapon roles cold loader moved an L2 entry");
+  }
   for(const [name,pin] of [["sector_reader_blank",0xa03d], ["sector_reader_read_run_inline",0xa124],
     ["sector_reader_report_bad_image",0xa21e], ["sector_reader_failure_screen",0xa0d6]]) {
     if(sectorReaderLabels.get(name)!==pin) throw new Error(`L2 cold cross-link ${name} moved`);
@@ -4711,6 +4801,9 @@ async function build() {
     totalOccupiedSectors: totalTransportSectors } = transport;
   // feat/boss-banners: the boot transport must end before the banner runs'
   // reservation (sector 280), as before the levels' (320).
+  if (totalTransportSectors >= m6BaseSector) {
+    throw new Error(`Boot transport reaches the M6 reservation at sector ${m6BaseSector}`);
+  }
   if (totalTransportSectors >= BANNER_BASE_SECTOR) {
     throw new Error(`boss-banners: the boot transport's ${totalTransportSectors} sectors reach the banner runs at ${BANNER_BASE_SECTOR}`);
   }
@@ -4827,6 +4920,7 @@ async function build() {
     ...summaryDiskRuns.map((run) => ({ startSector: run.startSector, data: run.data })),
     ...bossDiskRuns.map((run) => ({ startSector: run.startSector, data: run.data })),
     { startSector: identitySectorNumber, data: identitySectorData },
+    weaponRolesDiskRun,
   ], { sectorCount: 1040 });
   const runtimeArtifacts = runtimeArtifactSet({ boot: transportPayload, atr });
   const cpuRuntimeTiming = isReviewVariant || twoPmgRaiderPrototype || skipRuntimeMeasurement
@@ -5286,6 +5380,11 @@ async function build() {
     // Roadmap 4.3. The reader and the level buffer are both window residents;
     // the ATR carries each level image as its own sector run and the reader
     // reads it over SIO at START GAME.
+    weaponRoles: {
+      address: weaponRolesAddress, capacityBytes: weaponRolesCapacity, bytes: weaponRolesBytes,
+      startSector: weaponRolesSector, sectors: weaponRolesSectors, file: weaponRolesDiskRun.file,
+      fold: weaponRolesFold,
+    },
     campaign: {
       levelsPerRegion,
       startId: startRun.id,

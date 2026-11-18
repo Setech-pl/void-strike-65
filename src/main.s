@@ -384,6 +384,7 @@ SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 .assert SESSION_SCORE_STATE_END <= $5000, error, "score table, music and muzzle state exceed reclaimed loader RAM"
 
 .include "fighter-weapons.inc"
+.include "weapon-roles-abi.inc"
 
 ; A2 hybrid-ring runtime contract. HUD and divider LMS operands are immutable;
 ; only the rows below the divider participate in the ring. Both display lists
@@ -474,6 +475,7 @@ FIGHTER_PROJECTILE_SPREAD_RIGHT = $20
 FIGHTER_PROJECTILE_SPREAD_LEFT = $40
 FIGHTER_PROJECTILE_SPREAD_DIRECTION_MASK = FIGHTER_PROJECTILE_SPREAD_LEFT|FIGHTER_PROJECTILE_SPREAD_RIGHT
 FIGHTER_PROJECTILE_SPREAD_TYPE_MASK = FIGHTER_PROJECTILE_SPREAD_CENTER|FIGHTER_PROJECTILE_SPREAD_DIRECTION_MASK
+.assert WEAPON_ROLES_RAPID_TAG & (FIGHTER_PROJECTILE_SPREAD_TYPE_MASK | FIGHTER_PROJECTILE_PLAYER_FIGHTER) = 0, error, "Rapid tag must have its own player-shot bit"
 FIGHTER_PROJECTILE_RENDER_ID_SPREAD_CENTER = FIGHTER_PROJECTILE_PLAYER_FIGHTER|FIGHTER_PROJECTILE_SPREAD_CENTER
 FIGHTER_PROJECTILE_RENDER_ID_SPREAD_LEFT = FIGHTER_PROJECTILE_PLAYER_FIGHTER|FIGHTER_PROJECTILE_SPREAD_LEFT
 FIGHTER_PROJECTILE_RENDER_ID_SPREAD_RIGHT = FIGHTER_PROJECTILE_PLAYER_FIGHTER|FIGHTER_PROJECTILE_SPREAD_RIGHT
@@ -680,9 +682,10 @@ HUD_BOOSTER_BLINK_HALF_PERIOD = 8
 HUD_BOOSTER_QUARTER = PLAYER_FIGHTER_RAPID_FIRE_DURATION/4
 HUD_BOOSTER_THREE_SEGMENT_MIN = HUD_BOOSTER_QUARTER*2+1
 HUD_BOOSTER_FOUR_SEGMENT_MIN = HUD_BOOSTER_QUARTER*3+1
-HUD_SHIELD_TWO_SEGMENT_MIN = 63
-HUD_SHIELD_THREE_SEGMENT_MIN = 126
-HUD_SHIELD_FOUR_SEGMENT_MIN = 188
+HUD_SHIELD_QUARTER = PLAYER_FIGHTER_SHIELD_DURATION/4
+HUD_SHIELD_TWO_SEGMENT_MIN = HUD_SHIELD_QUARTER+1
+HUD_SHIELD_THREE_SEGMENT_MIN = HUD_SHIELD_QUARTER*2+1
+HUD_SHIELD_FOUR_SEGMENT_MIN = HUD_SHIELD_QUARTER*3+1
 .assert PLAYER_FIGHTER_RAPID_FIRE_DURATION = PLAYER_FIGHTER_SPREAD_SHOT_DURATION, error, "weapon boosters must share one HUD duration"
 .assert PLAYER_FIGHTER_SPREAD_COOLDOWN = 28, error, "Spread cooldown must retain the further-reduced player-fire cadence"
 .assert PLAYER_FIGHTER_SPREAD_LATERAL_STEP = 1, error, "Spread side step must be one HPOS unit"
@@ -696,8 +699,9 @@ HUD_SHIELD_FOUR_SEGMENT_MIN = 188
 .assert HUD_SCORE_LABEL_OFFSET+11 = GAMEPLAY_SCREEN_COLUMNS, error, "SCORE 00000 must end at HUD column 39"
 .assert HUD_BOOSTER_BACKING+HUD_BOOSTER_CELLS = __BROADSIDE_RUN__, error, "BOOST HUD backing must occupy the final STARFIELD-reservation bytes"
 .assert HUD_BOOSTER_BLINK_HALF_PERIOD = 8, error, "weapon-booster warning must use an 8+8 PAL-frame phase"
-.assert PLAYER_FIGHTER_SHIELD_DURATION = 250, error, "Shield must last exactly 250 active PAL frames"
-.assert HUD_SHIELD_FOUR_SEGMENT_MIN = PLAYER_FIGHTER_SHIELD_DURATION-HUD_SHIELD_TWO_SEGMENT_MIN+1, error, "Shield four-segment threshold changed"
+.assert HUD_SHIELD_QUARTER*4 = PLAYER_FIGHTER_SHIELD_DURATION, error, "Shield must divide into four exact HUD quarters"
+.assert >HUD_BOOSTER_QUARTER = 0 && >(HUD_BOOSTER_THREE_SEGMENT_MIN-1) = 1 && >(HUD_BOOSTER_FOUR_SEGMENT_MIN-1) = 1, error, "weapon-booster thresholds must use the two HUD timer paths"
+.assert >(HUD_SHIELD_FOUR_SEGMENT_MIN-1) = 0, error, "Shield quarters must fit below rollover"
 .assert CH_HUD_BOOSTER_SHIELD = CH_HUD_BOOSTER_FULL+1, error, "Shield HUD glyph must own the formally reserved code 8"
 .assert CH_HUD_BOOSTER_SHIELD+1 = CH_SEPARATOR, error, "Shield HUD glyph must not overlap structural screen codes"
 .export HUD_HULL_LABEL_OFFSET, HUD_HULL_SEGMENTS_OFFSET
@@ -4229,9 +4233,9 @@ update_fighter_projectiles:
 @player_fighter_target:
     jsr entity_player_fighter_projectile_target_with_light
     bcc @player_fighter_next
-    lda #$01
-    ldy #DAMAGE_PLAYER_PROJECTILE
-    jsr queue_enemy_damage
+    lda FIGHTER_PROJECTILE_ACTIVE,x
+    jsr WEAPON_ROLES_HEAVY_HIT
+    nop                          ; retains the fixed collision path addresses
 @player_fighter_free:
     lda #FIGHTER_PROJECTILE_FREE
     sta FIGHTER_PROJECTILE_ACTIVE,x
@@ -4483,8 +4487,9 @@ allocate_player_fighter_projectile:
     ldy ENTITY_STATE+WEAPON_BOOSTER_SLOT
     cpy #WEAPON_PICKUP_STATE_SPREAD
     beq allocate_player_fighter_spread_projectiles
-    lda #FIGHTER_PROJECTILE_PLAYER_FIGHTER
-    jsr allocate_player_fighter_projectile_one
+    jsr WEAPON_ROLES_FIRE
+    nop
+    nop
     bcs play_player_fighter_projectile_sound
 allocate_player_fighter_projectile_rejected:
     rts                         ; C=0 on every path that reaches it
@@ -8476,28 +8481,26 @@ update_hud_status:
 
 ; HUD cells 9-13 are the only presentation bytes owned by an active weapon
 ; booster (journal §BL 2): the B label and four tall energy cells. The 16-bit
-; 500-frame gameplay timer remains authoritative. Most frames take the short
+; 600-frame gameplay timer remains authoritative. Most frames take the short
 ; no-change path; only the energy cells change after activation.
 update_weapon_booster_hud:
     lda ENTITY_STATE+WEAPON_BOOSTER_SLOT
     cmp #WEAPON_PICKUP_STATE_SHIELD
     bne :+
-    jmp update_shield_booster_hud
+    jmp WEAPON_ROLES_SHIELD_HUD
 :
     lda ENTITY_MOVE_ACCUMULATOR+WEAPON_BOOSTER_SLOT
-    beq @low_byte
-    lda ENTITY_TIMER+WEAPON_BOOSTER_SLOT
-    cmp #<(HUD_BOOSTER_FOUR_SEGMENT_MIN-1)
-    bne @finished
+    beq weapon_hud_low_byte
+    jmp WEAPON_ROLES_HUD_HIGH
+weapon_hud_three_segments = *
     lda #CH_SPACE
     sta SCREEN+HUD_BOOSTER_SEGMENTS_OFFSET+3
     rts
-@low_byte:
+    .res 4,0                    ; keep the HUD publication addresses pinned
+weapon_hud_low_byte:
     lda ENTITY_TIMER+WEAPON_BOOSTER_SLOT
-    cmp #<(HUD_BOOSTER_THREE_SEGMENT_MIN-1)
-    beq @two_segments
     cmp #<(HUD_BOOSTER_QUARTER-1)
-    beq @one_segment
+    beq weapon_hud_one_segment
     bcs @finished
     and #(HUD_BOOSTER_BLINK_HALF_PERIOD-1)
     cmp #(HUD_BOOSTER_BLINK_HALF_PERIOD-1)
@@ -8510,11 +8513,12 @@ update_weapon_booster_hud:
     sta SCREEN+HUD_BOOSTER_SEGMENTS_OFFSET
 @finished:
     rts
-@two_segments:
+    .res 4,0                    ; midpoint now reached from the high-byte path
+weapon_hud_two_segments = *
     lda #CH_SPACE
     sta SCREEN+HUD_BOOSTER_SEGMENTS_OFFSET+2
     rts
-@one_segment:
+weapon_hud_one_segment:
     lda #CH_SPACE
     sta SCREEN+HUD_BOOSTER_SEGMENTS_OFFSET+1
     rts
@@ -12520,6 +12524,11 @@ begin_capital_projectile_frame:
 .export entity_effects_erase, entity_effects_update, entity_effects_render
 .export entity_spawn_debris, entity_player_debris_overlap, entity_damage_applied, entity_despawn_debris
 .export entity_begin_sector_complete, entity_complete_scroll_tick
+WEAPON_ROLES_TIMER_LO = ENTITY_TIMER+WEAPON_BOOSTER_SLOT
+WEAPON_ROLES_TIMER_HI = ENTITY_MOVE_ACCUMULATOR+WEAPON_BOOSTER_SLOT
+.export WEAPON_ROLES_TIMER_HI
+.export WEAPON_ROLES_TIMER_LO, HUD_BOOSTER_THREE_SEGMENT_MIN, HUD_BOOSTER_FOUR_SEGMENT_MIN
+.export weapon_hud_two_segments, weapon_hud_three_segments
 .export update_weapon_pickup_active, update_weapon_booster_active
 .export weapon_pickup_collide_player, weapon_pickup_collect
 .export weapon_pickup_record_qualified_kill, weapon_pickup_release, weapon_booster_release

@@ -28,14 +28,14 @@ function boundary(timer) {
   return shield.boundaries.find((sample) => sample.timer === timer);
 }
 
-test("Shield is generated as controller state 5, pickup type 2 and a 250-frame booster", () => {
+test("Shield is generated as controller state 5, pickup type 2 and a 300-frame booster", () => {
   const entities = compileEntityEffects(loadEntityEffectsDefinition(entityPath));
   const include = renderEntityEffectsCa65Include(entities);
   assert.match(include, /WEAPON_PICKUP_STATE_SHIELD = 5/);
   assert.match(include, /WEAPON_PICKUP_TYPE_SHIELD = 2/);
   assert.match(include, /WEAPON_PICKUP_TYPE_COUNT = 3/);
-  assert.equal(manifest.fighterWeapons.player_fighter.shieldDurationFrames, 250);
-  assert.deepEqual([shield.activation.state, shield.activation.timer], [5, 250]);
+  assert.equal(manifest.fighterWeapons.player_fighter.shieldDurationFrames, 300);
+  assert.deepEqual([shield.activation.state, shield.activation.timer], [5, 300]);
 });
 
 test("Shield capsule uses only steel $84, white $0E and black selectors", () => {
@@ -73,16 +73,16 @@ test("ordinary pickup rotation is exactly Rapid Spread Shield Rapid without RNG"
   assert.doesNotMatch(rotation, /rng|RNG|random/);
 });
 
-test("Shield lasts exactly 250 active ticks and restores HUD and PlayerFighter colours on expiry", () => {
-  assert.equal(boundary(1).tick, 249);
-  assert.deepEqual([boundary(1).state, boundary(0).tick, boundary(0).state], [5, 250, 0]);
+test("Shield lasts exactly 300 active ticks and restores HUD and PlayerFighter colours on expiry", () => {
+  assert.equal(boundary(1).tick, 299);
+  assert.deepEqual([boundary(1).state, boundary(0).tick, boundary(0).state], [5, 300, 0]);
   assert.deepEqual(shield.expiry.hudRegion, shield.backing);
   assert.deepEqual([shield.expiry.colpm0, shield.expiry.colpm3], [0x0e, 0x28]);
 });
 
 test("pause freezes timer, HUD and Shield pulse phase", () => {
   assert.equal(shield.paused.length, 16);
-  assert.equal(shield.paused.every((sample) => sample.timer === 250), true);
+  assert.equal(shield.paused.every((sample) => sample.timer === 300), true);
   assert.equal(shield.paused.every((sample) =>
     sample.colpm0 === shield.activation.colpm0 && sample.colpm3 === shield.activation.colpm3), true);
   assert.equal(shield.paused.every((sample) =>
@@ -90,20 +90,20 @@ test("pause freezes timer, HUD and Shield pulse phase", () => {
 });
 
 test("sector transition preserves Shield while lifecycle teardown clears it", () => {
-  assert.deepEqual([shield.sector.state, shield.sector.timer], [5, 250]);
+  assert.deepEqual([shield.sector.state, shield.sector.timer], [5, 300]);
   const lifecycle = executeWeaponPickupLifecycleTrace({ root, artifact: "atr" });
   assert.deepEqual([lifecycle.newGameShield.state, lifecycle.lifeLossShield.state,
     lifecycle.gameOverShield.state], [0, 0, 0]);
-  assert.deepEqual([lifecycle.sectorShield.state, lifecycle.sectorShield.timer], [5, 250]);
+  assert.deepEqual([lifecycle.sectorShield.state, lifecycle.sectorShield.timer], [5, 300]);
 });
 
 test("replacement and reload use the correct duration and restore colours", () => {
   assert.deepEqual(shield.replacements.map(({ state, timer }) => [state, timer]), [
-    [3, 500], [5, 250], [5, 250], [4, 500], [5, 250], [3, 500],
+    [3, 600], [5, 300], [5, 300], [4, 600], [5, 300], [3, 600],
   ]);
   const { cycles: _cycles, ...lastReplacement } = shield.replacements.at(-1);
   assert.deepEqual(lastReplacement, {
-    name: "rapid-replaces-shield", state: 3, timer: 500, colpm0: 0x0e, colpm3: 0x28,
+    name: "rapid-replaces-shield", state: 3, timer: 600, colpm0: 0x0e, colpm3: 0x28,
   });
 });
 
@@ -130,7 +130,7 @@ test("respawn invulnerability remains a separate lifecycle gate", () => {
 
 test("same-frame Shield collection protects later debris and consumes it", () => {
   assert.deepEqual(shield.sameFrame, {
-    state: 5, timer: 250, health: 10, debrisActive: 0, damageApplied: 1,
+    state: 5, timer: 300, health: 10, debrisActive: 0, damageApplied: 1,
   });
 });
 
@@ -157,21 +157,23 @@ test("collision callers retain their consume and impact contracts", () => {
   assert.match(source, /@clamp:[\s\S]+sta player_x[\s\S]+jmp apply_broadside_player_damage/);
 });
 
-test("Shield HUD uses exact 188 126 63 thresholds and a continuous distinct glyph", () => {
-  assert.deepEqual(boundary(188).hudSegments, [8, 8, 8, 8]);
-  assert.deepEqual(boundary(187).hudSegments, [8, 8, 8, 0]);
-  assert.deepEqual(boundary(126).hudSegments, [8, 8, 8, 0]);
-  assert.deepEqual(boundary(125).hudSegments, [8, 8, 0, 0]);
-  assert.deepEqual(boundary(63).hudSegments, [8, 8, 0, 0]);
-  assert.deepEqual(boundary(62).hudSegments, [8, 0, 0, 0]);
+test("Shield HUD uses exact 226 151 76 thresholds and a continuous distinct glyph", () => {
+  assert.deepEqual(boundary(256).hudSegments, [8, 8, 8, 8]);
+  assert.deepEqual(boundary(255).hudSegments, [8, 8, 8, 8]);
+  assert.deepEqual(boundary(226).hudSegments, [8, 8, 8, 8]);
+  assert.deepEqual(boundary(225).hudSegments, [8, 8, 8, 0]);
+  assert.deepEqual(boundary(151).hudSegments, [8, 8, 8, 0]);
+  assert.deepEqual(boundary(150).hudSegments, [8, 8, 0, 0]);
+  assert.deepEqual(boundary(76).hudSegments, [8, 8, 0, 0]);
+  assert.deepEqual(boundary(75).hudSegments, [8, 0, 0, 0]);
   // RE-PINNED M6 stage 1b (journal §BK 1): the HUD's separator is the glyph's first row.
   assert.deepEqual(shield.shieldGlyph, [0x00, 0xc3, 0xdb, 0xff, 0xdb, 0xdb, 0xff, 0xc3]);
 });
 
 test("critical Shield segment has both 8-frame blink phases", () => {
+  assert.deepEqual(boundary(71).hudSegments, [0, 0, 0, 0]);
+  assert.deepEqual(boundary(63).hudSegments, [8, 0, 0, 0]);
   assert.deepEqual(boundary(55).hudSegments, [0, 0, 0, 0]);
-  assert.deepEqual(boundary(47).hudSegments, [8, 0, 0, 0]);
-  assert.deepEqual(boundary(39).hudSegments, [0, 0, 0, 0]);
 });
 
 test("HUD code 8 is formally isolated from generated screens and other HUD symbols", () => {

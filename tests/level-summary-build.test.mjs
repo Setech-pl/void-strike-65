@@ -327,8 +327,12 @@ test("the stat hooks are operand-only in every full segment", () => {
   // The kernel: the publish vector, the PairShot Light hit and the kill refresh.
   const kernel = fs.readFileSync(path.join(root, "src/hybrid/light-kernel.s"), "utf8");
   assert.match(kernel, /light_kernel_vectors:\s*\n(?:\s*;[^\n]*\n)*\s*jmp light_publish/);
-  assert.equal((kernel.match(/jsr SECTOR_READER_STATS_LIGHT_HIT/g) ?? []).length, 1,
-    "only the PairShot hit is a hit; the contact path stays on ENEMY_LIGHT_HIT");
+  assert.equal((kernel.match(/jsr WEAPON_ROLES_LIGHT_HIT/g) ?? []).length, 1,
+    "only the PairShot hit reaches the weapon-role hook");
+  const roles = fs.readFileSync(path.join(root, "src/hybrid/weapon-roles.s"), "utf8");
+  assert.match(roles, /weapon_roles_light_hit:[\s\S]+?jmp stats_light_hit/);
+  assert.match(kernel, /@touch:[\s\S]+?jsr ENEMY_LIGHT_HIT/,
+    "the contact path stays on the original Light hit entry");
   assert.match(kernel, /light_destroyed:[\s\S]*?jsr SECTOR_READER_STATS_KILL[\s\S]*?jmp play_hit_sound/);
   // None of it moved a byte: the kernel and the full segments keep their sizes.
   // RE-POINTED 2026-10-07 (audit-hardening): the kernel's link also carries

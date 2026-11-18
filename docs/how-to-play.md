@@ -39,12 +39,10 @@ what follows is not in v0.3.0.
 - Levels 2 to 12: the twelve-level campaign.
 - The other three bosses: the Void Citadel, the Siege Spine and the Bastion.
   They are built and arrive when the levels that reach them are added.
-- The permanent weapon upgrade.
 - Starting from the furthest level you reached.
 
-Everything below about levels after the first, the other three bosses, the
-weapon upgrade or progress is the design, not v0.3.0. The VOID LANCE is built
-but came after v0.3.0.
+The descriptions below include the campaign design and the M6 candidate's
+timed booster roles. The VOID LANCE and those roles follow v0.3.0.
 
 ## What it is
 
@@ -189,11 +187,14 @@ Pickup capsules appear as you fly. Ordinary weapon capsules are **gold**,
 whatever they carry: one colour that means "upgrade", and one no enemy wears. What a capsule
 carries is in its shape, not its colour.
 
-The weapon upgrade is permanent. Each weapon capsule raises your weapon one level, up
-to five. You can see the level in the shape of your shots and hear it in the
-firing sound.
+- **Rapid Fire** fires faster and deals an extra point of damage per hit to armoured Raiders and Bombers. It lasts 12 seconds.
+- **Spread Shot** fires a wide fan against evasive Light fighters. Its shots deal up to two damage to Lights outside boss fights. It lasts 12 seconds.
+- **Shield** absorbs one hit per frame, including a collision with a Heavy fighter. It lasts 6 seconds.
 
-Dying costs one level. Not all of them.
+The four HUD cells show the remaining charge. Collecting the same type refills
+it, and a different type replaces it. The timer freezes during pause and
+between levels. Surviving the level carries the remaining charge forward.
+Losing a life clears the booster.
 
 A **mint rescue cross** gives one extra life, up to **eight**, without changing
 an active booster. It appears only in open space: each ordinary capsule spawn

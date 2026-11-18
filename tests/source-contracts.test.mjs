@@ -153,7 +153,7 @@ test("current documentation keeps implemented, planned and historical state dist
     runtimeHeadroom, read("docs/memory-map.md")].join("\n");
 
   assert.match(gameDesign, /The gameplay HUD contains `SCORE`, `LIFE`, and `HULL`\./);
-  assert.match(gameDesign, /full `BOOST` label/);
+  assert.match(gameDesign, /`B` label and four tall energy cells/);
   assert.doesNotMatch(gameDesign, /\b(?:ARM|FUEL)\b/);
   assert.match(gameDesign, /Rapid Fire — implemented/);
   assert.match(gameDesign, /Spread Shot — implemented/);

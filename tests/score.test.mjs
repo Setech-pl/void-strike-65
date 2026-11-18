@@ -468,7 +468,10 @@ test("assembled ranking covers empty, regression, middle and new-record insertio
     writeTopScores(memory, scenario.before);
     const { cycles } = insertScore(memory, scenario.score);
     assert.deepEqual(readTopScores(memory), scenario.after, scenario.name);
-    assert.ok(cycles < 600, `${scenario.name} remains bounded`);
+    // RE-BOUNDED 2026-11-18, M4-B: the overlay places from the bottom and moves
+    // three letter columns with the two score columns: worst 683 cycles with
+    // JSR/RTS (was 516), once, on the GAME OVER transition.
+    assert.ok(cycles < 700, `${scenario.name} remains bounded`);
   }
 });
 
@@ -493,7 +496,9 @@ test("equal scores insert after existing equals and move both BCD fields togethe
     },
   });
   assert.deepEqual(readTopScores(memory), [890, 750, 750, 750, 690, 0, 0, 0, 0, 0]);
-  assert.deepEqual(writes.slice(0, 2).map(([address]) => address),
+  // RE-POINTED 2026-11-18, M4-B: the overlay's placement shifts from the
+  // bottom up and stores the candidate last, with its letters.
+  assert.deepEqual(writes.slice(-2).map(([address]) => address),
     [addresses.topLow + 3, addresses.topHigh + 3],
   "candidate must be stored after both existing equal records");
   for (let index = 0; index < writes.length; index += 2) {
@@ -624,8 +629,9 @@ test("assembled TOP formatter renders every RAM record", () => {
   assert.deepEqual(renderedTopScores(memory), expected);
   assert.match(routine("render_frontend_state"),
     /cmp #STATE_TOP_SCORES[\s\S]+jmp draw_top_score_rows/);
+  // RE-POINTED 2026-11-18, M4-B: the HI load is inside draw_top_score_initials.
   assert.match(routine("draw_top_score_rows"),
-    /TOP_SCORE_TABLE_HI,x[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
+    /jsr draw_top_score_initials[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
 });
 
 test("three consecutive games survive SCORE resets and render immediately", () => {

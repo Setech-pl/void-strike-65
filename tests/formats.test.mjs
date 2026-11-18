@@ -125,7 +125,8 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20541,21272,23835,24080,731,245]);   // RE-PINNED M6 stage 1b: the initial block's packed sources 1 B shorter ($5333 / -27 before)
+  // RE-PINNED 2026-11-18, M4-B initials: STARFIELD packs 11 B shorter, so the packed sources end 11 B earlier.
+  ], [20530,21272,23835,24080,742,245]);   // RE-PINNED M6 stage 1b: the initial block's packed sources 1 B shorter ($5333 / -27 before)
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.

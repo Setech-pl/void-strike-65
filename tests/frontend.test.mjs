@@ -250,12 +250,17 @@ test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
   assert.match(source, /top_score_row_template:[\s\S]+CH_FRONT_PIPE\|ANTIC67_COLOR_PF2/);
   assert.match(routine("draw_top_score_rows"), /cpx #10\s+bne @row/);
   assert.match(routine("draw_top_score_rows"), /cpx #\$09\s+beq @ten/);
+  // RE-POINTED 2026-11-18, M4-B: the HI load moved into draw_top_score_initials
+  // (letters in cells 4-6, then the same HI load), a same-width JSR.
   assert.match(routine("draw_top_score_rows"),
-    /TOP_SCORE_TABLE_HI,x[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
+    /jsr draw_top_score_initials[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
+  assert.match(routine("draw_top_score_initials"), /CAMPAIGN_NAMES[\s\S]+lda TOP_SCORE_TABLE_HI,x\s+rts/);
   assert.match(source,
     /TOP_SCORE_RECORD_COUNT\s*=\s*10[\s\S]+draw_top_score_bcd_byte:[\s\S]+CH_FRONT_ZERO/);
-  assert.match(routine("handle_top_scores_input"), /jmp handle_game_over_input/);
-  assert.match(routine("handle_game_over_input"), /lda TRIG0[\s\S]+jmp enter_main_menu/);
+  // RE-POINTED 2026-11-18, M4-B: GAME OVER's input is the checked overlay's
+  // (initials); TOP SCORES keeps the resident FIRE-back body.
+  assert.match(routine("handle_top_scores_input"), /lda TRIG0[\s\S]+jmp enter_main_menu/);
+  assert.match(routine("handle_game_over_input"), /jmp CAMPAIGN_GAME_OVER_INPUT/);
   assert.doesNotMatch(residentSource, /jsr SIOV|initials_entry|save_high_scores/i);
 });
 

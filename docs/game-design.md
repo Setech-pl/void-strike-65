@@ -65,6 +65,11 @@ to their prior blank contents. The optional type glyph is omitted because the
   disk write.** Disk save is backlog. A completed non-zero game is inserted once on the Game Over
   transition; equal scores follow existing equal entries. New Game resets only
   the current score, while a cold program start clears the table.
+- M4-B initials: a placed score (last death or campaign victory) is named on
+  the TOP SCORES screen. FIRE on GAME OVER opens it; UP/DOWN step the open
+  letter A-Z with wrap, FIRE confirms it, and a fresh FIRE after the third
+  letter returns to the menu. Initials are RAM-only, survive New Game and are
+  cleared with the scores by RESET.
 
 ### Combat and scoring
 

@@ -336,6 +336,16 @@ cold RESET clears them together.
   select letters with joystick + single FIRE, check ties/scores and names,
   return to menu, start another game and check RAM lifetime across RESET.
 
+**As built (2026-11-18).** A cc65 placement and editor linked at 844 B
+against the 512-B home, so the bounded recovery is overlay ASM: 212 B of code
+and state plus the 30-B letter table at `$5DE2`, 468/482 B below it. The
+record is placed once at the run's end, as v0.4.0 placed it. Its letters are
+typed in place on the TOP SCORES screen, which FIRE on GAME OVER opens, instead
+of the summary prompt row and GAME OVER footer. A ranked victory reaches GAME
+OVER after its results, because only MAIN MENU and GAME OVER reload the
+frontend data TOP SCORES needs. Unranked terminal results still quit to the
+menu. The rows show rank, score and neighbours with no template text.
+
 ### Gates at each implementation checkpoint
 
 Run the normal computed byte/startup/disk gates, focused tests and full

@@ -69,7 +69,8 @@ test("the blanking costs 9 bytes of the initial block and no sector", () => {
   // RE-PINNED M6 stage 1b (journal §BK 1): the HUD's line after the ring packs
   // the resident runtime one byte shorter: 13,623 -> 13,622 B, the sector count unmoved.
   const HUD_AT_THE_BOTTOM_BYTES = -1;
-  assert.equal(content, 12865);
+  // RE-PINNED 2026-11-18, M4-B initials: STARFIELD's old insert body is a veneer, the letter drawer and a zero pad (same 50 B), which pack 11 B shorter: 12,865 -> 12,854 B, still 101 sectors.
+  assert.equal(content, 12854);
   assert.ok(content <= INITIAL_BLOCK_STOP_BYTES);
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   assert.equal(labels.get("start"), 0x201e);

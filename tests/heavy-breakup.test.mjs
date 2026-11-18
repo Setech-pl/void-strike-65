@@ -485,7 +485,8 @@ test("the rotate gate keeps its pin and M3-H preserves the initial block and are
   // M3-H Phase 0 after L1: the Heavy package adds zero initial-content bytes.
   // 2026-10-30 phase resync: 23 code bytes reuse padding, adding
   // 22 packed bytes over B1 without changing segments or the sector count.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12865);
+  // RE-PINNED 2026-11-18, M4-B initials: STARFIELD's old insert body is a veneer, the letter drawer and a zero pad (same 50 B), which pack 11 B shorter: 12,865 -> 12,854 B, still 101 sectors.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12854);
   assert.equal(manifest.bootSectors, 101);
   // BROADSIDE (extension record 1): the routine replaces zero-pin bytes, so
   // the segment's size, the pin's address and every label after it hold.

@@ -101,8 +101,9 @@ falls through to SELF TEST.
 The game is playable and unfinished. This list is the build in `dist/`.
 
 - **Frontend.** Title loader, main menu, options (sound, music, difficulty),
-  TOP SCORES with ten live records held in RAM, pause, Game Over and exit
-  screens, menu music and an optional gameplay music track.
+  TOP SCORES with ten live records and three-letter initials held in RAM,
+  pause, Game Over and exit screens, menu music and an optional gameplay
+  music track.
 - **The fighter.** Movement across a playfield that reaches the last visible
   PAL scanline, a single-button twin-shot weapon, a hull of ten units shown as
   four plate cells, three lives, a breakup animation and five seconds of

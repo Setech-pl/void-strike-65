@@ -120,7 +120,8 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   assert.ok(r[7].sectorCount<=18);assert.equal(r[8].sectorCount,9);assert.equal(r[10].sectorCount,3);
   // Phase resync uses existing boot-publication padding. Packed content is
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12865);assert.equal(m.l2.usedBytes,1290+167);
+  // RE-PINNED 2026-11-18, M4-B initials: STARFIELD's old insert body is a veneer, the letter drawer and a zero pad (same 50 B), which pack 11 B shorter: 12,865 -> 12,854 B, still 101 sectors.
+  assert.equal(m.transportCapacity.initialBootContentBytes,12854);assert.equal(m.l2.usedBytes,1290+167);
 });
 
 

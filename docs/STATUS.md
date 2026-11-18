@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-02 (v0.4.0 milestone verification complete; owner commit/smoke pending)
+Last update: 2026-11-18 (M4 campaign session A)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,29 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M4 campaign session A — OWNER-SMOKE CANDIDATE
+
+Branch `codex/m4-campaign-loop` starts from `da5dd58` over the v0.4.0
+candidate. Retail START GAME opens level 1 of the 12-level loop. The four
+three-level groups are Breaker, Citadel, Spine and Bastion. M7 owns authored
+replacement levels. The current results screen carries the run forward after
+fresh FIRE, the three region exits call the intermission hook, and the final
+result ranks the four-digit score and returns to the menu.
+
+The checked campaign module fits 256 B at `$5C00`. Reader 1,534 raw / 1,384
+packed, content 1,906 B, summary 1,792 B and boot 213 sectors. The measured
+real-SIO cold frontend poll is 1,401 host frames. Native Spread NORMAL and
+capital-960 peak at 30,465 and 31,161 cycles. Natural 1→2 peaks at 31,077
+and its first installed gameplay frame is 27,437. The EASY four-Light
+control peaks at 32,192, within the 32,568 hard gate. Focused boss wins reach
+4, 7, 10 and the victory prompt from 12. The full test audit is A2/B0/C0
+after focused repairs and reruns. Both shared failures are recorded for M8.
+Release evidence is pending.
+
+Owner play ATRs are under `build/play/vs65-2/`. The short routes were built
+with `--campaign-start=N:sector=6` for N=3,6,9,12. Next task is owner smoke,
+then session B after acceptance. See [M4 step A](plans/m4-campaign.md#5-implementation-and-verification).
 
 ### v0.4.0 milestone — uncommitted release preparation; owner smoke pending
 

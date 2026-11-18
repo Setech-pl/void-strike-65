@@ -1,5 +1,12 @@
 # Plan — budget-1.0: the resource budget from today's `main` to release 1.0
 
+**Note, 2026-11-18.** The remaining M6 allocations in §2 and §3 are
+repriced against M4 A in [the M6 freeze plan](m6-rest.md). The proposal uses
+14 post-menu sectors for the fighter extension, dock and demo, keeps the 256-B
+L2 reserve intact, and budgets no new boot sectors. Timed matchup roles are
+priced separately from the open permanent K1 decision. M7 keeps the 16-sector
+level images and existing boss regions.
+
 **Note, 2026-10-23.** This plan's cumulative table is superseded by the
 [memory/cycles audit](../audits/2026-10-23-memory-cycles.md) §A5/§A6 and the
 owner's [§BU planning direction](../owner-decisions-2026-09-11.md#bu-planning-direction-after-the-memorycycles-audit-2026-10-23).

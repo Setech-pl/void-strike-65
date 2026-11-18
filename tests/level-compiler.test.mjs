@@ -518,7 +518,8 @@ test("levels:check runs the validator alone and the build compiles the authored 
   assert.match(buildSource, /campaignLevels\[id - 1\]\.source/);
   assert.match(buildSource, /levelSourcePath\(bossRegionValue !== null \? 1 : id\)/);
   assert.match(buildSource, /: levelSourceForRun\(run\.id\)\);/);
-  assert.match(buildSource, /: compileLevel\(m3TempoSource\(loadLevelSource\(file\),m3Tempo\?\?"normal"\),\{file,hullAsset:capitalHullsAsset\}\)/);
+  assert.match(buildSource, /source = loadLevelSource\(file\)/);
+  assert.match(buildSource, /: compileLevel\(m3TempoSource\(source,m3Tempo\?\?"normal"\),\{file,hullAsset:capitalHullsAsset\}\)/);
 });
 
 // RE-PINNED at step 2. The step-1 version of this test asserted the OPPOSITE -

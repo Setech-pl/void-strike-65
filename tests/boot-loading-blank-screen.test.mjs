@@ -69,7 +69,8 @@ test("the blanking costs 9 bytes of the initial block and no sector", () => {
   // RE-PINNED M6 stage 1b (journal §BK 1): the HUD's line after the ring packs
   // the resident runtime one byte shorter: 13,623 -> 13,622 B, the sector count unmoved.
   const HUD_AT_THE_BOTTOM_BYTES = -1;
-  assert.equal(content, 12865);
+  // The asteroid pickup hooks add 14 packed bytes within the same boot sectors.
+  assert.equal(content, 12879);
   assert.ok(content <= INITIAL_BLOCK_STOP_BYTES);
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   assert.equal(labels.get("start"), 0x201e);

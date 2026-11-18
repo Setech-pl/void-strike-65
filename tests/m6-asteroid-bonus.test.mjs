@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { compileLevel, defaultHullAsset, SECTOR_ARRAY_OFFSET } from "../scripts/level-compiler.mjs";
+import { compileLevel, defaultHullAsset, LEVEL_CORE_ADDRESS, SECTOR_ARRAY_OFFSET } from "../scripts/level-compiler.mjs";
 import { atrRun, bossGateMemory, call, label, mainAddress, manifest, readLabels } from "./boss-harness.mjs";
 
 const source = JSON.parse(readFileSync(new URL("../assets/levels/level-02.json", import.meta.url)));
@@ -138,4 +138,27 @@ test("checked asteroid pickups score once, expire and clear on death and sector 
   ticks(8);
   assert.deepEqual([m[sector], m[slot], m[type]], [1, 0, 0]);
   assert.ok(m.subarray(plane, plane + 256).every(byte => byte === 0));
+});
+
+test("four asteroid pickups stay inside the descriptor across world-row page boundaries", () => {
+  const rows = [8, 256, 1024, 2032];
+  const bonusPickups = rows.map(row => ({ row, hpos: 124, type: "score" }));
+  const compiled = compile([{ ...bonus, rows: 2040, bonusPickups }, ordinary]);
+  const m = bossGateMemory();
+  m.set(compiled.core, LEVEL_CORE_ADDRESS);
+  m.set(compiled.pages.islands, manifest.asteroidBonus.recordsAddress - 0x46);
+  const main = name => label("main", name);
+  const slot = main("ENTITY_STATE") + 1;
+  const worldRow = readLabels("integration-glue.lbl").get("integration_director_world_row");
+  call(m, label("director", "director_init"));
+  const admitted = [];
+  for (let row = 1; row < 2040; row++) {
+    call(m, worldRow);
+    if (m[slot] !== 0) {
+      admitted.push(row);
+      call(m, main("weapon_pickup_release"));
+    }
+  }
+  assert.deepEqual(admitted, rows);
+  assert.equal(m[readLabels("asteroid-bonus.lbl").get("_bonus_cursor")], 12);
 });

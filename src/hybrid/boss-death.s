@@ -217,7 +217,7 @@ death_entry:
     iny
     cpy #28
     bne @list
-    lda #$42
+    lda #$C2                    ; the HUD, its DLI on 247 (VS65-8 candidate A)
     sta NEXT_LIST+84
     lda #<SCREEN
     sta NEXT_LIST+85
@@ -943,10 +943,19 @@ death_pal3 = *
     inc DLI_INDEX
     pla
     rti
+; The HUD's DLIs, 239 and (VS65-8 candidate A) 247: placed here so the row
+; dispatch still reaches it after the top's width restore.
+death_dli_hud:
+    lda #HUD_COLPF2
+    sta WSYNC
+    sta COLPF2
+    jmp gameplay_dli_hud
 death_dli_top_entry:
     pha
 ; The direct vector avoids a late WSYNC when the crown enters the divider.
 death_dli_top:
+    lda #$3E                    ; VS65-8 A: the width back after vertical blank
+    sta DMACTL
     lda PALETTE3
     sta WSYNC
     sta COLPF3
@@ -984,11 +993,6 @@ death_dli_ring:
     sta DLI_INDEX
     pla
     rti
-death_dli_hud:
-    lda #HUD_COLPF2
-    sta WSYNC
-    sta COLPF2
-    jmp gameplay_dli_hud
 
 .assert >death_dli_top_entry = >death_dli, error, "death DLI atomic vectors need one page"
 

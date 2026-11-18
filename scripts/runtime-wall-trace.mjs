@@ -3563,7 +3563,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, inputDirectory,
       loader_observation_frames: [loaderNearFrame, loaderFarFrame],
     };
     invariant(gameplay.game_state === 6 && gameplay.charset_address === 0x5000 &&
-      gameplay.pm_base === 0x3800 && gameplay.dma_ctl === 0x3e &&
+      gameplay.pm_base === 0x3800 && (gameplay.dma_ctl === 0x3e || gameplay.dma_ctl === 0x3c) &&
       gameplay.nmi_en === 0x80 && gameplay.vdslst === expected.gameplay_dli &&
       // M6 stage 1b: the lists' shared header precedes list A (a list's JMP
       // lands there on line 8; docs/plans/m6-gauges.md §2.2).
@@ -8743,8 +8743,9 @@ function main() {
       sha256: sha256(fs.readFileSync(engineCompactTracePath)),
     },
   };
-  invariant(allRows.every((row) => row.dma_ctl === 0x3e),
-    "Trace observed gameplay DMACTL other than $3E");
+  // VS65-8 candidate A: $3C (width off) from the HUD's line-247 DLI to line 15.
+  invariant(allRows.every((row) => row.dma_ctl === 0x3e || row.dma_ctl === 0x3c),
+    "Trace observed gameplay DMACTL other than $3E / vblank $3C");
   invariant(allRows.every((row) => row.nmi_en === 0x80),
     "Trace observed gameplay NMIEN other than DLI-on $80");
   invariant(allRows.every((row) => row.sound_enabled === 1 && row.music_active === 1),
@@ -8827,16 +8828,16 @@ function main() {
     row.maximum_dlis_per_host_frame);
   invariant(dliSequenceViolations === 0,
     `DLI phase/order violations observed: ${dliSequenceViolations}`);
-  invariant(maximumDlisPerHostFrame <= 2,
-    `More than two gameplay DLIs occurred in one host frame: ${maximumDlisPerHostFrame}`);
+  invariant(maximumDlisPerHostFrame <= 3,
+    `More than three gameplay DLIs (VS65-8 A: 15, 239, 247) occurred in one host frame: ${maximumDlisPerHostFrame}`);
   // M5b-S3 (decision 9): three, and only inside the boss sector.
   const maximumBossDlisPerHostFrame = maxOf(allRows, (row) =>
     row.maximum_boss_dlis_per_host_frame ?? 0);
   const bossRows = allRows.filter((row) => row.boss_state > 0);
   invariant(bossRows.length === 0 ? maximumBossDlisPerHostFrame === 0
-    : maximumBossDlisPerHostFrame === 3,
+    : maximumBossDlisPerHostFrame === 4,
   `The boss sector's host frames saw at most ${maximumBossDlisPerHostFrame} DLIs; ` +
-    `decision 9 is three (${bossRows.length} boss frames)`);
+    `decision 9 is three, plus the HUD's line-247 DLI (VS65-8 A) (${bossRows.length} boss frames)`);
   const integrityCollections = memoryIntegrityRows.filter((row) =>
     (row.events & (1 << 19)) !== 0);
   invariant(integrityCollections.length >= 10,
@@ -9410,7 +9411,7 @@ function main() {
     // (fix/smoke-2026-10-07, owner decision of 2026-10-08): the heaviest frame
     // WITH Director work fits the gates, not "the heaviest frame has some".
     directorHeaviest.held &&
-    dliSequenceViolations === 0 && maximumDlisPerHostFrame === 2 &&
+    dliSequenceViolations === 0 && maximumDlisPerHostFrame === 3 &&
     // AUD-06 (chore/evidence-integrity): every replay's PAL audit holds the
     // documented gates - no miss event, worst fence margin >= 500, DMA-on
     // <= 32,568 - and at least one replay was audited.
@@ -9718,7 +9719,7 @@ function main() {
             paused_host_frames: row.pause_host_frames,
           };
         }),
-        passed: dliSequenceViolations === 0 && maximumDlisPerHostFrame === 2,
+        passed: dliSequenceViolations === 0 && maximumDlisPerHostFrame === 3,
       },
       capital_engine_regression: {
         sessions: engineSessionEvidence,

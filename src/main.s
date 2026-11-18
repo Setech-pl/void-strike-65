@@ -3736,7 +3736,6 @@ copy_hud_glyphs:
     dex
     bne @glyph
     rts
-    .res 2,$EA                  ; M6 stage 1b's size pad (the top separator's loop is 2 B shorter): never executed
 
 ; The HUD follows the ring (240-247); its first scanline is blank (M6 stage
 ; 1b, journal §BL 1: no separator). The first DLI, on the last of the
@@ -3745,27 +3744,36 @@ copy_hud_glyphs:
 ; the HUD's line right after it.
 ; A is the only modified register and is preserved; X and Y remain untouched.
 ; AUD-03 (docs/plans/audit-hardening.md §4): the NMI keeps the interrupted D,
-; and the gameplay score adds run between SED and CLD with this DLI live, so
-; the first thing after the PHA is CLD (the RTI restores D). The routine keeps
-; its size - BROADSIDE holds slot A at a fixed address behind it: phase 0's
-; dead `lda #$00` before its WSYNC went, and a pad byte follows its RTI.
+; and the gameplay score adds run between SED and CLD with this DLI live.
+; Since VS65-8 A the routine has no ADC or SBC (INC is binary in either mode),
+; so D cannot change a write and its CLD went. The routine keeps its end -
+; BROADSIDE holds slot A at a fixed address behind it: it begins two bytes
+; earlier, in M6 stage 1b's old size pad.
+; VS65-8 candidate A (AHRM §4.6, "hi-res last scan line"): with the HUD's
+; ANTIC 2 line on 240-247 and the playfield width on, real ANTIC sends a
+; hi-res pattern instead of vertical sync and a PAL set rolls (Atari800 does
+; not model it). The HUD's instruction now carries a DLI on 247 too. Both HUD
+; DLIs (239 and 247; the boss and boss-death chains reach the same tail) end
+; by writing DMACTL from VCOUNT: $3E on line 240 (no change), $3C on 248 -
+; the playfield width off over vertical blank and sync, PM and list DMA on.
+; The frame's first DLI (line 15) writes $3E back before the divider. VCOUNT
+; tells the HUD DLIs from that one, so the phase byte is the boss chain's.
 gameplay_dli:
     pha
-    cld
     ; Both display lists share one header (M6 stage 1b). Before ANTIC reaches
     ; the fixed divider, continue from the divider - the first byte - of the
     ; selector chosen by the latest A2 rotation. This publishes the
     ; row-table/list swap in the same frame without restarting the header and
-    ; creating an odd third DLI.
-    lda gameplay_dli_phase
-    bne gameplay_dli_sync_hud
-    ; Hardware PAL-frame source. The final-row DLI takes the branch above, so
-    ; the display list produces exactly one token despite having two DLIs.
+    ; creating an odd extra DLI.
+    bit VCOUNT                  ; V: VCOUNT 64+, the HUD's DLIs (239, 247)
+    bvs gameplay_dli_sync_hud
+    ; Hardware PAL-frame source. The HUD DLIs take the branch above, so
+    ; the display list produces exactly one token despite having three DLIs.
     inc PHYSICAL_PAL_FRAME_ID
+    lda #$3E                    ; the playfield width back, on a blank line
+    sta DMACTL
     lda PLAYFIELD_ACTIVE_DLIST_LO
-    clc
-    adc #$00                    ; the divider's offset (it was the HUD's 3 bytes on)
-    sta DLISTL
+    sta DLISTL                  ; the divider is the list's first byte
 gameplay_dli_sync_gameplay = *
     sta WSYNC                   ; a strobe: A's value is not read
 
@@ -3783,14 +3791,11 @@ gameplay_dli_allied_colpf1_load = *    ; operand patched per level by publish_le
     sta COLPF2
     lda #GAMEPLAY_COLPF3
     sta COLPF3
-    inc gameplay_dli_phase
     pla
 profile_gameplay_dli_end = *
     rti
-    .byte $EA                   ; AUD-03's size pad: never executed
 
 gameplay_dli_sync_hud = *
-    lda #$00
     sta WSYNC
 gameplay_dli_hud = *
     lda #>HUD_CHARSET
@@ -3799,10 +3804,13 @@ gameplay_dli_hud = *
     sta COLPF1
     lda #HUD_COLPF2
     sta COLPF2
-    lda #$00
-    sta gameplay_dli_phase
-    ; The active list's own JVB follows this final mode line and publishes its
-    ; base for the next frame; no visible-frame code writes DLISTL.
+    ; VCOUNT 120-121 (lines 240-243) gives $3E, 124-125 (248-251) $3C.
+    lda VCOUNT
+    lsr
+    eor #$02
+    sta DMACTL
+    ; The active list's JMP follows this final mode line; ANTIC fetches it on
+    ; line 8 of the next frame. No visible-frame code writes DLISTL.
 publish_playfield_display_list = gameplay_dli_hud
     pla
 profile_gameplay_dli_hud_end = *
@@ -5951,7 +5959,7 @@ build_playfield_display_list:
 :
     cpy #(PLAYFIELD_DLIST_BYTES-6)
     bne @lms
-    lda #$42                    ; the HUD's line, 240-247, after the ring's DLI
+    lda #$C2                    ; the HUD's line, 240-247, after the ring's DLI; its own DLI on 247 (VS65-8 A)
     sta (dst_ptr),y
     iny
     lda #<SCREEN

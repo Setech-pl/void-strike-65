@@ -8972,10 +8972,13 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 			dftrace_dli_integrity_host_frame = host_frame;
 			dftrace_dli_integrity_count = 0u;
 			dftrace_dli_integrity_complete_frame_seen = 1;
-			dftrace_dli_integrity_expected = boss ? 3u : 2u;
+			/* VS65-8 candidate A: the HUD line's own DLI on 247 is one more, and
+			 * the HUD DLIs are told apart by VCOUNT: the phase byte stays 0 in the
+			 * gameplay chain and counts only the band (0, 1, 0, 0) in the boss. */
+			dftrace_dli_integrity_expected = boss ? 4u : 3u;
 		}
 		if (dftrace_dli_integrity_count >= dftrace_dli_integrity_expected ||
-			phase != dftrace_dli_integrity_count)
+			phase != (boss && dftrace_dli_integrity_count == 1u ? 1u : 0u))
 			++dftrace_dli_sequence_violations;
 		++dftrace_dli_integrity_count;
 		if (boss) {

@@ -2831,23 +2831,6 @@ async function build() {
   for (const run of levelRuns) {
     writeFile(path.join(buildDirectory, `level-${run.id}.bin`), levelImages.get(run.id));
   }
-  // Roadmap 4.6 step 2: the Director reads the core page at LEVEL_CORE_ADDRESS.
-  // On both media the sector reader puts it there as part of the level image;
-  // the runtime HARNESSES install segments from build/, so the page is written
-  // out on its own the way the gameplay music player and the hull block are,
-  // and scripts/runtime-image.mjs places it from the manifest.
-  const startLevelCorePage = Buffer.from(startLevelImage.subarray(
-    LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
-  writeFile(path.join(buildDirectory, "level-core.bin"), startLevelCorePage);
-  // Roadmap 4.6 step 4: the capital resolvers and phase machine read the
-  // HullGeometry page, so the harnesses place it the same way.
-  writeFile(path.join(buildDirectory, "level-geometry.bin"), Buffer.from(
-    startLevelImage.subarray(LEVEL_GEOMETRY_OFFSET, LEVEL_GEOMETRY_OFFSET + LEVEL_GEOMETRY_BYTES)));
-  // Roadmap 4.6 step 5: the Light install and the hostile glyph builder read
-  // the payload page, so the harnesses place it the same way.
-  const startLevelPayloadPage = Buffer.from(startLevelImage.subarray(
-    LEVEL_PAYLOAD_OFFSET, LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES));
-  writeFile(path.join(buildDirectory, "level-payload.bin"), startLevelPayloadPage);
   // Owner decision 2026-11-19 reordered the campaign's level 1 (two SPACE
   // sectors before the capital). The CPU gate's replay below pokes the
   // Director into the source route's sector 3 at world row 1104
@@ -2875,6 +2858,22 @@ async function build() {
     LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
   const replayLevelPayloadPage = Buffer.from(replayLevelImage.subarray(
     LEVEL_PAYLOAD_OFFSET, LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES));
+  // Roadmap 4.6 step 2: the Director reads the core page at LEVEL_CORE_ADDRESS.
+  // On both media the sector reader puts it there as part of the level image;
+  // the runtime HARNESSES install segments from build/, so the page is written
+  // out on its own the way the gameplay music player and the hull block are,
+  // and scripts/runtime-image.mjs places it from the manifest. The pages are
+  // the replay route's, as the CPU gate's: level-01.json's own route on the
+  // default build (the Director and capital harnesses poke its sectors), the
+  // start level on a debug or campaign-start route.
+  writeFile(path.join(buildDirectory, "level-core.bin"), replayLevelCorePage);
+  // Roadmap 4.6 step 4: the capital resolvers and phase machine read the
+  // HullGeometry page, so the harnesses place it the same way.
+  writeFile(path.join(buildDirectory, "level-geometry.bin"), Buffer.from(
+    replayLevelImage.subarray(LEVEL_GEOMETRY_OFFSET, LEVEL_GEOMETRY_OFFSET + LEVEL_GEOMETRY_BYTES)));
+  // Roadmap 4.6 step 5: the Light install and the hostile glyph builder read
+  // the payload page, so the harnesses place it the same way.
+  writeFile(path.join(buildDirectory, "level-payload.bin"), replayLevelPayloadPage);
   // Light multiplicity step 1b (plan §3.1 [C1]): the fourth link. It runs HERE,
   // after main, because the kernel reaches 25 main-link symbols through
   // light-kernel-abi.inc - which is why it cannot live in the Director link,

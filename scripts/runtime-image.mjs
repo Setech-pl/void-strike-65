@@ -165,6 +165,14 @@ export function installRuntimeSegments(memory, rootDirectory, buildDirectory) {
   for (const segment of runtime.segments) memory.set(segment.data, segment.start);
   const directory = buildDirectory ?? path.join(rootDirectory, "build");
   loadCheckedL2(memory, rootDirectory, directory, runtime.manifest);
+  // Owner decision 2026-11-19 reordered campaign level 1 (two SPACE sectors
+  // before the capital). The runtime harnesses poke level-01.json's own route
+  // (its capital in sector 1), as the CPU gate replays it, so the default
+  // build's reference image replaces the checked load's level 1.
+  const reference = path.join(directory, "level-1-reference.bin");
+  if (fs.existsSync(reference)) {
+    memory.set(fs.readFileSync(reference), runtime.manifest.sectorReader.levelBuffer.address);
+  }
   // Isolated gameplay fixtures start after the reader's checked overlay load.
   const campaign = runtime.manifest.campaign?.module;
   if (campaign) memory.set(fs.readFileSync(path.join(directory, campaign.file)), campaign.address);

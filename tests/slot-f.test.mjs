@@ -134,7 +134,8 @@ test("Q9: a changed byte in the region's block is refused at the boss entry (the
 });
 
 test("Q10: every region's boss entry reads its own block, in the sectors the manifest names", () => {
-  for (const [region, level] of [[1, 1], [2, 4], [3, 7], [4, 10]]) {
+  // RE-POINTED feat/m7-boss-rotation (owner 2026-11-19): level k meets boss run k.
+  for (const [region, level] of [[1, 1], [2, 2], [3, 3], [4, 4]]) {
     const entry = runBossEntry({ prepare: (memory) => { memory[0xa603] = level; } });
     assert.equal(entry.end, "main_loop", `region ${region}`);
     const block = manifest.boss.slotF.blocks[region - 1];

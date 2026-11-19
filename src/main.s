@@ -8454,7 +8454,6 @@ apply_player_damage:
     jsr clear_transient_effects
     lda PLAYER_LIVES
     beq :+
-@attract_death_call:
     jsr CAMPAIGN_DEATH
 :
     ; DYING lasts one frame longer than the explosion: the PMG explosion begins
@@ -8473,7 +8472,7 @@ apply_player_damage:
     jmp update_hud_status
 @done:
     rts
-attract_death_call = @attract_death_call
+attract_death_call = :- - 3    ; JSR immediately before the no-lives target
 
 .segment "BROADSIDE"
 ; LIFE retains its single numeric cell. HULL is four low plate glyphs while

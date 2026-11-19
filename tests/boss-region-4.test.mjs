@@ -284,9 +284,11 @@ test("the signals: the core pulses every 16 frames and the column shows exactly 
   assert.ok(shown >= 90, `the column shown on ${shown} of 96 frames`);
   // The column is M3's bits only, from the first line under the band to 239;
   // the beams' (M1 / M2) bits are kept.
-  const missiles = 0x3b00;
+  // VS65-16: main's MISSILES is a logical line's byte, one below the $3B00
+  // page (PMG_Y_SHIFT); lines 1-256 are the whole page.
+  const missiles = main("MISSILES");
   const top = 24 + 5 * 8;
-  for (let y = 0; y < 256; y += 1) {
+  for (let y = 1; y <= 256; y += 1) {
     const m0 = memory[missiles + y] & 0xc0;
     if (y < top || y > 239) assert.equal(m0, 0, `M3 at line ${y}`);
     else assert.ok(m0 !== 0, `no column at line ${y}`);

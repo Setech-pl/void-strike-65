@@ -491,8 +491,9 @@ test("the window: the first rail-gun kill on a side opens that side's bay - the 
 // look at rail-l.png / rail-r.png): a covered cannon's beam starts under the
 // rail's foot, which fills the armour row in front of it - off there, as a
 // locked bay's.
-// BAND_TOP_Y = GAMEPLAY_TOP + 8 = 24.
-const MISSILES = 0x3b00, BEAM_BITS = 0x28, BAND_TOP_Y = 24;
+// BAND_TOP_Y = GAMEPLAY_TOP + 8 = 24. VS65-16: a logical line's byte is
+// main's MISSILES, one below the $3B00 page (PMG_Y_SHIFT).
+const MISSILES = main("MISSILES"), BEAM_BITS = 0x28, BAND_TOP_Y = 24;
 test("the beams: a locked bay's from under its armour, a covered cannon's from under the rail's foot, an open one's from under its muzzle", () => {
   assert.ok(hasRails, "the boss link has no rails (region 2's block code)");
   for (const level of LEVELS) {

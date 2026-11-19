@@ -70,7 +70,7 @@ test('departure hits publish both Bomber hole stages at held Y, then kill and sc
         v[L('_light_token_frame')]=v[0x86];v[L('_light_token')]=1;v[L('_light_rotate_frame')]=(v[0x86]-1)&255;
         call(m,'heavy_breakup_retry');const stage=hp<=2?3-hp:0;
         assert.equal(v[L('M3H_DAMAGE_STAGE')+slot],stage);
-        assert.deepEqual([...v.slice(0x3d00+slot*256+72,0x3d00+slot*256+88)],stages[stage]);
+        assert.deepEqual([...v.slice(L('PLAYER1')+slot*256+72,L('PLAYER1')+slot*256+88)],stages[stage]); // VS65-16: logical rows (PMG_Y_SHIFT)
       } else {
         assert.equal(v[L('ENEMY_MEMBER_STATE')+slot],0);assert.equal(v[L('ENEMY_HP')+slot],0);
         assert.equal(v[L('ENEMY_LIVE_COUNT')],1);assert.equal(v[L('score_bcd_lo')],0x50);

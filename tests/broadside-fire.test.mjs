@@ -443,7 +443,8 @@ function prepareIndependentRasterScene({ owner, slot, ringRotations, position })
     "one scanline above": shell.bottom + 1, "one scanline below": shell.top - 15};
   const playerDmaTop = tops[position] + ATARI800_CAPTURE_FIRST_DMA_SCANLINE;
   memory[labels.get("player_x")] = 124;
-  memory[labels.get("player_y")] = playerDmaTop;
+  // VS65-16: player_y is the logical line; its plane byte is PMG_Y_SHIFT less.
+  memory[labels.get("player_y")] = playerDmaTop + labels.get("PMG_Y_SHIFT");
   memory[0xd000] = 124;
   memory[0xd003] = 124;
   memory[0xd008] = 1;

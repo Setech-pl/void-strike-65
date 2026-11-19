@@ -71,7 +71,7 @@ test('armoured look publishes payload rows and C colour; escort-loop bits do not
     for(const slot of [0,1]) {
       m.memory[L('ENEMY_Y')+slot]=60;m.memory.fill(0,0x3d00+slot*256,0x3e00+slot*256);
       call(m,'draw_enemy_member',{x:slot,a:255});
-      assert.deepEqual([...m.memory.slice(0x3d00+slot*256+60,0x3d00+slot*256+74)],[...payload.slice(0,14)]);
+      assert.deepEqual([...m.memory.slice(L('PLAYER1')+slot*256+60,L('PLAYER1')+slot*256+74)],[...payload.slice(0,14)]); // VS65-16: logical rows (PMG_Y_SHIFT)
     }
     m.memory[L('_heavy_armoured')]=0; // real runway cutoff clears movement, not appearance
     assert.equal(m.memory[L('M3H_BODY_FLAGS')],0x20);
@@ -95,7 +95,8 @@ test('armoured payload planes remain exact through flight, authored hold, hit do
       call(m,'update_enemy');m.cpu.hooks.write=hook;
       for(const slot of [0,1]) {
         const plane=new Uint8Array(256),y=v[L('ENEMY_Y')+slot];
-        if(v[L('ENEMY_MEMBER_STATE')+slot])for(let r=0;r<14;r++)if(y+r>=16&&y+r<240)plane[y+r]=v[0xaba2+r];
+        // VS65-16: logical line y+r is the page's byte y+r less PMG_Y_SHIFT.
+        if(v[L('ENEMY_MEMBER_STATE')+slot])for(let r=0;r<14;r++)if(y+r>=16&&y+r<240)plane[y+r-L('PMG_Y_SHIFT')]=v[0xaba2+r];
         assert.deepEqual(v.slice(0x3d00+slot*256,0x3e00+slot*256),plane,`difficulty${difficulty} frame${f} slot${slot}`);
         if(v[L('ENEMY_MEMBER_STATE')+slot]&&before[slot]===y){held++;assert.equal(writes[slot],0);}
       }
@@ -107,7 +108,11 @@ test('armoured payload planes remain exact through flight, authored hold, hit do
 // Exact 71-B draw_enemy_member from main 7fe9040. Other routine/data addresses
 // stay pinned. This compares real NMOS execution of the old/new body loops,
 // including clipping and self-modified PMG-page selection, in identical RAM.
-const originalDraw=Buffer.from('8e8654dd7a5408accb4ebd785438f950779d01d028f02f20a02da8aecb4ebd4a77858f8a0a0a0a0aaaad865418693d8dc463c010900abd6577c0f0b00999003dc8e8c68fd0ec60','hex');
+// VS65-16: its PLAYER1 operands follow main's row base (one below the page,
+// PMG_Y_SHIFT: adc #>PLAYER1 $3D->$3C, sta PLAYER1,y $3D00->$3CFF), so both
+// loops draw the same rows; every other byte is 7fe9040's.
+const originalDraw=Buffer.from('8e8654dd7a5408accb4ebd785438f950779d01d028f02f20a02da8aecb4ebd4a77858f8a0a0a0a0aaaad865418693d8dc463c010900abd6577c0f0b00999003dc8e8c68fd0ec60'
+  .replace('18693d8d','18693c8d').replace('99003dc8','99ff3cc8'),'hex');
 
 test('H10 clipped body copies equal main on both planes and save eight cycles; idle path is unchanged',()=>{
   for(const shape of [0,2])for(const slot of [0,1])for(const y of [0,2,3,15,16,60,224,226,238,239,240]) {

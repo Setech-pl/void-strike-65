@@ -40,6 +40,11 @@
 #define DFTRACE_PROFILE_COUNT 22u
 #define DFTRACE_PROFILE_DLI_COUNT 2u
 #define DFTRACE_CAPTURE_DMA_Y_OFFSET 8u
+/* src/main.s PMG_Y_SHIFT (VS65-16): since VS65-8 S every playfield and HUD
+ * line is one scanline above the game's logical Y, and the PMG planes moved
+ * with it - a logical line's plane byte is Y - 1. Plane observers index the
+ * physical page and convert the game's logical rows with this shift. */
+#define DFTRACE_PMG_Y_SHIFT 1u
 #define DFTRACE_NEAR_COUNT 4u
 #define DFTRACE_NEAR_CODE 1u
 /* The weapon capsule's entity slot and the height of the window it publishes
@@ -3511,22 +3516,24 @@ static DFTracePhysicalBounds dftrace_bolt_physical_bounds(unsigned slot,
 	pointer = MEMORY_mem[dftrace_broad_row_lo + slot] |
 		((unsigned) MEMORY_mem[dftrace_broad_row_hi + slot] << 8);
 	/* M6 stage 1b (docs/plans/m6-gauges.md §2.2): a list is the divider (byte
-	 * 0), the 27 ring rows (byte 3 on), the HUD's line (byte 84, 240-247) and
-	 * a JMP; the lists' 7-line header is shared, before list A. */
+	 * 0), the 27 ring rows (byte 3 on), the HUD's line (byte 84) and a JMP;
+	 * the lists' 7-line header is shared, before list A. Since VS65-8 S the
+	 * frame enters at the header (lines 8-14), so the divider is line 15 and
+	 * the HUD 239-246: one scanline (DFTRACE_PMG_Y_SHIFT) above M6's. */
 	base = 0x7f00u + display_list_lo;
 	if ((MEMORY_mem[base + 85u] | ((unsigned) MEMORY_mem[base + 86u] << 8)) == pointer) {
-		character_top = 232u;
+		character_top = 232u - DFTRACE_PMG_Y_SHIFT;
 		instruction = base + 84u;
 	}
 	else if ((MEMORY_mem[base + 1u] | ((unsigned) MEMORY_mem[base + 2u] << 8)) == pointer) {
-		character_top = 8u;
+		character_top = 8u - DFTRACE_PMG_Y_SHIFT;
 		instruction = base;
 	}
 	else for (row = 0u; row < DFTRACE_RING_ROWS; ++row) {
 		unsigned address = MEMORY_mem[base + 4u + row * 3u] |
 			((unsigned) MEMORY_mem[base + 5u + row * 3u] << 8);
 		if (address == pointer) {
-			character_top = 16u + row * 8u;
+			character_top = 16u - DFTRACE_PMG_Y_SHIFT + row * 8u;
 			instruction = base + 3u + row * 3u;
 			break;
 		}
@@ -3857,7 +3864,8 @@ static void dftrace_set_gameplay_input(unsigned frame)
         int exact_geometry = dftrace_capital_contact_limit == 32u &&
             (target_owner || dftrace_difficulty == 2u);
 		/* Drive from reconstructed displayed PMG/screen bounds, never BROAD_Y or
-		 * scenario names. player_y remains the PMG DMA index, hence the final +8. */
+		 * scenario names. player_y is the PMG DMA index + DFTRACE_PMG_Y_SHIFT
+		 * (VS65-16), hence the final +8 and the shift on the displayed path. */
 		int target_y = exact_geometry ? 112 : target_owner ? 102 : 112;
 		for (slot = 0u; slot < 3u; ++slot) {
 			unsigned state = MEMORY_mem[dftrace_broad_state + slot];
@@ -3892,7 +3900,8 @@ static void dftrace_set_gameplay_input(unsigned frame)
 							player_top = (int) bolt.top - 14;
 						else
 							player_top = (int) bolt.bottom + 1;
-						target_y = player_top + (int) DFTRACE_CAPTURE_DMA_Y_OFFSET;
+						target_y = player_top + (int) DFTRACE_CAPTURE_DMA_Y_OFFSET +
+							(int) DFTRACE_PMG_Y_SHIFT;
 					}
 				}
 				break;
@@ -5144,7 +5153,8 @@ static unsigned dftrace_broad_pmg_orphan_rows_for_slot(unsigned slot)
 	unsigned mask = 0x0cu << (slot * 2u);
 	unsigned state = MEMORY_mem[dftrace_broad_state + slot];
 	unsigned height = MEMORY_mem[dftrace_broad_state + 21u + slot];
-	unsigned first = MEMORY_mem[dftrace_broad_state + 18u + slot];
+	/* The logical first line's plane byte (VS65-16). */
+	unsigned first = MEMORY_mem[dftrace_broad_state + 18u + slot] - DFTRACE_PMG_Y_SHIFT;
 	for (row = 0u; row < 256u; ++row) {
 		unsigned expected = state != 2u && height != 0u &&
 			row >= first && row < first + height;
@@ -5266,7 +5276,7 @@ static void dftrace_snapshot_broad_transients(DFTraceFrame *frame)
 		unsigned mask = 0x0cu << (slot * 2u);
 		unsigned state = MEMORY_mem[dftrace_broad_state + slot];
 		unsigned height = MEMORY_mem[dftrace_broad_state + 21u + slot];
-		unsigned first = MEMORY_mem[dftrace_broad_state + 18u + slot];
+		unsigned first = MEMORY_mem[dftrace_broad_state + 18u + slot] - DFTRACE_PMG_Y_SHIFT;
 		frame->broad_pmg_orphan_rows[slot] =
 			dftrace_broad_pmg_orphan_rows_for_slot(slot);
 		frame->broad_pmg_missing_rows[slot] = 0u;
@@ -5511,7 +5521,9 @@ static void dftrace_measure_pickup_plane(unsigned *rows, unsigned *row_union,
 		owned[row] = 0u;
 	/* The window the runtime says it is publishing right now. */
 	if (MEMORY_mem[dftrace_entity_screen_hi + DFTRACE_WEAPON_PICKUP_SLOT] != 0u) {
-		unsigned first = MEMORY_mem[dftrace_entity_screen_lo + DFTRACE_WEAPON_PICKUP_SLOT];
+		/* The logical line's plane byte (VS65-16). */
+		unsigned first = MEMORY_mem[dftrace_entity_screen_lo + DFTRACE_WEAPON_PICKUP_SLOT] -
+			DFTRACE_PMG_Y_SHIFT;
 		for (index = 0u; index < DFTRACE_WEAPON_PICKUP_HEIGHT_SCANLINES; ++index)
 			owned[(first + index) & 0xffu] = 1u;
 	}
@@ -5583,7 +5595,9 @@ static void dftrace_snapshot_enemy_pmg_mismatch(DFTraceFrame *frame, int accumul
 		MEMORY_mem[dftrace_lance_beam] != 0u;
 	unsigned spent = reticle != 0u && dftrace_lance_ready != 0u && MEMORY_mem[dftrace_lance_ready] == 0u;
 	for (slot = 0u; slot < 2u; ++slot) {
-		unsigned plane = 0x3d00u + slot * 0x100u;
+		/* Rows are the game's logical lines; a line's byte is one below the
+		 * page's (DFTRACE_PMG_Y_SHIFT, VS65-16). */
+		unsigned plane = 0x3d00u + slot * 0x100u - DFTRACE_PMG_Y_SHIFT;
 		unsigned live = MEMORY_mem[dftrace_enemy_member_state + slot] != 0u;
 		unsigned y = MEMORY_mem[dftrace_enemy_y + slot];
 		unsigned mismatch = 0u;
@@ -5626,7 +5640,7 @@ static void dftrace_snapshot_enemy_pmg_mismatch(DFTraceFrame *frame, int accumul
 		frame->enemy_pmg_mismatch[slot] = mismatch;
 		frame->enemy_pmg_mismatch_row[slot] = first;
 		frame->enemy_pmg_mismatch_writer[slot] = first == DFTRACE_ENEMY_PMG_NO_ROW
-			? 0u : dftrace_enemy_pmg_last_writer[slot][first];
+			? 0u : dftrace_enemy_pmg_last_writer[slot][(first - DFTRACE_PMG_Y_SHIFT) & 0xffu];
 	}
 }
 
@@ -8828,13 +8842,17 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	 * therefore completed and Y is still the effective PMG row.  Retain the
 	 * exact production writer for every missile byte without changing guest
 	 * code or sampling only the final framebuffer. */
-	if (dftrace_previous_pc != 0u && MEMORY_mem[dftrace_previous_pc] == 0x99u &&
-		MEMORY_mem[(dftrace_previous_pc + 1u) & 0xffffu] == 0x00u) {
-		unsigned page = MEMORY_mem[(dftrace_previous_pc + 2u) & 0xffffu];
+	/* VS65-16: the row bases are one byte below the pages (PMG_Y_SHIFT), so
+	 * the writer is keyed by the effective address's plane byte. */
+	if (dftrace_previous_pc != 0u && MEMORY_mem[dftrace_previous_pc] == 0x99u) {
+		unsigned address = (MEMORY_mem[(dftrace_previous_pc + 1u) & 0xffffu] |
+			((unsigned) MEMORY_mem[(dftrace_previous_pc + 2u) & 0xffffu] << 8)) +
+			(y_register & 0xffu);
+		unsigned page = (address >> 8) & 0xffu;
 		if (page == 0x3bu)
-			dftrace_pmg_last_writer[y_register & 0xffu] = dftrace_previous_pc;
+			dftrace_pmg_last_writer[address & 0xffu] = dftrace_previous_pc;
 		else if (page == 0x3du || page == 0x3eu)
-			dftrace_enemy_pmg_last_writer[page - 0x3du][y_register & 0xffu] =
+			dftrace_enemy_pmg_last_writer[page - 0x3du][address & 0xffu] =
 				dftrace_previous_pc;
 	}
 	dfwatch_track(pc, x_register, y_register);

@@ -1385,8 +1385,10 @@ test("lethal Interceptor contact updates HUD, uses one death event, and reaches 
 // respawn sequence publishes into. PLAYER0/PLAYER3 are the two halves of one
 // PlayerFighter image; a second simultaneous image in either plane is the
 // regression this covers.
-const PLANE_P0 = 0x3c00;
-const PLANE_P3 = 0x3f00;
+// VS65-16: a plane's byte for logical line y is main's PLAYERn + y, one
+// below the page (PMG_Y_SHIFT): S moved the playfield up and PMG with it.
+const PLANE_P0 = labels.get("PLAYER0");
+const PLANE_P3 = labels.get("PLAYER3");
 const HPOSP0 = 0xd000;
 const HPOSP3 = 0xd003;
 const COLBK = 0xd01a;
@@ -2180,16 +2182,17 @@ test("every canonical Raider death avoids character effects without changing sco
     memory[addresses.enemyY] = 88;
     memory[addresses.scoreLo] = 0x42;
     memory[addresses.scoreHi] = 0x07;
-    memory.fill(0xff, 0x3d00 + 88, 0x3d00 + 102);
-    memory.fill(0xff, 0x3e00 + 88, 0x3e00 + 102);
+    const planeP1 = labels.get("PLAYER1"), planeP2 = labels.get("PLAYER2");   // VS65-16: logical rows
+    memory.fill(0xff, planeP1 + 88, planeP1 + 102);
+    memory.fill(0xff, planeP2 + 88, planeP2 + 102);
     runRoutine(memory, "resolve_enemy_damage");
     assert.deepEqual([
       memory[addresses.enemyActive], memory[addresses.fighterExplosionTimer + 1],
       memory[addresses.effectActiveMask], memory[addresses.effectActiveCount],
       memory[addresses.effectPending], memory[addresses.scoreLo], memory[addresses.scoreHi],
     ], [2, 24, 0, 0, 0, scoreLo, 0x07], `damage source ${sourceId}`);
-    assert.ok(memory.subarray(0x3d00 + 88, 0x3d00 + 102).every((value) => value === 0));
-    assert.ok(memory.subarray(0x3e00 + 88, 0x3e00 + 102).every((value) => value === 0xff),
+    assert.ok(memory.subarray(planeP1 + 88, planeP1 + 102).every((value) => value === 0));
+    assert.ok(memory.subarray(planeP2 + 88, planeP2 + 102).every((value) => value === 0xff),
       "killing P1 must not erase the live P2 PMG page");
     assert.deepEqual([
       memory[addresses.fighterExplosionX + 1], memory[addresses.fighterExplosionY + 1],

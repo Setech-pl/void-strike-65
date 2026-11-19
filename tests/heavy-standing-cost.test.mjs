@@ -30,7 +30,9 @@ const L = (name) => {
 };
 
 const FRAME_COUNTER = 0x86;
-const PLANE = [0x3d00, 0x3e00];
+// VS65-16: a plane's byte for logical line y is main's PLAYERn + y, one
+// below the page (PMG_Y_SHIFT): S moved the playfield up and PMG with it.
+const PLANE = [L("PLAYER1"), L("PLAYER2")];
 const HPOS = [0xd001, 0xd002];
 const GAMEPLAY_TOP = 16;
 const GAMEPLAY_BOTTOM = 240;

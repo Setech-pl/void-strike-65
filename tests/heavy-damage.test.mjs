@@ -15,9 +15,11 @@ function formation(shape=0,{difficulty=2,armoured=true}={}) {
   v[L('_heavy_archetype_offset')]=shape===2?36:0;v[L('_heavy_escort_offset')]=255;
   call(m,'reset_enemy');return m;
 }
+// The expected page: logical line y+i (clipped to 16-239) is byte y+i less
+// PMG_Y_SHIFT since VS65-16 (S moved the playfield up a scanline, PMG with it).
 function plane(rows,y) {
-  const p=new Uint8Array(256);
-  for(let i=0;i<rows.length;i++)if(y+i>=16&&y+i<240)p[y+i]=rows[i];
+  const p=new Uint8Array(256),shift=L('PMG_Y_SHIFT');
+  for(let i=0;i<rows.length;i++)if(y+i>=16&&y+i<240)p[y+i-shift]=rows[i];
   return p;
 }
 function schedule(m,{rotate=false,token=true}={}) {

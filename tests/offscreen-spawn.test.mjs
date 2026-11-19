@@ -27,8 +27,10 @@ const ENTITY_GAMEPLAY_TOP = GAMEPLAY_TOP + 8;
 const HEAVY_HEIGHT = 14;
 const BOMBER_HEIGHT = 16;
 const DEBRIS_HEIGHT = 8;
-const PLAYER1 = 0x3d00;
-const PLAYER2 = 0x3e00;
+// VS65-16: a plane's byte for logical line y is main's PLAYERn + y, one
+// below the page (PMG_Y_SHIFT): S moved the playfield up and PMG with it.
+const PLAYER1 = labels.get("PLAYER1");
+const PLAYER2 = labels.get("PLAYER2");
 const PLAYER_HEALTH = 0x4e5d;
 // Byte offsets into enemy_archetypes[], which is what heavy_archetype_offset
 // carries since roadmap 4.6 step 2.

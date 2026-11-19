@@ -38,6 +38,9 @@ const PRIOR = 0xd01b, SIZEM = 0xd00c, HPOSM0 = 0xd004, COLPF3 = 0xd019, WSYNC = 
 const AUDF2 = 0xd202, AUDC2 = 0xd203, AUDF3 = 0xd204, AUDC3 = 0xd205;
 // The missile plane: PMG_BASE + $300 (src/main.s); pinned against the source below.
 const MISSILES = 0x3b00;
+// VS65-16: a logical line's byte is main's MISSILES label, one below the
+// page (PMG_Y_SHIFT): S moved the playfield up a scanline and PMG with it.
+const MISSILE_ROWS = label("main", "MISSILES");
 const LASERS = 4;
 const OFF = 0, WARN = 1, BEAM = 2;
 const PLAYER_ALIVE = 0, PLAYER_DYING = 1, PLAYER_RESPAWN_INVULNERABLE = 2;
@@ -166,9 +169,9 @@ test("B2: the install writes M1's and M2's columns from the lens core, COLPM1 / 
     "slot 1's twins are not lasers 0 and 1");
   const top = B2_LINE(region1.modules[emitter]);
   assert.equal(B2_LINE(region1.modules[byName.get("emitter-r")]), top);
-  for (let line = 0; line < 256; line += 1) {
+  for (let line = 1; line <= 256; line += 1) {                 // VS65-16: lines 1-256 are the page
     const expected = line >= top && line < 240 ? 0x28 : 0x00;    // M1's and M2's left bits, never M0's or M3's
-    assert.equal(memory[MISSILES + line], expected, `missile plane line ${line}`);
+    assert.equal(memory[MISSILE_ROWS + line], expected, `missile plane line ${line}`);
   }
 });
 
@@ -195,8 +198,8 @@ test("the laser count per tier: region 1 on level 1 has 1; the fixture has 2 on 
   // RE-POINTED (B2): M1's and M2's bits from the highest lens core down, for
   // whichever laser takes them; M0's and M3's never.
   const top = Math.min(...[0, 1, 2, 3].map((i) => B2_LINE(fixture.modules[laser(four, "module", i)])));
-  for (let line = 0; line < 240; line += 1) {
-    assert.equal(four[MISSILES + line], line >= top ? 0x28 : 0x00, `tier 4 plane line ${line}`);
+  for (let line = 1; line < 240; line += 1) {                  // VS65-16: line 0 is not in the page
+    assert.equal(four[MISSILE_ROWS + line], line >= top ? 0x28 : 0x00, `tier 4 plane line ${line}`);
   }
 });
 

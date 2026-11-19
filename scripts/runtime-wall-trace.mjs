@@ -62,10 +62,10 @@ const rootDirectory = path.resolve(scriptDirectory, "..");
 let buildDirectory = path.join(rootDirectory, "build", "runtime-wall-trace");
 const reportPath = path.join(rootDirectory, "docs", "runtime-wall-trace.json");
 const headerPath = path.join(scriptDirectory, "atari800-wall-trace.h");
-// The boss band's first line and the lasers' static missile plane (src/hybrid/boss.s
-// BAND_TOP_Y = GAMEPLAY_TOP + 8, LASER_MISSILES).
+// The boss band's first line (src/hybrid/boss.s BAND_TOP_Y = GAMEPLAY_TOP + 8);
+// the lasers' missile rows are main's MISSILES label (LASER_MISSILES): since
+// VS65-16 a logical line's byte, one below the $3B00 page (PMG_Y_SHIFT).
 const BOSS_BAND_TOP_Y = 24;
-const LASER_MISSILE_PLANE = 0x3b00;
 const PAL_FRAME_CYCLES = 35_568;
 // Roadmap 4.3 plan §10.3: a two-sector load that takes far longer than this
 // means the wait primitive is wrong rather than the budget being tight. The
@@ -4616,7 +4616,7 @@ function main() {
         const bays = railRegion?.rails?.sides?.map((side) => side.bay);
         if (bays?.every((bay) => bay !== undefined) && railRegion.hangar !== undefined) {
           const cell = (column, row) => `0x${(BOSS_BAND_A_ADDRESS + row * BOSS_BAND_COLUMNS + column).toString(16)}`;
-          const planeLine = (row) => `0x${(LASER_MISSILE_PLANE + BOSS_BAND_TOP_Y + 8 * row).toString(16)}`;
+          const planeLine = (row) => `0x${(labels.get("MISSILES") + BOSS_BAND_TOP_Y + 8 * row).toString(16)}`;
           addressEnvironment.DFTRACE_BAY_L_CELL = cell(bays[0].x, bays[0].armourRow);
           addressEnvironment.DFTRACE_BAY_R_CELL = cell(bays[1].x, bays[1].armourRow);
           addressEnvironment.DFTRACE_BAY_DOORS_CELL = cell(railRegion.hangar.doorsX, railRegion.hangar.doorsRow);

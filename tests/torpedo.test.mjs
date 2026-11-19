@@ -20,7 +20,10 @@ import { bossLevel, call, label, manifest, placeBand, regionOf, runBossEntry } f
 const lbl = (name) => label("boss", name);
 const main = (name) => label("main", name);
 const TRIG0 = 0xd010, STICK0 = 0xd300, UP = 0x01;
-const HPOSP1 = 0xd001, HPOSP2 = 0xd002, P0 = 0x3c00, P1 = 0x3d00, P2 = 0x3e00;
+const HPOSP1 = 0xd001, HPOSP2 = 0xd002;
+// VS65-16: a plane's byte for logical line y is main's PLAYERn + y, one
+// below the page (PMG_Y_SHIFT): S moved the playfield up and PMG with it.
+const P0 = main("PLAYER0"), P1 = main("PLAYER1"), P2 = main("PLAYER2");
 const SHIP_Y = 200;
 const lance = manifest.boss.lance;
 const torpedo = lance.torpedo;

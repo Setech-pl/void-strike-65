@@ -125,7 +125,7 @@ export function acceptedShotsStartFireSound(rows) {
 const CAPITAL_SHELL_VISIBLE_SCANLINES = 6; // src/capital-player-collision.s
 const PLAYER_VISIBLE_WIDTH_HPOS = 16;      // src/main.s
 const PLAYER_COLLISION_LAST_ROW = 14;      // src/main.s
-const PMG_DMA_CAPTURE_Y_OFFSET = 8;        // src/main.s: player_y is the PMG DMA index
+const PMG_DMA_CAPTURE_Y_OFFSET = 8;        // src/main.s: player_y is the logical line (VS65-16: PMG byte + 1)
 
 /* "Damage occurred with a final-raster hitbox intersection." Both boxes are in
  * final-raster scanlines, the space the production collision decides in since

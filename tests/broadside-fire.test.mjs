@@ -1460,8 +1460,10 @@ test("assembled capital-engine animation is an atomic deterministic 8+8 PAL puls
 });
 
 test("optimized PlayerFighter PMG keeps horizontal pixels and clears only the departed vertical row", () => {
-  const player0 = 0x3c00;
-  const player3 = 0x3f00;
+  // VS65-16: a plane's byte for logical line y is main's PLAYERn + y, one
+  // below the page (PMG_Y_SHIFT): S moved the playfield up and PMG with it.
+  const player0 = labels.get("PLAYER0");
+  const player3 = labels.get("PLAYER3");
   const stick0 = 0xd300;
   const trig0 = 0xd010;
   const hposp0 = 0xd000;
@@ -1812,9 +1814,11 @@ test("player hits retain only the PlayerFighter and damage flash, never a world-
     runAssembledRoutine(memory, "clear_pmg");
     runAssembledRoutine(memory, "draw_player");
     const player_fighterBefore = playerBoundsFromPmg(memory);
+    // VS65-16: the drawn rows are the logical player_y less PMG_Y_SHIFT.
+    const shift = labels.get("PMG_Y_SHIFT");
     assert.deepEqual(player_fighterBefore, {
-      left: playerX, right: playerX + 15, top: playerTop, bottom: playerTop + 14,
-      dma_top: playerY, dma_bottom: playerY + 14, size_code: 1,
+      left: playerX, right: playerX + 15, top: playerTop - shift, bottom: playerTop + 14 - shift,
+      dma_top: playerY - shift, dma_bottom: playerY + 14 - shift, size_code: 1,
     });
 
     runAssembledRoutine(memory, "render_capital_shell_overlays");

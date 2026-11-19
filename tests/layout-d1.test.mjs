@@ -192,7 +192,9 @@ test("the ATR preserves full A2, GLUE lifecycle, ENTITY_CODE, DIRECTOR and guard
   // RE-PINNED M6 stage 1b (docs/plans/m6-gauges.md §2.2): the list builder
   // writes the shared header, the HUD's line after the ring and a JMP (5 of
   // the A2 pad's bytes).
-  assert.equal(sha256(a2), "49b3dc1aa6adf475ea12218fe27422a155531c269f6f38564cfce4074497ae63");
+  // RE-PINNED VS65-16 (PMG_Y_SHIFT): erase_enemy_departing_row's two plane
+  // operands are main's row bases, $3D00/$3E00 -> $3CFF/$3DFF (4 bytes).
+  assert.equal(sha256(a2), "897a75c3c639909d91551d809691a770ef20b5894a806341b37ef9b2d84fe7bf");
   for (const artifact of ["atr"]) for (const fill of [0xa5, 0x5a]) {
     const staged = stageArtifact(artifact, fill);
     assert.equal(sha256(staged.sourceA2), sha256(a2), `${artifact} staged A2`);

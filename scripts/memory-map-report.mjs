@@ -479,7 +479,9 @@ function collectRows(build) {
 
   // Display memory and hand-placed resident state.
   const pmg = sym("PMG_BASE");
-  add(sym("MISSILES"), pmg + 0x7ff, "state", "PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`)", "resident", "src/main.s `PMG_BASE`");
+  // VS65-16: MISSILES is a logical line's row base, one byte below the page
+  // (PMG_Y_SHIFT); the DMA RAM is the page itself, PMG_BASE + $300.
+  add(pmg + 0x300, pmg + 0x7ff, "state", "PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`)", "resident", "src/main.s `PMG_BASE`");
   add(sym("SCREEN"), sym("CHARSET") - 1, "state", "screen: HUD prefix, divider, frontend screen RAM", "resident", "src/main.s `SCREEN`");
   add(sym("CHARSET"), sym("CHARSET") + 0x3ff, "state", "gameplay charset", "resident", "src/main.s `CHARSET`");
   add(sym("FRONTEND_CHARSET"), sym("FRONTEND_CHARSET") + 0x3ff, "state", "frontend charset", "resident", "src/main.s `FRONTEND_CHARSET`");

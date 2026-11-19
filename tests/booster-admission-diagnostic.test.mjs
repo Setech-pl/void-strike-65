@@ -114,7 +114,9 @@ test("pickup admission coexists with slot-0 debris and publishes the 16-row PMG"
   image.fill(0, 0xd000, 0xd020);
   run(image, "publish_fighter_pickup_pmg");
   assert.equal(image[labels.get("ENTITY_SCREEN_HI") + 1], 1);
-  const dmaStart = 0x3f00 + image[labels.get("ENTITY_SCREEN_LO") + 1];
+  // VS65-16: ENTITY_SCREEN_LO is the logical line; its byte is main's PLAYER3
+  // row base + the line (one below the page, PMG_Y_SHIFT).
+  const dmaStart = labels.get("PLAYER3") + image[labels.get("ENTITY_SCREEN_LO") + 1];
   assert.equal([...image.subarray(dmaStart, dmaStart + 16)].filter(Boolean).length, 16,
     "the Rapid capsule is sixteen PLAYER3 rows");
   assert.equal([...image.subarray(0x3f00, 0x4000)].filter(Boolean).length, 16,
@@ -156,12 +158,15 @@ test("capital freezes pending, releases active, and preserves the slot-2 booster
   // capital sector takes it -- and it is now stronger than it was, because the
   // missile plane it used to read has a second writer (the broadside warning
   // marks) while PLAYER3 in OPEN has none.
-  image.fill(0xff, 0x3f28, 0x3f38);
+  // VS65-16: lines 40-55 are the bytes from main's PLAYER3 row base + 40
+  // (one below the page, PMG_Y_SHIFT): $3F27-$3F36.
+  const capsuleRows = labels.get("PLAYER3") + 40;
+  image.fill(0xff, capsuleRows, capsuleRows + 16);
   run(image, "weapon_pickup_clear_sector");
   assert.equal(image[state + 1], 0);
   assert.equal(image[mask], 1);
   assert.equal(image[count], 1);
   assert.equal(image[state + 2], 3);
   assert.equal(image[timer + 2], 0xf4);
-  assert.equal([...image.subarray(0x3f28, 0x3f38)].every((value) => value === 0), true);
+  assert.equal([...image.subarray(capsuleRows, capsuleRows + 16)].every((value) => value === 0), true);
 });

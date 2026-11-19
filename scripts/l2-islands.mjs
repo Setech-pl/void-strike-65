@@ -41,6 +41,16 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
       alliedSequence.subarray(first, last).some(tag => tag > 3)) {
    failDock('three plain allied combat modules must be clear of turrets');
   }
+  const descriptor = ISLAND_DESCRIPTORS_OFFSET + sector * 2;
+  const spansStart = ISLAND_SPANS_OFFSET + bytes[descriptor];
+  const spansEnd = spansStart + bytes[descriptor + 1] * ISLAND_RECORD_BYTES;
+  for (let at = spansStart; at < spansEnd; at += ISLAND_RECORD_BYTES) {
+   const [start, end, tag] = bytes.subarray(at, at + 3);
+   const shift = bytes.readInt8(4 + (tag >> 6));
+   // The widest island on HARD is capped at HPOS 108 before its shift.
+   // A ship clearing the dock lip sweeps HPOS 84 through 99.
+   if (start < last && first < end && 108 + shift < 100) failDock('an island blocks the bay mouth');
+  }
   // Clear columns 3–8. The full 16-HPOS fighter enters at X=60–68
   // and exits when its left edge reaches X=84.
   bytes.set([sector + 1, first, last, 3, 84, 68], DOCK_OFFSET);

@@ -3,6 +3,8 @@
 .include "l2-main.inc"
 .include "weapon-roles-abi.inc"
 .include "weapon-roles-load.inc"
+.include "repair-dock-abi.inc"
+.include "repair-dock-load.inc"
 .segment "L2"
 l2_start:
     jmp l2_init
@@ -18,7 +20,7 @@ _l2_rate = L2_SCROLL_RATE
 .export _l2_rate
 .assert _l2_rate = L2_SCROLL_RATE, lderror, "L2 cached rate ABI moved"
 l2_init:
-    jmp l2_rearm
+    jmp l2_content_load
     jmp l2_space
 l2_brake_before_enemy:
     jsr l2_content_brake
@@ -130,17 +132,14 @@ l2_contact:
     lda player_x
     cmp #168
     bcs @base
-    clc
-    adc #(PLAYER_VISIBLE_WIDTH_HPOS-1)
-    cmp #88
+    cmp #(88-(PLAYER_VISIBLE_WIDTH_HPOS-1))
     bcc @base
     jsr l2_island_contact
 @base:
     lda player_x
     cmp #(CORRIDOR_LEFT_HPOS+4)
     bcc @edge
-    adc #(PLAYER_COLLISION_WIDTH-2)
-    cmp #(CORRIDOR_RIGHT_HPOS-4)
+    cmp #(CORRIDOR_RIGHT_HPOS-4-(PLAYER_COLLISION_WIDTH-1))
     bcs @edge
     sec
     rts
@@ -228,6 +227,7 @@ l2_island_contact:
 
 
 l2_draw_row:
+l2_draw_call:
     jsr l2_original_row
     lda #0
     ldy #9
@@ -293,6 +293,14 @@ l2_commit_row:
     dey
     bpl @copy
     rts
+
+l2_dock_boundary:
+    lda allied_collision_boundaries,y
+    rts
+l2_dock_fold:
+    lda #<DOCK_EXPECTED_FOLD
+    ldy #>DOCK_EXPECTED_FOLD
+    jmp CONTENT_GUARD_COMPARE
     .align $100                 ; all indexed geometry/art tables stay within a page
 l2_part_offsets: .byte 0,6,12,18,24,30
 l2_recipe_offsets: .byte 0,36,72
@@ -310,9 +318,6 @@ l2_right: .byte 0
 l2_end_column: .byte 0
 l2_fill: .byte 0
 .include "l2-c.inc"
-; Checked load + INIT is the only re-arm point after a phase overwrite.
-l2_rearm:
-    jmp l2_content_load                   ; load guard cleared it before the checked run
 l2_space:
     ldx DIFFICULTY_SETTING
     lda _l2_normal_rates,x
@@ -323,6 +328,7 @@ l2_space:
     bne l2_store_hook_hi            ; always nonzero; share the cold store/return
 .assert >integration_update_enemy <> 0, error, "L2 SPACE tail requires a nonzero resident page"
 l2_enter:
+l2_enter_call:
     jsr _l2_c_enter                 ; C decides/initializes the capital geometry
     lda #<L2_BRAKE
     sta profile_after_player+1
@@ -443,12 +449,14 @@ l2_content_brake:
 l2_content_load:
     ldx #12
     jsr l2_checked_content_and_roles
-    bcc :+
-    rts                         ; return the failure to the summary transaction
-    .res 2,0
-:
+    bcs @failed
+    jsr l2_checked_dock
+    bcs @failed
     inc L2_VALID
     jmp l2_space
+@failed:
+    rts                          ; return failure to the summary transaction
+l2_rearm = l2_content_load
 ; Only called by the checked reader for content after L2 passed its checksum.
 l2_content_fold:
     lda #<CONTENT_EXPECTED_FOLD
@@ -460,7 +468,7 @@ l2_content_fold:
 ; both for this fixed descriptor. No hot caller reaches the adapter.
 l2_checked_content_and_roles:
     jsr $A006
-    bcs @failed
+    bcs l2_run_failed
     sta sr_sector_hi
     lda #WEAPON_ROLES_SECTOR
     sta sr_sector_lo
@@ -471,7 +479,7 @@ l2_checked_content_and_roles:
     lda #>WEAPON_ROLES_FIRE
     sta sr_dst+1
     jmp l2_roles_read
-@failed:
+l2_run_failed:
     rts
 l2_roles_end:
 .assert l2_roles_end-l2_checked_content_and_roles <= 31, error, "L2 roles adapter exceeds unallocated tail"
@@ -490,11 +498,31 @@ l2_asteroid_row:
     jmp ASTEROID_BONUS_ROW
 @done:
     rts
+l2_asteroid_end:
+
+; The checked roles read ended just before sector 227, with sector high and
+; the fold both zero. Off-level and legacy pages skip the extra wire reads.
+l2_checked_dock:
+    sta sr_dst                    ; A=0 from guard_compare
+    lda DOCK_DATA
+    beq l2_run_failed             ; on this path carry is still clear
+    lda #>DOCK_INSTALL
+    sta sr_dst+1
+    lda #DOCK_SECTORS
+    sta sr_sectors_left
+    jsr sector_reader_read_sectors
+    bcs l2_run_failed
+    jsr l2_dock_fold
+    bcs l2_run_failed
+    jmp DOCK_INSTALL
+.assert DOCK_SECTOR = WEAPON_ROLES_SECTOR+WEAPON_ROLES_SECTORS, error, "Dock run no longer follows roles"
 l2_end:
 .assert l2_asteroid_row = L2_ASTEROID_ROW, lderror, "asteroid row gate moved"
-.assert l2_end-l2_asteroid_row <= 24, error, "L2 asteroid veneer exceeds allocation"
+.assert l2_asteroid_end-l2_asteroid_row <= 24, error, "L2 asteroid veneer exceeds allocation"
 .export l2_content_fold
 .export l2_start,l2_end,l2_interval,l2_draw_row,l2_contact,l2_island_contact,l2_commit_row,l2_recipes
 .export l2_space,l2_enter,l2_rearm
+.export l2_draw_call,l2_enter_call,l2_original_row,l2_dock_boundary,l2_checked_dock
+.assert l2_dock_boundary = L2_DOCK_BOUNDARY, lderror, "Dock edge veneer moved"
 .assert l2_start = L2_INIT, lderror, "L2 ABI moved"
 .assert l2_end <= $2000-256, lderror, "L2 spends post-1.0 reserve"

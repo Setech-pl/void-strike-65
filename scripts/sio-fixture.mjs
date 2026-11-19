@@ -194,4 +194,5 @@ export function loadCheckedL2Image(memory, atr, labels, levelId=1) {
   cpu.x=11;call(0xa006);
   if(cpu.p&nmos6502Flags.carry)throw Error("checked L2 fixture rejected disk run");
   call(0x1900);
+  if(cpu.p&nmos6502Flags.carry)throw Error("checked L2 fixture rejected level extension");
 }

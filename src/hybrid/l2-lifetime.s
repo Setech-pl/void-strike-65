@@ -12,8 +12,8 @@ l2_invalidate:
     sta $5EF1
     lda #0
     sta $86B4                       ; resident cached scroll numerator
-    sta $86B3                       ; invalid until the checked run's INIT
-    rts
+    jmp l2_drop_dock
+    .byte 0                         ; retain the checked reader's guard pin
 .assert l2_disarm = $8656, lderror, "L2 disarm pin moved"
 l2_load_guard:
     cpx #11                         ; OVERLAY_L2, cross-link checked
@@ -53,6 +53,19 @@ campaign_load_guard:
 @failed:
     rts
 .assert campaign_load_guard = $8696, lderror, "Campaign load guard moved"
+; Both the ordinary vector and boss vectors use other pages. Keep A=0 for
+; the boss entry and preserve X for the checked reader's directory selector.
+l2_drop_dock:
+    sta $86B3                       ; invalid until the checked run's INIT
+    lda $3663                       ; CAPITAL_VECTOR_HULL_CONTACT + 2
+    cmp #$52                        ; DOCK_CONTACT page
+    bne :+
+    lda #$75                        ; handle_player_hull_contact page
+    sta $3663
+:
+    lda #0
+    rts
+.export l2_drop_dock
     .res 96-(*-l2_pin_start),0
 l2_valid: .byte 0
 .assert l2_valid = $86B3, lderror, "L2 validity pin moved"

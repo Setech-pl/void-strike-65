@@ -7,7 +7,8 @@
     {"key": "bastion", "hullStyle": 4, "summaryArt": 4, "steel": 132}
   ],
   "levels": [
-    {"id": 1, "region": "breaker", "source": "level-01.json"},
+    {"id": 1, "region": "breaker", "source": "level-01.json",
+      "repairDock": {"sector": 1, "row": 144}},
     {"id": 2, "region": "breaker", "source": "level-01.json",
       "openingSector": {
         "kind": "space", "subtype": "asteroid", "rows": 200,

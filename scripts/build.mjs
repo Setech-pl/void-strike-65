@@ -2,7 +2,8 @@ import {m3TempoSource} from './m3-tempo.mjs';
 import {compileHeavyDamage,renderHeavyDamageInclude} from "./heavy-damage.mjs";
 import crypto from "node:crypto";
 import {islandRecipeBytes, ISLAND_RECORD_BYTES, ISLAND_DESCRIPTORS_OFFSET,
-  ISLAND_SPANS_OFFSET, ISLAND_LOOKUP_OFFSET} from "./l2-islands.mjs";
+  ISLAND_SPANS_OFFSET, ISLAND_LOOKUP_OFFSET, DOCK_OFFSET, DOCK_BYTES,
+  ISLAND_REPLACEMENT_OFFSET, ISLAND_RECIPE_BYTES} from "./l2-islands.mjs";
 import {loadCheckedL2Image} from "./sio-fixture.mjs";
 import { buildBossDeath } from "./boss-death-build.mjs";
 import fs from "node:fs";
@@ -667,6 +668,15 @@ const OVERLAY_CONTENT = 12;
 const OVERLAY_CAMPAIGN = 13;
 const weaponRolesAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/weapon-roles-abi.inc"));
 const asteroidBonusAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/asteroid-bonus-abi.inc"));
+const dockAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/repair-dock-abi.inc"));
+const dockAbi = new Map([...dockAbiInclude.toString().matchAll(
+  /^(DOCK_\w+)\s*=\s*(\$[0-9a-f]+|\d+)$/gmi)].map(([, name, number]) =>
+  [name, Number(number.replace("$", "0x"))]));
+const dockAddress = dockAbi.get("DOCK_INSTALL");
+const dockSector = dockAbi.get("DOCK_SECTOR");
+const dockSectors = dockAbi.get("DOCK_SECTORS");
+const dockData = LEVEL_BUFFER_ADDRESS + 0x700 + DOCK_OFFSET;
+const dockRecipe = LEVEL_BUFFER_ADDRESS + 0x700 + ISLAND_REPLACEMENT_OFFSET;
 const weaponRolesAbi = new Map([...weaponRolesAbiInclude.toString().matchAll(
   /^(WEAPON_ROLES_\w+)\s*=\s*(\$[0-9a-f]+|\d+)$/gmi)].map(([, name, number]) =>
   [name, Number(number.replace("$", "0x"))]));
@@ -2746,6 +2756,8 @@ async function build() {
     if (openingSector !== undefined) {
       source = { ...source, level: run.id, sectors: [openingSector, ...source.sectors] };
     }
+    const repairDock = levelDebugId === null ? campaignLevels[run.id - 1].repairDock : undefined;
+    if (repairDock !== undefined) source = { ...source, repairDock };
     return [run.id, levelDebugId === 2 && levelDebugSector === 5
       ? compileLevel(heavySmokeLevelSource(source,levelDebugId,levelDebugSector),
         {file,hullAsset:capitalHullsAsset})
@@ -3068,7 +3080,7 @@ ${proc}`);
     map:directorModule.map, listing:Buffer.concat([directorModule.abiListing,directorModule.listing,directorModule.lifecycleListing])};
   for (const [ext,data] of [["bin",contentModule.raw],["map",contentModule.map],["lbl",contentModule.labels],["lst",contentModule.listing]])
     writeFile(path.join(buildDirectory,`content-module.${ext}`),data);
-  const l2MainNames=["game_state","player_shape","CHARSET","PLAYER_VISIBLE_WIDTH_HPOS","profile_after_player","corridor_phase","HULL_DRAW_ROW_LO","CORRIDOR_PHASE_HI","draw_hull_row","DIFFICULTY_SETTING","CAPITAL_SECTOR_STATE","player_x","player_y","visible_hull_sector_row","apply_broadside_player_damage","dst_ptr","PREPARED_HULL_ROW","GAMEPLAY_DIVIDER_SCREEN","integration_update_enemy",
+  const l2MainNames=["game_state","player_shape","CHARSET","PLAYER_VISIBLE_WIDTH_HPOS","profile_after_player","corridor_phase","HULL_DRAW_ROW_LO","CORRIDOR_PHASE_HI","draw_hull_row","DIFFICULTY_SETTING","CAPITAL_SECTOR_STATE","player_x","player_y","visible_hull_sector_row","apply_broadside_player_damage","dst_ptr","PREPARED_HULL_ROW","GAMEPLAY_DIVIDER_SCREEN","integration_update_enemy","allied_collision_boundaries",
     "BROADSIDE_SCREEN_TOP","PLAYER_COLLISION_LAST_ROW","PLAYER_COLLISION_WIDTH","CAPITAL_HULL_GLYPH_BASE",
     "CAPITAL_HULL_ENEMY_SURFACE_BASE","CAPITAL_HULL_SECTOR_MODULE_COUNT","CORRIDOR_LEFT_HPOS","CORRIDOR_RIGHT_HPOS"];
   const l2MainInclude=l2MainNames.map(name=>{
@@ -3080,11 +3092,14 @@ ${proc}`);
   const l2RecipesInclude="    .byte "+[...islandRecipeBytes()].join(",")+"\n";
   writeFile(path.join(buildDirectory,"l2-main.inc"),Buffer.from(l2MainInclude));
   writeFile(path.join(buildDirectory,"l2-recipes.inc"),Buffer.from(l2RecipesInclude));
-  const l2Module = await buildResidentModule({
+  const linkL2 = (fold) => buildResidentModule({
     sourcePath: path.join(rootDirectory, "src/hybrid/l2.s"),
     configPath: path.join(rootDirectory, "cfg/l2.cfg"), stem: "l2", includeDirectories:["/cc65/asminc"],
     extraInputs: { "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory,"src/hybrid/l2-abi.inc")),
       "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
+      "/project/build/repair-dock-abi.inc": dockAbiInclude,
+      "/project/build/repair-dock-load.inc": Buffer.from(
+        `DOCK_DATA = ${dockData}\nDOCK_EXPECTED_FOLD = ${fold}\n`),
       "/project/build/director-abi.inc": directorAbiInclude,
       "/project/build/l2-c.inc": Buffer.from(l2Generated),
       "/project/build/weapon-roles-abi.inc": weaponRolesAbiInclude,
@@ -3094,9 +3109,65 @@ ${proc}`);
       "/project/build/l2-recipes.inc": Buffer.from(l2RecipesInclude),
       "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir,"asminc/longbranch.mac")) },
   });
+  const initialL2 = await linkL2(0);
+  const initialL2Labels = parseViceLabels(initialL2.labels.toString());
+  const capitalContactVector = lightKernelAddress + LIGHT_KERNEL_VECTORS.length * 3 +
+    CAPITAL_VECTORS.findIndex(([name]) => name === "CAPITAL_VECTOR_HULL_CONTACT") * 3;
+  if (capitalContactVector + 2 !== 0x3663 || labels.get("handle_player_hull_contact") !== 0x757a ||
+      dockAddress !== 0x5200 || dockAddress + dockSectors * 128 !== 0x5400 ||
+      dockSector !== weaponRolesSector + weaponRolesSectors ||
+      dockSector + dockSectors > m6BaseSector + m6ReservedSectors ||
+      BONUS_PICKUP_OFFSET + BONUS_PICKUP_BYTES !== DOCK_OFFSET ||
+      ISLAND_REPLACEMENT_OFFSET + ISLAND_RECIPE_BYTES > ISLAND_LOOKUP_OFFSET) {
+    throw new Error("M6 repair dock exceeds its phase, level data or disk allocation");
+  }
+  const dockSymbols = new Map([...labels, ...initialL2Labels, ["DOCK_DATA", dockData],
+    ["DOCK_RECIPE", dockRecipe], ["DIRECTOR_SECTOR", l2Constants.L2_SECTOR_INDEX],
+    ["L2_SPACE", 0x191c], ["CAPITAL_VECTOR_HULL_CONTACT", capitalContactVector]]);
+  const dockCNames = ["DOCK_DATA", "DIRECTOR_SECTOR", "BROAD_PLAYER_HEALTH",
+    "PLAYER_HEALTH_UNITS", "PLAYER_LIFECYCLE", "player_x"];
+  const dockCompiled = await runWasmTool("cc65", {
+    "/project/repair-dock.c": fs.readFileSync(path.join(rootDirectory, "src/c/repair-dock.c")),
+    "/project/repair-dock.h": Buffer.from(dockCNames.map(name =>
+      `#define ${name} ${dockSymbols.get(name)}u\n`).join("")),
+  }, ["--cpu", "6502", "-Oirs", "-o", "/project/repair-dock-c.s", "/project/repair-dock.c"],
+  ["/project/repair-dock-c.s"]);
+  const dockModule = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src/hybrid/repair-dock.s"),
+    configPath: path.join(rootDirectory, "cfg/repair-dock.cfg"),
+    stem: "repair-dock", includeDirectories: ["/cc65/asminc"],
+    extraInputs: {
+      "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
+      "/project/build/repair-dock-c.inc": Buffer.from(
+        dockCompiled.outputs["/project/repair-dock-c.s"].toString().replace(/^\s*\.importzp.*$/gmi, "")),
+      "/project/build/repair-dock-abi.inc": dockAbiInclude,
+      "/project/build/repair-dock-main.inc": labelInclude(dockSymbols, [
+        ...dockCNames, "DOCK_RECIPE", "l2_recipes", "l2_enter_call", "L2_SPACE",
+        "l2_draw_call", "l2_dock_boundary", "_l2_c_enter", "l2_space",
+        "CAPITAL_VECTOR_HULL_CONTACT", "handle_player_hull_contact", "player_y",
+        "PLAYER_COLLISION_LAST_ROW", "update_hud_status", "BROADSIDE_SCREEN_TOP",
+        "visible_hull_sector_row", "l2_original_row", "corridor_phase", "CORRIDOR_PHASE_HI",
+        "dst_ptr", "CH_SPACE", "CAPITAL_HULL_ALLIED_PROW_EDGE_CODE", "HULL_DRAW_ROW_LO",
+        "HULL_DRAW_ROW_HI", "PLAYER_X_MIN", "allied_collision_boundaries",
+      ]),
+    },
+  });
+  if (dockModule.raw.length > dockAbi.get("DOCK_BUDGET")) throw new Error("M6 repair dock byte gate failed");
+  const dockDiskRun = {
+    startSector: dockSector, sectors: dockSectors, destination: dockAddress,
+    data: Buffer.concat([dockModule.raw, Buffer.alloc(dockSectors * 128 - dockModule.raw.length)]),
+    file: "repair-dock.bin",
+  };
+  const dockFold = guardFold(dockDiskRun.data);
+  for (const [extension, data] of [["bin", dockDiskRun.data], ["map", dockModule.map],
+    ["lbl", dockModule.labels], ["lst", dockModule.listing], ["o", dockModule.object]]) {
+    writeFile(path.join(buildDirectory, `repair-dock.${extension}`), data);
+  }
+  const l2Module = await linkL2((dockFold.hi << 8) | dockFold.lo);
   for (const [extension, data] of [["bin",l2Module.raw],["map",l2Module.map],
     ["lbl",l2Module.labels],["lst",l2Module.listing]]) writeFile(path.join(buildDirectory,`l2.${extension}`),data);
   const l2Labels = parseViceLabels(l2Module.labels.toString());
+  if (!l2Module.labels.equals(initialL2.labels)) throw new Error("Repair dock fold moved linked L2 labels");
   const l2Used = l2Labels.get("l2_end") - 0x1900;
   for(const [name,pin] of [["profile_after_player",0x5eef],["integration_update_enemy",0x3114],["pin_sector_reader_blank",0xa03d]]) {
     const actual=labels.get(name) ?? (name==="pin_sector_reader_blank"?0xa03d:undefined);
@@ -4989,6 +5060,7 @@ ${proc}`);
     ...bossDiskRuns.map((run) => ({ startSector: run.startSector, data: run.data })),
     { startSector: identitySectorNumber, data: identitySectorData },
     weaponRolesDiskRun,
+    dockDiskRun,
   ], { sectorCount: 1040 });
   const runtimeArtifacts = runtimeArtifactSet({ boot: transportPayload, atr });
   const cpuRuntimeTiming = isReviewVariant || twoPmgRaiderPrototype || skipRuntimeMeasurement
@@ -5457,6 +5529,12 @@ ${proc}`);
       address: bonusAddress, capacityBytes: bonusCapacity, bytes: bonusModule.raw.length,
       recordsAddress: LEVEL_BUFFER_ADDRESS + 0x700 + BONUS_PICKUP_OFFSET,
       recordBytes: BONUS_PICKUP_BYTES,
+    },
+    repairDock: {
+      address: dockAddress, bytes: dockModule.raw.length, capacityBytes: dockSectors * 128,
+      startSector: dockSector, sectors: dockSectors, file: dockDiskRun.file, fold: dockFold,
+      descriptorAddress: dockData, descriptorBytes: DOCK_BYTES,
+      recipeAddress: dockRecipe, recipeBytes: ISLAND_RECIPE_BYTES,
     },
     ...(godMode ? { godMode: true } : {}),
     campaign: {

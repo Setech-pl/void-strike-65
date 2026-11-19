@@ -36,7 +36,7 @@ attract_start:
     ldx #2
     jsr attract_patch_serial
     plp
-    bcs attract_cancel
+    bcs attract_cancel_failed
     jsr attract_live_input
     ora attract_interrupted
     bne attract_cancel
@@ -46,6 +46,9 @@ attract_start:
     jmp start_gameplay
 
 attract_cancel:
+    clc
+attract_cancel_failed:
+    php
     jsr L2_DISARM
     jmp attract_restore_state
 
@@ -97,9 +100,11 @@ attract_load_game:
 @bad_level:
     lda #0
     sta LEVEL_BUFFER
-@interrupted:
     sec
 @done:
+    rts
+@interrupted:
+    clc
     rts
 
 attract_serial_tick:
@@ -193,6 +198,8 @@ attract_exit:
     jsr L2_DISARM
     ldx #2
     jsr attract_patch_game
+    clc
+    php
 attract_restore_state:
     ldx #state_count-1
     ldy #0
@@ -212,7 +219,10 @@ attract_restore_state:
     bpl @restore
     lda #STATE_MAIN_MENU
     sta game_state
-    jmp ATTRACT_MENU_RETURN
+    plp
+    lda #0
+    ror a                       ; checked failure carry becomes suppress bit
+    jmp ATTRACT_MENU_RESUME
 
 ; The four-byte tables give the demo then original operands. Both passes run
 ; with the display blanked. The group boundaries keep SIO usable on exit.

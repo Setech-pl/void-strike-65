@@ -9,6 +9,7 @@ const reader = name => label("reader", name);
 const attract = readLabels("attract.lbl");
 const menu = readLabels("attract-menu.lbl");
 const sectors = (first, count) => Array.from({ length: count }, (_, i) => first + i);
+const STATE_OPTIONS = 2;
 
 test("the checked attract image fits the post-menu run and pause backing", () => {
   const { address, bytes, capacityBytes, startSector, sectors, file, menuBytes } = manifest.attract ?? {};
@@ -66,7 +67,16 @@ function fixture({ warm = false, sectorOf } = {}) {
     cpu.sp = 0xff;
     return runUntil(cpu, { ...stops, simulate: main("main_loop_option_poll") });
   };
-  return { memory, cpu, controls, drive, poll, launch, frame, puts, stops };
+  const pressSpaceAgain = () => {
+    Object.assign(controls, { key: null, stick: 15, fire: 1, console: 7 });
+    const before = drive.readSectors.length;
+    assert.equal(poll(), "menu", "release stays in the menu");
+    assert.equal(drive.readSectors.length, before);
+    controls.key = 0x21;
+    assert.equal(poll(), "play", "a fresh SPACE starts a second demo");
+    assert.deepEqual(drive.readSectors.slice(before, before + 7), sectors(231, 7));
+  };
+  return { memory, cpu, controls, drive, poll, launch, frame, puts, stops, pressSpaceAgain };
 }
 
 test("SPACE plays the checked level from cold with the display blanked and no record writes", () => {
@@ -99,7 +109,12 @@ test("SPACE plays the checked level from cold with the display blanked and no re
   assert.deepEqual(watchedState.map(address => f.memory[address]), [2, 3, 4, 5, 6, 7, 8]);
   assert.equal(f.memory[rank], 0x91);
   assert.deepEqual(f.puts, []);
-  assert.equal(f.memory[menu.get("attract_menu_key")], 0x80);
+  const before = f.drive.readSectors.length;
+  for (let frame = 0; frame < 3; frame++) {
+    assert.equal(f.poll(), "menu", "held exit SPACE does not relaunch");
+    assert.equal(f.drive.readSectors.length, before);
+  }
+  f.pressSpaceAgain();
 });
 
 test("warm demo restores slot A and preserves the resident campaign and records", () => {
@@ -129,7 +144,7 @@ test("warm demo restores slot A and preserves the resident campaign and records"
   assert.deepEqual(f.puts, []);
 });
 
-test("each live input source cancels before the next simulation or pause", () => {
+test("key, stick, FIRE and OPTION cancel before simulation or pause and allow a second launch", () => {
   for (const input of [{ key: 0x3f }, { stick: 14 }, { fire: 0 }, { console: 3 }]) {
     const f = fixture({ warm: true });
     assert.equal(f.launch(), "play");
@@ -137,6 +152,7 @@ test("each live input source cancels before the next simulation or pause", () =>
     assert.equal(f.frame(), "menu", JSON.stringify(input));
     assert.deepEqual(f.puts, []);
     assert.equal(f.memory[0x86b3], 0);
+    f.pressSpaceAgain();
   }
 });
 
@@ -159,14 +175,16 @@ test("a released input pulse during checked setup still cancels", () => {
   assert.equal(f.launch(), "menu");
   assert.equal(f.memory[reader("sr_summary_resident")], 1);
   assert.ok(!f.drive.readSectors.includes(manifest.sectorReader.levels[0].startSector));
-  assert.equal(f.memory[menu.get("attract_menu_key")], 0x80);
   assert.deepEqual(f.puts, []);
+  f.drive.onCommand = null;
+  f.pressSpaceAgain();
 });
 
 test("a corrupted or short attract read leaves the resident menu usable and suppresses retries", () => {
   for (const damage of ["corrupt", "short"]) {
+    let damagedDisk = true;
     const f = fixture({ sectorOf: sector => {
-      if (sector !== 237) return atrSector(sector);
+      if (!damagedDisk || sector !== 237) return atrSector(sector);
       const bytes = Buffer.from(atrSector(sector));
       bytes[123] ^= 1;
       return damage === "corrupt" ? bytes : bytes.subarray(0, 64);
@@ -180,6 +198,28 @@ test("a corrupted or short attract read leaves the resident menu usable and supp
     assert.equal(f.poll(), "menu");
     assert.equal(f.memory[menu.get("attract_menu_key")], 0x80);
     assert.deepEqual(f.puts, []);
+
+    // Take the normal OPTIONS round trip, with SPACE held across menu entry.
+    // Only a new visit and a fresh press should permit a retry.
+    damagedDisk = false;
+    f.controls.stick = 13;
+    assert.equal(f.poll(), "menu");
+    f.controls.stick = 15;
+    assert.equal(f.poll(), "menu");
+    f.controls.fire = 0;
+    assert.equal(f.poll(), "menu");
+    assert.equal(f.memory[main("game_state")], STATE_OPTIONS);
+    f.controls.fire = 1;
+    f.memory[main("frontend_selection")] = 3; // OPTIONS Back row
+    assert.equal(f.poll(), "menu");
+    f.controls.fire = 0;
+    assert.equal(f.poll(), "menu");
+    assert.equal(f.memory[main("game_state")], main("STATE_MAIN_MENU"));
+    f.controls.fire = 1;
+    const before = f.drive.readSectors.length;
+    assert.equal(f.poll(), "menu", "held SPACE does not bypass a fresh visit's release");
+    assert.equal(f.drive.readSectors.length, before);
+    f.pressSpaceAgain();
   }
 });
 
@@ -209,5 +249,6 @@ test("RLE end, watchdog, death and sector handoff all disarm the overlay", () =>
     }
     assert.equal(f.memory[0x86b3], 0, exit);
     assert.deepEqual(f.puts, []);
+    f.pressSpaceAgain();
   }
 });

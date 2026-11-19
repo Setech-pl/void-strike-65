@@ -7,16 +7,18 @@
 ; Repaint the checked menu that remained resident. This also works if the
 ; demo read failed because the drive no longer has our disk mounted.
 attract_menu_return:
+    lda #$80                    ; checked read failed: suppress this visit
+attract_menu_resume:
+    ; A=$00 waits for SPACE to be released. A=$80 suppresses this visit.
     ldx #$FF
     txs
-    jsr frontend_menu_ready
-    lda #$80
     sta attract_menu_key
+    jsr frontend_menu_ready
     jmp frontend_loop
 
 
-; This replaces the first frontend STICK0 read. Release SPACE after the boot
-; splash before accepting a menu press. Options and other pages ignore it.
+; A fresh menu load restores the initial zero. Wait for release after the
+; splash or a demo exit before accepting SPACE. Other pages ignore it.
 attract_menu_poll:
     ldx game_state
     cpx #STATE_MAIN_MENU
@@ -63,5 +65,6 @@ attract_menu_key:
     .byte 0
 .assert attract_menu_poll = ATTRACT_MENU, lderror, "Attract menu poll moved"
 .assert attract_menu_return = ATTRACT_MENU_RETURN, lderror, "Attract menu return moved"
+.assert attract_menu_resume = ATTRACT_MENU_RESUME, lderror, "Attract menu resume moved"
 .assert * - attract_menu_return <= ATTRACT_MENU_BUDGET, error, "Attract menu tail overflow"
 .export attract_menu_return, attract_menu_key

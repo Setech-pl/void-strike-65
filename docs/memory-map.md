@@ -294,7 +294,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$7810-$7B8F` | 896 B | slot | seven-sector checked demo overlay in idle pause backing | `attract` | manifest `attract` |
 | `$7810-$7B8F` | 896 B | transient | summary art run (largest region run) read for the summary screen | `summary` | manifest `levelSummary.art` |
 | `$7810-$7B00` | 753 B | transient | packed C extension record landing (`HYBRID_C_EXT_STAGING`) | `boot` | manifest `directorCodeRuntimes` |
-| `$7810-$7A75` | 614 B | segment | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing | `attract` | build/attract.map |
+| `$7810-$7A7F` | 624 B | segment | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing | `attract` | build/attract.map |
 | `$7810-$798E` | 383 B | segment | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) | `boss-entry` | build/boss.map |
 | `$7810-$788F` | 128 B | transient | save-record sector buffer | `summary` | manifest `levelSummary.saveRecord` |
 | `$7990-$7A81` | 242 B | transient | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) | `boss-entry` | manifest `boss.banner` |
@@ -625,7 +625,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$7810-$7B8F` | `attract` | seven-sector checked demo overlay in idle pause backing |
 | `$7810-$7B8F` | `summary` | summary art run (largest region run) read for the summary screen |
 | `$7810-$7B00` | `boot` | packed C extension record landing (`HYBRID_C_EXT_STAGING`) |
-| `$7810-$7A75` | `attract` | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing |
+| `$7810-$7A7F` | `attract` | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing |
 | `$7810-$798E` | `boss-entry` | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) |
 | `$7810-$788F` | `summary` | save-record sector buffer |
 | `$7990-$7A81` | `boss-entry` | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) |
@@ -725,29 +725,30 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 
 Items are label spans from the listings, placed with the link map's per-module offsets (ca65 global labels checked against the link's `.lbl`; cc65 `.proc` names, so static C functions count). Every item of 1% of the segment or more is listed; the rest are summed. Topics are a keyword heuristic over the label names, first match wins.
 
-#### `ATTRACT` `$7810-$7A75`, 614 B (build/attract.map)
+#### `ATTRACT` `$7810-$7A7F`, 624 B (build/attract.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `attract_load_game` | `$7861` | 96 B | 15.6% | unclassified |
-| `attract_start` | `$7810` | 75 B | 12.2% | unclassified |
-| `attract_frame` | `$790F` | 72 B | 11.7% | unclassified |
-| `attract_live_input` | `$78CC` | 52 B | 8.5% | player, input and weapons |
-| `attract_patch_game` | `$7989` | 48 B | 7.8% | unclassified |
-| `attract_patch_serial` | `$79B9` | 48 B | 7.8% | unclassified |
-| `attract_restore_state` | `$7962` | 39 B | 6.4% | unclassified |
-| `game_values` | `$79F9` | 32 B | 5.2% | unclassified |
-| `attract_stream` | `$7A59` | 29 B | 4.7% | unclassified |
-| `state_locations` | `$7A25` | 24 B | 3.9% | unclassified |
-| `game_locations` | `$79E9` | 16 B | 2.6% | unclassified |
-| `attract_init_screen` | `$7900` | 15 B | 2.4% | unclassified |
-| `attract_saved_state` | `$7A3D` | 12 B | 2.0% | unclassified |
-| `attract_serial_tick` | `$78C1` | 11 B | 1.8% | unclassified |
-| `attract_exit` | `$7957` | 11 B | 1.8% | frontend and HUD |
-| `serial_values` | `$7A1D` | 8 B | 1.3% | unclassified |
-| 14 smaller items | — | 26 B | 4.2% | — |
+| `attract_load_game` | `$7863` | 98 B | 15.7% | unclassified |
+| `attract_start` | `$7810` | 75 B | 12.0% | unclassified |
+| `attract_frame` | `$7913` | 72 B | 11.5% | unclassified |
+| `attract_live_input` | `$78D0` | 52 B | 8.3% | player, input and weapons |
+| `attract_patch_game` | `$7993` | 48 B | 7.7% | unclassified |
+| `attract_patch_serial` | `$79C3` | 48 B | 7.7% | unclassified |
+| `attract_restore_state` | `$7968` | 43 B | 6.9% | unclassified |
+| `game_values` | `$7A03` | 32 B | 5.1% | unclassified |
+| `attract_stream` | `$7A63` | 29 B | 4.6% | unclassified |
+| `state_locations` | `$7A2F` | 24 B | 3.8% | unclassified |
+| `game_locations` | `$79F3` | 16 B | 2.6% | unclassified |
+| `attract_init_screen` | `$7904` | 15 B | 2.4% | unclassified |
+| `attract_exit` | `$795B` | 13 B | 2.1% | frontend and HUD |
+| `attract_saved_state` | `$7A47` | 12 B | 1.9% | unclassified |
+| `attract_serial_tick` | `$78C5` | 11 B | 1.8% | unclassified |
+| `serial_values` | `$7A27` | 8 B | 1.3% | unclassified |
+| `attract_cancel_failed` | `$785C` | 7 B | 1.1% | unclassified |
+| 14 smaller items | — | 21 B | 3.4% | — |
 
-By topic: unclassified 89%, player, input and weapons 9%, frontend and HUD 2%, display, PMG and raster 0%.
+By topic: unclassified 89%, player, input and weapons 8%, frontend and HUD 2%, display, PMG and raster 0%.
 
 #### `DEATH_CODE` `$11EC-$194F`, 1,892 B (build/boss-death.map)
 
@@ -1319,7 +1320,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, capital ship 16
 
 | Segment | Size | Name promises | Share of those topics | Dominant topic | Verdict |
 | --- | ---: | --- | ---: | --- | --- |
-| `ATTRACT` | 614 B | placement name | — | unclassified (89%) | not judged |
+| `ATTRACT` | 624 B | placement name | — | unclassified (89%) | not judged |
 | `DEATH_CODE` | 1,892 B | placement name | — | capital ship (72%) | not judged |
 | `BOSS_C_CODE` | 1,276 B | placement name | — | unclassified (89%) | not judged |
 | `BOSS_D_CODE` | 1,684 B | placement name | — | unclassified (83%) | not judged |

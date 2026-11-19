@@ -375,12 +375,13 @@ test("initials: hooks are same-width repoints and the overlay never writes disk"
 
 test("owner smoke GOD MODE is an off-by-default, same-width variant outside dist/", () => {
   const buildSource = fs.readFileSync(path.join(root, "scripts", "build.mjs"), "utf8");
-  assert.ok(/\.ifdef VS65_GOD_MODE[\s\S]{0,400}?bne :\+\n:\n\.else\n\s+bne @ordinary_damage\n\.endif/
+  assert.ok(/\.ifdef VS65_GOD_MODE[\s\S]{0,400}?bne :\+[^\n]*\n:\n\.else\n\s+bne @ordinary_damage\n\.endif/
     .test(mainSource), "the hit takes the shield's no-damage path with the same two bytes");
   assert.equal((mainSource.match(/VS65_GOD_MODE/g) ?? []).length, 1, "one guarded site");
   assert.match(buildSource, /godMode \? \["-D", "VS65_GOD_MODE=1"\] : \[\]/);
-  assert.match(buildSource, /: godMode\s+\? "god-mode"/, "a review variant: build/god-mode/");
-  assert.match(buildSource, /bossVariantSlug !== undefined \|\| godMode;\nif \(releaseBuild/,
+  assert.match(buildSource, /const variantDirectoryName = godMode\s+\? \["god-mode", routeDirectoryName\]/,
+    "a review variant: build/god-mode/");
+  assert.match(buildSource, /if \(releaseBuild && godMode\) throw new Error/,
     "--release refuses it");
   assert.equal(manifest.buildVariant, "release", "the default build is not the variant");
 });

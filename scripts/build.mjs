@@ -475,7 +475,7 @@ const isReviewVariant = campaignStartId !== null || escortVariantId !== null || 
   Boolean(enemyPaletteSlug) || alliedSteelValue !== null || menuSteelTwinkle ||
   hullStyleValue !== null || bomberHullValue !== null || levelDebugId !== null ||
   pickupColourValue !== null || playerColourValue !== null || laserFixtureTier !== null ||
-  laserTierValue !== null || bossVariantSlug !== undefined;
+  laserTierValue !== null || bossVariantSlug !== undefined || godMode;
 if (releaseBuild && godMode) throw new Error("--release refuses --god-mode");
 if (releaseBuild && (isReviewVariant || twoPmgRaiderPrototype)) {
   throw new Error("--release requires the campaign build with all computed gates");

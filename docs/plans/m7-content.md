@@ -69,7 +69,10 @@ more authored sites, with no additional simultaneously live objects.
   each have one eight-row glyph override; use white/steel masks and check
   both phases. `heavyLook` applies to the armoured Raider only and must
   preserve damage masks. Use the existing assault/armoured profiles and
-  default Bomber art. Body/shot hues share runtime palettes.
+  default Bomber art. Body/shot hues share runtime palettes. Across a level
+  all four Light look choices can be used. A frame has only three live
+  appearance-pair keys, so a four-Light composition must share a pair.
+  Default art is keyed by archetype. [Light admission](../../src/c/lifecycle.c#L881)
 - [Island encoding](../../scripts/l2-islands.mjs#L15) supports independent
   signed left/right edges and four glyph roles per part. Three live
   recipes, seven spans, two faction colours, a [per-level recipe substitution](../../src/hybrid/repair-dock.s#L10)
@@ -82,7 +85,8 @@ more authored sites, with no additional simultaneously live objects.
   laser stress conditions. Later instances can use a stepped HP or
   warning/reload identity selected from these fields, with exact values
   deferred to M8. Start from current defaults and compare a single scalar
-  axis at a time. Each new boss source must end in one terminal boss.
+  axis at a time. HP scales are 0.5, 0.75, 1, 1.25 or 1.5 per difficulty.
+  Each new boss source must end in one terminal boss.
   Laser tier is separately derived from level number (1–4 / 5–8 / 9–12).
   Keep this mapping during content authoring.
 
@@ -222,8 +226,9 @@ At the default offset-weave placements, the compiler produces 3, 4, 4, 5,
 and 960 rows. These are **MEASURED host compile counts** using the existing
 recipes. Use the same span envelope when changing silhouettes. Keep gaps
 at least 64 rows, fragments 24–48 rows, the first placement at 64–96 and
-the last 64 rows clear. 480→960 scales named turret stations per side
-from E/N/H 10/15/20 to 22/33/44, with two tracked muzzles. On longer routes,
+the last 64 rows clear. All proposed lengths compile with the existing
+density policy. 480→960 scales named turret stations per side from
+E/N/H 10/15/20 to 22/33/44, with two tracked muzzles. On longer routes,
 stage pickups through the existing admission rules and use the asteroid's
 explicit score records. Pickup placement within capital gets no new
 scripted scheduler. The `pickupPolicy` byte and legacy turret selector
@@ -254,9 +259,11 @@ fields in §3. No row calls for additional sectors or a shared run.
 
 Use a reusable path repertoire at source level, with no more than eight
 distinct 12-B records in any assembled level. Alternate approach side and
-exit direction by wave. Use unfinished-looking crossings, return arcs,
-side scatter and a high/low mix to maintain disorder through each wave's
-tail. Vary approach and body as well as exit, avoiding all-zigzag chains.
+exit direction by wave. Mix crossings, return arcs, side scatter and
+high and low exits. Use the existing alternating member mirror flag and
+admission offsets to keep tails staggered through departure. Vary approach
+and body as well as exit, avoiding all-zigzag chains. Check mirrored
+tracking waves by replay, where groups can still converge on the same lane.
 Back-to-back means the first legal admission after clear, subject to
 authored cadence, offscreen travel and the existing lock. Past measured
 visible delays remain relevant. Compare no-fire and fast-kill runs in E/N/H,
@@ -275,7 +282,7 @@ direct route locally for targeted proof and gameplay screenshot capture.
 
 | Branch | Deliverable and owner smoke |
 | --- | --- |
-| `feat/m7-authoring` | Campaign-aware compile/preview ledger, shared recipe templates and one legal preview-only late-asteroid fixture with the current bonus and LIFE handoff. Smoke the normal level 1 opening/dock/attract and god late fixture through boss. |
+| `feat/m7-authoring` | Campaign-aware compile/preview ledger, shared recipe templates and one checked late-asteroid fixture with the bonus and LIFE handoff. Fix the host preview's handling of assembly-position aliases. Smoke the normal level 1 opening/dock/attract and god late fixture through boss. |
 | `feat/m7-breaker` | 1–3, port the pilot into retail 2, teach alternation and bonus setting. Smoke natural level 1→2 and god 2→3→Citadel, first boss variant, readable exits, repair access. |
 | `feat/m7-citadel` | 4–6, first longer capitals and scripted art variants. Smoke new enemy hull versus fixed allied art, clearance, recovery, laser/escort pairing and 6→7. |
 | `feat/m7-spine` | 7–9, tracking waves and deliberate worksheet for CPU coincidences. Smoke no-fire release, loose/tight clearance, asteroid to boss and 9→10. |
@@ -287,7 +294,9 @@ expanded before the regular compiler. Use `npm run levels:check`,
 existing heavy-look and boss previews, and Atari800 capture of one capital,
 wave tail and boss frame per level. Extend the preview to list retail source
 vs debug source, slot and encoded budgets, faction art and the max frame by
-route. Review a small side-by-side owner contact sheet with lane and exit
+route. Show total authored world rows by band, including the separate
+capital and bonus lengths, so the increase is visible before M8 tuning.
+Review a small side-by-side owner contact sheet with lane and exit
 samples. Keep compiler checks for every E/N/H envelope, at most seven spans,
 caps, hull type, valid dock, a single asteroid, terminal boss/escort pairing,
 and no unintended sector cutoff. Compare exact level image blocks across
@@ -303,6 +312,14 @@ frontend >1,402 PAL host frames, a behaviour regression, or a new
 non-recorded test failure. Normal computed boss-entry/disk gates stay in
 force. Report the 31,500 target and component budgets as advisories.
 Keep the full native/release matrix for the milestone release pass.
+
+For a focused 960-row reference, use
+`npm run build -- --l2-long-capital --level=1:sector=1`. The host timing
+harness is `scripts/runtime-wall-trace.mjs` with a prepared
+Atari800 7.1.2 source tree, complete build directories under `build/` and
+`--only-session=campaign-1-spread-capital` or the existing
+`l2-960-1-brake` smoke policy. For boot, use `--boot-frontend-only`
+and `--boot-artifacts=<complete-normal-build-directory>`.
 
 ## 6. Owner review and M8 handoff
 
@@ -367,6 +384,18 @@ L2 image. Timing used the focused wall-clock runner with its dock
 ownership checks active. The plan's tooling session should teach the
 extended observer the exact checked veneer and restore state before
 claiming extended lifetime coverage.
+
+**Test audit.** Focused checks passed 54 with two existing skips. Full
+`npm test` on `03b6341` and `main` at `094eeab` was reconciled by test
+name, first assertion location and first message. The audited result is
+**A2 / B0 / C10**. The two shared failures are no-kill Elite (b) admission
+and the Spine EASY duration on the refreshed curve. The ten cleared main
+failures precede M7. The baseline's attract alias `attract_death_call = :- - 3`
+is valid ca65 but the preview's static constant reader rejects it. A
+scratch-only parser adjustment verified the affected suite; the complete
+broadside file was rerun on both refs with immutable fixture constants
+reused. Keep the host parser correction in the authoring session so the
+preview workflow works from a clean checkout.
 
 Marcin, plan rozpisuje dwanaście tras w ramach obecnych obrazów po 16
 sektorów. Kadłuby regionów już działają, a pięć nowych kształtów wysp

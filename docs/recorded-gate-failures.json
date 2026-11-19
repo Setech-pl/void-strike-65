@@ -2191,5 +2191,17 @@
       }
     ],
     "note": "The clean base suite and the final linked candidate reproduce the same test names and first assertions. Both are recorded in docs/recorded-test-failures.json for M8."
+  },
+  "m7_boss_rotation_base_boot_debt_2026_11_19": {
+    "base": "1753347",
+    "classification": "PRE_EXISTING_BASE_DEBT",
+    "count": 1,
+    "assertions": [
+      {
+        "source": "scripts/runtime-wall-trace.mjs:3506",
+        "message": "atr-a5-force-restore did not pass a START GAME summary"
+      }
+    ],
+    "note": "Boot smoke on Atari800 7.1.2 (libpng, SDL2, -nopatch). The forced capital-restore session reads its 16 sectors at host frames 3148-3209 and is still on the START GAME summary at the fixed 3,400-frame gameplay snapshot, on the base ATR 661e8f25 and on feat/m7-boss-rotation alike (identical reads and milestones). The cold, BASIC and RESET sessions pass; frontend 1,401/1,402. Native quick routes ran with --skip-boot-smoke."
   }
 }

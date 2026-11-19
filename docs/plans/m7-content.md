@@ -397,6 +397,98 @@ broadside file was rerun on both refs with immutable fixture constants
 reused. Keep the host parser correction in the authoring session so the
 preview workflow works from a clean checkout.
 
+## 8. 2026-11-19 owner changes
+
+Owner decisions of 2026-11-19 replace the 2026-10-23 rule of one boss per
+region. Branch `feat/m7-boss-rotation` implements them on `codex/m7-authoring`
+(`1753347`). OWNER-SMOKE CANDIDATE.
+
+**Boss rotation.** A different boss ends every level, cycling the regions'
+bosses in region order: level N meets boss run `(N - 1) % 4` (Blockade
+Breaker, Void Citadel, Siege Spine, Bastion; directories 1/4/3/2 by
+`order.json`). The region - enemy hull style, summary art, steel and the
+level's music - stays per three levels. The boss's own banner, theme and
+block code travel with it. Runtime: `boss_enter_head` (`src/main.s`) computes
+the overlay directory entry as `2 + ((id - 1) & 3)`. The banner, slot A head
+check and death overlay follow that entry unchanged. The level → boss read
+path is the same length for every level; it reads one boss's runs as before.
+
+**Tiers** (once, at the install; 0 cycles per frame). Tier = `(N - 1) / 4 + 1`,
+the same bands as the laser tier (1 / 2 / 4 emitter slots).
+
+| Level | Boss | Tier | HP E/M/H (× module HP) | Guns starting destroyed |
+| --: | --- | --: | --- | --- |
+| 1 | Blockade Breaker | 1 | 0.5 / 0.5 / 0.75 | gun-5, gun-6 |
+| 2 | Void Citadel | 1 | 0.5 / 0.5 / 0.75 | gun-1, gun-4 |
+| 3 | Siege Spine | 1 | 0.5 / 0.5 / 0.75 | gun-1, gun-4 |
+| 4 | Bastion | 1 | 0.5 / 0.5 / 0.75 | rail-l-3, rail-r-3 |
+| 5-8 | same order | 2 | 0.75 / 1 / 1.25 (today) | none |
+| 9-12 | same order | 3 | 1 / 1.25 / 1.5 | none |
+
+`campaign.json` `bossTiers` holds `hpPercent` 60 / 100 / 130 and the gun
+names per boss. The compiler multiplies each difficulty's `hpScale` and rounds
+to the runtime's quarter steps, so "≈60 %" encodes as 0.5 on EASY/MEDIUM and
+0.75 on HARD, "≈130 %" as 1 / 1.25 / 1.5 (clamped). Finer steps would need
+code in slot C, which has 3 B left. The disabled guns are the outermost pulse
+guns. The Citadel's salvo spires stay: they are its gravity well's switch and
+the lens's cover. A masked gun gets no hit points and is never alive, armed,
+a weapon the defeat waits for or armour. `boss_prepare` draws its gone look,
+and a shot meets the module behind it or the hull. Only `pulse`/`salvo` guns
+can be masked, and at least one gun stays (compiler check). Defeatability is
+tested on all twelve levels through the real entry and frames.
+
+**Sequences.** L1-3: SPACE, SPACE, capital, SPACE, boss (level 2 keeps its M6
+opening asteroid tutorial in front). L4-6: three SPACE, capital (480 rows),
+SPACE, asteroid, boss. L7-12: the same with capitals of 704 / 768 / 832 / 864
+/ 912 / 960 rows (the plan's measured span envelope: 6, 6, 6, 7, 7, 7 spans).
+Placeholder content: the sectors are level-01.json's E0, E(a), E(b-Bomber),
+capital, swarm and boss in that order, plus the shared 200-row asteroid
+template with three score capsules. Images use 5-7 of 10 sectors and 7-8 of 20
+WaveDefs; no budget change. Level 1's dock moves with its capital to sector 2.
+The late-asteroid fixture now starts at level 3 sector 3.
+
+**Consequences for the region sessions.**
+
+- Each region session authors three levels whose bosses are all four in turn
+  (e.g. `feat/m7-breaker` authors levels 1-3: Breaker, Citadel and Spine at
+  tier 1). Boss smoke is by level, not by region; every escort wave must
+  pair with the level's own boss (the build checks it).
+- Every boss appears on every band of the curve; the laser tier and the HP
+  tier rise together. Fight-length targets (M8) are per (boss, tier), not per
+  region. `tests/boss-order-scale.test.mjs` and `docs/boss-curve.json` still
+  hold the old per-region curve; re-measure them in M8.
+- Level 1 is no longer level-01.json's route: the computed CPU gate replay and
+  the level-one tests use `build/level-1-reference.bin` (the source's own
+  E C S E E E B). Native traces bound to level 1's old order (natural capital
+  entry, Spread) must be re-checked when level 1 is authored.
+- The review routes `--boss-region=N` ride levels 2 / 7 / 12, keeping each
+  boss's old laser tier; debug routes carry no tier (today's boss).
+
+**MEASURED.** Normal gated build passes; boot 213 sectors, ATR
+`5e12fa1ed39f990ff2e9ea198825a3d6e97c4cf7c6b1aedd34cf4f1b689ffe32`. DMA-on PAL on
+Atari800 7.1.2 (wall-clock observer, PILOT unless named):
+
+| Route | Frames | Peak | Notes |
+| --- | ---: | ---: | --- |
+| Spread NORMAL (level 1, new order) | 1,800 | 30,797 (capital) | validator PASS; was 30,465 / 29,770 in capital |
+| Capital-960 NORMAL brake (debug route) | 4,100 | 31,158 (SPACE f3546) | capital 28,770; identical to §7 |
+| Level 12 natural, 960-row capital → asteroid → Bastion tier 3 | 8,033 | 31,102 (SPACE) | capital 29,147, boss 29,757 |
+| Boss tier 1, levels 1-4 | 1,027-1,607 | 29,309-30,188 | entry 325 / 340 / 344 / 344 host frames |
+| Boss tier 3, levels 9-12 | 2,893-3,818 | 29,847-30,345 | entry 325 / 340 / 344 / 344 host frames |
+
+No missed fence, shifted phase, VBI or DLI anomaly, and no frame over the
+31,500 target on any route. **Level → boss load time** depends on the boss
+only (its runs), not on the level or tier: Breaker 325, Citadel 340, Spine
+344, Bastion 344 host frames (bound 350). Real-SIO (`-nopatch`) cold
+frontend 1,401 / 1,402 host frames on both play images; level 1's image
+loads in 60 PAL frames as before. Fight clocks with the `boss-aim` bot on
+PILOT: tier 1 20.1 / 26.7 / 31.2 / 31.5 s, tier 3 57.4 / 74.4 / 72.2 / 69.7 s
+(Breaker / Citadel / Spine / Bastion). Tier 1 is short: an M8 input.
+
+Boot smoke's forced-restore session (`atr-a5-force-restore`) does not reach
+gameplay inside its 3,400-frame window on this branch **and on the base
+`1753347`** (identical reads and milestones): pre-existing, recorded.
+
 Marcin, plan rozpisuje dwanaście tras w ramach obecnych obrazów po 16
 sektorów. Kadłuby regionów już działają, a pięć nowych kształtów wysp
 można rozłożyć między poziomy w istniejących slotach. Bonus przed bossem

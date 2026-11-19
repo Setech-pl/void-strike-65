@@ -871,6 +871,7 @@ sector_reader_wait_serial:
         cmp sr_vcount_last
         sta sr_vcount_last
         bcs @poll
+@attract_sio_tick_first:
         jsr sector_reader_frame_tick
 @poll:
         lda IRQST
@@ -880,6 +881,7 @@ sector_reader_wait_serial:
         cmp sr_vcount_last
         sta sr_vcount_last              ; STA does not disturb the compare
         bcs @poll                       ; rose or held: still the same frame
+@attract_sio_tick_poll:
         jsr sector_reader_frame_tick    ; it wrapped: one frame gone
         dec sr_frames_left
         bne @poll
@@ -888,6 +890,10 @@ sector_reader_wait_serial:
 @asserted:
         clc
         rts
+.assert @attract_sio_tick_poll - @attract_sio_tick_first = $16, error, "Attract SIO poll pin moved"
+attract_sio_tick_first = @attract_sio_tick_first
+attract_sio_tick_poll = attract_sio_tick_first + $16
+.export attract_sio_tick_first, attract_sio_tick_poll
 
 ; M5a-S2 (§4.8.6 (a)): every frame edge the reader waits through advances the
 ; summary's clock and ticks the gameplay music if it is playing - the finished

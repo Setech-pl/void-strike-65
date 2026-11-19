@@ -667,6 +667,14 @@ const OVERLAY_L2 = 11;
 const OVERLAY_CONTENT = 12;
 const OVERLAY_CAMPAIGN = 13;
 const weaponRolesAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/weapon-roles-abi.inc"));
+const attractAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/attract-abi.inc"));
+const attractAbi = new Map([...attractAbiInclude.toString().matchAll(
+  /^(ATTRACT_\w+)\s*=\s*(\$[0-9a-f]+|\d+)$/gmi)].map(([, name, number]) =>
+  [name, Number(number.replace("$", "0x"))]));
+const attractAddress = attractAbi.get("ATTRACT_RUN");
+const attractSector = attractAbi.get("ATTRACT_SECTOR");
+const attractSectors = attractAbi.get("ATTRACT_SECTORS");
+const attractMenuAddress = attractAbi.get("ATTRACT_MENU_RETURN");
 const asteroidBonusAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/asteroid-bonus-abi.inc"));
 const dockAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/repair-dock-abi.inc"));
 const dockAbi = new Map([...dockAbiInclude.toString().matchAll(
@@ -2350,6 +2358,7 @@ async function build() {
       "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
       "/project/build/starfield.inc": starfieldInclude,
       "/project/build/menu-music.inc": menuMusicInclude,
+      "/project/build/attract-abi.inc": attractAbiInclude,
       "/project/build/gameplay-music-abi.inc": gameplayMusicAbiInclude,
       "/project/build/level-hull-block.inc": Buffer.from(levelHullBlockInclude),
       "/project/build/entity-effects.inc": entityEffectsInclude,
@@ -4491,6 +4500,87 @@ ${proc}`);
   writeFile(path.join(buildDirectory, "level-summary.bin"), levelSummaryModule.raw);
   for (const run of summaryArtRuns) writeFile(path.join(buildDirectory, run.file), run.data);
 
+  // The demo returns through the menu tail, whose checked image supplies
+  // its expected fold. Both entry addresses are pinned by the assembly.
+  const attractCapacity = attractSectors * 128;
+  const menuRun = overlayRuns.find(run => run.index === OVERLAY_MENU);
+  const menuOffset = attractMenuAddress - menuRun.destination;
+  if (attractSector !== dockSector + dockSectors ||
+      attractSector + attractSectors !== m6BaseSector + m6ReservedSectors ||
+      attractAddress !== labels.get("PAUSE_SCREEN_BACKUP") ||
+      attractAddress + attractCapacity > labels.get("PAUSE_SCREEN_BACKUP") + labels.get("PAUSE_SCREEN_BYTES") ||
+      menuOffset !== menuOverlayBytes) {
+    throw new Error("M6 attract exceeds its pause backing or post-menu allocation");
+  }
+
+  const attractMenuNames = [
+    "game_state", "STATE_MAIN_MENU", "SKSTAT", "KBCODE", "STICK0",
+    "sector_reader_blank", "music_stop", "guard_reset", "sr_sector_hi",
+    "sr_sector_lo", "sr_sectors_left", "sr_dst", "sector_reader_read_sectors",
+    "guard_compare", "frontend_menu_ready", "frontend_loop",
+  ];
+  const attractSymbols = new Map([
+    ...labels, ...sectorReaderLabels, ...lightKernelLabels, ...lifetimeLabels,
+    ...parseViceLabels(levelSummaryModule.labels.toString()), ...directorLabels,
+  ]);
+  const linkAttractMenu = fold => buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src/hybrid/attract-menu.s"),
+    configPath: path.join(rootDirectory, "cfg/attract-menu.cfg"),
+    stem: "attract-menu",
+    extraInputs: {
+      "/project/build/attract-abi.inc": attractAbiInclude,
+      "/project/build/attract-links.inc": labelInclude(attractSymbols, attractMenuNames),
+      "/project/build/attract-fold.inc": Buffer.from(`ATTRACT_FOLD = ${fold}\n`),
+    },
+  });
+  const levelOneFold = summaryLevelSums[0].sum ?? { lo: 0, hi: 0 };
+  const attractModule = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src/hybrid/attract.s"),
+    configPath: path.join(rootDirectory, "cfg/attract.cfg"),
+    stem: "attract",
+    extraInputs: {
+      "/project/build/attract-abi.inc": attractAbiInclude,
+      "/project/build/attract-links.inc": Buffer.concat([
+        labelInclude(attractSymbols, [
+          ...attractMenuNames, "TRIG0", "CONSOL",
+          "src_ptr", "DIFFICULTY_MEDIUM", "DIFFICULTY_SETTING", "start_gameplay", "L2_DISARM",
+          "sr_summary_resident", "campaign_load_guard", "sr_slot_a_overlaid",
+          "summary_boss_restore", "sector_reader_restore_if_overlaid", "sector_reader_load",
+          "sector_reader_read_run", "sector_reader_frame_tick", "attract_sio_tick_first",
+          "attract_sio_tick_poll", "init_screen", "SCREEN", "PLAYER_LIFECYCLE",
+          "begin_fighter_projectile_frame", "attract_begin_frame_call", "attract_init_call", "main_loop_option_poll",
+          "read_input", "attract_fire_gate_read", "attract_weapon_fire_read", "attract_death_call",
+          "attract_advance_jump", "_cc2_advance", "CAMPAIGN_INIT_SCREEN", "CAMPAIGN_DEATH",
+          "score_bcd_lo", "score_bcd_hi", "PLAYER_LIVES", "BOOST_STATE", "BOOST_TIMER_LO",
+          "BOOST_TIMER_HI", "rng_state", "STAR_RNG_STATE", "ENTITY_RNG_STATE", "BROAD_PLAYER_HEALTH",
+        ]),
+        Buffer.from(`CAMPAIGN_LOAD_GUARD = ${attractSymbols.get("campaign_load_guard")}\n` +
+          `LEVEL_BUFFER = ${levelBufferAddress}\nATTRACT_LEVEL_FOLD = ${(levelOneFold.hi << 8) | levelOneFold.lo}\n`),
+      ]),
+    },
+  });
+  const attractDiskRun = {
+    startSector: attractSector, sectors: attractSectors, destination: attractAddress,
+    data: Buffer.concat([attractModule.raw, Buffer.alloc(attractCapacity - attractModule.raw.length)]),
+    file: "attract.bin",
+  };
+  const attractFold = guardFold(attractDiskRun.data);
+  const attractMenu = await linkAttractMenu((attractFold.hi << 8) | attractFold.lo);
+  if (attractMenu.raw.length > attractAbi.get("ATTRACT_MENU_BUDGET") ||
+      menuOffset + attractMenu.raw.length > menuRun.data.length ||
+      attractModule.raw.length > attractAbi.get("ATTRACT_BUDGET")) {
+    throw new Error("M6 attract byte or menu return pin gate failed");
+  }
+  attractMenu.raw.copy(menuRun.data, menuOffset);
+  writeFile(path.join(buildDirectory, menuRun.file), menuRun.data);
+  writeFile(path.join(buildDirectory, attractDiskRun.file), attractDiskRun.data);
+  for (const [name, module] of [["attract", attractModule], ["attract-menu", attractMenu]]) {
+    writeFile(path.join(buildDirectory, `${name}.lbl`), module.labels);
+    writeFile(path.join(buildDirectory, `${name}.map`), module.map);
+    writeFile(path.join(buildDirectory, `${name}.lst`), module.listing);
+    writeFile(path.join(buildDirectory, `${name}.o`), module.object);
+  }
+
   // audit-hardening (AUD-01 / AUD-02, owner Q1-Q2): the identity sector, and
   // the resident guard's expected value of every directory entry's run, from
   // the runs exactly as they go on the disk. The Light kernel relinks with
@@ -5061,6 +5151,7 @@ ${proc}`);
     { startSector: identitySectorNumber, data: identitySectorData },
     weaponRolesDiskRun,
     dockDiskRun,
+    attractDiskRun,
   ], { sectorCount: 1040 });
   const runtimeArtifacts = runtimeArtifactSet({ boot: transportPayload, atr });
   const cpuRuntimeTiming = isReviewVariant || twoPmgRaiderPrototype || skipRuntimeMeasurement
@@ -5092,7 +5183,7 @@ ${proc}`);
     // The Light ASM kernel is its own link (step 1b), so the CPU harness needs
     // it placed like any other resident image or every Light hook runs into $00.
     directorAdditionalSegments: [
-      { runAddress: menuOverlayAddress, data: menuOverlayRuntime },
+      { runAddress: menuOverlayAddress, data: menuRun.data },
       ...(directorModule.windowSegment === undefined
         ? directorModule.codeSegments
         : [...directorModule.codeSegments, directorModule.windowSegment]),
@@ -5535,6 +5626,11 @@ ${proc}`);
       startSector: dockSector, sectors: dockSectors, file: dockDiskRun.file, fold: dockFold,
       descriptorAddress: dockData, descriptorBytes: DOCK_BYTES,
       recipeAddress: dockRecipe, recipeBytes: ISLAND_RECIPE_BYTES,
+    },
+    attract: {
+      address: attractAddress, bytes: attractModule.raw.length, capacityBytes: attractCapacity,
+      startSector: attractSector, sectors: attractSectors, file: attractDiskRun.file, fold: attractFold,
+      menuAddress: attractMenuAddress, menuBytes: attractMenu.raw.length,
     },
     ...(godMode ? { godMode: true } : {}),
     campaign: {

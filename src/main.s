@@ -1,6 +1,12 @@
 .setcpu "6502"
 .include "l2-abi.inc"
 .include "asteroid-bonus-abi.inc"
+.include "attract-abi.inc"
+.export PAUSE_SCREEN_BACKUP, PAUSE_SCREEN_BYTES, STATE_MAIN_MENU
+.export SKSTAT, KBCODE, STICK0, TRIG0, CONSOL, DIFFICULTY_MEDIUM, SCREEN
+.export CAMPAIGN_INIT_SCREEN, CAMPAIGN_DEATH, L2_DISARM
+.export attract_begin_frame_call, attract_init_call, attract_fire_gate_read
+.export attract_weapon_fire_read, attract_death_call, frontend_menu_ready
 .include "campaign-layout.inc"
 .include "campaign-abi.inc"
 
@@ -1736,7 +1742,7 @@ frontend_loop:
     jsr menu_star_frame_tick    ; restores the palette, then twinkles the sky
 :
 frontend_input_poll:
-    lda STICK0
+    jsr ATTRACT_MENU
     and #$0F
     sta stick_value
     cmp #$0F
@@ -2051,6 +2057,7 @@ enter_frontend_state:
     pla
     pla
     jmp SECTOR_READER_FAILURE_SCREEN
+frontend_menu_ready = @ready
 
 enter_exited_state:
     lda #STATE_EXITED
@@ -2753,6 +2760,7 @@ start_gameplay:
 ; on a line and reads start_gameplay's stores to its end.
 hull_maps_built := *
     jsr CAPITAL_VECTOR_INIT
+attract_init_call = *
     jsr CAMPAIGN_INIT_SCREEN
     lda player_x
     sta HPOSP0
@@ -2814,6 +2822,7 @@ start_gameplay_end:
 
 main_loop:
     jsr wait_for_master_pal_frame
+attract_begin_frame_call = *
     jsr begin_fighter_projectile_frame
     lda #CONSOL_OPTION_MASK
     bit CONSOL
@@ -4004,6 +4013,7 @@ read_input:
 
     lda gameplay_fire_gate
     bne @fire_ready
+@attract_fire_gate_read:
     lda TRIG0
     beq @done
     lda #$01
@@ -4014,6 +4024,7 @@ read_input:
     ; Released shots never inherit later PlayerFighter motion.
 @done:
     rts
+attract_fire_gate_read = @attract_fire_gate_read
 
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 2-3 and 6):
 ; the ship is a PLAYER0 image only. The amber P3 "engine plume" it used to
@@ -4372,6 +4383,7 @@ update_player_fighter_weapon:
     beq update_player_fighter_weapon_released
     lda gameplay_fire_gate
     beq update_player_fighter_weapon_released
+attract_weapon_fire_read = *
     lda TRIG0
     bne update_player_fighter_weapon_released
 update_player_fighter_weapon_controller:
@@ -8442,6 +8454,7 @@ apply_player_damage:
     jsr clear_transient_effects
     lda PLAYER_LIVES
     beq :+
+@attract_death_call:
     jsr CAMPAIGN_DEATH
 :
     ; DYING lasts one frame longer than the explosion: the PMG explosion begins
@@ -8460,6 +8473,7 @@ apply_player_damage:
     jmp update_hud_status
 @done:
     rts
+attract_death_call = @attract_death_call
 
 .segment "BROADSIDE"
 ; LIFE retains its single numeric cell. HULL is four low plate glyphs while

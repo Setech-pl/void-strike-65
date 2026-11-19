@@ -31,6 +31,8 @@ what follows is not in v0.3.0.
 
 **After v0.3.0, in the next release**
 
+- Press SPACE in the main menu for a short flight demo. Any key, joystick movement, or FIRE returns to the menu. Use a fresh FIRE press on START GAME to play.
+
 - The VOID LANCE, a heavy shot for boss fights ([below](#the-void-lance)).
 - The mint rescue-cross capsule, giving one extra life ([below](#upgrades)).
 

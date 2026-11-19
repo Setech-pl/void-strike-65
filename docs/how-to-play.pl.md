@@ -32,6 +32,8 @@ tak, jak została zaprojektowana, więc części tego, co niżej, nie ma w v0.3.
 
 **Po v0.3.0, w następnym wydaniu**
 
+- Naciśnij SPACJĘ w menu głównym, aby obejrzeć krótki pokaz lotu. Dowolny klawisz, ruch joysticka lub FIRE kończy pokaz i przywraca menu. Aby rozpocząć grę, naciśnij ponownie FIRE na START GAME.
+
 - VOID LANCE, ciężki strzał na walki z bossami ([niżej](#void-lance)).
 - Miętowy krzyż ratunkowy dający dodatkowe życie ([niżej](#ulepszenia)).
 

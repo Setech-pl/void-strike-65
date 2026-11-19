@@ -30,7 +30,13 @@ name:
 :   rts
 .endmacro
 cc2_void _asm_cc2_enter, _cc2_enter
-cc2_void _asm_cc2_advance, _cc2_advance
+_asm_cc2_advance:
+    jsr cc2_valid
+    bcc :+
+attract_advance_jump = *
+    jmp _cc2_advance
+:   rts
+.export attract_advance_jump
 ; Amendment 6: inline the same guard on the row hot path. Saves the
 ; shared guard's JSR/RTS and carry result (16 CPU cycles on valid rows),
 ; at a cost of six resident bytes.

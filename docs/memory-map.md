@@ -158,6 +158,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `level` | refilled from the level image at every START GAME |
 | `overlay` | an overlay slot's current run, restored by the sector reader |
 | `pause` | while the pause menu is up |
+| `attract` | from the menu SPACE press to the demo return |
 | `summary` | while the level-summary screen is up |
 | `boss-entry` | the boss entry's transition (black, then the banner and its reads; the WARNING text screen until feat/boss-banners), M5b-S3, feat/boss-banners |
 
@@ -190,6 +191,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1000-$10BE` | 191 B | segment | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title, the empty bar, shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read | `boss-entry` | build/boss.map |
 | `$10BF-$10EE` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
 | `$10EF-$11DA` | 236 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
+| `$1118-$117E` | 103 B | segment | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint | `menu,` `attract` | build/attract-menu.map |
 | `$1180-$18FF` | 1,920 B | slot | checked content module; retained through pause/death, executable only in valid gameplay | `level` | manifest `contentModule` |
 | `$1180` | 1 B | segment | `CONTENT_HEADER` — checked content entry header | `level` | build/encounter-director.map |
 | `$1181-$18B8` | 1,848 B | segment | `CONTENT_CODE` — phase-exclusive content C policy | `level` | build/encounter-director.map |
@@ -289,8 +291,10 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$780D-$780F` | 3 B | reserved | free tail of `BROADSIDE_RAM` | `resident` | cfg/atari-boot.cfg |
 | `$7810-$7BCF` | 960 B | transient | pause-screen backup (`PAUSE_SCREEN_BACKUP`) | `pause` | manifest `pause` |
 | `$7810-$7BA1` | 914 B | transient | STARFIELD stream A staging | `boot` | manifest `starfieldRuntime.streams` |
+| `$7810-$7B8F` | 896 B | slot | seven-sector checked demo overlay in idle pause backing | `attract` | manifest `attract` |
 | `$7810-$7B8F` | 896 B | transient | summary art run (largest region run) read for the summary screen | `summary` | manifest `levelSummary.art` |
 | `$7810-$7B00` | 753 B | transient | packed C extension record landing (`HYBRID_C_EXT_STAGING`) | `boot` | manifest `directorCodeRuntimes` |
+| `$7810-$7A67` | 600 B | segment | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing | `attract` | build/attract.map |
 | `$7810-$798E` | 383 B | segment | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) | `boss-entry` | build/boss.map |
 | `$7810-$788F` | 128 B | transient | save-record sector buffer | `summary` | manifest `levelSummary.saveRecord` |
 | `$7990-$7A81` | 242 B | transient | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) | `boss-entry` | manifest `boss.banner` |
@@ -495,6 +499,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$1000-$10BE` | `boss-entry` | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title, the empty bar, shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read |
 | `$10BF-$10EE` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
 | `$10EF-$11DA` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the picture unpacked and mirrored into its lines under the shown screen |
+| `$1118-$117E` | `menu,` `attract` | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint |
 | `$1180-$18FF` | `level` | checked content module; retained through pause/death, executable only in valid gameplay |
 | `$1180` | `level` | `CONTENT_HEADER` — checked content entry header |
 | `$1181-$18B8` | `level` | `CONTENT_CODE` — phase-exclusive content C policy |
@@ -614,8 +619,10 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | --- | --- | --- |
 | `$7810-$7BCF` | `pause` | pause-screen backup (`PAUSE_SCREEN_BACKUP`) |
 | `$7810-$7BA1` | `boot` | STARFIELD stream A staging |
+| `$7810-$7B8F` | `attract` | seven-sector checked demo overlay in idle pause backing |
 | `$7810-$7B8F` | `summary` | summary art run (largest region run) read for the summary screen |
 | `$7810-$7B00` | `boot` | packed C extension record landing (`HYBRID_C_EXT_STAGING`) |
+| `$7810-$7A67` | `attract` | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing |
 | `$7810-$798E` | `boss-entry` | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) |
 | `$7810-$788F` | `summary` | save-record sector buffer |
 | `$7990-$7A81` | `boss-entry` | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) |
@@ -714,6 +721,30 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 ### Segment contents (segments over 512 B)
 
 Items are label spans from the listings, placed with the link map's per-module offsets (ca65 global labels checked against the link's `.lbl`; cc65 `.proc` names, so static C functions count). Every item of 1% of the segment or more is listed; the rest are summed. Topics are a keyword heuristic over the label names, first match wins.
+
+#### `ATTRACT` `$7810-$7A67`, 600 B (build/attract.map)
+
+| Item | Address | Size | Share | Topic |
+| --- | --- | ---: | ---: | --- |
+| `attract_load_game` | `$7861` | 82 B | 13.7% | unclassified |
+| `attract_start` | `$7810` | 75 B | 12.5% | unclassified |
+| `attract_frame` | `$7901` | 72 B | 12.0% | unclassified |
+| `attract_live_input` | `$78BE` | 52 B | 8.7% | player, input and weapons |
+| `attract_exit` | `$7949` | 50 B | 8.3% | frontend and HUD |
+| `attract_patch_game` | `$797B` | 48 B | 8.0% | unclassified |
+| `attract_patch_serial` | `$79AB` | 48 B | 8.0% | unclassified |
+| `game_values` | `$79EB` | 32 B | 5.3% | unclassified |
+| `attract_stream` | `$7A4B` | 29 B | 4.8% | unclassified |
+| `state_locations` | `$7A17` | 24 B | 4.0% | unclassified |
+| `game_locations` | `$79DB` | 16 B | 2.7% | unclassified |
+| `attract_init_screen` | `$78F2` | 15 B | 2.5% | unclassified |
+| `attract_saved_state` | `$7A2F` | 12 B | 2.0% | unclassified |
+| `attract_serial_tick` | `$78B3` | 11 B | 1.8% | unclassified |
+| `serial_values` | `$7A0F` | 8 B | 1.3% | unclassified |
+| `attract_cancel` | `$785B` | 6 B | 1.0% | unclassified |
+| 13 smaller items | — | 20 B | 3.3% | — |
+
+By topic: unclassified 82%, player, input and weapons 9%, frontend and HUD 9%, display, PMG and raster 0%.
 
 #### `DEATH_CODE` `$11EC-$194F`, 1,892 B (build/boss-death.map)
 
@@ -974,7 +1005,6 @@ By topic: Light enemies 96%, capital ship 4%.
 | `overlay_directory` | `$A5A0` | 70 B | 4.6% | boot, loader and transport |
 | `sector_reader_failure_screen` | `$A0D6` | 56 B | 3.7% | boot, loader and transport |
 | `sector_reader_receive_byte` | `$A2E7` | 54 B | 3.5% | boot, loader and transport |
-| `sector_reader_wait_serial` | `$A31D` | 51 B | 3.3% | boot, loader and transport |
 | `sector_reader_lookup` | `$A489` | 49 B | 3.2% | boot, loader and transport |
 | `sector_reader_read_run_inline` | `$A124` | 48 B | 3.1% | boot, loader and transport |
 | `sector_reader_directory` | `$A570` | 48 B | 3.1% | boot, loader and transport |
@@ -996,6 +1026,7 @@ By topic: Light enemies 96%, capital ship 4%.
 | `failure_reason_slot` | `$A503` | 24 B | 1.6% | boot, loader and transport |
 | `sector_reader_rx_loop` | `$A25B` | 23 B | 1.5% | boot, loader and transport |
 | `sector_reader_send_command` | `$A28C` | 23 B | 1.5% | boot, loader and transport |
+| `attract_sio_tick_first` | `$A32E` | 22 B | 1.4% | boot, loader and transport |
 | `sector_reader_tx_byte` | `$A2CB` | 21 B | 1.4% | boot, loader and transport |
 | `failure_records` | `$A4EE` | 21 B | 1.4% | boot, loader and transport |
 | (after sector_reader_tx_loop_end) | `$A2B0` | 20 B | 1.3% | boot, loader and transport |
@@ -1005,8 +1036,9 @@ By topic: Light enemies 96%, capital ship 4%.
 | `sector_reader_quiesce` | `$A44F` | 18 B | 1.2% | boot, loader and transport |
 | `title_record` | `$A51B` | 18 B | 1.2% | frontend and HUD |
 | `sector_reader_wait_for_fire` | `$A10E` | 17 B | 1.1% | player, input and weapons |
+| `sector_reader_wait_serial` | `$A31D` | 17 B | 1.1% | boot, loader and transport |
 | `sector_reader_blank` | `$A03D` | 16 B | 1.0% | boot, loader and transport |
-| 30 smaller items | — | 193 B | 12.6% | — |
+| 31 smaller items | — | 205 B | 13.4% | — |
 
 By topic: boot, loader and transport 85%, level summary 10%, unclassified 2%, capital ship 2%, frontend and HUD 1%, player, input and weapons 1%.
 
@@ -1065,7 +1097,7 @@ By topic: frontend and HUD 56%, music and audio 41%, starfield 4%.
 | --- | --- | ---: | ---: | --- |
 | `start_gameplay` | `$2664` | 193 B | 4.3% | unclassified |
 | `render_transient_effect_overlays` | `$305A` | 174 B | 3.9% | debris and effects |
-| `read_input` | `$29BC` | 172 B | 3.9% | player, input and weapons |
+| `read_input` | `$29BC` | 161 B | 3.6% | player, input and weapons |
 | `update_sound` | `$2E87` | 152 B | 3.4% | music and audio |
 | `select_frontend_display` | `$238D` | 128 B | 2.9% | frontend and HUD |
 | `draw_top_score_rows` | `$25F3` | 113 B | 2.5% | frontend and HUD |
@@ -1092,7 +1124,7 @@ By topic: frontend and HUD 56%, music and audio 41%, starfield 4%.
 | `unpack_loader_bitmap` | `$27B8` | 49 B | 1.1% | boot, loader and transport |
 | `allocate_player_fighter_projectile_at_slot` | `$2D01` | 48 B | 1.1% | player, input and weapons |
 | `init_playfield_row_table` | `$2948` | 45 B | 1.0% | display, PMG and raster |
-| 142 smaller items | — | 1,910 B | 42.8% | — |
+| 144 smaller items | — | 1,921 B | 43.0% | — |
 
 By topic: frontend and HUD 25%, player, input and weapons 18%, unclassified 11%, debris and effects 11%, Heavy, Raider and Interceptor 10%, music and audio 8%, boot, loader and transport 6%, capital ship 6%, display, PMG and raster 2%, starfield 2%, Director, sectors and waves 2%, padding and slack 0%, pickups and boosters 0%.
 
@@ -1190,7 +1222,6 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `broadside_hits_opposite_hull` | `$74A5` | 126 B | 1.9% | capital ship |
 | `scroll_broadside_scene` | `$708B` | 121 B | 1.8% | capital ship |
 | `update_interceptor_soft_pursuit` | `$63F6` | 115 B | 1.7% | Heavy, Raider and Interceptor |
-| `apply_player_damage` | `$6CF2` | 110 B | 1.7% | player, input and weapons |
 | `handle_player_hull_contact` | `$757A` | 110 B | 1.7% | capital ship |
 | `render_shared_fighter_explosions` | `$629E` | 105 B | 1.6% | debris and effects |
 | `allied_sector_module_sources` | `$6917` | 96 B | 1.4% | Director, sectors and waves |
@@ -1198,6 +1229,7 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `handle_options_input_resident` | `$5E10` | 93 B | 1.4% | frontend and HUD |
 | `render_broadside_warning` | `$7030` | 91 B | 1.4% | capital ship |
 | `resume_gameplay_audio` | `$60A7` | 89 B | 1.3% | music and audio |
+| `apply_player_damage` | `$6CF2` | 89 B | 1.3% | player, input and weapons |
 | `visible_hull_sector_row` | `$7523` | 87 B | 1.3% | capital ship |
 | `advance_tracked_muzzles` | `$6563` | 85 B | 1.3% | capital ship |
 | `begin_capital_hull_explosion` | `$7252` | 85 B | 1.3% | capital ship |
@@ -1209,9 +1241,9 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `restore_capital_explosion` | `$7317` | 72 B | 1.1% | capital ship |
 | `draw_enemy_member` | `$6385` | 71 B | 1.1% | Heavy, Raider and Interceptor |
 | `pause_screen_data` | `$6B4C` | 68 B | 1.0% | frontend and HUD |
-| 167 smaller items | — | 3,250 B | 48.9% | — |
+| 169 smaller items | — | 3,271 B | 49.2% | — |
 
-By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 13%, player, input and weapons 4%, Director, sectors and waves 4%, music and audio 3%, unclassified 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, padding and slack 0%, pickups and boosters 0%.
+By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 13%, Director, sectors and waves 4%, player, input and weapons 4%, unclassified 3%, music and audio 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, padding and slack 0%, pickups and boosters 0%.
 
 #### `PICKUP_CODE` `$8776-$8B65`, 1,008 B (build/void-strike-65.map)
 
@@ -1284,6 +1316,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, capital ship 16
 
 | Segment | Size | Name promises | Share of those topics | Dominant topic | Verdict |
 | --- | ---: | --- | ---: | --- | --- |
+| `ATTRACT` | 600 B | placement name | — | unclassified (82%) | not judged |
 | `DEATH_CODE` | 1,892 B | placement name | — | capital ship (72%) | not judged |
 | `BOSS_C_CODE` | 1,276 B | placement name | — | unclassified (89%) | not judged |
 | `BOSS_D_CODE` | 1,684 B | placement name | — | unclassified (83%) | not judged |

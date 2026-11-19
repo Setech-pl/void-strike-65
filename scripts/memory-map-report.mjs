@@ -39,6 +39,8 @@ const LISTING_MODULES = [
   ["weapon-roles.lst", "weapon-roles.map", "weapon-roles.o", "weapon-roles.lbl"],
   ["asteroid-bonus.lst", "asteroid-bonus.map", "asteroid-bonus.o", "asteroid-bonus.lbl"],
   ["repair-dock.lst", "repair-dock.map", "repair-dock.o", "repair-dock.lbl"],
+  ["attract-menu.lst", "attract-menu.map", "attract-menu.o", "attract-menu.lbl"],
+  ["attract.lst", "attract.map", "attract.o", "attract.lbl"],
   ["level-summary.lst", "level-summary.map", "level-summary.o", "level-summary.lbl"],
   ["integration-glue.lst", "integration-glue.map", "integration-glue.o",
     "integration-glue.lbl"],
@@ -54,7 +56,7 @@ const LISTING_MODULES = [
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
   "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "asteroid-bonus.cfg", "repair-dock.cfg",
-  "integration-glue.cfg", "capital-player-collision.cfg"];
+  "integration-glue.cfg", "capital-player-collision.cfg", "attract.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
 // addresses are positions in the link image, not RAM.
@@ -72,6 +74,7 @@ const PHASES = [
   ["level", "refilled from the level image at every START GAME"],
   ["overlay", "an overlay slot's current run, restored by the sector reader"],
   ["pause", "while the pause menu is up"],
+  ["attract", "from the menu SPACE press to the demo return"],
   ["summary", "while the level-summary screen is up"],
   ["boss-entry", "the boss entry's transition (black, then the banner and its reads; the WARNING text screen until feat/boss-banners), M5b-S3, feat/boss-banners"],
 ];
@@ -79,6 +82,8 @@ const PHASES = [
 // Every linked segment of the default build: owner and phases. A segment
 // without a row here stops the generator - add the row, do not skip it.
 const SEGMENTS = {
+  ATTRACT_MENU: ["SPACE poll, checked run load and menu repaint", "menu, attract"],
+  ATTRACT: ["checked attract playback, state and hook restoration over idle pause backing", "attract"],
   WEAPON_ROLES: ["checked fighter extension, retained through the boss for fire and HUD calls", "level"],
   WEAPON_ROLES_DATA: ["cc65 booster tags and matchup policy", "level"],
   ASTEROID_BONUS: ["checked score capsule scheduler, publication veneers and state", "level"],
@@ -567,6 +572,10 @@ function collectRows(build) {
     add(b.picture[0], b.picture[1], "transient", "boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9)", "boss-entry", "manifest `boss.banner`");
     add(b.rows[0], b.rows[1], "transient", "boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1)", "boss-entry", "manifest `boss.banner`");
     add(b.displayList, b.displayList + b.displayListBytes - 1, "transient", "boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar)", "boss-entry", "manifest `boss.banner`");
+  }
+  if (m.attract) {
+    add(m.attract.address, m.attract.address + m.attract.capacityBytes - 1, "slot",
+      "seven-sector checked demo overlay in idle pause backing", "attract", "manifest `attract`");
   }
   add(m.pause.screenBackupAddress, m.pause.screenBackupAddress + m.pause.screenBackupBytes - 1, "transient", "pause-screen backup (`PAUSE_SCREEN_BACKUP`)", "pause", "manifest `pause`");
   add(m.levelSummary.art.staging, m.levelSummary.art.staging + Math.max(...m.levelSummary.art.runs.map((run) => run.bytes)) - 1, "transient", "summary art run (largest region run) read for the summary screen", "summary", "manifest `levelSummary.art`");

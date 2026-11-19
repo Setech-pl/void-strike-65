@@ -15,6 +15,7 @@ import { decodePng, encodePng } from "./pages/png.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const difficultyNames = ["EASY", "NORMAL", "HARD"];
+const rowKinds = ["space", "capital", "asteroid", "total"];
 const relative = file => path.relative(root, file);
 
 function table(headings, rows) {
@@ -187,6 +188,9 @@ for (const wave of data.waves) {
     ctx.beginPath();
     for (const [x, y] of line) ctx.lineTo((x - 48) * 1.28 + 10, y + 8);
     ctx.stroke();
+    const [exitX, exitY] = line.at(-1);
+    ctx.fillStyle = "#eabc80";
+    ctx.fillRect((exitX - 48) * 1.28 + 8, exitY + 6, 4, 4);
   }
 }
 </script>
@@ -240,9 +244,10 @@ function main() {
   const route = { id: levelId, source: relative(file), sourceLevel, encodedLevel: compiled.level,
     retailSource: relative(retailLevels[levelId - 1].file), debugSource, art, ...routeRows(compiled) };
   const bands = campaign.regions.map(({ key }, index) => {
-    const levels = retailLevels.slice(index * campaign.levelsPerRegion, (index + 1) * campaign.levelsPerRegion);
-    return { region: key, ...Object.fromEntries(Object.keys(routeRows(compiled)).map(kind =>
-      [kind, levels.reduce((sum, level) => sum + routeRows(level.compiled)[kind], 0)])) };
+    const totals = retailLevels.slice(index * campaign.levelsPerRegion, (index + 1) * campaign.levelsPerRegion)
+      .map(level => routeRows(level.compiled));
+    return { region: key, ...Object.fromEntries(rowKinds.map(kind =>
+      [kind, totals.reduce((sum, level) => sum + level[kind], 0)])) };
   });
   const timing = values("--timing=").flatMap(file => {
     const report = loadLevelSource(file);
@@ -257,22 +262,34 @@ function main() {
     const rows = sector.kindName === "capital" ? compiled.geometry.hullRows : sector.rows;
     const where = rows ? `${worldRow}..${worldRow + rows - 1}` : "boss clock";
     worldRow += rows;
+    const hazards = [sector.debris ? `debris ${sector.debris}` : null, sector.pickups ? "pickups" : null,
+      sector.broadside ? "broadside" : null].filter(Boolean).join(" ");
     return [sector.index + 1, sector.subtypeName ?? sector.kindName, where, rows,
-      sector.archetypes.join("+") || "—", sector.effectiveLights, sector.effectiveHeavies, sector.waveCount];
+      sector.archetypes.join("+") || "—", `${sector.effectiveLights}/${sector.lights}`,
+      `${sector.effectiveHeavies}/${sector.heavies}`, hazards || "—", sector.waveCount];
   });
   const waveTable = compiled.waves.map(wave => [wave.sector, wave.row, wave.archetype,
     wave.escort ?? "—", wave.count, wave.spacing, wave.entry, wave.path ?? "archetype",
     wave.mirror ? "alternate" : "—", wave.onCleared ? "clear" : "—"]);
   const budgets = ledger(compiled);
+  const pathEnvelopes = compiled.timeline.filter(sector => sector.waves.some(wave => wave.path))
+    .flatMap(sector => sector.difficulties.map((model, index) => [
+      sector.sector, difficultyNames[index], model.nominalSectorFrames,
+      model.rows.filter(row => row.mayCutAtSectorEnd).length,
+      model.rows.filter(row => row.finishFrame === null || row.earlierLifetimeUnknown).length,
+    ]));
   const tables = [
     ["Sources and art", `Retail  ${route.retailSource}\nDebug   ${route.debugSource ?? "—"}\nInput   ${route.source} (source ID ${sourceLevel}, core ID ${compiled.level})\nEnemy hull ${art.enemyHullStyle} · Allied steel ${art.alliedSteel} · Boss ${art.boss} (asset ${bossAsset})`],
-    ["Sector sequence", table(["Sector", "Kind", "World rows", "Rows", "Archetypes", "Light", "Heavy", "Waves"], sectorTable)],
+    ["Sector sequence", table(["Sector", "Kind", "World rows", "Rows", "Archetypes",
+      "Light", "Heavy", "Hazards", "Waves"], sectorTable)],
     ["WaveDefs", table(["Sector", "Row", "Archetype", "Escort", "Count", "Spacing", "HPOS", "Path", "Mirror", "After"], waveTable)],
     ["Traversal rows", table(["Route", "Space", "Capital", "Asteroid", "Total"], [[`Level ${levelId}`, route.space, route.capital, route.asteroid, route.total],
       ...bands.map(band => [band.region, band.space, band.capital, band.asteroid, band.total])])],
     ["Encoded occupancy", table(["Block", "Used", "Capacity"], budgets)],
     ["PAL frame peaks", timing.length ? table(["Route", "Cycles", "Report"], timing.map(row => [row.route, row.cycles, row.report])) : "Supply focused reports with --timing=REPORT."],
   ];
+  if (pathEnvelopes.length) tables.push(["Path envelopes · no-fire estimates",
+    table(["Sector", "Difficulty", "Sector frames", "Possible cutoffs", "Needs replay"], pathEnvelopes)]);
   if (compiled.warnings.length) tables.push(["Compiler findings", compiled.warnings.join("\n")]);
   const out = path.resolve(values("--out=").at(-1) ?? ".cache/level-preview");
   fs.mkdirSync(out, { recursive: true });

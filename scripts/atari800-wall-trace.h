@@ -1131,13 +1131,13 @@ static unsigned dftrace_field_half;
  * field's and the well's code share BOSS_F_HOOK ($526E): each is watched only
  * in its own region (optional: 0 disables). */
 static unsigned dftrace_boss_level_id;
-/* The region a level's boss stands in: min(3, (id - 1) / 3) + 1, as boss_head
- * picks it (src/hybrid/boss.s). */
+/* The boss run a level's boss is read from: (id - 1) % 4 + 1, as
+ * boss_enter_head picks it (src/main.s; owner decision 2026-11-19, a
+ * different boss every level). */
 static unsigned dftrace_level_region(void)
 {
 	unsigned id = MEMORY_mem[dftrace_boss_level_id];
-	unsigned region = id == 0u ? 0u : (id - 1u) / 3u;
-	return (region > 3u ? 3u : region) + 1u;
+	return id == 0u ? 1u : ((id - 1u) & 3u) + 1u;
 }
 /* fix/r4-immobile: the region's motion table byte (frames per colour clock;
  * 0 = a still band) - the boss-aim policy leads its aim only for a drifting

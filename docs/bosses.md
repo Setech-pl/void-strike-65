@@ -3,8 +3,9 @@
 # Bosses
 
 Every level of the campaign ends on a boss. There are twelve levels, in four
-regions of three, and each region has its own boss. The four are built and
-drawn, and they grow harder in the order you meet them.
+regions of three, and a different boss ends every level: the four take turns
+in order - Blockade Breaker, Void Citadel, Siege Spine, Bastion - so you meet
+each of them three times, tougher every time (see *Three appearances* below).
 
 > **Release v0.3.0 ships level 1, which ends on the Blockade Breaker.** The
 > Void Citadel, the Siege Spine and the Bastion come with the campaign, when
@@ -13,16 +14,17 @@ drawn, and they grow harder in the order you meet them.
 > <img src="media/badges/coming-soon.svg" height="16" alt="COMING SOON">.
 
 Difficulty is **ROOKIE / PILOT / ACE**, in that order wherever three numbers
-are given. Fight lengths are measured with the game's aiming test bot on the
-first level of the boss's region. The [enemies](enemies.md) have a page of
-their own.
+are given. Fight lengths were measured with the game's aiming test bot before
+the bosses took turns, with the hit points of a boss's second appearance; the
+first appearance is shorter, the third longer. The [enemies](enemies.md) have
+a page of their own.
 
-| Boss | Region | Levels | Signature | Fight on PILOT |
-| --- | ---: | ---: | --- | ---: |
-| [Blockade Breaker](#blockade-breaker) | 1 | 1-3 | twin laser cannons that take turns | 93 s |
-| [Void Citadel](#void-citadel-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 2 | 4-6 | a gravity well | 99 s |
-| [Siege Spine](#siege-spine-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 3 | 7-9 | a force field | 106 s |
-| [Bastion](#bastion-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 4 | 10-12 | sliding gun rails and armoured bays | 122 s |
+| Boss | Levels | Signature | Fight on PILOT |
+| --- | ---: | --- | ---: |
+| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | twin laser cannons that take turns | 93 s |
+| [Void Citadel](#void-citadel-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 2, 6, 10 | a gravity well | 99 s |
+| [Siege Spine](#siege-spine-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 3, 7, 11 | a force field | 106 s |
+| [Bastion](#bastion-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 4, 8, 12 | sliding gun rails and armoured bays | 122 s |
 
 ---
 
@@ -60,6 +62,14 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
   last armour falls. The Blockade Breaker has no last stand.
 - **Difficulty** scales the bosses' modules: they take 0.75× as many hits on
   ROOKIE and 1.25× as many on ACE. The numbers below are PILOT's.
+- **Three appearances.** Each boss comes back every fourth level, tougher
+  each time:
+  - **First (levels 1-4):** its outermost pair of guns is already wrecked when
+    it arrives, and its modules take half as many hits (0.5× on ROOKIE and
+    PILOT, 0.75× on ACE).
+  - **Second (levels 5-8):** as described below.
+  - **Third (levels 9-12):** its modules take more hits (1× / 1.25× / 1.5×).
+  - Laser cannons join by appearance as each boss's section says.
 - **Points.** Every module scores when destroyed. Defeating the boss adds a
   **2,000-point** bonus, paid on the level summary.
 - **The VOID LANCE.** 25 s into every fight your ship turns green: hold Fire and
@@ -74,7 +84,7 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
 
 <img src="media/bosses/breaker.png" width="100%" alt="The Blockade Breaker: a long rust-and-steel warship band with guns and two laser cannons hanging under an armoured spine, a belt of grey armour plates beneath">
 
-**Region 1, levels 1-3, the first and gentlest boss.** A damaged warship that
+**Levels 1, 5 and 9; the first and gentlest boss.** A damaged warship that
 drifts slowly across the screen and back.
 
 - **Signature: twin lasers.** Two laser cannons, one left and one right of
@@ -112,7 +122,7 @@ drifts slowly across the screen and back.
 
 <img src="media/bosses/citadel.png" width="100%" alt="The Void Citadel: a still violet-and-gold fortress with a black core at its centre and a spire at each end">
 
-**Region 2, levels 4-6.** A fortress that hangs still in the middle of the
+**Levels 2, 6 and 10.** A fortress that hangs still in the middle of the
 screen, the whole ship in view, with a black void core at its centre.
 
 - **Signature: the gravity well.** While either of the two spires at its
@@ -124,14 +134,15 @@ screen, the whole ship in view, with a black void core at its centre.
   even while the spires protect it.
 - **Destroy both spires** and the pull, the pulse and the column stop at once.
   Then the lens and the core can be hit.
-- **From level 5** the laser cannon left of the core fires too. It stands so
-  close that its beam meets the lens's, leaving no gap beside the core.
-  - On level 4 both cannons stand as slatted armour.
-  - The right cannon stays armour through levels 4-6.
+- **From its second appearance (level 6)** the laser cannon left of the core
+  fires too. It stands so close that its beam meets the lens's, leaving no gap
+  beside the core.
+  - On level 2 both cannons stand as slatted armour.
+  - The right cannon joins on level 10.
 - **Last stand:** volleys from every surviving weapon once the last armour
   falls.
-- **Fight:** about 99 s on PILOT on level 4 (84 s on ROOKIE, 126 s on ACE);
-  120 s on PILOT on levels 5-6.
+- **Fight:** about 99 s on PILOT with the lens alone (84 s on ROOKIE, 126 s
+  on ACE); 120 s on PILOT with the left cannon firing.
 
 | Module | Count | Hits (PILOT) | Points |
 | --- | ---: | ---: | ---: |
@@ -158,7 +169,7 @@ screen, the whole ship in view, with a black void core at its centre.
 
 <img src="media/bosses/spine.png" width="100%" alt="The Siege Spine: a long segmented violet spine with dorsal spikes, a generator sphere at each end and a shimmering field line beneath">
 
-**Region 3, levels 7-9.** A long segmented spine with dorsal spikes and a
+**Levels 3, 7 and 11.** A long segmented spine with dorsal spikes and a
 domed siege cannon at its centre. It drifts across the screen and back.
 
 - **Signature: the force field.** A shimmering line runs under the spine in
@@ -169,12 +180,12 @@ domed siege cannon at its centre. It drifts across the screen and back.
   time.
 - **Lasers:**
   - The central siege cannon fires from the start.
-  - On levels 7-8 one more laser emitter joins it, and on level 9 both do.
+  - On level 7 one more laser emitter joins it, and on level 11 both do.
   - At most two lasers warm up or fire at once.
 - **Last stand:** volleys from every surviving weapon once the last armour
   falls.
-- **Fight:** about 106 s on PILOT on levels 7-8 (97 s on ROOKIE, 139 s on
-  ACE); 112 s on PILOT on level 9.
+- **Fight:** about 106 s on PILOT with two lasers (97 s on ROOKIE, 139 s on
+  ACE); 112 s on PILOT with all three.
 
 | Module | Count | Hits (PILOT) | Points |
 | --- | ---: | ---: | ---: |
@@ -201,7 +212,7 @@ domed siege cannon at its centre. It drifts across the screen and back.
 
 <img src="media/bosses/bastion.png" width="100%" alt="The Bastion: an orange-and-red fortress with a round hangar and a red-and-yellow reactor core at its centre, armoured cannon bays beside it and gun rails running off both edges">
 
-**Region 4, levels 10-12, the last boss.** It hangs still. At its centre is a
+**Levels 4, 8 and 12; the last of the four.** It hangs still. At its centre is a
 round hangar with the reactor core inside it, and the escort launches from the
 gate at its foot.
 
@@ -249,7 +260,8 @@ gate at its foot.
 *How the pictures were made:*
 
 - Every picture is a frame of the game running in Atari800 (PAL, PILOT):
-  - the Blockade Breaker in level 1;
+  - the Blockade Breaker in level 1, before the three appearances (all six
+    guns standing);
   - the other three bosses in review builds that start at the boss.
 - The frames are enlarged eight times, with the Atari's PAL pixel shape kept,
   and shown through a CRT filter.

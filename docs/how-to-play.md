@@ -50,7 +50,8 @@ timed booster roles. The VOID LANCE and those roles follow v0.3.0.
 
 You fly a fighter. Each level is a run of sectors, and every level ends with a
 boss. There are twelve levels, in four regions of three. A new region means a
-new enemy fleet to fly against, with its own ships.
+new enemy fleet to fly against, with its own ships. The four bosses take turns,
+a different one every level, and each comes back tougher.
 
 There are three kinds of sector.
 

@@ -37,7 +37,7 @@ import {
 import { captureTimeline } from "../scripts/level-timeline.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const image = fs.readFileSync(path.join(root, "build", "level-1.bin"));
+const image = fs.readFileSync(path.join(root, "build", "level-1-reference.bin")); // 2026-11-19: level-01.json's own route (campaign L1 reordered)
 const core = image.subarray(LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + 256);
 const NAME_OF = Object.fromEntries(Object.entries(ARCHETYPE_INDEX)
   .map(([name, index]) => [index * ARCHETYPE_RECORD_BYTES, name]));
@@ -157,7 +157,7 @@ test("W2: on every difficulty each post-capital wave arms; the swarm holds sever
   const { capital } = postCapital();
   const swarmIndex = capital + 1;
   for (const difficulty of [0, 1, 2]) {
-    const run = captureTimeline({ buildDirectory: path.join(root, "build"), difficulty, frames: 7000 });
+    const run = captureTimeline({ buildDirectory: path.join(root, "build"), reference: true, difficulty, frames: 7000 });
     assert.ok(run.bossEntryFrame, `difficulty ${difficulty}: the level never reached the boss`);
     const entry = (sector) => run.directorSectors.find((step) => step.sector === sector)?.frame;
     const within = (spawns, sector) => spawns.filter((spawn) =>
@@ -201,7 +201,7 @@ test("sector flow: with no kills the swarm's three waves arm and drain, (a) open
   const { capital } = postCapital();
   const swarmIndex = capital + 1;
   for (const difficulty of [0, 1, 2]) {
-    const run = captureTimeline({ buildDirectory: path.join(root, "build"), difficulty,
+    const run = captureTimeline({ buildDirectory: path.join(root, "build"), reference: true, difficulty,
       lightTicksFromSector: swarmIndex, frames: 6000 });
     const entry = run.directorSectors.find((step) => step.sector === swarmIndex)?.frame;
     const end = run.directorSectors.find((step) => step.sector === swarmIndex + 1)?.frame;

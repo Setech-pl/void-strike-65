@@ -29,6 +29,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const baseline = JSON.parse(fs.readFileSync(
   path.join(root, "docs/diagnostics/level-1-baseline-timeline-probe.json"), "utf8"));
 const buildDirectory = path.join(root, "build");
+// Owner decision 2026-11-19 reordered campaign level 1 (two SPACE before the
+// capital); these checks are level-01.json's own authored route, which the
+// build keeps as build/level-1-reference.bin (captureTimeline reference).
 
 // Owner decision 3 (plan §11 item 3): level 1's capital starts on an authored
 // ROW instead of active gameplay frame 600. The row is the MEDIUM row reached
@@ -61,7 +64,7 @@ test("T4: level 1's capital arrives on the authored row, and the row is the one 
 // admitted, and the pre-change row it replaced stays the no-kill cut.
 test("T4: the capital admits no later than the authored row, and early only once sector 0 is spent",
   () => {
-    const run = captureTimeline({ buildDirectory, difficulty: 1, frames: 700 });
+    const run = captureTimeline({ buildDirectory, reference: true, difficulty: 1, frames: 700 });
     const entry = run.sectorTransitions.find((transition) => transition.to === 0);
     assert.ok(entry, "the MEDIUM replay reaches the capital inside 700 frames");
     assert.ok(entry.row <= AUTHORED_CAPITAL_ROW + 1,
@@ -73,7 +76,7 @@ test("T4: the capital admits no later than the authored row, and early only once
 
 test("T4: the Heavy stream keeps the cadence and the density it had before the level was data",
   () => {
-    const run = captureTimeline({ buildDirectory, difficulty: 1, frames: 700 });
+    const run = captureTimeline({ buildDirectory, reference: true, difficulty: 1, frames: 700 });
     const before = baseline.runs.find((candidate) => candidate.difficulty === 1);
     const cutoff = (list) => list.filter((spawn) => spawn.frame <= 700);
     const now = run.heavySpawns;
@@ -185,7 +188,7 @@ test("owner decision 8: the authored waves alternate Raider and Bomber, with no 
 for (const difficulty of [0, 1, 2]) {
   const name = ["EASY", "MEDIUM", "HARD"][difficulty];
   test(`owner decision 8: ${name} plays the alternating order, at the density it had`, () => {
-    const run = captureTimeline({ buildDirectory, difficulty, frames: 9000 });
+    const run = captureTimeline({ buildDirectory, reference: true, difficulty, frames: 9000 });
     const blocks = playedBlocks(run);
     for (let index = 1; index < blocks.length; index += 1) {
       assert.notEqual(blocks[index].archetype, blocks[index - 1].archetype,
@@ -230,13 +233,13 @@ test("owner decision 8 / W1: re-authoring the waves left the capital where it wa
     // difficulty - MEASURED here (main: frames 3,734 / 3,360, row 1,680) - and
     // the capital comes early too (MEDIUM frame 477, row 214; main 606, 272).
     for (const [difficulty, complete, row] of [[1, 2634, 1083], [2, 2598, 1095]]) {
-      const run = captureTimeline({ buildDirectory, difficulty, frames: 9000 });
+      const run = captureTimeline({ buildDirectory, reference: true, difficulty, frames: 9000 });
       assert.equal(run.completeFrame, null, "the level must not complete before its boss");
       assert.equal(run.bossSectorFrame?.frame, complete);
       assert.equal(run.bossSectorFrame?.row, row);
       assert.ok(run.bossEntryFrame?.frame >= complete, "the entry waits for the drain");
     }
-    const medium = captureTimeline({ buildDirectory, difficulty: 1, frames: 700 });
+    const medium = captureTimeline({ buildDirectory, reference: true, difficulty: 1, frames: 700 });
     const entry = medium.sectorTransitions.find((transition) => transition.to === 0);
     assert.equal(entry.frame, 684);
     assert.ok(entry.row <= AUTHORED_CAPITAL_ROW + 1, "the authored row is the capital's maximum");

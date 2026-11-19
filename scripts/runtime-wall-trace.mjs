@@ -4799,10 +4799,12 @@ function main() {
   if(capitalEntryOnly)sessionsToRun=[...capitalEntrySessions];
   if (layout.variant?.startsWith("campaign-start-") &&
       onlySession === `campaign-win-${manifest.campaign.startId}`) {
-    const region = Math.floor((manifest.campaign.startId - 1) / manifest.campaign.levelsPerRegion);
+    // Owner decision 2026-11-19: the level's own boss (a different one every
+    // level), not its region's.
+    const level = manifest.campaign.levels[manifest.campaign.startId - 1];
     sessionsToRun = [{
       id: onlySession, difficulty: 1, kind: "campaign-win", holdPlayerLives: 3,
-      policy: manifest.campaign.regions[region].bossAsset === 2 ? "boss-aim-careful" : "boss-aim",
+      policy: level.bossAsset === 2 ? "boss-aim-careful" : "boss-aim",
       fireDelay: 0, frames: DIRECTOR_COMPLETION_FRAMES, endAtSummary: true,
     }];
   }

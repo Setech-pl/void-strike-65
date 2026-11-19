@@ -75,9 +75,11 @@ test("pending COPY drains before F is overwritten; an unrelated module flash end
 test("death reads only after defeat, preserves HUD/player, and stays inside freed overlays", () => {
   assert.equal(manifest.boss.install.bytes,383);
   assert.equal(manifest.boss.slotC.sectors,15);
-  assert.equal(B("_boss_bit_table"),0x154e);
-  assert.equal(B("_boss_next_armed"),0x1558);
-  assert.equal(B("_boss_phase"),0x177a);
+  // Owner decision 2026-11-19: slot C's pins moved 41 B up for the tier's code
+  // (cfg/boss.cfg); the death overlay reads none of them.
+  assert.equal(B("_boss_bit_table"),0x1577);
+  assert.equal(B("_boss_next_armed"),0x1581);
+  assert.equal(B("_boss_phase"),0x17ab);
   assert(manifest.boss.death.codeBytes <=3584);
   for (const r of [1,2,3,4]) {
     const f=deathFixture(r);

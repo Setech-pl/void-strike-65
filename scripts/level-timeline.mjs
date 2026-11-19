@@ -135,11 +135,18 @@ const CORE_DEBUG_START_SECTOR_OFFSET = 12;
 // debug-route build honours it (#ifdef LEVEL_DEBUG_START); against the
 // default build the byte is unread and the level starts at its sector 1.
 export function captureTimeline({ buildDirectory, difficulty = 1, frames = 9000,
-  killPolicy = true, debugStartSector = null, lightTicksFromSector = null } = {}) {
+  killPolicy = true, debugStartSector = null, lightTicksFromSector = null, reference = false } = {}) {
   const memory = new Uint8Array(0x10000);
   // A review variant owns its whole build directory, so the directory is named
   // as it is rather than derived from a repository root.
   const runtime = installRuntimeSegments(memory, rootDirectory, path.resolve(buildDirectory));
+  // Owner decision 2026-11-19 reordered campaign level 1. `reference` runs
+  // level-01.json's own route (E C S E E E B), which the build writes as
+  // level-1-reference.bin - the authored waves the campaign reuses.
+  if (reference) {
+    const image = fs.readFileSync(path.join(path.resolve(buildDirectory), "level-1-reference.bin"));
+    memory.set(image.subarray(0x400), 0xaa00);
+  }
   const labels = loadLabels(buildDirectory);
   const run = makeRunner(memory, labels);
 

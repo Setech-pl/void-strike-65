@@ -141,8 +141,9 @@ Zaprojektowane i rozstrzygnięte, ale nie ma tego w wersji do pobrania.
 - **Kampania na dwanaście poziomów.** Koniec poziomu, następny poziom, poziomy
   jako dane i wybór poziomu od najdalszego osiągniętego — trzymany tylko w RAM,
   więc ginie po wyłączeniu maszyny.
-- **Boss na końcu każdego poziomu.** Bossowie czterech regionów już istnieją
-  (patrz „Bossowie, tak jak zaprojektowani" niżej); brakuje jeszcze poziomów, które do nich prowadzą.
+- **Boss na końcu każdego poziomu.** Czterej bossowie już istnieją i
+  zmieniają się, na każdym poziomie inny (patrz „Bossowie, tak jak
+  zaprojektowani" niżej); brakuje jeszcze poziomów, które do nich prowadzą.
 - **Stały booster broni.** Pięć poziomów. Każda kapsuła podnosi poziom o jeden;
   poziom poznaje się po kształcie własnych pocisków i po dźwięku wystrzału, bez
   żadnego wskaźnika na HUD-zie. Śmierć kosztuje jeden poziom, nie wszystkie.
@@ -204,19 +205,21 @@ się na nowo z bieżącej wersji poleceniami `npm run showcase -- --capture`,
 
 ## Bossowie, tak jak zaprojektowani
 
-**Czterech bossów jest gotowych** — po jednym na każdy region trzech poziomów
-— narysowanych grafiką znakową Atari, każdy z własną mechaniką. W ATR do
-pobrania poziom 1 kończy się na pierwszym z nich; bossowie regionów 2-4 grają
-w buildach przeglądowych (`node scripts/build.mjs --level=1:sector=6
---boss-region=N`), dopóki nie powstaną ich poziomy.
+**Czterech bossów jest gotowych**, narysowanych grafiką znakową Atari, każdy z
+własną mechaniką. Zmieniają się po kolei, inny na końcu każdego poziomu, a
+każdy wraca co czwarty poziom, za każdym razem twardszy: przy pierwszym
+spotkaniu jego skrajne działka są już rozbite. W ATR do pobrania poziom 1
+kończy się na pierwszym z nich; pozostali grają w buildach przeglądowych
+(`node scripts/build.mjs --level=1:sector=6 --boss-region=N`), dopóki nie
+powstaną ich poziomy.
 
-- **Blockade Breaker** (poziomy 1-3): uszkodzony okręt pod opancerzonym
+- **Blockade Breaker** (poziomy 1, 5, 9): uszkodzony okręt pod opancerzonym
   grzbietem; dwa działa laserowe strzelają na zmianę za pasem płyt pancernych.
-- **Void Citadel** (poziomy 4-6): nieruchoma forteca ze studnią
+- **Void Citadel** (poziomy 2, 6, 10): nieruchoma forteca ze studnią
   grawitacyjną, która ściąga Twój statek pod laser jej rdzenia.
-- **Siege Spine** (poziomy 7-9): segmentowy kręgosłup za polem siłowym
+- **Siege Spine** (poziomy 3, 7, 11): segmentowy kręgosłup za polem siłowym
   z dwóch połówek, każdą zasila kula generatora na jej końcu.
-- **Bastion** (poziomy 10-12), ostatni: okrągły hangar z rdzeniem reaktora
+- **Bastion** (poziomy 4, 8, 12), ostatni z czterech: okrągły hangar z rdzeniem reaktora
   w środku, działo laserowe w opancerzonej zatoce z każdej jego strony i szyna
   działek na każdym skrzydle, wychodząca poza ekran. Każde zniszczone działko
   szyny przesuwa ją o krok do środka; pierwsze przesunięcie otwiera pancerz

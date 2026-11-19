@@ -151,10 +151,38 @@ level 2 uses an `openingSector` in `assets/levels/campaign.json`, prepended
 to the same authored route used before the bonus. M7 owns the final
 asteroid-sector content. The authoring smoke build starts level 3 on a short
 approach to the late run. Use
-`node scripts/build.mjs --god-mode --campaign-start=3:sector=5 --m7-late-asteroid`
+`node scripts/build.mjs --god-mode --campaign-start=3:sector=3 --m7-late-asteroid`
 and `npm run levels:preview -- 3 --late-fixture`. Start the game and move right
 through the approach so the LIFE capsule stays active at the first score row.
 The next two score capsules use HPOS 92 and 160.
+
+### Campaign sequences, boss rotation and tiers (owner decisions 2026-11-19)
+
+`assets/levels/campaign.json` states, per level, `boss` and `tier` (checked:
+level N names `regions[(N - 1) % 4].key` at tier `(N - 1) / 4 + 1`),
+`sectors` and optionally `capitalRows`.
+
+- `sectors` lists the level's sectors in order: a number is that sector of the
+  level's `source`, a name a `sectorTemplates` entry (`asteroid`: the shared
+  200-row late run with three score capsules). Level 2's `openingSector` is
+  prepended after it. The core's level byte becomes the campaign id.
+- `capitalRows` replaces the source's hull length (288..960, multiples of 8).
+- `bossTiers[t - 1]` gives a tier's `hpPercent` and `disabledGuns` per boss
+  key. The compiler multiplies each difficulty's `hpScale` by `hpPercent` and
+  rounds to the runtime's quarters (0.5..1.5). It resolves `disabledGuns`
+  against the boss's compiled module order into `bossDef.gunMask`. Only a
+  `pulse` or `salvo` gun may start destroyed, and at least one gun must stay;
+  emitters, cores and armour are what the defeat and the cover rule need.
+  `boss_c_init` applies both once at the install: a masked gun gets no hit
+  points and is never alive, armed, a weapon or armour; `boss_prepare` draws
+  its gone look. No frame reads the tier again.
+
+| Levels | Sequence |
+| --- | --- |
+| 1, 3 | SPACE, SPACE, capital, SPACE, boss |
+| 2 | asteroid (opening tutorial), SPACE, SPACE, capital, SPACE, boss |
+| 4-6 | SPACE, SPACE, SPACE, capital (480), SPACE, asteroid, boss |
+| 7-12 | as 4-6, capitals 704 / 768 / 832 / 864 / 912 / 960 rows |
 
 **Capital sectors carry no enemies in 1.0** (owner decision, plan §11 item 1):
 their Light and Heavy ceilings are zero, so `archetypes` must be empty. They
@@ -360,16 +388,20 @@ resident library or the payload page.
 
 M5b (`docs/plans/m5-loading-boss.md` §5.13, §5.15; owner decisions A-K,
 answers Q-B1-Q-B8 and the fortress answers of §5.15.6). A level that names a boss ends in a `boss` sector; the boss itself
-is **region data**, one boss per region of three levels, drawn as PNG drafts
-and converted by `scripts/boss-assets.mjs` (formatVersion 2).
+is **region data**, drawn as PNG drafts and converted by
+`scripts/boss-assets.mjs` (formatVersion 2). Since the owner decision of
+2026-11-19 a different boss ends every level: level N meets boss run
+`(N - 1) % 4` (Breaker, Citadel, Spine, Bastion) at tier `(N - 1) / 4 + 1`
+(below, *Campaign sequences, boss rotation and tiers*).
 
 ### The level's side
 
 | Field | Meaning |
 | --- | --- |
-| `boss` | non-zero: the level ends in a boss sector. The id is written (`core[7]`) and **not read**: the region comes from the level id, `min(3, (id - 1) / 3)` + 1 (levels 1-3 region 1, ... 10-12 and on region 4). It is kept as the style/variant selector a later session may read. |
+| `boss` | non-zero: the level ends in a boss sector. The id is written (`core[7]`) and **not read**: the boss run comes from the level id, `(id - 1) % 4` + 1 (`src/main.s` `boss_enter_head`; owner decision 2026-11-19). It is kept as the style/variant selector a later session may read. |
 | `bossDef.bonus` | the boss bonus in score units (0-9999), added to `STATS_BONUS` at the win, shown and scored by the summary. |
-| `bossDef.hpScale` | `{ easy, medium, hard }`, each 0.5, 0.75, 1, 1.25 or 1.5 (default 0.75 / 1 / 1.25, owner answer Q-B3): every module's hit points and damage thresholds scaled by that many quarters at the boss's install. |
+| `bossDef.hpScale` | `{ easy, medium, hard }`, each 0.5, 0.75, 1, 1.25 or 1.5 (default 0.75 / 1 / 1.25, owner answer Q-B3): every module's hit points and damage thresholds scaled by that many quarters at the boss's install. A campaign level's tier multiplies it (below). |
+| `bossDef.gunMask` | set by the campaign tier, not authored: `boss_def` bytes 17-18, a module bit (table order) per gun that starts destroyed. 0 on debug routes. |
 
 The boss sector itself takes no `rows` (its clock is the boss's death), admits
 no Heavy and at most one Light, and an escort wave must arm on row 0 (the world
@@ -575,19 +607,20 @@ Citadel) since S5-4, region 2 (the Bastion) since S5-5: no region is a copy of
 region 1 any more (`placeholders.json` keeps its format, with no entry).
 
 **The order** (feat/boss-order-scale, the owner's decision AX 1):
-`assets/graphics/boss-regions/order.json`, `{"order": [A, B, C, D]}` - region
-k (levels 3k-2 .. 3k) ends on the boss drawn in `region-<order[k-1]>/`; absent,
-1, 2, 3, 4. Today `[1, 4, 3, 2]`: region 1 the Blockade Breaker, region 2 the
+`assets/graphics/boss-regions/order.json`, `{"order": [A, B, C, D]}` - boss
+run k holds the boss drawn in `region-<order[k-1]>/`; absent, 1, 2, 3, 4.
+Since 2026-11-19 run k ends levels k, k + 4 and k + 8. Today `[1, 4, 3, 2]`: region 1 the Blockade Breaker, region 2 the
 Void Citadel (`region-4/`), region 3 the Siege Spine, region 4 the Bastion
 (`region-2/`) - easiest to hardest. The directories keep the names they were
 drawn under; the build puts each boss's data and its block code (the well,
 the field, the rails: at most one region each) in the runs of the region the
 order gives it, and the manifest records it (`boss.order`,
 `boss.regions[k-1].name`). The laser tier follows the level (1 / 2 / 4 slots on
-levels 1-4 / 5-8 / 9-12, decision AC), so a boss moved to another region fires
-the slots of its new levels: a moved boss's signature weapon belongs in slot 1
-(the Citadel's axis). `--boss-region=N` enters region N's boss - whichever the
-order puts there.
+levels 1-4 / 5-8 / 9-12, decision AC) - the same bands as the tiers, so each
+boss fires 1 / 2 / 4 slots on its first / second / third appearance; a boss's
+signature weapon belongs in slot 1 (the Citadel's axis). `--boss-region=N`
+enters run N's boss on the level with its pre-rotation laser tier (2 / 7 / 12
+for runs 2 / 3 / 4); debug routes carry no tier (today's boss).
 
 Each region owns 16 sectors from 632: the theme (2, read first, under the
 WARNING screen), band A (3), band B (3, with the 256 B of tables) and the

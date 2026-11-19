@@ -3,9 +3,10 @@
 # Bossowie
 
 Każdy poziom kampanii kończy się bossem. Poziomów jest dwanaście, w czterech
-regionach po trzy, i każdy region ma własnego bossa. Wszyscy czterej są
-zbudowani i narysowani i są coraz trudniejsi w kolejności, w jakiej ich
-spotykasz.
+regionach po trzy, a każdy poziom kończy inny boss: czterej zmieniają się po
+kolei - Blockade Breaker, Void Citadel, Siege Spine, Bastion - więc każdego
+spotykasz trzy razy, za każdym razem twardszego (zobacz *Trzy spotkania*
+niżej).
 
 > **Wydanie v0.3.0 zawiera poziom 1, który kończy się na Blockade Breakerze.**
 > Void Citadel, Siege Spine i Bastion przyjdą razem z kampanią, gdy dojdą
@@ -14,16 +15,17 @@ spotykasz.
 > <img src="media/badges/wkrotce.svg" height="16" alt="WKRÓTCE">.
 
 Poziomy trudności to **ROOKIE / PILOT / ACE**, w tej kolejności wszędzie,
-gdzie podane są trzy liczby. Długość walki mierzy testowy bot gry, który
-celuje w bossa, na pierwszym poziomie regionu danego bossa.
+gdzie podane są trzy liczby. Długość walki zmierzył testowy bot gry, który
+celuje w bossa, zanim bossowie zaczęli się zmieniać, przy trafieniach z
+drugiego spotkania; pierwsze spotkanie jest krótsze, trzecie dłuższe.
 [Przeciwnicy](enemies.pl.md) mają własną stronę.
 
-| Boss | Region | Poziomy | Znak rozpoznawczy | Walka na PILOT |
-| --- | ---: | ---: | --- | ---: |
-| [Blockade Breaker](#blockade-breaker) | 1 | 1-3 | dwa działa laserowe strzelające na zmianę | 93 s |
-| [Void Citadel](#void-citadel-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 2 | 4-6 | studnia grawitacyjna | 99 s |
-| [Siege Spine](#siege-spine-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 3 | 7-9 | pole siłowe | 106 s |
-| [Bastion](#bastion-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 4 | 10-12 | przesuwane szyny z działkami i opancerzone zatoki | 122 s |
+| Boss | Poziomy | Znak rozpoznawczy | Walka na PILOT |
+| --- | ---: | --- | ---: |
+| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | dwa działa laserowe strzelające na zmianę | 93 s |
+| [Void Citadel](#void-citadel-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 2, 6, 10 | studnia grawitacyjna | 99 s |
+| [Siege Spine](#siege-spine-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 3, 7, 11 | pole siłowe | 106 s |
+| [Bastion](#bastion-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 4, 8, 12 | przesuwane szyny z działkami i opancerzone zatoki | 122 s |
 
 ---
 
@@ -63,6 +65,15 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
   ostatni pancerz. Blockade Breaker ostatniego boju nie ma.
 - **Trudność** skaluje moduły bossów: wytrzymują 0,75 raza tyle trafień na
   ROOKIE i 1,25 raza tyle na ACE. Liczby niżej dotyczą poziomu PILOT.
+- **Trzy spotkania.** Każdy boss wraca co czwarty poziom, za każdym razem
+  twardszy:
+  - **Pierwsze (poziomy 1-4):** jego skrajna para działek jest już rozbita,
+    gdy nadlatuje, a moduły wytrzymują o połowę mniej trafień (0,5 raza na
+    ROOKIE i PILOT, 0,75 raza na ACE).
+  - **Drugie (poziomy 5-8):** tak jak opisano niżej.
+  - **Trzecie (poziomy 9-12):** moduły wytrzymują więcej trafień (1 / 1,25 /
+    1,5 raza).
+  - Działa laserowe dołączają według spotkań, jak mówi opis każdego bossa.
 - **Punkty.** Każdy moduł daje punkty, gdy zostanie zniszczony. Pokonanie
   bossa dodaje **2000 punktów** premii, wypłacanej na podsumowaniu poziomu.
 - **VOID LANCE.** Po 25 s każdej walki Twój myśliwiec robi się zielony: trzymaj
@@ -77,7 +88,7 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
 
 <img src="media/bosses/breaker.png" width="100%" alt="Blockade Breaker: długi pas okrętu wojennego w kolorach rdzy i stali, z działami i dwoma działami laserowymi zawieszonymi pod opancerzonym grzbietem, pod nimi pas szarych płyt pancernych">
 
-**Region 1, poziomy 1-3, pierwszy i najłagodniejszy boss.** Uszkodzony okręt
+**Poziomy 1, 5 i 9; pierwszy i najłagodniejszy boss.** Uszkodzony okręt
 wojenny, który powoli dryfuje przez ekran tam i z powrotem.
 
 - **Znak rozpoznawczy: dwa lasery.** Dwa działa laserowe, jedno na lewo, a
@@ -115,7 +126,7 @@ wojenny, który powoli dryfuje przez ekran tam i z powrotem.
 
 <img src="media/bosses/citadel.png" width="100%" alt="Void Citadel: nieruchoma fioletowo-złota forteca z czarnym rdzeniem pośrodku i iglicą na każdym końcu">
 
-**Region 2, poziomy 4-6.** Forteca, która wisi nieruchomo na środku ekranu,
+**Poziomy 2, 6 i 10.** Forteca, która wisi nieruchomo na środku ekranu,
 cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
 
 - **Znak rozpoznawczy: studnia grawitacyjna.** Dopóki stoi choć jedna z dwóch
@@ -127,14 +138,14 @@ cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
   nagrzewa. Soczewka strzela także wtedy, gdy chronią ją iglice.
 - **Zniszcz obie iglice**, a ciąg, pulsowanie i kolumna znikną od razu.
   Dopiero wtedy da się trafić soczewkę i rdzeń.
-- **Od poziomu 5** strzela też działo laserowe na lewo od rdzenia. Stoi tak
-  blisko, że jego promień styka się z promieniem soczewki i obok rdzenia nie
-  ma luki.
-  - Na poziomie 4 oba działa stoją jako żaluzjowy pancerz.
-  - Prawe działo zostaje pancerzem przez poziomy 4-6.
+- **Od drugiego spotkania (poziom 6)** strzela też działo laserowe na lewo od
+  rdzenia. Stoi tak blisko, że jego promień styka się z promieniem soczewki i
+  obok rdzenia nie ma luki.
+  - Na poziomie 2 oba działa stoją jako żaluzjowy pancerz.
+  - Prawe działo dołącza na poziomie 10.
 - **Ostatni bój:** salwy z każdej ocalałej broni, gdy padnie ostatni pancerz.
-- **Walka:** ok. 99 s na PILOT na poziomie 4 (84 s na ROOKIE, 126 s na ACE);
-  120 s na PILOT na poziomach 5-6.
+- **Walka:** ok. 99 s na PILOT z samą soczewką (84 s na ROOKIE, 126 s na
+  ACE); 120 s na PILOT, gdy strzela też lewe działo.
 
 | Moduł | Liczba | Trafienia (PILOT) | Punkty |
 | --- | ---: | ---: | ---: |
@@ -161,7 +172,7 @@ cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
 
 <img src="media/bosses/spine.png" width="100%" alt="Siege Spine: długi, segmentowy fioletowy kręgosłup z kolcami grzbietowymi, kulą generatora na każdym końcu i migoczącą linią pola pod spodem">
 
-**Region 3, poziomy 7-9.** Długi, segmentowy kręgosłup z kolcami grzbietowymi
+**Poziomy 3, 7 i 11.** Długi, segmentowy kręgosłup z kolcami grzbietowymi
 i kopulastym działem oblężniczym pośrodku. Dryfuje przez ekran tam i z
 powrotem.
 
@@ -172,12 +183,12 @@ powrotem.
 - **Za polem:** działa i lasery strzelają przez nie przez cały czas.
 - **Lasery:**
   - Środkowe działo oblężnicze strzela od początku.
-  - Na poziomach 7-8 dołącza do niego jeszcze jeden emiter laserowy, na
-    poziomie 9 oba.
+  - Na poziomie 7 dołącza do niego jeszcze jeden emiter laserowy, na
+    poziomie 11 oba.
   - Najwyżej dwa lasery naraz nagrzewają się albo strzelają.
 - **Ostatni bój:** salwy z każdej ocalałej broni, gdy padnie ostatni pancerz.
-- **Walka:** ok. 106 s na PILOT na poziomach 7-8 (97 s na ROOKIE, 139 s na
-  ACE); 112 s na PILOT na poziomie 9.
+- **Walka:** ok. 106 s na PILOT z dwoma laserami (97 s na ROOKIE, 139 s na
+  ACE); 112 s na PILOT ze wszystkimi trzema.
 
 | Moduł | Liczba | Trafienia (PILOT) | Punkty |
 | --- | ---: | ---: | ---: |
@@ -204,7 +215,7 @@ powrotem.
 
 <img src="media/bosses/bastion.png" width="100%" alt="Bastion: pomarańczowo-czerwona forteca z okrągłym hangarem i czerwono-żółtym rdzeniem reaktora pośrodku, opancerzonymi zatokami dział obok i szynami z działkami wychodzącymi poza obie krawędzie">
 
-**Region 4, poziomy 10-12, ostatni boss.** Wisi nieruchomo. W jego środku jest
+**Poziomy 4, 8 i 12; ostatni z czterech.** Wisi nieruchomo. W jego środku jest
 okrągły hangar z rdzeniem reaktora, a z bramy u jego stóp startuje eskorta.
 
 - **Znak rozpoznawczy: szyny i zatoki.** Obok hangaru stoją dwa działa
@@ -253,7 +264,8 @@ okrągły hangar z rdzeniem reaktora, a z bramy u jego stóp startuje eskorta.
 *Jak powstały obrazy:*
 
 - Każdy obraz to klatka gry uruchomionej w Atari800 (PAL, PILOT):
-  - Blockade Breaker na poziomie 1;
+  - Blockade Breaker na poziomie 1, sprzed trzech spotkań (wszystkie sześć
+    działek stoi);
   - pozostali trzej bossowie w wersjach przeglądowych, które zaczynają się od
     bossa.
 - Klatki są powiększone ośmiokrotnie, z zachowanym kształtem piksela Atari w

@@ -2866,6 +2866,11 @@ async function build() {
       alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages,
     });
   })();
+  // The same route for the host tests of level-01.json's authored waves
+  // (tests/level-one-*.test.mjs): the image from its core page on.
+  if (replayLevelImage !== startLevelImage) {
+    writeFile(path.join(buildDirectory, "level-1-reference.bin"), replayLevelImage);
+  }
   const replayLevelCorePage = Buffer.from(replayLevelImage.subarray(
     LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
   const replayLevelPayloadPage = Buffer.from(replayLevelImage.subarray(

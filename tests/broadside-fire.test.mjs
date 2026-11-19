@@ -217,6 +217,7 @@ function connectedShellObjects(memory, screenCodes) {
   return objects;
 }
 
+let contactConstants;
 function prepareAssembledCapitalPlayerContact({
   owner,
   slot = 0,
@@ -230,7 +231,7 @@ function prepareAssembledCapitalPlayerContact({
 } = {}) {
   const memory = createLinkedRuntimeMemory();
   const broadState = labels.get("BROAD_STATE");
-  const constants = readGameGraphicsSource(source, definition).constants;
+  const constants = contactConstants ??= readGameGraphicsSource(source, definition).constants;
   memory[broadState + slot] = BROADSIDE_STATES.FLYING;
   memory[broadState + 3 + slot] = owner;
   memory[broadState + 9 + slot] = shellX;

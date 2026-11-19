@@ -135,9 +135,11 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
             (unsigned)Atari800_nframes-cc2_load_host,(unsigned long long)(ANTIC_CPU_CLOCK-cc2_load_clock));
         cc2_loading=0;
     }
-    if(dfl2_initializing && dfl2_dock_requested && dfl2_prev==dfl2_dock_handoff &&
-       pc==(dfl2_image[dfl2_dock_handoff-0x1900u+1u]|((unsigned)dfl2_image[dfl2_dock_handoff-0x1900u+2u]<<8)))
+    if(dfl2_initializing && dfl2_dock_requested && pc==dfl2_dock_handoff){
+        if(memcmp(&MEMORY_mem[pc],&dfl2_image[pc-0x1900u],3u)!=0)
+            dfl2_fail("foreign_dock_handoff",pc,pc);
         dfl2_dock_checked=1;
+    }
     if(valid && dfl2_initializing){
         if(dfl2_dock_requested!=dfl2_dock_checked)dfl2_fail("dock_handoff_missing",dfl2_dock_handoff,pc);
         if(dfl2_dock_handoff)for(i=0;i<4u;++i)dfl2_check_dock_site(i);

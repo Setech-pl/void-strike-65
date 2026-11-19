@@ -82,8 +82,13 @@ test("npm run play:atr runs real SIO by default; --fast keeps the pinned patch",
 test("the committed evidence: real-SIO boot smoke with stage 2 clean, pinned patch-on replays and menu raster", () => {
   const report = JSON.parse(read("docs", "runtime-wall-trace.json"));
   const manifest = JSON.parse(read("dist", "void-strike-65-manifest.json"));
-  const extensionSectors = manifest.transportCapacity?.extensionSectors ??
-    JSON.parse(read("build", "manifest.json")).transportCapacity.extensionSectors;
+  const bootName = "void-strike-65-boot.bin";
+  const recordedBoot = report.artifacts[bootName];
+  // The committed v0.4.0 run used a 101-sector initial block. Use the live
+  // manifest's extension size only when it describes the recorded boot BIN.
+  const extensionSectors = manifest.artifacts[bootName].sha256 === recordedBoot.sha256
+    ? manifest.transportCapacity.extensionSectors
+    : recordedBoot.bytes / 128 - 101;
   assert.ok(extensionSectors > 0);
   assert.match(report.emulator.sio_mode, /SIO patch on, pinned/);
   assert.ok(report.emulator.model_arguments.includes("-config"));

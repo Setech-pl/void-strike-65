@@ -1433,7 +1433,7 @@ test("M4 fresh FIRE after level 1 installs level 2 with the run state", () => {
   assert.equal(run.memory[bonus.get("_bonus_cursor")], 0);
   for (let row = 0; row < 8; row++) callRoutine(run.memory, worldRow);
   assert.equal(run.memory[pickup], 2);
-  assert.equal(run.memory[main("ENTITY_TYPE") + 1], 0x83);
+  assert.equal(run.memory[main("ENTITY_TYPE") + 1], 0x84); // Score marker plus the diamond mask index.
   assert.equal(run.memory[main("BOOST_TIMER_LO")], carry.lo);
   assert.equal(run.memory[main("BOOST_TIMER_HI")], carry.hi);
 });

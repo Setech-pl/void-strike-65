@@ -57,6 +57,9 @@ const index = (name) => region4.modules.findIndex((module) => module.name === na
 const hasWell = (() => { try { lbl("gravity_on"); return true; } catch { return false; } })();
 // The Citadel's levels on the built disk (decision AX 1: region 2).
 const LEVEL = bossLevel(4);
+// RE-POINTED feat/m7-boss-rotation (owner 2026-11-19): the Citadel's laser
+// tier 2 level is 6 (levels 2 / 6 / 10); LEVEL + 1 is now the Spine's.
+const TIER_2_LEVEL = bossLevel(4, 1);
 const SLOT = regionOf(4) - 1;
 const TIER = (level) => (level <= 4 ? 1 : level <= 8 ? 2 : 4);
 const ALLY = LEVEL <= 8 ? 0x88 : 0x84;
@@ -439,7 +442,7 @@ test("no refuge in reach of the core's endgame: every x that can shoot the lens 
   // The geometry at the band's one position (a still band: the drift no
   // longer sweeps the fire across the gaps).
   const still = { ...draft4.layout.motion, framesPerColourClock: 0, startColourClock: p };
-  for (const level of [LEVEL, LEVEL + 1]) {
+  for (const level of [LEVEL, TIER_2_LEVEL]) {
   const map = coverageMap(region4, still, { state: "full", lasers: TIER(level) });
   const safe = new Set(map.safe);
   const endgame = new Set(["core", "core-lens"].flatMap((name) => {
@@ -459,7 +462,7 @@ test("no refuge in reach of the core's endgame: every x that can shoot the lens 
 test("the stress composition: the Citadel's reachable worst under 8,500, no frame with a kill and a spawn", { timeout: 900_000 }, async () => {
   assert.ok(hasWell, "the boss link has no gravity well (region 4's block code)");
   const { regionFourStress } = await import("../scripts/measure-boss-stress-r4.mjs");
-  for (const level of [LEVEL, LEVEL + 1]) {
+  for (const level of [LEVEL, TIER_2_LEVEL]) {
     const { cases, worstOf } = regionFourStress({ level, maxMeetings: 2 });
     const worst = worstOf(cases.filter((c) => c.reach === "reachable"));
     console.log(`# the Citadel, level ${level} stress: ${cases.length} cases, worst reachable ${worst.cycles} (lasers ${worst.laserMode}, ${worst.k} ${worst.mode})`);
@@ -474,7 +477,7 @@ test("M6: the Citadel with the VOID LANCE - every state under 8,500, rule (B)", 
   assert.ok(hasWell, "the boss link has no gravity well (region 4's block code)");
   const { regionFourStress } = await import("../scripts/measure-boss-stress-r4.mjs");
   const { lanceStress } = await import("./lance-states.mjs");
-  for (const level of [LEVEL, LEVEL + 1]) {
+  for (const level of [LEVEL, TIER_2_LEVEL]) {
     const table = lanceStress((lance) => regionFourStress({ level, maxMeetings: 2, lance }));
     console.log(`# the Citadel, level ${level}, the lance: ${Object.entries(table).map(([mode, { worst }]) => `${mode} ${worst.cycles}`).join(", ")}`);
     for (const [mode, { worst, clashes }] of Object.entries(table)) {

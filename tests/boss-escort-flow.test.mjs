@@ -22,7 +22,7 @@ import {
   bossEscortPairingProblem, bossRegionDirectory, compileBossRegion, loadBossRegionDraft,
 } from "../scripts/boss-assets.mjs";
 import { compileLevelFile, levelSourcePath } from "../scripts/level-compiler.mjs";
-import { call, installRegion, label, placeBand, root, runBossEntry, shootAt, visibleCells } from "./boss-harness.mjs";
+import { builtBossSector, call, installRegion, label, placeBand, root, runBossEntry, shootAt, visibleCells } from "./boss-harness.mjs";
 
 const lbl = (name) => label("boss", name);
 const main = (name) => label("main", name);
@@ -42,8 +42,9 @@ const region1 = compileBossRegion(draft());
 // (src/c/director.c enter_sector): the sector index, the cursor on its first
 // wave, the wave bytes $80FC / $80FD and the Light wave state cleared. The
 // harness's gate machine has never run the Director, so it is set here.
-const levelSource = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "level-01.json"), "utf8"));
-const BOSS_SECTOR = levelSource.sectors.findIndex((sector) => sector.kind === "boss");
+// RE-POINTED feat/m7-boss-rotation: the built level 1 runs the campaign's
+// sector sequence (its boss sector is 4, not level-01.json's 6).
+const BOSS_SECTOR = builtBossSector();
 function enterBossSector(m) {
   call(m, dir("_lifecycle_c_init"));      // start_gameplay's: the Light slots, the token budget
   m[0x80f6] = BOSS_SECTOR;

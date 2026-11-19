@@ -25,7 +25,7 @@ import {
   BOSS_CHARSET_ADDRESS, BOSS_TABLE, bossBandRowAddress, bossRegionDirectory, compileBossRegion, loadBossRegionDraft,
 } from "../scripts/boss-assets.mjs";
 import { atariPalRegisterToRgb } from "../scripts/preview.mjs";
-import { call, label, manifest, placeBand, root, runBossEntry, shootAt } from "./boss-harness.mjs";
+import { bossLevel, call, label, manifest, placeBand, root, runBossEntry, shootAt } from "./boss-harness.mjs";
 
 const lbl = (name) => label("boss", name);
 const main = (name) => label("main", name);
@@ -167,6 +167,10 @@ test("the palette reads as the enemy on levels 7-9: no hull, trim or field colou
 // ---------------------------------------------------------------------------
 // The field on the 6502 harness, through the real boss entry at level 7.
 // ---------------------------------------------------------------------------
+// RE-POINTED feat/m7-boss-rotation (owner 2026-11-19): the Spine ends levels
+// 3 / 7 / 11; its laser tier 2 and tier 4 levels are 7 and 11 (level 9 is
+// now the Breaker's, whose entry the stress would otherwise run).
+const SPINE_TIER_2 = bossLevel(3), SPINE_TIER_4 = bossLevel(3, 2);
 let entry = null;
 function siegeSpine(p = 32) {
   if (entry === null) entry = runBossEntry({ prepare: (memory) => { memory[0xa603] = 7; } });
@@ -259,7 +263,7 @@ test("the stress composition with the field: level 7 and level 9 under 8,500 rea
   async () => {
     assert.ok(hasDraft);
     const { fieldStress } = await import("../scripts/measure-boss-stress-field.mjs");
-    for (const [level, pin] of [[7, 8500], [9, 8750]]) {
+    for (const [level, pin] of [[SPINE_TIER_2, 8500], [SPINE_TIER_4, 8750]]) {
       const { cases, describe, worstOf } = fieldStress({ level });
       const reachable = worstOf(cases.filter((c) => c.reach === "reachable"));
       console.log(`# region 3, level ${level}: ${cases.length} cases; worst reachable ${describe(reachable)}`);
@@ -278,7 +282,7 @@ test("M6: the Spine with the VOID LANCE - every state under 8,500 reachable on l
     assert.ok(hasDraft);
     const { fieldStress } = await import("../scripts/measure-boss-stress-field.mjs");
     const { lanceStress } = await import("./lance-states.mjs");
-    for (const level of [7, 9]) {
+    for (const level of [SPINE_TIER_2, SPINE_TIER_4]) {
       const table = lanceStress((lance) => fieldStress({ level, lance }));
       console.log(`# region 3, level ${level}, the lance: ${Object.entries(table).map(([mode, { worst }]) => `${mode} ${worst.cycles}`).join(", ")}`);
       for (const [mode, { worst, clashes }] of Object.entries(table)) {

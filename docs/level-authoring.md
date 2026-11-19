@@ -227,6 +227,9 @@ recipe for that level. Slots are one-based (1–3). Supply six arrays
 and glyph roles 0–9, or use one of the shared templates from
 `assets/graphics/l2-islands.json`, for example
 `"islandRecipe": { "slot": 2, "template": "module-wreck" }`.
+Add reusable host-only designs under that file's optional `templates` array
+as `{ "id": "...", "parts": [...] }`. The `recipes` array holds the
+three linked defaults.
 The checked level install copies 36 bytes into the
 selected L2 recipe before capital entry. The three-slot lookup is shared by
 the row renderer and software contact.

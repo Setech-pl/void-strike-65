@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const definitions=JSON.parse(fs.readFileSync(new URL('../assets/graphics/l2-islands.json',import.meta.url)));
 export const ISLAND_RECIPES=definitions.recipes;
+const ISLAND_RECIPE_SLOTS = 3;
+const templates = [...ISLAND_RECIPES, ...(definitions.templates ?? [])];
 export const ISLAND_RECIPE_BYTES=36;
 export const ISLAND_RECORD_BYTES=6;
 export const ISLAND_DESCRIPTORS_OFFSET=8;
@@ -49,7 +51,7 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
  let encodedRecipe;
  if (recipe !== undefined) {
   if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe) ||
-      !Number.isInteger(recipe.slot) || recipe.slot < 1 || recipe.slot > ISLAND_RECIPES.length ||
+      !Number.isInteger(recipe.slot) || recipe.slot < 1 || recipe.slot > ISLAND_RECIPE_SLOTS ||
       !source.sectors.some(sector => sector.kind === 'capital')) {
    failRecipe('slot must be 1–3 on a level with a capital');
   }
@@ -58,7 +60,7 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
    failRecipe('supply exactly one of parts or template');
   }
   const parts = Object.hasOwn(recipe, 'template')
-   ? ISLAND_RECIPES.find(({ id }) => id === recipe.template)?.parts
+   ? templates.find(({ id }) => id === recipe.template)?.parts
    : recipe.parts;
   if (!parts) failRecipe('unknown template or missing parts');
   encodedRecipe = recipeParts(parts, failRecipe);
@@ -91,7 +93,7 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
  }
 }
 export function islandRecipeBytes(){
- if(definitions.formatVersion!==1||ISLAND_RECIPES.length!==3)throw Error('L2 recipe format/set changed');
+ if(definitions.formatVersion!==1||ISLAND_RECIPES.length!==ISLAND_RECIPE_SLOTS)throw Error('L2 recipe format/set changed');
  return Buffer.from(ISLAND_RECIPES.flatMap(({id, parts}) =>
   recipeParts(parts, message => { throw Error(`Invalid L2 recipe ${id}: ${message}`); })));
 }

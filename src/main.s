@@ -197,7 +197,7 @@ FRONTEND_CHARSET = $4800
 SECTOR_READER_ENTRY = $A000     ; teardown, loader screen, read, start_gameplay
 SECTOR_READER_LOAD  = $A003     ; A = level id (roadmap 4.9)
 SECTOR_READER_READ_RUN = $A006  ; X = overlay run (M5a-S1, owner Q11)
-SECTOR_READER_FAILURE_SCREEN = $A0D6
+SECTOR_READER_FAILURE_SCREEN = $A0D0
 OVERLAY_MENU_DATA = 10
 SECTOR_READER_DRAIN = $A009     ; reserved for roadmap 4.9
 ; M5a-S2 (docs/plans/m5-loading-boss.md §4.8.2): the level-summary stat hooks,

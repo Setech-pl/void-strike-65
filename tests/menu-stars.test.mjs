@@ -660,8 +660,8 @@ test("L1 menu-read failure abandons exactly one frontend return address", () => 
   for (let retry = 0; retry < 20; retry += 1) {
     cpu.push(0x7f); cpu.push(0xfe);
     cpu.pc = at("enter_main_menu");
-    for (let step = 0; step < 10_000 && cpu.pc !== 0xa0d6; step += 1) cpu.step();
-    assert.equal(cpu.pc, 0xa0d6);
+    for (let step = 0; step < 10_000 && cpu.pc !== 0xa0d0; step += 1) cpu.step();
+    assert.equal(cpu.pc, 0xa0d0);
     assert.equal(cpu.sp, stack, `retry ${retry} leaked a return address`);
   }
 });

@@ -22,9 +22,9 @@ l2_load_guard:
 @read:
     cpx #14                        ; displaced directory bound, cross-link checked
     bcs @bad
-    jmp $A124                      ; sector_reader_read_run_inline, checked
+    jmp $A11E                      ; sector_reader_read_run_inline, checked
 @bad:
-    jmp $A21E                      ; sector_reader_report_bad_image, checked
+    jmp $A218                      ; sector_reader_report_bad_image, checked
 .assert l2_load_guard = $866C, lderror, "L2 load guard pin moved"
 ; A5: cold dispatch uses existing pinned padding, leaving the transported
 ; LIFE extent unchanged. No frame caller. Builder checks all cross-link pins.
@@ -33,7 +33,7 @@ l2_checksum_dispatch:
     cmp #11
     bcc @inline
     bne @content
-    jmp $A5E6                       ; reader owns the expected L2 fold
+    jmp $A5E0                       ; reader owns the expected L2 fold
 @inline:
     jmp $3996                       ; guard_check_inline
 @content:
@@ -41,7 +41,7 @@ l2_checksum_dispatch:
     beq @campaign
     jmp $1E03                       ; l2_content_fold, checked L2 installed
 @campaign:
-    jmp $A5ED                       ; reader owns the expected campaign fold
+    jmp $A5E7                       ; reader owns the expected campaign fold
 .assert l2_checksum_dispatch = $867D, lderror, "Cold checksum dispatch moved"
 .export l2_checksum_dispatch
 .export campaign_load_guard

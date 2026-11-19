@@ -291,7 +291,7 @@ sector_reader_blank:
 ; M5a-S2: the level's end (§4.8.5, decision 30). Reached from the capital-frame
 ; hook once the Director has completed the level and the terminal COMPLETE has
 ; been held LEVEL_END_HOLD_FRAMES, or by the boss destruction handoff. The
-; checked campaign module returns here only for a terminal result.
+; checked campaign module then transfers control to the next screen.
 ; ===========================================================================
 sector_reader_level_end:
         ldx #$FF                        ; nothing below the main loop returns
@@ -305,10 +305,7 @@ sector_reader_level_end:
         sta AUDCTL                      ; channel 2 is the music's: blank took the hit's
         jsr sector_reader_ensure_summary
         bcs @failed
-        jsr campaign_end
-        ; An intermediate completion continues inside campaign_end.
-        jsr insert_top_score
-        jmp quit_gameplay_to_menu
+        jsr campaign_end                ; transfers to START, GAME OVER or menu
 @failed:
         jmp sector_reader_failure_screen
 
@@ -1317,7 +1314,7 @@ sector_reader_l2_guard:
         lda #<L2_EXPECTED_FOLD
         ldy #>L2_EXPECTED_FOLD
         jmp guard_compare
-.assert sector_reader_l2_guard = $A5E6, lderror, "Checked-run fold pin moved"
+.assert sector_reader_l2_guard = $A5E0, lderror, "Checked-run fold pin moved"
 .assert OVERLAY_L2 = 11 && OVERLAY_CAMPAIGN = 13 && OVERLAY_DIRECTORY_ENTRIES = 14, error, "Checked directory coverage changed"
 .export sector_reader_l2_guard
 
@@ -1325,7 +1322,7 @@ sector_reader_campaign_guard:
         lda #<CAMPAIGN_EXPECTED_FOLD
         ldy #>CAMPAIGN_EXPECTED_FOLD
         jmp guard_compare
-.assert sector_reader_campaign_guard = $A5ED, lderror, "Campaign fold pin moved"
+.assert sector_reader_campaign_guard = $A5E7, lderror, "Campaign fold pin moved"
 .export sector_reader_campaign_guard
 
 sector_reader_begin_level_tail:

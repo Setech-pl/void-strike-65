@@ -1078,7 +1078,6 @@ const SECTOR_READER_MAIN_SYMBOLS = Object.freeze([
   // M5a-S2 (docs/plans/m5-loading-boss.md §4.8): the transitions and the stat hooks.
   ["music_stop", "START GAME: the menu theme off, every channel silent"],
   ["music_stop_gameplay", "the level read: the music block is about to be overwritten"],
-  ["insert_top_score", "the level's end: the game's score into TOP SCORES"],
   ["hit_timer", "the hit SFX timer; zero gives channel 2 back to the music"],
   ["MUSIC_ACTIVE", "the music player's live flag (menu and gameplay share it)"],
   ["update_score_display", "the kill hook's continuation"],
@@ -2970,7 +2969,7 @@ async function build() {
     "/project/weapon-roles.c": fs.readFileSync(path.join(rootDirectory, "src/c/weapon-roles.c")),
   }, ["--cpu", "6502", "-o", "/project/weapon-roles-policy.s", "/project/weapon-roles.c"],
   ["/project/weapon-roles-policy.s"]);
-  const statsLightHitPin = 0xa3cb;
+  const statsLightHitPin = 0xa3c5;
   const weaponRolesMain = new Map([...labels,
     ...parseViceLabels(directorModule.labels.toString()), ["stats_light_hit", statsLightHitPin]]);
   const weaponRolesModule = await buildResidentModule({
@@ -3061,7 +3060,7 @@ async function build() {
     writeFile(path.join(buildDirectory, `weapon-roles.${extension}`), bytes);
   }
   const weaponRolesReaderPins = new Map([
-    ["sector_reader_read_sectors", 0xa1b7], ["sr_dst", 0xa0], ["sr_sector_lo", 0xbc06],
+    ["sector_reader_read_sectors", 0xa1b1], ["sr_dst", 0xa0], ["sr_sector_lo", 0xbc06],
     ["sr_sector_hi", 0xbc07], ["sr_sectors_left", 0xbc08],
   ]);
   const weaponRolesLoadInclude = Buffer.concat([
@@ -3423,12 +3422,12 @@ ${proc}`);
   if (l2Labels.get("_l2_warning_set_timer") !== 0x1d00 || l2Labels.get("l2_contact") !== 0x19cc) {
     throw new Error("Weapon roles cold loader moved an L2 entry");
   }
-  for(const [name,pin] of [["sector_reader_blank",0xa03d], ["sector_reader_read_run_inline",0xa124],
-    ["sector_reader_report_bad_image",0xa21e], ["sector_reader_failure_screen",0xa0d6]]) {
+  for(const [name,pin] of [["sector_reader_blank",0xa03d], ["sector_reader_read_run_inline",0xa11e],
+    ["sector_reader_report_bad_image",0xa218], ["sector_reader_failure_screen",0xa0d0]]) {
     if(sectorReaderLabels.get(name)!==pin) throw new Error(`L2 cold cross-link ${name} moved`);
   }
-  if (sectorReaderLabels.get("sector_reader_l2_guard") !== 0xa5e6 ||
-      sectorReaderLabels.get("sector_reader_campaign_guard") !== 0xa5ed ||
+  if (sectorReaderLabels.get("sector_reader_l2_guard") !== 0xa5e0 ||
+      sectorReaderLabels.get("sector_reader_campaign_guard") !== 0xa5e7 ||
       lifetimeLabels.get("campaign_load_guard") !== 0x8696 ||
       lightKernelModule.raw[lightKernelLabels.get("guard_check")-lightKernelAddress] !== 0x4c ||
       lightKernelModule.raw.readUInt16LE(lightKernelLabels.get("guard_check")-lightKernelAddress+1) !== 0x867d ||

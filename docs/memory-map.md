@@ -365,8 +365,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$9EB9-$9FF9` | 321 B | reserved | free tail of `DIRECTOR_RAM` | `resident` | cfg/encounter-director.cfg |
 | `$9FFA-$9FFF` | 6 B | guard | `DIRECTOR_GUARD`: reserved, no segment | `resident` | cfg/encounter-director.cfg |
 | `$A000-$BFFF` | 8,192 B | machine | RAM under the BASIC ROM: `disable_basic_rom` forces `PORTB` bit 1 and `BASICF` at every stage-2 entry (a description, not a claim) | `boot` `resident` | src/main.s, cfg/encounter-director.cfg |
-| `$A000-$A5FD` | 1,534 B | segment | `SECTOR_READER` — between-levels sector reader, overlay runs, stat hooks | `resident` | build/sector-reader.map |
-| `$A5FE-$A5FF` | 2 B | reserved | free tail of `SECTOR_READER_RAM` | `resident` | cfg/sector-reader.cfg |
+| `$A000-$A5F7` | 1,528 B | segment | `SECTOR_READER` — between-levels sector reader, overlay runs, stat hooks | `resident` | build/sector-reader.map |
+| `$A5F8-$A5FF` | 8 B | reserved | free tail of `SECTOR_READER_RAM` | `resident` | cfg/sector-reader.cfg |
 | `$A600-$ADFF` | 2,048 B | slot | `LEVEL_BUFFER`, 16 sectors: the level image | `level` | manifest `sectorReader.levelBuffer` |
 | `$A600-$A607` | 8 B | slot | level image header (byte 7: LevelDef's first sector) | `level` | manifest `capitalHulls.levelBlock` |
 | `$A608-$A807` | 512 B | segment | `GAMEPLAY_MUSIC` — gameplay music player (in the level image) | `level` | build/gameplay-music.map |
@@ -448,7 +448,7 @@ Bytes a cfg area reserves past its own segments, up to the next byte another row
 | `$9D59-$9D5D` | 5 B | `ENTITY_CODE_RAM` (atari-boot.cfg) | `ENTITY_RUN_PAD`, `ENTITY_CODE` |
 | `$9D73-$9D74` | 2 B | `DIRECTOR_C_PRE_RAM` (encounter-director.cfg) | `DIRECTOR_C_PRE` |
 | `$9EB9-$9FF9` | 321 B | `DIRECTOR_RAM` (encounter-director.cfg) | `DIRECTOR_C_RODATA`, `DIRECTOR_C_CODE` |
-| `$A5FE-$A5FF` | 2 B | `SECTOR_READER_RAM` (sector-reader.cfg) | `SECTOR_READER` |
+| `$A5F8-$A5FF` | 8 B | `SECTOR_READER_RAM` (sector-reader.cfg) | `SECTOR_READER` |
 | `$A808-$A87F` | 120 B | `GAMEPLAY_MUSIC_RAM` (gameplay-music.cfg (rewritten by build.mjs)) | `GAMEPLAY_MUSIC` |
 | `$B785-$B8FF` | 379 B | `HYBRID_C_WINDOW_RAM` (encounter-director.cfg) | `HYBRID_C_WINDOW`, `HYBRID_ASM_WINDOW`, `HYBRID_C_WINDOW_FLOW`, `HYBRID_C_WINDOW_HEAVY`, `HYBRID_C_WINDOW_HEAVY_RODATA`, `HYBRID_ASM_HEAVY_WINDOW`, `HYBRID_C_WINDOW_LOOK` |
 | `$BC15-$BC19` | 5 B | `READER_BSS_RAM` (sector-reader.cfg) | `READER_BSS` |
@@ -999,47 +999,47 @@ By topic: level summary 96%, unclassified 4%.
 
 By topic: Light enemies 96%, capital ship 4%.
 
-#### `SECTOR_READER` `$A000-$A5FD`, 1,534 B (build/sector-reader.map)
+#### `SECTOR_READER` `$A000-$A5F7`, 1,528 B (build/sector-reader.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `sector_reader_load` | `$A154` | 98 B | 6.4% | boot, loader and transport |
-| `sector_reader_read_sectors` | `$A1B7` | 96 B | 6.3% | boot, loader and transport |
-| `overlay_directory` | `$A5A0` | 70 B | 4.6% | boot, loader and transport |
-| `sector_reader_failure_screen` | `$A0D6` | 56 B | 3.7% | boot, loader and transport |
-| `sector_reader_receive_byte` | `$A2E7` | 54 B | 3.5% | boot, loader and transport |
-| `sector_reader_lookup` | `$A489` | 49 B | 3.2% | boot, loader and transport |
-| `sector_reader_read_run_inline` | `$A124` | 48 B | 3.1% | boot, loader and transport |
-| `sector_reader_directory` | `$A570` | 48 B | 3.1% | boot, loader and transport |
-| `sector_reader_publish_screen` | `$A0AB` | 43 B | 2.8% | boot, loader and transport |
-| `sector_reader_read_sector` | `$A225` | 41 B | 2.7% | boot, loader and transport |
-| `failure_reasons` | `$A546` | 40 B | 2.6% | boot, loader and transport |
-| `stats_scan` | `$A38D` | 39 B | 2.5% | level summary |
-| `sector_reader_build_frame` | `$A462` | 39 B | 2.5% | boot, loader and transport |
-| `sector_reader_settle` | `$A429` | 38 B | 2.5% | boot, loader and transport |
-| `stats_capital_frame` | `$A369` | 36 B | 2.3% | level summary |
-| `sector_reader_pokey_setup` | `$A3F3` | 35 B | 2.3% | boot, loader and transport |
-| (after sector_reader_level_end) | `$A04D` | 34 B | 2.2% | boot, loader and transport |
-| `sector_reader_resident_hit` | `$A4BA` | 33 B | 2.2% | boot, loader and transport |
+| `sector_reader_load` | `$A14E` | 98 B | 6.4% | boot, loader and transport |
+| `sector_reader_read_sectors` | `$A1B1` | 96 B | 6.3% | boot, loader and transport |
+| `overlay_directory` | `$A59A` | 70 B | 4.6% | boot, loader and transport |
+| `sector_reader_failure_screen` | `$A0D0` | 56 B | 3.7% | boot, loader and transport |
+| `sector_reader_receive_byte` | `$A2E1` | 54 B | 3.5% | boot, loader and transport |
+| `sector_reader_lookup` | `$A483` | 49 B | 3.2% | boot, loader and transport |
+| `sector_reader_read_run_inline` | `$A11E` | 48 B | 3.1% | boot, loader and transport |
+| `sector_reader_directory` | `$A56A` | 48 B | 3.1% | boot, loader and transport |
+| `sector_reader_publish_screen` | `$A0A5` | 43 B | 2.8% | boot, loader and transport |
+| `sector_reader_read_sector` | `$A21F` | 41 B | 2.7% | boot, loader and transport |
+| `failure_reasons` | `$A540` | 40 B | 2.6% | boot, loader and transport |
+| `stats_scan` | `$A387` | 39 B | 2.6% | level summary |
+| `sector_reader_build_frame` | `$A45C` | 39 B | 2.6% | boot, loader and transport |
+| `sector_reader_settle` | `$A423` | 38 B | 2.5% | boot, loader and transport |
+| `stats_capital_frame` | `$A363` | 36 B | 2.4% | level summary |
+| `sector_reader_pokey_setup` | `$A3ED` | 35 B | 2.3% | boot, loader and transport |
+| `sector_reader_resident_hit` | `$A4B4` | 33 B | 2.2% | boot, loader and transport |
 | `sector_reader_start_gameplay` | `$A01E` | 31 B | 2.0% | boot, loader and transport |
 | `sector_reader_vectors` | `$A000` | 30 B | 2.0% | boot, loader and transport |
-| `sector_reader_restore_capital` | `$A08E` | 25 B | 1.6% | capital ship |
-| `sr_engaging_record` | `$A52D` | 25 B | 1.6% | unclassified |
-| `sector_reader_ensure_summary` | `$A06F` | 24 B | 1.6% | level summary |
-| `failure_reason_slot` | `$A503` | 24 B | 1.6% | boot, loader and transport |
-| `sector_reader_rx_loop` | `$A25B` | 23 B | 1.5% | boot, loader and transport |
-| `sector_reader_send_command` | `$A28C` | 23 B | 1.5% | boot, loader and transport |
-| `attract_sio_tick_first` | `$A32E` | 22 B | 1.4% | boot, loader and transport |
-| `sector_reader_tx_byte` | `$A2CB` | 21 B | 1.4% | boot, loader and transport |
-| `failure_records` | `$A4EE` | 21 B | 1.4% | boot, loader and transport |
-| (after sector_reader_tx_loop_end) | `$A2B0` | 20 B | 1.3% | boot, loader and transport |
-| `sector_reader_frame_tick` | `$A350` | 19 B | 1.2% | boot, loader and transport |
-| `sector_reader_begin_receive` | `$A416` | 19 B | 1.2% | boot, loader and transport |
-| `sector_reader_validate` | `$A4DB` | 19 B | 1.2% | boot, loader and transport |
-| `sector_reader_quiesce` | `$A44F` | 18 B | 1.2% | boot, loader and transport |
-| `title_record` | `$A51B` | 18 B | 1.2% | frontend and HUD |
-| `sector_reader_wait_for_fire` | `$A10E` | 17 B | 1.1% | player, input and weapons |
-| `sector_reader_wait_serial` | `$A31D` | 17 B | 1.1% | boot, loader and transport |
+| (after sector_reader_level_end) | `$A04D` | 28 B | 1.8% | boot, loader and transport |
+| `sector_reader_restore_capital` | `$A088` | 25 B | 1.6% | capital ship |
+| `sr_engaging_record` | `$A527` | 25 B | 1.6% | unclassified |
+| `sector_reader_ensure_summary` | `$A069` | 24 B | 1.6% | level summary |
+| `failure_reason_slot` | `$A4FD` | 24 B | 1.6% | boot, loader and transport |
+| `sector_reader_rx_loop` | `$A255` | 23 B | 1.5% | boot, loader and transport |
+| `sector_reader_send_command` | `$A286` | 23 B | 1.5% | boot, loader and transport |
+| `attract_sio_tick_first` | `$A328` | 22 B | 1.4% | boot, loader and transport |
+| `sector_reader_tx_byte` | `$A2C5` | 21 B | 1.4% | boot, loader and transport |
+| `failure_records` | `$A4E8` | 21 B | 1.4% | boot, loader and transport |
+| (after sector_reader_tx_loop_end) | `$A2AA` | 20 B | 1.3% | boot, loader and transport |
+| `sector_reader_frame_tick` | `$A34A` | 19 B | 1.2% | boot, loader and transport |
+| `sector_reader_begin_receive` | `$A410` | 19 B | 1.2% | boot, loader and transport |
+| `sector_reader_validate` | `$A4D5` | 19 B | 1.2% | boot, loader and transport |
+| `sector_reader_quiesce` | `$A449` | 18 B | 1.2% | boot, loader and transport |
+| `title_record` | `$A515` | 18 B | 1.2% | frontend and HUD |
+| `sector_reader_wait_for_fire` | `$A108` | 17 B | 1.1% | player, input and weapons |
+| `sector_reader_wait_serial` | `$A317` | 17 B | 1.1% | boot, loader and transport |
 | `sector_reader_blank` | `$A03D` | 16 B | 1.0% | boot, loader and transport |
 | 31 smaller items | — | 205 B | 13.4% | — |
 
@@ -1332,7 +1332,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, capital ship 16
 | `L2` | 1,536 B | placement name | — | unclassified (100%) | not judged |
 | `LEVEL_SUMMARY` | 1,792 B | level summary | 96% | level summary (96%) | fits |
 | `LIGHT_KERNEL` | 822 B | Light enemies | 96% | Light enemies (96%) | fits |
-| `SECTOR_READER` | 1,534 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |
+| `SECTOR_READER` | 1,528 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `CODE` | 4,464 B | placement name | — | frontend and HUD (25%) | not judged |
 | `BOOT_STAGE2` | 1,446 B | boot, loader and transport | 93% | boot, loader and transport (93%) | fits |

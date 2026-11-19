@@ -5,7 +5,7 @@ import {Nmos6502} from '../scripts/nmos6502.mjs';
 import {PokeyStub} from '../scripts/sio-fixture.mjs';
 import {bossGateMemory,atrSector,label,manifest,readBuild,runUntil} from './boss-harness.mjs';
 
-// Compare instructions exactly, resolving only the three named data references.
+// Compare instructions exactly, resolving only the named reader references.
 // Baseline bytes, symbols and map range were captured from the 5053697 build.
 test('mandatory content failures retain the 5053697 error-screen and FIRE implementation',()=>{
  const baseline=JSON.parse(fs.readFileSync(new URL('./fixtures/sector-reader-error-5053697.json',import.meta.url)));

@@ -6,12 +6,20 @@
   "labels": {
     "sector_reader_failure_screen": 41174,
     "sector_reader_drain_ready": 41247,
+    "sector_reader_quiesce": 42063,
+    "sector_reader_show_records": 41127,
+    "sector_reader_wait_for_fire": 41230,
     "failure_reasons": 42318,
     "failure_reason_slot": 42251,
     "failure_records": 42230
   },
   "hex": "8d0abc204fa4ad0abcc9059002a90238e9010a8d0fbc0a0a186d0fbca8a200b94ea59d0ba5c8e8e00ad0f4a9f6a2a420a7a0200ea14c1e61206927ad10d0f0f8206927ad10d0d0f860",
   "relocations": [
+    {
+      "symbol": "sector_reader_quiesce",
+      "low": 4,
+      "high": 5
+    },
     {
       "symbol": "failure_reasons",
       "low": 32,
@@ -26,6 +34,16 @@
       "symbol": "failure_records",
       "low": 44,
       "high": 46
+    },
+    {
+      "symbol": "sector_reader_show_records",
+      "low": 48,
+      "high": 49
+    },
+    {
+      "symbol": "sector_reader_wait_for_fire",
+      "low": 51,
+      "high": 52
     }
   ]
 }

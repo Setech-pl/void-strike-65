@@ -84,7 +84,16 @@ attract_load_game:
     ldx #11                     ; OVERLAY_L2
     jsr sector_reader_read_run
     bcs @done
-    jmp $1900                   ; standard checked content/roles/dock install
+    ; The demo exits from SPACE. Keep the checked descriptor for a real
+    ; START GAME, with the optional capital run skipped during this install.
+    lda DOCK_DATA
+    pha
+    lda #0
+    sta DOCK_DATA
+    jsr $1900                   ; standard checked content and roles install
+    pla
+    sta DOCK_DATA
+    rts
 @bad_level:
     lda #0
     sta LEVEL_BUFFER

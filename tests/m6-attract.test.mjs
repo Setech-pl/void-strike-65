@@ -78,7 +78,9 @@ test("SPACE plays the checked level from cold with the display blanked and no re
   f.memory[rank] = 0x91;
   assert.equal(f.launch(), "play");
   assert.deepEqual(f.drive.readSectors.slice(0, 7), sectors(231, 7));
-  assert.ok(f.drive.readSectors.includes(227), "checked level 1 still installs its dock");
+  assert.ok(!f.drive.readSectors.includes(manifest.repairDock.startSector), "demo ends in SPACE");
+  const dock = manifest.repairDock.descriptorAddress;
+  assert.equal(f.memory[dock], readBuild("level-1.bin")[dock - 0xa600], "manual START GAME still sees the checked dock");
   assert.equal(f.memory[reader("sr_summary_resident")], 1);
   assert.equal(f.memory[main("DIFFICULTY_SETTING")], 1);
   const normalRates = readLabels("l2.lbl").get("_l2_normal_rates");

@@ -4555,7 +4555,7 @@ ${proc}`);
           "BOOST_TIMER_HI", "rng_state", "STAR_RNG_STATE", "ENTITY_RNG_STATE", "BROAD_PLAYER_HEALTH",
         ]),
         Buffer.from(`CAMPAIGN_LOAD_GUARD = ${attractSymbols.get("campaign_load_guard")}\n` +
-          `LEVEL_BUFFER = ${levelBufferAddress}\nATTRACT_LEVEL_FOLD = ${(levelOneFold.hi << 8) | levelOneFold.lo}\n`),
+          `LEVEL_BUFFER = ${levelBufferAddress}\nDOCK_DATA = ${dockData}\nATTRACT_LEVEL_FOLD = ${(levelOneFold.hi << 8) | levelOneFold.lo}\n`),
       ]),
     },
   });

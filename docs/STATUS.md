@@ -47,8 +47,13 @@ initials table at `$5DE2`. Roles 113/216 B, asteroid bonus 155/156 B, dock
 usable bytes and its protected 256 B are clear. Reader 1,528 raw / 1,379
 packed, content 1,906 B, summary 1,792 B and boot 213 sectors. Initial packing
 uses 12,868 B with 60 B free. Real-SIO model cold frontend 1,401/1,402 host
-frames. The remaining recorded test debts for M8 are Spine EASY duration and
-elite (b) no-kill Raider admission.
+frames on both play images. DMA-on Spread NORMAL and capital-960 brake peaked
+at 30,465 and 31,158 cycles. The highest sampled gameplay frame was 31,327
+on the natural HARD game-over route. The natural NORMAL boss-to-results
+run collected all three level 2 capsules, with 28,173 cycles at the level 2
+peak. Both full suite audits are A2/B0/C0 after the focused reader fixture
+correction. The two M8 debts are Spine EASY duration and elite (b) no-kill
+Raider admission.
 
 Owner play ATRs are under `build/play/vs65-15/`. The god-mode image preserves
 HULL and lives for the 12-level finale smoke. Runtime release evidence is

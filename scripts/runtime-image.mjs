@@ -9,6 +9,30 @@ function invariant(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+// Expected checked L2 image immediately after INIT, before capital entry.
+// The disk bytes still own every other byte, including the protected reserve.
+export function installedL2Image({ image, l2Address, l2Labels, levelImage, levelAddress, dock, dockLabels }) {
+  const expected = Buffer.from(image);
+  const flags = dock ? levelImage[dock.descriptorAddress - levelAddress] : 0;
+  if (!flags) return expected;
+  const relative = name => l2Labels.get(name) - l2Address;
+  const slot = flags >> 4;
+  if (slot) {
+    const start = dock.recipeAddress - levelAddress;
+    levelImage.copy(expected, relative("l2_recipes") + (slot - 1) * dock.recipeBytes,
+      start, start + dock.recipeBytes);
+  }
+  if (flags & 15) {
+    expected[relative("l2_dock_boundary")] = 0x4c;
+    for (const [offset, symbol] of [[relative("l2_dock_boundary"), "dock_boundary"],
+      [relative("l2_enter_call"), "dock_enter"], [relative("l2_draw_call"), "dock_row"],
+      [0x1c, "dock_leave"]]) {
+      expected.writeUInt16LE(dockLabels.get(symbol), offset + 1);
+    }
+  }
+  return expected;
+}
+
 // `buildDirectory` defaults to the default build's. A review variant owns its
 // whole build directory (scripts/build.mjs, owner decision 2026-09-28), so a
 // harness that installs a variant - the level 2 probe of roadmap 4.6 step 3 -

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { installedL2Image } from "./runtime-image.mjs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -3133,25 +3134,11 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const dock = manifest.repairDock;
   const dockFlags = dock ? levelImage[dock.descriptorAddress - sectorReader.levelBuffer.address] : 0;
   const dockSectors = dockFlags ? dock.sectors : 0;
-  const l2Image = l2Run ? fs.readFileSync(path.join(inputDirectory, l2Run.file)) : Buffer.alloc(0);
-  if (dockFlags) {
-    const l2 = parseViceLabels(fs.readFileSync(path.join(inputDirectory, "l2.lbl"), "utf8"));
-    const relative = name => l2.get(name) - l2Run.destination;
-    const copySlot = dockFlags >> 4;
-    if (copySlot) {
-      const offset = dock.recipeAddress - sectorReader.levelBuffer.address;
-      levelImage.copy(l2Image, relative("l2_recipes") + (copySlot - 1) * dock.recipeBytes,
-        offset, offset + dock.recipeBytes);
-    }
-    if (dockFlags & 15) {
-      l2Image[relative("l2_dock_boundary")] = 0x4c;
-      for (const [offset, symbol] of [[relative("l2_dock_boundary"), "dock_boundary"],
-        [relative("l2_enter_call"), "dock_enter"], [relative("l2_draw_call"), "dock_row"],
-        [0x1c, "dock_leave"]]) {
-        l2Image.writeUInt16LE(dockWatch.symbols.get(symbol), offset + 1);
-      }
-    }
-  }
+  const l2Image = l2Run ? installedL2Image({
+    image: fs.readFileSync(path.join(inputDirectory, l2Run.file)), l2Address: l2Run.destination,
+    l2Labels: parseViceLabels(fs.readFileSync(path.join(inputDirectory, "l2.lbl"), "utf8")),
+    levelImage, levelAddress: sectorReader.levelBuffer.address, dock, dockLabels: dockWatch.symbols,
+  }) : Buffer.alloc(0);
   const l2Checksum = l2Image.reduce((v,b) => (Math.imul(v,33)+b)>>>0, 0);
   invariant(menuRun?.sectors === 11 && menuRun.destination === 0x0c00,
     "L1 boot smoke needs the checked 11-sector menu run");

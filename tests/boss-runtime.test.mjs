@@ -34,9 +34,10 @@ import {
 } from "../scripts/boss-assets.mjs";
 import {
   call, cpuOver, Drive, label, manifest, nmi, readBuild, root, runBossEntry, runUntil, word,
-  bossGateMemory, atrRun, installRegion,
+  bossGateMemory, atrRun, installRegion, readLabels,
 } from "./boss-harness.mjs";
 import { Nmos6502 } from "../scripts/nmos6502.mjs";
+import { installedL2Image } from "../scripts/runtime-image.mjs";
 import {
   BANNER_DL, BANNER_INCOMING_ROW, BANNER_NAME_ROW, BANNER_WARNING_ROW, bannerTextPlacement,
 } from "../scripts/boss-banner.mjs";
@@ -321,6 +322,22 @@ function runStarfield(memory, frames) {
   return { rotations, prepares };
 }
 
+function assertRestoredL2(memory) {
+  const level = manifest.sectorReader.levels[0].id;
+  const dock = manifest.repairDock;
+  const levelImage = readBuild(`level-${level}.bin`);
+  const levelAddress = manifest.sectorReader.levelBuffer.address;
+  const expected = installedL2Image({
+    image: readBuild("l2.bin"), l2Address: manifest.l2.address, l2Labels: readLabels("l2.lbl"),
+    levelImage, levelAddress, dock, dockLabels: readLabels("repair-dock.lbl"),
+  });
+  assert.deepEqual(Buffer.from(memory.subarray(0x1900, 0x2000)), expected, "START GAME did not restore checked L2 and its dock hooks");
+  if (dock && levelImage[dock.descriptorAddress - levelAddress]) {
+    assert.deepEqual(Buffer.from(memory.subarray(dock.address, dock.address + dock.capacityBytes)),
+      readBuild(dock.file), "START GAME did not restore the dock run");
+  }
+}
+
 test("the world scroll stops in the boss sector and runs again after the START GAME restore", () => {
   const { memory } = bossEntered();
   for (const difficulty of [0, 1, 2]) {
@@ -349,8 +366,7 @@ test("the world scroll stops in the boss sector and runs again after the START G
     assert.equal(memory[label("main", name)], shipped[label("main", name)], name);
   }
   memory[label("main", "DIFFICULTY_SETTING")] = 1;
-  assert.deepEqual(memory.slice(0x1900, 0x2000), Uint8Array.from(readBuild("l2.bin")),
-    "START GAME did not restore the checked L2 image");
+  assertRestoredL2(memory);
   assert.deepEqual(memory.slice(SLOT.address, SLOT.endExclusive),
     Uint8Array.from(readBuild("overlay-capital-slot-a.bin")), "capital code not restored");
   assert.deepEqual(memory.slice(vector("INIT"), vector("INIT") + 36),
@@ -646,7 +662,7 @@ test("Q-S4: START GAME after a game ended inside the boss sector restores slot A
       `$${register.toString(16)} not zeroed`);
   }
   assert.equal(memory[label("reader", "sr_slot_a_overlaid")], 0);
-  assert.deepEqual(memory.slice(0x1900,0x2000),Uint8Array.from(readBuild("l2.bin")),"checked L2 image not restored");
+  assertRestoredL2(memory);
   assert.equal(memory[label("main","profile_after_player")+1]|memory[label("main","profile_after_player")+2]<<8,label("main","integration_update_enemy"),"L2 INIT must leave the SPACE hook resident");
   assert.equal(memory[0x86b3],1,"only checked load + INIT marks L2 valid");
   // The level is read again in full: the band had overwritten its hull block.

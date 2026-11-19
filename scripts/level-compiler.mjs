@@ -69,7 +69,7 @@ export const BONUS_PICKUP_BYTES = 12;
 export const BONUS_PICKUP_TOP = 96;
 export const BONUS_PICKUP_MIN_HPOS = 84;
 export const BONUS_PICKUP_MAX_HPOS = 164;
-const BONUS_PICKUP_TYPE = Object.freeze({ score: 0x83 });
+const BONUS_PICKUP_TYPE = Object.freeze({ score: 0x84 });
 // One world row scrolls four capsule scanlines. The scripted 96..239
 // exposure fits in 36 rows, with room for phase rounding within this gap.
 const BONUS_PICKUP_GAP_ROWS = 64;

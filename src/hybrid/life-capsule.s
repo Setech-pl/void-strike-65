@@ -12,8 +12,7 @@ _life_spawned: .byte 0
     jmp life_enter
 life_colour_vector:
     jmp life_colour
-fighter_pickup_pmg_shape:
-.include "life-capsule-shapes.inc"
+    .res 64, $00               ; original art slot keeps the LIFE ABI fixed
 _life_forced: .byte 0
 
 _life_lives = PLAYER_LIFECYCLE+1
@@ -101,12 +100,11 @@ life_colour_operand = *-1
     .res 3, $00                ; keep the following pause marker ABI pinned
 
 .assert life_capsule_start = LIFE_CAPSULE_BASE, lderror, "LIFE tail does not start at its MAIN pin"
-.assert fighter_pickup_pmg_shape = LIFE_CAPSULE_SHAPES, lderror, "LIFE mask ABI moved"
 ; scripts/build.mjs checkLanceLayout checks __LIGHT_KERNEL_RAM_LAST__ after
 ; the final tail has linked, before producing the ATR.
 .assert _life_forced = LIFE_CAPSULE_FORCED, lderror, "LIFE forced-state ABI moved"
 .assert * <= $3B00, lderror, "LIFE tail overlaps PMG RAM"
-.export life_capsule_start, life_colour_vector, fighter_pickup_pmg_shape
+.export life_capsule_start, life_colour_vector
 .export life_pick_ordinary
 .assert life_pick_ordinary = LIFE_CAPSULE_ORDINARY, lderror, "LIFE ordinary rotation entry moved"
 

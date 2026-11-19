@@ -1,5 +1,5 @@
 {
-  "description": "PMG P3 at SIZEP3=0; RAPID, SPREAD, SHIELD, owner-picked LIFE rescue cross A",
+  "description": "PMG P3 at SIZEP3=0; RAPID, SPREAD, SHIELD, owner-picked LIFE rescue cross A, asteroid score diamond",
   "masks": [
     [
       126,
@@ -72,6 +72,7 @@
       24,
       24,
       24
-    ]
+    ],
+    [0, 24, 24, 60, 60, 126, 126, 255, 255, 126, 126, 60, 60, 24, 24, 0]
   ]
 }

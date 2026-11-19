@@ -1499,7 +1499,7 @@ async function buildResidentModule({ sourcePath, configPath, stem, extraInputs =
 }
 
 async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
-  levelDefHeader, levelDebugStartSector, bossLayoutInclude, heavyDamageInclude) {
+  levelDefHeader, levelDebugStartSector, bossLayoutInclude, heavyDamageInclude, lifeShapesInclude) {
   const base = "/project/build/encounter-director";
   const cSource = fs.readFileSync(path.join(rootDirectory, "src", "c", "director.c"));
   const cHeader = fs.readFileSync(path.join(rootDirectory, "src", "c", "director.h"));
@@ -1644,6 +1644,7 @@ async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
   const abiAssembled = await runWasmTool(
     "ca65",
     { [`${base}-abi.s`]: abiSource,
+      "/project/build/life-capsule-shapes.inc": lifeShapesInclude,
       "/project/build/heavy-damage.s": fs.readFileSync(path.join(rootDirectory,"src/hybrid/heavy-damage.s")),
       "/project/build/heavy-damage.inc": heavyDamageInclude,
       "/project/build/content-module.s": fs.readFileSync(path.join(rootDirectory,"src/hybrid/content-module.s")),
@@ -1719,7 +1720,7 @@ async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
     arenaCodeBytes, arenaRodataBytes, basicWindowBytes].every(Number.isInteger)) {
     throw new Error("Hybrid Director link is missing segment size labels");
   }
-  const highBytes = rodataBytes + cCodeBytes;
+  const highBytes = parsedLabels.get("__DIRECTOR_RAM_LAST__") - parsedLabels.get("__DIRECTOR_RAM_START__");
   const arenaBytes = arenaAsmBytes + arenaCodeBytes + arenaRodataBytes;
   if (combinedRaw.length !==
     abiBytes + lowCodeBytes + extensionBytes + preCodeBytes + highBytes + sectorWindowBytes +
@@ -1856,7 +1857,7 @@ async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
     footprint: {
       abiBytes,
       codeBytes: lowCodeBytes + extensionCodeBytes + preCodeBytes + cCodeBytes,
-      rodataBytes: rodataBytes + archetypeBytes,
+      rodataBytes: highBytes - cCodeBytes + archetypeBytes,
       dataBytes: 0,
       bssBytes: bssBytes + lifecycleBssBytes,
       cStackBytes: 0,
@@ -1894,6 +1895,7 @@ function attachGlueToLowRecord(directorModule, glueRaw) {
 function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendMarkersAddress) {
   const labels = parseViceLabels(labelBytes.toString("utf8"));
   const symbols = [
+    ["FIGHTER_PICKUP_PMG_SHAPE", "fighter_pickup_pmg_shape"],
     ["LIFE_C_PICK", "_life_c_pick"],
     ["LIFE_C_COLLECT", "_life_c_collect"],
     ["LIFE_C_ENTER", "_life_c_enter"],
@@ -2269,6 +2271,14 @@ async function build() {
   const menuStarsInclude = Buffer.from(renderMenuStarsCa65Include(menuStarsAsset));
   writeFile(path.join(buildDirectory, "menu-stars.inc"), menuStarsInclude);
 
+  const lifeShapes = JSON.parse(fs.readFileSync(path.join(rootDirectory, "assets/graphics/life-capsule.json")));
+  if (lifeShapes.masks.length !== 5 || lifeShapes.masks.some(mask => mask.length !== 16 ||
+      mask.some(byte => !Number.isInteger(byte) || byte < 0 || byte > 255))) {
+    throw new Error("M6 pick-up art needs five 16-byte PMG masks");
+  }
+  const lifeShapesInclude = Buffer.from(lifeShapes.masks.map(mask =>
+    `    .byte ${mask.map(byte => `$${byte.toString(16).padStart(2, "0")}`).join(",")}`).join("\n") + "\n");
+
   const directorModule = asmDirectorBaseline
     ? {
         ...(await buildResidentModule({
@@ -2291,7 +2301,7 @@ async function build() {
         },
       }
     : await buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
-      levelDefHeader, levelDebugId !== null || campaignStartId !== null, bossLayoutInclude, heavyDamageInclude);
+      levelDefHeader, levelDebugId !== null || campaignStartId !== null, bossLayoutInclude, heavyDamageInclude, lifeShapesInclude);
   if (process.argv.includes("--director-only")) {
     writeFile(path.join(buildDirectory, "encounter-director.map"), directorModule.map);
     writeFile(path.join(buildDirectory, "encounter-director.lbl"), directorModule.labels);
@@ -2862,13 +2872,6 @@ async function build() {
     names: OVERLAY_DIRECTORY.slice(0, OVERLAY_L2), recordEntry: OVERLAY_SAVE_RECORD,
     sums: sums?.slice(0, OVERLAY_L2), identity: diskIdentity,
   });
-  const lifeShapes = JSON.parse(fs.readFileSync(path.join(rootDirectory, "assets/graphics/life-capsule.json")));
-  if (lifeShapes.masks.length !== 4 || lifeShapes.masks.some(mask => mask.length !== 16 ||
-      mask.some(byte => !Number.isInteger(byte) || byte < 0 || byte > 255))) {
-    throw new Error("M6 LIFE needs four 16-byte PMG masks");
-  }
-  const lifeShapesInclude = Buffer.from(lifeShapes.masks.map(mask =>
-    `    .byte ${mask.map(byte => `$${byte.toString(16).padStart(2, "0")}`).join(",")}`).join("\n") + "\n");
   const linkLightKernel = (diskGuardInclude) => buildResidentModule({
     sourcePath: path.join(rootDirectory, "src", "hybrid", "light-kernel.s"),
     configPath: path.join(rootDirectory, "cfg", "light-kernel.cfg"),
@@ -2878,7 +2881,6 @@ async function build() {
       "/project/build/life-capsule.s": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule.s")),
       "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
       "/project/build/life-capsule-layout.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule-layout.inc")),
-      "/project/build/life-capsule-shapes.inc": lifeShapesInclude,
       "/project/build/disk-guard.s": fs.readFileSync(
         path.join(rootDirectory, "src", "hybrid", "disk-guard.s")),
       "/project/build/disk-guard-sums.inc": Buffer.from(diskGuardInclude),

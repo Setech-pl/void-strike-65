@@ -29,7 +29,7 @@
 .include "frontend-h31.inc"
 .include "director-abi.inc"
 .include "life-capsule-layout.inc"
-fighter_pickup_pmg_shape = LIFE_CAPSULE_SHAPES
+fighter_pickup_pmg_shape = FIGHTER_PICKUP_PMG_SHAPE
 
 DIRECTOR_STATE_REACTION = $80F9
 DIRECTOR_STATE_RECOVERY = $80FA
@@ -11367,8 +11367,8 @@ render_fighter_pickup_pmg:
     ; four fifth-player missiles used to, from one HPOS instead of four.
     lda ENTITY_X+WEAPON_PICKUP_SLOT
     sta HPOSP3
-    ; Each booster type keeps its own recovered silhouette; the tables are
-    ; sixteen rows apart, so the type scales straight into the source index.
+    ; The low nibble selects a sixteen-row silhouette. The high bit marks
+    ; score-only collection and shifts out of the source index.
     lda ENTITY_TYPE+WEAPON_PICKUP_SLOT
     asl
     asl
@@ -11813,10 +11813,6 @@ effect_fragment_glyph_end:
 ; starts. Finish the byte-exact cold initialisation from ENTITY_CODE afterwards
 ; so the verbatim boot prefix stays small and stable.
 .segment "STARFIELD"
-
-; M6 stage 2: the four masks now live in the appended window tail.
-; Editable source: assets/graphics/life-capsule.json; scripts/build.mjs emits
-; the include for the last window link. The original 48 raw bytes are freed.
 
 hud_booster_label:
     .byte CH_HUD_A+1                     ; M6 stage 1b: "B" (it was "BOOST ")

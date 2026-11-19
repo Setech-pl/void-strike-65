@@ -175,10 +175,10 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED 2026-10-07 (audit-hardening, owner Q2): 211 -> 212, the disk
   // guard's sector in the Light kernel's record.
   // RE-PINNED 2026-10-08 (feat/sector-flow, owner-accepted +163 B of window):
-  // 212 -> 213, the window record 10 -> 11 sectors; this record did not move.
-  assert.equal(manifest.transportCapacity.totalTransportSectors, 213);
+  // Moving the pickup masks out of L1 saves one packed disk sector.
+  assert.equal(manifest.transportCapacity.totalTransportSectors, 212);
   // v0.4.0: existing LZ decoding saves one reader transport sector.
-  assert.equal(parsed.totalOccupiedSectors, 213);
+  assert.equal(parsed.totalOccupiedSectors, 212);
 });
 
 test("the temporary Heavy window transport is retired without moving any address", () => {

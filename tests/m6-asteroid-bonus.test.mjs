@@ -23,7 +23,7 @@ test("asteroid pickup records occupy only their 12 reserved island-page bytes", 
   assert.equal(level.core[SECTOR_ARRAY_OFFSET.kind + 1], 0xc0);
   assert.equal(level.core[SECTOR_ARRAY_OFFSET.waveCount], 0);
   assert.deepEqual([...level.pages.islands.subarray(0x46, 0x52)],
-    [1, 124, 0x83, 9, 92, 0x83, 17, 160, 0x83, 0, 0, 0]);
+    [1, 124, 0x84, 9, 92, 0x84, 17, 160, 0x84, 0, 0, 0]);
   assert.ok(compile([ordinary]).pages.islands.subarray(0x46, 0x52).every((value) => value === 0));
 });
 
@@ -88,8 +88,33 @@ test("late asteroid consumes due records without taking pending or active P3", (
     assert.equal(m[cursor], 3, "the occupied opportunity does not retry");
     call(m, main("weapon_pickup_release"));
     ticks(64);
-    assert.deepEqual([m[slot], m[type], m[x], m[cursor]], [2, 0x83, 92, 6]);
+    assert.deepEqual([m[slot], m[type], m[x], m[cursor]], [2, 0x84, 92, 6]);
   }
+});
+
+test("score and LIFE publish distinct P3 shapes and their gameplay colours", () => {
+  const m = bossGateMemory();
+  const main = name => label("main", name);
+  const levelTwo = manifest.sectorReader.levels.find(({ id }) => id === 2);
+  m.set(atrRun(levelTwo.startSector, levelTwo.sectors), 0xa600);
+  call(m, label("director", "director_init"));
+  const step = readLabels("integration-glue.lbl").get("integration_director_world_row");
+  for (let row = 0; row < 8; row++) call(m, step);
+  const publish = () => {
+    call(m, main("publish_fighter_pickup_pmg"));
+    call(m, label("reader", "stats_fighter_frame"));
+    const start = mainAddress("PLAYER3") + m[main("ENTITY_SCREEN_LO") + 1];
+    return [...m.subarray(start, start + 16)];
+  };
+
+  const scoreMask = publish();
+  assert.equal(m[0xd015], 0x28);
+  m[main("ENTITY_TYPE") + 1] = 3;
+  const lifeMask = publish();
+  assert.equal(m[0xd015], 0xac);
+  assert.deepEqual(lifeMask, [24, 24, 24, 24, 24, 126, 255, 255, 255, 255, 126, 24, 24, 24, 24, 24]);
+  assert.notDeepEqual(scoreMask, lifeMask, "the asteroid reward must have its own silhouette");
+  assert.deepEqual(scoreMask, [0, 24, 24, 60, 60, 126, 126, 255, 255, 126, 126, 60, 60, 24, 24, 0]);
 });
 
 test("checked asteroid pickups score once, expire and clear on death and sector exit", () => {
@@ -129,7 +154,7 @@ test("checked asteroid pickups score once, expire and clear on death and sector 
   ticks(7);
   assert.equal(m[slot], 0);
   ticks(1);
-  assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor]], [2, 0x83, 124, 96, 3]);
+  assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor]], [2, 0x84, 124, 96, 3]);
   let vcount = 0;
   const hooks = {
     read: (address) => {
@@ -145,7 +170,7 @@ test("checked asteroid pickups score once, expire and clear on death and sector 
     call(m, main("pause_frontend_input_poll"), { hooks, stopAt: [pauseLoop] });
   }
   call(m, main("resume_gameplay"), { hooks, stopAt: [main("main_loop")] });
-  assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor], m[row]], [2, 0x83, 124, 96, 3, 8]);
+  assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor], m[row]], [2, 0x84, 124, 96, 3, 8]);
   call(m, label("kernel", "life_colour_vector"));
   assert.equal(m[0xd015], 0x28);
   m[main("player_x")] = m[x];
@@ -181,7 +206,7 @@ test("checked asteroid pickups score once, expire and clear on death and sector 
   assert.equal(m[cursor], 6);
   call(m, main("weapon_pickup_release"));
   ticks(120);
-  assert.deepEqual([m[slot], m[type], m[row]], [2, 0x83, 192]);
+  assert.deepEqual([m[slot], m[type], m[row]], [2, 0x84, 192]);
   call(m, main("publish_fighter_pickup_pmg"));
   const plane = mainAddress("PLAYER3");
   assert.ok(m.subarray(plane, plane + 256).some(Boolean));

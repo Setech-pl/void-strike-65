@@ -779,3 +779,9 @@ heavy_look_install:
 .include "content-module.s"
 
 .include "heavy-damage.s"
+
+.segment "PICKUP_MASKS"
+.export fighter_pickup_pmg_shape
+fighter_pickup_pmg_shape:
+.include "life-capsule-shapes.inc"
+.assert >fighter_pickup_pmg_shape = >(*-1), lderror, "pickup masks must fit in one page"

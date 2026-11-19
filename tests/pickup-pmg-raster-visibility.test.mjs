@@ -16,6 +16,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { readRuntimeBytes } from "../scripts/runtime-image.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const source = fs.readFileSync(`${root}src/main.s`, "utf8");
@@ -74,20 +75,17 @@ const encodeRow = (pixels) =>
 // Deriving them here means the assembled table can never drift from the art.
 
 
-// b2261c9: M6 LIFE moves four source masks into the Light kernel link.
 const shapeTable = () => {
-  const labels = fs.readFileSync(`${root}build/light-kernel.lbl`, "utf8");
+  const labels = fs.readFileSync(`${root}build/encounter-director.lbl`, "utf8");
   const at = parseInt(/al ([0-9a-f]+) \.fighter_pickup_pmg_shape/i.exec(labels)[1], 16);
-  const manifest = JSON.parse(fs.readFileSync(`${root}build/manifest.json`));
-  const bytes = fs.readFileSync(`${root}build/light-kernel.bin`);
-  return [...bytes.subarray(at - manifest.lightKernel.address, at - manifest.lightKernel.address + 64)];
+  return [...readRuntimeBytes(root, at, 80)];
 };
 
 test("each booster type carries its own recovered capsule silhouette", () => {
   const rows = shapeTable();
-  assert.equal(rows.length, 64, "four sixteen-row silhouettes including LIFE");
+  assert.equal(rows.length, 80, "five sixteen-row silhouettes including LIFE and score");
   const expected = JSON.parse(fs.readFileSync(`${root}assets/graphics/life-capsule.json`, "utf8")).masks;
-  const names = ["Rapid Fire", "Spread Shot", "Shield", "LIFE"];
+  const names = ["Rapid Fire", "Spread Shot", "Shield", "LIFE", "asteroid score"];
   for (const [type, want] of expected.entries()) {
     const got = rows.slice(type * 16, type * 16 + 16);
     assert.deepEqual(got, want,

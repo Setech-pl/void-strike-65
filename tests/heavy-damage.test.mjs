@@ -317,7 +317,8 @@ test('H14 recovery stays within the owner window budget and preserves full segme
   assert.ok(manifest.residentCapacity.basicWindow.usedBytes-135-2068<=250,'H14 session window growth exceeds 250 B');
   assert.ok(L('_enemy_c_heavy_departure_notice')>=0xae00&&L('_enemy_c_heavy_departure_notice')<0xae00+manifest.residentCapacity.basicWindow.usedBytes);
   assert.equal(manifest.residentCapacity.arena.usedBytes,830);
-  assert.equal(manifest.directorRuntime.bytes,324);
+  // The high record now carries P3 art after the unchanged Director code.
+  assert.equal(manifest.directorRuntime.bytes,475);
   assert.equal(manifest.l2.usedBytes,1457+30+20+29); // Checked fighter roles, asteroid veneer and dock tail.
   // Owner permits <=48 B for the endings-only admission spread; linked43 B.
   // Heavy code, its window budget and every fixed entry below are unchanged.

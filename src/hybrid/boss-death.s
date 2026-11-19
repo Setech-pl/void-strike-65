@@ -824,10 +824,12 @@ death_publish:
 death_sparks:
     ; Erase released planes once during bootstrap, then only these short
     ; spans. No P0 writes and no full-plane clear in the frame loop.
+    ; VS65-16: main's row bases (logical line 32 is plane byte 31) keep the
+    ; sparks on the band, which S moved one scanline up.
     ldx #23
     lda #0
-:   sta $3D20,x
-    sta $3E20,x
+:   sta PLAYER1 + $20,x
+    sta PLAYER2 + $20,x
     dex
     bpl :-
     sta $D001
@@ -880,8 +882,8 @@ death_sparks:
 :   txa
     eor _death_frame
     and #$7E
-    sta $3D20,x
-    sta $3E20,x
+    sta PLAYER1 + $20,x
+    sta PLAYER2 + $20,x
     dex
     bpl :-
     ; Two missile sparks, fixed HPOS each frame. Erase previous 48-line
@@ -889,7 +891,7 @@ death_sparks:
 @done:
     ldx #95
     lda #0
-:   sta $3B10,x
+:   sta MISSILES + $10,x
     dex
     bpl :-
     lda _death_fx
@@ -919,7 +921,7 @@ death_sparks:
     adc #32
     tay
     lda #$3C
-    sta $3B00,y
+    sta MISSILES,y
 @exit:
     rts
 

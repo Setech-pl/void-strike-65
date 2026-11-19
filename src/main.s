@@ -179,11 +179,21 @@ BOOT_A2_STAGING = $7F2B
 PACKED_RESIDENT_STAGING = $8100
 PAUSE_SCREEN_BACKUP = STARFIELD_STAGING
 PAUSE_SCREEN_BYTES = $03C0
-MISSILES    = PMG_BASE + $0300
-PLAYER0     = PMG_BASE + $0400
-PLAYER1     = PMG_BASE + $0500
-PLAYER2     = PMG_BASE + $0600
-PLAYER3     = PMG_BASE + $0700
+; VS65-16 (owner decision 2026-11-19, "S everywhere + PMG"): since VS65-8 S
+; the display lists start at their header, so every playfield and HUD line is
+; one scanline higher than the logical Y the game keeps (the old scanline).
+; Single-line PMG has no vertical delay, so a plane's row for logical Y is
+; byte Y - PMG_Y_SHIFT: the row bases below carry the shift, so every
+; `sta PLAYERn,y` follows the characters at 0 B and 0 cycles (a `lda
+; MISSILES,y` now crosses a page: +1 cycle a line). Whole-plane loops and
+; operands whose low byte is patched with a line use the page itself
+; (PMG_BASE + $300 ... $700; the overlays' *_PAGE): $3800-$3AFF is code.
+PMG_Y_SHIFT = 1
+MISSILES    = PMG_BASE + $0300 - PMG_Y_SHIFT
+PLAYER0     = PMG_BASE + $0400 - PMG_Y_SHIFT
+PLAYER1     = PMG_BASE + $0500 - PMG_Y_SHIFT
+PLAYER2     = PMG_BASE + $0600 - PMG_Y_SHIFT
+PLAYER3     = PMG_BASE + $0700 - PMG_Y_SHIFT
 SCREEN      = $4000
 CHARSET     = $4400
 FRONTEND_CHARSET = $4800
@@ -3826,6 +3836,9 @@ profile_gameplay_dli_hud_end = *
 .export SCREEN, GAMEPLAY_DIVIDER_SCREEN, HUD_CHARSET, HUD_COLPF1, HUD_COLPF2
 .export GAMEPLAY_COLPF0, GAMEPLAY_COLPF2, GAMEPLAY_COLPF3, FIGHTER_EXPLOSION_ENEMY_SLOT
 .export STATE_GAMEPLAY, PLAYER_Y_MIN
+; VS65-16: the PMG row bases (logical Y, one line above the page) for the
+; boss, lance and boss-death links.
+.export PMG_Y_SHIFT, MISSILES, PLAYER0, PLAYER1, PLAYER2, PLAYER3
 
 .segment "CODE"
 

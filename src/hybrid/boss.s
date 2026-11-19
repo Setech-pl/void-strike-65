@@ -1931,10 +1931,14 @@ LASER_BEAM          = 2
 LASER_NONE          = $FF
 LASER_BEAM_CLOCKS   = 4         ; quad width: one missile bit, four colour clocks
 LASER_LAST_LINE     = 239       ; the ring's last line
-; src/main.s: MISSILES = PMG_BASE + $0300, PLAYER_LIVES = PLAYER_LIFECYCLE+$01,
+; src/main.s: PLAYER_LIVES = PLAYER_LIFECYCLE+$01,
 ; PLAYER_ALIVE = 0, PLAYER_VISIBLE_WIDTH_HPOS = 16 (the beam meets the ship as
 ; drawn: feat/boss-order-scale, the owner's decision of 2026-10-16; was 8).
-LASER_MISSILES      = $3B00
+; VS65-16: main's MISSILES is the plane's row base for a logical line (one
+; byte below the page, PMG_Y_SHIFT); the whole-plane loops use the page.
+LASER_MISSILES      = MISSILES
+LASER_MISSILES_PAGE = MISSILES + PMG_Y_SHIFT
+.assert <LASER_MISSILES_PAGE = 0, error, "the laser plane's page"
 ; B2: M1 / M2 wear COLPM1 / COLPM2 under gameplay's PRIOR (no Heavy in the
 ; boss sector; P1 / P2 stay free for S5's force field).
 HPOSM1              = $D005
@@ -1986,7 +1990,7 @@ laser_prepare:
     lda #$00
     tay
 @plane:
-    sta LASER_MISSILES,y
+    sta LASER_MISSILES_PAGE,y
     iny
     bne @plane
     sta boss_laser_sizem
@@ -3055,7 +3059,7 @@ laser_erase_step:
     ldx #LASER_ERASE_LINES
     lda #$00
 :
-    sta LASER_MISSILES,y
+    sta LASER_MISSILES_PAGE,y
     iny
     dex
     bne :-

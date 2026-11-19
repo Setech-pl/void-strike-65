@@ -88,8 +88,14 @@ LANCE_SIZEP2    = $D00A
 LANCE_TRIG0     = $D010
 LANCE_STICK0    = $D300                 ; PORTA: bit 0 up, active low
 LANCE_STICK_UP  = $01
-LANCE_P1        = $3D00                 ; src/main.s: PLAYER1 = PMG_BASE + $0500
-LANCE_P2        = $3E00                 ; src/main.s: PLAYER2 = PMG_BASE + $0600
+; VS65-16: main's row bases, a logical line's byte (one below the page,
+; PMG_Y_SHIFT); an operand whose low byte is patched with a line is the page
+; itself, and the line patched is the logical one less PMG_Y_SHIFT.
+LANCE_P1        = PLAYER1
+LANCE_P2        = PLAYER2
+LANCE_P1_PAGE   = PLAYER1 + PMG_Y_SHIFT
+LANCE_P2_PAGE   = PLAYER2 + PMG_Y_SHIFT
+.assert <LANCE_P1_PAGE = 0 && <LANCE_P2_PAGE = 0, error, "the lance's planes are pages"
 LANCE_COLPM0    = $D012
 LANCE_HULL_COLOUR = $0E                 ; src/main.s PLAYER_NORMAL_HULL_COLOR
 ; Decision BG 4 (C): green, hue $C - two PAL hue steps (48 degrees) from the
@@ -431,21 +437,26 @@ torpedo_flight:
     rts
 
 ; A = a line, X = a row count less one: P2's (P1's) rows from the line
-; cleared, the line patched into the store. A = 0 after; X = 0 (P2), $FF (P1).
+; cleared, the line's plane byte (VS65-16: less PMG_Y_SHIFT) patched into the
+; store. A = 0 after; X = 0 (P2), $FF (P1).
 torpedo_clear_p2:
+    sec
+    sbc #PMG_Y_SHIFT
     sta @row + 1
     lda #$00
 @row:
-    sta LANCE_P2,x
+    sta LANCE_P2_PAGE,x
     dex
     bpl @row
     inx
     rts
 torpedo_clear_p1:
+    sec
+    sbc #PMG_Y_SHIFT
     sta @row + 1
     lda #$00
 @row:
-    sta LANCE_P1,x
+    sta LANCE_P1_PAGE,x
     dex
     bpl @row
     rts
@@ -623,12 +634,13 @@ lance_hud_meter:
 ; The reticle's 8 rows at lance_y: the crosshair (the aim rewrites four of
 ; them for the hollow mark).
 lance_reticle:
-    lda lance_y
-    sta @row + 1
+    ldy lance_y
+    dey                                 ; VS65-16: PMG_Y_SHIFT, the plane byte
+    sty @row + 1
     ldx #(LANCE_ROWS - 1)
 :   lda lance_shape,x
 @row:
-    sta LANCE_P1,x
+    sta LANCE_P1_PAGE,x
     dex
     bpl :-
     inx
@@ -713,20 +725,20 @@ lance_quarter_hi:
 torpedo_whole:
     tya
     clc
-    adc #3
+    adc #(3 - PMG_Y_SHIFT)              ; VS65-16: the plane byte (the page operands)
     sta @body + 1                       ; the body's rows 3 .. hull - 3
     adc #(TORPEDO_HULL - 2)
     sta @flame + 1                      ; the short flame's rows hull + 1 .. (C = 0)
     lda #TORPEDO_BODY
     ldx #(TORPEDO_HULL - 6)
 @body:
-    sta LANCE_P1,x
+    sta LANCE_P1_PAGE,x
     dex
     bpl @body
     lda #TORPEDO_POINT
     ldx #(TORPEDO_FLAME_SHORT - 2)
 @flame:
-    sta LANCE_P2,x
+    sta LANCE_P2_PAGE,x
     dex
     bpl @flame
     inx

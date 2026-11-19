@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { compileLevel, defaultHullAsset, levelSourcePath, loadLevelSource } from "../scripts/level-compiler.mjs";
+import { ISLAND_RECIPES } from "../scripts/l2-islands.mjs";
 
 const source = loadLevelSource(levelSourcePath(1));
 const hullAsset = defaultHullAsset();
@@ -30,6 +31,20 @@ test("recipe replacement uses the remaining 36 bytes and a checked one-based sel
   for (const islandRecipe of [{ slot: 4, parts }, { slot: 1, parts: parts.slice(1) },
     { slot: 1, parts: parts.map(() => [2, 1, 0, 1, 2, 3]) }]) {
     assert.throws(() => compile({ islandRecipe }), /island recipe/i);
+  }
+});
+
+test("shared island templates use the same checked dock selector as inline parts", () => {
+  const { id: template, parts } = ISLAND_RECIPES[0];
+  const inline = compile({ repairDock: dock, islandRecipe: { slot: 3, parts } });
+  const shared = compile({ repairDock: dock, islandRecipe: { slot: 3, template } });
+  assert.deepEqual(shared.pages.islands, inline.pages.islands);
+  assert.equal(descriptor(shared)[0], 0x32);
+  for (const slot of [-1, 0, 4, 15, 16, 1.5, "2", null]) {
+    assert.throws(() => compile({ islandRecipe: { slot, template } }), /slot must be 1–3/);
+  }
+  for (const recipe of [{ template: "missing" }, { template, parts }, {}]) {
+    assert.throws(() => compile({ islandRecipe: { slot: 1, ...recipe } }), /template|parts/);
   }
 });
 

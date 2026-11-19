@@ -45,6 +45,11 @@ import {
   loadLevelSource,
   compileLevelFile,
   levelSourcePath,
+  loadCampaign,
+  loadCampaignBossOrder,
+  applyCampaignLevel,
+  lateAsteroidStart,
+  requireCampaignBoss,
   LEVEL_BUFFER_ADDRESS,
   LEVEL_CORE_OFFSET,
   LEVEL_PAYLOAD_OFFSET,
@@ -399,11 +404,7 @@ if (laserTierValue !== null && laserFixtureTier !== null) {
 // picks region min(3, (id - 1) / 3); the build puts the boss's data, and its
 // block code (the rails, the field, the well), in that region's runs. (Phase
 // A's review flags --boss-order and --boss-proposal went with the choice.)
-const bossOrderFile = path.join(rootDirectory, "assets", "graphics", "boss-regions", "order.json");
-const bossOrder = fs.existsSync(bossOrderFile) ? JSON.parse(fs.readFileSync(bossOrderFile, "utf8")).order : [1, 2, 3, 4];
-if (!Array.isArray(bossOrder) || [...bossOrder].sort().join(",") !== "1,2,3,4") {
-  throw new Error(`${path.relative(rootDirectory, bossOrderFile)}: "order" must be a permutation of 1, 2, 3, 4`);
-}
+const bossOrder = loadCampaignBossOrder();
 // S5-1 (plan docs/plans/s5-boss-regions.md §5): --boss-region=N (2-4) enters
 // region N's boss on level 1's route. Regions 2-4 have no level data yet, so
 // the debug route's level run becomes the region's first level (4 / 7 / 10)
@@ -431,6 +432,11 @@ if (campaignStartArg && (!campaignStartMatch || levelDebugId !== null)) {
 }
 const campaignStartId = campaignStartMatch ? Number(campaignStartMatch[1]) : null;
 const startSectorIndex = campaignStartMatch ? Number(campaignStartMatch[2] ?? 0) : null;
+const lateAsteroid = process.argv.includes("--m7-late-asteroid");
+if (lateAsteroid && (campaignStartId !== lateAsteroidStart.level ||
+    startSectorIndex !== lateAsteroidStart.sector)) {
+  throw new Error(`--m7-late-asteroid requires --campaign-start=${lateAsteroidStart.level}:sector=${lateAsteroidStart.sector}`);
+}
 // feat/boss-r1-tuning (owner smoke 2026-10-09): --boss-variant=NAME builds the
 // game with region 1's boss draft from build/boss-variants/NAME/region-1/ and,
 // when that directory has one, level 1's source from
@@ -536,7 +542,7 @@ if(m3PathReview && (levelDebugId!==2 || levelDebugSector!==0))
   throw Error("--m3-path-review requires --level=2:sector=0");
 if(longCapital && (levelDebugId!==1 || levelDebugSector!==1 || bossRegionValue!==null)) throw new Error("--l2-long-capital requires --level=1:sector=1");
 const routeDirectoryName = campaignStartId !== null ?
-  `campaign-start-${campaignStartId}-s${startSectorIndex}` : heavyDamageReview?`heavy-damage-review${levelDebugSuffix}`:longCapital?"l2-capital-960":m3Tempo!==null?`m3-tempo-${m3Tempo}-${variantDirectoryNameInner}`:variantDirectoryNameInner;
+  `campaign-start-${campaignStartId}-s${startSectorIndex}${lateAsteroid ? "-late-asteroid" : ""}` : heavyDamageReview?`heavy-damage-review${levelDebugSuffix}`:longCapital?"l2-capital-960":m3Tempo!==null?`m3-tempo-${m3Tempo}-${variantDirectoryNameInner}`:variantDirectoryNameInner;
 const variantDirectoryName = godMode
   ? ["god-mode", routeDirectoryName].filter(Boolean).join("-")
   : routeDirectoryName;
@@ -600,18 +606,8 @@ const hybridWindowEndExclusive = 0xbc00;
 const hybridWindowCapacityBytes = hybridWindowEndExclusive - hybridWindowAddress;
 const LEVEL_FORMAT_VERSION = 1;
 const LEVEL_MAX_ID = 16;
-const campaign = JSON.parse(fs.readFileSync(path.join(rootDirectory, "assets/levels/campaign.json")));
+const campaign = loadCampaign();
 const { levelsPerRegion, regions: campaignRegions, levels: campaignLevels } = campaign;
-if (levelsPerRegion !== 3 || campaignRegions.length !== 4 ||
-    campaignLevels.length !== campaignRegions.length * levelsPerRegion ||
-    new Set(campaignRegions.map(region => region.key)).size !== campaignRegions.length ||
-    campaignRegions.some((region, index) => region.hullStyle !== index + 1 ||
-      region.summaryArt !== index + 1 || region.steel !== (index < 2 ? 0x88 : 0x84)) ||
-    campaignLevels.some((level, index) => level.id !== index + 1 ||
-      level.region !== campaignRegions[Math.floor(index / levelsPerRegion)].key ||
-      !/^level-\d{2}\.json$/.test(level.source))) {
-  throw new Error("Campaign requires twelve dense levels in four ordered three-level regions");
-}
 if (campaignStartId !== null && (campaignStartId < 1 || campaignStartId > campaignLevels.length)) {
   throw new Error("--campaign-start requires a campaign ID in 1..12");
 }
@@ -2768,12 +2764,9 @@ async function build() {
       ? path.join(rootDirectory,"assets/levels/diagnostics/l2-capital-960.json")
       : levelSourceForRun(run.id));
     let source = loadLevelSource(file);
-    const openingSector = levelDebugId === null ? campaignLevels[run.id - 1].openingSector : undefined;
-    if (openingSector !== undefined) {
-      source = { ...source, level: run.id, sectors: [openingSector, ...source.sectors] };
+    if (levelDebugId === null) {
+      source = applyCampaignLevel(source, campaignLevels[run.id - 1], file, { lateAsteroid });
     }
-    const repairDock = levelDebugId === null ? campaignLevels[run.id - 1].repairDock : undefined;
-    if (repairDock !== undefined) source = { ...source, repairDock };
     return [run.id, levelDebugId === 2 && levelDebugSector === 5
       ? compileLevel(heavySmokeLevelSource(source,levelDebugId,levelDebugSector),
         {file,hullAsset:capitalHullsAsset})
@@ -2797,10 +2790,7 @@ async function build() {
   // feat/boss-escort-flow: a level and its boss region agree on the escort
   // (the region of level N is min(3, (N - 1) / 3), as boss_head picks it).
   for (const [id, compiled] of compiledLevels) {
-    if (levelDebugId === null && (compiled.sectors.at(-1).kindName !== "boss" ||
-        compiled.sectors.filter(sector => sector.kindName === "boss").length !== 1)) {
-      throw new Error(`Campaign level ${id} requires one terminal boss`);
-    }
+    if (levelDebugId === null) requireCampaignBoss(compiled, id);
     const problem = bossEscortPairingProblem(compiled, bossRegions[regionIndexForLevel(id)]);
     if (problem !== null) throw new Error(`level run ${id}: ${problem}`);
   }

@@ -11,6 +11,24 @@ export const ISLAND_LOOKUP_OFFSET=128;
 export const DOCK_OFFSET = 0x52;
 export const DOCK_BYTES = 6;
 export const ISLAND_REPLACEMENT_OFFSET = DOCK_OFFSET + DOCK_BYTES;
+const LEFT_CAPS = [116, 112, 108];
+const RIGHT_CAPS = [140, 144, 148];
+
+export function islandBounds([left, right], shift, difficulty) {
+ return [Math.max(128 + 4 * left, LEFT_CAPS[difficulty]) + shift,
+  Math.min(128 + 4 * right, RIGHT_CAPS[difficulty]) + shift];
+}
+
+export function islandSpans(bytes, sector) {
+ const descriptor = ISLAND_DESCRIPTORS_OFFSET + sector * 2;
+ const offset = ISLAND_SPANS_OFFSET + bytes[descriptor];
+ return Array.from({ length: bytes[descriptor + 1] }, (_, index) => {
+  const at = offset + ISLAND_RECORD_BYTES * index;
+  const [start, end, tag] = bytes.subarray(at, at + 3);
+  return { start, end, recipe: (tag >> 4) & 3, hostile: Boolean(tag & 8),
+   shift: bytes.readInt8(4 + (tag >> 6)) };
+ });
+}
 
 function recipeParts(parts, fail) {
  if (!Array.isArray(parts) || parts.length !== 6) fail('needs six bounded parts');
@@ -28,6 +46,23 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
  const failRecipe = message => { throw Error(`Island recipe: ${message}`); };
  const dock = source.repairDock;
  const recipe = source.islandRecipe;
+ let encodedRecipe;
+ if (recipe !== undefined) {
+  if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe) ||
+      !Number.isInteger(recipe.slot) || recipe.slot < 1 || recipe.slot > ISLAND_RECIPES.length ||
+      !source.sectors.some(sector => sector.kind === 'capital')) {
+   failRecipe('slot must be 1–3 on a level with a capital');
+  }
+  if (Object.keys(recipe).some(key => !['slot', 'parts', 'template'].includes(key)) ||
+      Object.hasOwn(recipe, 'parts') === Object.hasOwn(recipe, 'template')) {
+   failRecipe('supply exactly one of parts or template');
+  }
+  const parts = Object.hasOwn(recipe, 'template')
+   ? ISLAND_RECIPES.find(({ id }) => id === recipe.template)?.parts
+   : recipe.parts;
+  if (!parts) failRecipe('unknown template or missing parts');
+  encodedRecipe = recipeParts(parts, failRecipe);
+ }
  if (dock !== undefined) {
   if (!dock || typeof dock !== 'object' || Array.isArray(dock) ||
       Object.keys(dock).some(key => !['sector','row'].includes(key))) failDock('expected sector and row');
@@ -41,29 +76,18 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
       alliedSequence.subarray(first, last).some(tag => tag > 3)) {
    failDock('three plain allied combat modules must be clear of turrets');
   }
-  const descriptor = ISLAND_DESCRIPTORS_OFFSET + sector * 2;
-  const spansStart = ISLAND_SPANS_OFFSET + bytes[descriptor];
-  const spansEnd = spansStart + bytes[descriptor + 1] * ISLAND_RECORD_BYTES;
-  for (let at = spansStart; at < spansEnd; at += ISLAND_RECORD_BYTES) {
-   const [start, end, tag] = bytes.subarray(at, at + 3);
-   const shift = bytes.readInt8(4 + (tag >> 6));
-   // The widest island on HARD is capped at HPOS 108 before its shift.
-   // A ship clearing the dock lip sweeps HPOS 84 through 99.
-   if (start < last && first < end && 108 + shift < 100) failDock('an island blocks the bay mouth');
+  for (const { start, end, shift } of islandSpans(bytes, sector)) {
+   // Reserve for the widest legal substitute on HARD. A fighter clearing
+   // the dock lip sweeps HPOS 84 through 99.
+   if (start < last && first < end && LEFT_CAPS[2] + shift < 100) failDock('an island blocks the bay mouth');
   }
   // Clear columns 3–8. The full 16-HPOS fighter enters at X=60–68
   // and exits when its left edge reaches X=84.
   bytes.set([sector + 1, first, last, 3, 84, 68], DOCK_OFFSET);
  }
- if (recipe !== undefined) {
-  if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe) ||
-      Object.keys(recipe).some(key => !['slot','parts'].includes(key)) ||
-      !Number.isInteger(recipe.slot) || recipe.slot < 1 || recipe.slot > 3 ||
-      !source.sectors.some(sector => sector.kind === 'capital')) {
-   failRecipe('slot must be 1–3 on a level with a capital');
-  }
+ if (encodedRecipe !== undefined) {
   bytes[DOCK_OFFSET] |= recipe.slot << 4;
-  bytes.set(recipeParts(recipe.parts, failRecipe), ISLAND_REPLACEMENT_OFFSET);
+  bytes.set(encodedRecipe, ISLAND_REPLACEMENT_OFFSET);
  }
 }
 export function islandRecipeBytes(){

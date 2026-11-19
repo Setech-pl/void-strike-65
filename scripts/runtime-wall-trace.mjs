@@ -3030,7 +3030,7 @@ function dockWatchFor(manifest, inputDirectory) {
   };
 }
 
-function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = false }) {
+function runBootSmoke({ emulatorPath, labels, atrPath, manifest, inputDirectory, frontendOnly = false }) {
   const bootDeadline = readBootDeadline();
   const outputDirectory = path.join(buildDirectory, "boot-smoke");
   fs.mkdirSync(outputDirectory, { recursive: true });
@@ -3071,7 +3071,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const basicWindow = manifest.residentCapacity?.basicWindow ?? null;
   invariant(basicWindow !== null && Number.isInteger(basicWindow.address),
     "Boot smoke needs the manifest's window accounting");
-  const windowImagePath = path.join(rootDirectory, "build",
+  const windowImagePath = path.join(inputDirectory,
     "encounter-director-code-hybrid-window.bin");
   const windowProbe = basicWindow.usedBytes === 0 ? null : fs.readFileSync(windowImagePath);
   invariant(windowProbe === null || windowProbe.length >= 16,
@@ -3089,17 +3089,18 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const sectorReader = manifest.sectorReader ?? null;
   invariant(sectorReader !== null && Number.isInteger(sectorReader.levelBuffer?.address),
     "Boot smoke needs the manifest's sector-reader accounting");
-  const levelOne = sectorReader.levels.find((level) => level.id === 1);
-  invariant(levelOne !== undefined, "the manifest declares no level 1 run");
-  const levelImage = fs.readFileSync(path.join(rootDirectory, "build", levelOne.file));
-  invariant(levelImage.length === levelOne.bytes, "level image size differs from the manifest");
+  const startId = manifest.campaign.startId;
+  const startLevel = sectorReader.levels.find((level) => level.id === startId);
+  invariant(startLevel !== undefined, `the manifest declares no level ${startId} run`);
+  const levelImage = fs.readFileSync(path.join(inputDirectory, startLevel.file));
+  invariant(levelImage.length === startLevel.bytes, "level image size differs from the manifest");
   const levelImageHex = levelImage.subarray(0, 8).toString("hex");
   // The same djb2-style rolling checksum dfboot_checksum uses, in 32-bit
   // unsigned arithmetic so the two agree bit for bit.
   const levelImageChecksum = levelImage.reduce(
     (value, byte) => ((Math.imul(value, 33) + byte) >>> 0), 0);
   const readerLabels = new Map();
-  for (const line of fs.readFileSync(path.join(rootDirectory, "build", "sector-reader.lbl"),
+  for (const line of fs.readFileSync(path.join(inputDirectory, "sector-reader.lbl"),
     "utf8").split(/\r?\n/)) {
     const match = /^al\s+([0-9a-f]+)\s+\.?([^\s]+)$/i.exec(line.trim());
     if (match && !readerLabels.has(match[2])) {
@@ -3129,7 +3130,6 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const l2Sectors=l2Run?.sectors ?? 0;
   const contentSectors=overlays.runs.find(run=>run.index===manifest.contentModule?.runIndex)?.sectors ?? 0;
   const fighterExtensionSectors = manifest.weaponRoles?.sectors ?? 0;
-  const inputDirectory = path.join(rootDirectory, "build");
   const dockWatch = dockWatchFor(manifest, inputDirectory);
   const dock = manifest.repairDock;
   const dockFlags = dock ? levelImage[dock.descriptorAddress - sectorReader.levelBuffer.address] : 0;
@@ -3142,7 +3142,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const l2Checksum = l2Image.reduce((v,b) => (Math.imul(v,33)+b)>>>0, 0);
   invariant(menuRun?.sectors === 11 && menuRun.destination === 0x0c00,
     "L1 boot smoke needs the checked 11-sector menu run");
-  const capitalRunImage = fs.readFileSync(path.join(rootDirectory, "build", capitalRun.file));
+  const capitalRunImage = fs.readFileSync(path.join(inputDirectory, capitalRun.file));
   invariant(capitalRunImage.length === overlays.slotA.bytes &&
     capitalRun.destination === overlays.slotA.address,
   "the capital restore run does not describe slot A");
@@ -3164,11 +3164,11 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   addressEnvironment.DFBOOT_PC_RUN_READ = readerPc("sector_reader_read_run");
   {
     const summaryLabels = parseViceLabels(fs.readFileSync(
-      path.join(rootDirectory, "build", "level-summary.lbl"), "utf8"));
+      path.join(inputDirectory, "level-summary.lbl"), "utf8"));
     addressEnvironment.DFBOOT_PC_LEVEL_LOADED =
       `0x${summaryLabels.get("summary_level_loaded").toString(16)}`;
   }
-  Object.assign(addressEnvironment, summaryTraceEnvironment(path.join(rootDirectory, "build"), labels));
+  Object.assign(addressEnvironment, summaryTraceEnvironment(inputDirectory, labels));
   const forceOverlayRestore = [
     sectorReader.slotAOverlaidFlag, readerLabels.get("sector_reader_start_gameplay"),
     overlays.slotA.address, overlays.slotA.bytes,
@@ -3181,7 +3181,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   invariant(bootSplash !== null && Number.isInteger(bootSplash.runAddress) &&
     Number.isInteger(bootSplash.bytes),
   "the manifest carries no boot splash placement");
-  const bootSplashImage = fs.readFileSync(path.join(rootDirectory, "build", "boot-splash.bin"));
+  const bootSplashImage = fs.readFileSync(path.join(inputDirectory, "boot-splash.bin"));
   invariant(bootSplashImage.length === bootSplash.bytes,
     `build/boot-splash.bin is ${bootSplashImage.length} B; the manifest says ${bootSplash.bytes}`);
   addressEnvironment.DFBOOT_SPLASH_ADDRESS = `0x${bootSplash.runAddress.toString(16)}`;
@@ -3523,7 +3523,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
     const sectorReaderResult = {
       medium: medium.toUpperCase(),
       command_frames: result.sio.command_frames,
-      expected_command_frames: levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors + dockSectors,
+      expected_command_frames: startLevel.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors + dockSectors,
       summary: {
         entry_frame: startSummary.entry,
         first_display_frame: startSummary.display,
@@ -3699,7 +3699,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
       bytes: sectorReader.bytes,
       free_bytes: sectorReader.freeBytes,
       level_buffer_address: sectorReader.levelBuffer.address,
-      level_image_file: levelOne.file,
+      level_image_file: startLevel.file,
       level_image_bytes: levelImage.length,
       level_image_checksum: levelImageChecksum,
       level_image_header_hex: levelImageHex,
@@ -4388,7 +4388,8 @@ function main() {
     ? parseViceLabels(fs.readFileSync(kernelLabelPath, "utf8")) : new Map();
   const manifestBytes = fs.readFileSync(manifestPath);
   const manifest = JSON.parse(manifestBytes);
-  invariant(layout.variant !== null || ["candidate", "release"].includes(manifest.buildVariant),
+  invariant(layout.variant !== null || ["candidate", "release"].includes(manifest.buildVariant) ||
+    (bootFrontendOnly && bootArtifacts !== undefined && manifest.godMode === true),
     "Runtime trace requires candidate or final release artifacts");
   assertDiagnosticRun(layout, manifest, process.argv.slice(2));
   const permanentEntryRun=capitalEntryOnly||[...capitalEntrySessions,...spreadCapitalSessions].some(s=>s.id===onlySession)||
@@ -4677,7 +4678,8 @@ function main() {
   }
   // A debug-route run never boot-smokes: that audit reads the default build/.
   const bootSmoke = skipBootSmoke || layout.variant !== null || capitalEntryOnly ? null :
-    runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly: bootFrontendOnly });
+    runBootSmoke({ emulatorPath, labels, atrPath, manifest,
+      inputDirectory: layout.inputDirectory, frontendOnly: bootFrontendOnly });
   assertPublishedAtrUntouched("boot smoke");
   if (bootSmoke !== null)
     console.log(`Boot smoke: ${bootSmoke.sessions.length} ATR cold-start sessions and ` +

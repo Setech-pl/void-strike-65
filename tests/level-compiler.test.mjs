@@ -45,10 +45,13 @@ import {
   MAX_WAVES,
   SECTOR_ARRAY_OFFSET,
   WAVE_ARRAY_OFFSET,
+  applyCampaignLevel,
   compileLevel,
   compileLevelFile,
   defaultHullAsset,
   levelSourcePath,
+  loadCampaign,
+  loadLevelSource,
   validateHullGeometry,
 } from "../scripts/level-compiler.mjs";
 
@@ -520,6 +523,22 @@ test("levels:check runs the validator alone and the build compiles the authored 
   assert.match(buildSource, /: levelSourceForRun\(run\.id\)\);/);
   assert.match(buildSource, /source = loadLevelSource\(file\)/);
   assert.match(buildSource, /: compileLevel\(m3TempoSource\(source,m3Tempo\?\?"normal"\),\{file,hullAsset:capitalHullsAsset\}\)/);
+});
+
+test("retail campaign sources resolve to the checked images, with the tutorial and dock applied", () => {
+  const { levels } = loadCampaign();
+  for (const entry of levels) {
+    const file = path.join(rootDirectory, "assets/levels", entry.source);
+    const source = loadLevelSource(file);
+    const compiled = compileLevel(applyCampaignLevel(source, entry, file), { hullAsset, file });
+    const image = read(`build/level-${entry.id}.bin`);
+    assert.equal(image[3], entry.id);
+    assert.deepEqual(compiled.core, image.subarray(0x400, 0x500), `retail level ${entry.id}`);
+    assert.deepEqual(compiled.pages.islands, image.subarray(0x700, 0x800), `retail level ${entry.id} features`);
+  }
+  const source = loadLevelSource(levelSourcePath(1));
+  assert.throws(() => applyCampaignLevel({ ...source, level: 2 }, levels[0], levelSourcePath(1)),
+    /must declare level 1/);
 });
 
 // RE-PINNED at step 2. The step-1 version of this test asserted the OPPOSITE -

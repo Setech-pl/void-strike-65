@@ -276,8 +276,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$5A78-$5ADE` | 103 B | segment | `WEAPON_ROLES` — checked fighter extension, retained through the boss for fire and HUD calls | `level` | build/weapon-roles.map |
 | `$5ADF-$5AE8` | 10 B | segment | `WEAPON_ROLES_DATA` — cc65 booster tags and matchup policy | `level` | build/weapon-roles.map |
 | `$5AE9-$5B4F` | 103 B | reserved | free tail of `WEAPON_ROLES_RAM` | `level` | cfg/weapon-roles.cfg |
-| `$5B50-$5BEA` | 155 B | segment | `ASTEROID_BONUS` — checked score capsule scheduler, publication veneers and state | `level` | build/asteroid-bonus.map |
-| `$5BEB` | 1 B | reserved | free tail of `ASTEROID_BONUS_RAM` | `level` | cfg/asteroid-bonus.cfg |
+| `$5B50-$5BEB` | 156 B | segment | `ASTEROID_BONUS` — checked score capsule scheduler, publication veneers and state | `level` | build/asteroid-bonus.map |
 | `$5C00-$5D49` | 330 B | segment | `CAMPAIGN_ABI` — checked campaign transition and publication veneers, Top Scores placement and initials editor | `session` | build/campaign.map |
 | `$5D4A-$5DC7` | 126 B | segment | `CAMPAIGN_CODE` — cc65 campaign classification, carry and install | `session` | build/campaign.map |
 | `$5DC8-$5DD2` | 11 B | segment | `CAMPAIGN_STATE` — campaign ID, pending ID/result, entering BCD score, lives, death count, timed boost, initials cursor and cell | `session` | build/campaign.map |
@@ -435,7 +434,6 @@ Bytes a cfg area reserves past its own segments, up to the next byte another row
 | --- | ---: | --- | --- |
 | `$54C6-$54E3` | 30 B | `PROJECTILE_RAM` (atari-boot.cfg) | `PROJECTILES` |
 | `$5AE9-$5B4F` | 103 B | `WEAPON_ROLES_RAM` (weapon-roles.cfg) | `WEAPON_ROLES`, `WEAPON_ROLES_DATA` |
-| `$5BEB` | 1 B | `ASTEROID_BONUS_RAM` (asteroid-bonus.cfg) | `ASTEROID_BONUS` |
 | `$5DD3-$5DE1` | 15 B | `CAMPAIGN_RAM` (campaign.cfg) | `CAMPAIGN_ABI`, `CAMPAIGN_CODE`, `CAMPAIGN_STATE` |
 | `$780D-$780F` | 3 B | `BROADSIDE_RAM` (atari-boot.cfg) | `BROADSIDE` |
 | `$7F0E-$7F0F` | 2 B | `HYBRID_C_ARENA_RAM` (encounter-director.cfg) | `HYBRID_ASM_ARENA`, `HYBRID_C_ARENA`, `HYBRID_C_ARENA_RODATA` |
@@ -607,8 +605,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$5A78-$5ADE` | `level` | `WEAPON_ROLES` — checked fighter extension, retained through the boss for fire and HUD calls |
 | `$5ADF-$5AE8` | `level` | `WEAPON_ROLES_DATA` — cc65 booster tags and matchup policy |
 | `$5AE9-$5B4F` | `level` | free tail of `WEAPON_ROLES_RAM` |
-| `$5B50-$5BEA` | `level` | `ASTEROID_BONUS` — checked score capsule scheduler, publication veneers and state |
-| `$5BEB` | `level` | free tail of `ASTEROID_BONUS_RAM` |
+| `$5B50-$5BEB` | `level` | `ASTEROID_BONUS` — checked score capsule scheduler, publication veneers and state |
 | `$5C00-$5D49` | `session` | `CAMPAIGN_ABI` — checked campaign transition and publication veneers, Top Scores placement and initials editor |
 | `$5D4A-$5DC7` | `session` | `CAMPAIGN_CODE` — cc65 campaign classification, carry and install |
 | `$5DC8-$5DD2` | `session` | `CAMPAIGN_STATE` — campaign ID, pending ID/result, entering BCD score, lives, death count, timed boost, initials cursor and cell |

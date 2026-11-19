@@ -28,6 +28,7 @@ import {compileHeavyDamage} from "./heavy-damage.mjs";
 import { compileHeavyLook, defaultArmouredRaiderLook } from "./enemy-roster.mjs";
 import {packWavePaths} from "./wave-paths.mjs";
 import {expandWaveChains,waveTimeline} from "./wave-chains.mjs";
+import { bossEscortPairingProblem, bossRegionDirectory, compileBossRegion, loadBossRegionDraft } from "./boss-assets.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const rootDirectory = path.resolve(scriptDirectory, "..");
@@ -226,6 +227,69 @@ export function listLevelSources() {
     .filter((name) => /^level-\d\d\.json$/.test(name))
     .sort()
     .map((name) => path.join(directory, name));
+}
+
+export function loadCampaign() {
+  const campaign = loadLevelSource(path.join(rootDirectory, "assets/levels/campaign.json"));
+  const { levelsPerRegion, regions, levels } = campaign;
+  if (levelsPerRegion !== 3 || !Array.isArray(regions) || regions.length !== 4 ||
+      !Array.isArray(levels) || levels.length !== MAX_LEVEL_NUMBER ||
+      new Set(regions.map(region => region.key)).size !== regions.length ||
+      regions.some((region, index) => region.hullStyle !== index + 1 ||
+        region.summaryArt !== index + 1 || region.steel !== (index < 2 ? 0x88 : 0x84)) ||
+      levels.some((level, index) => level.id !== index + 1 ||
+        level.region !== regions[Math.floor(index / levelsPerRegion)].key ||
+        !/^level-\d{2}\.json$/.test(level.source))) {
+    throw new LevelValidationError("requires twelve dense levels in four ordered three-level regions",
+      { file: "campaign.json" });
+  }
+  return campaign;
+}
+
+export const lateAsteroidStart = Object.freeze({ level: 3, sector: 5 });
+
+export function applyCampaignLevel(source, entry, file, { lateAsteroid = false } = {}) {
+  const sourceLevel = Number(entry.source.slice(6, 8));
+  if (source.level !== sourceLevel) {
+    fail({ file }, null, `campaign level ${entry.id} resolves to ${entry.source}, which must declare level ${sourceLevel}`);
+  }
+  const { openingSector, repairDock } = entry;
+  if (openingSector !== undefined) {
+    source = { ...source, level: entry.id, sectors: [openingSector, ...source.sectors] };
+  }
+  if (repairDock !== undefined) source = { ...source, repairDock };
+  if (lateAsteroid && entry.id === lateAsteroidStart.level) {
+    const { sector } = lateAsteroidStart;
+    if (source.sectors[sector]?.kind !== "space" || source.sectors[sector + 1]?.kind !== "boss") {
+      fail({ file }, null, "the late-asteroid fixture requires SPACE immediately before the terminal boss");
+    }
+    // Short quiet SPACE keeps its forced LIFE capsule live for the first due
+    // record. The rest of the placeholder route remains the production data.
+    source = { ...source, level: entry.id, sectors: [
+      ...source.sectors.slice(0, sector),
+      { kind: "space", rows: 8 },
+      { kind: "space", rows: 16 },
+      loadLevelSource(path.join(rootDirectory, "assets/levels/diagnostics/m7-late-asteroid.json")),
+      ...source.sectors.slice(sector + 1),
+    ] };
+  }
+  return source;
+}
+
+export function requireCampaignBoss(compiled, id) {
+  if (compiled.sectors.at(-1).kindName !== "boss" ||
+      compiled.sectors.filter(sector => sector.kindName === "boss").length !== 1) {
+    fail({ file: "campaign.json" }, `level ${id}`, "requires one terminal boss");
+  }
+}
+
+export function loadCampaignBossOrder() {
+  const file = path.join(rootDirectory, "assets/graphics/boss-regions/order.json");
+  const order = fs.existsSync(file) ? loadLevelSource(file).order : [1, 2, 3, 4];
+  if (!Array.isArray(order) || [...order].sort().join(",") !== "1,2,3,4") {
+    fail({ file: path.basename(file) }, null, '"order" must be a permutation of 1,2,3,4');
+  }
+  return order;
 }
 
 // ---------------------------------------------------------------------------
@@ -1088,15 +1152,34 @@ function main() {
   }
   const hullAsset = defaultHullAsset();
   let failed = 0;
-  for (const file of files) {
-    const name = path.relative(rootDirectory, file);
+  const campaign = loadCampaign();
+  const bosses = loadCampaignBossOrder().map(asset =>
+    compileBossRegion(loadBossRegionDraft(bossRegionDirectory(rootDirectory, asset))));
+  const runs = [
+    ...campaign.levels.map(entry => ({
+      entry, file: path.join(rootDirectory, "assets/levels", entry.source),
+    })),
+    ...files.map(file => ({ file })),
+    { entry: campaign.levels[lateAsteroidStart.level - 1], lateAsteroid: true,
+      file: path.join(rootDirectory, "assets/levels", campaign.levels[lateAsteroidStart.level - 1].source) },
+  ];
+  for (const { file, entry, lateAsteroid } of runs) {
+    const name = entry ? `campaign ${entry.id} ← ${entry.source}${lateAsteroid ? " (late fixture)" : ""}`
+      : path.relative(rootDirectory, file);
     try {
-      const compiled = compileLevelFile(file, { hullAsset });
+      const source = loadLevelSource(file);
+      const compiled = compileLevel(entry ? applyCampaignLevel(source, entry, file, { lateAsteroid }) : source,
+        { hullAsset, file });
+      if (entry) {
+        requireCampaignBoss(compiled, entry.id);
+        const boss = bosses[Math.floor((entry.id - 1) / campaign.levelsPerRegion)];
+        const problem = bossEscortPairingProblem(compiled, boss);
+        if (problem) fail({ file }, `campaign level ${entry.id}`, problem);
+      }
       for (const warning of compiled.warnings) console.warn(`warning  ${warning}`);
       console.log(`ok       ${name}: ${compiled.sectors.length} sectors, ` +
         `${compiled.waves.length} waves, ${compiled.geometry.hullRows}-row hull`);
     } catch (error) {
-      if (!(error instanceof LevelValidationError)) throw error;
       console.error(`REJECTED ${name}: ${error.message}`);
       failed += 1;
     }

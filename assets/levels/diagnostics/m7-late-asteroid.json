@@ -1,0 +1,11 @@
+{
+  "kind": "space",
+  "subtype": "asteroid",
+  "rows": 200,
+  "hazards": {"debris": 1},
+  "bonusPickups": [
+    {"row": 8, "hpos": 124, "type": "score"},
+    {"row": 72, "hpos": 92, "type": "score"},
+    {"row": 136, "hpos": 160, "type": "score"}
+  ]
+}

@@ -162,7 +162,9 @@ test("the menu theme starts only in the main menu and stops before gameplay", ()
   assert.match(mainSource,
     /jsr show_loader[\s\S]+jsr unpack_starfield_runtime[\s\S]+jmp finish_startup_after_loader[\s\S]+finish_startup_after_loader:[\s\S]+sta sound_enabled[\s\S]+jsr music_init[\s\S]+jsr enter_main_menu/);
   assert.match(routine("frontend_loop", "dispatch_frontend_input"),
-    /cmp #STATE_MAIN_MENU\s+beq @restore_palette[\s\S]+@restore_palette:[\s\S]+jsr music_tick[\s\S]+lda STICK0[\s\S]+lda TRIG0/);
+    /cmp #STATE_MAIN_MENU\s+beq @restore_palette[\s\S]+@restore_palette:[\s\S]+jsr music_tick[\s\S]+jsr ATTRACT_MENU[\s\S]+lda TRIG0/);
+  const attractMenu = fs.readFileSync(path.join(rootDirectory, "src/hybrid/attract-menu.s"), "utf8");
+  assert.match(attractMenu, /jsr music_stop[\s\S]+jsr sector_reader_read_sectors[\s\S]+jmp ATTRACT_RUN/);
   assert.match(routine("enter_frontend_state", "enter_exited_state"),
     // L1 stops music before the checked read, then starts it only for MAIN MENU.
     /jsr music_stop[\s\S]+lda game_state\s+cmp #STATE_MAIN_MENU\s+bne :\+[\s\S]+jsr music_start_menu/);

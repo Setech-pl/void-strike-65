@@ -677,6 +677,9 @@ function reservationTails(build, rows, reservations) {
 // lands on it. tests/cfg-overlaps.test.mjs fails on any overlap not named here
 // and on any entry here that no longer matches one.
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
+  ...["BOSS_INSTALL_RAM", "BOSS_ENTRY_COLD_RAM", "BOSS_BANNER_KEEP_RAM"].map(area => ({
+    areas: ["ATTRACT_RAM", area], name: "SPACE demo over idle boss staging",
+    reason: "The demo returns at the Director sector handoff and restores its operands before a real game can install a boss." })),
   { areas: ["REPAIR_DOCK_RAM", "BOOT"], name: "repair dock in boss death bootstrap RAM",
     reason: "the checked dock is armed only within a capital and L2 invalidation removes the contact hook before a boss or death overlay reads its own image" },
   { areas: ["WEAPON_ROLES_RAM", "STARFIELD_RAM"], name: "weapon roles in the STARFIELD tail",

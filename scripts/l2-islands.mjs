@@ -8,6 +8,54 @@ export const ISLAND_RECORD_BYTES=6;
 export const ISLAND_DESCRIPTORS_OFFSET=8;
 export const ISLAND_SPANS_OFFSET=28;
 export const ISLAND_LOOKUP_OFFSET=128;
+export const DOCK_OFFSET = 0x52;
+export const DOCK_BYTES = 6;
+export const ISLAND_REPLACEMENT_OFFSET = DOCK_OFFSET + DOCK_BYTES;
+
+function recipeParts(parts, fail) {
+ if (!Array.isArray(parts) || parts.length !== 6) fail('needs six bounded parts');
+ return parts.flatMap(part => {
+  if (!Array.isArray(part) || part.length !== 6) fail('each part needs two bounds and four glyph roles');
+  const [left,right,...roles] = part;
+  if (!Number.isInteger(left) || !Number.isInteger(right) || left < -5 || right > 5 || left >= right ||
+      roles.some(role => !Number.isInteger(role) || role < 0 || role > 9)) fail('invalid bounds or glyph role');
+  return [left & 255, right & 255, ...roles];
+ });
+}
+
+export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
+ const failDock = message => { throw Error(`Repair dock: ${message}`); };
+ const failRecipe = message => { throw Error(`Island recipe: ${message}`); };
+ const dock = source.repairDock;
+ const recipe = source.islandRecipe;
+ if (dock !== undefined) {
+  if (!dock || typeof dock !== 'object' || Array.isArray(dock) ||
+      Object.keys(dock).some(key => !['sector','row'].includes(key))) failDock('expected sector and row');
+  const { sector, row } = dock;
+  if (!Number.isInteger(sector) || sector < 0 || sector >= 15 ||
+      source.sectors[sector]?.kind !== 'capital') failDock('sector must name a capital');
+  if (!Number.isInteger(row) || row < 0 || row % 8 !== 0) failDock('row must start on an eight-row module');
+  const first = (geometry.firstRow + row) / 8;
+  const last = first + 3;
+  if (first < geometry.phaseStarts[1] || last > geometry.phaseStarts[2] ||
+      alliedSequence.subarray(first, last).some(tag => tag > 3)) {
+   failDock('three plain allied combat modules must be clear of turrets');
+  }
+  // Clear columns 3–8. The full 16-HPOS fighter enters at X=60–68
+  // and exits when its left edge reaches X=84.
+  bytes.set([sector + 1, first, last, 3, 84, 68], DOCK_OFFSET);
+ }
+ if (recipe !== undefined) {
+  if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe) ||
+      Object.keys(recipe).some(key => !['slot','parts'].includes(key)) ||
+      !Number.isInteger(recipe.slot) || recipe.slot < 1 || recipe.slot > 3 ||
+      !source.sectors.some(sector => sector.kind === 'capital')) {
+   failRecipe('slot must be 1–3 on a level with a capital');
+  }
+  bytes[DOCK_OFFSET] |= recipe.slot << 4;
+  bytes.set(recipeParts(recipe.parts, failRecipe), ISLAND_REPLACEMENT_OFFSET);
+ }
+}
 export function islandRecipeBytes(){
  if(definitions.formatVersion!==1||ISLAND_RECIPES.length!==3)throw Error('L2 recipe format/set changed');
  return Buffer.from(ISLAND_RECIPES.flatMap(r=>{

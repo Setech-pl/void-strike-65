@@ -18,7 +18,7 @@
 // warning plus a runtime clamp; nothing in a level file can name code.
 
 import fs from "node:fs";
-import {compileIslandExtension} from "./l2-islands.mjs";
+import {compileIslandExtension, writeCapitalFeatures} from "./l2-islands.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -994,6 +994,8 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
 
   const islandPage = compileIslandExtension(source,hull,geometry);
   bonusBytes?.copy(islandPage, BONUS_PICKUP_OFFSET);
+  writeCapitalFeatures(islandPage, source, geometry,
+    geometryPage.subarray(GEOMETRY_OFFSET.alliedSequence, GEOMETRY_OFFSET.enemySequence));
   const core = Buffer.alloc(LEVEL_CORE_BYTES);
   core[0] = LEVEL_CORE_MAGIC;
   core[1] = level;

@@ -190,6 +190,9 @@ The transported `$AD80-$ADF7` workspace is zeroed and populated at capital entry
 a single bounded module lookup selects a row part, without scanning spans per
 frame. A level uses geometry format 2; old generated images must be rebuilt.
 
+**A swarm sector has no Heavy slot**, so a Heavy archetype (`raider`,
+`bomber`) in its mask is rejected. Heavy formations belong to an elite sector.
+
 ### Repair dock and recipe replacement (M6)
 
 Optional level property `"repairDock": { "sector": 1, "row": 144 }`
@@ -210,9 +213,6 @@ The island page stores an optional six-byte dock descriptor at `$AD52`
 and the replacement recipe at `$AD58–$AD7B`. A zero selector skips the
 slot-F read. The other levels and existing asteroid pickup layout retain
 their current format.
-
-**A swarm sector has no Heavy slot**, so a Heavy archetype (`raider`,
-`bomber`) in its mask is rejected. Heavy formations belong to an elite sector.
 
 ### Wave fields
 

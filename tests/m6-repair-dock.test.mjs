@@ -39,6 +39,27 @@ const setPhase = (memory, main, row) => {
   memory[main("CORRIDOR_PHASE_HI")] = row >> 8;
 };
 
+test("linked recipe-only install replaces exactly one recipe and leaves the dock hooks dormant", async () => {
+  const { bossGateMemory, call, manifest, readBuild, readLabels } = await runtime();
+  const m = bossGateMemory();
+  const l2 = readLabels("l2.lbl");
+  const originalL2 = readBuild("l2.bin");
+  const recipeStart = l2.get("l2_recipes");
+  const original = originalL2.subarray(recipeStart - 0x1900, recipeStart - 0x1900 + 108);
+  const parts = Array.from({ length: 6 }, (_, row) => [-3, 2 + (row & 1), 4, 5, 6, 7]);
+  const level = compile({ islandRecipe: { slot: 2, parts } });
+  m.set(originalL2, 0x1900);
+  m.set(level.pages.islands, 0xad00);
+  const result = call(m, manifest.repairDock.address);
+  assert.equal(result.p & 1, 0);
+  assert.deepEqual([...m.slice(recipeStart, recipeStart + 108)],
+    [...original.subarray(0, 36), ...parts.flat().map(byte => byte & 255), ...original.subarray(72)]);
+  for (const hook of ["l2_draw_call", "l2_enter_call", "l2_dock_boundary"]) {
+    const address = l2.get(hook);
+    assert.deepEqual([...m.slice(address, address + 3)], [...originalL2.subarray(address - 0x1900, address - 0x1900 + 3)]);
+  }
+});
+
 test("linked dock: complete mouth crossings repair after contact, once, and clamp HULL", async () => {
   const { bossGateMemory, call, label, manifest, readLabels, word } = await runtime();
   const main = name => label("main", name);
@@ -133,24 +154,33 @@ test("linked dock: renderer and hull contact agree across seams on 288, 480 and 
     m[main("dst_ptr")] = output & 255;
     m[main("dst_ptr") + 1] = output >> 8;
     const l2 = readLabels("l2.lbl");
-    for (const coordinate of [start - 1, start, start + 7, start + 8, end - 1, end]) {
-      const inside = coordinate >= start && coordinate < end;
-      setPhase(m, main, coordinate);
-      call(m, l2.get("l2_original_row"));
-      const original = m.slice(output, output + 40);
-      call(m, main("draw_hull_row"));
-      if (inside) {
-        assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
-        assert.ok(m.slice(output + 3, output + 9).every(byte => byte === 0));
-        assert.deepEqual(m.slice(output + 31, output + 40), original.slice(31), "hostile cells preserved");
-      } else {
-        assert.deepEqual(m.slice(output, output + 9), original.slice(0, 9));
+    const rate = l2.get("_l2_rate");
+    m[main("player_y")] = 225;
+    m[main("stick_value")] = 13;
+    for (const difficulty of [0, 1, 2]) {
+      m[main("DIFFICULTY_SETTING")] = difficulty;
+      m[rate] = 16 + 2 * difficulty;
+      for (let tick = 0; tick < 12; tick++) call(m, l2.get("_l2_brake_tick"));
+      assert.equal(m[rate], 8 + difficulty);
+      for (const coordinate of [start - 1, start, start + 7, start + 8, end - 1, end]) {
+        const inside = coordinate >= start && coordinate < end;
+        setPhase(m, main, coordinate);
+        call(m, l2.get("l2_original_row"));
+        const original = m.slice(output, output + 40);
+        call(m, main("draw_hull_row"));
+        if (inside) {
+          assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+          assert.ok(m.slice(output + 3, output + 9).every(byte => byte === 0));
+          assert.deepEqual(m.slice(output + 31, output + 40), original.slice(31), "hostile cells preserved");
+        } else {
+          assert.deepEqual(m.slice(output, output + 9), original.slice(0, 9));
+        }
+        m[main("HULL_DRAW_ROW_LO")] = coordinate & 255;
+        m[main("HULL_DRAW_ROW_HI")] = coordinate >> 8;
+        const boundaryIndex = 8 + (coordinate & 7);
+        const boundary = call(m, dockLabels.get("dock_boundary"), { y: boundaryIndex }).a;
+        assert.equal(boundary, inside ? 60 : m[main("allied_collision_boundaries") + boundaryIndex]);
       }
-      m[main("HULL_DRAW_ROW_LO")] = coordinate & 255;
-      m[main("HULL_DRAW_ROW_HI")] = coordinate >> 8;
-      const boundaryIndex = 8 + (coordinate & 7);
-      const boundary = call(m, dockLabels.get("dock_boundary"), { y: boundaryIndex }).a;
-      assert.equal(boundary, inside ? 60 : m[main("allied_collision_boundaries") + boundaryIndex]);
     }
     assert.equal(manifest.repairDock.capacityBytes, 512);
   }
@@ -185,6 +215,9 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
       return cpu.p & 1;
     };
     assert.equal(run(0xa003, levelId), 0);
+    const afterRead = drive.readSectors.length;
+    assert.equal(run(0xa003, levelId), 0);
+    assert.equal(drive.readSectors.length, afterRead, "reload uses the checked cached level image");
     assert.equal(run(0xa006, 0, 11), 0);
     let fetches = 0;
     assert.equal(run(0x1900, 0, 0, pc => {
@@ -197,4 +230,31 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
     assert.equal(fetches > 0, levelId === 1 && !corrupt);
     assert.equal(m[0x86b3], Number(!corrupt));
   }
+});
+
+test("a cached dock row survives capsule publication and erase", async () => {
+  const { bossGateMemory, call, label } = await runtime();
+  const m = bossGateMemory();
+  const main = name => label("main", name);
+  m[label("director", "_life_sector")] = 1;
+  call(m, 0x1912);
+  m[main("CAPITAL_SECTOR_STATE")] = 2;
+  setPhase(m, main, 78 * 8 + 7);
+  call(m, main("prepare_next_hull_row"));
+  const prepared = main("PREPARED_HULL_ROW");
+  const divider = main("GAMEPLAY_DIVIDER_SCREEN");
+  assert.equal(m[prepared + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+  m[main("PLAYFIELD_ROW_LO")] = m[prepared + 43];
+  call(m, main("commit_prepared_hull_row"));
+  const dockRow = m.slice(divider, divider + 40);
+  assert.deepEqual(dockRow, m.slice(prepared, prepared + 40));
+  m[main("ENTITY_STATE") + 1] = 2;
+  m[main("ENTITY_X") + 1] = 60;
+  m[main("ENTITY_Y") + 1] = 8;
+  call(m, main("publish_fighter_pickup_pmg"));
+  assert.notEqual(m[main("ENTITY_SCREEN_HI") + 1], 0, "capsule has a live P3 backing marker");
+  assert.deepEqual(m.slice(divider, divider + 40), dockRow);
+  call(m, main("clear_fighter_pickup_pmg"));
+  assert.equal(m[main("ENTITY_SCREEN_HI") + 1], 0);
+  assert.deepEqual(m.slice(divider, divider + 40), dockRow);
 });

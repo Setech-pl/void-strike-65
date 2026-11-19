@@ -9,9 +9,11 @@ wrapped_alias = <(:+ + 1)
 offset_from_here = (* - $2000)
 alias_of_alias = offset_from_here + 4
 columns = (12 * 2)
-end = columns + 3
+end = (columns) * 2 + 3
+label_length = .strlen(":- *")
 `);
   assert.equal(constants.get("columns"), 24);
-  assert.equal(constants.get("end"), 27);
-  assert.equal(constants.size, 2);
+  assert.equal(constants.get("end"), 51);
+  assert.equal(constants.get("label_length"), 4);
+  assert.equal(constants.size, 3);
 });

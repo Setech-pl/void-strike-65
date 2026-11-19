@@ -569,9 +569,11 @@ export function parseConstants(source) {
     // The current PC and unnamed labels need the linker, including when
     // wrapped by an address-byte operator or parentheses. A binary * still
     // belongs to the static expression evaluator.
-    if (match && !/:[+-]+|(?:^|[()+\-/|&<>])\s*\*/.test(match[2].trim())) {
-      pending.push({ name: match[1], expression: match[2] });
-    }
+    if (!match) continue;
+    const expression = match[2];
+    const outsideStrings = expression.replace(/"(?:[^"\\]|\\.)*"/g, '""').trim();
+    if (/:[+-]+|(?:^|[(+\-*/|&<>])\s*\*/.test(outsideStrings)) continue;
+    pending.push({ name: match[1], expression });
   }
 
   const constants = new Map();

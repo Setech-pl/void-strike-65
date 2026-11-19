@@ -20,7 +20,7 @@ import {
 
 const SLOT_F = [0x5200, 0x5400];
 
-test("Q9: slot F is $5200-$53FF in the manifest, and no segment of any link reaches it", () => {
+test("Q9: slot F is $5200-$53FF and admits only its declared phase owners", () => {
   const slotF = manifest.boss.slotF;
   assert.ok(slotF, "the manifest records slot F");
   assert.deepEqual([slotF.address, slotF.address + slotF.capacityBytes], SLOT_F);
@@ -52,6 +52,12 @@ test("Q9: slot F is $5200-$53FF in the manifest, and no segment of any link reac
         const rails = manifest.boss.slotF.blocks[bossOrder.indexOf(2)];
         assert.ok(from >= SLOT_F[0] + rails.lookTailBytes && to <= SLOT_F[0] + 110,
           `${name} $${start}-$${end} is not between the Bastion's look tail and BOSS_F_HOOK`);
+        continue;
+      }
+      if (file === "repair-dock.map" && name === "REPAIR_DOCK") {
+        assert.equal(from, SLOT_F[0]);
+        assert.equal(to, from + manifest.repairDock.bytes);
+        assert.ok(to - from <= 471, "the dock must fit its planned overlay allocation");
         continue;
       }
       assert.ok(!(from < SLOT_F[1] && SLOT_F[0] < to), `${file}: ${name} $${start}-$${end} reaches slot F`);

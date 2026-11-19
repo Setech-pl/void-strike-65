@@ -173,7 +173,7 @@ dock_boundary:
 
 .include "repair-dock-c.inc"
 dock_end:
-.export dock_install, dock_contact, dock_row, dock_boundary, dock_end, dock_armed
+.export dock_install, dock_enter, dock_leave, dock_contact, dock_row, dock_boundary, dock_end, dock_armed
 .assert dock_install = DOCK_INSTALL, lderror, "Repair dock install entry moved"
 .assert dock_contact = DOCK_CONTACT, lderror, "Repair dock contact entry moved"
 .assert <dock_contact = <handle_player_hull_contact, lderror, "Repair dock vector requires a shared low byte"

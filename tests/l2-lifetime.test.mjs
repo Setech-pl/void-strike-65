@@ -50,12 +50,12 @@ test('L2 lifetime: complete boss main-loop bodies use installed images until rea
  const image=bossGateMemory();
  const blankCpu=call(Uint8Array.from(image),0xa03d).cycles;
  const disarmCpu=call(Uint8Array.from(image),0x8656).cycles;
- assert.equal(disarmCpu-blankCpu,34,'cold disarm including validity clear');
+ assert.equal(disarmCpu-blankCpu,48,'cold disarm including validity clear and the slot F vector check');
  const checked=Uint8Array.from(image);checked[0x86b3]=0;
  const init=cpuOver(new Drive(),checked);init.push(0x7f);init.push(0xfe);init.pc=0x1900;
  runUntil(init,{returned:0x7fff});
- // The checked extension adds three real reader iterations before L2 is armed.
- assert.equal(init.cycles,376391,'checked content and fighter extension read plus INIT/SPACE publication CPU');
+ // Level 1 adds the three fighter and four dock sectors before L2 can arm.
+ assert.equal(init.cycles,460206,'checked content, fighter and dock reads plus INIT/SPACE publication CPU');
  let commands=0;
  const entered=runBossEntry({onCommand:(_sector,cpu)=>{commands++;
   assert.equal(word(cpu.memory,main('profile_after_player')+1),main('integration_update_enemy'));
@@ -72,7 +72,7 @@ test('L2 lifetime: complete boss main-loop bodies use installed images until rea
  for(let n=0;reload.pc!==main('start_gameplay');n++){assert.ok(n<200000000);step();}
  assert.equal(m[0x86b3],1);assert.equal(word(m,main('profile_after_player')+1),main('integration_update_enemy'));
  assert.equal(m[0x86b4],16+2*m[main('DIFFICULTY_SETTING')]);
- console.log(JSON.stringify({measurement:'complete main-loop lifetime',...watch.counts,frames:20,disarmDelta:34,initCpu:45}));
+ console.log(JSON.stringify({measurement:'complete main-loop lifetime',...watch.counts,frames:20,disarmDelta:disarmCpu-blankCpu,initCpu:init.cycles}));
 });
 test('L2 lifetime: every resident caller and every addressing family rejects foreign slot-D reads/fetches',()=>{
  const callers=[['brake',main('profile_after_player')],['contact',main('player_inside_universal_hull_corridor')],

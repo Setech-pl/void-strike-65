@@ -38,6 +38,7 @@ const LISTING_MODULES = [
   ["sector-reader.lst", "sector-reader.map", "sector-reader.o", "sector-reader.lbl"],
   ["weapon-roles.lst", "weapon-roles.map", "weapon-roles.o", "weapon-roles.lbl"],
   ["asteroid-bonus.lst", "asteroid-bonus.map", "asteroid-bonus.o", "asteroid-bonus.lbl"],
+  ["repair-dock.lst", "repair-dock.map", "repair-dock.o", "repair-dock.lbl"],
   ["level-summary.lst", "level-summary.map", "level-summary.o", "level-summary.lbl"],
   ["integration-glue.lst", "integration-glue.map", "integration-glue.o",
     "integration-glue.lbl"],
@@ -52,7 +53,7 @@ const LISTING_MODULES = [
 // from the label files below); encounter-director-asm.cfg is the ASM-baseline
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
-  "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "asteroid-bonus.cfg",
+  "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "asteroid-bonus.cfg", "repair-dock.cfg",
   "integration-glue.cfg", "capital-player-collision.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
@@ -81,6 +82,7 @@ const SEGMENTS = {
   WEAPON_ROLES: ["checked fighter extension, retained through the boss for fire and HUD calls", "level"],
   WEAPON_ROLES_DATA: ["cc65 booster tags and matchup policy", "level"],
   ASTEROID_BONUS: ["checked score capsule scheduler, publication veneers and state", "level"],
+  REPAIR_DOCK: ["checked allied hull recess, traversal, repair and island recipe install", "level"],
   CAMPAIGN_ABI: ["checked campaign transition and publication veneers", "session"],
   CAMPAIGN_CODE: ["cc65 campaign classification, carry and install", "session"],
   CAMPAIGN_STATE: ["campaign ID, pending ID/result, entering BCD score, lives, death count and timed boost", "session"],
@@ -514,6 +516,12 @@ function collectRows(build) {
     const { recordsAddress, recordBytes } = m.asteroidBonus;
     add(recordsAddress, recordsAddress + recordBytes - 1, "slot", "checked asteroid sector pickup records in the island page", "level", "manifest `asteroidBonus`");
   }
+  if (m.repairDock) {
+    const {address, capacityBytes, descriptorAddress, descriptorBytes, recipeAddress, recipeBytes} = m.repairDock;
+    add(address, address + capacityBytes - 1, "slot", "checked repair dock and recipe installer over upper HUD RAM, reclaimed by boss F and death", "overlay", "manifest `repairDock`");
+    add(descriptorAddress, descriptorAddress + descriptorBytes - 1, "slot", "repair dock descriptor and optional island recipe selector", "level", "manifest `repairDock`");
+    add(recipeAddress, recipeAddress + recipeBytes - 1, "slot", "optional island recipe replacement bytes", "level", "manifest `repairDock`");
+  }
 
   // Overlay slot A, the capital vector table, the summary module's region.
   add(m.overlays.slotA.address, m.overlays.slotA.endExclusive - 1, "slot", `overlay slot A (\`${m.overlays.slotA.firstRoutine}\` onward; run \`${m.overlays.runs[0].name}\`)`, "overlay", "manifest `overlays.slotA`");
@@ -644,7 +652,7 @@ function reservationTails(build, rows, reservations) {
     const ownNames = own.map((segment) => `\`${segment.name}\``);
     const foreign = rows.filter((row) => !row.noClaim && !bootOnly(row) &&
       !ownNames.some((name) => row.owner.startsWith(name)) &&
-      !(row.start <= area.start && row.end >= area.end));
+      !(row.kind !== "segment" && row.start <= area.start && row.end >= area.end));
     let end = used;
     while (end < area.end && !foreign.some((row) => row.start <= end + 1 && row.end >= end + 1)) end += 1;
     if (end > used) {
@@ -660,6 +668,8 @@ function reservationTails(build, rows, reservations) {
 // lands on it. tests/cfg-overlaps.test.mjs fails on any overlap not named here
 // and on any entry here that no longer matches one.
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
+  { areas: ["REPAIR_DOCK_RAM", "BOOT"], name: "repair dock in boss death bootstrap RAM",
+    reason: "the checked dock is armed only within a capital and L2 invalidation removes the contact hook before a boss or death overlay reads its own image" },
   { areas: ["WEAPON_ROLES_RAM", "STARFIELD_RAM"], name: "weapon roles in the STARFIELD tail",
     reason: "the fighter run is checked at level install, after boot staging is dead and above the linked STARFIELD image" },
   { areas: ["ASTEROID_BONUS_RAM", "STARFIELD_RAM"], name: "asteroid bonus in the STARFIELD tail",

@@ -414,13 +414,15 @@ export function windowTailWriteClause(watches, { labels, readerAddress, readerEn
 // boss link's labels, or null (no field code on the disk). S5-4: or a list of
 // them - region 3's field and region 4's gravity well, each its own code
 // writing its own state.
-export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, blockBytes, field = null }) {
+export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, blockBytes, field = null, dock = null }) {
   const copyStart = labels.get("copy_hud_charset");
   const copyEnd = [...labels.values()].filter((address) => address > copyStart).reduce((a, b) => Math.min(a, b), 0x10000);
   const violations = [];
   const writers = new Map();
   let subject = 0;
   let fieldWrites = 0;
+  let dockWrites = 0;
+  let dockReadBytes = 0;
   for (const watch of watches) {
     const list = watch.slot_f?.writers ?? [];
     const copy = list.filter(({ pc }) => pc >= copyStart && pc < copyEnd);
@@ -437,23 +439,33 @@ export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, bl
         writer.first_address >= code.stateStart && writer.last_address < code.stateEnd &&
         (writer.min_address ?? writer.first_address) >= code.stateStart &&
         (writer.max_address ?? writer.last_address) < code.stateEnd);
+      const owner = writer.dock_owner ?? 0;
+      const dockState = dock !== null && owner === 2 &&
+        writer.pc >= dock.codeStart && writer.pc < dock.codeEnd &&
+        dock.states.some(([start, end]) => (writer.min_address ?? writer.first_address) >= start &&
+          (writer.max_address ?? writer.last_address) < end);
       const kind = writer.pc >= copyStart && writer.pc < copyEnd ? "copy_hud_charset"
-        : reader && writer.first_frame > copyFirst ? "region block read"
-          : fieldState && writer.first_frame > copyFirst ? "the field's state"
-            : writer.first_frame <= copyFirst ? "start-up" : null;
+        : writer.first_frame <= copyFirst ? "start-up"
+          : reader && owner === 0 ? "region block read"
+            : reader && owner === 1 && dock !== null ? "dock block read"
+              : dockState ? "the dock's state"
+                : owner === 0 && fieldState ? "the field's state" : null;
       const key = `$${writer.pc.toString(16)}`;
-      const entry = writers.get(key) ?? { pc: key, kind, sessions: 0, count: 0 };
+      const bucket = `${key}/${kind}`;
+      const entry = writers.get(bucket) ?? { pc: key, kind, sessions: 0, count: 0 };
       entry.sessions += 1;
       entry.count += writer.count;
-      writers.set(key, entry);
+      writers.set(bucket, entry);
       if (kind === null) {
         violations.push({ session: watch.session, message: `$${writer.pc.toString(16)} wrote slot F ` +
           `${writer.count} times (frames ${writer.first_frame}-${writer.last_frame}, ` +
           `$${writer.first_address.toString(16)}-$${writer.last_address.toString(16)}), not a start-up ` +
-          "writer, the charset copy, the region block's read or the field's own state" });
+          "writer, the charset copy, a checked phase's disk read or its own state" });
       }
       if (kind === "region block read") readerWrites += writer.count;
       if (kind === "the field's state") fieldWrites += writer.count;
+      if (kind === "the dock's state") dockWrites += writer.count;
+      if (kind === "dock block read") dockReadBytes += writer.count;
     }
     if (watch.bossEntry) {
       if (readerWrites < blockBytes) {
@@ -469,8 +481,9 @@ export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, bl
   return {
     clause: "slot F ($5200-$53FF) is written only by the start-up writers (those that wrote it before the first " +
       "copy_hud_charset - a RESET runs them again), the charset copy, the sector reader's region block read " +
-      "at a boss entry, and the field's code into its own state bytes, in every replay and boot-smoke session",
-    sessions: watches.length, subject, fieldWrites, writers: [...writers.values()], violations,
+      "at a boss entry, the checked dock run and each installed owner's code into its own state bytes, " +
+      "in every replay and boot-smoke session",
+    sessions: watches.length, subject, fieldWrites, dockReadBytes, dockWrites, writers: [...writers.values()], violations,
   };
 }
 

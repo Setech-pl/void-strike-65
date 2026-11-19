@@ -4510,6 +4510,21 @@ static void dftrace_set_gameplay_input(unsigned frame)
         if (strcmp(dftrace_policy, "l2-contact") == 0 && capital) target = 124u;
         if (strcmp(dftrace_policy, "l2-spread-capital") == 0) target = 92u;
         if (strncmp(dftrace_policy,"l2-matrix",9)==0 && capital && local>=112u && local<208u) target=124u;
+        /* Opt-in joystick replay for a live bay. Brush the uncut hull once
+         * for damage, then enter and exit the bay at the braked bottom edge. */
+        if (getenv("DFTRACE_DOCK_TRAVERSAL") != NULL && capital && (MEMORY_mem[0xad52u] & 15u) != 0u) {
+            static unsigned dock_turn;
+            unsigned first = MEMORY_mem[0xad53u] * 8u;
+            unsigned end = MEMORY_mem[0xad54u] * 8u;
+            unsigned top = phase - ((y - 8u) / 8u);
+            unsigned bottom = phase - ((y + 14u - 8u) / 8u);
+            if (local >= 112u && bottom < first)
+                target = local < 150u && MEMORY_mem[dftrace_broad_state + 29u] == 10u ? 60u : 84u;
+            else if (bottom >= first && top < end) {
+                if (x <= 64u) dock_turn = 1u;
+                target = dock_turn ? 88u : 64u;
+            }
+        }
         stick = x < target ? 0x07u : x > target ? 0x0bu : 0x0fu;
         /* Ordinary DOWN/release windows; no guest speed or coordinate writes. */
         if ((strcmp(dftrace_policy, "l2-brake") == 0 || strcmp(dftrace_policy,"l2-matrix-brake")==0) && capital &&
@@ -5848,6 +5863,7 @@ static int dftrace_first_writer_effective_address(unsigned pc,
 typedef struct {
 	unsigned pc, count, first_frame, last_frame, first_address, last_address;
 	unsigned min_address, max_address;  /* S5-3: every address it wrote lies between */
+	unsigned dock_owner; /* 0 ordinary, 1 dock disk run, 2 installed dock code */
 } DFWatchWriter;
 /* M6 stage 1: the window's unclaimed tail, from DFWATCH_TAIL_START (the
  * window's end, from the build's manifest) to $BC00 - the VOID LANCE's run
@@ -5863,6 +5879,7 @@ static unsigned dfwatch_overflow[DFWATCH_RANGES];
 static int dfwatch_state = -1;
 static const char *dfwatch_path;
 static unsigned dfwatch_previous_pc;
+static unsigned dfwatch_dock_sector, dfwatch_dock_sectors, dfwatch_dock_bytes, dfwatch_dock_installed;
 
 static void dfwatch_write(void)
 {
@@ -5878,10 +5895,10 @@ static void dfwatch_write(void)
 		for (index = 0u; index < dfwatch_counts[range]; ++index) {
 			const DFWatchWriter *writer = &dfwatch_writers[range][index];
 			fprintf(file, "%s{\"pc\":%u,\"count\":%u,\"first_frame\":%u,\"last_frame\":%u,"
-				"\"first_address\":%u,\"last_address\":%u,\"min_address\":%u,\"max_address\":%u}",
+				"\"first_address\":%u,\"last_address\":%u,\"min_address\":%u,\"max_address\":%u,\"dock_owner\":%u}",
 				index == 0u ? "" : ",",
 				writer->pc, writer->count, writer->first_frame, writer->last_frame,
-				writer->first_address, writer->last_address, writer->min_address, writer->max_address);
+				writer->first_address, writer->last_address, writer->min_address, writer->max_address, writer->dock_owner);
 		}
 		fputs("]}", file);
 	}
@@ -5898,21 +5915,51 @@ static void dfwatch_track(unsigned pc, unsigned x_register, unsigned y_register)
 		dfwatch_state = dfwatch_path != NULL && *dfwatch_path != '\0';
 		{
 			const char *tail = getenv("DFWATCH_TAIL_START");
+			const char *sector = getenv("DFWATCH_DOCK_SECTOR"), *sectors = getenv("DFWATCH_DOCK_SECTORS");
 			if (tail != NULL && *tail != '\0')
 				dfwatch_start[2] = (unsigned) strtoul(tail, NULL, 0) & 0xffffu;
+			if (sector != NULL && sectors != NULL) {
+				dfwatch_dock_sector = (unsigned) strtoul(sector, NULL, 0);
+				dfwatch_dock_sectors = (unsigned) strtoul(sectors, NULL, 0);
+			}
 		}
 		if (dfwatch_state)
 			atexit(dfwatch_write);
 	}
+	if (dfwatch_dock_sectors != 0u && pc == 0x5200u && MEMORY_mem[0x86b3u] == 0u &&
+		dfwatch_dock_bytes == dfwatch_dock_sectors * 128u)
+		dfwatch_dock_installed = 1u;
 	if (!dfwatch_state || previous == 0u ||
 		!dftrace_first_writer_effective_address(previous, x_register, y_register, &address))
 		return;
 	for (range = 0u; range < DFWATCH_RANGES; ++range) {
 		DFWatchWriter *writer;
+		unsigned dock_owner = 0u;
 		if (address < dfwatch_start[range] || address >= dfwatch_end[range])
 			continue;
+		if (range == 0u && dfwatch_dock_sectors != 0u) {
+			unsigned sector = MEMORY_mem[0xbc06u] | ((unsigned) MEMORY_mem[0xbc07u] << 8);
+			if (previous >= 0xa000u && previous < 0xa600u) {
+				dfwatch_dock_installed = 0u;
+				if (sector >= dfwatch_dock_sector && sector < dfwatch_dock_sector + dfwatch_dock_sectors &&
+					MEMORY_mem[0x86b3u] == 0u && (address - 0x5200u) / 128u == sector - dfwatch_dock_sector) {
+					dock_owner = 1u;
+					/* The next install must observe a complete ordered read. */
+					if (address == 0x5200u) dfwatch_dock_bytes = 0u;
+					if (address == 0x5200u + dfwatch_dock_bytes) ++dfwatch_dock_bytes;
+				}
+				else dfwatch_dock_bytes = 0u;
+			}
+			else if (dfwatch_dock_installed && previous >= 0x5200u && previous < 0x5400u)
+				dock_owner = 2u;
+			else {
+				dfwatch_dock_installed = 0u;
+				dfwatch_dock_bytes = 0u;
+			}
+		}
 		for (index = 0u; index < dfwatch_counts[range]; ++index)
-			if (dfwatch_writers[range][index].pc == previous)
+			if (dfwatch_writers[range][index].pc == previous &&
+				dfwatch_writers[range][index].dock_owner == dock_owner)
 				break;
 		if (index == dfwatch_counts[range]) {
 			if (index == DFWATCH_WRITERS) {
@@ -5921,6 +5968,7 @@ static void dfwatch_track(unsigned pc, unsigned x_register, unsigned y_register)
 			}
 			writer = &dfwatch_writers[range][dfwatch_counts[range]++];
 			writer->pc = previous;
+			writer->dock_owner = dock_owner;
 			writer->count = 0u;
 			writer->first_frame = (unsigned) Atari800_nframes;
 			writer->first_address = address;

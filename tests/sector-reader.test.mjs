@@ -761,6 +761,7 @@ const overlaySectors = (stub) => stub.commandFrames.map((frame) => frame[2] | (f
   .filter((sector) => sector >= 512 && sector < 528);
 const summarySectorCount = manifest.levelSummary.code.sectors +
   manifest.levelSummary.art.sectorsPerRegion + 1 + manifest.campaign.module.sectors;
+const dockSectorCount = manifest.repairDock.sectors; // retail level 1's authored dock
 
 test("the run read at $A006 lands the capital restore run in slot A byte for byte", () => {
   assert.equal(slotA.bytes, 2048, "the manifest declares no 16-sector slot A");
@@ -826,7 +827,7 @@ test("START GAME after an overlay restores slot A and the vector table before th
   // order, and before any sector of the level.
   const sectors = stub.commandFrames.map((frame) => frame[2] | (frame[3] << 8));
   assert.equal(sectors.length,
-    slotA.bytes / SECTOR_BYTES + LEVEL_ONE_SECTORS + summarySectorCount + 14 + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS);
+    slotA.bytes / SECTOR_BYTES + LEVEL_ONE_SECTORS + summarySectorCount + 14 + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS + dockSectorCount);
   const restoreAt = sectors.indexOf(512);
   assert.deepEqual(sectors.slice(restoreAt, restoreAt + 16),
     Array.from({ length: 16 }, (_, i) => 512 + i), "the restore run must be read in order");
@@ -845,7 +846,7 @@ test("START GAME without an overlay sends no restore frame", () => {
   const result = runStartGame(stub, { overlaid: false });
   assert.equal(result.end, "start_gameplay");
   assert.deepEqual(overlaySectors(stub), []);
-  assert.equal(stub.commandFrames.length, LEVEL_ONE_SECTORS + summarySectorCount + 14 + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS);
+  assert.equal(stub.commandFrames.length, LEVEL_ONE_SECTORS + summarySectorCount + 14 + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS + dockSectorCount);
 });
 
 test("a failed restore read reports through the status path and never starts gameplay", () => {

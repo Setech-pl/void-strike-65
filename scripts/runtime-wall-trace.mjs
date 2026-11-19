@@ -3015,6 +3015,20 @@ function readBootDeadline() {
   return deadline;
 }
 
+function dockWatchFor(manifest, inputDirectory) {
+  const record = manifest.repairDock;
+  if (!record) return { environment: {}, owner: null, symbols: new Map() };
+  const symbols = parseViceLabels(fs.readFileSync(path.join(inputDirectory, "repair-dock.lbl"), "utf8"));
+  return {
+    environment: { DFWATCH_DOCK_SECTOR: String(record.startSector), DFWATCH_DOCK_SECTORS: String(record.sectors) },
+    owner: { codeStart: record.address, codeEnd: record.address + record.bytes, states: [
+      [symbols.get("dock_armed"), symbols.get("dock_armed") + 1],
+      [symbols.get("_dock_state"), symbols.get("_dock_recipe")],
+    ] },
+    symbols,
+  };
+}
+
 function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = false }) {
   const bootDeadline = readBootDeadline();
   const outputDirectory = path.join(buildDirectory, "boot-smoke");
@@ -3114,7 +3128,31 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
   const l2Sectors=l2Run?.sectors ?? 0;
   const contentSectors=overlays.runs.find(run=>run.index===manifest.contentModule?.runIndex)?.sectors ?? 0;
   const fighterExtensionSectors = manifest.weaponRoles?.sectors ?? 0;
-  const l2Checksum=l2Run ? fs.readFileSync(path.join(rootDirectory,"build",l2Run.file)).reduce((v,b)=>(Math.imul(v,33)+b)>>>0,0) : 0;
+  const inputDirectory = path.join(rootDirectory, "build");
+  const dockWatch = dockWatchFor(manifest, inputDirectory);
+  const dock = manifest.repairDock;
+  const dockFlags = dock ? levelImage[dock.descriptorAddress - sectorReader.levelBuffer.address] : 0;
+  const dockSectors = dockFlags ? dock.sectors : 0;
+  const l2Image = l2Run ? fs.readFileSync(path.join(inputDirectory, l2Run.file)) : Buffer.alloc(0);
+  if (dockFlags) {
+    const l2 = parseViceLabels(fs.readFileSync(path.join(inputDirectory, "l2.lbl"), "utf8"));
+    const relative = name => l2.get(name) - l2Run.destination;
+    const copySlot = dockFlags >> 4;
+    if (copySlot) {
+      const offset = dock.recipeAddress - sectorReader.levelBuffer.address;
+      levelImage.copy(l2Image, relative("l2_recipes") + (copySlot - 1) * dock.recipeBytes,
+        offset, offset + dock.recipeBytes);
+    }
+    if (dockFlags & 15) {
+      l2Image[relative("l2_dock_boundary")] = 0x4c;
+      for (const [offset, symbol] of [[relative("l2_dock_boundary"), "dock_boundary"],
+        [relative("l2_enter_call"), "dock_enter"], [relative("l2_draw_call"), "dock_row"],
+        [0x1c, "dock_leave"]]) {
+        l2Image.writeUInt16LE(dockWatch.symbols.get(symbol), offset + 1);
+      }
+    }
+  }
+  const l2Checksum = l2Image.reduce((v,b) => (Math.imul(v,33)+b)>>>0, 0);
   invariant(menuRun?.sectors === 11 && menuRun.destination === 0x0c00,
     "L1 boot smoke needs the checked 11-sector menu run");
   const capitalRunImage = fs.readFileSync(path.join(rootDirectory, "build", capitalRun.file));
@@ -3255,6 +3293,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
         ...process.env,
         SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER ?? "dummy",
         ...addressEnvironment,
+        ...dockWatch.environment,
         DFBOOT_OUTPUT: outputPath,
         // S5-1 (owner decision Q9): slot F's writers through boot, menu,
         // START GAME, gameplay and (the reset session) RESET's reboot.
@@ -3287,7 +3326,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
     const slotFWatch = slotFWriteClause([{ session: definition.id, bossEntry: false,
       ...JSON.parse(fs.readFileSync(watchPath, "utf8")) }], {
       labels, readerAddress: manifest.sectorReader.address,
-      readerEnd: manifest.sectorReader.address + manifest.sectorReader.bytes, blockBytes: 0,
+      readerEnd: manifest.sectorReader.address + manifest.sectorReader.bytes, blockBytes: 0, dock: dockWatch.owner,
     });
     invariant(slotFWatch.violations.length === 0,
       `${definition.id}: slot F written after start-up: ${slotFWatch.violations.map(({ message }) => message).join("; ")}`);
@@ -3497,7 +3536,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
     const sectorReaderResult = {
       medium: medium.toUpperCase(),
       command_frames: result.sio.command_frames,
-      expected_command_frames: levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors,
+      expected_command_frames: levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors + dockSectors,
       summary: {
         entry_frame: startSummary.entry,
         first_display_frame: startSummary.display,
@@ -3580,9 +3619,9 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, frontendOnly = 
     invariant(sio.wire_retries === 0,
       `${definition.id} needed ${sio.wire_retries} wire retries; the emulator's ` +
       "wire is lossless, so any retry is a reader defect");
-    invariant(sio.command_frames === levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors,
+    invariant(sio.command_frames === sectorReaderResult.expected_command_frames,
       `${definition.id} put ${sio.command_frames} command frames on the wire, ` +
-      `expected exactly ${levelOne.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors} - one per ` +
+      `expected exactly ${sectorReaderResult.expected_command_frames} - one per ` +
       "sector, no retries");
     invariant(sio.level_load_begin >= 0 && sio.level_load_end >= sio.level_load_begin,
       `${definition.id} did not record a level load window`);
@@ -4667,6 +4706,7 @@ function main() {
   const allRows = [];
   const summaries = [];
   const sessionWatches = [];
+  const dockWatch = dockWatchFor(manifest, layout.inputDirectory);
   // Behavioural-clause failures accumulated across the session loop instead of
   // aborting the run at the first one (owner decision 2026-09-19, stage 1).
   // This list is ANDed into report.gate.passed and published in the report:
@@ -4906,6 +4946,7 @@ function main() {
         DFTRACE_L2_HULL_ACC:String(labels.get('HULL_SCROLL_ACCUMULATOR')??0x4e71),
       }:{}),
       DFWATCH_OUTPUT: watchOutput,
+      ...dockWatch.environment,
       SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER ?? "dummy",
       ...addressEnvironment,
       ...summaryEnvironment,
@@ -6427,6 +6468,7 @@ function main() {
   })();
   const slotFWrites = slotFWriteClause(sessionWatches, {
     field: fieldWatch,
+    dock: dockWatch.owner,
     labels, readerAddress: manifest.sectorReader.address,
     readerEnd: manifest.sectorReader.address + manifest.sectorReader.bytes,
     blockBytes: (manifest.boss?.slotF?.blocks?.[0]?.sectors ?? 0) * 128,
@@ -6469,7 +6511,8 @@ function main() {
   slotFWrites.held = slotFWrites.violations.length === 0 &&
     (slotFWrites.subject > 0 || !sessionsToRun.some((session) => session.kind === "director-level-complete"));
   console.log(`Slot F write clause: ${slotFWrites.sessions} replays watched, subject ${slotFWrites.subject} ` +
-    `block reads, ${slotFWrites.fieldWrites} field-state writes, ${slotFWrites.violations.length} foreign writers`);
+    `boss block reads, ${slotFWrites.dockReadBytes} dock bytes read, ` +
+    `${slotFWrites.fieldWrites + slotFWrites.dockWrites} owner-state writes, ${slotFWrites.violations.length} foreign writers`);
   // The HUD row's writers, by routine, over the whole run (the HUD audit's
   // inventory; informational - the fields' tests are tests/hud-audit.test.mjs).
   const linkLabels = (file) => {

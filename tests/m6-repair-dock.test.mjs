@@ -5,18 +5,18 @@ import { compileLevel, defaultHullAsset, levelSourcePath, loadLevelSource } from
 const source = loadLevelSource(levelSourcePath(1));
 const hullAsset = defaultHullAsset();
 const compile = overrides => compileLevel({ ...source, ...overrides }, { hullAsset });
-const dock = { sector: 1, row: 248 };
+const dock = { sector: 1, row: 144 };
 const descriptor = level => [...level.pages.islands.subarray(0x52, 0x58)];
 
 test("repair dock encodes one safe allied recess in six level bytes", () => {
-  assert.deepEqual(descriptor(compile({ repairDock: dock })), [2, 91, 94, 3, 84, 68]);
+  assert.deepEqual(descriptor(compile({ repairDock: dock })), [2, 78, 81, 3, 84, 68]);
   assert.deepEqual(descriptor(compile({})), [0, 0, 0, 0, 0, 0]);
 });
 
 test("repair dock rejects unsafe sector, row, and authored turret overlap", () => {
   for (const repairDock of [
     { sector: 0, row: 248 }, { sector: 1, row: 249 }, { sector: 1, row: 0 },
-    { sector: 1, row: 232 }, { sector: 1, row: 248, side: "hostile" },
+    { sector: 1, row: 232 }, { sector: 1, row: 248 }, { sector: 1, row: 144, side: "hostile" },
   ]) {
     assert.throws(() => compile({ repairDock }), /repair dock/i);
   }
@@ -30,5 +30,171 @@ test("recipe replacement uses the remaining 36 bytes and a checked one-based sel
   for (const islandRecipe of [{ slot: 4, parts }, { slot: 1, parts: parts.slice(1) },
     { slot: 1, parts: parts.map(() => [2, 1, 0, 1, 2, 3]) }]) {
     assert.throws(() => compile({ islandRecipe }), /island recipe/i);
+  }
+});
+
+const runtime = () => import("./boss-harness.mjs");
+const setPhase = (memory, main, row) => {
+  memory[main("corridor_phase")] = row & 255;
+  memory[main("CORRIDOR_PHASE_HI")] = row >> 8;
+};
+
+test("linked dock: complete mouth crossings repair after contact, once, and clamp HULL", async () => {
+  const { bossGateMemory, call, label, manifest, readLabels, word } = await runtime();
+  const main = name => label("main", name);
+  const dockLabels = readLabels("repair-dock.lbl");
+  const vector = manifest.overlays.capitalVectors.address + 15;
+  const health = main("BROAD_PLAYER_HEALTH");
+  const cooldown = main("BROAD_DAMAGE_COOLDOWN");
+  const state = dockLabels.get("_dock_state");
+  const lifecycle = main("PLAYER_LIFECYCLE");
+  const firstRow = compile({ repairDock: dock }).pages.islands[0x53] * 8;
+
+  for (const [difficulty, afterDamage, expected] of [[0, 6, 8], [1, 9, 10], [2, 10, 10]]) {
+    const m = bossGateMemory();
+    m[label("director", "_life_sector")] = 1;
+    call(m, 0x1912);
+    assert.equal(word(m, vector + 1), dockLabels.get("dock_contact"));
+    m[main("DIFFICULTY_SETTING")] = difficulty;
+    m[main("CAPITAL_SECTOR_STATE")] = 2;
+    m[main("BROAD_VISIBLE_SCROLLS")] = 29;
+    m[lifecycle] = 0;
+    m[main("player_y")] = 96;
+    m[cooldown] = 17;
+    m[health] = afterDamage;
+    const contact = (x, phase = firstRow + 12) => {
+      m[main("player_x")] = x;
+      setPhase(m, main, phase);
+      return call(m, vector);
+    };
+    contact(69);
+    contact(84);
+    assert.equal(m[state], 0, "a partial entry earns no repair");
+    contact(68, firstRow + 11);
+    assert.equal(m[state], 0, "one raster straddling the seam cannot arm the bay");
+    contact(59);
+    assert.equal(m[main("player_x")], 60, "solid dock wall pushes the fighter out");
+    assert.equal(m[state], 0, "contact cannot push a fighter into an eligible crossing");
+
+    contact(60);
+    assert.equal(m[state], 1);
+    m[lifecycle] = 1;
+    contact(84);
+    assert.equal(m[state], 0, "death clears a partial pass");
+    m[lifecycle] = 0;
+    contact(64);
+    contact(84, firstRow + 36);
+    assert.equal(m[state], 0, "the ship must exit while aligned with the mouth");
+    contact(68);
+    contact(83);
+    assert.equal(m[health], afterDamage, "the right wing passing the lip is insufficient");
+    const visited = new Set();
+    m[main("player_x")] = 84;
+    setPhase(m, main, firstRow + 13);
+    call(m, vector, { watch: pc => visited.add(pc) });
+    assert.equal(m[health], expected);
+    assert.equal(m[cooldown], 17);
+    assert.equal(m[state], 2);
+    assert.equal(visited.has(main("update_hud_status")), expected !== afterDamage);
+    m[health] = 4;
+    contact(60);
+    contact(84);
+    assert.equal(m[health], 4, "the dock stays spent");
+    call(m, 0x191c);
+    assert.equal(word(m, vector + 1), main("handle_player_hull_contact"));
+  }
+});
+
+test("linked dock: renderer and hull contact agree across seams on 288, 480 and 960 rows", async () => {
+  const { bossGateMemory, call, label, manifest, readLabels } = await runtime();
+  const main = name => label("main", name);
+  const dockLabels = readLabels("repair-dock.lbl");
+  const poses = [[288, 120], [480, 144], [960, 184]];
+  for (const [rows, row] of poses) {
+    const authored = rows === 960
+      ? loadLevelSource(new URL("../assets/levels/diagnostics/l2-capital-960.json", import.meta.url))
+      : { ...source, hull: { rows, turrets: 3 } };
+    const sector = { ...authored.sectors[1], islands: { pattern: "none" } };
+    const level = compileLevel({
+      ...authored, sectors: authored.sectors.map((s, i) => i === 1 ? sector : s),
+      repairDock: { sector: 1, row },
+    }, { hullAsset });
+    const m = bossGateMemory();
+    m.set(level.pages.geometry, 0xac00);
+    m.set(level.pages.islands, 0xad00);
+    call(m, main("publish_level_hull_style"));
+    m[label("director", "_life_sector")] = 1;
+    call(m, 0x1912);
+    m[main("CAPITAL_SECTOR_STATE")] = 2;
+    m[main("BROAD_VISIBLE_SCROLLS")] = 29;
+    const start = level.geometry.firstRow + row;
+    const end = start + 24;
+    const output = 0x4100;
+    m[main("dst_ptr")] = output & 255;
+    m[main("dst_ptr") + 1] = output >> 8;
+    const l2 = readLabels("l2.lbl");
+    for (const coordinate of [start - 1, start, start + 7, start + 8, end - 1, end]) {
+      const inside = coordinate >= start && coordinate < end;
+      setPhase(m, main, coordinate);
+      call(m, l2.get("l2_original_row"));
+      const original = m.slice(output, output + 40);
+      call(m, main("draw_hull_row"));
+      if (inside) {
+        assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+        assert.ok(m.slice(output + 3, output + 9).every(byte => byte === 0));
+        assert.deepEqual(m.slice(output + 31, output + 40), original.slice(31), "hostile cells preserved");
+      } else {
+        assert.deepEqual(m.slice(output, output + 9), original.slice(0, 9));
+      }
+      m[main("HULL_DRAW_ROW_LO")] = coordinate & 255;
+      m[main("HULL_DRAW_ROW_HI")] = coordinate >> 8;
+      const boundaryIndex = 8 + (coordinate & 7);
+      const boundary = call(m, dockLabels.get("dock_boundary"), { y: boundaryIndex }).a;
+      assert.equal(boundary, inside ? 60 : m[main("allied_collision_boundaries") + boundaryIndex]);
+    }
+    assert.equal(manifest.repairDock.capacityBytes, 512);
+  }
+});
+
+test("checked dock SIO rejects changed code before entry and skips off-level cached images", async () => {
+  const { atrSector, bossGateMemory, call, cpuOver, Drive, label, manifest, runUntil, word } = await runtime();
+  const { address, startSector, sectors } = manifest.repairDock;
+  const dockSectors = Array.from({ length: sectors }, (_, n) => startSector + n);
+  const vector = manifest.overlays.capitalVectors.address + 15;
+  for (const [levelId, corrupt] of [[1, false], [1, true], [2, false]]) {
+    const m = bossGateMemory();
+    m[label("director", "_life_sector")] = 1;
+    call(m, 0x1912);
+    call(m, 0x8656);
+    assert.equal(word(m, vector + 1), label("main", "handle_player_hull_contact"));
+    const drive = new Drive({
+      sectorOf(sector) {
+        const bytes = Buffer.from(atrSector(sector));
+        if (corrupt && sector === startSector) bytes[1] ^= 1;
+        return bytes;
+      },
+    });
+    const cpu = cpuOver(drive, m);
+    const run = (pc, a = 0, x = 0, watch = null) => {
+      cpu.a = a;
+      cpu.x = x;
+      cpu.push(0x7f);
+      cpu.push(0xfe);
+      cpu.pc = pc;
+      runUntil(cpu, { returned: 0x7fff }, { watch });
+      return cpu.p & 1;
+    };
+    assert.equal(run(0xa003, levelId), 0);
+    assert.equal(run(0xa006, 0, 11), 0);
+    let fetches = 0;
+    assert.equal(run(0x1900, 0, 0, pc => {
+      if (pc < address || pc >= address + 512) return;
+      fetches++;
+      assert.deepEqual(drive.readSectors.slice(-sectors), dockSectors);
+      assert.equal(m[0x86b3], 0, "L2 does not arm before the dock publisher returns");
+    }), Number(corrupt));
+    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), levelId === 1 ? dockSectors : []);
+    assert.equal(fetches > 0, levelId === 1 && !corrupt);
+    assert.equal(m[0x86b3], Number(!corrupt));
   }
 });

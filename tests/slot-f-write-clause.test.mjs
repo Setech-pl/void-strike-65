@@ -51,3 +51,20 @@ test("on a disk without field code every such writer is foreign", () => {
   const result = run(watch(writer(0x527c, 0x533b)), null);
   assert.equal(result.violations.length, 1);
 });
+
+test("a checked dock read cannot satisfy the boss read, and dock writes must stay in their own state", () => {
+  const dock = { codeStart: 0x5200, codeEnd: 0x53a0, states: [[0x5325, 0x5328]] };
+  const dockWrites = [
+    { ...writer(0xa262, 0x5200, 0x53ff), count: 512, dock_owner: 1 },
+    { ...writer(0x5340, 0x5326), dock_owner: 2 },
+    { ...writer(0x5340, 0x5328), dock_owner: 2 },
+  ];
+  const watches = watch(...dockWrites);
+  watches[0].bossEntry = true;
+  const result = slotFWriteClause(watches, { labels, ...reader, blockBytes: 512, field, dock });
+  assert.equal(result.dockReadBytes, 512);
+  assert.equal(result.dockWrites, 3);
+  assert.equal(result.violations.length, 2);
+  assert.match(result.violations[0].message, /own state/);
+  assert.match(result.violations[1].message, /expected >= 512/);
+});

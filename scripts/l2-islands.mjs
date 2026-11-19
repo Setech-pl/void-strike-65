@@ -17,7 +17,7 @@ function recipeParts(parts, fail) {
  return parts.flatMap(part => {
   if (!Array.isArray(part) || part.length !== 6) fail('each part needs two bounds and four glyph roles');
   const [left,right,...roles] = part;
-  if (!Number.isInteger(left) || !Number.isInteger(right) || left < -5 || right > 5 || left >= right ||
+  if (!Number.isInteger(left) || !Number.isInteger(right) || left < -5 || right > 5 || left > right ||
       roles.some(role => !Number.isInteger(role) || role < 0 || role > 9)) fail('invalid bounds or glyph role');
   return [left & 255, right & 255, ...roles];
  });
@@ -68,13 +68,8 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
 }
 export function islandRecipeBytes(){
  if(definitions.formatVersion!==1||ISLAND_RECIPES.length!==3)throw Error('L2 recipe format/set changed');
- return Buffer.from(ISLAND_RECIPES.flatMap(r=>{
-  if(r.parts.length!==6)throw Error('L2 recipe needs six bounded parts');
-  return r.parts.flatMap(([left,right,...roles])=>{
-   if(!Number.isInteger(left)||!Number.isInteger(right)||left < -5 || right>5 || left>right || roles.length!==4 || roles.some(v=>!Number.isInteger(v)||v<0||v>9))throw Error(`Invalid L2 recipe ${r.id}`);
-   return [left&255,right&255,...roles];
-  });
- }));
+ return Buffer.from(ISLAND_RECIPES.flatMap(({id, parts}) =>
+  recipeParts(parts, message => { throw Error(`Invalid L2 recipe ${id}: ${message}`); })));
 }
 export function compileIslandExtension(source,hull,geometry){
  const bytes=Buffer.alloc(256);bytes[0]=0x4c;bytes[1]=1;

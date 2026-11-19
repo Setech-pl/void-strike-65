@@ -69,6 +69,10 @@ Zderzenie zabiera 20% HULL i odpycha na bliższą stronę. Twoje pociski
 kończą lot po trafieniu we fragment lub kadłub któregoś z okrętów. Wieżyczki
 strzelają z obu kadłubów.
 
+Na poziomie 1 wypatruj wnęki naprawczej po lewej stronie, w kadłubie
+sojuszniczego okrętu. Wleć do niej całym myśliwcem i wróć do korytarza, zanim
+wnęka Cię minie. Pierwszy pełny przelot przywraca 20% HULL, maksymalnie do pełna.
+
 Przy dolnej krawędzi przytrzymaj DÓŁ, aby zwolnić przelot korytarzem do połowy
 prędkości. Po puszczeniu płynnie wraca zwykła prędkość. Blisko dołu ekranu
 wieżyczki ostrzegają dłużej. Utrata życia lub koniec przelotu korytarzem

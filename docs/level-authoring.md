@@ -190,6 +190,27 @@ The transported `$AD80-$ADF7` workspace is zeroed and populated at capital entry
 a single bounded module lookup selects a row part, without scanning spans per
 frame. A level uses geometry format 2; old generated images must be rebuilt.
 
+### Repair dock and recipe replacement (M6)
+
+Optional level property `"repairDock": { "sector": 1, "row": 144 }`
+opens a 24-row recess on the allied hull. `sector` is the zero-based capital
+sector index, and `row` is relative to the start of its hull. Use three
+consecutive plain combat modules at a multiple of eight. The compiler rejects
+turrets and islands that obstruct the mouth. The campaign can supply the
+property on its level entry when several levels reuse the same authored file.
+
+Optional `"islandRecipe": { "slot": 2, "parts": [...] }` substitutes one
+recipe for that level. Slots are one-based (1–3). Supply six arrays
+`[left, right, edge, fill, motif, last]` with `-5 <= left <= right <= 5`
+and glyph roles 0–9. The checked level install copies 36 bytes into the
+selected L2 recipe before capital entry. The three-slot lookup is shared by
+the row renderer and software contact.
+
+The island page stores an optional six-byte dock descriptor at `$AD52`
+and the replacement recipe at `$AD58–$AD7B`. A zero selector skips the
+slot-F read. The other levels and existing asteroid pickup layout retain
+their current format.
+
 **A swarm sector has no Heavy slot**, so a Heavy archetype (`raider`,
 `bomber`) in its mask is rejected. Heavy formations belong to an elite sector.
 

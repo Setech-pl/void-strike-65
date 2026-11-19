@@ -67,6 +67,10 @@ centre. Contact removes 20% HULL and pushes you to the nearer side. Your
 shots end when they enter a fragment or either capital hull. Turrets work from
 either hull.
 
+In level 1, look for the recessed repair bay on the allied hull at the left.
+Fly your whole fighter into the recess and back out into the corridor while
+it is alongside you. The first complete pass restores 20% HULL, up to full.
+
 At the bottom edge, hold DOWN to brake the capital scroll to half speed; release
 to return smoothly to normal speed. Turrets give a longer warning while you are
 near the bottom. Losing a life or leaving the capital immediately restores

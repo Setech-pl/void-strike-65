@@ -150,7 +150,8 @@ test("STARFIELD is smaller than before the move, and the room is still reserved"
   // init_playfield_display_lists' two immediates ($10 / $6A -> $11 / $6B),
   // which pack one byte worse: 1,750 -> 1,751, raw 2,039 unmoved; the packed
   // hard-gate margin 75 -> 74 B with them (a layout value, reported).
-  assert.equal(starfield.packedBytes, 1322);
+  // RE-PINNED 2026-11-18, M4-B initials: the old insert body (now veneer, letter drawer, zero pad) packs 1,322 -> 1,311 B.
+  assert.equal(starfield.packedBytes, 1311);
   assert.ok(starfield.packedTotalGate.hardGateMarginBytes >= 74,
     `packed hard-gate margin is ${starfield.packedTotalGate.hardGateMarginBytes} B`);
   assert.ok(starfield.reservedBytes - starfield.bytes >= 309,

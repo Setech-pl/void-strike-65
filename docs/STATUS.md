@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-18 (M4 campaign session A)
+Last update: 2026-11-18 (M4 campaign session B, initials)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M4 campaign session B, initials — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m4-campaign-initials` over session A (`4cee746`). A final score
+that places in the RAM TOP SCORES table takes three A-Z initials. A last death
+shows GAME OVER as before, and a ranked victory goes there after its results.
+FIRE on GAME OVER opens the TOP SCORES screen. UP/DOWN step the open letter
+with wrap, FIRE confirms it, and a fresh FIRE after the third letter returns to
+the menu. The record is placed once when the run ends, as in v0.4.0. Its
+letters are written in place in row cells 4-6, so rank, score and neighbours
+stay visible. Ties stay in arrival order, zero and too-low scores never open
+the editor, initials survive New Game and RESET clears them with the scores.
+Nothing is written to disk.
+
+The editor is compact ASM in the checked overlay. The plan's C version
+measured 844 B against the 512-B home. The overlay is 468 B code+state below a
+30-B letter table at `$5DE2`, four sectors 628-631 (B: +212 B, plan 209). All
+DFMC records keep their sizes. STARFIELD keeps its 50 B (veneer, letter drawer,
+zero pad), which packs the initial block 12,865 -> 12,854 B, still 101 sectors
+and 213 in total. Native Spread NORMAL peak 30,465 cycles. Placement costs
+683 cycles once on the GAME OVER frame (was 516) and an editor event about
+7.9k cycles on a frontend frame. `--god-mode` builds an owner smoke image under
+`build/god-mode/` with no HULL or life loss; the normal ATR is byte-identical
+with or without it. Play ATRs are under `build/play/vs65-3/`.
 
 ### M4 campaign session A — OWNER-SMOKE CANDIDATE
 

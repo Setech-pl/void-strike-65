@@ -237,13 +237,18 @@ state, while a live sector transition preserves session-scoped score and
 booster state. Pause copies the visible screen to a reclaimed staging buffer
 and freezes gameplay timers before resuming the same state.
 
-TOP SCORES owns ten two-byte packed-BCD records in RAM. The final score is
-inserted exactly once when the player lifecycle enters Game Over; a first-to-last
-scan preserves descending order, places ties after existing equals, and shifts
-both BCD fields together. The renderer reads all ten records rather than
-synthesizing nine zero rows. The worst insertion executes once at Game Over and
-costs 516 NMOS 6502 cycles; it is outside the visible gameplay loop and VBI. The
-TOP SCORES table is never written to disk; the one runtime disk write is the
+TOP SCORES owns ten two-byte packed-BCD records in RAM, with three parallel
+ten-byte letter columns (initials) at `$5DE2` in the checked campaign overlay
+(M4-B). A final score, at the last death or a terminal campaign result, is
+placed exactly once by the overlay: a bottom-up scan moves every lower record
+down one with its letters, places ties after existing equals and never ranks
+zero. The worst placement costs 683 NMOS 6502 cycles once on the GAME OVER
+frame. The name is typed in place on the TOP SCORES screen, opened by FIRE on
+GAME OVER while the frontend input stays with the overlay; an editor event
+redraws the rows above the beam (about 7.9k cycles, frontend frame). The
+resident renderer draws a record's letters only when its score is non-zero, so
+the letters the overlay has not loaded yet never show. The table and the
+letters are never written to disk; the one runtime disk write is the
 level-summary screen's per-level best record (next section).
 
 ## Runtime disk I/O — at transitions only

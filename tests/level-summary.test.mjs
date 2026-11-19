@@ -892,7 +892,7 @@ test("the START GAME summary: ENGAGING ENEMY SECTOR on top, BEST alone where the
 test("the level-end summary keeps its layout: LEVEL nn on top, a blank row under it, no AI line", () => {
   const drive = new Drive({ trig: fireLate });
   const run = levelEnd(drive);
-  assert.equal(run.end, "menu");
+  assert.equal(run.end, "records");
   const lines = displayLines(run.snapshot, summary("summary_display_list"));
   assert.deepEqual([lines[0].mode, lines[0].address, lines[0].scanline], [2, SCREEN, 24]);
   assert.match(decode(run.snapshot, SCREEN, 40), /LEVEL 01/);
@@ -1024,9 +1024,13 @@ function levelEnd(drive, {
   const ticks = [];
   const extra = watchFor?.(memory);
   let entry = null;
+  // RE-POINTED 2026-11-18, M4-B: a terminal result whose score places in TOP
+  // SCORES (every fixture here: an empty table and 1,234 points) leaves through
+  // GAME OVER for its initials; an unranked one still quits to the menu.
   const end = runUntil(cpu, {
     ...(campaignLevel === null ? {} : { next: main("main_loop") }),
     menu: main("quit_gameplay_to_menu"),
+    records: main("enter_game_over"),
     failure: reader("sector_reader_failure_screen"),
   }, {
     watch: (pc) => {
@@ -1059,7 +1063,7 @@ const fireLate = (frame) => (frame > 220 && frame % 8 < 4 ? 0 : 1);
 test("at the level's end every stat is on the summary's first frame", () => {
   const drive = new Drive({ trig: fireLate });
   const run = levelEnd(drive);
-  assert.equal(run.end, "menu", "the isolated debug route ends at the menu");
+  assert.equal(run.end, "records", "the isolated debug route ends at its records (GAME OVER, then the menu)");
   assert.ok(run.snapshot, "the summary's display list was never shown");
   const row = (name) => rowText(run.snapshot, ROWS[name]);
   assert.match(row("score"), /\b01234\b/);
@@ -1076,7 +1080,7 @@ test("at the level's end every stat is on the summary's first frame", () => {
 test("the save record round-trips: written at the level's end, read back at the next START GAME", () => {
   const drive = new Drive({ trig: fireLate });
   const run = levelEnd(drive);
-  assert.equal(run.end, "menu");
+  assert.equal(run.end, "records");
   const writes = drive.writes.filter((entry) => entry.applied);
   assert.equal(writes.length, 1, "exactly one record write");
   const record = writes[0].data;
@@ -1112,7 +1116,7 @@ test("a write-protected disk is skipped silently, either way a drive refuses", (
   for (const protect of ["error", "nak"]) {
     const drive = new Drive({ trig: fireLate, protect });
     const run = levelEnd(drive);
-    assert.equal(run.end, "menu", `${protect}: the refusal must not reach an error screen`);
+    assert.equal(run.end, "records", `${protect}: the refusal must not reach an error screen`);
     assert.equal(drive.writes.filter((entry) => entry.applied).length, 0);
     // The comparison still shows for this session, from the RAM copy.
     assert.match(rowText(run.memory, ROWS.best), /A\s+01234\b/, protect);
@@ -1148,7 +1152,7 @@ test("the finished level's music keeps ticking through the standard-speed reads"
       callRoutine(memory, 0xa608);          // GAMEPLAY_MUSIC_START, as gameplay left it
     },
   });
-  assert.equal(run.end, "menu");
+  assert.equal(run.end, "records");
   // One tick per frame edge from the summary's first frame on, reads included.
   const during = run.ticks.filter((frame) => frame >= run.firstSummaryFrame);
   const span = run.frames - run.firstSummaryFrame;
@@ -1241,7 +1245,7 @@ test("AUD-01: a disk swapped in before the record's read is never written, and t
   const before = atrSectorOf(foreign, SAVE_SECTOR);
   const drive = new Drive({ trig: fireLate, swap: { sector: SAVE_SECTOR, atr: foreign } });
   const run = levelEnd(drive);
-  assert.equal(run.end, "menu", "the refusal must not reach an error screen");
+  assert.equal(run.end, "records", "the refusal must not reach an error screen");
   assert.deepEqual(drive.putFrames, [], "a PUT reached another disk");
   assert.ok(drive.sector(SAVE_SECTOR).equals(before), "the other disk's sector 599 changed");
   assert.match(rowText(run.memory, ROWS.best), /A\s+01234\b/, "the RAM copy shows for this session");
@@ -1250,7 +1254,7 @@ test("AUD-01: a disk swapped in before the record's read is never written, and t
 test("AUD-01: an identity sector that cannot be read stops the write, silently", () => {
   const drive = new Drive({ trig: fireLate, failReads: [IDENTITY_SECTOR] });
   const run = levelEnd(drive);
-  assert.equal(run.end, "menu");
+  assert.equal(run.end, "records");
   assert.deepEqual(drive.putFrames, [], "the record was written without the disk's identity");
   assert.match(rowText(run.memory, ROWS.best), /A\s+01234\b/);
 });
@@ -1343,7 +1347,7 @@ test("P3: neither summary screen shows an AI chatter line", () => {
   const start = startGame(new Drive({ trig: (frame) => (frame > 200 && frame % 8 < 4 ? 0 : 1) }));
   assert.equal(start.end, "start_gameplay");
   const end = levelEnd(new Drive({ trig: fireLate }));
-  assert.equal(end.end, "menu");
+  assert.equal(end.end, "records");
   for (const [where, memory, list] of [
     ["START GAME, first frame", start.snapshot, summary("summary_start_display_list")],
     ["START GAME, loaded", start.memory, summary("summary_start_display_list")],
@@ -1459,7 +1463,7 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
     const record = drive.writes.find(write => write.applied)?.data;
     assert.deepEqual([...record.subarray(66 + 4 * (id - 1), 68 + 4 * (id - 1))], [0x12, 0x44]);
     if (id === 12) {
-      assert.equal(run.end, "menu");
+      assert.equal(run.end, "records");
       assert.match(rowText(run.memory, 11), /VICTORY\s+FIRE/);
       assert.equal(memory[idAddr], id);
       assert.ok(!drive.readSectors.some(sector => sector >= 320 && sector < 512));
@@ -1513,7 +1517,7 @@ test("M4 failed next images invalidate the cache and discard pending carry", () 
 
 test("M4 a new game after victory clears the run and keeps its one Top Scores entry", () => {
   const victory = levelEnd(new Drive({ trig: fireLate }), { campaignLevel: 12 });
-  assert.equal(victory.end, "menu");
+  assert.equal(victory.end, "records");
   const table = main("TOP_SCORE_TABLE");
   const tableEnd = main("TOP_SCORE_TABLE_END");
   const ranking = victory.memory.slice(table, tableEnd);

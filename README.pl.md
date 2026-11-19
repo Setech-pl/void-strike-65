@@ -105,8 +105,9 @@ przechodzi do SELF TEST.
 W grę da się grać i gra nie jest skończona. Ta lista opisuje wersję z `dist/`.
 
 - **Frontend.** Ekran loadera, menu główne, opcje (dźwięk, muzyka, poziom
-  trudności), TOP SCORES z dziesięcioma bieżącymi wynikami trzymanymi w RAM,
-  pauza, ekrany Game Over i wyjścia, muzyka w menu i opcjonalna muzyka w grze.
+  trudności), TOP SCORES z dziesięcioma bieżącymi wynikami i trzyliterowymi
+  inicjałami trzymanymi w RAM, pauza, ekrany Game Over i wyjścia, muzyka
+  w menu i opcjonalna muzyka w grze.
 - **Myśliwiec.** Ruch po polu gry sięgającym ostatniej widocznej linii obrazu
   PAL, broń na jeden przycisk strzelająca podwójnym pociskiem, kadłub z dziesięciu
   jednostek pokazywany na czterech płytach, trzy życia, animacja rozpadu i pięć

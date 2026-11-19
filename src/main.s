@@ -1871,10 +1871,13 @@ handle_options_input_resident:
 
 .segment "CODE"
 
-handle_top_scores_input:
-    jmp handle_game_over_input
-
+; M4-B: GAME OVER is only reached after a game, so the checked overlay is
+; resident and owns its input (initials, then FIRE to the menu). TOP SCORES can
+; open before START and keeps the resident FIRE-back body.
 handle_game_over_input:
+    jmp CAMPAIGN_GAME_OVER_INPUT
+
+handle_top_scores_input:
     lda TRIG0
     bne @done
     jmp enter_main_menu
@@ -2684,7 +2687,7 @@ draw_top_score_rows:
     sta (dst_ptr),y
 @next:
     ldy #13
-    lda TOP_SCORE_TABLE_HI,x
+    jsr draw_top_score_initials     ; M4-B: letters in cells 4-6, same width
     jsr draw_top_score_bcd_byte
     lda TOP_SCORE_TABLE_LO,x
     jsr draw_top_score_bcd_byte
@@ -2700,12 +2703,12 @@ draw_top_score_rows:
 @color:
     sta loader_repeat_value
     ldy #$02
-@rank_color:
+@rank_color:                    ; rank digits and the letters after them
     lda (dst_ptr),y
     ora loader_repeat_value
     sta (dst_ptr),y
     iny
-    cpy #$04
+    cpy #$07
     bne @rank_color
     ldy #11
 @score_color:
@@ -5600,42 +5603,34 @@ add_archetype_score_obsolete:
 
 .segment "STARFIELD"
 
-; Insert one completed game into the ten packed-BCD score records. X walks the
-; table from position one to ten using negative offsets; equality continues the
-; search so ties remain stable. Once the first lower record is found, A/Y carry
-; the displaced packed-BCD record down through the remaining positions.
+; M4-B: placement and the initials editor moved to the checked campaign
+; overlay, loaded before any game can end. The old entry places a final score
+; there; the freed bytes draw the letters, so STARFIELD keeps its size.
+INSERT_TOP_SCORE_BYTES = 50
 insert_top_score:
-    ldx #($100-TOP_SCORE_RECORD_COUNT)
-    ldy score_bcd_lo
-@find:
-    lda TOP_SCORE_TABLE_HI+TOP_SCORE_RECORD_COUNT-$100,x
-    cmp score_bcd_hi
-    bne @compared
-    lda TOP_SCORE_TABLE_LO+TOP_SCORE_RECORD_COUNT-$100,x
-    cmp score_bcd_lo
-@compared:
-    bcs @next
-    lda score_bcd_hi
-@shift:
-    pha
-    tya
-    pha
-    lda TOP_SCORE_TABLE_LO+TOP_SCORE_RECORD_COUNT-$100,x
-    tay
-    pla
-    sta TOP_SCORE_TABLE_LO+TOP_SCORE_RECORD_COUNT-$100,x
-    lda TOP_SCORE_TABLE_HI+TOP_SCORE_RECORD_COUNT-$100,x
-    sta row_counter
-    pla
-    sta TOP_SCORE_TABLE_HI+TOP_SCORE_RECORD_COUNT-$100,x
-    lda row_counter
-    inx
-    bne @shift
+    jmp CAMPAIGN_RANK_ENTRY
+
+; TOP SCORES row X: the record's three letters into cells 4-6, then the
+; replaced HI load with Y=13 again. An empty record keeps the template's
+; blanks, so letters the overlay never wrote (cold menu) are never drawn.
+draw_top_score_initials:
+    lda TOP_SCORE_TABLE_LO,x
+    ora TOP_SCORE_TABLE_HI,x
+    beq @empty
+    ldy #4
+    lda CAMPAIGN_NAMES,x
+    sta (dst_ptr),y
+    iny
+    lda CAMPAIGN_NAMES+TOP_SCORE_RECORD_COUNT,x
+    sta (dst_ptr),y
+    iny
+    lda CAMPAIGN_NAMES+2*TOP_SCORE_RECORD_COUNT,x
+    sta (dst_ptr),y
+    ldy #13
+@empty:
+    lda TOP_SCORE_TABLE_HI,x
     rts
-@next:
-    inx
-    bne @find
-    rts
+    .res INSERT_TOP_SCORE_BYTES - (* - insert_top_score), $00
 
 .segment "BROADSIDE"
 

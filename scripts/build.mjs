@@ -201,10 +201,13 @@ const quiet = process.argv.includes("--quiet");
 const evidencePhase = runtimeEvidencePhase(process.argv);
 const candidateBuild = evidencePhase === "candidate";
 const releaseBuild = evidencePhase === "release";
-const godMode = process.argv.includes("--god-mode");
 const asmDirectorBaseline = process.argv.includes("--asm-director");
 const skipRuntimeMeasurement = process.argv.includes("--skip-runtime-measurement");
 const twoPmgRaiderPrototype = process.argv.includes("--two-pmg-raiders");
+// M4-B owner smoke: --god-mode assembles main with VS65_GOD_MODE (no HULL loss,
+// no life lost; collisions, explosions and enemies unchanged). Review variant:
+// build/god-mode/, never dist/, refused by --release.
+const godMode = process.argv.includes("--god-mode");
 // Light multiplicity (plan §2.4 [C4], owner decision 2026-09-21). The
 // provisional standalone Interceptor wave is MEASUREMENT SCAFFOLDING, not
 // behaviour the game has today: real waves arrive with 4.6's Director and
@@ -613,6 +616,11 @@ if (campaignStartId !== null && (campaignStartId < 1 || campaignStartId > campai
   throw new Error("--campaign-start requires a campaign ID in 1..12");
 }
 const campaignAbiInclude = fs.readFileSync(path.join(rootDirectory, "src/hybrid/campaign-abi.inc"));
+// M4-B: the Top Scores letter columns end the overlay's home; main and the
+// overlay both take their address from the ABI pin.
+const campaignNamesAddress = Number.parseInt(
+  /^CAMPAIGN_NAMES = \$([0-9A-F]{4})$/m.exec(campaignAbiInclude.toString())[1], 16);
+const campaignNamesBytes = 30;
 const campaignLayoutInclude = Buffer.from(`LEVELS_PER_REGION = ${levelsPerRegion}\n`);
 const levelRunId = bossRegionValue !== null ? 1 + levelsPerRegion * (bossRegionValue - 1) : levelDebugId;
 const regionIndexForLevel = level => Math.min(campaignRegions.length - 1,
@@ -699,7 +707,7 @@ const campaignAddress = 0x5c00;
 const campaignCapacityBytes = 512;
 const campaignSector = 628;
 const campaignReservedSectors = 4;
-const campaignLoadSectors = 2;
+const campaignLoadSectors = 4;
 const identitySectorNumber = 598;
 const summaryCodeSector = 584;
 // Owner decision 2026-10-03: the module's home is $0500-$0BFF (1,792 B), so its
@@ -3291,6 +3299,11 @@ ${proc}`);
     "update_shield_player_fighter_colors", "BOOST_STATE", "SHIELD_STATE",
     "HUD_BOOSTER_BACKING", "HUD_BOOSTER_CELLS",
     "score_bcd_lo", "score_bcd_hi",
+    // M4-B initials: placement, the GAME OVER input and the TOP SCORES editor.
+    "stick_value", "handle_top_scores_input", "enter_top_scores", "game_state",
+    "draw_top_score_rows", "wait_frame_start", "clear_pmg",
+    "insert_top_score", "quit_gameplay_to_menu", "TOP_SCORE_TABLE_LO", "TOP_SCORE_TABLE_HI",
+    "frontend_loop", "enter_game_over",
   ];
   const campaignModule = await buildResidentModule({
     sourcePath: path.join(rootDirectory, "src/hybrid/campaign.s"),
@@ -3310,9 +3323,11 @@ ${proc}`);
   const campaignLabels = parseViceLabels(campaignModule.labels.toString());
   const campaignModuleBytes = campaignLabels.get("__CAMPAIGN_STATE_RUN__") +
     campaignLabels.get("__CAMPAIGN_STATE_SIZE__") - campaignAddress;
-  if (campaignModuleBytes > campaignLoadSectors * 128 ||
+  if (campaignModuleBytes > campaignNamesAddress - campaignAddress ||
+      campaignNamesAddress + campaignNamesBytes !== campaignAddress + campaignLoadSectors * 128 ||
+      campaignLoadSectors * 128 > campaignCapacityBytes ||
       campaignAddress < starfieldRunAddress + starfieldRuntime.length) {
-    throw new Error(`Campaign overlay uses ${campaignModuleBytes} B; cannot land at $5C00 in two sectors`);
+    throw new Error(`Campaign overlay uses ${campaignModuleBytes} B; cannot land below its letter table in ${campaignLoadSectors} sectors`);
   }
   const campaignDiskRun = {
     startSector: campaignSector, sectors: campaignLoadSectors, destination: campaignAddress,
@@ -5381,7 +5396,7 @@ ${proc}`);
     },
     lightForcePopulation: forceLightPopulation,
     buildVariant: campaignStartId !== null || longCapital || m3Tempo!==null ? variantDirectoryName : playerColourValue !== null || bomberColourValue !== null || laserFixtureTier !== null ||
-      laserTierValue !== null || bossVariantSlug !== undefined || escortVariantId !== null
+      laserTierValue !== null || bossVariantSlug !== undefined || escortVariantId !== null || godMode
       ? variantDirectoryName
       : enemyReviewHarness
       ? "enemy-review"
@@ -5640,7 +5655,7 @@ ${proc}`);
       module: {
         address: campaignAddress, capacityBytes: campaignCapacityBytes, bytes: campaignModuleBytes,
         startSector: campaignSector, sectors: campaignLoadSectors, file: "campaign.bin",
-        fold: campaignFold,
+        fold: campaignFold, namesAddress: campaignNamesAddress, namesBytes: campaignNamesBytes,
       },
       regions: campaignRegions.map((region, index) => ({ ...region, bossAsset: bossOrder[index] })),
       levels: campaignLevels.map(level => ({ ...level, bossAsset: bossOrder[regionIndexForLevel(level.id)] })),

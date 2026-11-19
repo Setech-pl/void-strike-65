@@ -60,7 +60,8 @@ test("the overlay directory preserves summary entry 8 and checks campaign entry 
   const entry = (index) => [...readerImage.subarray(directory + index * 5, directory + index * 5 + 5)];
   const { code, art } = levelSummary;
   const campaign = manifest.campaign.module;
-  assert.deepEqual(entry(13), [0x74, 2, 2, 0, 0x5c]);
+  // RE-PINNED 2026-11-18, M4-B: the initials grow the checked run to its full 628-631 reservation.
+  assert.deepEqual(entry(13), [0x74, 2, 4, 0, 0x5c]);
   assert.deepEqual(atrSectors(campaign.startSector, campaign.sectors),
     fs.readFileSync(path.join(root, "build", campaign.file)));
   assert.deepEqual(entry(8), [code.startSector & 0xff, code.startSector >> 8, code.sectors, 0x00, 0x05]);
@@ -461,6 +462,6 @@ test("ENGAGING ENEMY SECTOR is one record in the reader, reused by the module; n
   assert.equal(manifest.residentCapacity.basicWindow.freeBytes, 1147, "the window moved");
   // RE-PINNED 2026-10-06, 13,621 -> 13,618: plasma FX B1.2 (docs/plans/plasma-fx.md §12): the break-up is main's again, its renderer one stage list with no per-fragment codes and no growth hold, so the initial block content is 13,618 B, 3 B under main's 13,621.
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623.
-  // The asteroid pickup hooks add 14 packed bytes within the same boot sectors.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12879, "the initial block moved");
+  // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12868, "the initial block moved");
 });

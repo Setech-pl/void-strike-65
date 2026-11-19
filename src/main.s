@@ -25,6 +25,7 @@
 .include "gameplay-music-abi.inc"
 .include "level-hull-block.inc"
 .include "entity-effects.inc"
+.assert WEAPON_PICKUP_SLOT = 1, error, "Asteroid bonus pickup equates require slot 1"
 .include "loader-display-list.inc"
 .include "frontend-h31.inc"
 .include "director-abi.inc"
@@ -10670,8 +10671,8 @@ weapon_pickup_spawn_capsule_at:
     jmp LIFE_CAPSULE_PICK
 weapon_pickup_select_operand = *-2
     .assert weapon_pickup_select_operand = LIFE_CAPSULE_SELECT_OPERAND, lderror, "LIFE selector patch operand moved"
-; The score tag retains the LIFE mask in its low nibble for the existing
-; renderer. The high bit selects the distinct award rule.
+; The score tag carries the diamond mask index in its low nibble.
+; The high bit selects the distinct award rule.
 pickup_collect_dispatch:
     bit ENTITY_TYPE+WEAPON_PICKUP_SLOT
     bpl @ordinary

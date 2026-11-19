@@ -243,15 +243,116 @@ export function loadCampaign() {
     throw new LevelValidationError("requires twelve dense levels in four ordered three-level regions",
       { file: "campaign.json" });
   }
+  // Owner decision 2026-11-19: a different boss every level, cycling the four
+  // regional bosses in region order, three tiers of four levels. The runtime
+  // derives the same pair from the level id (src/main.s boss_enter_head, the
+  // laser tier in src/hybrid/boss.s), so the data must state exactly that.
+  for (const level of levels) {
+    const { boss, tier } = campaignBossOf(level.id, regions.length);
+    if (level.boss !== regions[boss].key || level.tier !== tier) {
+      throw new LevelValidationError(`level ${level.id} must name boss "${regions[boss].key}" at tier ${tier} ` +
+        "(a different boss every level, cycling the regions' bosses)", { file: "campaign.json" });
+    }
+  }
+  const tiers = campaign.bossTiers;
+  if (!Array.isArray(tiers) || tiers.length !== CAMPAIGN_BOSS_TIERS ||
+      tiers.some((entry, index) => entry.tier !== index + 1 || !Number.isInteger(entry.hpPercent) ||
+        entry.hpPercent < 25 || entry.hpPercent > 200 || typeof entry.disabledGuns !== "object" ||
+        entry.disabledGuns === null || Array.isArray(entry.disabledGuns) ||
+        Object.entries(entry.disabledGuns).some(([key, names]) => !regions.some(region => region.key === key) ||
+          !Array.isArray(names) || names.some(name => typeof name !== "string")))) {
+    throw new LevelValidationError("bossTiers requires tiers 1-3, each with hpPercent 25..200 and " +
+      "disabledGuns naming a region's boss and its module names", { file: "campaign.json" });
+  }
   return campaign;
 }
 
-export const lateAsteroidStart = Object.freeze({ level: 3, sector: 5 });
+// The boss (0-based run, the region whose boss it is) and tier (1-3) of a
+// campaign level: level N meets boss (N - 1) % 4 at tier (N - 1) / 4 + 1.
+export const CAMPAIGN_BOSS_TIERS = 3;
+export function campaignBossOf(id, bosses = 4) {
+  return { boss: (id - 1) % bosses, tier: Math.floor((id - 1) / bosses) + 1 };
+}
 
-export function applyCampaignLevel(source, entry, file, { lateAsteroid = false } = {}) {
+// A tier's hit-point percentage on a difficulty's scale, in the runtime's
+// quarter steps (boss_c_init's boss_scale): the nearest of 0.5..1.5.
+export function tierHpScale(scale, hpPercent) {
+  const quarters = Math.round(scale * hpPercent / 25);
+  return Math.min(1.5, Math.max(0.5, quarters / 4));
+}
+
+// The compiled module names of each region's boss, in table order (the order
+// boss_c_init indexes): a disabled gun's bit in boss_def's mask.
+const bossModuleNameCache = new Map();
+export function campaignBossModuleNames(boss) {
+  if (!bossModuleNameCache.has(boss)) {
+    const asset = loadCampaignBossOrder()[boss];
+    const region = compileBossRegion(loadBossRegionDraft(bossRegionDirectory(rootDirectory, asset)));
+    bossModuleNameCache.set(boss, region.modules.map(module => ({ name: module.name, kind: module.kind })));
+  }
+  return bossModuleNameCache.get(boss);
+}
+
+// The tier's boss_def fields for a campaign level: the per-difficulty hpScale
+// times the tier's hpPercent, and the gun mask. Only a gun with a reload can
+// start destroyed: an emitter, the core and armour are what the defeat or the
+// cover rule needs (owner decision 2026-11-19, "never disable a module the
+// boss needs to be defeatable"); at least one weapon must stay.
+export function campaignBossTier(campaign, entry, bossDef = {}) {
+  const { boss, tier } = campaignBossOf(entry.id, campaign.regions.length);
+  const definition = campaign.bossTiers[tier - 1];
+  const key = campaign.regions[boss].key;
+  const base = { ...BOSS_HP_SCALE_DEFAULTS, ...(bossDef.hpScale ?? {}) };
+  const hpScale = Object.fromEntries(["easy", "medium", "hard"].map(difficulty =>
+    [difficulty, tierHpScale(base[difficulty], definition.hpPercent)]));
+  const modules = campaignBossModuleNames(boss);
+  const names = definition.disabledGuns[key] ?? [];
+  let gunMask = 0;
+  for (const name of names) {
+    const index = modules.findIndex(module => module.name === name);
+    if (index < 0) fail({ file: "campaign.json" }, `bossTiers tier ${tier}`, `the ${key} boss has no module ${name}`);
+    if (!["pulse", "salvo"].includes(modules[index].kind)) {
+      fail({ file: "campaign.json" }, `bossTiers tier ${tier}`,
+        `${key} ${name} is ${modules[index].kind}; only a gun (pulse or salvo) can start destroyed`);
+    }
+    gunMask |= 1 << index;
+  }
+  if (modules.every((module, index) => ["armour", "emitter"].includes(module.kind) || (gunMask >> index) & 1)) {
+    fail({ file: "campaign.json" }, `bossTiers tier ${tier}`, `the ${key} boss would have no gun left`);
+  }
+  return { boss, tier, key, hpScale, gunMask, disabledGuns: names };
+}
+
+export const lateAsteroidStart = Object.freeze({ level: 3, sector: 3 });
+
+function campaignSequence(source, entry, file, templates) {
+  if (entry.sectors === undefined) return source;
+  if (!Array.isArray(entry.sectors) || entry.sectors.length === 0) {
+    fail({ file }, `campaign level ${entry.id}`, "sectors must list source sector indices or template names");
+  }
+  const sectors = entry.sectors.map(item => {
+    if (Number.isInteger(item) && item >= 0 && item < source.sectors.length) return source.sectors[item];
+    if (typeof item === "string" && templates?.[item] !== undefined) return templates[item];
+    fail({ file }, `campaign level ${entry.id}`, `sector ${JSON.stringify(item)} names no source sector or template`);
+  });
+  // The core's level byte becomes the campaign id (no runtime reader; the
+  // compiler's asteroid rule keys on it, as for level 2's opening).
+  if (entry.capitalRows !== undefined) {
+    return { ...source, level: entry.id, sectors, hull: { turrets: source.hull?.turrets ?? 3, rows: entry.capitalRows } };
+  }
+  return { ...source, level: entry.id, sectors };
+}
+
+export function applyCampaignLevel(source, entry, file, { lateAsteroid = false, campaign = null } = {}) {
   const sourceLevel = Number(entry.source.slice(6, 8));
   if (source.level !== sourceLevel) {
     fail({ file }, null, `campaign level ${entry.id} resolves to ${entry.source}, which must declare level ${sourceLevel}`);
+  }
+  campaign ??= loadCampaign();
+  source = campaignSequence(source, entry, file, campaign.sectorTemplates);
+  if (source.bossDef !== undefined) {
+    const { hpScale, gunMask } = campaignBossTier(campaign, entry, source.bossDef);
+    source = { ...source, bossDef: { ...source.bossDef, hpScale, gunMask } };
   }
   const { openingSector, repairDock } = entry;
   if (openingSector !== undefined) {
@@ -623,6 +724,10 @@ export const BOSS_DEF_LASER_DAMAGE_OFFSET = 5;
 // then 3 high bytes) per difficulty. M8 tunes the numbers.
 export const BOSS_DEF_LASER_WARNING_OFFSET = 8;
 export const BOSS_DEF_LASER_RELOAD_OFFSET = 11;
+// Owner decision 2026-11-19: bytes 17-18, the tier's gun mask, lo then hi - a
+// set bit is a module (in table order) that starts destroyed; boss_c_init reads
+// it once at the install. 0 on tiers 2 and 3 and on every debug route.
+export const BOSS_DEF_GUN_MASK_OFFSET = 17;
 export const BOSS_LASER_WARNING_DEFAULTS = Object.freeze({ easy: 40, medium: 32, hard: 25 });
 export const BOSS_LASER_RELOAD_DEFAULTS = Object.freeze({ easy: 300, medium: 225, hard: 150 });
 export const BOSS_LASER_DAMAGE_DEFAULTS = Object.freeze({ easy: 5, medium: 10, hard: 10 });
@@ -668,6 +773,9 @@ function compileBossDef(source, context, bossId) {
     block[BOSS_DEF_LASER_RELOAD_OFFSET + index] = reload & 0xff;
     block[BOSS_DEF_LASER_RELOAD_OFFSET + 3 + index] = reload >> 8;
   });
+  const gunMask = requireInteger(context, "bossDef", "gunMask", def.gunMask ?? 0, 0, 0xffff);
+  block[BOSS_DEF_GUN_MASK_OFFSET] = gunMask & 0xff;
+  block[BOSS_DEF_GUN_MASK_OFFSET + 1] = gunMask >> 8;
   return block;
 }
 
@@ -1172,7 +1280,7 @@ function main() {
         { hullAsset, file });
       if (entry) {
         requireCampaignBoss(compiled, entry.id);
-        const boss = bosses[Math.floor((entry.id - 1) / campaign.levelsPerRegion)];
+        const boss = bosses[campaignBossOf(entry.id, bosses.length).boss];
         const problem = bossEscortPairingProblem(compiled, boss);
         if (problem) fail({ file }, `campaign level ${entry.id}`, problem);
       }
@@ -1312,7 +1420,9 @@ export function renderLevelDefCHeader() {
     "#define BOSS_DEF_BONUS_LO        0u",
     "#define BOSS_DEF_BONUS_HI        1u",
     `#define BOSS_DEF_HP_SCALE        ${BOSS_DEF_HP_SCALE_OFFSET}u`,
-    `#define BOSS_DEF_LASER_DAMAGE    ${BOSS_DEF_LASER_DAMAGE_OFFSET}u`);
+    `#define BOSS_DEF_LASER_DAMAGE    ${BOSS_DEF_LASER_DAMAGE_OFFSET}u`,
+    `#define BOSS_DEF_GUN_MASK_LO     ${BOSS_DEF_GUN_MASK_OFFSET}u`,
+    `#define BOSS_DEF_GUN_MASK_HI     ${BOSS_DEF_GUN_MASK_OFFSET + 1}u`);
   lines.push("", "#endif", "");
   return lines.join("\n");
 }

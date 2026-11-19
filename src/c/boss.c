@@ -111,8 +111,13 @@ uint8_t boss_clock_hi;
 uint8_t boss_phase;
 uint8_t boss_count;
 uint8_t boss_hp[BOSS_MAX_MODULES];
+/* Owner decision 2026-11-19: the thresholds and the hidden list live in slot
+ * E's BSS (the dead hostile hull map, the boss sector only), so slot C holds
+ * the tier's code; boss_c_init sets them as before. */
+#pragma bss-name (push, "BOSS_E_BSS")
 uint8_t boss_crack[BOSS_MAX_MODULES];
 uint8_t boss_break[BOSS_MAX_MODULES];
+#pragma bss-name (pop)
 uint8_t boss_stage[BOSS_MAX_MODULES];
 /* The kind after the tier conversion: a capped emitter reads ARMOUR. */
 uint8_t boss_kind[BOSS_MAX_MODULES];
@@ -160,7 +165,9 @@ static uint8_t boss_quarter;
 static uint8_t boss_bit_lo;
 static uint8_t boss_bit_hi;
 /* The modules not yet exposed (boss_expose's list). */
+#pragma bss-name (push, "BOSS_E_BSS")
 static uint8_t boss_hidden[BOSS_MAX_MODULES];
+#pragma bss-name (pop)
 static uint8_t boss_hidden_count;
 static uint8_t boss_t;
 static uint8_t boss_u;
@@ -265,12 +272,26 @@ void boss_c_init(void)
     boss_newly_lo = 0u;
     boss_newly_hi = 0u;
     boss_weapons_left = 0u;
+    boss_armour_left = boss_count;
     for (boss_n = 0u; boss_n != boss_count; ++boss_n) {
+        boss_hidden[boss_n] = boss_n;
+        boss_stage[boss_n] = 0u;
         boss_bit_of();
+        /* Owner decision 2026-11-19: a gun the level's tier disables (boss_def's
+         * mask, the build's resolution of the tier) starts destroyed - no hit
+         * points, never alive, armed or a weapon the defeat waits for, and no
+         * armour either; boss_expose drops it from the hidden list and
+         * boss_prepare draws its gone look. Once, here; no frame reads it. */
+        boss_t = (uint8_t)(boss_def[BOSS_DEF_GUN_MASK_LO] & boss_bit_lo);
+        boss_t |= (uint8_t)(boss_def[BOSS_DEF_GUN_MASK_HI] & boss_bit_hi);
+        if (boss_t != 0u) {
+            boss_hp[boss_n] = 0u;
+            --boss_armour_left;
+            continue;
+        }
         boss_record_of();
         boss_alive_lo |= boss_bit_lo;
         boss_alive_hi |= boss_bit_hi;
-        boss_stage[boss_n] = 0u;
         boss_value = FIELD(BOSS_M_KIND)[boss_record];
         boss_i = (uint8_t)(boss_value & 0x0Fu);
         boss_value = (uint8_t)(boss_value >> 4);
@@ -298,11 +319,10 @@ void boss_c_init(void)
         boss_kind[boss_n] = boss_i;
         if (boss_i != BOSS_KIND_ARMOUR) {
             ++boss_weapons_left;
+            --boss_armour_left;
         }
-        boss_hidden[boss_n] = boss_n;
     }
     boss_hidden_count = boss_count;
-    boss_armour_left = (uint8_t)(boss_count - boss_weapons_left);
     /* Everything is alive: a module is exposed now when it has no cover. */
     boss_expose();
     boss_newly_lo = 0u;

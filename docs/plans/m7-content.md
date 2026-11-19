@@ -21,7 +21,7 @@ below. Validate a natural level advance and a fresh START after boss practice.
 The M4 region transport already selects R1/R2/R3/R4 for 1–3/4–6/7–9/10–12
 and boss source directories 1/4/3/2. Keep the fixed allied hull art and use
 the existing allied steel values `$88` / `$84`. The older four-level
-mapping in [the budget](budget-1.0.md#7--content-twelve-levels) and
+mapping in [the budget](budget-1.0.md#m7--content-twelve-levels) and
 [the M3 recipe handoff](m3-regional-recipes.md) predates M4. Review all four
 existing enemy silhouettes before considering art edits within their current
 three-sector blocks. M8 owns numerical tuning. The independent
@@ -230,6 +230,28 @@ scripted scheduler. The `pickupPolicy` byte and legacy turret selector
 steps should remain fixed in the authoring templates until their runtime
 semantics are demonstrated. Do not treat a compiled field as a proven lever.
 
+**Projected authored occupancy in the fixed blocks.** These are exact slot
+costs for the target counts above, with unfilled slots available only to
+their own block. Art includes the 17-B Raider block already present in every
+image. The island column includes a 36-B replacement except on level 1.
+All rows independently allocate the fixed dock/bonus, summary and boss
+fields in §3. No row calls for additional sectors or a shared run.
+
+| Lv | Core used / free B | Paths used / 96 B | Art used / 83 B | Spans + replacement used / 78 B |
+| --: | ---: | ---: | ---: | ---: |
+| 1 | 144 / 112 | 12 | 49 | 18 |
+| 2 | 216 / 40 | 48 | 58 | 54 |
+| 3 | 216 / 40 | 48 | 58 | 54 |
+| 4 | 208 / 48 | 48 | 67 | 60 |
+| 5 | 216 / 40 | 60 | 58 | 60 |
+| 6 | 232 / 24 | 60 | 67 | 66 |
+| 7 | 208 / 48 | 48 | 42 | 66 |
+| 8 | 224 / 32 | 60 | 58 | 72 |
+| 9 | 232 / 24 | 72 | 67 | 72 |
+| 10 | 224 / 32 | 60 | 58 | 72 |
+| 11 | 232 / 24 | 72 | 58 | 78 |
+| 12 | 232 / 24 | 72 | 83 | 78 |
+
 Use a reusable path repertoire at source level, with no more than eight
 distinct 12-B records in any assembled level. Alternate approach side and
 exit direction by wave. Use unfinished-looking crossings, return arcs,
@@ -340,8 +362,8 @@ the 31,500 target. These runs cover the existing data. Each regional
 checkpoint must measure its authored co-occurrences, especially new
 island edges and shared shots plus the post-capital Heavy/escort handoff.
 The optional extended lifetime wrapper rejected the intended dock veneer
-at `$1AF4` as a foreign opcode because its baseline image predates the
-checked patch. Timing used the focused wall-clock runner with its dock
+at `$1AF4` as a foreign opcode because it compares against the unpatched
+L2 image. Timing used the focused wall-clock runner with its dock
 ownership checks active. The plan's tooling session should teach the
 extended observer the exact checked veneer and restore state before
 claiming extended lifetime coverage.

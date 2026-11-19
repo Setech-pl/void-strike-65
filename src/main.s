@@ -2822,7 +2822,6 @@ start_gameplay_end:
 
 main_loop:
     jsr wait_for_master_pal_frame
-attract_begin_frame_call = *
     jsr begin_fighter_projectile_frame
     lda #CONSOL_OPTION_MASK
     bit CONSOL
@@ -2905,6 +2904,7 @@ main_loop_option_pressed = *
     inc pause_option_latched
     jmp enter_pause
 
+attract_begin_frame_call = main_loop+3
 main_loop_option_poll = main_loop+6
 main_loop_active = main_loop+17
 .export frontend_input_poll, main_loop_option_poll, main_loop_active

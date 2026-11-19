@@ -35,12 +35,9 @@ asteroid_bonus_colour:
 ; Called on checked level and sector entry. Death and pause leave the cursor
 ; alone. Clear the old capsule before ordinary LIFE admission can use P3.
 enter:
-    lda #0
     ldy _life_sector
-    bne @store
-    lda LEVEL_CORE_SECTOR_KIND_ADDRESS
+    lda LEVEL_CORE_SECTOR_KIND_ADDRESS,y
     and #ASTEROID_BONUS_SUBTYPE
-@store:
     sta _bonus_active
     lda #0
     sta _bonus_cursor
@@ -67,6 +64,10 @@ tick:
     sta _bonus_world_module
     jsr _bonus_c_due
     beq @done
+    ; The policy has consumed this opportunity. P3 may still hold a capsule
+    ; from the preceding SPACE sector, including the LIFE fallback.
+    lda pickup_state
+    bne @done
     ldx _bonus_cursor
     lda _bonus_records-2,x
     sta pickup_x

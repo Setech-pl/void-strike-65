@@ -27,8 +27,17 @@ test("asteroid pickup records occupy only their 12 reserved island-page bytes", 
   assert.ok(compile([ordinary]).pages.islands.subarray(0x46, 0x52).every((value) => value === 0));
 });
 
-test("asteroid compiler rejects unsafe or misplaced pickup records", () => {
-  assert.throws(() => compile([ordinary, bonus]), /first sector/);
+test("asteroid compiler accepts one late run between the last ordinary SPACE and the boss", () => {
+  const level = compile([ordinary, bonus, { kind: "boss" }]);
+  assert.deepEqual([...level.core.subarray(SECTOR_ARRAY_OFFSET.kind, SECTOR_ARRAY_OFFSET.kind + 3)],
+    [0x40, 0x20, 0x82]);
+  assert.throws(() => compile([bonus, ordinary, bonus, { kind: "boss" }]), /one asteroid/);
+  assert.throws(() => compile([ordinary, bonus]), /following sector/);
+  assert.throws(() => compileLevel({ ...source, level: 1, sectors: [bonus, ordinary] },
+    { hullAsset: defaultHullAsset() }), /later level/);
+});
+
+test("asteroid compiler rejects unsafe pickup records", () => {
   assert.throws(() => compile([{ ...bonus, hazards: { debris: 1, pickups: true } }, ordinary]), /ordinary hazards/);
   for (const rows of [[72, 8], [8, 64], [0], [200], [9]]) {
     const bonusPickups = rows.map((row) => ({ row, hpos: 124, type: "score" }));
@@ -40,6 +49,47 @@ test("asteroid compiler rejects unsafe or misplaced pickup records", () => {
   assert.throws(() => compile([{ ...bonus, bonusPickups: [] }, ordinary]), /1–4/);
   assert.throws(() => compile([{ ...bonus, bonusPickups: [{ row: 8, hpos: 124, type: "life" }] }, ordinary]), /type/);
   assert.throws(() => compile([{ ...ordinary, bonusPickups: bonus.bonusPickups }]), /asteroid/);
+});
+
+test("late asteroid consumes due records without taking pending or active P3", () => {
+  const compiled = compile([ordinary, bonus, { kind: "boss" }]);
+  const main = name => label("main", name);
+  const director = name => label("director", name);
+  const slot = main("ENTITY_STATE") + 1;
+  const type = main("ENTITY_TYPE") + 1;
+  const x = main("ENTITY_X") + 1;
+  const activeCount = main("ENTITY_ACTIVE_COUNT");
+  const bonusLabels = readLabels("asteroid-bonus.lbl");
+  const active = bonusLabels.get("_bonus_active");
+  const cursor = bonusLabels.get("_bonus_cursor");
+  const worldRow = readLabels("integration-glue.lbl").get("integration_director_world_row");
+
+  for (const occupied of [1, 2]) {
+    const m = bossGateMemory();
+    m.set(compiled.core, LEVEL_CORE_ADDRESS);
+    m.set(compiled.pages.islands, manifest.asteroidBonus.recordsAddress - 0x46);
+    m[0x86b4] = 18;
+    m[main("PLAYER_LIVES")] = 2;
+    call(m, director("director_init"));
+    assert.deepEqual([m[active], m[type], m[slot]], [0, 3, 2], "last ordinary SPACE supplies LIFE");
+    if (occupied === 1) {
+      call(m, main("weapon_pickup_release"));
+      call(m, main("weapon_pickup_spawn_capsule_at"), { a: 96 });
+    }
+    assert.equal(m[slot], occupied);
+    const before = [m[slot], m[type], m[x], m[activeCount]];
+    const ticks = count => {
+      for (let row = 0; row < count; row++) call(m, worldRow);
+    };
+    ticks(128);
+    assert.deepEqual([m[director("_life_sector")], m[active], m[cursor]], [1, 0x20, 0]);
+    ticks(8);
+    assert.deepEqual([m[slot], m[type], m[x], m[activeCount]], before);
+    assert.equal(m[cursor], 3, "the occupied opportunity does not retry");
+    call(m, main("weapon_pickup_release"));
+    ticks(64);
+    assert.deepEqual([m[slot], m[type], m[x], m[cursor]], [2, 0x83, 92, 6]);
+  }
 });
 
 test("checked asteroid pickups score once, expire and clear on death and sector exit", () => {

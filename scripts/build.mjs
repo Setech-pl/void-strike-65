@@ -3020,7 +3020,7 @@ async function build() {
         `_bonus_records = ${LEVEL_BUFFER_ADDRESS + 0x700 + BONUS_PICKUP_OFFSET}\n` +
         `ASTEROID_BONUS_SUBTYPE = ${SECTOR_SUBTYPE.asteroid << 4}\n` +
         `ASTEROID_PICKUP_TOP = ${BONUS_PICKUP_TOP}\n` +
-        ["x", "y", "type"].map(field => `pickup_${field} = ${labels.get(`ENTITY_${field.toUpperCase()}`) + 1}\n`).join("")),
+        ["x", "y", "type", "state"].map(field => `pickup_${field} = ${labels.get(`ENTITY_${field.toUpperCase()}`) + 1}\n`).join("")),
       "/project/build/director-abi.inc": directorAbiInclude,
       "/project/build/level-def.inc": levelDefInclude,
       "/project/build/life-capsule-layout.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule-layout.inc")),

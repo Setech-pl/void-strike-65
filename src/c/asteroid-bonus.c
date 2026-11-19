@@ -1,4 +1,4 @@
-/* Checked sector-0 data. A byte cursor is the offset of the next record.
+/* Checked asteroid data. A byte cursor is the offset of the next record.
  * Zero thresholds are padding, reached only after a positive threshold. */
 #pragma code-name ("ASTEROID_BONUS")
 

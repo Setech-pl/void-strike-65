@@ -679,8 +679,11 @@ function compileSectors(source, context, warnings) {
       ? requireName(context, where, "subtype", subtypeName, SECTOR_SUBTYPE)
       : 0;
     const asteroid = subtype === SECTOR_SUBTYPE.asteroid;
-    if (asteroid && (index !== 0 || source.level === 1 || source.sectors.length < 2)) {
-      fail(context, where, "an asteroid run must be the first sector of a later level with a following sector");
+    if (asteroid && (source.level === 1 || index === source.sectors.length - 1)) {
+      fail(context, where, "an asteroid run requires a later level and a following sector");
+    }
+    if (asteroid && bonusBytes !== undefined) {
+      fail(context, where, "only one asteroid run fits the level bonus descriptor");
     }
     if (!asteroid && raw.bonusPickups !== undefined) {
       fail(context, where, "bonusPickups belong to an asteroid sector");

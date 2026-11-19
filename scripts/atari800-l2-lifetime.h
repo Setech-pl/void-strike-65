@@ -7,17 +7,26 @@ static unsigned dfl2_initializing, dfl2_verified, dfl2_fetches, dfl2_reads, dfl2
 static unsigned dfl2_labels[32], dfl2_overlay, dfl2_exit, dfl2_death, dfl2_prev_sp, dfl2_death_installed;
 static unsigned dfl2_return_pc[256],dfl2_return_op[256];
 static UBYTE dfl2_bmask[65536],dfl2_boss[65536],dfl2_dmask[65536],dfl2_death_image[65536],dfl2_image[1792];
+static unsigned dfl2_dock_site[4], dfl2_dock_target[4], dfl2_dock_handoff, dfl2_dock_descriptor;
+static unsigned dfl2_dock_requested, dfl2_dock_checked;
 
 static void dfl2_init(void)
 {
     const char *out=getenv("DFTRACE_L2_LIFETIME"), *source=getenv("DFTRACE_L2_OWNERSHIP");
-    FILE *f; UBYTE header[64]; unsigned i;
+    FILE *f; UBYTE header[64], dock[20]; unsigned i;
     if(out==NULL)return;
     if(source==NULL || (f=fopen(source,"rb"))==NULL){fprintf(stderr,"L2 lifetime requires ownership images\n");exit(2);}
     if(fread(header,1,64,f)!=64 || fread(dfl2_bmask,1,65536,f)!=65536 ||
        fread(dfl2_boss,1,65536,f)!=65536 || fread(dfl2_dmask,1,65536,f)!=65536 ||
-       fread(dfl2_death_image,1,65536,f)!=65536 || fread(dfl2_image,1,1792,f)!=1792){fprintf(stderr,"L2 ownership file truncated\n");exit(2);}
+       fread(dfl2_death_image,1,65536,f)!=65536 || fread(dfl2_image,1,1792,f)!=1792 ||
+       fread(dock,1,sizeof(dock),f)!=sizeof(dock)){fprintf(stderr,"L2 ownership file truncated\n");exit(2);}
     fclose(f);for(i=0;i<32;++i)dfl2_labels[i]=header[2*i]|((unsigned)header[2*i+1]<<8);
+    for(i=0;i<4u;++i){
+        dfl2_dock_site[i]=dock[4*i]|((unsigned)dock[4*i+1]<<8);
+        dfl2_dock_target[i]=dock[4*i+2]|((unsigned)dock[4*i+3]<<8);
+    }
+    dfl2_dock_handoff=dock[16]|((unsigned)dock[17]<<8);
+    dfl2_dock_descriptor=dock[18]|((unsigned)dock[19]<<8);
     dfl2_file=fopen(out,"w");if(dfl2_file==NULL){perror("L2 lifetime");exit(2);}dfl2_enabled=1;
     fprintf(dfl2_file,"{\"event\":\"observer\",\"coverage\":\"all CPU fetches and byte/word data reads; every source address\",\"diagnostic_only\":true,\"guest_code_bytes\":0,\"guest_state_writes\":0}\n");
 }
@@ -61,6 +70,17 @@ static void dfl2_fail(const char *kind,unsigned address,unsigned source)
     fprintf(dfl2_file,"{\"event\":\"stale_access\",\"kind\":\"%s\",\"host\":%u,\"pc\":%u,\"address\":%u,\"previous\":%u,\"valid\":%u}\n",
         kind,(unsigned)Atari800_nframes,source,address,dfl2_prev,MEMORY_mem[0x86b3]);fflush(dfl2_file);exit(2);
 }
+static void dfl2_check_dock_site(unsigned index)
+{
+    unsigned pc=dfl2_dock_site[index], offset=pc-0x1900u;
+    unsigned opcode=dfl2_image[offset], target=dfl2_image[offset+1u]|((unsigned)dfl2_image[offset+2u]<<8);
+    if(dfl2_dock_checked){
+        if(index==0u)opcode=0x4cu; /* Dock boundary replaces LDA abs,Y with JMP abs. */
+        target=dfl2_dock_target[index];
+    }
+    if(MEMORY_mem[pc]!=opcode || MEMORY_mem[pc+1u]!=(target&255u) || MEMORY_mem[pc+2u]!=(target>>8))
+        dfl2_fail("foreign_dock_veneer",pc,pc);
+}
 static void dftrace_l2_access(unsigned address)
 {
     if(!dfl2_enabled||!dfl2_active||address<0x1900u||address>=0x2000u)return;
@@ -85,6 +105,7 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
     if(!initialized){initialized=1;dfl2_init();}if(!dfl2_enabled)return;
     dfl2_pc=pc;valid=dfl2_labels[8]?MEMORY_mem[0x86b3]:0;
     if(pc==dfl2_labels[1]){dfl2_active=0;dfl2_verified=0;dfl2_initializing=0;dfl2_loaded=0;dfl2_overlay=0;dfl2_death_installed=0;dfl2_exit=0;memset(dfl2_return_op,0,sizeof(dfl2_return_op));
+        dfl2_dock_requested=0;dfl2_dock_checked=0;
         fprintf(dfl2_file,"{\"event\":\"cold_or_reset_start\",\"host\":%u}\n",(unsigned)Atari800_nframes);}
     if(pc==dfl2_labels[0]){
         if(dfl2_labels[8] && (valid || MEMORY_mem[0x86b4] || MEMORY_mem[0x5ef0]!=0x14 || MEMORY_mem[0x5ef1]!=0x31))dfl2_fail("reset_state",0x86b3,pc);
@@ -97,6 +118,7 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
         if(dfl2_exit>=2u)dfl2_overlay=0;
         if(dfl2_exit&&dfl2_labels[8]&&valid)dfl2_fail("exit_still_valid",0x86b3,pc);
         if(x==11u){dfl2_overlay=0;dfl2_loaded=1;dfl2_verified=0;dfl2_initializing=0;
+            dfl2_dock_requested=0;dfl2_dock_checked=0;
             fprintf(dfl2_file,"{\"event\":\"l2_reload_begin\",\"host\":%u}\n",(unsigned)Atari800_nframes);}
         if(x==12u) {cc2_loading=1;cc2_load_host=(unsigned)Atari800_nframes;cc2_load_clock=ANTIC_CPU_CLOCK;}
         dfl2_exit=0;
@@ -104,6 +126,8 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
     if(dfl2_labels[8] && pc==0x1900u && dfl2_loaded && !valid){
         if(memcmp(&MEMORY_mem[0x1900],dfl2_image,1792)!=0)dfl2_fail("partial_l2_execution",pc,pc);
         dfl2_initializing=1;dfl2_verified=1;dfl2_loaded=0;
+        /* Attract temporarily clears the descriptor for this checked init. */
+        dfl2_dock_requested=dfl2_dock_descriptor && (MEMORY_mem[dfl2_dock_descriptor]&15u);
         fprintf(dfl2_file,"{\"event\":\"checked_l2_init\",\"host\":%u}\n",(unsigned)Atari800_nframes);
     }
     if(valid && cc2_loading) {
@@ -111,7 +135,14 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
             (unsigned)Atari800_nframes-cc2_load_host,(unsigned long long)(ANTIC_CPU_CLOCK-cc2_load_clock));
         cc2_loading=0;
     }
-    if(valid)dfl2_initializing=0;
+    if(dfl2_initializing && dfl2_dock_requested && dfl2_prev==dfl2_dock_handoff &&
+       pc==(dfl2_image[dfl2_dock_handoff-0x1900u+1u]|((unsigned)dfl2_image[dfl2_dock_handoff-0x1900u+2u]<<8)))
+        dfl2_dock_checked=1;
+    if(valid && dfl2_initializing){
+        if(dfl2_dock_requested!=dfl2_dock_checked)dfl2_fail("dock_handoff_missing",dfl2_dock_handoff,pc);
+        if(dfl2_dock_handoff)for(i=0;i<4u;++i)dfl2_check_dock_site(i);
+        dfl2_initializing=0;
+    }
     if(dfl2_overlay&&pc==0x1000u&&memcmp(&MEMORY_mem[0x1000u],&dfl2_death_image[0x1000u],16u)==0)dfl2_death_installed=1;
     /* Prove resident RTS/RTI returns into slot D from the saved stack edge. */
     if(dfl2_active && dfl2_prev>=0x1900u&&dfl2_prev<0x2000u && (pc<0x1900u||pc>=0x2000u)) {
@@ -125,7 +156,11 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
     }
     if(dfl2_active && pc>=0x1900u&&pc<0x2000u){
         ++dfl2_fetches;
-        if(valid&&dfl2_verified){if(MEMORY_mem[pc]!=dfl2_image[pc-0x1900u])dfl2_fail("foreign_l2_opcode",pc,pc);}
+        if(valid&&dfl2_verified){
+            for(i=0;i<4u && pc!=dfl2_dock_site[i];++i){}
+            if(i<4u)dfl2_check_dock_site(i);
+            else if(MEMORY_mem[pc]!=dfl2_image[pc-0x1900u])dfl2_fail("foreign_l2_opcode",pc,pc);
+        }
         else if(dfl2_initializing){if(MEMORY_mem[pc]!=dfl2_image[pc-0x1900u])dfl2_fail("foreign_init_opcode",pc,pc);}
         else if(!dfl2_installed_source(pc) || (!dfl2_installed_source(dfl2_prev)&&!returning))dfl2_fail("fetch",pc,dfl2_prev);
     }

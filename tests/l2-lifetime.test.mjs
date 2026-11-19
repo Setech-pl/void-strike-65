@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {runBossEntry,bossGateMemory,label,call,word,buildPath,cpuOver,Drive,runUntil} from './boss-harness.mjs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import {runBossEntry,bossGateMemory,label,call,word,buildPath,cpuOver,Drive,runUntil,readLabels,manifest,root} from './boss-harness.mjs';
 import {Nmos6502} from '../scripts/nmos6502.mjs';
 import {writeOwnershipImages} from '../scripts/l2-observer-images.mjs';
 const images=await writeOwnershipImages(buildPath(''));
@@ -108,4 +110,97 @@ test('L2 lifetime: unchecked START GAME routes to the checked reader before any 
  const result=call(m,main('start_gameplay'),{stopAt:[0xa000]});
  assert.equal(result.pc,0xa000);assert.equal(m[0x86b3],0);
  assert.equal(word(m,main('profile_after_player')+1),main('integration_update_enemy'));
+});
+
+test('L2 dock metadata identifies the linked handoff and four veneer operands', () => {
+  const { handoff, descriptor, veneers } = images.dock;
+  const l2 = readLabels('l2.lbl'), dock = readLabels('repair-dock.lbl');
+  assert.equal(descriptor, manifest.repairDock.descriptorAddress);
+  assert.deepEqual([...images.l2.subarray(handoff - 0x1900, handoff - 0x1900 + 3)],
+    [0x4c, dock.get('dock_install') & 255, dock.get('dock_install') >> 8]);
+  assert.deepEqual(veneers, [
+    [l2.get('l2_dock_boundary'), dock.get('dock_boundary')],
+    [l2.get('l2_enter_call'), dock.get('dock_enter')],
+    [l2.get('l2_draw_call'), dock.get('dock_row')],
+    [0x191c, dock.get('dock_leave')],
+  ]);
+  assert.equal(images.l2.readUInt16LE(0x1d), l2.get('l2_space'));
+});
+
+function dockInstallSnapshots(withDock) {
+  const memory = bossGateMemory();
+  const { descriptor, handoff } = images.dock;
+  assert.ok(memory[descriptor] & 15, 'level 1 requests the dock');
+  if (!withDock) memory[descriptor] = 0; // Attract's temporarily cleared descriptor
+  memory.set(images.l2, 0x1900); // The checked reload replaces any earlier veneers.
+  memory[0x86b3] = memory[0x86b4] = 0;
+  const cpu = cpuOver(new Drive(), memory);
+  const snapshot = (pc, x = cpu.x) => {
+    const registers = Buffer.from([pc & 255, pc >> 8, x, cpu.sp]);
+    return Buffer.concat([registers, memory]);
+  };
+  // The linked fixture starts after boot. Seed the observer at the existing
+  // boot-ready and L2 read boundaries before executing the checked INIT.
+  memory.set([0x14, 0x31], 0x5ef0);
+  const boot = snapshot(images.fields[0]);
+  const reload = snapshot(images.fields[5], 11);
+  cpu.push(0x7f);
+  cpu.push(0xfe);
+  cpu.pc = 0x1900;
+  const init = snapshot(cpu.pc);
+  let install, armed;
+  runUntil(cpu, { returned: 0x7fff }, { watch: pc => {
+    if (pc === handoff) install = snapshot(pc);
+    if (!armed && memory[0x86b3]) armed = snapshot(pc);
+  } });
+  assert.equal(Boolean(install), withDock, 'linked INIT handoff');
+  assert.ok(armed, 'linked INIT publishes validity');
+  return { boot, reload, init, install, armed, snapshot };
+}
+
+test('native L2 observer rejects corrupt and missing dock handoffs and each foreign veneer', t => {
+  const cache = path.join(root, '.cache');
+  fs.mkdirSync(cache, { recursive: true });
+  const scratch = fs.mkdtempSync(path.join(cache, 'l2-dock-observer-'));
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+  const executable = path.join(scratch, process.platform === 'win32' ? 'observer.exe' : 'observer');
+  const compile = spawnSync(process.env.CC ?? 'cc',
+    ['-std=c99', path.join(root, 'tests/fixtures/l2-dock-observer.c'), '-o', executable],
+    { encoding: 'utf8' });
+  if (compile.error?.code === 'ENOENT') return t.skip('native C compiler unavailable');
+  assert.ifError(compile.error);
+  assert.equal(compile.status, 0, compile.stderr);
+
+  const valid = dockInstallSnapshots(true);
+  const noDock = dockInstallSnapshots(false);
+  const { boot, reload, init, install, armed } = valid;
+  const { handoff, veneers } = images.dock;
+  const input = path.join(scratch, 'instructions.bin'), output = path.join(scratch, 'trace.jsonl');
+  const check = (frames, kind, address) => {
+    fs.writeFileSync(input, Buffer.concat(frames));
+    const run = spawnSync(executable, [input], {
+      encoding: 'utf8',
+      env: { ...process.env, DFTRACE_L2_LIFETIME: output, DFTRACE_L2_OWNERSHIP: images.out },
+    });
+    assert.ifError(run.error);
+    const events = fs.readFileSync(output, 'utf8').trim().split('\n').map(JSON.parse);
+    const stale = events.filter(({ event }) => event === 'stale_access');
+    assert.equal(run.status, kind ? 2 : 0, run.stderr || JSON.stringify(stale));
+    assert.deepEqual(stale.map(({ kind, address }) => [kind, address]), kind ? [[kind, address]] : []);
+    assert.ok(events.some(({ event }) => event === 'checked_l2_init'));
+  };
+  const corrupt = (frame, address) => {
+    const changed = Buffer.from(frame);
+    changed[4 + address] ^= 1; // skip the captured PC, X and SP
+    return changed;
+  };
+  check([boot, reload, init, install, armed], null);
+  check([boot, reload, init, install, armed, noDock.reload, noDock.init, noDock.armed], null);
+  check([boot, reload, init, corrupt(install, handoff + 1)], 'foreign_dock_handoff', handoff);
+  check([boot, reload, init, armed], 'dock_handoff_missing', handoff);
+  for (const [site] of veneers) {
+    check([boot, reload, init, install, corrupt(armed, site + 1)], 'foreign_dock_veneer', site);
+    check([boot, reload, init, install, armed, corrupt(valid.snapshot(site), site)],
+      'foreign_dock_veneer', site);
+  }
 });

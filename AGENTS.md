@@ -186,7 +186,9 @@ workflow documents.
   report the A/B/C diff against `main`, matched by test name and first failing
   assertion: **A** = failures shared with `main`, **B** = task-only failures,
   **C** = failures on `main` cleared by the task. **B must be empty** after
-  the self-resolved cases below are corrected and audited.
+  the self-resolved cases below are corrected and audited. Bind the audit to
+  a saved raw full `npm test` log from the exact final HEAD. Record suite
+  totals and file-load errors alongside the assertion comparison.
 * The owner smokes the delivered play ATRs before merging. Only the owner
   records smoke acceptance.
 * When the task touches rendering, shots, scrolling, capital or the scheduler,

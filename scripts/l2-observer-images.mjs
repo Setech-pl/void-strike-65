@@ -39,25 +39,29 @@ export async function writeOwnershipImages(build='build') {
   moving.forEach((pc,i)=>header.writeUInt16LE(pc,(28+i)*2));
   const l2=h.manifest.l2?fs.readFileSync(path.join(dir,'l2.bin')):Buffer.alloc(1792);
   const dock = Buffer.alloc(20);
+  let dockMetadata = null;
   if (h.manifest.repairDock) {
     const labels = file => parseViceLabels(fs.readFileSync(path.join(dir, file), 'utf8'));
     const l2Labels = labels('l2.lbl'), dockLabels = labels('repair-dock.lbl');
-    const sites = [
-      l2Labels.get('l2_dock_boundary'), dockLabels.get('dock_boundary'),
-      l2Labels.get('l2_enter_call'), dockLabels.get('dock_enter'),
-      l2Labels.get('l2_draw_call'), dockLabels.get('dock_row'),
-      l2Labels.get('l2_start') + 0x1c, dockLabels.get('dock_leave'), // L2_SPACE ABI
-      l2Labels.get('l2_end') - 3, h.manifest.repairDock.descriptorAddress,
+    const veneers = [
+      [l2Labels.get('l2_dock_boundary'), dockLabels.get('dock_boundary')],
+      [l2Labels.get('l2_enter_call'), dockLabels.get('dock_enter')],
+      [l2Labels.get('l2_draw_call'), dockLabels.get('dock_row')],
+      [l2Labels.get('l2_start') + 0x1c, dockLabels.get('dock_leave')], // L2_SPACE ABI
     ];
+    const handoff = l2Labels.get('l2_end') - 3;
+    const descriptor = h.manifest.repairDock.descriptorAddress;
+    const sites = [...veneers.flat(), handoff, descriptor];
     const install = dockLabels.get('dock_install');
     if (sites.some(value => !Number.isInteger(value)) ||
-        l2[sites[8] - 0x1900] !== 0x4c || l2.readUInt16LE(sites[8] - 0x1900 + 1) !== install) {
+        l2[handoff - 0x1900] !== 0x4c || l2.readUInt16LE(handoff - 0x1900 + 1) !== install) {
       throw Error('Cannot derive checked dock handoff from the linked L2 image');
     }
     sites.forEach((value, index) => dock.writeUInt16LE(value, 2 * index));
+    dockMetadata = { veneers, handoff, descriptor };
   }
   const out=path.join(dir,'l2-ownership.bin');fs.writeFileSync(out,Buffer.concat([header,bm,boss,dm,death,l2,dock]));
-  console.log(out);return {out,boss,death,bossMask:bm,deathMask:dm,l2,fields};
+  console.log(out);return {out,boss,death,bossMask:bm,deathMask:dm,l2,fields,dock:dockMetadata};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===new URL(import.meta.url).pathname)
   await writeOwnershipImages(process.argv[2]??'build');

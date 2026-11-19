@@ -566,9 +566,9 @@ function parseConstants(source) {
   for (const rawLine of source.split(/\r?\n/)) {
     const line = stripComment(rawLine).trim();
     const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/.exec(line);
-    // `name = *` and `name = *+n` are addresses of the assembly position (M5b-S3
-    // names two patched operands that way), not constants a preview can know.
-    if (match && !/^\*\s*([+-].*)?$/.test(match[2].trim())) {
+    // The current position and ca65 unnamed labels depend on assembly layout.
+    // Leave their aliases unresolved in the static graphics reader.
+    if (match && !/^(?:\*|:(?:\++|-+))\s*(?:[+-].*)?$/.test(match[2].trim())) {
       pending.push({ name: match[1], expression: match[2] });
     }
   }

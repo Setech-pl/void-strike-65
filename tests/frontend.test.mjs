@@ -120,7 +120,7 @@ test("UP and DOWN move once per neutral release and wrap at both bounds", () => 
   );
 });
 
-test("an idle main menu has no path to gameplay without a gated FIRE event", () => {
+test("manual START GAME requires a gated FIRE event", () => {
   assert.doesNotMatch(routine("frontend_loop"), /SECTOR_READER_ENTRY|start_gameplay|main_loop/);
   // Roadmap 4.3: the gated FIRE now enters the sector reader, which tears the
   // frontend down, shows the loader screen, reads the level and only then

@@ -328,9 +328,9 @@ test("a skip cannot leak into the menu as a START GAME press", () => {
   assert.match(enter, /sta frontend_input_armed[\s\S]+jsr select_frontend_display/);
   const poll = source.slice(source.indexOf("frontend_input_poll:"));
   assert.match(poll.slice(0, 900), /frontend_input_armed/);
-  // 3. The frontend reads STICK0 and TRIG0 only, so SPACE cannot reach the menu
-  //    even as a latched key code; the sector reader's SKSTAT use is serial-bit
-  //    polling with gameplay torn down, not input.
+  // 3. The menu's checked attract tail owns SPACE. The manual START GAME
+  //    dispatcher still reads only stick/FIRE and the selection.
+  assert.match(poll, /^frontend_input_poll:\s+jsr ATTRACT_MENU/);
   for (const routine of ["frontend_input_poll:", "handle_main_menu_input:"]) {
     const body = source.slice(source.indexOf(routine));
     const end = body.slice(4).search(/^\w[\w_]*:/m);

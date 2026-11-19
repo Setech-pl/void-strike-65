@@ -19,10 +19,10 @@ test("the checked attract image fits the post-menu run and pause backing", () =>
   assert.ok(readBuild("l2.bin").subarray(1536).every(byte => byte === 0));
 });
 
-function fixture({ warm = false, sectorOf, onCommand } = {}) {
+function fixture({ warm = false, sectorOf } = {}) {
   const memory = bossGateMemory();
   const controls = { key: null, stick: 15, fire: 1, console: 7 };
-  const drive = new Drive({ trig: () => controls.fire, sectorOf, onCommand });
+  const drive = new Drive({ trig: () => controls.fire, sectorOf });
   const cpu = cpuOver(drive, memory);
   const read = cpu.hooks.read;
   cpu.hooks.read = address => {
@@ -134,6 +134,29 @@ test("each live input source cancels before the next simulation or pause", () =>
     assert.deepEqual(f.puts, []);
     assert.equal(f.memory[0x86b3], 0);
   }
+});
+
+test("an OPTION press after the live sample cannot reach pause or its backup", () => {
+  const f = fixture({ warm: true });
+  assert.equal(f.launch(), "play");
+  assert.equal(f.frame(), "simulate");
+  f.controls.console = 3;
+  assert.equal(runUntil(f.cpu, { ...f.stops, active: main("main_loop_active") }), "active");
+  assert.equal(f.frame(), "menu");
+});
+
+test("a released input pulse during checked setup still cancels", () => {
+  const f = fixture();
+  const start = manifest.campaign.module.startSector;
+  f.drive.onCommand = sector => {
+    if (sector === start) f.controls.stick = 14;
+    if (sector === start + 1) f.controls.stick = 15;
+  };
+  assert.equal(f.launch(), "menu");
+  assert.equal(f.memory[reader("sr_summary_resident")], 1);
+  assert.ok(!f.drive.readSectors.includes(manifest.sectorReader.levels[0].startSector));
+  assert.equal(f.memory[menu.get("attract_menu_key")], 0x80);
+  assert.deepEqual(f.puts, []);
 });
 
 test("a corrupted or short attract read leaves the resident menu usable and suppresses retries", () => {

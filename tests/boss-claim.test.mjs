@@ -76,7 +76,7 @@ test("Q-B5 and Q7: the boss claims $0C00-$1FFF - charset, slot C, scratch, slot 
   assert.ok(boss.slotD.bytes > 0 && boss.slotD.bytes <= BOSS_SLOT_D_BYTES);
 });
 
-test("no segment of any link reaches $0C00-$1FFF except the boss's own homes; only slot D's reach $1900-$1FFF", () => {
+test("only declared phase-exclusive segments reach the boss low-RAM claim", () => {
   let bossSegments = 0;
   for (const file of fs.readdirSync(path.join(root, "build")).filter((name) => name.endsWith(".map"))) {
     const text = fs.readFileSync(path.join(root, "build", file), "utf8");
@@ -91,6 +91,11 @@ test("no segment of any link reaches $0C00-$1FFF except the boss's own homes; on
       // L1's checked menu run is phase-exclusive with every boss image.
       const menuHome = file === "void-strike-65.map" && name === "MENU_OVERLAY";
       if (menuHome) assert.deepEqual([from, to], [0x0c00, 0x1118]);
+      const attractMenuHome = file === "attract-menu.map" && name === "ATTRACT_MENU";
+      if (attractMenuHome) {
+        assert.equal(from, 0x1118);
+        assert.ok(inside(from, to, [0x1118, 0x1180]));
+      }
       const contentHome = ["content-module.map", "encounter-director.map"].includes(file) &&
         ["CONTENT_HEADER", "CONTENT_CODE", "CONTENT_DATA"].includes(name) && inside(from,to,[0x1180,0x1900]);
       const l2Home = file === "l2.map" && name === "L2" && inside(from,to,SLOT_D);
@@ -99,7 +104,7 @@ test("no segment of any link reaches $0C00-$1FFF except the boss's own homes; on
       assert.ok(!overlaps(from, to, SLOT_D) || deathHome || l2Home || m3Home || (file === "boss.map" && BOSS_HOMES[name] === SLOT_D),
         `${file}: ${name} $${start}-$${end} reaches $1900-$1FFF`);
       if (!overlaps(from, to, [BOSS_CLAIM.start, BOSS_CLAIM.endExclusive])) continue;
-      assert.ok(contentHome || menuHome || deathHome || l2Home || m3Home || (file === "boss.map" && BOSS_HOMES[name] && inside(from, to, BOSS_HOMES[name])),
+      assert.ok(contentHome || menuHome || attractMenuHome || deathHome || l2Home || m3Home || (file === "boss.map" && BOSS_HOMES[name] && inside(from, to, BOSS_HOMES[name])),
         `${file}: ${name} $${start}-$${end} reaches the boss's $0C00-$1FFF`);
       bossSegments += 1;
     }
@@ -107,7 +112,7 @@ test("no segment of any link reaches $0C00-$1FFF except the boss's own homes; on
   assert.ok(bossSegments >= 3, "slot C's code and the scratch page link into the claim");
 });
 
-test("no cfg memory area reaches the claim except boss.cfg's slot C, scratch and slot D", () => {
+test("only declared phase-exclusive cfg areas reach the boss low-RAM claim", () => {
   const found = [];
   for (const file of fs.readdirSync(path.join(root, "cfg"))) {
     const text = fs.readFileSync(path.join(root, "cfg", file), "utf8");
@@ -118,6 +123,8 @@ test("no cfg memory area reaches the claim except boss.cfg's slot C, scratch and
       const deathHomes = { CODE: [0x1000,0x1e00], BUFFER: [0x1e00,0x2000] };
       const menuHome = file === "atari-boot.cfg" && name === "MENU_OVERLAY_RAM";
       if (menuHome) assert.deepEqual([from, to], [0x0c00, 0x1180]);
+      const attractMenuHome = file === "attract-menu.cfg" && name === "MENU_TAIL";
+      if (attractMenuHome) assert.deepEqual([from, to], [0x1118, 0x1180]);
       const contentHome = file === "encounter-director.cfg" && name === "CONTENT_RAM";
       if (contentHome) assert.deepEqual([from,to],[0x1180,0x1900]);
       const l2Home = file === "l2.cfg" && name === "L2_RAM" && inside(from,to,SLOT_D);
@@ -127,12 +134,12 @@ test("no cfg memory area reaches the claim except boss.cfg's slot C, scratch and
       assert.ok(!overlaps(from, to, SLOT_D) || deathHome || l2Home || m3Home || (file === "boss.cfg" && name === "BOSS_SLOT_D_RAM"),
         `cfg/${file}: ${name} reaches $1900-$1FFF`);
       if (!overlaps(from, to, [BOSS_CLAIM.start, BOSS_CLAIM.endExclusive])) continue;
-      assert.ok(contentHome || menuHome || deathHome || l2Home || m3Home || (file === "boss.cfg" && CFG_HOMES[name] && inside(from, to, CFG_HOMES[name])),
+      assert.ok(contentHome || menuHome || attractMenuHome || deathHome || l2Home || m3Home || (file === "boss.cfg" && CFG_HOMES[name] && inside(from, to, CFG_HOMES[name])),
         `cfg/${file}: ${name} reaches the boss's $0C00-$1FFF`);
       found.push(name);
     }
   }
-  assert.deepEqual(found.sort(), ["BOSS_BANNER_RAM", "BOSS_SCRATCH_RAM", "BOSS_SLOT_C_RAM", "BOSS_SLOT_D_RAM", "BUFFER", "CODE", "CONTENT_RAM", "L2_RAM", "M3_L2_RAM", "MENU_OVERLAY_RAM"]);
+  assert.deepEqual(found.sort(), ["BOSS_BANNER_RAM", "BOSS_SCRATCH_RAM", "BOSS_SLOT_C_RAM", "BOSS_SLOT_D_RAM", "BUFFER", "CODE", "CONTENT_RAM", "L2_RAM", "M3_L2_RAM", "MENU_OVERLAY_RAM", "MENU_TAIL"]);
 });
 
 test("the boot path and the runtime ranges stay out of $0C00-$1FFF", () => {

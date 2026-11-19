@@ -1857,6 +1857,47 @@ test("player hits retain only the PlayerFighter and damage flash, never a world-
   }
 });
 
+test("capital hull hits use the character explosion alone and restore its backing on expiry", () => {
+  const explosion = asset.broadside.capitalExplosion;
+  for (const owner of [0, 1]) {
+    const { memory, slotState, constants } = prepareAssembledCapitalPlayerContact({
+      owner, shellX: owner === 0 ? 162 : 86,
+    });
+    runAssembledRoutine(memory, "clear_pmg");
+    const target = owner ^ 1;
+    const row = labels.get("PLAYFIELD_BROAD_ROW");
+    memory[row] = 9;
+    runAssembledRoutine(memory, "set_broadside_row_ptr");
+    const screen = canonicalPlayfield.ringBufferAddress + 7 * 40;
+    const backing = memory.subarray(screen, screen + 3 * 40);
+    for (let offset = 0; offset < backing.length; offset += 40) {
+      const first = target === 0 ? 0 : 31;
+      backing.fill(target === 0 ? 59 : 59 | 0x80, offset + first, offset + first + 9);
+    }
+    const before = Uint8Array.from(backing);
+    runAssembledRoutine(memory, "render_capital_shell_overlays");
+    runAssembledRoutine(memory, "update_broadside");
+    assert.equal(memory[slotState], BROADSIDE_STATES.IMPACT);
+    assert.equal(memory[constants.get("BROAD_ALLIED_HITS") + target], 1);
+    const timer = labels.get("CAPITAL_EXPLOSION_TIMER") + target;
+    assert.equal(memory[timer], explosion.durationFrames);
+    assert.deepEqual(backing, before, "bolt backing is restored before the explosion is published");
+    assert.deepEqual(capitalImpactMissileRows(memory), [], "hull impact must not paint a solid missile span");
+
+    const centre = 40 + (target === 0 ? 6 : 33);
+    for (let frame = 0; frame < explosion.durationFrames; frame++) {
+      runAssembledRoutine(memory, "render_capital_explosions");
+      if (frame === 0) assert.equal(backing[centre], explosion.phaseBytes[4], "ANTIC core uses its authored bank");
+      runAssembledRoutine(memory, "tick_capital_explosions");
+      assert.deepEqual(backing, before, `frame ${frame}: restore every affected hull cell`);
+      runAssembledRoutine(memory, "update_broadside");
+      assert.deepEqual(capitalImpactMissileRows(memory), [], `frame ${frame}: no impact blink`);
+    }
+    assert.equal(memory[timer], 0);
+    assert.equal(memory[slotState], BROADSIDE_STATES.FREE);
+  }
+});
+
 test("capital-shell impact obeys cooldown, respawn invulnerability, release, and simultaneous latch", () => {
   for (const owner of [0, 1]) {
     const blocked = prepareAssembledCapitalPlayerContact({

@@ -8639,19 +8639,13 @@ update_broadside:
     ; Opposite-owner capital shells share only the painter's z-order. They do
     ; not collide, change lifecycle, or suppress either slot's world targets.
     jmp @world_targets
-; A player hit already owns the full-frame PlayerFighter damage flash. Keep the
-; canonical FLYING->IMPACT timer without drawing the world-space PMG square
-; retained for hull/fighter impacts.
-@player_impact:
+; Player hits and hull hits already have their own visible feedback.
+@quiet_impact:
     lda #BROAD_IMPACT
     sta BROAD_STATE,x
     lda #BROADSIDE_IMPACT_FRAMES
     sta BROAD_TIMER,x
     rts
-    ; Two of these three bytes pay for the bounded hull-edge scan in
-    ; broadside_hits_opposite_hull below (plasma FX, docs/plans/plasma-fx.md
-    ; §11), so every BROADSIDE address after that routine stays put.
-    .res 1,$00                  ; preserve reviewed BROADSIDE entry addresses
 @world_targets:
     jsr capital_shell_collision_flags
     lda BROAD_COLLISION,x
@@ -8669,7 +8663,7 @@ update_broadside:
     lda BROAD_COLLISION,x
     and #$01                    ; Hostile shell reaches the PlayerFighter first
     beq @hull
-    jsr @player_impact
+    jsr @quiet_impact
     jsr apply_broadside_player_damage
     jmp @next
 @hull:
@@ -8678,7 +8672,10 @@ update_broadside:
     jsr count_broadside_hull_hit
     jsr begin_capital_hull_explosion
     jsr play_capital_explosion_sound
-    jsr begin_broadside_impact
+    ; No fighter collision was found, so $00 becomes the hull marker $FF.
+    ; The ANTIC explosion owns the hit feedback, including its own backing.
+    dec BROAD_COLLISION,x
+    jsr @quiet_impact
     jmp @next
 @offscreen:
     lda BROAD_X,x
@@ -8694,9 +8691,8 @@ update_broadside:
 @impact:
     dec BROAD_TIMER,x
     beq @free
-    lda BROAD_COLLISION,x        ; player damage already owns the feedback
-    lsr
-    bcs @next                    ; never paint its world-space PMG square
+    lda BROAD_COLLISION,x        ; quiet hit has no PMG span for erase to clear
+    bne @next                    ; player $01 or hull $FF
     lda BROAD_TIMER,x
     and #$01                    ; bounded blink reuses the same missile slot
     beq @next
@@ -8711,7 +8707,6 @@ update_broadside:
     jsr schedule_broadside
 @done:
     rts
-    nop
     nop                         ; preserve the fixed BROADSIDE layout
 
 schedule_broadside:

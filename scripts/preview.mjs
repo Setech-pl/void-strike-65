@@ -560,15 +560,16 @@ export function evaluateExpression(expression, constants) {
   return value;
 }
 
-function parseConstants(source) {
+export function parseConstants(source) {
   source = expandDefines(source);
   const pending = [];
   for (const rawLine of source.split(/\r?\n/)) {
     const line = stripComment(rawLine).trim();
     const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/.exec(line);
-    // The current position and ca65 unnamed labels depend on assembly layout.
-    // Leave their aliases unresolved in the static graphics reader.
-    if (match && !/^(?:\*|:(?:\++|-+))\s*(?:[+-].*)?$/.test(match[2].trim())) {
+    // The current PC and unnamed labels need the linker, including when
+    // wrapped by an address-byte operator or parentheses. A binary * still
+    // belongs to the static expression evaluator.
+    if (match && !/:[+-]+|(?:^|[()+\-/|&<>])\s*\*/.test(match[2].trim())) {
       pending.push({ name: match[1], expression: match[2] });
     }
   }

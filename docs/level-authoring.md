@@ -15,18 +15,31 @@ frozen at step 1 and no step since has changed it.
 
 | Command | What it does |
 | --- | --- |
-| `npm run levels:check` | validates every `assets/levels/level-NN.json` and prints one line per file. Under a second; no build. |
-| `npm run levels:preview -- 1` | prints level 1 as a table — sectors, world rows, waves, and the caps the runtime will actually honour after the clamp. |
-| `npm run build` | compiles the authored level into the level image. A level the validator rejects fails the build, not the owner's smoke. The default build carries **level 1 only**. |
-| `npm run level:play -- --level=N[:sector=M]` | the debug route (plan §7): a review build of level N, entered at its sector M (zero-based; 0 = the first), into `build/level-N-sM/`. Never `dist/`; no gate consults it. The only way onto a level other than 1 before the campaign exists (roadmap 4.9). |
+| `npm run levels:check` | validates the twelve resolved campaign images, the standalone level sources, and the opt-in late-asteroid fixture. Campaign checks include the terminal boss and its regional escort. |
+| `npm run levels:preview -- 1` | previews the retail level, including campaign additions, under `.cache/level-preview/`. |
+| `npm run levels:preview -- 2 --debug` | previews the standalone M3 pilot in `assets/levels/level-02.json`. An explicit JSON path also selects standalone input. |
+| `npm run build` | compiles the twelve level images and checks the disk and linked byte budgets. |
+| `npm run level:play -- --level=N[:sector=M]` | builds a standalone level at sector M (zero-based) into `build/level-N-sM/`. |
 | `node scripts/level-timeline.mjs --build=build/level-N-s0 --difficulty=0` | runs the level's schedule on the real runtime image (no raster, no cycles) and prints every spawn, the frame and row each sector is entered on, and the peak live Lights per sector. It answers the sizing question below. |
 
 **Sizing a sector.** A wave's `row` is a *not-before* gate: an armed wave holds
 the Director's cursor until it is spent, and only the sector's END can cut a
 wave list. A sector is long enough when its last wave is spent inside it on
 EASY, the slowest stream. Read that off the timeline probe, not off arithmetic.
-Its Lights live exactly 64 frames; in play a Light can live longer, so leave
-headroom in a swarm sector.
+Leave room for the measured no-fire and fast-kill schedules. The compiled
+timeline flags modeled cutoffs for paths and marks unknown archetype lifetimes
+for a native check.
+
+Open `.cache/level-preview/level-1.html` after the retail preview. The page
+shows the sector order, per-level and regional traversal rows, compiled
+WaveDefs, path sketches, island bounds in EASY/NORMAL/HARD, and byte budgets.
+The JSON timeline carries the per-difficulty estimates and chain expansions.
+Use `--out=DIR` for a separate review. Repeat `--timing=REPORT` to attach peak
+cycles and ATR hashes from focused PAL reports. For a PNG contact sheet, repeat
+`--shot=PNG` in the intended order. Atari800 wall traces can capture specific
+host frames via `DFTRACE_SHOT_PREFIX`, `DFTRACE_SHOT_HOSTS`, and
+`DFTRACE_FULL_PAL_SCREENSHOTS=1`. Use the trace CSV to choose a wave tail, a
+capital lane and a boss frame from the replay that produced them.
 
 ## Where the bytes go
 
@@ -122,20 +135,26 @@ A level has 1-10 sectors, played in order.
 | `look.variant` | 0-7 | 0 | capital section variant |
 | `waves` | array | `[]` | 0 waves is legal: a quiet sector |
 
-An `asteroid` run opens a level after level 1 and must have a following
+Use up to one `asteroid` run on a level after level 1, with a following
 sector. Use `hazards.debris: 1`, zero enemy caps and no ordinary waves or
 drops. Its `bonusPickups` array contains one to four `{ row, hpos, type }`
 records in increasing row order. Rows are multiples of eight strictly
 inside the sector and at least 64 rows apart. HPOS is 84–164 and the
-currently supported type is `score`. A missed capsule expires or clears
-at sector exit. The sector does not count as the last ordinary SPACE
-sector for the LIFE fallback.
+currently supported type is `score`. A due record advances even if a pending
+or visible capsule already owns P3. A missed score capsule expires or clears
+at sector exit. The last ordinary SPACE keeps the LIFE fallback when an
+asteroid run follows it.
 
 The build places the records in twelve bytes beginning at `$AD46`, each
 as row divided by eight, HPOS and type. Zero records pad the tail. Campaign
 level 2 uses an `openingSector` in `assets/levels/campaign.json`, prepended
 to the same authored route used before the bonus. M7 owns the final
-asteroid-sector content.
+asteroid-sector content. The authoring smoke build starts level 3 on a short
+approach to the late run. Use
+`node scripts/build.mjs --god-mode --campaign-start=3:sector=5 --m7-late-asteroid`
+and `npm run levels:preview -- 3 --late-fixture`. Start the game and move right
+through the approach so the LIFE capsule stays active at the first score row.
+The next two score capsules use HPOS 92 and 160.
 
 **Capital sectors carry no enemies in 1.0** (owner decision, plan §11 item 1):
 their Light and Heavy ceilings are zero, so `archetypes` must be empty. They
@@ -205,7 +224,10 @@ property on its level entry when several levels reuse the same authored file.
 Optional `"islandRecipe": { "slot": 2, "parts": [...] }` substitutes one
 recipe for that level. Slots are one-based (1–3). Supply six arrays
 `[left, right, edge, fill, motif, last]` with `-5 <= left <= right <= 5`
-and glyph roles 0–9. The checked level install copies 36 bytes into the
+and glyph roles 0–9, or use one of the shared templates from
+`assets/graphics/l2-islands.json`, for example
+`"islandRecipe": { "slot": 2, "template": "module-wreck" }`.
+The checked level install copies 36 bytes into the
 selected L2 recipe before capital entry. The three-slot lookup is shared by
 the row renderer and software contact.
 

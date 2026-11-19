@@ -4,22 +4,6 @@
 .segment "ATTRACT"
 
 attract_start:
-    ; Allow the launch key to remain held until its first release. A different
-    ; key, console button, joystick direction or FIRE is immediately live.
-    jsr attract_live_input
-    bne attract_cancel
-    ldx #0
-    jsr attract_patch_serial
-    jsr attract_load_game
-    php
-    ldx #2
-    jsr attract_patch_serial
-    plp
-    bcs attract_cancel
-    jsr attract_live_input
-    ora attract_interrupted
-    bne attract_cancel
-
     ldx #state_count-1
     ldy #0
 @save:
@@ -37,15 +21,33 @@ attract_start:
     dex
     bpl @save
 
+    ; L2 init caches the scroll rate from this option, before gameplay.
     lda #DIFFICULTY_MEDIUM
     sta DIFFICULTY_SETTING
+
+    ; Allow the launch key to remain held until its first release. A different
+    ; key, console button, joystick direction or FIRE is immediately live.
+    jsr attract_live_input
+    bne attract_cancel
+    ldx #0
+    jsr attract_patch_serial
+    jsr attract_load_game
+    php
+    ldx #2
+    jsr attract_patch_serial
+    plp
+    bcs attract_cancel
+    jsr attract_live_input
+    ora attract_interrupted
+    bne attract_cancel
+
     ldx #0
     jsr attract_patch_game
     jmp start_gameplay
 
 attract_cancel:
     jsr L2_DISARM
-    jmp ATTRACT_MENU_RETURN
+    jmp attract_restore_state
 
 ; Reuse the checked START GAME components with DMA and sound off. A cold
 ; summary install publishes the same flag as START GAME. Warm entry preserves
@@ -182,6 +184,7 @@ attract_exit:
     jsr L2_DISARM
     ldx #2
     jsr attract_patch_game
+attract_restore_state:
     ldx #state_count-1
     ldy #0
 @restore:

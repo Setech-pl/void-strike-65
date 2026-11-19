@@ -730,9 +730,9 @@ Items are label spans from the listings, placed with the link map's per-module o
 | `attract_start` | `$7810` | 75 B | 12.5% | unclassified |
 | `attract_frame` | `$7901` | 72 B | 12.0% | unclassified |
 | `attract_live_input` | `$78BE` | 52 B | 8.7% | player, input and weapons |
-| `attract_exit` | `$7949` | 50 B | 8.3% | frontend and HUD |
 | `attract_patch_game` | `$797B` | 48 B | 8.0% | unclassified |
 | `attract_patch_serial` | `$79AB` | 48 B | 8.0% | unclassified |
+| `attract_restore_state` | `$7954` | 39 B | 6.5% | unclassified |
 | `game_values` | `$79EB` | 32 B | 5.3% | unclassified |
 | `attract_stream` | `$7A4B` | 29 B | 4.8% | unclassified |
 | `state_locations` | `$7A17` | 24 B | 4.0% | unclassified |
@@ -740,11 +740,12 @@ Items are label spans from the listings, placed with the link map's per-module o
 | `attract_init_screen` | `$78F2` | 15 B | 2.5% | unclassified |
 | `attract_saved_state` | `$7A2F` | 12 B | 2.0% | unclassified |
 | `attract_serial_tick` | `$78B3` | 11 B | 1.8% | unclassified |
+| `attract_exit` | `$7949` | 11 B | 1.8% | frontend and HUD |
 | `serial_values` | `$7A0F` | 8 B | 1.3% | unclassified |
 | `attract_cancel` | `$785B` | 6 B | 1.0% | unclassified |
 | 13 smaller items | — | 20 B | 3.3% | — |
 
-By topic: unclassified 82%, player, input and weapons 9%, frontend and HUD 9%, display, PMG and raster 0%.
+By topic: unclassified 89%, player, input and weapons 9%, frontend and HUD 2%, display, PMG and raster 0%.
 
 #### `DEATH_CODE` `$11EC-$194F`, 1,892 B (build/boss-death.map)
 
@@ -1316,7 +1317,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, capital ship 16
 
 | Segment | Size | Name promises | Share of those topics | Dominant topic | Verdict |
 | --- | ---: | --- | ---: | --- | --- |
-| `ATTRACT` | 600 B | placement name | — | unclassified (82%) | not judged |
+| `ATTRACT` | 600 B | placement name | — | unclassified (89%) | not judged |
 | `DEATH_CODE` | 1,892 B | placement name | — | capital ship (72%) | not judged |
 | `BOSS_C_CODE` | 1,276 B | placement name | — | unclassified (89%) | not judged |
 | `BOSS_D_CODE` | 1,684 B | placement name | — | unclassified (83%) | not judged |

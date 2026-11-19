@@ -81,6 +81,8 @@ test("SPACE plays the checked level from cold with the display blanked and no re
   assert.ok(f.drive.readSectors.includes(227), "checked level 1 still installs its dock");
   assert.equal(f.memory[reader("sr_summary_resident")], 1);
   assert.equal(f.memory[main("DIFFICULTY_SETTING")], 1);
+  const normalRates = readLabels("l2.lbl").get("_l2_normal_rates");
+  assert.equal(f.memory[0x86b4], f.memory[normalRates + 1], "NORMAL rate is cached during L2 init");
   assert.deepEqual([...f.memory.slice(0x4016, 0x401a)], [36, 37, 45, 47]);
   assert.equal(f.drive.writes.filter(({ register, value }) => register === 0xd400 && value !== 0).length, 1);
 

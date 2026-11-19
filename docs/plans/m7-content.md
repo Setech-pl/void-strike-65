@@ -457,9 +457,12 @@ The late-asteroid fixture now starts at level 3 sector 3.
   tier rise together. Fight-length targets (M8) are per (boss, tier), not per
   region. `tests/boss-order-scale.test.mjs` and `docs/boss-curve.json` still
   hold the old per-region curve; re-measure them in M8.
-- Level 1 is no longer level-01.json's route: the computed CPU gate replay and
-  the level-one tests use `build/level-1-reference.bin` (the source's own
-  E C S E E E B). Native traces bound to level 1's old order (natural capital
+- Level 1 is no longer level-01.json's route: the computed CPU gate replay,
+  the level-one tests and the runtime harnesses (`installRuntimeSegments`
+  and the harness level pages) use `build/level-1-reference.bin` (the
+  source's own E C S E E E B). The boss gate keeps the built level 1; boss
+  tests pick levels by `bossLevel` (same laser tier) and the boss sector by
+  `builtBossSector`. Native traces bound to level 1's old order (natural capital
   entry, Spread) must be re-checked when level 1 is authored.
 - The review routes `--boss-region=N` ride levels 2 / 7 / 12, keeping each
   boss's old laser tier; debug routes carry no tier (today's boss).

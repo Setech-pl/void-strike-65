@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-18 (M4 campaign session B, initials)
+Last update: 2026-11-19 (M4 and M6 integration)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,61 +20,45 @@ the values below.
 
 ## Checkpoint
 
-### M4 campaign session B, initials — OWNER-SMOKE CANDIDATE
+### v0.5.0 integration — OWNER-SMOKE CANDIDATE
 
-Branch `feat/m4-campaign-initials` over session A (`4cee746`). A final score
-that places in the RAM TOP SCORES table takes three A-Z initials. A last death
-shows GAME OVER as before, and a ranked victory goes there after its results.
-FIRE on GAME OVER opens the TOP SCORES screen. UP/DOWN step the open letter
-with wrap, FIRE confirms it, and a fresh FIRE after the third letter returns to
-the menu. The record is placed once when the run ends, as in v0.4.0. Its
-letters are written in place in row cells 4-6, so rank, score and neighbours
-stay visible. Ties stay in arrival order, zero and too-low scores never open
-the editor, initials survive New Game and RESET clears them with the scores.
-Nothing is written to disk.
+Branch `codex/integration-v050` combines the complete
+[M4 campaign and initials](plans/m4-campaign.md) with the
+[M6 systems](plans/m6-rest.md). START GAME opens level 1 of the 12-level loop.
+Results carry score, lives and the active booster across levels. The three
+region exits call the intermission hook. A ranked finale or last death opens
+RAM TOP SCORES from GAME OVER. UP/DOWN step each letter, FIRE confirms it,
+and a fresh FIRE after the third letter returns to the menu. Initials persist
+through New Game and clear with scores on RESET. The disk BEST record stays
+separate.
 
-The editor is compact ASM in the checked overlay. The plan's C version
-measured 844 B against the 512-B home. The overlay is 468 B code+state below a
-30-B letter table at `$5DE2`, four sectors 628-631 (B: +212 B, plan 209). All
-DFMC records keep their sizes. STARFIELD keeps its 50 B (veneer, letter drawer,
-zero pad), which packs the initial block 12,865 -> 12,854 B, still 101 sectors
-and 213 in total. Native Spread NORMAL peak 30,465 cycles. Placement costs
-683 cycles once on the GAME OVER frame (was 516) and an editor event about
-7.9k cycles on a frontend frame. `--god-mode` builds an owner smoke image under
-`build/god-mode/` with no HULL or life loss; the normal ATR is byte-identical
-with or without it. Play ATRs are under `build/play/vs65-3/`.
+M6 equips the weapon roles, opens level 2 with three +25 asteroid capsules,
+adds a one-use +2 HULL bay on level 1, and plays the checked NORMAL demo on
+SPACE from the menu. The harness verifies the checked dock handoff and its
+lifetime. The [M4 review](reviews/2026-11-18-kimi-m4.md) and
+[M6 review](reviews/2026-11-19-kimi-m6.md) are included. Removing the unreachable
+reader tail saves 6 raw bytes. The carry test now checks both timer bytes
+through the asteroid path. REV-M6-01 goes to M7 tooling validation of the
+island recipe slot. The [M7 plan](plans/m7-content.md) is present for review.
 
-### M4 campaign session A — OWNER-SMOKE CANDIDATE
+Campaign code and state use 467 B at `$5C00`, with 15 B free before the 30-B
+initials table at `$5DE2`. Roles 113/216 B, asteroid bonus 155/156 B, dock
+438/512 B, attract 614/896 B plus 103/104 B in the menu tail. L2 uses all 1,536
+usable bytes and its protected 256 B are clear. Reader 1,528 raw / 1,379
+packed, content 1,906 B, summary 1,792 B and boot 213 sectors. Initial packing
+uses 12,868 B with 60 B free. Real-SIO model cold frontend 1,401/1,402 host
+frames. The remaining recorded test debts for M8 are Spine EASY duration and
+elite (b) no-kill Raider admission.
 
-Branch `codex/m4-campaign-loop` starts from `da5dd58` over the v0.4.0
-candidate. Retail START GAME opens level 1 of the 12-level loop. The four
-three-level groups are Breaker, Citadel, Spine and Bastion. M7 owns authored
-replacement levels. The current results screen carries the run forward after
-fresh FIRE, the three region exits call the intermission hook, and the final
-result ranks the four-digit score and returns to the menu.
+Owner play ATRs are under `build/play/vs65-15/`. The god-mode image preserves
+HULL and lives for the 12-level finale smoke. Runtime release evidence is
+pending. **NEXT TASK: owner smoke and merge.**
 
-The checked campaign module fits 256 B at `$5C00`. Reader 1,534 raw / 1,384
-packed, content 1,906 B, summary 1,792 B and boot 213 sectors. The measured
-real-SIO cold frontend poll is 1,401 host frames. Native Spread NORMAL and
-capital-960 peak at 30,465 and 31,161 cycles. Natural 1→2 peaks at 31,077
-and its first installed gameplay frame is 27,437. The EASY four-Light
-control peaks at 32,192, within the 32,568 hard gate. Focused boss wins reach
-4, 7, 10 and the victory prompt from 12. The full test audit is A2/B0/C0
-after focused repairs and reruns. Both shared failures are recorded for M8.
-Release evidence is pending.
+### v0.4.0 milestone — historical verification baseline
 
-Owner play ATRs are under `build/play/vs65-2/`. The short routes were built
-with `--campaign-start=N:sector=6` for N=3,6,9,12. Next task is owner smoke,
-then session B after acceptance. See [M4 step A](plans/m4-campaign.md#5-implementation-and-verification).
-
-### v0.4.0 milestone — uncommitted release preparation; owner smoke pending
-
-Milestone verification is complete on `codex/v0.4.0-milestone`, based on main
-`094eeab`. Strict release and release binding PASS; version 0.4.0 ATR SHA-256
-`9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5`.
-Git metadata writes remain sandbox-blocked. No commit, merge, tag, push or
-publication occurred; neither owner acceptance nor a committed candidate is
-claimed.
+Milestone verification is recorded at `48996f9` on `codex/v0.4.0-milestone`,
+based on main `094eeab`. Strict release and release binding passed for its ATR
+SHA-256 `9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5`.
 
 Owner continuation, 2026-11-02: the single bounded boot-packing attempt succeeded.
 The existing LZ decoder packs the unchanged reader 1512→1329 B; its record 12→11

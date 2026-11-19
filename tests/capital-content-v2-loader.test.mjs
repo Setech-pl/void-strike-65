@@ -13,9 +13,11 @@ for(const corrupt of [false,true])test(`content checked load ${corrupt?'rejects 
  const end=runUntil(cpu,{armed:space,rejected:0x0300});
  assert.equal(end,corrupt?'rejected':'armed');assert.equal(memory[0x86b3],corrupt?0:1);
  if(corrupt)assert.equal(cpu.p&1,1,'a failed check must return carry set');
- const { startSector, sectors } = manifest.weaponRoles;
  const reads = Array.from({length:content.sectors},(_,i)=>content.startSector+i);
- if(!corrupt)reads.push(...Array.from({length:sectors},(_,i)=>startSector+i));
+ // The level 1 fixture binds a dock after the content and fighter checks.
+ if(!corrupt) for(const { startSector, sectors } of [manifest.weaponRoles, manifest.repairDock]){
+  reads.push(...Array.from({length:sectors},(_,i)=>startSector+i));
+ }
  assert.deepEqual(drive.readSectors,reads);
 });
 test('content call requires loaded validity and GAMEPLAY for every byte-valued phase',()=>{

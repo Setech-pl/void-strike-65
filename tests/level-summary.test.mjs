@@ -68,10 +68,11 @@ const main = (name) => {
   return address;
 };
 
-// §BW + capital content: checked L2/content reloads follow the level, even on cache hits.
+// Level 1 rereads the checked phase modules, including its dock, on cache hits.
 const checkedReloadSectors = () => [
   ...manifest.overlays.runs.filter(run => ["fighter-capital-l2", "content-module"].includes(run.name)),
   manifest.weaponRoles,
+  manifest.repairDock,
 ].flatMap(run => Array.from({ length: run.sectors }, (_, i) => run.startSector + i));
 const READER_BASE = 0xa000;
 const SUMMARY_BASE = 0x0500;

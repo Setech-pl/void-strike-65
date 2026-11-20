@@ -36,6 +36,11 @@
 // --start-sector=M (zero-based) pokes debug_start_sector the way the debug
 // route stamps it; only a --level=N build compiles the read, so the default
 // build ignores it.
+//
+// A --campaign-start=N build directory (build/campaign-start-N-sM/) runs level
+// N: the checked load reads the manifest's start level and refuses an image
+// whose header or core names another (scripts/sio-fixture.mjs). Each run
+// reports the core's `level`.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -147,6 +152,8 @@ export function captureTimeline({ buildDirectory, difficulty = 1, frames = 9000,
     const image = fs.readFileSync(path.join(path.resolve(buildDirectory), "level-1-reference.bin"));
     memory.set(image.subarray(0x400), 0xaa00);
   }
+  // The level the run measures, from the core page the Director reads.
+  const level = memory[LEVEL_CORE_ADDRESS + 1];
   const labels = loadLabels(buildDirectory);
   const run = makeRunner(memory, labels);
 
@@ -393,7 +400,7 @@ export function captureTimeline({ buildDirectory, difficulty = 1, frames = 9000,
     format: "void-strike-65-level-timeline-v1",
     buildDirectory: path.relative(rootDirectory, path.resolve(buildDirectory)) || "build",
     director: runtime.manifest.encounterDirector?.implementation ?? null,
-    difficulty, frames, killPolicy, debugStartSector, lightTicksFromSector,
+    level, difficulty, frames, killPolicy, debugStartSector, lightTicksFromSector,
     finalRow: worldRow(),
     finalSectorState: memory[sectorState],
     finalFlags: memory[STATE.flags],

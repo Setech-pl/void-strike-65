@@ -4,6 +4,7 @@
 // compiler entry points are read through the module namespace, so a tree
 // without them fails each assertion on its own instead of failing the import.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -11,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import * as compiler from "../scripts/level-compiler.mjs";
 import { bossRegionDirectory, compileBossRegion, loadBossRegionDraft } from "../scripts/boss-assets.mjs";
+import { captureTimeline } from "../scripts/level-timeline.mjs";
 
 const {
   applyCampaignLevel, BOSS_DEF_GUN_MASK_OFFSET, campaignBossTier, compileLevel, defaultHullAsset,
@@ -91,4 +93,22 @@ test("REV-M7-03: a campaign boss needs its bossDef, and no source authors a gun 
   const linked = compileLevel(applyCampaignLevel(loadLevelSource(file1), campaign.levels[0], file1,
     { bossRegions: [rotated, ...bosses.slice(1)] }), { hullAsset, file: file1 });
   assert.equal(maskOf(linked), expected);
+});
+
+test("REV-M7-07: the timeline probe on a --campaign-start=4 build measures level 4", () => {
+  const built = spawnSync(process.execPath, ["scripts/build.mjs", "--campaign-start=4", "--quiet"],
+    { cwd: root, encoding: "utf8" });
+  assert.equal(built.status, 0, built.stderr);
+  const run = captureTimeline({ buildDirectory: path.join(root, "build", "campaign-start-4-s0"), difficulty: 1, frames: 900 });
+  assert.equal(run.level, 4, "the reduced loop ran another level's core");
+  const file = sourceFile("campaign-04.json");
+  const level4 = compileLevel(applyCampaignLevel(loadLevelSource(file), campaign.levels[3], file), { hullAsset, file });
+  const opening = level4.sectors[0];
+  assert.deepEqual([opening.kindName, opening.subtypeName], ["space", "swarm"]);
+  const end = run.directorSectors.find((step) => step.sector === 1)?.frame;
+  assert.ok(Number.isInteger(end), "level 4's opening swarm did not end inside the run");
+  const members = level4.waves.slice(opening.waveFirst, opening.waveFirst + opening.waveCount)
+    .reduce((sum, wave) => sum + wave.count, 0);
+  assert.equal(run.lightSpawns.filter((spawn) => spawn.frame < end).length, members, "Lights admitted in the opening swarm");
+  assert.equal(run.heavySpawns.filter((spawn) => spawn.frame < end).length, 0, "a Heavy in the opening swarm");
 });

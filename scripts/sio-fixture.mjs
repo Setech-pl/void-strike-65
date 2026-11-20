@@ -169,7 +169,16 @@ export function loadCheckedL2(memory, root, build, manifest) {
   const atr=fs.readFileSync(path.join(artifactDirectory,"void-strike-65.atr"));
   if(crypto.createHash("sha256").update(atr).digest("hex")!==manifest.artifacts["void-strike-65.atr"].sha256)
     throw Error("checked L2 fixture ATR does not match its manifest");
-  return loadCheckedL2Image(memory,atr,labels,manifest.sectorReader.levels[0].id);
+  // The level START GAME loads: a --campaign-start=N build starts on level N,
+  // whose image is not the disk directory's first (review VS65-34 REV-M7-07).
+  const levelId=manifest.campaign?.startId??manifest.sectorReader.levels[0].id;
+  loadCheckedL2Image(memory,atr,labels,levelId);
+  // Bind the reduced loop to the level it claims to run: the image header's
+  // id, and the core's on a campaign build (a debug route may reuse a source).
+  const buffer=manifest.sectorReader.levelBuffer.address;
+  if(memory[buffer+3]!==levelId)throw Error(`checked L2 fixture loaded level ${memory[buffer+3]}, not ${levelId}`);
+  if(manifest.sectorReader.levels.length>1&&memory[buffer+0x401]!==levelId)
+    throw Error(`checked L2 fixture's core page is level ${memory[buffer+0x401]}, not ${levelId}`);
 }
 
 export function loadCheckedL2Image(memory, atr, labels, levelId=1) {

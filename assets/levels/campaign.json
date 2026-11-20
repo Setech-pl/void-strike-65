@@ -54,11 +54,8 @@
     {"id": 7, "region": "spine", "boss": "spine", "tier": 2, "source": "campaign-07.json"},
     {"id": 8, "region": "spine", "boss": "bastion", "tier": 2, "source": "campaign-08.json"},
     {"id": 9, "region": "spine", "boss": "breaker", "tier": 3, "source": "campaign-09.json"},
-    {"id": 10, "region": "bastion", "boss": "citadel", "tier": 3, "source": "level-01.json",
-      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 864},
-    {"id": 11, "region": "bastion", "boss": "spine", "tier": 3, "source": "level-01.json",
-      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 912},
-    {"id": 12, "region": "bastion", "boss": "bastion", "tier": 3, "source": "level-01.json",
-      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 960}
+    {"id": 10, "region": "bastion", "boss": "citadel", "tier": 3, "source": "campaign-10.json"},
+    {"id": 11, "region": "bastion", "boss": "spine", "tier": 3, "source": "campaign-11.json"},
+    {"id": 12, "region": "bastion", "boss": "bastion", "tier": 3, "source": "campaign-12.json"}
   ]
 }

@@ -1,0 +1,697 @@
+{
+  "_": [
+    "M7 region 4, level 12 (feat/m7-region4, VS65-35): the finale. Sequence SPACE x3, capital (960, offset",
+    "weave, seven spans), SPACE, asteroid, boss (the Bastion at tier 3). Three Lights at most per swarm.",
+    "The siege: one seven-wave swarm flies the region's signatures in turn - recall, fork, flank sweeps from",
+    "both edges, piston, hairpin - and ends on a quiet scatter; then three Heavy sectors, two into the",
+    "capital and one after it (the W2 rule keeps a swarm from following an elite), and the last asteroid run.",
+    "Skins: three looks and the default - the 2-HP trident, the 3-HP halberd and the 4-HP tower; the",
+    "bright-red crenellated armoured Raider; doubled-slug PULSE and tied-rail LASER. Islands: the breach",
+    "replaces the turret deck.",
+    "Shapes and composition only; tempo and HP are M8's."
+  ],
+  "level": 12,
+  "seed": 221,
+  "stars": "white",
+  "nebula": 0,
+  "boss": 1,
+  "pickupPolicy": 3,
+  "summary": {
+    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "accuracyPercent": [
+      40,
+      70
+    ],
+    "timeSeconds": [
+      90,
+      60
+    ],
+    "livesLost": [
+      1,
+      0
+    ],
+    "bonusPerTier": 0
+  },
+  "hull": {
+    "rows": 960,
+    "turrets": 3
+  },
+  "payload": {
+    "heavyLook": {
+      "colour": "$46",
+      "rows": [
+        "10100101",
+        "11100111",
+        "11111111",
+        "11011011",
+        "11111111",
+        "10011001",
+        "11111111",
+        "11011011",
+        "11111111",
+        "01111110",
+        "01011010",
+        "00111100",
+        "00100100",
+        "00000000"
+      ]
+    },
+    "appearances": [
+      {
+        "name": "trident",
+        "rows": [
+          "...RR...",
+          "..RSSR..",
+          ".RSSSSR.",
+          "RSSWWSSR",
+          "R..RR..R",
+          "R..RR..R",
+          "W..WW..W",
+          "........"
+        ]
+      },
+      {
+        "name": "halberd",
+        "rows": [
+          "..R..R..",
+          ".RRSSRR.",
+          "RRS..SRR",
+          "R.SWWS.R",
+          "..SWWS..",
+          "..R..R..",
+          "..R..R..",
+          "........"
+        ]
+      },
+      {
+        "name": "tower",
+        "rows": [
+          "..RRRR..",
+          "..RSSR..",
+          ".RRWWRR.",
+          "RRSWWSRR",
+          "RSSRRSSR",
+          "R.R..R.R",
+          "R......R",
+          "........"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "class": "pulse",
+        "rows": [
+          "00000000",
+          "10100000",
+          "10100000",
+          "00000000",
+          "10100000",
+          "10100000",
+          "00000000",
+          "00000000"
+        ]
+      },
+      {
+        "class": "laser",
+        "rows": [
+          "10100000",
+          "10100000",
+          "01010000",
+          "10100000",
+          "10100000",
+          "01010000",
+          "10100000",
+          "00000000"
+        ]
+      }
+    ],
+    "paths": {
+      "recall": [
+        {
+          "dy": 2,
+          "frames": 32,
+          "flags": 0
+        },
+        {
+          "dy": -1,
+          "frames": 28,
+          "flags": 31
+        },
+        {
+          "dy": 0,
+          "frames": 8,
+          "flags": 0
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "fork": [
+        {
+          "dy": 1,
+          "frames": 40,
+          "flags": 16
+        },
+        {
+          "dy": 0,
+          "frames": 12,
+          "flags": 4
+        },
+        {
+          "dy": 2,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "flank-east": [
+        {
+          "dy": 1,
+          "frames": 16,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 21
+        },
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "piston": [
+        {
+          "dy": 2,
+          "frames": 16,
+          "flags": 5
+        },
+        {
+          "dy": 0,
+          "frames": 20,
+          "flags": 16
+        },
+        {
+          "dy": -1,
+          "frames": 16,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "flank-west": [
+        {
+          "dy": 1,
+          "frames": 16,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 25
+        },
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "hairpin": [
+        {
+          "dy": 2,
+          "frames": 24,
+          "flags": 5
+        },
+        {
+          "dy": 0,
+          "frames": 6,
+          "flags": 0
+        },
+        {
+          "dy": -1,
+          "frames": 20,
+          "flags": 25
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 0
+        }
+      ],
+      "disperse": [
+        {
+          "dy": 1,
+          "frames": 20,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 5
+        },
+        {
+          "dy": 2,
+          "frames": 16,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 11
+        }
+      ]
+    },
+    "appearanceHp": {
+      "trident": 2,
+      "halberd": 3,
+      "tower": 4
+    }
+  },
+  "sectors": [
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 1288,
+      "_": "Siege: trident recalls, halberd forks straight after them (back-to-back), a tower line from the far left, plain pistons with column fire, a trident line from the far right, halberd hairpins with a volley and a quiet plain scatter.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "trident",
+          "path": "recall",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 100,
+          "appearance": "halberd",
+          "path": "fork",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 60,
+          "appearance": "tower",
+          "path": "flank-east"
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "path": "piston",
+          "mirror": true,
+          "fire": "column"
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 188,
+          "appearance": "trident",
+          "path": "flank-west"
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 148,
+          "appearance": "halberd",
+          "path": "hairpin",
+          "mirror": true,
+          "fire": "volley"
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 100,
+          "path": "disperse",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 720,
+      "_": "Raider horde: assault Raiders with trident escorts from the right, armoured bastion Raiders with halberd escorts and a firing stop, Raiders with looping tower Interceptors and a Bomber pair.",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "interceptor",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 3,
+          "spacing": 24,
+          "entry": 148,
+          "appearance": "trident"
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "appearance": "halberd",
+          "kind": "armoured",
+          "hold": {
+            "row": 40,
+            "frames": 48
+          },
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "interceptor"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "tower",
+          "loops": 1,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 148,
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 720,
+      "_": "Rampart battery: held Bombers from the left, armoured bastion Raiders with trident escorts, Bombers holding low from the right and armoured Raiders with looping halberd Interceptors into the capital.",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "interceptor",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "hold": {
+            "row": 40,
+            "frames": 48
+          }
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 148,
+          "appearance": "trident",
+          "kind": "armoured",
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 148,
+          "hold": {
+            "row": 88,
+            "frames": 48
+          },
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "interceptor"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "appearance": "halberd",
+          "kind": "armoured",
+          "hold": {
+            "row": 24,
+            "frames": 48
+          },
+          "loops": 1,
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "capital",
+      "archetypes": [],
+      "hazards": {
+        "debris": 0,
+        "pickups": true,
+        "broadside": true
+      },
+      "look": {
+        "stars": "steel"
+      },
+      "islands": {
+        "pattern": "slalom"
+      }
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 720,
+      "_": "The last Heavies: Bombers from the right, armoured bastion Raiders with tower escorts and a firing stop, assault Raiders with looping trident Interceptors, and held Bombers into the asteroid run.",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "interceptor",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 148
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "appearance": "tower",
+          "kind": "armoured",
+          "hold": {
+            "row": 24,
+            "frames": 48
+          },
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "interceptor"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "trident",
+          "loops": 1,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "hold": {
+            "row": 56,
+            "frames": 48
+          },
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "asteroid",
+      "rows": 200,
+      "_": "The late asteroid run: three score capsules, then the boss.",
+      "hazards": {
+        "debris": 1
+      },
+      "look": {
+        "stars": "white"
+      },
+      "bonusPickups": [
+        {
+          "row": 8,
+          "hpos": 124,
+          "type": "score"
+        },
+        {
+          "row": 72,
+          "hpos": 88,
+          "type": "score"
+        },
+        {
+          "row": 136,
+          "hpos": 160,
+          "type": "score"
+        }
+      ]
+    },
+    {
+      "_": "M5b-S3: the boss sector (plan §5.1-5.2). The world scroll stops (Q1). No escort here: the core page's 20 waves are all taken by sectors 1-4, and freeing one would change the level before the boss. The runtime admits one Light in a boss sector (decision 5a) and the install arms a row-0 escort wave for a level that authors one. SUPERSEDED for the escort by owner decision 2026-10-10 (feat/boss-r1-tuning, variant B; journal §AH): the boss sector has an escort now.",
+      "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
+      "kind": "boss",
+      "look": {
+        "stars": "yellow"
+      },
+      "archetypes": [
+        "interceptor"
+      ],
+      "lights": 1,
+      "waves": [
+        {
+          "archetype": "interceptor",
+          "count": 1,
+          "row": 0
+        }
+      ]
+    }
+  ],
+  "islandRecipe": {
+    "slot": 2,
+    "template": "breach"
+  },
+  "bossDef": {
+    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
+    "bonus": 2000,
+    "hpScale": {
+      "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
+      "easy": 0.75,
+      "medium": 1,
+      "hard": 1.25
+    },
+    "laserDamage": {
+      "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
+      "easy": 5,
+      "medium": 10,
+      "hard": 10
+    },
+    "laserWarning": {
+      "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
+      "easy": 40,
+      "medium": 32,
+      "hard": 25
+    },
+    "laserReload": {
+      "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
+      "easy": 300,
+      "medium": 225,
+      "hard": 150
+    }
+  }
+}

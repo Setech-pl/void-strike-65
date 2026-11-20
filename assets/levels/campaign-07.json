@@ -1,0 +1,655 @@
+{
+  "_": [
+    "M7 region 3, level 7 (feat/m7-region3, VS65-32; docs/plans/m7-content.md §4 and §8).",
+    "The Spine region's approach. Owner sequence SPACE, SPACE, SPACE, capital (704 rows), SPACE, asteroid,",
+    "boss (the Siege Spine at tier 2). Three Lights at most per swarm (regions 1-2's measured cap).",
+    "Region 3 shapes, none flown in regions 1-2: the stalk (a short tracking approach, a firing drop and a",
+    "fan-out), the talon, the coil (down-out / up-back loops), the pincer, the stinger (a firing hover and a",
+    "silent plunge), the rake and the quiet glide. Path waves are mirrored and enter at HPOS 100, 124 or 148,",
+    "so waves cross the field from both sides instead of growing from the centre.",
+    "Skins: thorned spine looks - the thorn, the 2-HP rib and the 3-HP barb - with the region's chevron PULSE",
+    "and vertebra LASER; the scarlet ridged armoured Raider. Islands: the spine spur replaces the module wreck.",
+    "Shapes and composition only; tempo and HP are M8's (docs/balance-backlog.md)."
+  ],
+  "level": 7,
+  "seed": 171,
+  "stars": "white",
+  "nebula": 0,
+  "boss": 1,
+  "pickupPolicy": 3,
+  "summary": {
+    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "accuracyPercent": [
+      40,
+      70
+    ],
+    "timeSeconds": [
+      90,
+      60
+    ],
+    "livesLost": [
+      1,
+      0
+    ],
+    "bonusPerTier": 0
+  },
+  "hull": {
+    "rows": 704,
+    "turrets": 3
+  },
+  "payload": {
+    "heavyLook": {
+      "colour": "$48",
+      "rows": [
+        "10011001",
+        "11011011",
+        "11111111",
+        "11011011",
+        "11111111",
+        "01011010",
+        "11111111",
+        "01011010",
+        "01111110",
+        "00111100",
+        "00111100",
+        "00011000",
+        "00011000",
+        "00000000"
+      ]
+    },
+    "appearances": [
+      {
+        "name": "thorn",
+        "rows": [
+          "R..RR..R",
+          ".R.RR.R.",
+          "..RSSR..",
+          "RRSWWSRR",
+          "..RSSR..",
+          ".R.RR.R.",
+          "...RR...",
+          "........"
+        ]
+      },
+      {
+        "name": "rib",
+        "rows": [
+          "...RR...",
+          ".RRSSRR.",
+          "R..WW..R",
+          ".RRSSRR.",
+          "R..WW..R",
+          ".RRSSRR.",
+          "...RR...",
+          "........"
+        ]
+      },
+      {
+        "name": "barb",
+        "rows": [
+          "R......R",
+          "RR....RR",
+          ".RS..SR.",
+          "..RSSR..",
+          "..RWWR..",
+          "...SS...",
+          "...RR...",
+          "........"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "class": "pulse",
+        "rows": [
+          "00000000",
+          "10010000",
+          "01100000",
+          "00000000",
+          "10010000",
+          "01100000",
+          "00000000",
+          "00000000"
+        ]
+      },
+      {
+        "class": "laser",
+        "rows": [
+          "01000000",
+          "10100000",
+          "01000000",
+          "10100000",
+          "01000000",
+          "10100000",
+          "01000000",
+          "00000000"
+        ]
+      }
+    ],
+    "paths": {
+      "stalk": [
+        {
+          "dy": 1,
+          "frames": 40,
+          "flags": 15
+        },
+        {
+          "dy": 2,
+          "frames": 20,
+          "flags": 16
+        },
+        {
+          "dy": 1,
+          "frames": 28,
+          "flags": 23
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 0
+        }
+      ],
+      "pincer": [
+        {
+          "dy": 1,
+          "frames": 16,
+          "flags": 0
+        },
+        {
+          "dy": 0,
+          "frames": 24,
+          "flags": 5
+        },
+        {
+          "dy": 2,
+          "frames": 40,
+          "flags": 25
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 0
+        }
+      ],
+      "glide": [
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 40,
+          "flags": 7
+        },
+        {
+          "dy": 1,
+          "frames": 40,
+          "flags": 11
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 0
+        }
+      ],
+      "coil": [
+        {
+          "dy": 2,
+          "frames": 24,
+          "flags": 16
+        },
+        {
+          "dy": 2,
+          "frames": 16,
+          "flags": 5
+        },
+        {
+          "dy": -1,
+          "frames": 16,
+          "flags": 9
+        },
+        {
+          "dy": 1,
+          "frames": 8,
+          "flags": 80
+        }
+      ],
+      "rake": [
+        {
+          "dy": 2,
+          "frames": 32,
+          "flags": 23
+        },
+        {
+          "dy": 0,
+          "frames": 24,
+          "flags": 9
+        },
+        {
+          "dy": -1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "stinger": [
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 0,
+          "frames": 40,
+          "flags": 23
+        },
+        {
+          "dy": 1,
+          "frames": 8,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 0
+        }
+      ],
+      "talon": [
+        {
+          "dy": 2,
+          "frames": 20,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 32,
+          "flags": 31
+        },
+        {
+          "dy": 0,
+          "frames": 16,
+          "flags": 25
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 7
+        }
+      ]
+    },
+    "appearanceHp": {
+      "rib": 2,
+      "barb": 3
+    }
+  },
+  "sectors": [
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 1064,
+      "_": "Spine approach: thorn stalkers track the ship and fan out, rib pincers cross straight after them (back-to-back), plain glides from the left, barb coils from the right and a thorn rake.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "thorn",
+          "path": "stalk",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "rib",
+          "path": "pincer",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 100,
+          "path": "glide",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 148,
+          "appearance": "barb",
+          "path": "coil",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "thorn",
+          "path": "rake",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 1080,
+      "_": "Rib stingers hover and plunge, thorn pincers from the left, barb talons from the right, plain coils and a quiet thorn glide before the Heavies.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "rib",
+          "path": "stinger",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 100,
+          "appearance": "thorn",
+          "path": "pincer",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 148,
+          "appearance": "barb",
+          "path": "talon",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 124,
+          "path": "coil",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "thorn",
+          "path": "glide",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 720,
+      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, and a held Bomber pair.",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "interceptor",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 3,
+          "spacing": 24,
+          "entry": 100,
+          "appearance": "thorn"
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 148,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "interceptor"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "rib",
+          "kind": "armoured",
+          "loops": 1,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "hold": {
+            "row": 40,
+            "frames": 48
+          },
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "capital",
+      "archetypes": [],
+      "hazards": {
+        "debris": 0,
+        "pickups": true,
+        "broadside": true
+      },
+      "look": {
+        "stars": "steel"
+      },
+      "islands": {
+        "pattern": "slalom"
+      }
+    },
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 728,
+      "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers into the asteroid run.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 2,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "thorn",
+          "path": "glide",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "rib",
+          "path": "talon",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 100,
+          "path": "pincer",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 148,
+          "appearance": "barb",
+          "path": "stinger",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "asteroid",
+      "rows": 200,
+      "_": "The late asteroid run: three score capsules, then the boss.",
+      "hazards": {
+        "debris": 1
+      },
+      "look": {
+        "stars": "white"
+      },
+      "bonusPickups": [
+        {
+          "row": 8,
+          "hpos": 100,
+          "type": "score"
+        },
+        {
+          "row": 72,
+          "hpos": 156,
+          "type": "score"
+        },
+        {
+          "row": 136,
+          "hpos": 124,
+          "type": "score"
+        }
+      ]
+    },
+    {
+      "_": "M5b-S3: the boss sector (plan §5.1-5.2). The world scroll stops (Q1). No escort here: the core page's 20 waves are all taken by sectors 1-4, and freeing one would change the level before the boss. The runtime admits one Light in a boss sector (decision 5a) and the install arms a row-0 escort wave for a level that authors one. SUPERSEDED for the escort by owner decision 2026-10-10 (feat/boss-r1-tuning, variant B; journal §AH): the boss sector has an escort now.",
+      "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
+      "kind": "boss",
+      "look": {
+        "stars": "yellow"
+      },
+      "archetypes": [
+        "interceptor"
+      ],
+      "lights": 1,
+      "waves": [
+        {
+          "archetype": "interceptor",
+          "count": 1,
+          "row": 0
+        }
+      ]
+    }
+  ],
+  "islandRecipe": {
+    "slot": 1,
+    "template": "spine-spur"
+  },
+  "bossDef": {
+    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
+    "bonus": 2000,
+    "hpScale": {
+      "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
+      "easy": 0.75,
+      "medium": 1,
+      "hard": 1.25
+    },
+    "laserDamage": {
+      "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
+      "easy": 5,
+      "medium": 10,
+      "hard": 10
+    },
+    "laserWarning": {
+      "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
+      "easy": 40,
+      "medium": 32,
+      "hard": 25
+    },
+    "laserReload": {
+      "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
+      "easy": 300,
+      "medium": 225,
+      "hard": 150
+    }
+  }
+}

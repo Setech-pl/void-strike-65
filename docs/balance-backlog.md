@@ -54,3 +54,14 @@ Raider's keep look is on levels 5–6. Level 6's post-capital swarm (five waves,
 or as padding. Swarms stay at three Lights. Every hot frame was three Lights
 with the full five enemy shots and four player shots, at 31,500–31,800 cycles.
 
+M7 region 3 (VS65-32, 2026-11-20, agent measurement): levels 7–9 run their own
+routes with 19 / 20 / 20 waves. No-kill time before the boss (probe sectors
+plus the kill-policy capital) is about 185 / 197 / 199 s, against region 2's
+146–168 s; the bot's natural NORMAL routes to the summary take 218 / 220 /
+224 s. Level 8's post-capital SPACE is a five-wave Heavy sector and level 9
+has two Heavy sectors back to back before an 832-row capital: judge whether
+they read as pressure or as length. Durability choices to check on hardware:
+rib 2 / barb 3 (level 7), spur 2 / rib 3 (level 8), spur 2 / barb 3 /
+carapace 4 (level 9). Tracking paths (stalk, talon) aim at the ship for up to
+40 frames; check that they read as hunting rather than as columns. The hot
+frames are still three Lights with the full shot load (31,500–31,750).

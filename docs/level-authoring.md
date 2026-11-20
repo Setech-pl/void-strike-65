@@ -100,7 +100,7 @@ level-one tests replay it) and `level-02.json` the M3 pilot (`--level=2`).
 | `nebula` | 0 | 0 | the nebula (variant S3) is not built; any other value is refused |
 | `payload.appearances` | 0-3 looks | `[]` | Light looks for appearance slots 1-3, in order. Each is `{ "name", "rows" }`: a lower-case name a wave can use, and eight rows of eight pixels, left cell then right cell, each pixel `.` black, `W` white, `S` steel or `R` hostile red (a Light's code carries the hostile bit, so `%11` is `COLPF3`). A look reuses its archetype (decision AD); `appearanceHp` may override HP at admission, while weapon and score remain unchanged |
 | `payload.weapons` | 0-2 looks | `[]` | hostile weapon looks laid over the defaults at level start. Each is `{ "class": "pulse" \| "laser", "rows" }`, `rows` the eight 8-bit masks of `assets/graphics/fighter-weapons.json` with its rules: pixels 0-1 only (the right phase is the glyph shifted two pixels) and never `%11`, so hostile fire stays white and steel. One look per class. `bomber` is refused: its second animation phase does not fit the 9-B record |
-| `payload.heavyLook` | one armoured Raider look | `enemy-roster.json`'s `heavyLooks.armouredRaider` | `{ "rows", "colour" }`: exactly 14 strings of eight binary PMG pixels; row 13 must be clear and the body nonempty. Colour `$44`, `$46` or `$48` (or its integer value). Stored at `$ABA2`: 14 rows, 2 zero storage rows, colour; 17 of the 22 hullParams bytes, leaving 5. Override pixels must contain every `heavyDamage.armouredRaider` clear-mask bit and preserve the authored hole rows. Read in place at Heavy admission; no new archetype, collision box or PMG slot. Applies only to the wave's `kind: "armoured"`; assault and Bomber art stay unchanged |
+| `payload.heavyLook` | one armoured Raider look | `enemy-roster.json`'s `heavyLooks.armouredRaider` | `{ "rows", "colour" }`: exactly 14 strings of eight binary PMG pixels; row 13 must be clear and the body nonempty. Colour hostile red `$44`, `$46` or `$48`, or armoured violet `$64`, `$66` or `$68` (or its integer value; `scripts/enemy-roster.mjs` `compileHeavyLook`). Stored at `$ABA2`: 14 rows, 2 zero storage rows, colour; 17 of the 22 hullParams bytes, leaving 5. Override pixels must contain every `heavyDamage.armouredRaider` clear-mask bit and preserve the authored hole rows. Read in place at Heavy admission; no new archetype, collision box or PMG slot. Applies only to the wave's `kind: "armoured"`; assault and Bomber art stay unchanged |
 | `boss` | 0-255 | 0 | BossDef index; 0 = none. Non-zero needs a `boss` sector and a `bossDef` ("The boss" below) |
 | `pickupPolicy` | 0-255 | 3 | every-Nth-kill divisor plus allowed booster bits |
 | `debrisDensity` | 0-255 | 0 | base debris cadence |
@@ -718,6 +718,66 @@ Island templates in `l2-islands.json`: `jagged-wreck` (level 4, slot 1),
 `l-shape` (level 5, slot 2) and `side-engine` (level 6, slot 3). All parts stay
 inside -5..5 and reuse the replaced recipe's glyph roles. The E/M/H width caps
 bound them as they bound the originals.
+
+## Region 3 (M7, levels 7-9)
+
+`campaign-07..09.json` author every sector of levels 7-9 (the Spine region:
+Spine tier 2, Bastion tier 2, Breaker tier 3). The three SPACE sectors before
+the capital and the one after it are:
+
+| Level | Sequence | Capital | Waves / paths |
+| --: | --- | --- | --- |
+| 7 | swarm, swarm, elite, capital, swarm, asteroid, boss | 704, Offset Weave | 19 / 7 |
+| 8 | swarm, swarm, elite, capital, **elite**, asteroid, boss | 768, Offset Weave | 20 / 8 |
+| 9 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 832, Tight Weave | 20 / 8 |
+
+The W2 rule (no swarm directly after an elite) shapes the orders: level 8 puts
+its Heavy pressure after the capital, level 9 runs two Heavy sectors back to
+back into it. Hull length is the source's `hull.rows`; the campaign entry
+carries no `sectors` or `capitalRows` (those apply only to a listed sequence).
+
+Region 3 paths, none flown in regions 1-2. Path waves are mirrored and enter
+at HPOS 100, 124 or 148, so groups cross from either side. Flags as in
+§Region 2; 12 tracks the ship's column, 15 tracks every fourth frame.
+
+| Path | Segments | Shape |
+| --- | --- | --- |
+| stalk | 1/40/15, 2/20/16, 1/28/23, 2/0/0 | quiet tracking approach, firing drop, fan out |
+| talon | 2/20/0, 1/32/31, 0/16/25, -2/0/7 | silent dive, firing track, flat snap away, climb out |
+| coil | 2/24/16, 2/16/5, -1/16/9, 1/8/80 | firing drop, then down-out / up-back loops (loops) |
+| pincer | 1/16/0, 0/24/5, 2/40/25, 2/0/0 | quiet drop, flat dash out, steep firing dive back across |
+| stinger | 1/24/0, 0/40/23, 1/8/0, 2/0/0 | drop, firing hover drift, silent plunge |
+| rake | 2/32/23, 0/24/9, -1/24/0, -2/0/11 | firing diagonal descent, flat retreat, climb out |
+| glide | 1/24/0, 1/40/7, 1/40/11, 2/0/0 | quiet S-curve release |
+| lash | 2/16/0, 0/12/4, 1/40/27, 2/0/0 | drop, fast sideways snap, slow firing drift back |
+| fan-climb | 2/44/0, 0/16/16, -1/24/7, -2/0/7 | silent dive, firing hold, fan up and climb out; HPOS 124 only (other entries pin) |
+
+Tracking (stalk, talon) draws a group toward one column for at most 32-40
+frames before mirrored steering fans it out again. On the natural NORMAL
+routes (`DFTRACE_LIGHT_*` slot positions) three Lights stand within 4 HPOS of
+each other on at most 6 frames per sector; no wave ends in a column. The
+fan-climb's dive holds fire: three Interceptors firing through it with the
+full player shot load measured 32,082 cycles on level 8 HARD (31,455 after).
+Post-capital swarms open on a Wingman wave whose first segments are silent
+(glide on level 7, pincer on level 9), the region 2 rule. Swarm rows give the
+no-kill schedule about 30 % reserve; every wave is admitted under the kill
+policy on E/N/H.
+
+Looks (thorned, ribbed, spurred): thorn, rib, barb, spur and carapace, with a
+chevron PULSE and a vertebra LASER, and a scarlet (`$48`) ridged armoured
+Raider on all three levels. HP overrides: level 7 rib 2 / barb 3, level 8
+spur 2 / rib 3, level 9 spur 2 / barb 3 / carapace 4.
+
+Island templates in `l2-islands.json`: `spine-spur` (level 7, slot 1),
+`arrowhead` (level 8, slot 2) and `hourglass` (level 9, slot 3). Parts stay
+inside -4..4 and reuse the replaced recipe's glyph roles.
+
+**Probing a campaign level.** `captureTimeline` installs the build's level 1
+(or `level-1-reference.bin` when present), whatever `--campaign-start` says.
+To probe level N, copy `build/campaign-start-N-s0` and place its `level-N.bin`
+in the copy as `level-1-reference.bin`. The capital does not finish in the
+host model with no kills; size the post-capital sector with
+`debugStartSector: 4`.
 
 ## The sky rule
 

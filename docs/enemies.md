@@ -175,6 +175,17 @@ are still at most three Lights at once. Some groups fire together in a volley.
 Shots carry twin-bolt and zigzag marks. On levels 5 and 6 the armoured Raider
 looks like a dark-violet keep.
 
+Levels 7–9, the Spine region, carry thorned, ribbed markings. The thorn is a
+Wingman with spikes on every side. The rib is a column of white ribs (two or
+three hits). The barb is a hooked arrowhead (three hits). The spur has steel
+spurs at its wingtips and trailing legs (two hits). The carapace is a broad
+steel shell (four hits). Some groups lock onto your ship for a moment before
+they fan out. Others coil down in loops, hover and fire before they plunge,
+dash out flat and dive back across the screen, or snap sideways and drift
+back while firing. Groups come in from the left, the centre and the right.
+There are still at most three Lights at once. Shots carry chevron and
+vertebra marks. The armoured Raider has a scarlet ridged back.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="The flight-lead Wingman: the red V with white wingtips and a white nose">

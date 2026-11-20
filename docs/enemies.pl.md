@@ -185,6 +185,18 @@ są najwyżej trzy lekkie maszyny naraz. Niektóre grupy strzelają razem, salw�
 Pociski mają oznaczenia podwójnego bełtu i zygzaka. Na poziomach 5 i 6
 opancerzony Raider wygląda jak ciemnofioletowa twierdza.
 
+Poziomy 7–9, czyli region Kręgosłupa, mają oznaczenia z kolcami i żebrami.
+Thorn to Wingman najeżony kolcami ze wszystkich stron. Rib to kolumna białych
+żeber (dwa lub trzy trafienia). Barb to zadziorny grot (trzy trafienia). Spur
+ma stalowe ostrogi na końcach skrzydeł i z tyłu (dwa trafienia). Carapace to
+szeroki stalowy pancerz (cztery trafienia). Niektóre grupy na chwilę
+namierzają twój statek, zanim rozejdą się wachlarzem. Inne schodzą pętlami,
+zawisają i strzelają, a potem nurkują, robią płaski zryw w bok i nurkują
+z powrotem w poprzek ekranu albo odskakują w bok i strzelając, wracają powoli.
+Grupy wlatują z lewej, ze środka i z prawej. Na ekranie nadal są najwyżej trzy
+lekkie maszyny naraz. Pociski mają oznaczenia jodełki i kręgów. Opancerzony
+Raider ma szkarłatny, żebrowany grzbiet.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="Wingman flight-lead: czerwone V z białymi końcami skrzydeł i białym nosem">

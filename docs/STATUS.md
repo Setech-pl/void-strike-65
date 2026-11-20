@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-20 (M7 region 2: levels 4-6 authored)
+Last update: 2026-11-20 (M7 region 3: levels 7-9 authored)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,32 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M7 region 3 (levels 7-9) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m7-region3` (VS65-32) on `feat/m7-region2`. Levels 7-9 have
+their own sources, `assets/levels/campaign-07..09.json`
+([authoring notes](level-authoring.md#region-3-m7-levels-7-9)): Spine tier 2,
+Bastion tier 2 and Breaker tier 3, capitals of 704 / 768 / 832 rows (level 9
+on the Tight Weave). Level 7 runs swarm, swarm, elite, capital, swarm,
+asteroid, boss; level 8 moves its Heavies after the capital (swarm, swarm,
+elite, capital, elite, asteroid, boss); level 9 runs two elites into the
+capital (swarm, elite, elite, capital, swarm, asteroid, boss). They have
+19 / 20 / 20 waves and 7 / 8 / 8 paths from nine new shapes, two of which
+track the ship briefly. Path waves enter at HPOS 100, 124 or 148. The looks
+are thorned and ribbed, with chevron PULSE and vertebra LASER marks and a
+scarlet ridged armoured Raider. The island recipes are the spine spur, the
+arrowhead and the hourglass. Swarms admit at most three Lights. The
+fan-climb's dive holds fire (three firing Lights measured 32,082 on L8 HARD).
+
+DMA-on PAL peaks: natural NORMAL routes 31,746 / 31,477 / 31,639 (7 / 0 / 4
+frames over 31,500); densest SPACE sectors EASY/HARD at most 31,575; capital
+28,705-30,598; bosses 29,587-30,409; Spread NORMAL 30,806; capital-960 brake
+31,166. No misses or VBI/DLI anomalies. Boss loads are 344 / 344 / 325 host
+frames. Boot frontend 1,397/1,402 and real-SIO cold frontend pass on both play
+images. Every image is 2,048/2,048 B, and boot stays at 101 + 111 = 212
+sectors. A transition into levels 7-9 reads the four slot-F sectors. Play
+ATRs are under `build/play/vs65-32/`. **NEXT TASK: owner smoke of levels 7-9.**
 
 ### M7 region 2 (levels 4-6) — OWNER-SMOKE CANDIDATE
 

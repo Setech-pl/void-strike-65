@@ -48,6 +48,7 @@ import {
   loadCampaign,
   loadCampaignBossOrder,
   applyCampaignLevel,
+  campaignBossOf,
   lateAsteroidStart,
   requireCampaignBoss,
   LEVEL_BUFFER_ADDRESS,
@@ -397,13 +398,13 @@ const lanceChargeFrames = LANCE_CHARGE_FRAMES;
 if (laserTierValue !== null && laserFixtureTier !== null) {
   throw new Error("--laser-tier and --laser-fixture both fix the tier: pass one");
 }
-// feat/boss-order-scale (the owner's decision AX 1): which boss ends which
-// region is data - assets/graphics/boss-regions/order.json,
-// {"order": [A, B, C, D]}: region k (levels 3k-2 .. 3k) shows the boss drawn in
-// boss-regions/region-<order[k-1]>/ (absent: 1, 2, 3, 4). The runtime still
-// picks region min(3, (id - 1) / 3); the build puts the boss's data, and its
-// block code (the rails, the field, the well), in that region's runs. (Phase
-// A's review flags --boss-order and --boss-proposal went with the choice.)
+// feat/boss-order-scale (the owner's decision AX 1): which boss is region k's
+// is data - assets/graphics/boss-regions/order.json, {"order": [A, B, C, D]}:
+// boss run k shows the boss drawn in boss-regions/region-<order[k-1]>/
+// (absent: 1, 2, 3, 4); the build puts the boss's data, and its block code
+// (the rails, the field, the well), in that run. Owner decision 2026-11-19:
+// level N meets run (N - 1) % 4 - a different boss every level, cycling the
+// regions' bosses - at tier (N - 1) / 4 + 1 (assets/levels/campaign.json).
 const bossOrder = loadCampaignBossOrder();
 // S5-1 (plan docs/plans/s5-boss-regions.md §5): --boss-region=N (2-4) enters
 // region N's boss on level 1's route. Regions 2-4 have no level data yet, so
@@ -618,7 +619,16 @@ const campaignNamesAddress = Number.parseInt(
   /^CAMPAIGN_NAMES = \$([0-9A-F]{4})$/m.exec(campaignAbiInclude.toString())[1], 16);
 const campaignNamesBytes = 30;
 const campaignLayoutInclude = Buffer.from(`LEVELS_PER_REGION = ${levelsPerRegion}\n`);
-const levelRunId = bossRegionValue !== null ? 1 + levelsPerRegion * (bossRegionValue - 1) : levelDebugId;
+// Owner decision 2026-11-19: level N meets boss run (N - 1) % 4 at tier
+// (N - 1) / 4 + 1 (src/main.s boss_enter_head). --boss-region=N rides the
+// level that meets boss N with the laser tier its region's first level had
+// before the rotation (levels 2 / 7 / 12: tiers 1 / 2 / 4).
+const laserTierOfLevel = level => (level <= 4 ? 1 : level <= 8 ? 2 : 4);
+const levelRunId = bossRegionValue !== null
+  ? [0, 4, 8].map(step => bossRegionValue + step)
+    .find(level => laserTierOfLevel(level) === laserTierOfLevel(1 + levelsPerRegion * (bossRegionValue - 1)))
+  : levelDebugId;
+const bossRunIndexForLevel = level => campaignBossOf(level, campaignRegions.length).boss;
 const regionIndexForLevel = level => Math.min(campaignRegions.length - 1,
   Math.floor((level - 1) / levelsPerRegion));
 const hullStyleIdForLevel = level => campaignRegions[regionIndexForLevel(level)].hullStyle;
@@ -2797,11 +2807,11 @@ async function build() {
   for (const compiled of compiledLevels.values()) {
     if (!quiet) for (const warning of compiled.warnings) console.warn(`level warning: ${warning}`);
   }
-  // feat/boss-escort-flow: a level and its boss region agree on the escort
-  // (the region of level N is min(3, (N - 1) / 3), as boss_head picks it).
+  // feat/boss-escort-flow: a level and its boss agree on the escort (level N
+  // meets boss run (N - 1) % 4, as boss_enter_head picks it).
   for (const [id, compiled] of compiledLevels) {
     if (levelDebugId === null) requireCampaignBoss(compiled, id);
-    const problem = bossEscortPairingProblem(compiled, bossRegions[regionIndexForLevel(id)]);
+    const problem = bossEscortPairingProblem(compiled, bossRegions[bossRunIndexForLevel(id)]);
     if (problem !== null) throw new Error(`level run ${id}: ${problem}`);
   }
   const levelImages = new Map(levelRuns.map((run) =>
@@ -2831,23 +2841,49 @@ async function build() {
   for (const run of levelRuns) {
     writeFile(path.join(buildDirectory, `level-${run.id}.bin`), levelImages.get(run.id));
   }
+  // Owner decision 2026-11-19 reordered the campaign's level 1 (two SPACE
+  // sectors before the capital). The CPU gate's replay below pokes the
+  // Director into the source route's sector 3 at world row 1104
+  // (scripts/runtime-cycles.mjs initialiseGameplay), so it keeps replaying
+  // level-01.json's own E C S E E E B route, the dock where it was: the same
+  // sectors the campaign reuses, measured as before.
+  const replayLevelImage = levelDebugId !== null || campaignStartId !== null ? startLevelImage : (() => {
+    const file = path.join(rootDirectory, "assets/levels", campaignLevels[0].source);
+    const reference = { id: 1, region: campaignLevels[0].region, source: campaignLevels[0].source,
+      repairDock: { sector: 1, row: 144 } };
+    const compiled = compileLevel(m3TempoSource(applyCampaignLevel(loadLevelSource(file), reference, file),
+      m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
+    return buildLevelImage({
+      id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,
+      hullBlock: Buffer.from(capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(1) - 1]),
+      alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages,
+    });
+  })();
+  // The same route for the host tests of level-01.json's authored waves
+  // (tests/level-one-*.test.mjs): the image from its core page on.
+  if (replayLevelImage !== startLevelImage) {
+    writeFile(path.join(buildDirectory, "level-1-reference.bin"), replayLevelImage);
+  }
+  const replayLevelCorePage = Buffer.from(replayLevelImage.subarray(
+    LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
+  const replayLevelPayloadPage = Buffer.from(replayLevelImage.subarray(
+    LEVEL_PAYLOAD_OFFSET, LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES));
   // Roadmap 4.6 step 2: the Director reads the core page at LEVEL_CORE_ADDRESS.
   // On both media the sector reader puts it there as part of the level image;
   // the runtime HARNESSES install segments from build/, so the page is written
   // out on its own the way the gameplay music player and the hull block are,
-  // and scripts/runtime-image.mjs places it from the manifest.
-  const startLevelCorePage = Buffer.from(startLevelImage.subarray(
-    LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
-  writeFile(path.join(buildDirectory, "level-core.bin"), startLevelCorePage);
+  // and scripts/runtime-image.mjs places it from the manifest. The pages are
+  // the replay route's, as the CPU gate's: level-01.json's own route on the
+  // default build (the Director and capital harnesses poke its sectors), the
+  // start level on a debug or campaign-start route.
+  writeFile(path.join(buildDirectory, "level-core.bin"), replayLevelCorePage);
   // Roadmap 4.6 step 4: the capital resolvers and phase machine read the
   // HullGeometry page, so the harnesses place it the same way.
   writeFile(path.join(buildDirectory, "level-geometry.bin"), Buffer.from(
-    startLevelImage.subarray(LEVEL_GEOMETRY_OFFSET, LEVEL_GEOMETRY_OFFSET + LEVEL_GEOMETRY_BYTES)));
+    replayLevelImage.subarray(LEVEL_GEOMETRY_OFFSET, LEVEL_GEOMETRY_OFFSET + LEVEL_GEOMETRY_BYTES)));
   // Roadmap 4.6 step 5: the Light install and the hostile glyph builder read
   // the payload page, so the harnesses place it the same way.
-  const startLevelPayloadPage = Buffer.from(startLevelImage.subarray(
-    LEVEL_PAYLOAD_OFFSET, LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES));
-  writeFile(path.join(buildDirectory, "level-payload.bin"), startLevelPayloadPage);
+  writeFile(path.join(buildDirectory, "level-payload.bin"), replayLevelPayloadPage);
   // Light multiplicity step 1b (plan §3.1 [C1]): the fourth link. It runs HERE,
   // after main, because the kernel reaches 25 main-link symbols through
   // light-kernel-abi.inc - which is why it cannot live in the Director link,
@@ -5202,15 +5238,15 @@ ${proc}`);
       // Music v2 §1.4: the gameplay music player executes from the level
       // buffer, so the CPU harness has to place the level image's music block
       // exactly as the loader does.
-      { runAddress: 0xa600, data: startLevelImage },
+      { runAddress: 0xa600, data: replayLevelImage },
       // Roadmap 4.6 step 2: the Director's schedule is the level image's core
       // page, so the CPU harness has to place it exactly as the sector reader
       // does - otherwise director_c_init reads a zeroed page, refuses its
       // magic and completes the level before the first frame.
-      { runAddress: LEVEL_CORE_ADDRESS, data: startLevelCorePage },
+      { runAddress: LEVEL_CORE_ADDRESS, data: replayLevelCorePage },
       // Roadmap 4.6 step 5: the payload looks the Light install and the
       // hostile glyph builder read.
-      { runAddress: LEVEL_PAYLOAD_ADDRESS, data: startLevelPayloadPage },
+      { runAddress: LEVEL_PAYLOAD_ADDRESS, data: replayLevelPayloadPage },
     ],
     capitalPlayerCollisionRuntime: capitalPlayerCollisionModule.raw,
     capitalPlayerCollisionRunAddress: capitalPlayerCollisionAddress,
@@ -5651,7 +5687,9 @@ ${proc}`);
         fold: campaignFold, namesAddress: campaignNamesAddress, namesBytes: campaignNamesBytes,
       },
       regions: campaignRegions.map((region, index) => ({ ...region, bossAsset: bossOrder[index] })),
-      levels: campaignLevels.map(level => ({ ...level, bossAsset: bossOrder[regionIndexForLevel(level.id)] })),
+      levels: campaignLevels.map(level => ({
+        ...level, bossRun: bossRunIndexForLevel(level.id) + 1, bossAsset: bossOrder[bossRunIndexForLevel(level.id)],
+      })),
     },
     sectorReader: {
       address: sectorReaderAddress,

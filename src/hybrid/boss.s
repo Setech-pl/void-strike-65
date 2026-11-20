@@ -1593,6 +1593,8 @@ boss_prepare:
     asl
     adc #BAND_TOP_Y
     sta boss_mbottom_y,x
+    lda _boss_hp,x                      ; owner decision 2026-11-19: a gun the
+    beq @gone                           ; tier disabled starts in its gone look
     lda BOSS_T_MODULES + BOSS_M_KIND,y
     and #$0F
     cmp #BOSS_KIND_EMITTER
@@ -1603,6 +1605,9 @@ boss_prepare:
     lda BOSS_T_CAPPED_CODE
     sta boss_fill
     lda #BOSS_MODE_FILL
+    .byte $2C                           ; BIT abs: skips the gone mode's LDA (reads $C0A9)
+@gone:
+    lda #BOSS_MODE_GONE
     sta boss_mode
     stx boss_open_x
     txa

@@ -59,7 +59,16 @@ export const manifest = JSON.parse(readBuild("manifest.json").toString("utf8"));
 // built disk's order (order.json) gives it; its levels are that region's.
 export const bossOrder = manifest.boss.order ?? [1, 2, 3, 4];
 export const regionOf = (directory) => bossOrder.indexOf(directory) + 1;
-export const bossLevel = (directory, step = 0) => 3 * regionOf(directory) - 2 + step;
+// Owner decision 2026-11-19: level N meets boss run (N - 1) % 4 - each boss on
+// levels k, k + 4, k + 8. bossLevel keeps each test's laser tier (1 / 2 / 4 on
+// levels 1-4 / 5-8 / 9-12): the boss's level whose tier the region-of-three
+// mapping (3k - 2 + step) gave it.
+const laserTierOf = (level) => (level <= 4 ? 1 : level <= 8 ? 2 : 4);
+export const bossLevel = (directory, step = 0) => {
+  const run = regionOf(directory);
+  const before = 3 * run - 2 + step;
+  return [run, run + 4, run + 8].find((level) => laserTierOf(level) === laserTierOf(before));
+};
 export const builtAtr = fs.readFileSync(harnessBuild === null
   ? path.join(root, "dist", "void-strike-65.atr") : buildPath("void-strike-65.atr"));
 
@@ -302,6 +311,7 @@ export function bossGateMemory() {
   memory.set(readBuild("sector-reader.bin"), 0xa000);
   memory.set(readBuild("level-summary.bin"), 0x0500);
   memory.set(readBuild(`level-${manifest.sectorReader.levels[0].id}.bin`), 0xa600);
+  neutralBossTier(memory);
   memory[label("reader", "sr_summary_resident")] = 1;
   memory[label("main", "game_state")] = 6;
   memory[label("main", "sound_enabled")] = 1;
@@ -312,6 +322,40 @@ export function bossGateMemory() {
   // The ring's row tables and the two gameplay lists, as start_gameplay left them.
   call(memory, label("main", "init_playfield_row_table"));
   call(memory, label("main", "init_playfield_display_lists"));
+  return memory;
+}
+
+// Owner decision 2026-11-19: a campaign level's boss_def carries its boss's
+// tier (the hpScale composed with the tier's percentage, the gun mask). The
+// gate runs every boss on level 1's image with another level id, so it keeps
+// today's boss - tier 2, the identity: the source's own scale, no mask. A test
+// of the tiers installs the level's real image (installLevelImage).
+const levelCompiler = await import("../scripts/level-compiler.mjs");
+export function neutralBossTier(memory) {
+  if (!labelsOf.boss.has("_boss_def")) return memory;
+  const def = label("boss", "_boss_def");
+  const source = levelCompiler.loadLevelSource(path.join(root, "assets", "levels", "level-01.json"));
+  const scale = { ...levelCompiler.BOSS_HP_SCALE_DEFAULTS, ...(source.bossDef?.hpScale ?? {}) };
+  ["easy", "medium", "hard"].forEach((difficulty, index) => {
+    memory[def + levelCompiler.BOSS_DEF_HP_SCALE_OFFSET + index] = levelCompiler.BOSS_HP_SCALES[scale[difficulty]] & 0xff;
+  });
+  memory[def + levelCompiler.BOSS_DEF_GUN_MASK_OFFSET] = 0;
+  memory[def + levelCompiler.BOSS_DEF_GUN_MASK_OFFSET + 1] = 0;
+  return memory;
+}
+// Owner decision 2026-11-19: the gate's level image is campaign level 1, whose
+// sectors run in campaign.json's sequence, not level-01.json's order. The boss
+// sector's index in the built image (the Director's $80F6).
+export function builtBossSector(id = 1) {
+  const source = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "level-01.json"), "utf8"));
+  const campaign = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "campaign.json"), "utf8"));
+  const sequence = campaign.levels.find((level) => level.id === id)?.sectors;
+  const boss = source.sectors.findIndex((sector) => sector.kind === "boss");
+  return sequence === undefined ? boss : sequence.indexOf(boss);
+}
+// The built image of campaign level `id` in the level buffer, its tier and all.
+export function installLevelImage(memory, id) {
+  memory.set(readBuild(`level-${id}.bin`), 0xa600);
   return memory;
 }
 

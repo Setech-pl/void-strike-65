@@ -42,7 +42,9 @@ import crypto from "node:crypto";
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const REGIONS = manifest.boss.regions;
-const LEVEL_OF_REGION = [1, 4, 7, 10];
+// Owner decision 2026-11-19: level N meets boss run (N - 1) % 4; each run on
+// the level with its pre-rotation laser tier (1 / 2 / 4).
+const LEVEL_OF_REGION = [1, 2, 7, 12];
 const GLYPH = (ch) => (ch === " " ? 0 : ch >= "0" && ch <= "9" ? 1 + ch.charCodeAt(0) - 48 : 11 + ch.charCodeAt(0) - 65);
 const DMACTL = 0xd400;
 const DLISTL = 0xd402;

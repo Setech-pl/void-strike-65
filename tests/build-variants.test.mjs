@@ -99,10 +99,11 @@ test("T8: the default build has no debug code path, only an absent one", () => {
   const build = fs.readFileSync(path.join(root, "scripts/build.mjs"), "utf8");
   assert.match(build, /levelDebugId !== null/, "the flag makes it a review variant");
   // RE-POINTED S5-1 (plan s5-boss-regions §5): the define names the level
-  // run's id, which --boss-region=N makes the region's first level (4 / 7 /
-  // 10); without that flag it is --level's id, as before.
+  // run's id; owner decision 2026-11-19: --boss-region=N makes it the level
+  // that meets boss N with its pre-rotation laser tier (2 / 7 / 12); without
+  // that flag it is --level's id, as before.
   assert.match(build, /LEVEL_DEBUG_ID=\$\{campaignStartId \?\? levelRunId\}/);
-  assert.match(build, /const levelRunId = bossRegionValue !== null \? 1 \+ levelsPerRegion \* \(bossRegionValue - 1\) : levelDebugId;/);
+  assert.match(build, /const levelRunId = bossRegionValue !== null\s+\? \[0, 4, 8\]\.map\(step => bossRegionValue \+ step\)/);
   assert.match(build, /"-D", "LEVEL_DEBUG_START=1"/);
 });
 

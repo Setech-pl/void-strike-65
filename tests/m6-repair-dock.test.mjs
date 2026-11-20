@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compileLevel, defaultHullAsset, levelSourcePath, loadLevelSource } from "../scripts/level-compiler.mjs";
+import { compileLevel, defaultHullAsset, levelSourcePath, loadCampaign, loadLevelSource } from "../scripts/level-compiler.mjs";
 import { ISLAND_RECIPES } from "../scripts/l2-islands.mjs";
 
 const source = loadLevelSource(levelSourcePath(1));
 const hullAsset = defaultHullAsset();
 const compile = overrides => compileLevel({ ...source, ...overrides }, { hullAsset });
 const dock = { sector: 1, row: 144 };
+// Owner decision 2026-11-19: campaign level 1's capital (and its dock) is its
+// third sector; the built image's dock sector is the campaign's.
+const BUILT_DOCK_SECTOR = loadCampaign().levels[0].repairDock.sector;
 const descriptor = level => [...level.pages.islands.subarray(0x52, 0x58)];
 
 test("repair dock encodes one safe allied recess in six level bytes", () => {
@@ -88,7 +91,7 @@ test("linked dock: complete mouth crossings repair after contact, once, and clam
 
   for (const [difficulty, afterDamage, expected] of [[0, 6, 8], [1, 9, 10], [2, 10, 10]]) {
     const m = bossGateMemory();
-    m[label("director", "_life_sector")] = 1;
+    m[label("director", "_life_sector")] = BUILT_DOCK_SECTOR;
     call(m, 0x1912);
     assert.equal(word(m, vector + 1), dockLabels.get("dock_contact"));
     m[main("DIFFICULTY_SETTING")] = difficulty;
@@ -251,7 +254,7 @@ test("a cached dock row survives capsule publication and erase", async () => {
   const { bossGateMemory, call, label } = await runtime();
   const m = bossGateMemory();
   const main = name => label("main", name);
-  m[label("director", "_life_sector")] = 1;
+  m[label("director", "_life_sector")] = BUILT_DOCK_SECTOR;
   call(m, 0x1912);
   m[main("CAPITAL_SECTOR_STATE")] = 2;
   setPhase(m, main, 78 * 8 + 7);

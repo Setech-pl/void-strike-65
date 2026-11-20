@@ -20,7 +20,7 @@ import {
   loadBossRegionDraft,
 } from "../scripts/boss-assets.mjs";
 import {
-  bossLevel, call, installRegion, label, manifest, nmi, placeBand, regionOf, root, runBossEntry, shootAt, visibleCells,
+  bossLevel, builtBossSector, call, installRegion, label, manifest, nmi, placeBand, regionOf, root, runBossEntry, shootAt, visibleCells,
 } from "./boss-harness.mjs";
 
 const lbl = (name) => label("boss", name);
@@ -195,8 +195,8 @@ test("rule (B) (a): a laser warning due on a module-kill frame starts on that fr
 // ---------------------------------------------------------------------------
 
 test("runtime: killing a twin cannon starts the escort, two frames on", () => {
-  const level = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "level-01.json"), "utf8"));
-  const sector = level.sectors.findIndex((s) => s.kind === "boss");
+  // RE-POINTED feat/m7-boss-rotation: the built level 1's boss sector (campaign sequence).
+  const sector = builtBossSector();
   const m = Uint8Array.from(runBossEntry({ prepare: (x) => {
     call(x, dir("_lifecycle_c_init"));
     x[0x80f6] = sector;

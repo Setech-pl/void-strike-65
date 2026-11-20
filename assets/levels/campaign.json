@@ -6,10 +6,39 @@
     {"key": "spine", "hullStyle": 3, "summaryArt": 3, "steel": 132},
     {"key": "bastion", "hullStyle": 4, "summaryArt": 4, "steel": 132}
   ],
+  "_bosses": "Owner decision 2026-11-19 (replaces the one-boss-per-region rule of 2026-10-23): a different boss every level, by level number, cycling the four regional bosses in region order - level N meets regions[(N - 1) % 4]'s boss (Breaker, Citadel, Spine, Bastion) at tier floor((N - 1) / 4) + 1. The region (enemy hull style, summary art, steel) stays per three levels. The runtime picks the boss run from the level id the same way (src/main.s boss_enter_head); each level states its boss and tier here and the compiler checks the rule.",
+  "bossTiers": [
+    {"tier": 1, "hpPercent": 60,
+      "_": "Tier 1, levels 1-4: the first appearance is weaker. hpPercent multiplies the level's per-difficulty hpScale and rounds to the runtime's quarter steps (0.5..1.5); disabledGuns start destroyed (their gone look, no hit points, never a weapon the defeat waits for). The outermost gun pair of each boss. Starting values; M8 tunes.",
+      "disabledGuns": {
+        "breaker": ["gun-5", "gun-6"],
+        "citadel": ["gun-1", "gun-4"],
+        "spine": ["gun-1", "gun-4"],
+        "bastion": ["rail-l-3", "rail-r-3"]
+      }},
+    {"tier": 2, "hpPercent": 100, "_": "Tier 2, levels 5-8: today's boss.", "disabledGuns": {}},
+    {"tier": 3, "hpPercent": 130, "_": "Tier 3, levels 9-12: tougher.", "disabledGuns": {}}
+  ],
+  "_sectors": "Owner decision 2026-11-19: levels get longer and the capital comes later. Levels 1-3: two SPACE, capital, SPACE, boss. Levels 4-6: three SPACE, capital, SPACE, asteroid, boss. Levels 7-12: as 4-6 with longer capitals. A number names that sector of the level's source; a name, a template below. Placeholder content reused from the source until the M7 region sessions author each level.",
+  "sectorTemplates": {
+    "asteroid": {
+      "kind": "space",
+      "subtype": "asteroid",
+      "rows": 200,
+      "hazards": {"debris": 1},
+      "bonusPickups": [
+        {"row": 8, "hpos": 124, "type": "score"},
+        {"row": 72, "hpos": 92, "type": "score"},
+        {"row": 136, "hpos": 160, "type": "score"}
+      ]
+    }
+  },
   "levels": [
-    {"id": 1, "region": "breaker", "source": "level-01.json",
-      "repairDock": {"sector": 1, "row": 144}},
-    {"id": 2, "region": "breaker", "source": "level-01.json",
+    {"id": 1, "region": "breaker", "boss": "breaker", "tier": 1, "source": "level-01.json",
+      "sectors": [0, 3, 1, 2, 6],
+      "repairDock": {"sector": 2, "row": 144}},
+    {"id": 2, "region": "breaker", "boss": "citadel", "tier": 1, "source": "level-01.json",
+      "sectors": [0, 3, 1, 2, 6],
       "openingSector": {
         "kind": "space", "subtype": "asteroid", "rows": 200,
         "hazards": {"debris": 1},
@@ -20,15 +49,25 @@
         ]
       }
     },
-    {"id": 3, "region": "breaker", "source": "level-01.json"},
-    {"id": 4, "region": "citadel", "source": "level-01.json"},
-    {"id": 5, "region": "citadel", "source": "level-01.json"},
-    {"id": 6, "region": "citadel", "source": "level-01.json"},
-    {"id": 7, "region": "spine", "source": "level-01.json"},
-    {"id": 8, "region": "spine", "source": "level-01.json"},
-    {"id": 9, "region": "spine", "source": "level-01.json"},
-    {"id": 10, "region": "bastion", "source": "level-01.json"},
-    {"id": 11, "region": "bastion", "source": "level-01.json"},
-    {"id": 12, "region": "bastion", "source": "level-01.json"}
+    {"id": 3, "region": "breaker", "boss": "spine", "tier": 1, "source": "level-01.json",
+      "sectors": [0, 3, 1, 2, 6]},
+    {"id": 4, "region": "citadel", "boss": "bastion", "tier": 1, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6]},
+    {"id": 5, "region": "citadel", "boss": "breaker", "tier": 2, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6]},
+    {"id": 6, "region": "citadel", "boss": "citadel", "tier": 2, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6]},
+    {"id": 7, "region": "spine", "boss": "spine", "tier": 2, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 704},
+    {"id": 8, "region": "spine", "boss": "bastion", "tier": 2, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 768},
+    {"id": 9, "region": "spine", "boss": "breaker", "tier": 3, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 832},
+    {"id": 10, "region": "bastion", "boss": "citadel", "tier": 3, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 864},
+    {"id": 11, "region": "bastion", "boss": "spine", "tier": 3, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 912},
+    {"id": 12, "region": "bastion", "boss": "bastion", "tier": 3, "source": "level-01.json",
+      "sectors": [0, 3, 4, 1, 2, "asteroid", 6], "capitalRows": 960}
   ]
 }

@@ -13573,26 +13573,20 @@ boss_enter_head:
     ; over whatever the band's DLIs left in it) until the region's banner
     ; screen comes up (src/hybrid/boss.s boss_banner).
     sta COLBK
-    ; The region from the level id, three levels a region (decision AC, as
-    ; the summary's art has it): min(3, (id - 1) / 3).
-    ldx #BOSS_ENTRY_REGION_ENTRY
+    ; The boss's runs from the level id (owner decision 2026-11-19): a
+    ; different boss every level, cycling the four regions' bosses -
+    ; (id - 1) % 4. The region (hull, summary art) stays (id - 1) / 3.
     lda BOSS_ENTRY_LEVEL_ID
     sec
     sbc #$01
-@region:
-    ; S5-1: the last region's test first, so the SBC's carry is the CMP's.
-    ; (With the CPX between them C was the CPX's - 0 below the last region -
-    ; and every pass took 4, not 3: levels 4-12 read the wrong region. Latent
-    ; until S5-1 put regions 2-4 on the disk; the same bytes, reordered.)
-    cpx #(BOSS_ENTRY_REGION_ENTRY + BOSS_ENTRY_REGIONS - 1)
-    beq @read_region
-    cmp #LEVELS_PER_REGION
-    bcc @read_region
-    sbc #LEVELS_PER_REGION                    ; C=1 from the CMP
-    inx
-    bne @region
-@read_region:
+    and #(BOSS_ENTRY_REGIONS - 1)
+    clc
+    adc #BOSS_ENTRY_REGION_ENTRY
+    tax
     jmp pin_boss_enter_read
+    ; The old region loop's bytes: life_capsule_star_continuation below is
+    ; pinned. Never executed (after the JMP).
+    .res 9, $00
 
 ; M6 stage 2 option A: retain the window's byte layout by extending the
 ; existing star-publication call through this six-byte PICKUP_CODE tail.

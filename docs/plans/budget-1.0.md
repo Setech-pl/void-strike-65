@@ -698,6 +698,16 @@ Resident bytes in the planned case: **0**. Disk: 156 sectors at 13 per level,
 | Alternation inside a wave | backlog "mixed wave" bit (Director plan §11 item 8) | 25 → 30 B, Director |
 | Hull lengths, styles R1–R4, steel `$84` | level data since steps 2 and 4 | 0 |
 
+**2026-11-19 owner changes (boss rotation, tiers, sequences; MEASURED at the
+link, [m7-content.md](m7-content.md#8-2026-11-19-owner-changes)).** Resident bytes 0;
+the PICKUP_CODE record shrinks 6 packed B (the boss head's level → run
+mapping is 9 B shorter, zero-padded for the pinned continuation). Boss slot C
++49 B (C +41, `boss_prepare` +8), its pins moved 41 B up, 3 B free; three
+16-B C arrays moved to slot E's BSS (the dead hostile hull map), slot E RAM
+1 B free; disk runs unchanged (C 15 sectors, E 4). Each level image uses 2
+more `boss_def` bytes (the gun mask); no new sector. Boot 213 sectors. The
+tier costs nothing per frame (one pass in `boss_c_init`).
+
 **Cycles.** Content is not free in cycles even with no code: re-authoring
 level 1 moved the worst margin 991 → 727 through a new load coincidence
 (Director plan §11 item 10). Each authored level has to be measured through the

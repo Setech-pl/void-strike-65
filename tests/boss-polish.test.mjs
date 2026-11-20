@@ -80,7 +80,7 @@ function loadingScreens(level) {
   const memory = bossGateMemory();
   memory[0xa603] = level;
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "build", "manifest.json"), "utf8"));
-  const region = Math.min(3, Math.floor((level - 1) / 3)) + 1;
+  const region = ((level - 1) % 4) + 1;   // owner decision 2026-11-19: (id - 1) % 4
   const banner = manifest.boss.runs.find((run) => run.name === `boss-region-${region}-banner`);
   const code = manifest.boss.runs.find((run) => run.name === "boss-code");
   const screens = {};

@@ -136,8 +136,9 @@ Designed and decided, not in the build you can download.
 - **A twelve-level campaign.** Level complete, next level, levels as data, and
   a level select that starts from the furthest level you reached — held in RAM
   only, so it is gone when the machine is switched off.
-- **A boss at the end of every level.** The four regions' bosses exist (see
-  "The bosses, as designed" below); what remains is the levels that lead to them.
+- **A boss at the end of every level.** The four bosses exist and take turns,
+  a different one every level (see "The bosses, as designed" below); what
+  remains is the levels that lead to them.
 - **A permanent weapon booster.** Five levels. Each capsule raises the level by
   one; the level is signalled by the shape of your shots and by the firing
   sound, with no HUD element. Dying costs one level, not all of them.
@@ -196,19 +197,21 @@ are regenerated from the current build by `npm run showcase -- --capture`,
 
 ## The bosses, as designed
 
-**Four bosses are built** — one for each region of three levels — and drawn as
-Atari character graphics, each with its own signature mechanic. In the
-downloadable ATR, level 1 ends on the first of them; the bosses of regions 2-4
-play on review builds (`node scripts/build.mjs --level=1:sector=6
---boss-region=N`) until their levels are authored.
+**Four bosses are built** and drawn as Atari character graphics, each with its
+own signature mechanic. They take turns, a different one at the end of every
+level, and each returns every fourth level, tougher each time: on its first
+appearance its outermost guns are already wrecked. In the downloadable ATR,
+level 1 ends on the first of them; the others play on review builds (`node
+scripts/build.mjs --level=1:sector=6 --boss-region=N`) until their levels are
+authored.
 
-- **Blockade Breaker** (levels 1-3): a damaged warship under an armoured
+- **Blockade Breaker** (levels 1, 5, 9): a damaged warship under an armoured
   spine; two laser cannons take turns behind a belt of armour plates.
-- **Void Citadel** (levels 4-6): a still fortress with a gravity well that
+- **Void Citadel** (levels 2, 6, 10): a still fortress with a gravity well that
   pulls your ship towards its core's own laser.
-- **Siege Spine** (levels 7-9): a segmented spine behind a force field in two
+- **Siege Spine** (levels 3, 7, 11): a segmented spine behind a force field in two
   halves, each fed by a generator sphere at its end.
-- **Bastion** (levels 10-12), the last: a round hangar with its reactor core
+- **Bastion** (levels 4, 8, 12), the last of the four: a round hangar with its reactor core
   at the centre, a laser cannon in an armoured bay on each side of it, and a
   rail of guns on each flank running off the screen. Every rail gun you
   destroy slides its rail one step inward; the first slide opens that side's

@@ -51,7 +51,8 @@ z wersji próbnej M6. VOID LANCE i role boosterów powstały po v0.3.0.
 
 Prowadzisz myśliwiec. Każdy poziom to ciąg sektorów, a każdy poziom kończy się
 bossem. Poziomów jest dwanaście, w czterech regionach po trzy. Nowy region to
-nowa flota wroga, z własnymi okrętami.
+nowa flota wroga, z własnymi okrętami. Czterej bossowie zmieniają się, na
+każdym poziomie inny, i każdy wraca twardszy.
 
 Sektory są trzech rodzajów.
 

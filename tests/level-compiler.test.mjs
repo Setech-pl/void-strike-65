@@ -384,8 +384,10 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     assert.equal(levelOneImage[LEVEL_CORE_OFFSET] & 0xf0, 0x50, "'V' in the high nibble");
     assert.equal(levelOneImage[LEVEL_CORE_OFFSET] & 0x0f, 2, "format 2 in the low nibble");
 
-    // The core page agrees with the authored file.
-    const compiled = compileLevelFile(levelSourcePath(1), { hullAsset });
+    // The core page agrees with the authored file, as campaign level 1 resolves
+    // it (owner decision 2026-11-19: its own sector order).
+    const compiled = compileLevel(applyCampaignLevel(loadLevelSource(levelSourcePath(1)),
+      loadCampaign().levels[0], levelSourcePath(1)), { hullAsset, file: levelSourcePath(1) });
     const core = levelOneImage.subarray(LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES);
     assert.equal(Buffer.compare(core, compiled.core), 0, "the image carries the compiled core");
     assert.equal(core[1], 1, "level_number");
@@ -426,13 +428,18 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     // RE-POINTED M5b-S4b.1 (owner decision D3, 2026-10-06): bytes 8-16 are
     // the laser's warning (EASY 40, MEDIUM 32, HARD 25) and its 16-bit reload
     // (300, 225, 150 frames) per difficulty; the rest of boss_def is zero.
-    const outside = Buffer.concat([payload.subarray(16, 162), payload.subarray(179,184), payload.subarray(211)]);
+    // RE-POINTED 2026-11-19 (owner decision, boss tiers): bytes 17-18 are the
+    // tier's gun mask (level 1: tier 1); the rest of boss_def is zero.
+    const outside = Buffer.concat([payload.subarray(16, 162), payload.subarray(179,184), payload.subarray(213)]);
     assert.equal(Buffer.compare(outside, Buffer.alloc(outside.length)), 0,
       "Light look, 17-B Heavy look, grade, boss bonus/HP/laser data; other reserved bytes stay zero");
     assert.deepEqual([...payload.subarray(202, 205)], [40, 32, 25], "the laser's warning, EASY / MEDIUM / HARD");
     assert.deepEqual([...payload.subarray(205, 211)], [300 & 0xff, 225, 150, 300 >> 8, 0, 0], "the laser's reload, low then high");
     assert.deepEqual([...payload.subarray(199, 202)], [5, 10, 10], "the laser's damage, EASY / MEDIUM / HARD");
-    assert.deepEqual([...payload.subarray(196, 199)], [0xff, 0x00, 0x01], "x 3/4, x 1, x 5/4");
+    // 2026-11-19: level 1 meets its boss at tier 1 - x 3/4, x 1, x 5/4 times
+    // 60 %, in quarters: x 1/2, x 1/2, x 3/4 - and its outermost gun pair down.
+    assert.deepEqual([...payload.subarray(196, 199)], [0xfe, 0xfe, 0xff], "tier 1: x 1/2, x 1/2, x 3/4");
+    assert.notEqual(payload[211] | payload[212], 0, "tier 1's gun mask");
     assert.deepEqual([...payload.subarray(194, 196)], [0x00, 0x20], "level 1's boss bonus, 2,000 BCD");
     assert.ok(payload.subarray(184, 194).some((byte) => byte !== 0), "level 1 grades");
   });

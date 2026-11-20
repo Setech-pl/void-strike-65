@@ -513,7 +513,7 @@
       "kind": "space",
       "subtype": "swarm",
       "rows": 1056,
-      "_": "Post-capital swarm: guard breach recoils, picket rampart sweeps (back-to-back), sentry hook climbs with a volley and a sentry jink release.",
+      "_": "Post-capital swarm: picket rampart sweeps, guard breach recoils (back-to-back), sentry hook climbs with a volley and a sentry jink release.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -530,22 +530,22 @@
       "waves": [
         {
           "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "guard",
-          "path": "breach-recoil",
-          "mirror": true
-        },
-        {
-          "row": 0,
           "archetype": "wingman",
           "count": 6,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
           "path": "rampart-sweep",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "guard",
+          "path": "breach-recoil",
           "mirror": true
         },
         {

@@ -535,7 +535,7 @@
       "kind": "space",
       "subtype": "swarm",
       "rows": 1240,
-      "_": "Post-capital exam: guard jinks, warden breach recoils with a volley (back-to-back), guard rampart sweeps, bulwark sentry holds, and a quiet default peel into the asteroid run.",
+      "_": "Post-capital exam: guard rampart sweeps, warden breach recoils with a volley (back-to-back), guard jinks, bulwark sentry holds, and a quiet default peel into the asteroid run.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -557,7 +557,7 @@
           "spacing": 20,
           "entry": 124,
           "appearance": "guard",
-          "path": "jink",
+          "path": "rampart-sweep",
           "mirror": true
         },
         {
@@ -578,7 +578,7 @@
           "spacing": 20,
           "entry": 124,
           "appearance": "guard",
-          "path": "rampart-sweep",
+          "path": "jink",
           "mirror": true
         },
         {

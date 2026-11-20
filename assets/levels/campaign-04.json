@@ -443,7 +443,7 @@
       "kind": "space",
       "subtype": "swarm",
       "rows": 1000,
-      "_": "Post-capital swarm: sentry holds, picket switchbacks back-to-back, warden yo-yos and a quiet picket peel into the asteroid run.",
+      "_": "Post-capital swarm: picket rampart sweeps into sentry holds (back-to-back), warden yo-yos and a quiet picket peel into the asteroid run. A Wingman wave whose first segment holds fire opens every region 2 post-capital swarm (the capital pickup is often still live).",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -460,22 +460,22 @@
       "waves": [
         {
           "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "rampart-sweep",
+          "mirror": true
+        },
+        {
+          "row": 0,
           "archetype": "interceptor",
           "count": 4,
           "spacing": 24,
           "entry": 124,
           "appearance": "sentry",
           "path": "sentry-hold",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "picket",
-          "path": "switchback",
           "mirror": true
         },
         {

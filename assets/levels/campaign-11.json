@@ -314,8 +314,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1072,
-      "_": "Width: a halberd line from the far left, a tower line from the far right straight after it (back-to-back), visor pistons, halberd hairpins from the right, tower forks with a volley and plain recalls.",
+      "rows": 1096,
+      "_": "Width: a halberd line from the far left, a tower Wingman line from the far right straight after it (back-to-back), visor pistons, halberd hairpins from the right, tower forks with a volley and plain recalls.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -341,9 +341,9 @@
         },
         {
           "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
           "entry": 188,
           "appearance": "tower",
           "path": "flank-west"

@@ -2,7 +2,9 @@
   "_": [
     "M7 region 1, level 3 (feat/m7-region1, VS65-28; docs/plans/m7-content.md \u00a74 and \u00a78).",
     "The region's exam. Owner sequence SPACE, SPACE, capital, SPACE, boss (the Siege Spine at",
-    "tier 1). The swarms admit four Lights at once, the only region 1 level that does.",
+    "tier 1). Three Lights at most, like levels 1 and 2: four path Lights measured 32,280 cycles",
+    "on this route (NORMAL) and 32,109 (EASY), the project's highest gameplay frames, so region 1",
+    "leaves four-Light swarms to later regions.",
     "New shapes - zigzag dive, sliding crossfire, looping descent - alongside recalled sweeps,",
     "braids and swoops; every path wave is mirrored from one entry column (owner wave intent",
     "2026-11-19). One column-fire accent on the 4-HP lancer; no volley in region 1.",
@@ -312,13 +314,13 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 960,
+      "rows": 1096,
       "_": "Opening swarm: split-wing zigzag dives straight into needle loops and a split-wing crossfire (a back-to-back triple), a pause, then the lancers' braided weave with column fire.",
       "archetypes": [
         "wingman",
         "interceptor"
       ],
-      "lights": 4,
+      "lights": 3,
       "heavies": 0,
       "hazards": {
         "debris": 1,
@@ -461,13 +463,13 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1232,
+      "rows": 1448,
       "_": "Post-capital swarm, the exam: wide X sweeps into needle scatter-dives (back-to-back), split-wing brackets into needle loops (back-to-back), lancer swoops, and a split-wing release of zigzag dives before the boss.",
       "archetypes": [
         "wingman",
         "interceptor"
       ],
-      "lights": 4,
+      "lights": 3,
       "heavies": 0,
       "hazards": {
         "debris": 2,

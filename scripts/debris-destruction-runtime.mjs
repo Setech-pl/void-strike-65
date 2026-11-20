@@ -470,6 +470,8 @@ export function executeDebrisDestructionTrace({
   runRoutine(memory, labels, "unpack_loader_bitmap");
   runRoutine(memory, labels, "unpack_starfield_runtime");
   memory.set(fs.readFileSync(path.join(root, "build", "integration-glue.bin")), 0x4efe);
+  // VS65-33: LIFE and the Light kill routines arrive with the level image.
+  installLevelTails(memory, root);
   // Boot staging leaves residue in $8100-$810F; lifecycle_c_init clears the
   // Light record in the game, so the harness starts with no Light as well.
   // It leaves residue in the enemy profile above it too, which is what

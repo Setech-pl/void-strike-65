@@ -223,9 +223,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$3652-$3675` | 36 B | slot | capital vector table, 12 entries (inside `LIGHT_KERNEL`) | `resident` | manifest `overlays.capitalVectors` |
 | `$3979-$39D9` | 97 B | segment | `DISK_GUARD` — the disk guard (audit-hardening): the run fold and check, every directory run's expected value, the disk's identity block; behind the Light kernel in its record | `resident` | build/light-kernel.map |
 | `$39DA-$39FD` | 36 B | segment | `CAPITAL_VECTOR_IMAGE` — the capital vector table's boot image, which the reader's capital restore copies back (moved from the reader by audit-hardening) | `resident` | build/light-kernel.map |
-| `$39FE-$3A13` | 22 B | segment | `HUD_BOOSTER_BACKUP` — the boss entry's region read (its WARNING records gone with the text screen, feat/boss-banners), the Light kernel link's last segment (named for the S5-1 HUD booster backup, inlined into the entry's head by feat/interceptor-armour) | `resident` | build/light-kernel.map |
-| `$3A14-$3AE4` | 209 B | segment | `LIFE_CAPSULE` — M6 stage 2 LIFE vectors, state and hardware veneers; policy lives in DIRECTOR_C_LOW | `resident` | build/light-kernel.map |
-| `$3AE5-$3AEE` | 10 B | segment | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM | `resident` | build/light-kernel.map |
+| `$39FE-$3A07` | 10 B | segment | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM | `resident` | build/light-kernel.map |
+| `$3A08-$3A8A` | 131 B | segment | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule | `resident` | build/light-kernel.map |
 | `$3B00-$418B` | 1,676 B | transient | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) | `boss-entry` | manifest `boss.banner` |
 | `$3B00-$3FFF` | 1,280 B | state | PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`) | `resident` | src/main.s `PMG_BASE` |
 | `$3C00-$3CC9` | 202 B | transient | expanded loader display list (202 B) | `loader` | src/main.s `LOADER_DISPLAY_LIST_ADDRESS` |
@@ -363,8 +362,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$9D89-$9EB8` | 304 B | segment | `DIRECTOR_C_CODE` — high cc65 Director code | `resident` | build/encounter-director.map |
 | `$9EB9-$9EFF` | 71 B | unclaimed | **unclaimed — not measured** | — | — |
 | `$9F00-$9F4F` | 80 B | segment | `PICKUP_MASKS` — five sixteen-row P3 pickup masks | `resident` | build/encounter-director.map |
-| `$9F50-$9FE1` | 146 B | reserved | free tail of `DIRECTOR_RAM` | `resident` | cfg/encounter-director.cfg |
-| `$9FE2-$9FF9` | 24 B | segment | `HYBRID_LIGHT_ROWS` — Light published rows (light smoothing R1, VS65-27): two backing cells and the first code drawn for each of the eight rows - a straddling slot's lower row is slot+4; ASM-owned, no file image | `resident` | build/encounter-director.map |
+| `$9F50-$9FDD` | 142 B | reserved | free tail of `DIRECTOR_RAM` | `resident` | cfg/encounter-director.cfg |
+| `$9FDE-$9FF9` | 28 B | segment | `HYBRID_LIGHT_ROWS` — Light published rows (light smoothing R1, VS65-27): the four slots' column flags (VS65-33), then two backing cells and the first code drawn for each of the eight rows - a straddling slot's lower row is slot+4; ASM-owned, no file image | `resident` | build/encounter-director.map |
 | `$9FFA-$9FFF` | 6 B | guard | `DIRECTOR_GUARD`: reserved, no segment | `resident` | cfg/encounter-director.cfg |
 | `$A000-$BFFF` | 8,192 B | machine | RAM under the BASIC ROM: `disable_basic_rom` forces `PORTB` bit 1 and `BASICF` at every stage-2 entry (a description, not a claim) | `boot` `resident` | src/main.s, cfg/encounter-director.cfg |
 | `$A000-$A5F7` | 1,528 B | segment | `SECTOR_READER` — between-levels sector reader, overlay runs, stat hooks | `resident` | build/sector-reader.map |
@@ -372,8 +371,12 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$A600-$ADFF` | 2,048 B | slot | `LEVEL_BUFFER`, 16 sectors: the level image | `level` | manifest `sectorReader.levelBuffer` |
 | `$A600-$A607` | 8 B | slot | level image header (byte 7: LevelDef's first sector) | `level` | manifest `capitalHulls.levelBlock` |
 | `$A608-$A807` | 512 B | segment | `GAMEPLAY_MUSIC` — gameplay music player (in the level image) | `level` | build/gameplay-music.map |
-| `$A808-$A87F` | 120 B | reserved | free tail of `GAMEPLAY_MUSIC_RAM` | `level` | cfg/gameplay-music.cfg |
+| `$A808-$A816` | 15 B | reserved | free tail of `GAMEPLAY_MUSIC_RAM` | `level` | cfg/gameplay-music.cfg |
+| `$A817-$A86E` | 88 B | segment | `LIFE_LEVEL_A` — M6 stage 2 LIFE state, colour, collect and ordinary-rotation veneers in every level image, behind the boss theme's copy, reached in fighter and boss play (VS65-33); policy lives in DIRECTOR_C_LOW | `level` | build/light-kernel.map |
+| `$A86F-$A87D` | 15 B | segment | `LIGHT_LEVEL_A` — light_hit_landed in every level image, behind LIFE in hole A (VS65-33) | `level` | build/light-kernel.map |
 | `$A880-$A997` | 280 B | slot | level hull block (style, packed map, codebook, glyphs, collision boundaries) | `level` | manifest `capitalHulls.levelBlock` |
+| `$A998-$A9C4` | 45 B | segment | `LIFE_LEVEL_B` — M6 stage 2 LIFE pick and sector-entry veneers in every level image, behind the hull block; fighter play only, every boss's band A lands over it (VS65-33) | `level` | build/light-kernel.map |
+| `$A9C5-$A9DA` | 22 B | segment | `LIGHT_LEVEL_B` — the boss entry's region read in every level image, behind LIFE in hole B; fighter play only, every boss's band A lands over it (VS65-33) | `level` | build/light-kernel.map |
 | `$AA00-$AAFF` | 256 B | segment | `LEVEL_CORE` — LevelDef core page (bss inside the level buffer) | `level` | build/encounter-director.map |
 | `$AB00-$ABFF` | 256 B | slot | LevelDef payload page | `level` | manifest `levelDef.payload` |
 | `$AB30-$AB8F` | 96 B | segment | `LEVEL_PATHS` — M3 path records: alias of the existing level payload path block | `level` | build/encounter-director.map |
@@ -449,9 +452,9 @@ Bytes a cfg area reserves past its own segments, up to the next byte another row
 | `$90ED-$90FF` | 19 B | `A2KERNEL_RAM` (atari-boot.cfg) | `A2_KERNEL` |
 | `$9D59-$9D5D` | 5 B | `ENTITY_CODE_RAM` (atari-boot.cfg) | `ENTITY_RUN_PAD`, `ENTITY_CODE` |
 | `$9D73-$9D74` | 2 B | `DIRECTOR_C_PRE_RAM` (encounter-director.cfg) | `DIRECTOR_C_PRE` |
-| `$9F50-$9FE1` | 146 B | `DIRECTOR_RAM` (encounter-director.cfg) | `DIRECTOR_C_RODATA`, `DIRECTOR_C_CODE`, `PICKUP_MASKS` |
+| `$9F50-$9FDD` | 142 B | `DIRECTOR_RAM` (encounter-director.cfg) | `DIRECTOR_C_RODATA`, `DIRECTOR_C_CODE`, `PICKUP_MASKS` |
 | `$A5F8-$A5FF` | 8 B | `SECTOR_READER_RAM` (sector-reader.cfg) | `SECTOR_READER` |
-| `$A808-$A87F` | 120 B | `GAMEPLAY_MUSIC_RAM` (gameplay-music.cfg (rewritten by build.mjs)) | `GAMEPLAY_MUSIC` |
+| `$A808-$A816` | 15 B | `GAMEPLAY_MUSIC_RAM` (gameplay-music.cfg (rewritten by build.mjs)) | `GAMEPLAY_MUSIC` |
 | `$B785-$B8FF` | 379 B | `HYBRID_C_WINDOW_RAM` (encounter-director.cfg) | `HYBRID_C_WINDOW`, `HYBRID_ASM_WINDOW`, `HYBRID_C_WINDOW_FLOW`, `HYBRID_C_WINDOW_HEAVY`, `HYBRID_C_WINDOW_HEAVY_RODATA`, `HYBRID_ASM_HEAVY_WINDOW`, `HYBRID_C_WINDOW_LOOK` |
 | `$BC15-$BC19` | 5 B | `READER_BSS_RAM` (sector-reader.cfg) | `READER_BSS` |
 
@@ -470,8 +473,8 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$80F4-$80FF` | 12 B | `ENTITY_STATE_RAM` `$8000-$80FF` (atari-boot.cfg) | `DIRECTOR_BSS` `$80F4-$80FF` (encounter-director.cfg) | Director state in the entity page |
 | `$9000-$90FF` | 256 B | `A2KERNEL_RAM` `$9000-$90FF` (atari-boot.cfg) | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | A2 kernel page |
 | `$9D5E-$9D74` | 23 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_C_PRE_RAM` `$9D5E-$9D74` (encounter-director.cfg) | Director RNG in the entity run |
-| `$9D75-$9FE1` | 621 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_RAM` `$9D75-$9FE1` (encounter-director.cfg) | Director in the entity run |
-| `$9FE2-$9FF9` | 24 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `HYBRID_LIGHT_ROWS_RAM` `$9FE2-$9FF9` (encounter-director.cfg) | Light rows in the entity run |
+| `$9D75-$9FDD` | 617 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_RAM` `$9D75-$9FDD` (encounter-director.cfg) | Director in the entity run |
+| `$9FDE-$9FF9` | 28 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `HYBRID_LIGHT_ROWS_RAM` `$9FDE-$9FF9` (encounter-director.cfg) | Light rows in the entity run |
 | `$9FFA-$9FFF` | 6 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_GUARD` `$9FFA-$9FFF` (encounter-director.cfg) | Director guard |
 | `$A608-$A87F` | 632 B | `LEVEL_BUFFER_RAM` `$A600-$ADFF` (sector-reader.cfg) | `GAMEPLAY_MUSIC_RAM` `$A608-$A87F` (gameplay-music.cfg (rewritten by build.mjs)) | music in the level image |
 | `$AA00-$AAFF` | 256 B | `LEVEL_BUFFER_RAM` `$A600-$ADFF` (sector-reader.cfg) | `LEVEL_CORE_RAM` `$AA00-$AAFF` (encounter-director.cfg) | LevelDef core page |
@@ -550,9 +553,8 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$3800-$3978` | `resident` | `LIGHT_KERNEL` — Light composite in MAIN; carries the capital vector table |
 | `$3979-$39D9` | `resident` | `DISK_GUARD` — the disk guard (audit-hardening): the run fold and check, every directory run's expected value, the disk's identity block; behind the Light kernel in its record |
 | `$39DA-$39FD` | `resident` | `CAPITAL_VECTOR_IMAGE` — the capital vector table's boot image, which the reader's capital restore copies back (moved from the reader by audit-hardening) |
-| `$39FE-$3A13` | `resident` | `HUD_BOOSTER_BACKUP` — the boss entry's region read (its WARNING records gone with the text screen, feat/boss-banners), the Light kernel link's last segment (named for the S5-1 HUD booster backup, inlined into the entry's head by feat/interceptor-armour) |
-| `$3A14-$3AE4` | `resident` | `LIFE_CAPSULE` — M6 stage 2 LIFE vectors, state and hardware veneers; policy lives in DIRECTOR_C_LOW |
-| `$3AE5-$3AEE` | `resident` | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM |
+| `$39FE-$3A07` | `resident` | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM |
+| `$3A08-$3A8A` | `resident` | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule |
 | `$3B00-$3FFF` | `boss-entry` | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) |
 | `$3B00-$3FFF` | `resident` | PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`) |
 | `$3C00-$3CC9` | `loader` | expanded loader display list (202 B) |
@@ -712,8 +714,12 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$A600-$ADFF` | `level` | `LEVEL_BUFFER`, 16 sectors: the level image |
 | `$A600-$A607` | `level` | level image header (byte 7: LevelDef's first sector) |
 | `$A608-$A807` | `level` | `GAMEPLAY_MUSIC` — gameplay music player (in the level image) |
-| `$A808-$A87F` | `level` | free tail of `GAMEPLAY_MUSIC_RAM` |
+| `$A808-$A816` | `level` | free tail of `GAMEPLAY_MUSIC_RAM` |
+| `$A817-$A86E` | `level` | `LIFE_LEVEL_A` — M6 stage 2 LIFE state, colour, collect and ordinary-rotation veneers in every level image, behind the boss theme's copy, reached in fighter and boss play (VS65-33); policy lives in DIRECTOR_C_LOW |
+| `$A86F-$A87D` | `level` | `LIGHT_LEVEL_A` — light_hit_landed in every level image, behind LIFE in hole A (VS65-33) |
 | `$A880-$A997` | `level` | level hull block (style, packed map, codebook, glyphs, collision boundaries) |
+| `$A998-$A9C4` | `level` | `LIFE_LEVEL_B` — M6 stage 2 LIFE pick and sector-entry veneers in every level image, behind the hull block; fighter play only, every boss's band A lands over it (VS65-33) |
+| `$A9C5-$A9DA` | `level` | `LIGHT_LEVEL_B` — the boss entry's region read in every level image, behind LIFE in hole B; fighter play only, every boss's band A lands over it (VS65-33) |
 | `$AA00-$AAFF` | `level` | `LEVEL_CORE` — LevelDef core page (bss inside the level buffer) |
 | `$AB00-$ABFF` | `level` | LevelDef payload page |
 | `$AB30-$AB8F` | `level` | `LEVEL_PATHS` — M3 path records: alias of the existing level payload path block |
@@ -988,14 +994,13 @@ By topic: level summary 96%, unclassified 4%.
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `light_publish` | `$36DC` | 280 B | 34.1% | Light enemies |
-| `light_update` | `$37F4` | 273 B | 33.2% | Light enemies |
+| `light_publish` | `$36DC` | 287 B | 34.9% | Light enemies |
+| `light_update` | `$37FB` | 283 B | 34.4% | Light enemies |
 | `light_shot` | `$3676` | 102 B | 12.4% | Light enemies |
 | `light_cell_resolve` | `$391C` | 93 B | 11.3% | Light enemies |
 | `capital_vector_table` | `$3652` | 36 B | 4.4% | capital ship |
 | `light_kernel_vectors` | `$3643` | 15 B | 1.8% | Light enemies |
-| `light_top` | `$3905` | 10 B | 1.2% | Light enemies |
-| 2 smaller items | — | 13 B | 1.6% | — |
+| 1 smaller item | — | 6 B | 0.7% | — |
 
 By topic: Light enemies 96%, capital ship 4%.
 
@@ -1162,8 +1167,7 @@ By topic: boot, loader and transport 93%, capital ship 4%, unclassified 3%.
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `loader_bitmap_lzss` / `erase_fighter_projectile_overlays_with_light` | `$3643` | 1,167 B | 36.1% | Light enemies |
-| `publish_colpm3_open_operand` | `$3AD2` | 800 B | 24.8% | unclassified |
+| `loader_bitmap_lzss` / `erase_fighter_projectile_overlays_with_light` | `$3643` | 1,967 B | 60.9% | Light enemies |
 | `frontend_glyph_source` / `frontend_glyph_rows` | `$34E5` | 301 B | 9.3% | frontend and HUD |
 | (after charset_fixed_frontend_end) | `$3295` | 248 B | 7.7% | frontend and HUD |
 | `capital_hull_glyphs` | `$33ED` | 248 B | 7.7% | capital ship |
@@ -1173,7 +1177,7 @@ By topic: boot, loader and transport 93%, capital ship 4%, unclassified 3%.
 | `loader_display_list_lzss` | `$33B5` | 35 B | 1.1% | boot, loader and transport |
 | 20 smaller items | — | 217 B | 6.7% | — |
 
-By topic: Light enemies 36%, unclassified 25%, frontend and HUD 19%, capital ship 10%, display, PMG and raster 4%, player, input and weapons 2%, boot, loader and transport 2%, debris and effects 2%, music and audio 0%, padding and slack 0%.
+By topic: Light enemies 61%, frontend and HUD 19%, capital ship 10%, display, PMG and raster 4%, player, input and weapons 2%, boot, loader and transport 2%, debris and effects 2%, music and audio 0%, unclassified 0%, padding and slack 0%.
 
 #### `STARFIELD` `$54E4-$5A77`, 1,428 B (build/void-strike-65.map)
 
@@ -1336,7 +1340,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, capital ship 16
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `CODE` | 4,464 B | placement name | — | frontend and HUD (25%) | not judged |
 | `BOOT_STAGE2` | 1,446 B | boot, loader and transport | 93% | boot, loader and transport (93%) | fits |
-| `RODATA` | 3,232 B | placement name | — | Light enemies (36%) | not judged |
+| `RODATA` | 3,232 B | placement name | — | Light enemies (61%) | not judged |
 | `STARFIELD` | 1,428 B | starfield | 32% | starfield (32%) | **misleading name** |
 | `BROADSIDE` | 6,653 B | capital ship | 52% | capital ship (52%) | fits |
 | `PICKUP_CODE` | 1,008 B | pickups and boosters | 8% | Heavy, Raider and Interceptor (44%) | **misleading name** |

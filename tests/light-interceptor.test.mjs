@@ -685,7 +685,9 @@ test("placement contract: legal composite and packed size, state inside its rese
   // slot's lower row is slot+4), so the screen arrays took the backing's
   // eight bytes and the backing went to HYBRID_LIGHT_ROWS.
   assert.equal(L("light_screen_hi") - L("light_screen_lo"), 8);
-  assert.equal(L("light_backing0"), L("__HYBRID_LIGHT_ROWS_RUN__"));
+  // RE-PINNED VS65-33: the four column flags head the segment now.
+  assert.equal(L("light_column"), L("__HYBRID_LIGHT_ROWS_RUN__"));
+  assert.equal(L("light_backing0"), L("__HYBRID_LIGHT_ROWS_RUN__") + 4);
   // cc65 emits the HYBRID_ENCOUNTER_STATE bytes in reverse declaration order.
   // Re-pointed 2026-09-28 (owner decision 14): the segment is unmoved and still
   // exactly two bytes, but roadmap 4.6 step 2 retired the two provisional

@@ -164,6 +164,15 @@ Pilot poziomu 2 wykorzystuje szerokie, przecinające się trasy i szybkie grupy
 maksymalnie czterech lekkich przeciwników. Inne oznaczenia nadal zachowują
 broń i punktację archetypu.
 
+W kampanii poziom 2 wysyła huntery (dwa trafienia), escorty i lancery (trzy
+trafienia), a poziom 3 dodaje dwa nowe wyglądy: split-wing, czyli Wingman w
+kształcie czerwonego V rozciętego pośrodku, oraz needle, czyli Interceptor w
+kształcie wąskiej strzałki ze stalowymi statecznikami (dwa trafienia); jego
+lancery wytrzymują cztery. Na obu poziomach fale rozchodzą się wachlarzem,
+przecinają i wznoszą, a na ekranie są najwyżej trzy lekkie maszyny naraz.
+Poziomy 2 i 3 mają też własne wyglądy opancerzonego Raidera (płytowy i
+widlasty) oraz własne oznaczenia pocisków.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="Wingman flight-lead: czerwone V z białymi końcami skrzydeł i białym nosem">

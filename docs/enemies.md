@@ -156,6 +156,14 @@ standard durability. The level 2 pilot uses wide crossing routes and quick
 groups of up to four Lights; different markings still use the same weapons
 and award the same points.
 
+In the campaign, level 2 sends hunters (two hits), escorts and lancers (three
+hits), and level 3 adds two new looks: the split-wing Wingman, a red V split
+down the middle, and the needle Interceptor, a narrow dart with steel fins
+(two hits); its lancers take four. Both levels fly fanning, crossing and
+climbing routes with at most three Lights at once. Levels 2 and 3 also give
+the armoured Raider its own plated and forked looks, and their shots their own
+marks.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="The flight-lead Wingman: the red V with white wingtips and a white nose">

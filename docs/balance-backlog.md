@@ -29,3 +29,15 @@ the M7 level set when tuning campaign scoring in M8.
 M6 weapon roles (2026-11-18): assess how often the Rapid armour bonus and
 Spread's extra damage to multi-HP Lights change the pickup choice on the M7
 waves. Review the 12/12/6-second durations during hardware play.
+
+M7 region 1 (VS65-28, 2026-11-20, agent measurement): levels 1–3 now run their
+own routes. No-kill durations from the level-timeline probe (Lights fly their
+own paths, Heavies killed on entry): level 1 about 74 s, level 2 about 94 s,
+level 3 about 111 s before the boss. Judge whether level 3's two long swarms
+(36 s and 48 s with no kills) read as an exam or as padding. Durability
+choices to check on hardware: hunter 2 HP and lancer 3 HP on level 2; needle
+2 HP and lancer 4 HP on level 3; the armoured Raider (2/2/3) debuts on level 2.
+Region 1 swarms stay at three Lights: four path Lights measured 32,280 cycles
+on level 3's natural NORMAL route (288 under the hard gate), so a four-Light
+composition needs its own timing budget in a later region. Path lateral speeds
+are 1–2 HPOS per frame throughout; the wide X sweep is the fastest.

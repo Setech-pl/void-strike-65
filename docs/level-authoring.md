@@ -59,8 +59,12 @@ frozen addresses. Only sectors 9-16 come from the JSON.
 
 ## The file
 
-`assets/levels/level-NN.json`, one per level, tracked in Git. Names, not
-numbers; world rows, not eighths.
+`assets/levels/level-NN.json` or `assets/levels/campaign-NN.json`, tracked in
+Git; the file declares `"level": NN`. Names, not numbers; world rows, not
+eighths. `level-01.json` is level 1's reference route (the CPU gate and the
+level-one tests replay it) and `level-02.json` the M3 pilot (`--level=2`).
+`campaign-NN.json` are M7 retail routes that `campaign.json` names as a level's
+`source`; `levels:check` validates both kinds standalone too.
 
 ```json
 {
@@ -165,7 +169,9 @@ level N names `regions[(N - 1) % 4].key` at tier `(N - 1) / 4 + 1`),
 - `sectors` lists the level's sectors in order: a number is that sector of the
   level's `source`, a name a `sectorTemplates` entry (`asteroid`: the shared
   200-row late run with three score capsules). Level 2's `openingSector` is
-  prepended after it. The core's level byte becomes the campaign id.
+  prepended after it. The core's level byte becomes the campaign id. A level
+  whose `source` is its own authored route (levels 1-3, `campaign-01..03.json`)
+  omits `sectors` and plays the source's sectors in order.
 - `capitalRows` replaces the source's hull length (288..960, multiples of 8).
 - `bossTiers[t - 1]` gives a tier's `hpPercent` and `disabledGuns` per boss
   key. The compiler multiplies each difficulty's `hpScale` by `hpPercent` and
@@ -651,6 +657,29 @@ Since step 5 it carries the full payload (plan §8.3): three Light looks -
 re-glyph: a kite-shaped dart) - a staggered twin `PULSE` and a broken-beam
 `LASER`, and all three skies. Sector 1 opens on the plain archetypes, so each
 is met before its variants.
+
+## Region 1 (M7, levels 1-3)
+
+`campaign-01.json` keeps level-01.json's opening elite sector, elite (a), the
+480-row capital and the dock byte for byte (the attract demo replays the
+opening) and replaces the post-capital Wingman columns with path waves.
+`campaign-02.json` (sweeps and swoops) and `campaign-03.json` (the region's
+exam) author every sector. All region 1 swarms admit at most three Lights:
+four path Lights measured 32,280 cycles on level 3's natural NORMAL route.
+
+Every region 1 path wave sets `mirror` and enters at HPOS 124. The runtime
+mirrors only the left/right steering of alternate admissions; every member
+enters at the wave's column less four HPOS per Light slot (`m3_admit`). A
+mirrored wave therefore fans out from one column and must keep its total
+lateral travel inside 48..200 on both sides, or one side pins to the edge in
+a vertical line. Short holds, crossing segments and diverging exits keep
+members out of a column to the end of the wave (owner wave intent,
+2026-11-19). Tracking (`flags` 12) converges members on the player's column
+and is not used in region 1.
+
+Island recipe replacements use host templates from `l2-islands.json`:
+`asymmetric-wreck` (level 2, slot 1) and `wide-plate` (level 3, slot 3). A
+recipe makes the level install read the four slot-F sectors, as the dock does.
 
 ## The sky rule
 

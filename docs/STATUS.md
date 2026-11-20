@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-20 (M7 working line: hardware fixes and boss rotation)
+Last update: 2026-11-20 (M7 region 1: levels 1-3 authored)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M7 region 1 (levels 1-3) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m7-region1` (VS65-28) on `feat/m7-line`. Levels 1-3 have their
+own sources, `assets/levels/campaign-01..03.json`
+([authoring notes](level-authoring.md#region-1-m7-levels-1-3)).
+`level-01.json` stays the reference route for the CPU gate and the level-one
+tests. Level 1 keeps its opening, elite (a), capital and dock byte for byte. Its
+post-capital swarm now flies mirrored path waves. Level 2 (Citadel t1) has 12
+waves and level 3 (Spine t1) 15, with 7 and 8 paths. Each has three Light looks,
+its own shot marks, an armoured Raider look and an island recipe (asymmetric
+wreck, wide plate). All region 1 swarms admit at most three Lights. Four path
+Lights measured 32,280 cycles on level 3, so that composition is left to a
+later region.
+
+DMA-on PAL peaks: natural NORMAL routes 30,681 / 31,629 / 31,641; densest
+swarms EASY/HARD at most 31,600; Spread NORMAL 30,806 and capital-960 brake
+31,166. No misses or VBI/DLI anomalies. Boss loads stay at 325 / 340 / 344 host
+frames. Real-SIO cold frontend is 1,397/1,402. A transition into level 2 or 3
+reads four more sectors (the slot-F recipe install): 288 against 273 host
+frames. Byte gates are unchanged (212 sectors). Play ATRs are under
+`build/play/vs65-28/`. **NEXT TASK: owner smoke of levels 1-3.**
 
 ### M7 working line — OWNER-SMOKE CANDIDATE
 

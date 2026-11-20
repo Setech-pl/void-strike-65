@@ -1966,7 +1966,7 @@ LASER_ERASE_LINES   = 32        ; the column's erase, a frame (8 frames)
 .export laser_tier, laser_prepare, laser_frame, laser_publish, boss_laser_damage
 
 ; Once, from the install, before the controller's init: decision 8's emitter
-; slots, 1 / 2 / 4 on levels 1-4 / 5-8 / 9-16. A debug fixture build defines
+; slots, 1 / 2 / 4 on levels 1-4 / 5-8 / 9-12. A debug fixture build defines
 ; BOSS_LASER_TIER_OVERRIDE (scripts/build.mjs --laser-fixture); the default
 ; build has no such path.
 laser_tier:
@@ -2029,12 +2029,16 @@ laser_prepare:
     sta boss_hostile_code
     lda BOSS_T_START                    ; the band position the install shows
     sta boss_hostile_pos
-    ldx #$00
+    ; Fall into the advance with X=$FF from the module reset loop.
+@next:
+    inx
 @module:
     cpx BOSS_T_MODULE_COUNT
     bne :+
     jmp @done
 :
+    lda _boss_hp,x                      ; a masked gun has no initialized kind
+    beq @next
     lda _boss_kind,x
     cmp #BOSS_KIND_EMITTER
     bne @next
@@ -2100,9 +2104,7 @@ laser_prepare:
     cpy #(LASER_LAST_LINE + 1)
     bne @line
     ldx laser_m
-@next:
-    inx
-    jmp @module
+    jmp @next
 @done:
     jsr laser_all_off                   ; S4b.1 (D3): every laser off, its reload set
     ; S4b.4 (decision 4): an emitter covered at the install has a shield.

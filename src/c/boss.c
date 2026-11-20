@@ -252,9 +252,9 @@ drop:
 }
 
 /* Once, from the install, BEFORE the column map is built (§5.13.5: the map's
- * alive test reads these hit points): every module's hit points, thresholds
- * and kind - the tier's emitter slots enabled, the rest capped armour - the
- * first exposure, the countdown, the clock's start. */
+ * alive test reads these hit points): every module's hit points and each live
+ * module's thresholds and kind. Enables the tier's emitter slots, caps the
+ * rest as armour, and sets first exposure, countdown and start time. */
 void boss_c_init(void)
 {
     boss_count = TABLE[BOSS_T_MODULE_COUNT];

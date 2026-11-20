@@ -84,6 +84,95 @@ test("every built level image carries its tier: hpScale x the tier's percentage 
   assert.ok(tier1.hpScale.medium < 1 && tier3.hpScale.medium > 1, "tier 1 weaker, tier 3 tougher");
 });
 
+test("campaign tiers cannot disable a boss mechanic's switch or trigger", () => {
+  for (const [boss, name, mechanic] of [
+    ["citadel", "spire-l", "gravity well"],
+    ["citadel", "spire-r", "gravity well"],
+    ["spine", "gen-l", "force field"],
+    ["bastion", "rail-l-1", "rail slide"],
+  ]) {
+    const invalid = structuredClone(campaign);
+    invalid.bossTiers[0].disabledGuns[boss] = [name];
+    const level = invalid.levels.find((entry) => entry.boss === boss);
+    assert.throws(() => campaignBossTier(invalid, level),
+      new RegExp(`campaign\\.json bossTiers tier 1: .*\\b${name}\\b.*${mechanic}`));
+  }
+});
+
+// The install owns the laser/shot state, PMG plane, cell-address scratch,
+// stack and four GTIA registers. Watch each store, including same-value ones.
+function checkedLaserInstall(memory, id, seedMaskedKind = false) {
+  const laserPrepare = lbl("laser_prepare");
+  const hp = lbl("_boss_hp");
+  const kind = lbl("_boss_kind");
+  const missilePage = main("MISSILES") + main("PMG_Y_SHIFT");
+  const dst = main("dst_ptr");
+  const slotD = lbl("__BOSS_D_BSS_RUN__");
+  const slotDSize = lbl("__BOSS_D_BSS_SIZE__");
+  const shotState = lbl("laser_twin");
+  const shotStateSize = lbl("boss_hostile_pos") - shotState + 1;
+  const registersAndScratch = new Set([lbl("boss_record_x"), lbl("boss_column"), 0xd004, 0xd007, 0xd013, 0xd014]);
+  const inRange = (address, start, size) => address >= start && address < start + size;
+  const allowed = (address) => inRange(address, 0x100, 0x100) ||
+    inRange(address, missilePage, 0x100) ||
+    inRange(address, slotD, slotDSize) || inRange(address, shotState, shotStateSize) ||
+    inRange(address, dst, 2) || registersAndScratch.has(address);
+  let entryStack = null;
+  let calls = 0;
+  let writes = 0;
+  const outside = new Set();
+  const run = runBossEntry({
+    memory,
+    prepare: (ram) => installLevelImage(ram, id),
+    watch: (pc, cpu) => {
+      if (entryStack !== null && cpu.sp > entryStack) entryStack = null;
+      if (pc !== laserPrepare) return;
+      calls += 1;
+      entryStack = cpu.sp;
+      if (seedMaskedKind) {
+        const def = lbl("_boss_def");
+        const mask = memory[def + BOSS_DEF_GUN_MASK_OFFSET] | (memory[def + BOSS_DEF_GUN_MASK_OFFSET + 1] << 8);
+        assert.notEqual(mask, 0, `level ${id}: requires a tier mask`);
+        for (let index = 0; index < memory[lbl("_boss_count")]; index += 1) {
+          if (bit(mask, index)) {
+            assert.equal(memory[hp + index], 0, `level ${id}: seeded module ${index} has no HP`);
+            memory[kind + index] = 2;   // stale BOSS_KIND_EMITTER from the banner's RAM
+          }
+        }
+      }
+    },
+    onWrite: (address) => {
+      if (entryStack === null) return;
+      writes += 1;
+      if (!allowed(address)) outside.add(address);
+    },
+  });
+  assert.equal(run.end, "main_loop", `level ${id}: boss entry completed`);
+  assert.equal(calls, 1, `level ${id}: observed laser_prepare once`);
+  assert.ok(writes >= 256, `level ${id}: captured the PMG clear`);
+  assert.deepEqual([...outside].sort((a, b) => a - b).map((address) => `$${address.toString(16)}`), [],
+    `level ${id}: laser_prepare stores outside its owned state`);
+  for (const index of run.memory.subarray(lbl("boss_laser_module"), lbl("boss_laser_module") + 4)) {
+    if (index !== 0xff) assert.ok(run.memory[hp + index] > 0, `level ${id}: laser assigned to dead module ${index}`);
+  }
+  return run.memory;
+}
+
+test("a masked pulse gun with a stale emitter kind cannot write outside laser_prepare's state", () => {
+  checkedLaserInstall(bossGateMemory(), 2, true);
+});
+
+test("successive boss installs in the same RAM keep laser_prepare's writes bounded", () => {
+  for (let id = 1; id <= 4; id += 1) {
+    const memory = bossGateMemory();
+    assert.equal(checkedLaserInstall(memory, id), memory);
+    assert.equal(checkedLaserInstall(memory, id + 4), memory);
+  }
+  // Also replace one boss with a different boss that has a tier mask.
+  const memory = checkedLaserInstall(bossGateMemory(), 1);
+  assert.equal(checkedLaserInstall(memory, 2), memory);
+});
+
 // The real entry on a level's own image: its boss and its tier.
 function entered(id) {
   const run = runBossEntry({ prepare: (memory) => installLevelImage(memory, id) });

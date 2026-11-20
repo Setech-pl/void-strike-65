@@ -116,7 +116,9 @@ test("C EnemyArchetype is a compact exact Raider record in legal extension place
   // light_admit clears the slot's hit flash, +6 B: 869 -> 875, the record
   // 746 of 747 B.
   assert.deepEqual(manifest.encounterDirector.director.placements.find(
-    ({ name }) => name === "extension"), { name: "extension", runAddress: 0x8c7d, bytes: 878 });
+    // VS65-27 (light smoothing R1): +3 B, lifecycle_c_init clears the four
+    // lower-row screen_hi bytes a straddling Light publishes.
+    ({ name }) => name === "extension"), { name: "extension", runAddress: 0x8c7d, bytes: 881 });
   const window = manifest.residentCapacity.basicWindow;
   // Q-1 (owner, 2026-09-23): the window starts at $AE00, not $B600 - the level
   // buffer gave back 16 sectors and the window took them.

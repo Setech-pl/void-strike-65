@@ -325,8 +325,10 @@ test('H14 recovery stays within the owner window budget and preserves full segme
   // Owner permits <=48 B for the endings-only admission spread; linked43 B.
   // Heavy code, its window budget and every fixed entry below are unchanged.
   assert.equal(manifest.contentModule.usedBytes,1123+740+43,'H12/H13/departure plus M3 policy and authorised43-B admission spread');
-  assert.equal(manifest.directorCodeRuntimes.find(r=>r.name==='extension').bytes,878,'C-skin adds the3-B guarded admission call in the shared extension');
-  assert.equal(L('_enemy_c_apply_pending_damage'),0x8d67);
+  // VS65-27 (light smoothing R1): +3 B, lifecycle_c_init clears the lower-row screen_hi bytes.
+  assert.equal(manifest.directorCodeRuntimes.find(r=>r.name==='extension').bytes,881,'C-skin adds the3-B guarded admission call in the shared extension; R1 its 3-B lower-row clear');
+  // VS65-27 (light smoothing R1): +3, behind lifecycle_c_init's lower-row clear.
+  assert.equal(L('_enemy_c_apply_pending_damage'),0x8d6a);
   assert.equal(L('_enemy_c_recycle')-L('_enemy_c_apply_pending_damage'),105,'later extension addresses moved');
 });
 

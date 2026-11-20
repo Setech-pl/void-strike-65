@@ -78,7 +78,11 @@ test("PairShot and generic-effect backing resolvers stay below the local fix cei
   // +2 a cell) and its resolver takes the flashing codes $78-$7D too, so the
   // captures on the peak frame cost 17 more. Delta over the baseline 187; the
   // gate below is unchanged.
-  assert.equal(peak, 1009);
-  assert.equal(peak - 822, 187);
+  // RE-PINNED VS65-27 (light smoothing R1, owner D3): 1,009 -> 1,020. The
+  // resolver's code filter starts at the lowest quad code (52), so effect
+  // captures of codes 52-119 take the masked range test too: +11 on the peak
+  // frame. Delta over the baseline 198; the gate below is unchanged.
+  assert.equal(peak, 1020);
+  assert.equal(peak - 822, 198);
   assert.ok(peak - 822 < 300);
 });

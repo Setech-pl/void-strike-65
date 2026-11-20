@@ -680,9 +680,12 @@ test("placement contract: legal composite and packed size, state inside its rese
   // unchanged; only the base moved.
   assert.equal(L("light_state"), 0x7fcb);   // RE-PINNED M6 stage 1b: one up ($7FCA before)
   assert.equal(L("_light_wave_lock"), 0x7fc5, "the armed wave heads the segment");
-  // Cell-major backing: LIGHT_SLOT_COUNT * LIGHT_CELL_COUNT = 8 B, so the two
-  // cells of a slot are adjacent and the erase/render loops index by cell.
-  assert.equal(L("light_backing0") - L("light_state"), 4 * 7);
+  // Cell-major backing: two cells per published row, adjacent, indexed by
+  // cell. RE-PINNED VS65-27 (light smoothing R1): eight rows (a straddling
+  // slot's lower row is slot+4), so the screen arrays took the backing's
+  // eight bytes and the backing went to HYBRID_LIGHT_ROWS.
+  assert.equal(L("light_screen_hi") - L("light_screen_lo"), 8);
+  assert.equal(L("light_backing0"), L("__HYBRID_LIGHT_ROWS_RUN__"));
   // cc65 emits the HYBRID_ENCOUNTER_STATE bytes in reverse declaration order.
   // Re-pointed 2026-09-28 (owner decision 14): the segment is unmoved and still
   // exactly two bytes, but roadmap 4.6 step 2 retired the two provisional

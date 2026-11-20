@@ -210,10 +210,10 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
   const dockSectors = Array.from({ length: sectors }, (_, n) => startSector + n);
   const vector = manifest.overlays.capitalVectors.address + 15;
   // M7 region 1: level 2 authors an island recipe, which the same slot-F install
-  // copies, so it reads the dock image without arming the dock. M7 regions 2-3
-  // give levels 4-9 recipes too; level 10 (a placeholder route) has neither and
-  // skips the read.
-  for (const [levelId, corrupt] of [[1, false], [1, true], [2, false], [10, false]]) {
+  // copies, so it reads the dock image without arming the dock. M7 regions 2-4
+  // give levels 4-12 recipes too, so no shipped level has neither: the bare case
+  // clears level 10's installed dock/recipe selector, and the install skips the read.
+  for (const [levelId, corrupt, bare] of [[1, false], [1, true], [2, false], [10, false, true]]) {
     const m = bossGateMemory();
     m[label("director", "_life_sector")] = 1;
     call(m, 0x1912);
@@ -240,6 +240,7 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
     const afterRead = drive.readSectors.length;
     assert.equal(run(0xa003, levelId), 0);
     assert.equal(drive.readSectors.length, afterRead, "reload uses the checked cached level image");
+    if (bare) m[manifest.repairDock.descriptorAddress] = 0;
     assert.equal(run(0xa006, 0, 11), 0);
     let fetches = 0;
     assert.equal(run(0x1900, 0, 0, pc => {
@@ -248,8 +249,8 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
       assert.deepEqual(drive.readSectors.slice(-sectors), dockSectors);
       assert.equal(m[0x86b3], 0, "L2 does not arm before the dock publisher returns");
     }), Number(corrupt));
-    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), levelId === 10 ? [] : dockSectors);
-    assert.equal(fetches > 0, levelId !== 10 && !corrupt);
+    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), bare ? [] : dockSectors);
+    assert.equal(fetches > 0, !bare && !corrupt);
     assert.equal(m[0x86b3], Number(!corrupt));
   }
 });

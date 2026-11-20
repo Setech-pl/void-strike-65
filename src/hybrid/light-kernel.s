@@ -189,7 +189,7 @@ light_shot:
 
 ; L1 page-cross placement: 29 bytes put the publish and update hot loops
 ; on the same branch-cross profile as the $B478 baseline.
-    .res 29, $EA
+    .res 26, $EA
 
 light_publish:
     jsr erase_fighter_projectile_overlays
@@ -237,13 +237,16 @@ light_publish:
     ; it has nothing to draw. The ERASE loop above may NOT and does not: a slot
     ; that retired this frame has state 0 but screen_hi still set, and skipping
     ; it would leave its cells on screen.
-    lda LIGHT_SLOT_LIMIT
-    bne :+
-    rts                          ; no slot occupied: nothing to render
-:
-    sec
-    sbc #$01
-    sta LIGHT_SLOT
+    ; The loop closes at its head (light smoothing step 1): the body's exits
+    ; branch back to @render_next, and its end jumps there.
+    ldx LIGHT_SLOT_LIMIT
+    beq @render_done             ; no slot occupied: nothing to render
+    stx LIGHT_SLOT
+@render_next:
+    dec LIGHT_SLOT
+    bpl @render_slot
+@render_done:
+    rts
 @render_slot:
     ldy LIGHT_SLOT
     lda LIGHT_STATE,y
@@ -293,6 +296,15 @@ light_publish:
 @cell:
     ldy #$00
     lda (dst_ptr),y
+    ; Light smoothing step 1 (docs/plans/light-smoothing.md §0): a space cell
+    ; is the capture in practice (22,108 of 22,108 sampled cells), and none of
+    ; the four resolvers below changes a $00 - except the address-keyed debris
+    ; one, inside a published debris footprint. So a $00 with no debris on
+    ; screen is its own backing and skips the 100-cycle chain. Y = 0 either way.
+    bne @resolve
+    ldy ENTITY_SCREEN_HI
+    beq @store
+@resolve:
     ; PairShots are already erased; save the true lower backing below any
     ; visible debris/effect cell, below ANOTHER LIGHT'S cell, and never a
     ; transient near-star point.
@@ -300,6 +312,7 @@ light_publish:
     jsr resolve_effect_backing_below_interactive_debris
     jsr resolve_effect_backing_below_transient_effect
     jsr light_cell_resolve
+@store:
     sta LIGHT_BACKING0,x
     lda LIGHT_SLOT_SAVE
     sta (dst_ptr),y
@@ -320,17 +333,12 @@ light_publish:
     ; must not rest on the direction of a loop somewhere else.
     iny
     cpy LIGHT_SCREEN_SLOT_LIMIT
-    bcc @render_next
+    bcc :+
     sty LIGHT_SCREEN_SLOT_LIMIT
-@render_next:
-    ; The body grew past a relative branch's reach with fix (a), so the loop
-    ; closes with a jump. Three bytes and three cycles per slot, against a
-    ; kernel that no longer walks four slots per captured cell.
-    dec LIGHT_SLOT
-    bmi @render_done
-    jmp @render_slot
-@render_done:
-    rts
+:
+    ; The body is past a relative branch's reach (fix (a)), so it ends in a
+    ; jump to the loop head.
+    jmp @render_next
 
 ; After entity/effect simulation, once per SLOT: C decides motion and fire,
 ; ASM performs the PairShot emission, the glyph install and the contact test.

@@ -1148,6 +1148,7 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["resolve_effect_backing_below_player_pairshot", "render capture chain"],
   ["resolve_effect_backing_below_interactive_debris", "render capture chain"],
   ["resolve_effect_backing_below_transient_effect", "render capture chain"],
+  ["ENTITY_SCREEN_HI", "debris on screen: a space capture skips the chain only without it"],
   ["clear_transient_effects", "breakup precondition"],
   ["spawn_breakup_effects_at", "breakup feedback at the Light's cell"],
   ["apply_player_damage", "the shared player damage gate"],

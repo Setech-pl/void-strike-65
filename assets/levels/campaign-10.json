@@ -285,7 +285,7 @@
       "piston": [
         {
           "dy": 2,
-          "frames": 16,
+          "frames": 20,
           "flags": 5
         },
         {

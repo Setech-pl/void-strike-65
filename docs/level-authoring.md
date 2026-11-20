@@ -810,7 +810,7 @@ Region 4 paths, none flown in regions 1-3. Flags as in §Region 2 and
 | recall | 2/32/0, -1/28/31, 0/8/0, -2/0/7 | silent dive, firing climb that follows the ship, hang, climb out |
 | fork | 1/40/16, 0/12/4, 2/24/0, 2/0/11 | slow firing descent, fast flat fork outward, plunge, exits crossing back |
 | hairpin | 2/24/5, 0/6/0, -1/20/25, 2/0/0 | diagonal dive, brake, firing climb back across, plunge |
-| piston | 2/16/5, 0/20/16, -1/16/0, 2/0/11 | spreading drop, firing hover, short rise, plunge drifting back; HPOS 124 only |
+| piston | 2/20/5, 0/20/16, -1/16/0, 2/0/11 | spreading drop, firing hover, short rise, plunge drifting back; HPOS 124 only |
 | boomerang | 1/16/0, 1/32/5, 0/16/0, -1/0/9 | quiet curve out, pause, long climb back across and out the top; HPOS 124 only |
 | disperse | 1/20/0, 1/24/5, 2/16/0, 2/0/11 | the quiet scatter: drift apart, drop, drift back in |
 | flank-east | 1/16/0, 1/48/21, 1/24/0, 2/0/11 | **unmirrored** firing sweep from HPOS 60-64 across the field |
@@ -819,7 +819,11 @@ Region 4 paths, none flown in regions 1-3. Flags as in §Region 2 and
 The flank sweeps are the region's new formation: an unmirrored wave whose
 members follow one line across the whole field from an edge, instead of
 fanning out from one column. The host path model shows no pinned edge at the
-authored entries. On the natural NORMAL routes (`DFTRACE_LIGHT_*`) three
+authored entries. The REV-M7-05 check runs the mirrored track only on mirrored
+waves, as `m3_admit` does. The piston's spreading drop is 20 frames, not 16
+(VS65-37): with 16 its unmirrored member admitted 4 HPOS left of the entry
+refused one steer at HPOS 48 at Y 226-230. With 20 the drift ends at HPOS
+56-64 / 180-188. The lifetime is still 160 frames, and the hover sits 8 rows lower. On the natural NORMAL routes (`DFTRACE_LIGHT_*`) three
 Lights stand within 4 HPOS of each other on at most 9 frames per sector.
 Level 11's back-to-back far-right line flies Wingmen: three Interceptors firing
 across it with five enemy shots live measured 31,548 cycles (31,307 after).

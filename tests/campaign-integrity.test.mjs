@@ -117,7 +117,9 @@ test("REV-M7-07: the timeline probe on a --campaign-start=4 build measures level
 // the tracking 12) moves 4 HPOS on the frames its low bits select and refuses
 // a move outside LIGHT_X_FIRST..LIGHT_X_LAST; Y advances by dy and the Light
 // retires at 232. Members start at the entry column or 4 HPOS left of it (the
-// real-runtime trace of the region 2 peels), either mirror, any frame phase.
+// real-runtime trace of the region 2 peels), any frame phase; the mirrored
+// track only on a wave with the mirror flag (m3_admit toggles the phase only
+// then, so region 4's unmirrored flank lines never fly it - VS65-37).
 function refusedSteers(paths, motion, start, mirror, phase) {
   let segment = motion, timer = paths[segment + 1], x = start, y = 0, refused = 0;
   for (let frame = 0; frame < 4000; frame += 1) {
@@ -145,7 +147,7 @@ test("REV-M7-05: no campaign path wave presses a Light against the side clamp (t
     const compiled = compileLevel(applyCampaignLevel(loadLevelSource(file), level, file), { hullAsset, file });
     const paths = compiled.payload.subarray(PAYLOAD_OFFSET.path, PAYLOAD_OFFSET.path + 96);
     for (const wave of compiled.waves.filter((w) => w.path)) {
-      for (const start of [wave.entry, wave.entry - 4]) for (const mirror of [0, 1]) for (const phase of [0, 1, 2, 3]) {
+      for (const start of [wave.entry, wave.entry - 4]) for (const mirror of wave.mirror ? [0, 1] : [0]) for (const phase of [0, 1, 2, 3]) {
         assert.equal(refusedSteers(paths, wave.motion, start, mirror, phase), 0,
           `level ${level.id} ${wave.path} from HPOS ${start}${mirror ? " mirrored" : ""}, phase ${phase}`);
       }

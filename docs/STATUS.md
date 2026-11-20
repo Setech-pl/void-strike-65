@@ -46,6 +46,26 @@ images. Every image is 2,048/2,048 B, and boot stays at 101 + 111 = 212
 sectors. A transition into levels 7-9 reads the four slot-F sectors. Play
 ATRs are under `build/play/vs65-32/`. **NEXT TASK: owner smoke of levels 7-9.**
 
+### M7 review tooling (VS65-36) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/m7-review-tooling` on `feat/m7-region3`, with Codex review
+VS65-34 ([document](reviews/2026-11-20-codex-regions-1-2.md)) cherry-picked.
+Host tooling and one content byte per level; no `src/` change, no segment
+grew. The compiler refuses a `campaign-NN.json` named by another level, a
+campaign level without a `bossDef`, and an authored `bossDef.gunMask`. The
+tier mask resolves against the boss table the build links. W2 (no swarm
+directly after an elite) is the compiler's `sectorTransitionProblem`:
+`levels:check` applies it to every source and composed campaign route, and the
+build to every retail route. The checked level load behind the runtime
+harnesses (and the timeline probe) loads a `--campaign-start=N` build's
+level N and refuses an image of another level. The slot-F no-read test uses a
+checked fixture instead of a placeholder level. The L4/L6 quiet peel's third
+segment is 40 frames, not 24, so no member presses against HPOS 48/200 at its
+tail. The vertical path and schedule are unchanged. L4 / L6 natural NORMAL
+measure 31,796 / 31,627 (6 / 2 frames over 31,500), with no misses. Only the
+L4/L6 images and their guard folds differ from VS65-32's ATR.
+**NEXT TASK: owner smoke of the L4/L6 peel with regions 2-3.**
+
 ### M7 region 2 (levels 4-6) — OWNER-SMOKE CANDIDATE
 
 Branch `feat/m7-region2` (VS65-30) on `feat/m7-region1` with

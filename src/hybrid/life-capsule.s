@@ -12,7 +12,12 @@ _life_spawned: .byte 0
     jmp life_enter
 life_colour_vector:
     jmp life_colour
-    .res 64, $00               ; original art slot keeps the LIFE ABI fixed
+; The original art slot keeps the LIFE ABI fixed; since light smoothing R1
+; it holds the Light kernel's kill routines (src/hybrid/light-kernel.s).
+life_art_slot:
+    LIGHT_KILL_ROUTINES
+    .res 64-(*-life_art_slot), $00
+.assert * - life_art_slot = 64, error, "the Light kill routines outgrew the LIFE art slot"
 _life_forced: .byte 0
 
 _life_lives = PLAYER_LIFECYCLE+1

@@ -73,7 +73,7 @@ DIRECTOR_LOW_BYTES = 242
 .import _enemy_archetypes
 .import _light_state, _light_hp, _light_x, _light_y, _light_fire_timer
 .import _light_screen_lo, _light_screen_hi
-.import _light_backing, _light_resolve_save, _light_cell_end
+.import _light_resolve_save, _light_cell_end
 .import _light_scratch, _light_slot_save
 .import _light_slot, _light_archetype, _light_code, _light_wave_lock
 .import _light_slot_limit, _light_screen_slot_limit, _light_rotate_frame
@@ -154,7 +154,7 @@ level_core_magic = LEVEL_CORE_MAGIC
 .export _asm_world_rotate_due, world_rotate_due_abi
 .export light_state, light_hp, light_x, light_y, light_fire_timer
 .export light_screen_lo, light_screen_hi
-.export light_backing0, light_backing1, light_scratch, light_slot_save
+.export light_backing0, light_backing1, light_drawn, light_scratch, light_slot_save
 .export light_slot, light_slot_limit, light_archetype_offset, light_code
 .export light_screen_slot_limit
 .export light_rotate_frame
@@ -318,12 +318,23 @@ light_screen_hi = _light_screen_hi
 ; Light multiplicity (plan-light-multiplicity.md §2.1): the per-slot state is
 ; a structure of arrays, so each name above is the base of a four-byte array
 ; and the absolute forms the kernel uses today address slot 0. The backing is
-; the exception - ONE cell-major array of LIGHT_SLOT_COUNT*LIGHT_CELL_COUNT
-; bytes, because the erase and render loops index it by cell (`,y` with
-; y = 0..1). light_backing0/1 therefore name cells 0 and 1 of the slot whose
-; base ASM has selected, exactly as the two scalars did.
-light_backing0 = _light_backing
-light_backing1 = _light_backing+1
+; the exception - ONE cell-major array, because the erase and render loops
+; index it by cell. light_backing0/1 therefore name cells 0 and 1 of the row
+; whose base ASM has selected, exactly as the two scalars did.
+;
+; Light smoothing R1 (docs/plans/light-smoothing.md §5.1): the kernel
+; publishes ROWS - slot s's upper row is s, a straddling slot's lower row
+; s+4 - so light_screen_lo/hi are eight entries each (src/c/lifecycle.c), and
+; the two cells of each row and the code it drew live here, owned by ASM
+; alone. C never reads them; bss with no file image, in DIRECTOR_RAM's free
+; tail (cfg/encounter-director.cfg).
+.segment "HYBRID_LIGHT_ROWS"
+light_backing0:
+    .res 8*2                    ; 8 rows x LIGHT_CELL_COUNT, cell-major
+light_backing1 = light_backing0+1
+light_drawn:
+    .res 8                      ; the row's first code, flash bit included
+.segment "DIRECTOR_ABI"
 ; ASM-owned scratch: the resolver's hold for the caller's X.
 light_resolve_save = _light_resolve_save
 light_cell_end = _light_cell_end

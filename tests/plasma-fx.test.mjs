@@ -237,9 +237,21 @@ test("the growth glyph codes were displayed by nothing on the gameplay screen", 
         owned.add(m.memory[effectLo + slot] | m.memory[effectHi + slot] << 8);
       }
     }
+    // VS65-27 (light smoothing R1, owner D3): a straddling Light's quad may
+    // show 52-55 or 104-107 in its own published rows
+    // (tests/light-phase-quads.test.mjs holds that rule); nothing else may.
+    const light = new Set();
+    for (let row = 0; row < 8; row += 1) {
+      const hi = m.memory[L("light_screen_hi") + row];
+      if (hi === 0) continue;
+      const at = m.memory[L("light_screen_lo") + row] | hi << 8;
+      light.add(at).add(at + 1);
+    }
     const scan = (address) => {
       const code = m.memory[address] & 0x7f;
       seen.add(code);
+      const quad = (code >= 52 && code <= 55) || (code >= 104 && code <= 107);
+      if (quad && light.has(address)) return;
       assert.ok(code < 52 || code > 58, `code ${code} at $${address.toString(16)}, frame ${frames}`);
       if (code >= 104 && code <= 109) {
         assert.ok(owned.has(address), `code ${code} outside an effect cell, frame ${frames}`);

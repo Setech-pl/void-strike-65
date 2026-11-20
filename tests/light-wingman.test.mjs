@@ -361,7 +361,9 @@ test("ASM emits one PULSE PairShot tagged with the leader's P1 emitter bit", () 
   assert.deepEqual([light(image).x, light(image).y], [84, 100]);
   assert.equal(image[active + ENEMY_BASE], LIGHT_OWNER);
   assert.equal(image[L("FIGHTER_PROJECTILE_X") + ENEMY_BASE], 86);
-  assert.equal(image[L("FIGHTER_PROJECTILE_Y") + ENEMY_BASE], 104);
+  // VS65-27 (owner D2, light smoothing R1): the shot leaves the DRAWN top,
+  // y & $FC = 100, not the cell-aligned 96: 100 + 8.
+  assert.equal(image[L("FIGHTER_PROJECTILE_Y") + ENEMY_BASE], 108);
   assert.equal(image[L("FIGHTER_PROJECTILE_LIFETIME") + ENEMY_BASE], 96);
   assert.deepEqual([...image.subarray(CHARSET + 120 * 8, CHARSET + 122 * 8)],
     [0xf0, 0xfc, 0x3f, 0x0f, 0x0f, 0x03, 0x03, 0x00,

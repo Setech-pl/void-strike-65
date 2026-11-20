@@ -1978,6 +1978,7 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     ["LIGHT_SCREEN_LO", "light_screen_lo"],
     ["LIGHT_SCREEN_HI", "light_screen_hi"],
     ["LIGHT_BACKING0", "light_backing0"],
+    ["LIGHT_DRAWN", "light_drawn"],
     ["LIGHT_RESOLVE_SAVE", "light_resolve_save"],
     ["LIGHT_CELL_END", "light_cell_end"],
     ["LIGHT_SCRATCH", "light_scratch"],
@@ -3015,6 +3016,8 @@ async function build() {
         "ENEMY_ARCHETYPE", "light_hp", "WEAPON_ROLES_TIMER_LO", "WEAPON_ROLES_TIMER_HI",
         "update_shield_booster_hud", "HUD_BOOSTER_THREE_SEGMENT_MIN",
         "HUD_BOOSTER_FOUR_SEGMENT_MIN", "weapon_hud_two_segments", "weapon_hud_three_segments", "stats_light_hit",
+        // Light smoothing R1: the quad shifter reads the installed pairs.
+        "CHARSET", "dst_ptr", "_light_appearance_installed",
       ]),
       "/project/build/director-abi.inc": directorAbiInclude,
       "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory, "src/hybrid/l2-abi.inc")),
@@ -3070,7 +3073,7 @@ async function build() {
       m6BaseSector + m6ReservedSectors > 240) {
     throw new Error("M6 fighter extension exceeds its phase allocation");
   }
-  for (const name of ["FIRE", "HEAVY_HIT", "LIGHT_HIT", "HUD_HIGH", "SHIELD_HUD"]) {
+  for (const name of ["FIRE", "HEAVY_HIT", "LIGHT_HIT", "HUD_HIGH", "SHIELD_HUD", "LIGHT_QUAD"]) {
     if (weaponRolesAbi.get(`WEAPON_ROLES_${name}`) !== weaponRolesLabels.get(`weapon_roles_${name.toLowerCase()}`)) {
       throw new Error(`M6 weapon role vector moved: ${name}`);
     }

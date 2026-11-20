@@ -41,7 +41,7 @@
 
 LIGHT_WIDTH_HPOS = 8
 LIGHT_HEIGHT_SCANLINES = 8
-LIGHT_CELL_COUNT = 2
+LIGHT_CELL_COUNT = 2          ; cells in one published row
 ; Four SoA slots (the declared format) and three appearance pairs, so the
 ; resolver's fast-path filter spans codes $F8..$FD. Both are contracts shared
 ; with src/c/lifecycle.c; tests/source-contracts.test.mjs cross-checks them.
@@ -61,6 +61,16 @@ LIGHT_BREAKUP_PENDING = 3
 ; enemy_light_hit's return: 1 lethal, spawn now; 2 lethal, breakup deferred.
 LIGHT_HIT_LETHAL_DEFER = 2
 LIGHT_GLYPH_BYTES = LIGHT_HEIGHT_SCANLINES*LIGHT_CELL_COUNT
+; Light smoothing R1 (docs/plans/light-smoothing.md §5.1, owner decisions
+; 2026-11-19): a slot whose top is 4 lines into a ring row straddles two rows
+; and draws four cells from its pair's quad - the pair's art shifted down 4
+; lines, generated in the weapon-roles extension (WEAPON_ROLES_LIGHT_QUAD).
+; Its lower row is row slot s+LIGHT_SLOT_COUNT, so eight rows can be on screen.
+LIGHT_ROW_SLOTS = LIGHT_SLOT_COUNT*2
+.assert LIGHT_SLOT_COUNT = 4, error, "the render steps to the lower row with three iny"
+LIGHT_STRADDLE_CAP = 3                          ; owner D4
+; The last ring row a Light may use; a straddle's lower row must not pass it.
+LIGHT_LAST_ROW = (LIGHT_RENDER_BOTTOM-ENTITY_GAMEPLAY_TOP)/8-1
 ; ENEMY_ARCHETYPE_OFFSET(ENEMY_ARCHETYPE_INTERCEPTOR) in src/c/enemy-archetype.h;
 ; tests/source-contracts.test.mjs cross-checks the two.
 LIGHT_OFFSET_INTERCEPTOR = 24
@@ -188,30 +198,37 @@ light_shot:
     rts
 
 ; L1 page-cross placement: 29 bytes put the publish and update hot loops
-; on the same branch-cross profile as the $B478 baseline.
-    .res 26, $EA
+; on the same branch-cross profile as the $B478 baseline. Light smoothing
+; spent all but the byte that keeps the LIFE tail on its pin; the R1 loops
+; are measured on their own profile (VS65-27).
+    .res 1, $EA
 
 light_publish:
     jsr erase_fighter_projectile_overlays
-    lda #(LIGHT_SLOT_COUNT-1)
-    sta LIGHT_SLOT
+    ; Light smoothing R1 (docs/plans/light-smoothing.md): a slot publishes one
+    ; row of two cells on a cell boundary, or two rows from its pair's quad
+    ; when its top is 4 lines into a cell. Every published ROW is a row slot
+    ; with its own address, first code and two backing cells: slot s's upper
+    ; row is row slot s, a straddling slot's lower row is s+LIGHT_SLOT_COUNT.
+    ; The erase walks all eight; X is the loop counter.
+    ldx #(LIGHT_ROW_SLOTS-1)
 @erase_slot:
-    ldx LIGHT_SLOT
-    lda LIGHT_SCREEN_HI,x       ; hi = 0: this slot published nothing
+    lda LIGHT_SCREEN_HI,x       ; hi = 0: this row published nothing
     beq @erase_next
     sta dst_ptr+1
     lda LIGHT_SCREEN_LO,x
     sta dst_ptr
-    lda LIGHT_CODE,x            ; the slot's own pair, not a constant
+    lda LIGHT_DRAWN,x           ; what this row drew: a pair or half a quad
     sta LIGHT_SLOT_SAVE
     txa
-    asl                         ; cell-major backing: slot * LIGHT_CELL_COUNT
+    pha                         ; the loop counter
+    asl                         ; cell-major backing: row slot * LIGHT_CELL_COUNT
     tax
     inx                         ; the high cell first, as the cell loop counts down
     ldy #(LIGHT_CELL_COUNT-1)
 @erase_cell:
     tya
-    ora LIGHT_SLOT_SAVE         ; a pair starts on an even code, so ora adds
+    ora LIGHT_SLOT_SAVE         ; a row starts on an even code, so ora adds
     eor (dst_ptr),y             ; a lower layer that overwrote it owns it now;
     asl                         ; bit 7 aside - the hit flash clears it
     bne :+
@@ -221,15 +238,16 @@ light_publish:
     dex
     dey
     bpl @erase_cell
-    ldx LIGHT_SLOT
+    pla
+    tax
     lda #$00
     sta LIGHT_SCREEN_HI,x
-    ; Nothing this slot published is on screen any more, and the loop is
+    ; Nothing this row published is on screen any more, and the loop is
     ; full-width and descending, so by the time it ends every screen_hi is 0
-    ; and so is the published-slot limit. The render loop below rebuilds it.
+    ; and so is the published-row limit. The render loop below rebuilds it.
     sta LIGHT_SCREEN_SLOT_LIMIT
 @erase_next:
-    dec LIGHT_SLOT
+    dex
     bpl @erase_slot
 
     jsr entity_debris_publish    ; debris below every Light, same window
@@ -242,6 +260,8 @@ light_publish:
     ldx LIGHT_SLOT_LIMIT
     beq @render_done             ; no slot occupied: nothing to render
     stx LIGHT_SLOT
+    lda #LIGHT_STRADDLE_CAP      ; owner D4: at most three slots straddle a frame
+    sta LIGHT_STRADDLE_LEFT
 @render_next:
     dec LIGHT_SLOT
     bpl @render_slot
@@ -261,13 +281,41 @@ light_publish:
     sbc #(ENTITY_GAMEPLAY_TOP-1) ; C=0
     lsr
     lsr
-    lsr
-    tax                          ; X = ring row
+    lsr                          ; C = bit 2 of the top: 4 lines into the row
+    pha                          ; the upper ring row
+    ldx LIGHT_CODE,y             ; on a cell boundary: the pair, one row
+    bcc @shape
+    cmp #LIGHT_LAST_ROW          ; the lower row would be the recycled one
+    bcs @shape
+    lda LIGHT_STRADDLE_LEFT
+    beq @shape                   ; the cap: a fourth draws on its cell boundary
+    lda LIGHT_QUAD-LIGHT_SCREEN_CODE,x
+    bpl @shape                   ; its quad is not generated yet
+    tax                          ; the pair's quad: two rows
+    dec LIGHT_STRADDLE_LEFT
+@shape:
+    ; feat/interceptor-armour: a survived hit draws the slot's cells with bit
+    ; 7 cleared on the frames bit 7 of LIGHT_FLASH is set - colour 3 shows
+    ; COLPF2 there, not the hostile COLPF3.
+    lda LIGHT_FLASH,y
+    asl
+    txa
+    bcc :+
+    eor #$80
+:
+    sta LIGHT_SLOT_SAVE          ; incremented per cell, on into the lower row
     lda LIGHT_X,y                ; Y = LIGHT_SLOT still: light_top loaded it
     sec
     sbc #GAMEPLAY_LEFT_HPOS
     lsr
     lsr
+    sta LIGHT_SCRATCH            ; the column, for both rows
+    pla
+    tax                          ; X = ring row, Y = row slot
+@row:
+    lda LIGHT_SLOT_SAVE
+    sta LIGHT_DRAWN,y
+    lda LIGHT_SCRATCH
     clc
     adc PLAYFIELD_ROW_LO,x
     sta dst_ptr
@@ -275,23 +323,16 @@ light_publish:
     lda PLAYFIELD_ROW_HI,x
     adc #$00
     sta dst_ptr+1
-    ; The slot's own screen_hi stays 0 until the cells are captured: the
+    ; The row's own screen_hi stays 0 until its cells are captured: the
     ; resolver below keys on screen_hi, so publishing it first would make this
-    ; slot claim the very cell it is capturing and hand back its stale backing.
-    sta LIGHT_SCRATCH
-    ; feat/interceptor-armour: a survived hit draws the slot's cells with bit
-    ; 7 cleared on the frames bit 7 of LIGHT_FLASH is set - colour 3 shows
-    ; COLPF2 there, not the hostile COLPF3.
-    lda LIGHT_FLASH,y
-    and #$80
-    eor LIGHT_CODE,y
-    sta LIGHT_SLOT_SAVE          ; incremented per cell
+    ; row claim the very cell it is capturing and hand back its stale backing.
+    pha
+    txa
+    pha                          ; the ring row, for a lower row
     tya
     asl
-    tax                          ; X = slot * LIGHT_CELL_COUNT
-    txa
-    clc
-    adc #LIGHT_CELL_COUNT
+    tax                          ; X = row slot * LIGHT_CELL_COUNT
+    adc #LIGHT_CELL_COUNT        ; C = 0: the row slot is at most 7
     sta LIGHT_CELL_END
 @cell:
     ldy #$00
@@ -324,18 +365,33 @@ light_publish:
     inx
     cpx LIGHT_CELL_END
     bne @cell
-    ldy LIGHT_SLOT
-    lda LIGHT_SCRATCH
-    sta LIGHT_SCREEN_HI,y
-    ; This slot is now findable, so the resolver's bound must cover it BEFORE
-    ; the next (lower) slot captures its cells through light_cell_resolve.
-    ; A max, not a store: the loop descends today, but the resolver's safety
-    ; must not rest on the direction of a loop somewhere else.
-    iny
+    txa
+    lsr
+    tay                          ; Y = row slot + 1
+    pla
+    tax                          ; X = ring row
+    pla
+    sta LIGHT_SCREEN_HI-1,y
+    ; This row is now findable, so the resolver's bound must cover it BEFORE
+    ; the next row captures its cells through light_cell_resolve. A max, not
+    ; a store: the resolver's safety must not rest on the loop's direction.
     cpy LIGHT_SCREEN_SLOT_LIMIT
     bcc :+
     sty LIGHT_SCREEN_SLOT_LIMIT
 :
+    ; A quad's upper row goes on into its lower row: row slot +4, ring row +1.
+    cpy #(LIGHT_SLOT_COUNT+1)
+    bcs @slot_done               ; that was a lower row
+    lda LIGHT_SLOT_SAVE          ; the next code: a pair's +2 is $7A-$7E,
+    asl                          ; a quad's +2 below $78 (bit 7 aside)
+    cmp #((LIGHT_SCREEN_CODE+2)<<1)&$FF
+    bcs @slot_done               ; a pair: one row
+    iny
+    iny
+    iny                          ; row slot + LIGHT_SLOT_COUNT (Y was +1)
+    inx
+    bne @row                     ; always: a ring row
+@slot_done:
     ; The body is past a relative branch's reach (fix (a)), so it ends in a
     ; jump to the loop head.
     jmp @render_next
@@ -351,6 +407,9 @@ light_publish:
 ; $80, the deferred breakup spawn, arrives with the token at step 4.
 light_update:
     jsr entity_effects_update
+    ; Light smoothing R1: one cell of a pending quad a frame, never on the
+    ; admission frame that asked for it (the install below runs after this).
+    jsr WEAPON_ROLES_LIGHT_QUAD
     ; The wave stepper AND the frame's slot limit: C derives how many slots
     ; these loops must walk, so an empty sector pays nothing for four of them.
     jsr ENEMY_LIGHT_WAVE
@@ -482,9 +541,15 @@ light_update:
     lda LIGHT_CODE,x
     sec
     sbc #LIGHT_SCREEN_CODE       ; = 2k
+    ; R1: the pair's quad shows the old look now. It draws on cell
+    ; boundaries until the generator has shifted the new one, from next frame.
+    tax
     lsr
     tay                          ; Y = k, the pair
-    asl
+    lda #$00
+    sta LIGHT_QUAD,x
+    sta LIGHT_QUAD_IDLE
+    txa
     asl
     asl
     asl                          ; = 16k, the pair's offset past pair 0
@@ -525,56 +590,17 @@ light_update:
     bne @level_glyph
     jmp @alive
 
-; C=0 on return; A is the character-aligned top scanline of the slot in
-; LIGHT_SLOT. Uses Y, never X: light_shot and the emit path hold the
+; C=0 on return; A is the drawn top scanline of the slot in LIGHT_SLOT, on
+; the 4-line step the render draws (a straddling slot's top is 4 lines into
+; its upper row). Only a straddle the render refuses - the cap, the bottom
+; row, a quad not generated yet - draws up to 4 lines above it, for a frame. Uses Y, never X: light_shot and the emit path hold the
 ; projectile slot in X across this call.
 light_top:
     ldy LIGHT_SLOT
     lda LIGHT_Y,y
-    and #$F8
+    and #$FC                     ; owner D2: the drawn top, on a 4-line step
     clc
     rts
-
-; feat/interceptor-armour: A = enemy_light_hit's return, for the slot in
-; LIGHT_SLOT. 0 is a hit it lives through: C has taken the hit point, and the
-; kernel starts that slot's flash. Anything else is the kill, below.
-light_hit_landed:
-    tay
-    bne light_destroyed
-    ldy LIGHT_SLOT
-    lda #LIGHT_FLASH_PATTERN
-    sta LIGHT_FLASH,y
-    rts
-
-; Lethal hit, for the slot in LIGHT_SLOT. Already-emitted Light shots are
-; independent of the Light and of the leader: they keep their lifecycle.
-;
-; Plan §2.5 splits this. Score and sound ALWAYS happen on the frame the Light
-; dies - the player must see and hear the kill when it lands. The breakup
-; spawn is the expensive half and happens now only if C could take this
-; frame's token; otherwise C parked the slot in BREAKUP_PENDING and the NEXT
-; frame's tick spawns it unconditionally - the forcing rule, plan §4.6, which
-; is what bounds the wait at two frames. A = the hit return.
-light_destroyed:
-    cmp #LIGHT_HIT_LETHAL_DEFER
-    beq @score                   ; deferred: the cheap half only
-    jsr light_spawn_breakup
-@score:
-    ldx LIGHT_SLOT
-    lda LIGHT_ARCHETYPE_OFFSET,x ; C names the selected Light record
-    tax
-    jsr light_add_score          ; BROADSIDE pad; C-owned record value
-    jsr SECTOR_READER_STATS_KILL ; M5a-S2: one kill, then update_score_display
-    jmp play_hit_sound
-
-; The expensive half on its own, so the deferred path can reach it.
-light_spawn_breakup:
-    jsr clear_transient_effects
-    jsr light_top
-    tay
-    ldx LIGHT_SLOT
-    lda LIGHT_X,x
-    jmp spawn_breakup_effects_at
 
 ; Effects: the existing debris resolver, then the Light resolver below.
 light_backing:
@@ -613,19 +639,28 @@ light_cell_resolve_sanitized:
 ; up 112 B it did, +1 cycle on every captured cell
 ; (MEASURED natively). The local rts is layout-proof and one cycle under both.
 light_cell_resolve:
-    ; feat/interceptor-armour: a flashing Light's cells carry bit 7 clear,
-    ; $78..$7D. Below them is still the common case, one compare as before;
-    ; above, one masked subtract takes both ranges.
-    cmp #(LIGHT_SCREEN_CODE & $7F)
+    ; feat/interceptor-armour: a flashing Light's cells carry bit 7 clear.
+    ; Light smoothing R1: the quads (52-55, 96-99, 104-107) are Light codes
+    ; too. Below the lowest is still the common case, one compare as before.
+    cmp #LIGHT_QUAD_CODE_LOWEST
     bcs :+
     rts                          ; below the Light codes: the common case
 :
-    pha                          ; C = 1: the subtract needs no sec
-    sbc #(LIGHT_SCREEN_CODE & $7F)
+    pha
     and #$7F                     ; bit 7 aside - the hit flash clears it
-    cmp #LIGHT_CODE_COUNT
+    cmp #(LIGHT_SCREEN_CODE & $7F)
+    bcs @light                   ; the pairs (126/127 are the capital's shell)
+    eor #LIGHT_QUAD_CODE_PAIR0   ; the three quads differ from it only in
+    and #$FC                     ; bits 3, 4, 6 and the cell bits 0-1
+    beq @light
+    cmp #(LIGHT_QUAD_CODE_PAIR0 ^ LIGHT_QUAD_CODE_PAIR1)
+    beq @light
+    cmp #(LIGHT_QUAD_CODE_PAIR0 ^ LIGHT_QUAD_CODE_PAIR2)
+    beq @light
     pla
-    bcs @keep
+    rts                          ; not a Light code
+@light:
+    pla
     ; It is a Light code. The caller's X goes to the one scratch byte the
     ; kernel owns; its Y and the captured byte go on the stack, so the 16-byte
     ; shared area stays whole for the token and wave state.
@@ -666,11 +701,11 @@ light_cell_resolve:
     ldx LIGHT_RESOLVE_SAVE
     rts
 @owned:
-    ; X = slot, Y = cell. The backing is cell-major, so the byte wanted is
-    ; light_backing[slot*LIGHT_CELL_COUNT + cell]; the cell is 0 or 1, so the
+    ; X = row slot, Y = cell. The backing is cell-major, so the byte wanted is
+    ; light_backing[row*LIGHT_CELL_COUNT + cell]; the cell is 0 or 1, so the
     ; add is one conditional increment and needs no further scratch.
     txa
-    asl                         ; C = 0: the slot index is at most 3
+    asl                         ; C = 0: the row slot is at most 7
     tax
     tya
     beq :+
@@ -687,6 +722,54 @@ light_cell_resolve:
     rts
 
 light_kernel_end:
+
+; Light smoothing R1: the kill path below is cold - a hit, a kill, a
+; deferred break-up - so it lives in the LIFE tail's retired 64-byte art slot
+; (src/hybrid/life-capsule.s), which keeps the LIFE ABI fixed. That pays for
+; the two-row render's bytes in the kernel above.
+.macro LIGHT_KILL_ROUTINES
+; feat/interceptor-armour: A = enemy_light_hit's return, for the slot in
+; LIGHT_SLOT. 0 is a hit it lives through: C has taken the hit point, and the
+; kernel starts that slot's flash. Anything else is the kill, below.
+light_hit_landed:
+    tay
+    bne light_destroyed
+    ldy LIGHT_SLOT
+    lda #LIGHT_FLASH_PATTERN
+    sta LIGHT_FLASH,y
+    rts
+
+; Lethal hit, for the slot in LIGHT_SLOT. Already-emitted Light shots are
+; independent of the Light and of the leader: they keep their lifecycle.
+;
+; Plan §2.5 splits this. Score and sound ALWAYS happen on the frame the Light
+; dies - the player must see and hear the kill when it lands. The breakup
+; spawn is the expensive half and happens now only if C could take this
+; frame's token; otherwise C parked the slot in BREAKUP_PENDING and the NEXT
+; frame's tick spawns it unconditionally - the forcing rule, plan §4.6, which
+; is what bounds the wait at two frames. A = the hit return.
+light_destroyed:
+    cmp #LIGHT_HIT_LETHAL_DEFER
+    beq light_destroyed_score    ; deferred: the cheap half only
+    jsr light_spawn_breakup
+light_destroyed_score:
+    ldx LIGHT_SLOT
+    lda LIGHT_ARCHETYPE_OFFSET,x ; C names the selected Light record
+    tax
+    jsr light_add_score          ; BROADSIDE pad; C-owned record value
+    jsr SECTOR_READER_STATS_KILL ; M5a-S2: one kill, then update_score_display
+    jmp play_hit_sound
+
+; The expensive half on its own, so the deferred path can reach it.
+light_spawn_breakup:
+    jsr clear_transient_effects
+    jsr light_top
+    tay
+    ldx LIGHT_SLOT
+    lda LIGHT_X,x
+    jmp spawn_breakup_effects_at
+.endmacro
+
 
 ; audit-hardening: the disk guard rides this link's record, in its own segment
 ; behind the kernel (cfg/light-kernel.cfg), so the kernel does not move.

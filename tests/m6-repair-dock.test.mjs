@@ -209,7 +209,10 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
   const { address, startSector, sectors } = manifest.repairDock;
   const dockSectors = Array.from({ length: sectors }, (_, n) => startSector + n);
   const vector = manifest.overlays.capitalVectors.address + 15;
-  for (const [levelId, corrupt] of [[1, false], [1, true], [2, false]]) {
+  // M7 region 1: level 2 authors an island recipe, which the same slot-F install
+  // copies, so it reads the dock image without arming the dock; level 4 has
+  // neither and skips the read.
+  for (const [levelId, corrupt] of [[1, false], [1, true], [2, false], [4, false]]) {
     const m = bossGateMemory();
     m[label("director", "_life_sector")] = 1;
     call(m, 0x1912);
@@ -244,8 +247,8 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
       assert.deepEqual(drive.readSectors.slice(-sectors), dockSectors);
       assert.equal(m[0x86b3], 0, "L2 does not arm before the dock publisher returns");
     }), Number(corrupt));
-    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), levelId === 1 ? dockSectors : []);
-    assert.equal(fetches > 0, levelId === 1 && !corrupt);
+    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), levelId === 4 ? [] : dockSectors);
+    assert.equal(fetches > 0, levelId !== 4 && !corrupt);
     assert.equal(m[0x86b3], Number(!corrupt));
   }
 });

@@ -1,0 +1,522 @@
+{
+  "_": [
+    "M7 region 1, level 2 (feat/m7-region1, VS65-28; docs/plans/m7-content.md \u00a74 and \u00a78).",
+    "Sweeps and swoops. Owner sequence: the M6 asteroid tutorial (campaign.json openingSector),",
+    "SPACE, SPACE, capital, SPACE, boss (the Void Citadel at tier 1).",
+    "Three Lights at most, like level 1. Every path wave is mirrored from one entry column, so",
+    "alternate members turn opposite ways and leave on alternating sides (owner wave intent",
+    "2026-11-19). Back-to-back pairs and triples (row 0 after a clear) are separated by a",
+    "not-before row. Skins: hunter (2 HP, less than the Interceptor's 3), escort and lancer",
+    "(inherit), the staggered twin PULSE, and a plated violet armoured Raider that debuts here",
+    "with a firing stop. Islands: the asymmetric wreck replaces the module wreck.",
+    "Shapes and composition only; tempo and HP are M8's (docs/balance-backlog.md)."
+  ],
+  "level": 2,
+  "seed": 77,
+  "stars": "white",
+  "nebula": 0,
+  "boss": 1,
+  "pickupPolicy": 3,
+  "summary": {
+    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan \u00a75.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "accuracyPercent": [
+      40,
+      70
+    ],
+    "timeSeconds": [
+      90,
+      60
+    ],
+    "livesLost": [
+      1,
+      0
+    ],
+    "bonusPerTier": 0
+  },
+  "hull": {
+    "length": 3,
+    "turrets": 3
+  },
+  "payload": {
+    "heavyLook": {
+      "colour": "$66",
+      "rows": [
+        "10000001",
+        "11000011",
+        "11111111",
+        "11111111",
+        "11111111",
+        "01111110",
+        "11111111",
+        "11011011",
+        "01111110",
+        "00111100",
+        "00111100",
+        "00011000",
+        "00011000",
+        "00000000"
+      ]
+    },
+    "appearances": [
+      {
+        "name": "hunter",
+        "rows": [
+          "WW....WW",
+          "WR....RW",
+          ".RR..RR.",
+          "..RSSR..",
+          ".RR..RR.",
+          "WR....RW",
+          "WW....WW",
+          "........"
+        ]
+      },
+      {
+        "name": "escort",
+        "rows": [
+          "RR....RR",
+          "RRS..SRR",
+          ".RRSSRR.",
+          "..RSSR..",
+          "..RSSR..",
+          "...RR...",
+          "...RR...",
+          "........"
+        ]
+      },
+      {
+        "name": "lancer",
+        "rows": [
+          "..R..R..",
+          "..RSSR..",
+          ".RSWWSR.",
+          "RSSWWSSR",
+          ".RSSSSR.",
+          "..RSSR..",
+          "...RR...",
+          "........"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "class": "pulse",
+        "rows": [
+          "00000000",
+          "10000000",
+          "01000000",
+          "00000000",
+          "00100000",
+          "00010000",
+          "00000000",
+          "00000000"
+        ]
+      }
+    ],
+    "paths": {
+      "wide-x": [
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 36,
+          "flags": 21
+        },
+        {
+          "dy": 1,
+          "frames": 72,
+          "flags": 25
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "swoop-return": [
+        {
+          "dy": 2,
+          "frames": 40,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 21
+        },
+        {
+          "dy": -1,
+          "frames": 40,
+          "flags": 27
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "snake-weave": [
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 23
+        },
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 27
+        },
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 23
+        },
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 59
+        }
+      ],
+      "high-arc": [
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 32,
+          "flags": 21
+        },
+        {
+          "dy": 0,
+          "frames": 32,
+          "flags": 27
+        },
+        {
+          "dy": -1,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "scatter-dive": [
+        {
+          "dy": 1,
+          "frames": 32,
+          "flags": 16
+        },
+        {
+          "dy": 0,
+          "frames": 24,
+          "flags": 16
+        },
+        {
+          "dy": 2,
+          "frames": 24,
+          "flags": 21
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "cross-weave": [
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 23
+        },
+        {
+          "dy": 1,
+          "frames": 96,
+          "flags": 27
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "rise-release": [
+        {
+          "dy": 1,
+          "frames": 48,
+          "flags": 16
+        },
+        {
+          "dy": 1,
+          "frames": 32,
+          "flags": 23
+        },
+        {
+          "dy": 0,
+          "frames": 16,
+          "flags": 11
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 7
+        }
+      ]
+    },
+    "appearanceHp": {
+      "hunter": 2
+    }
+  },
+  "sectors": [
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 704,
+      "_": "Opening swarm after the asteroid: a full-width X sweep straight into hunter swoops (back-to-back), a pause, then a braided escort weave.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "path": "wide-x",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "hunter",
+          "path": "swoop-return",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "escort",
+          "path": "snake-weave",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 560,
+      "_": "Heavy sector: Raider pairs with escort-look Wingmen, a Bomber pair once the field is clear, then the armoured Raider's debut (violet plated look, 2/2/3 hits, firing stop at row 40).",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 3,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "escort"
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 124,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "escort",
+          "kind": "armoured",
+          "hold": {
+            "row": 40,
+            "frames": 64
+          },
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "capital",
+      "archetypes": [],
+      "hazards": {
+        "debris": 0,
+        "pickups": true,
+        "broadside": true
+      },
+      "look": {
+        "stars": "steel"
+      },
+      "islands": {
+        "pattern": "slalom"
+      }
+    },
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 928,
+      "_": "Post-capital swarm, five shapes: high arc, then hunter scatter-dive and an escort crossing back-to-back, a pause, lancer swoops, and a quiet climbing release before the boss.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 2,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "escort",
+          "path": "high-arc",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "hunter",
+          "path": "scatter-dive",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "path": "cross-weave",
+          "mirror": true
+        },
+        {
+          "row": 320,
+          "archetype": "interceptor",
+          "count": 3,
+          "spacing": 32,
+          "entry": 124,
+          "appearance": "lancer",
+          "path": "swoop-return",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 4,
+          "spacing": 32,
+          "entry": 124,
+          "appearance": "escort",
+          "path": "rise-release",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "_": "M5b-S3: the boss sector (plan \u00a75.1-5.2). The world scroll stops (Q1). No escort here: the core page's 20 waves are all taken by sectors 1-4, and freeing one would change the level before the boss. The runtime admits one Light in a boss sector (decision 5a) and the install arms a row-0 escort wave for a level that authors one. SUPERSEDED for the escort by owner decision 2026-10-10 (feat/boss-r1-tuning, variant B; journal \u00a7AH): the boss sector has an escort now.",
+      "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
+      "kind": "boss",
+      "look": {
+        "stars": "yellow"
+      },
+      "archetypes": [
+        "interceptor"
+      ],
+      "lights": 1,
+      "waves": [
+        {
+          "archetype": "interceptor",
+          "count": 1,
+          "row": 0
+        }
+      ]
+    }
+  ],
+  "islandRecipe": {
+    "slot": 1,
+    "template": "asymmetric-wreck"
+  },
+  "bossDef": {
+    "_": "M5b-S3 (plan \u00a75.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
+    "bonus": 2000,
+    "hpScale": {
+      "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
+      "easy": 0.75,
+      "medium": 1,
+      "hard": 1.25
+    },
+    "laserDamage": {
+      "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
+      "easy": 5,
+      "medium": 10,
+      "hard": 10
+    },
+    "laserWarning": {
+      "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
+      "easy": 40,
+      "medium": 32,
+      "hard": 25
+    },
+    "laserReload": {
+      "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
+      "easy": 300,
+      "medium": 225,
+      "hard": 150
+    }
+  }
+}

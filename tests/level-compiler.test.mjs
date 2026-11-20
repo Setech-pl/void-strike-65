@@ -385,9 +385,12 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     assert.equal(levelOneImage[LEVEL_CORE_OFFSET] & 0x0f, 2, "format 2 in the low nibble");
 
     // The core page agrees with the authored file, as campaign level 1 resolves
-    // it (owner decision 2026-11-19: its own sector order).
-    const compiled = compileLevel(applyCampaignLevel(loadLevelSource(levelSourcePath(1)),
-      loadCampaign().levels[0], levelSourcePath(1)), { hullAsset, file: levelSourcePath(1) });
+    // it (owner decision 2026-11-19: its own sector order; M7 region 1: its own
+    // source, campaign-01.json).
+    const campaignOne = loadCampaign().levels[0];
+    const campaignOneFile = path.join(rootDirectory, "assets/levels", campaignOne.source);
+    const compiled = compileLevel(applyCampaignLevel(loadLevelSource(campaignOneFile),
+      campaignOne, campaignOneFile), { hullAsset, file: campaignOneFile });
     const core = levelOneImage.subarray(LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES);
     assert.equal(Buffer.compare(core, compiled.core), 0, "the image carries the compiled core");
     assert.equal(core[1], 1, "level_number");
@@ -430,9 +433,15 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     // (300, 225, 150 frames) per difficulty; the rest of boss_def is zero.
     // RE-POINTED 2026-11-19 (owner decision, boss tiers): bytes 17-18 are the
     // tier's gun mask (level 1: tier 1); the rest of boss_def is zero.
-    const outside = Buffer.concat([payload.subarray(16, 162), payload.subarray(179,184), payload.subarray(213)]);
+    // RE-POINTED M7 region 1 (VS65-28): level 1's swarm flies three authored
+    // paths, the first 36 B of the 96-B path block at offset 48.
+    const pathBytes = 12 * new Set(compiled.waves.filter((wave) => wave.path !== undefined)
+      .map((wave) => wave.motion)).size;
+    assert.equal(pathBytes, 36, "level 1 authors three distinct paths");
+    const outside = Buffer.concat([payload.subarray(16, 48), payload.subarray(48 + pathBytes, 162),
+      payload.subarray(179,184), payload.subarray(213)]);
     assert.equal(Buffer.compare(outside, Buffer.alloc(outside.length)), 0,
-      "Light look, 17-B Heavy look, grade, boss bonus/HP/laser data; other reserved bytes stay zero");
+      "Light look, paths, 17-B Heavy look, grade, boss bonus/HP/laser data; other reserved bytes stay zero");
     assert.deepEqual([...payload.subarray(202, 205)], [40, 32, 25], "the laser's warning, EASY / MEDIUM / HARD");
     assert.deepEqual([...payload.subarray(205, 211)], [300 & 0xff, 225, 150, 300 >> 8, 0, 0], "the laser's reload, low then high");
     assert.deepEqual([...payload.subarray(199, 202)], [5, 10, 10], "the laser's damage, EASY / MEDIUM / HARD");

@@ -34,11 +34,9 @@
     }
   },
   "levels": [
-    {"id": 1, "region": "breaker", "boss": "breaker", "tier": 1, "source": "level-01.json",
-      "sectors": [0, 3, 1, 2, 6],
+    {"id": 1, "region": "breaker", "boss": "breaker", "tier": 1, "source": "campaign-01.json",
       "repairDock": {"sector": 2, "row": 144}},
-    {"id": 2, "region": "breaker", "boss": "citadel", "tier": 1, "source": "level-01.json",
-      "sectors": [0, 3, 1, 2, 6],
+    {"id": 2, "region": "breaker", "boss": "citadel", "tier": 1, "source": "campaign-02.json",
       "openingSector": {
         "kind": "space", "subtype": "asteroid", "rows": 200,
         "hazards": {"debris": 1},
@@ -49,8 +47,7 @@
         ]
       }
     },
-    {"id": 3, "region": "breaker", "boss": "spine", "tier": 1, "source": "level-01.json",
-      "sectors": [0, 3, 1, 2, 6]},
+    {"id": 3, "region": "breaker", "boss": "spine", "tier": 1, "source": "campaign-03.json"},
     {"id": 4, "region": "citadel", "boss": "bastion", "tier": 1, "source": "level-01.json",
       "sectors": [0, 3, 4, 1, 2, "asteroid", 6]},
     {"id": 5, "region": "citadel", "boss": "breaker", "tier": 2, "source": "level-01.json",

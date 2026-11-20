@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-20 (M7 region 3: levels 7-9 authored)
+Last update: 2026-11-20 (M7 region 4: levels 10-12 authored)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,34 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M7 region 4 (levels 10-12) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m7-region4` (VS65-35) on `feat/m7-region3`. Levels 10-12 have
+their own sources, `assets/levels/campaign-10..12.json`
+([authoring notes](level-authoring.md#region-4-m7-levels-10-12)): Citadel,
+Spine and Bastion, all at tier 3, with capitals of 864 / 912 / 960 rows
+(level 11 on the Tight Weave). The Heavy sectors rise by one per level:
+level 10 runs swarm, swarm, elite, capital, swarm, asteroid, boss; level 11
+swarm, elite, elite, capital, swarm, asteroid, boss; the level 12 finale swarm,
+elite, elite, capital, elite, asteroid, boss. They have 19 / 19 / 20 waves and
+8 / 8 / 7 paths from eight new shapes, including unmirrored flank sweeps that
+cross the field from either edge. The looks are shouldered and armoured, with
+doubled-slug PULSE and double-rail LASER marks and a bright-red (`$46`)
+crenellated armoured Raider. The island recipes are the cross-beam, the
+z-girder and the breach. Swarms admit at most three Lights; each boss sector
+keeps its one-escort wave.
+
+DMA-on PAL peaks: natural NORMAL routes 31,172 / 31,307 / 31,058 (no frame
+over 31,500); densest SPACE sectors EASY/HARD at most 31,391; capitals
+28,323-30,834; bosses 29,492-30,510; Spread NORMAL 30,806; capital-960 brake
+31,166. No misses or VBI/DLI anomalies. Boss loads are 340 / 344 / 344 host
+frames. Boot frontend 1,397/1,402 and real-SIO cold frontend pass on both play
+images. Every image is 2,048/2,048 B, and boot stays at 101 + 111 = 212
+sectors. Level 12's `campaign-win-12` replay reaches the summary, but its
+level-end clause fails because the finale returns to the menu (pre-existing on
+the base). Play ATRs are under `build/play/vs65-35/`. **NEXT TASK: owner smoke
+of levels 10-12, the finale and a fresh START.**
 
 ### M7 region 3 (levels 7-9) — OWNER-SMOKE CANDIDATE
 

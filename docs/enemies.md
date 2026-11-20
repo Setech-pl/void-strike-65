@@ -186,6 +186,17 @@ back while firing. Groups come in from the left, the centre and the right.
 There are still at most three Lights at once. Shots carry chevron and
 vertebra marks. The armoured Raider has a scarlet ridged back.
 
+Levels 10–12, the Bastion region, carry heavy, shouldered markings. The
+trident has three prongs with white tips. The visor is a block with a white
+visor slit (two hits). The mantlet is an open shield (three hits). The
+halberd has an axe-head with a white core (three hits). The tower is a narrow
+keep on a wide base (three or four hits). Some groups dive, then climb back
+after your ship. Others descend slowly firing and fork apart, dive across and
+climb back in a hairpin, hover and fire like pistons, or curve out and return
+across the top. Whole lines sweep the field from the far left or the far
+right. There are still at most three Lights at once. Shots carry doubled-slug
+and double-rail marks. The armoured Raider is a bright-red crenellated tower.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="The flight-lead Wingman: the red V with white wingtips and a white nose">

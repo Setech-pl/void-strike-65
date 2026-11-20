@@ -65,3 +65,17 @@ rib 2 / barb 3 (level 7), spur 2 / rib 3 (level 8), spur 2 / barb 3 /
 carapace 4 (level 9). Tracking paths (stalk, talon) aim at the ship for up to
 40 frames; check that they read as hunting rather than as columns. The hot
 frames are still three Lights with the full shot load (31,500–31,750).
+
+M7 region 4 (VS65-35, 2026-11-20, agent measurement): levels 10–12 run their
+own routes with 19 / 19 / 20 waves and one, two and three Heavy sectors. No-kill
+time before the boss (probe sectors plus the kill-policy capital) is about
+179 / 191 / 212 s, against region 3's 185–199 s; the bot's natural NORMAL
+routes reach the boss's defeat at 234 / 245 / 264 s, and its tier-3 fights
+take 75 / 67 / 69 s (Citadel / Spine / Bastion). Level 12 has a single
+seven-wave swarm and three Heavy sectors: judge whether the finale reads as a
+siege or as a Heavy grind. Durability choices to check on hardware: visor 2 /
+mantlet 3 (level 10), visor 2 / halberd 3 / tower 3 (level 11), trident 2 /
+halberd 3 / tower 4 (level 12). The unmirrored flank sweeps cross the whole
+field along one line: check that they read as a flanking line rather than a
+conga. The hot frames are three Lights with the full shot load (31,300–31,400
+after the level 11 fix).

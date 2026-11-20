@@ -779,6 +779,64 @@ in the copy as `level-1-reference.bin`. The capital does not finish in the
 host model with no kills; size the post-capital sector with
 `debugStartSector: 4`.
 
+## Region 4 (M7, levels 10-12)
+
+`campaign-10..12.json` author every sector of levels 10-12 (the Bastion
+region: Citadel, Spine and Bastion, all at tier 3). The number of Heavy
+sectors rises by one per level toward the finale:
+
+| Level | Sequence | Capital | Waves / paths |
+| --: | --- | --- | --- |
+| 10 | swarm, swarm, elite, capital, swarm, asteroid, boss | 864, Offset Weave | 19 / 8 |
+| 11 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 912, Tight Weave | 19 / 8 |
+| 12 | swarm, **elite, elite**, capital, **elite**, asteroid, boss | 960, Offset Weave | 20 / 7 |
+
+All three orders keep the W2 rule. Level 12's single swarm is a seven-wave
+sector that flies the region's shapes in turn and ends on a quiet scatter.
+
+Region 4 paths, none flown in regions 1-3. Flags as in §Region 2 and
+§Region 3; 31 is fire plus tracking every fourth frame.
+
+| Path | Segments | Shape |
+| --- | --- | --- |
+| recall | 2/32/0, -1/28/31, 0/8/0, -2/0/7 | silent dive, firing climb that follows the ship, hang, climb out |
+| fork | 1/40/16, 0/12/4, 2/24/0, 2/0/11 | slow firing descent, fast flat fork outward, plunge, exits crossing back |
+| hairpin | 2/24/5, 0/6/0, -1/20/25, 2/0/0 | diagonal dive, brake, firing climb back across, plunge |
+| piston | 2/16/5, 0/20/16, -1/16/0, 2/0/11 | spreading drop, firing hover, short rise, plunge drifting back; HPOS 124 only |
+| boomerang | 1/16/0, 1/32/5, 0/16/0, -1/0/9 | quiet curve out, pause, long climb back across and out the top; HPOS 124 only |
+| disperse | 1/20/0, 1/24/5, 2/16/0, 2/0/11 | the quiet scatter: drift apart, drop, drift back in |
+| flank-east | 1/16/0, 1/48/21, 1/24/0, 2/0/11 | **unmirrored** firing sweep from HPOS 60-64 across the field |
+| flank-west | 1/16/0, 1/48/25, 1/24/0, 2/0/7 | **unmirrored** firing sweep from HPOS 184-188 across the field |
+
+The flank sweeps are the region's new formation: an unmirrored wave whose
+members follow one line across the whole field from an edge, instead of
+fanning out from one column. The host path model shows no pinned edge at the
+authored entries. On the natural NORMAL routes (`DFTRACE_LIGHT_*`) three
+Lights stand within 4 HPOS of each other on at most 9 frames per sector.
+Level 11's back-to-back far-right line flies Wingmen: three Interceptors firing
+across it with five enemy shots live measured 31,548 cycles (31,307 after).
+Post-capital swarms open on a quiet scatter (disperse). Swarm rows give the
+no-kill schedule a 30-31 % reserve; every wave is admitted under the kill
+policy on E/N/H.
+
+Looks (shouldered, armoured): trident, visor, mantlet, halberd and tower,
+with a doubled-slug PULSE and a tied double-rail LASER, and a bright-red
+(`$46`, no earlier region uses it) crenellated armoured Raider on all three
+levels. HP overrides: level 10 visor 2 / mantlet 3, level 11 visor 2 /
+halberd 3 / tower 3, level 12 trident 2 / halberd 3 / tower 4.
+
+Island templates in `l2-islands.json`: `cross-beam` (level 10, slot 3),
+`z-girder` (level 11, slot 1) and `breach` (level 12, slot 2). Parts stay
+inside -5..5 and reuse the replaced recipe's glyph roles. Levels 2-12 all
+author a recipe, so every level after the first reads the four slot-F
+sectors at install.
+
+**The finale on the harness.** `campaign-win-12` reaches the level 12
+summary, but the session assumes a next level: after the finale the game
+reads the menu overlay (sectors 240-250) twice and starts a new game, so the
+level-end clause fails and the replay runs to its frame cap. The base route
+fails the same way. Its frame figures are valid; the clause is not.
+
 ## The sky rule
 
 Both shipped levels follow one rule, so the colour reads as design rather than

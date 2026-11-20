@@ -197,6 +197,19 @@ Grupy wlatują z lewej, ze środka i z prawej. Na ekranie nadal są najwyżej tr
 lekkie maszyny naraz. Pociski mają oznaczenia jodełki i kręgów. Opancerzony
 Raider ma szkarłatny, żebrowany grzbiet.
 
+Poziomy 10–12, czyli region Bastionu, mają ciężkie oznaczenia z szerokimi
+barkami. Trident ma trzy zęby z białymi końcami. Visor to blok z białą
+szczeliną wizjera (dwa trafienia). Mantlet to otwarta tarcza (trzy trafienia).
+Halberd ma głowicę topora z białym rdzeniem (trzy trafienia). Tower to wąska
+wieża na szerokiej podstawie (trzy lub cztery trafienia). Niektóre grupy
+nurkują, a potem wznoszą się z powrotem za twoim statkiem. Inne schodzą powoli,
+strzelając, i rozwidlają się na boki, nurkują w poprzek i wracają w górę
+spinką, zawisają i strzelają jak tłoki albo zataczają łuk i wracają górą.
+Całe linie przemiatają pole od skrajnej lewej albo prawej strony. Na ekranie
+nadal są najwyżej trzy lekkie maszyny naraz. Pociski mają oznaczenia
+podwójnego pocisku i podwójnej szyny. Opancerzony Raider to jaskrawoczerwona
+wieża z blankami.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="Wingman flight-lead: czerwone V z białymi końcami skrzydeł i białym nosem">

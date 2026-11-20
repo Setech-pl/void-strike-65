@@ -281,16 +281,42 @@ export function tierHpScale(scale, hpPercent) {
   return Math.min(1.5, Math.max(0.5, quarters / 4));
 }
 
-// The compiled module names of each region's boss, in table order (the order
-// boss_c_init indexes): a disabled gun's bit in boss_def's mask.
-const bossModuleNameCache = new Map();
-export function campaignBossModuleNames(boss) {
-  if (!bossModuleNameCache.has(boss)) {
+// Modules in the compiled table order that boss_c_init indexes, alongside
+// the modules read by each boss's special mechanics.
+const campaignBossCache = new Map();
+function campaignBossModules(boss) {
+  if (!campaignBossCache.has(boss)) {
     const asset = loadCampaignBossOrder()[boss];
     const region = compileBossRegion(loadBossRegionDraft(bossRegionDirectory(rootDirectory, asset)));
-    bossModuleNameCache.set(boss, region.modules.map(module => ({ name: module.name, kind: module.kind })));
+    const protectedModules = new Map();
+    if (region.gravity !== null) {
+      const { spires, core, axis } = region.gravity;
+      for (const index of [...spires, core, axis]) protectedModules.set(index, "gravity well");
+    }
+    if (region.field !== null) {
+      for (const half of region.field.halves) {
+        for (const index of half.generators) protectedModules.set(index, "force field");
+      }
+    }
+    if (region.rails !== null) {
+      for (const side of region.rails.sides) {
+        // After the last slide, the rear gun can start destroyed without
+        // triggering movement (the approved Bastion tier-1 mask).
+        for (const index of side.guns.slice(0, region.rails.positions)) protectedModules.set(index, "rail slide");
+      }
+    }
+    if (region.hangar !== null) {
+      protectedModules.set(region.hangar.doors, "hangar");
+      protectedModules.set(region.hangar.core, "hangar");
+    }
+    const modules = region.modules.map(({ name, kind }) => ({ name, kind }));
+    campaignBossCache.set(boss, { modules, protectedModules });
   }
-  return bossModuleNameCache.get(boss);
+  return campaignBossCache.get(boss);
+}
+
+export function campaignBossModuleNames(boss) {
+  return campaignBossModules(boss).modules;
 }
 
 // The tier's boss_def fields for a campaign level: the per-difficulty hpScale
@@ -305,12 +331,17 @@ export function campaignBossTier(campaign, entry, bossDef = {}) {
   const base = { ...BOSS_HP_SCALE_DEFAULTS, ...(bossDef.hpScale ?? {}) };
   const hpScale = Object.fromEntries(["easy", "medium", "hard"].map(difficulty =>
     [difficulty, tierHpScale(base[difficulty], definition.hpPercent)]));
-  const modules = campaignBossModuleNames(boss);
+  const { modules, protectedModules } = campaignBossModules(boss);
   const names = definition.disabledGuns[key] ?? [];
   let gunMask = 0;
   for (const name of names) {
     const index = modules.findIndex(module => module.name === name);
     if (index < 0) fail({ file: "campaign.json" }, `bossTiers tier ${tier}`, `the ${key} boss has no module ${name}`);
+    const mechanic = protectedModules.get(index);
+    if (mechanic !== undefined) {
+      fail({ file: "campaign.json" }, `bossTiers tier ${tier}`,
+        `${key} ${name} cannot start destroyed: required for the ${mechanic}`);
+    }
     if (!["pulse", "salvo"].includes(modules[index].kind)) {
       fail({ file: "campaign.json" }, `bossTiers tier ${tier}`,
         `${key} ${name} is ${modules[index].kind}; only a gun (pulse or salvo) can start destroyed`);

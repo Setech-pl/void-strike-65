@@ -362,8 +362,9 @@ export function installLevelImage(memory, id) {
 // Run the boss entry from the window's resident half to the main loop.
 // S5-1: `prepare(memory)` adjusts the gate's machine first (a level id, a
 // booster); `sectorOf` is the disk in the drive (the built ATR by default).
-export function runBossEntry({ onCommand = null, onWrite = null, watch = null, prepare = null, sectorOf = undefined } = {}) {
-  const memory = bossGateMemory();
+// Pass the previous entry's memory to exercise a second install in the same RAM.
+export function runBossEntry({ memory = bossGateMemory(), onCommand = null, onWrite = null,
+  watch = null, prepare = null, sectorOf = undefined } = {}) {
   prepare?.(memory);
   const drive = new Drive({ onCommand, ...(sectorOf === undefined ? {} : { sectorOf }) });
   const cpu = cpuOver(drive, memory);

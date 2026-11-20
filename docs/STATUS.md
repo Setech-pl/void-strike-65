@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-19 (M7 boss rotation, tiers and sequences)
+Last update: 2026-11-20 (M7 working line: hardware fixes and boss rotation)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,30 +20,39 @@ the values below.
 
 ## Checkpoint
 
-### M7 boss rotation, tiers and sequences — OWNER-SMOKE CANDIDATE
+### M7 working line — OWNER-SMOKE CANDIDATE
 
-Branch `feat/m7-boss-rotation` on `codex/m7-authoring` (`1753347`), owner
-decisions of 2026-11-19 ([plan §8](plans/m7-content.md#8-2026-11-19-owner-changes)).
+Branch `feat/m7-line` merges `feat/m7-boss-rotation` (`67a8b7e`) into
+`codex/hw-smoke-1119` (`44cf11a`). Later M7 sessions branch from it. It has
+the hardware fixes. The display lists enter at their shared header, so the
+HUD is on scanlines 239-246 and the list's JMP on 247. No hi-res line reaches
+247 in any list. PMG follows one scanline up (`PMG_Y_SHIFT`). The line also
+has the smoke fixes, the demo's SPACE rearm and the pickup slot assertion. It
+adds the boss rotation ([plan §8](plans/m7-content.md#8-2026-11-19-owner-changes)).
 A different boss ends every level: Breaker, Citadel, Spine, Bastion in turn.
 Tier 1 (levels 1-4) halves module hit points (EASY/MEDIUM, x0.75 HARD) and
-starts the outermost gun pair destroyed; tier 2 (5-8) is today's boss; tier 3
-(9-12) x1 / x1.25 / x1.5. Regions stay per three levels. Sequences: levels 1-3
-SPACE SPACE capital SPACE boss (level 2 keeps its opening asteroid), 4-6 three
-SPACE, capital, SPACE, asteroid, boss, 7-12 the same with 704-960-row
-capitals. Placeholder waves reuse level-01.json's sectors.
+starts the outermost gun pair destroyed. Tier 2 (5-8) is today's boss and
+tier 3 (9-12) is x1 / x1.25 / x1.5. Regions stay per three levels. Levels 1-3
+run SPACE SPACE capital SPACE boss, and level 2 keeps its opening asteroid.
+Levels 4-6 run three SPACE, capital, SPACE, asteroid and boss. Levels 7-12
+are the same with 704-960-row capitals. The placeholder waves reuse
+level-01.json's sectors.
 
-Bytes: resident 0; pickup record −6 packed B; boss slot C 1,870 B with 3
-free (pins moved 41 B up), slot E RAM 1 B free (three controller arrays in
-the dead hostile hull map); disk runs and 213 boot sectors unchanged. DMA-on
-PAL peaks: Spread NORMAL 30,797, capital-960 brake 31,158, level 12 natural
-route 31,102, bosses tier 1/3 29,309-30,345; no anomaly, nothing over
-31,500. Boss loads 325 / 340 / 344 / 344 host frames (Breaker / Citadel /
-Spine / Bastion, any level). Real-SIO frontend 1,401/1,402 on both images.
-The CPU gate replay and the level-one tests keep level-01.json's own route
-(`build/level-1-reference.bin`). Pre-existing: the boot smoke's
-forced-restore session misses its 3,400-frame window on the base too.
+Bytes: the two parents touch disjoint segments. Boss slot C holds 1,870 B
+with 3 free, slot E RAM has 1 B free and Lance 758/768 B. Initial packing
+spare is 60 B, and the transport uses 101 + 111 = 212 sectors. DMA-on PAL
+peaks are Spread NORMAL 30,806, capital-960 brake 31,166 and the level 12
+natural route 31,178. Tier 1 bosses peak at 29,317-30,193, tier 3 at
+30,062-30,353, and the demo at 30,819. No route shows a miss or a VBI/DLI
+anomaly, and nothing exceeds 31,500. Boss loads take 325 / 340 / 344 / 344
+host frames for Breaker / Citadel / Spine / Bastion. Real-SIO cold frontend
+1,397/1,402. The CPU gate replay and the level-one tests keep level-01.json's
+own route (`build/level-1-reference.bin`). Two issues are pre-existing. The
+boot smoke's forced-restore session misses its 3,400-frame window. The
+`campaign-win-12` replay cannot end at level 12's summary because the
+finale follows it.
 
-Play ATRs are under `build/play/vs65-20/`. **NEXT TASK: owner smoke and merge.**
+Play ATRs are under `build/play/vs65-25/`. **NEXT TASK: owner hardware smoke.**
 
 ### v0.5.0 integration — OWNER-SMOKE CANDIDATE
 

@@ -1,0 +1,584 @@
+{
+  "_": [
+    "M7 region 2, level 4 (feat/m7-region2, VS65-30; docs/plans/m7-content.md §4 and §8).",
+    "The Citadel region's gatehouse. Owner sequence SPACE, SPACE, SPACE, capital (480 rows), SPACE,",
+    "asteroid, boss (the Bastion at tier 1). Three Lights at most per swarm (region 1's measured cap).",
+    "Region 2 shapes, none flown in region 1: the rampart sweep (a flat firing pass across the top band),",
+    "the sentry hold (a short slide, then a stationary firing stop and a climb out), the switchback",
+    "(square steps down), the hook climb, the yo-yo and the quiet peel. Every path wave is mirrored from",
+    "one entry column; members fan, cross and climb apart (owner wave intent 2026-11-19).",
+    "Skins: blocky steel-plated looks - the 2-HP sentry, the picket escort and the 3-HP warden -",
+    "with the region's twin-bolt PULSE and zigzag LASER. Islands: the jagged wreck replaces the module wreck.",
+    "Shapes and composition only; tempo and HP are M8's (docs/balance-backlog.md)."
+  ],
+  "level": 4,
+  "seed": 141,
+  "stars": "white",
+  "nebula": 0,
+  "boss": 1,
+  "pickupPolicy": 3,
+  "summary": {
+    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "accuracyPercent": [
+      40,
+      70
+    ],
+    "timeSeconds": [
+      90,
+      60
+    ],
+    "livesLost": [
+      1,
+      0
+    ],
+    "bonusPerTier": 0
+  },
+  "hull": {
+    "length": 3,
+    "turrets": 3
+  },
+  "payload": {
+    "appearances": [
+      {
+        "name": "sentry",
+        "rows": [
+          "R.RRRR.R",
+          "RRSSSSRR",
+          "R.SWWS.R",
+          "R.SWWS.R",
+          "RRSSSSRR",
+          "R.RRRR.R",
+          "...RR...",
+          "........"
+        ]
+      },
+      {
+        "name": "picket",
+        "rows": [
+          "R......R",
+          "RR.RR.RR",
+          ".RRSSRR.",
+          ".RSWWSR.",
+          "..RSSR..",
+          "..R..R..",
+          "..R..R..",
+          "........"
+        ]
+      },
+      {
+        "name": "warden",
+        "rows": [
+          "...RR...",
+          "..RSSR..",
+          ".RSWWSR.",
+          "RSW..WSR",
+          ".RSWWSR.",
+          "..RSSR..",
+          "...RR...",
+          "........"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "class": "pulse",
+        "rows": [
+          "00000000",
+          "01010000",
+          "10100000",
+          "01010000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ]
+      },
+      {
+        "class": "laser",
+        "rows": [
+          "10000000",
+          "01000000",
+          "10000000",
+          "01000000",
+          "10000000",
+          "01000000",
+          "10000000",
+          "00000000"
+        ]
+      }
+    ],
+    "paths": {
+      "rampart-sweep": [
+        {
+          "dy": 2,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 0,
+          "frames": 28,
+          "flags": 21
+        },
+        {
+          "dy": 0,
+          "frames": 56,
+          "flags": 25
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "sentry-hold": [
+        {
+          "dy": 2,
+          "frames": 20,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 24,
+          "flags": 23
+        },
+        {
+          "dy": 0,
+          "frames": 48,
+          "flags": 16
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "switchback": [
+        {
+          "dy": 2,
+          "frames": 16,
+          "flags": 16
+        },
+        {
+          "dy": 0,
+          "frames": 16,
+          "flags": 21
+        },
+        {
+          "dy": 2,
+          "frames": 16,
+          "flags": 16
+        },
+        {
+          "dy": 0,
+          "frames": 16,
+          "flags": 121
+        }
+      ],
+      "hook-climb": [
+        {
+          "dy": 2,
+          "frames": 40,
+          "flags": 23
+        },
+        {
+          "dy": 2,
+          "frames": 32,
+          "flags": 16
+        },
+        {
+          "dy": 0,
+          "frames": 8,
+          "flags": 24
+        },
+        {
+          "dy": -2,
+          "frames": 0,
+          "flags": 11
+        }
+      ],
+      "yo-yo": [
+        {
+          "dy": 2,
+          "frames": 40,
+          "flags": 16
+        },
+        {
+          "dy": -1,
+          "frames": 24,
+          "flags": 21
+        },
+        {
+          "dy": 2,
+          "frames": 48,
+          "flags": 25
+        },
+        {
+          "dy": 1,
+          "frames": 0,
+          "flags": 7
+        }
+      ],
+      "peel": [
+        {
+          "dy": 1,
+          "frames": 32,
+          "flags": 0
+        },
+        {
+          "dy": 1,
+          "frames": 16,
+          "flags": 7
+        },
+        {
+          "dy": 2,
+          "frames": 24,
+          "flags": 0
+        },
+        {
+          "dy": 2,
+          "frames": 0,
+          "flags": 7
+        }
+      ]
+    },
+    "appearanceHp": {
+      "sentry": 2,
+      "warden": 3
+    }
+  },
+  "sectors": [
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 800,
+      "_": "Gate approach: picket rampart sweeps straight into sentry holds (back-to-back), then plain Wingmen down the switchback.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "rampart-sweep",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "sentry",
+          "path": "sentry-hold",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 124,
+          "path": "switchback",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 600,
+      "_": "Heavy sector: Raiders with picket escorts from the left lane, Bombers from the right once clear, Raiders with looping sentry Interceptors, and a Bomber pair with a firing stop.",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "interceptor",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 3,
+          "spacing": 24,
+          "entry": 100,
+          "appearance": "picket"
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 148,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "members": [
+            "raider",
+            "interceptor"
+          ],
+          "count": 2,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "sentry",
+          "loops": 1,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 100,
+          "hold": {
+            "row": 40,
+            "frames": 48
+          },
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 1040,
+      "_": "Ramparts: warden hook climbs, picket yo-yos, sentry switchbacks, and a quiet default peel before the capital.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "warden",
+          "path": "hook-climb",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "yo-yo",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "sentry",
+          "path": "switchback",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "path": "peel",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "capital",
+      "archetypes": [],
+      "hazards": {
+        "debris": 0,
+        "pickups": true,
+        "broadside": true
+      },
+      "look": {
+        "stars": "steel"
+      },
+      "islands": {
+        "pattern": "slalom"
+      }
+    },
+    {
+      "kind": "space",
+      "subtype": "swarm",
+      "rows": 1000,
+      "_": "Post-capital swarm: sentry holds, picket switchbacks back-to-back, warden yo-yos and a quiet picket peel into the asteroid run.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 2,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "sentry",
+          "path": "sentry-hold",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "switchback",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "warden",
+          "path": "yo-yo",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "peel",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "asteroid",
+      "rows": 200,
+      "_": "The late asteroid run: three score capsules, then the boss.",
+      "hazards": {
+        "debris": 1
+      },
+      "look": {
+        "stars": "white"
+      },
+      "bonusPickups": [
+        {
+          "row": 8,
+          "hpos": 100,
+          "type": "score"
+        },
+        {
+          "row": 72,
+          "hpos": 148,
+          "type": "score"
+        },
+        {
+          "row": 136,
+          "hpos": 124,
+          "type": "score"
+        }
+      ]
+    },
+    {
+      "_": "M5b-S3: the boss sector (plan §5.1-5.2). The world scroll stops (Q1). No escort here: the core page's 20 waves are all taken by sectors 1-4, and freeing one would change the level before the boss. The runtime admits one Light in a boss sector (decision 5a) and the install arms a row-0 escort wave for a level that authors one. SUPERSEDED for the escort by owner decision 2026-10-10 (feat/boss-r1-tuning, variant B; journal §AH): the boss sector has an escort now.",
+      "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
+      "kind": "boss",
+      "look": {
+        "stars": "yellow"
+      },
+      "archetypes": [
+        "interceptor"
+      ],
+      "lights": 1,
+      "waves": [
+        {
+          "archetype": "interceptor",
+          "count": 1,
+          "row": 0
+        }
+      ]
+    }
+  ],
+  "islandRecipe": {
+    "slot": 1,
+    "template": "jagged-wreck"
+  },
+  "bossDef": {
+    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
+    "bonus": 2000,
+    "hpScale": {
+      "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
+      "easy": 0.75,
+      "medium": 1,
+      "hard": 1.25
+    },
+    "laserDamage": {
+      "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
+      "easy": 5,
+      "medium": 10,
+      "hard": 10
+    },
+    "laserWarning": {
+      "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
+      "easy": 40,
+      "medium": 32,
+      "hard": 25
+    },
+    "laserReload": {
+      "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
+      "easy": 300,
+      "medium": 225,
+      "hard": 150
+    }
+  }
+}

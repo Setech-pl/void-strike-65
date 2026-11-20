@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { compileLevel, defaultHullAsset, levelSourcePath, loadCampaign, loadLevelSource } from "../scripts/level-compiler.mjs";
-import { ISLAND_RECIPES } from "../scripts/l2-islands.mjs";
+import { DOCK_OFFSET, ISLAND_RECIPE_BYTES, ISLAND_RECIPES, ISLAND_REPLACEMENT_OFFSET } from "../scripts/l2-islands.mjs";
 
 const source = loadLevelSource(levelSourcePath(1));
 const hullAsset = defaultHullAsset();
@@ -209,11 +209,31 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
   const { address, startSector, sectors } = manifest.repairDock;
   const dockSectors = Array.from({ length: sectors }, (_, n) => startSector + n);
   const vector = manifest.overlays.capitalVectors.address + 15;
-  // M7 region 1: level 2 authors an island recipe, which the same slot-F install
-  // copies, so it reads the dock image without arming the dock. M7 regions 2-3
-  // give levels 4-9 recipes too; level 10 (a placeholder route) has neither and
-  // skips the read.
-  for (const [levelId, corrupt] of [[1, false], [1, true], [2, false], [10, false]]) {
+  // Which levels read slot F follows from the built images' dock byte (islands
+  // page, DOCK_OFFSET: low nibble the dock's sector + 1, high nibble the
+  // island recipe slot). A docked level and a recipe-only level read it; the
+  // recipe-only one copies its recipe without arming the dock. The no-read case
+  // is a checked fixture - the recipe-only level's own image with its dock and
+  // recipe bytes cleared on the way in - so no authored level has to stay a
+  // placeholder for it (review VS65-34 REV-M7-04).
+  const imageStart = (id) => manifest.sectorReader.levels.find((level) => level.id === id).startSector;
+  const islandsSector = (id) => imageStart(id) + 0x700 / 128;
+  const dockByte = (id) => atrSector(islandsSector(id))[DOCK_OFFSET];
+  const ids = manifest.sectorReader.levels.map(({ id }) => id);
+  for (const id of ids) {
+    const header = atrSector(imageStart(id));
+    assert.deepEqual([header.subarray(0, 2).toString("latin1"), header[3]], ["VS", id], `level ${id}: image header`);
+  }
+  const docked = ids.find((id) => (dockByte(id) & 0x0f) !== 0);
+  const recipeOnly = ids.find((id) => (dockByte(id) & 0x0f) === 0 && (dockByte(id) >> 4) !== 0);
+  assert.ok(docked !== undefined && recipeOnly !== undefined, "a docked and a recipe-only level on the disk");
+  for (const { levelId, corrupt, bare } of [
+    { levelId: docked, corrupt: false, bare: false },
+    { levelId: docked, corrupt: true, bare: false },
+    { levelId: recipeOnly, corrupt: false, bare: false },
+    { levelId: recipeOnly, corrupt: false, bare: true },
+  ]) {
+    const reads = !bare;
     const m = bossGateMemory();
     m[label("director", "_life_sector")] = 1;
     call(m, 0x1912);
@@ -223,6 +243,9 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
       sectorOf(sector) {
         const bytes = Buffer.from(atrSector(sector));
         if (corrupt && sector === startSector) bytes[1] ^= 1;
+        if (bare && sector === islandsSector(levelId)) {
+          bytes.fill(0, DOCK_OFFSET, ISLAND_REPLACEMENT_OFFSET + ISLAND_RECIPE_BYTES);
+        }
         return bytes;
       },
     });
@@ -248,8 +271,9 @@ test("checked dock SIO rejects changed code before entry and skips off-level cac
       assert.deepEqual(drive.readSectors.slice(-sectors), dockSectors);
       assert.equal(m[0x86b3], 0, "L2 does not arm before the dock publisher returns");
     }), Number(corrupt));
-    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), levelId === 10 ? [] : dockSectors);
-    assert.equal(fetches > 0, levelId !== 10 && !corrupt);
+    assert.deepEqual(drive.readSectors.filter(n => dockSectors.includes(n)), reads ? dockSectors : [],
+      `level ${levelId}${bare ? " without dock or recipe" : ""}`);
+    assert.equal(fetches > 0, reads && !corrupt);
     assert.equal(m[0x86b3], Number(!corrupt));
   }
 });

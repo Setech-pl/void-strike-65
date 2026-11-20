@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-20 (M7 region 1: levels 1-3 authored)
+Last update: 2026-11-20 (M7 region 2: levels 4-6 authored)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,31 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M7 region 2 (levels 4-6) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m7-region2` (VS65-30) on `feat/m7-region1` with
+`codex/boss-mask-hardening` (VS65-29) merged. Levels 4-6 have their own
+sources, `assets/levels/campaign-04..06.json`
+([authoring notes](level-authoring.md#region-2-m7-levels-4-6)). Each runs
+swarm, swarm, elite, capital (480 rows), swarm, asteroid, boss: Bastion
+tier 1, Breaker tier 2 and Citadel tier 2. They have 16 / 18 / 19 waves and
+6 / 7 / 8 paths, none flown in region 1. The looks are blocky and
+steel-plated, with twin-bolt PULSE and zigzag LASER marks. Levels 5-6 add a
+dark-violet keep armoured Raider and volley accents. The island recipes are
+the jagged wreck, the L-shape and the side engine. Swarms admit at most three
+Lights. Each post-capital swarm opens on a Wingman rampart sweep, because a
+firing three-Light opening with the capital pickup still live measured
+32,058-32,196 cycles.
+
+DMA-on PAL peaks: natural NORMAL routes 31,796 / 31,734 / 31,627 (4 / 2 / 1
+frames over 31,500); densest swarms EASY/HARD at most 31,615; capital
+28,344-30,001; bosses 29,788-30,357; Spread NORMAL 30,806; capital-960 brake
+31,166. No misses or VBI/DLI anomalies. Boss loads are 344 / 325 / 340 host
+frames. Real-SIO cold frontend is 1,397/1,402. Every image is 2,048/2,048 B,
+and boot stays at 101 + 111 = 212 sectors. A transition into levels 4-6 now
+reads the four slot-F sectors, as levels 2-3 do. Play ATRs are under
+`build/play/vs65-30/`. **NEXT TASK: owner smoke of levels 4-6.**
 
 ### M7 region 1 (levels 1-3) — OWNER-SMOKE CANDIDATE
 

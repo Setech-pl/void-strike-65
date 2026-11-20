@@ -173,6 +173,18 @@ przecinają i wznoszą, a na ekranie są najwyżej trzy lekkie maszyny naraz.
 Poziomy 2 i 3 mają też własne wyglądy opancerzonego Raidera (płytowy i
 widlasty) oraz własne oznaczenia pocisków.
 
+Poziomy 4–6, czyli region Cytadeli, mają kanciaste, opancerzone stalą
+oznaczenia. Sentry to kwadratowa skrzynia z białym rdzeniem (dwa trafienia).
+Picket to widlasta eskorta. Warden to pusty w środku romb-twierdza (trzy
+trafienia). Guard to mur w kształcie litery H (dwa lub trzy trafienia).
+Bulwark to blanki wału obronnego (cztery trafienia). Fale latają nowymi
+trasami. Jedne przelatują poziomo górą ekranu i strzelają, inne zatrzymują się,
+strzelają i odlatują w górę. Jeszcze inne schodzą kwadratowymi zakosami,
+robią boczne zrywy albo nurkują i odbijają w poprzek ekranu. Na ekranie nadal
+są najwyżej trzy lekkie maszyny naraz. Niektóre grupy strzelają razem, salwą.
+Pociski mają oznaczenia podwójnego bełtu i zygzaka. Na poziomach 5 i 6
+opancerzony Raider wygląda jak ciemnofioletowa twierdza.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="Wingman flight-lead: czerwone V z białymi końcami skrzydeł i białym nosem">

@@ -41,3 +41,16 @@ Region 1 swarms stay at three Lights: four path Lights measured 32,280 cycles
 on level 3's natural NORMAL route (288 under the hard gate), so a four-Light
 composition needs its own timing budget in a later region. Path lateral speeds
 are 1–2 HPOS per frame throughout; the wide X sweep is the fastest.
+
+M7 region 2 (VS65-30, 2026-11-20, agent measurement): levels 4–6 run their own
+routes. No-kill durations before the boss (same probe; the elite is a timed
+stretch that cuts its later Heavy waves when nothing is killed, as in region 1):
+level 4 about 146 s, level 5 about 165 s, level 6 about 168 s. The bot's
+natural NORMAL routes to the summary take 149 / 187 / 217 s. Durability choices
+to check on hardware: sentry 2 HP and warden 3 HP on level 4; sentry 2 and
+guard 3 on level 5; guard 2, warden 3 and bulwark 4 on level 6. The armoured
+Raider's keep look is on levels 5–6. Level 6's post-capital swarm (five waves,
+25 Lights) is the longest in the game so far. Judge whether it reads as an exam
+or as padding. Swarms stay at three Lights. Every hot frame was three Lights
+with the full five enemy shots and four player shots, at 31,500–31,800 cycles.
+

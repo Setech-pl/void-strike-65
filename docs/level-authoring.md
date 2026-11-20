@@ -681,6 +681,44 @@ Island recipe replacements use host templates from `l2-islands.json`:
 `asymmetric-wreck` (level 2, slot 1) and `wide-plate` (level 3, slot 3). A
 recipe makes the level install read the four slot-F sectors, as the dock does.
 
+## Region 2 (M7, levels 4-6)
+
+`campaign-04..06.json` author every sector of levels 4-6 (the Citadel region:
+Bastion tier 1, Breaker tier 2, Citadel tier 2). The owner's three SPACE
+sectors before the capital are swarm, swarm, elite. The elite leads into the
+capital because the W2 rule (`tests/level-one-waves.test.mjs`) refuses a swarm
+directly after an elite. The post-capital SPACE is a swarm, then the late
+asteroid run (inline in the source, three score capsules), then the boss with
+its one Interceptor escort.
+
+Region 2 paths, none of them flown in region 1. Each is four segments:
+`dy/frames/flags`. Flags 16 allows fire; 4/8 steer right/left every frame,
++1 every second frame, +3 every fourth; 32×n jumps back n segments.
+
+| Path | Segments | Shape |
+| --- | --- | --- |
+| rampart-sweep | 2/24/0, 0/28/21, 0/56/25, 2/0/7 | drop, flat firing pass across the top band, diagonal exit |
+| sentry-hold | 2/20/0, 1/24/23, 0/48/16, -2/0/7 | short slide, stationary firing stop, climb out |
+| switchback | 2/16/16, 0/16/21, 2/16/16, 0/16/121 | square steps down (loops) |
+| hook-climb | 2/40/23, 2/32/16, 0/8/24, -2/0/11 | diagonal dive, snap inward, climb crossing back |
+| yo-yo | 2/40/16, -1/24/21, 2/48/25, 1/0/7 | dive, bounce up sideways, dive across, drift out |
+| peel | 1/32/0, 1/16/7, 2/24/0, 2/0/7 | quiet release, no fire |
+| jink | 1/24/16, 1/10/20, 1/24/16, 1/10/120 | steady descent with fast sideways dashes (loops) |
+| breach-recoil | 2/48/7, 0/12/24, -1/24/27, -2/0/11 | silent diagonal dive, snap back across, firing climb |
+
+All path waves are mirrored from HPOS 124. The host model and the real-runtime
+probe show no pinned edge and no column to the end of any wave. Volley appears
+on levels 5-6 and column fire on one wave each. The breach-recoil dive holds
+fire, and every post-capital swarm opens on a Wingman rampart sweep: three
+Interceptors firing from their first frame while the capital's pickup was
+still live measured up to 32,196 cycles. Swarm rows give the no-kill HARD
+schedule 29-30 % reserve. Heavy entries alternate HPOS 100 / 124 / 148.
+
+Island templates in `l2-islands.json`: `jagged-wreck` (level 4, slot 1),
+`l-shape` (level 5, slot 2) and `side-engine` (level 6, slot 3). All parts stay
+inside -5..5 and reuse the replaced recipe's glyph roles. The E/M/H width caps
+bound them as they bound the originals.
+
 ## The sky rule
 
 Both shipped levels follow one rule, so the colour reads as design rather than

@@ -164,6 +164,17 @@ climbing routes with at most three Lights at once. Levels 2 and 3 also give
 the armoured Raider its own plated and forked looks, and their shots their own
 marks.
 
+Levels 4–6, the Citadel region, change to blocky, steel-plated markings. The
+sentry is a square box with a white core (two hits). The picket is a forked
+escort. The warden is a hollow diamond keep (three hits). The guard is an
+H-shaped wall (two or three hits). The bulwark is a crenellated rampart (four
+hits). The waves fly new routes. Some make a flat firing pass across the top
+of the screen, some stop and fire, then climb away. Others step down in square
+switchbacks, dash sideways, or dive out and snap back across the screen. There
+are still at most three Lights at once. Some groups fire together in a volley.
+Shots carry twin-bolt and zigzag marks. On levels 5 and 6 the armoured Raider
+looks like a dark-violet keep.
+
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="The flight-lead Wingman: the red V with white wingtips and a white nose">

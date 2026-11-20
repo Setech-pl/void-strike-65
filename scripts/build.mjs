@@ -51,6 +51,7 @@ import {
   campaignBossOf,
   lateAsteroidStart,
   requireCampaignBoss,
+  sectorTransitionProblem,
   LEVEL_BUFFER_ADDRESS,
   LEVEL_CORE_OFFSET,
   LEVEL_PAYLOAD_OFFSET,
@@ -2785,7 +2786,7 @@ async function build() {
       : levelSourceForRun(run.id));
     let source = loadLevelSource(file);
     if (levelDebugId === null) {
-      source = applyCampaignLevel(source, campaignLevels[run.id - 1], file, { lateAsteroid });
+      source = applyCampaignLevel(source, campaignLevels[run.id - 1], file, { lateAsteroid, bossRegions });
     }
     return [run.id, levelDebugId === 2 && levelDebugSector === 5
       ? compileLevel(heavySmokeLevelSource(source,levelDebugId,levelDebugSector),
@@ -2809,9 +2810,11 @@ async function build() {
   }
   // feat/boss-escort-flow: a level and its boss agree on the escort (level N
   // meets boss run (N - 1) % 4, as boss_enter_head picks it).
+  // Review VS65-34 REV-M7-02: W2 on every retail route as composed.
   for (const [id, compiled] of compiledLevels) {
     if (levelDebugId === null) requireCampaignBoss(compiled, id);
-    const problem = bossEscortPairingProblem(compiled, bossRegions[bossRunIndexForLevel(id)]);
+    const problem = bossEscortPairingProblem(compiled, bossRegions[bossRunIndexForLevel(id)]) ??
+      (levelDebugId === null ? sectorTransitionProblem(compiled) : null);
     if (problem !== null) throw new Error(`level run ${id}: ${problem}`);
   }
   const levelImages = new Map(levelRuns.map((run) =>
@@ -2853,7 +2856,7 @@ async function build() {
     const file = levelSourcePath(1);
     const reference = { id: 1, region: campaignLevels[0].region, source: path.basename(file),
       repairDock: { sector: 1, row: 144 } };
-    const compiled = compileLevel(m3TempoSource(applyCampaignLevel(loadLevelSource(file), reference, file),
+    const compiled = compileLevel(m3TempoSource(applyCampaignLevel(loadLevelSource(file), reference, file, { bossRegions }),
       m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
     return buildLevelImage({
       id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,

@@ -702,12 +702,17 @@ Region 2 paths, none of them flown in region 1. Each is four segments:
 | switchback | 2/16/16, 0/16/21, 2/16/16, 0/16/121 | square steps down (loops) |
 | hook-climb | 2/40/23, 2/32/16, 0/8/24, -2/0/11 | diagonal dive, snap inward, climb crossing back |
 | yo-yo | 2/40/16, -1/24/21, 2/48/25, 1/0/7 | dive, bounce up sideways, dive across, drift out |
-| peel | 1/32/0, 1/16/7, 2/24/0, 2/0/7 | quiet release, no fire |
+| peel | 1/32/0, 1/16/7, 2/40/0, 2/0/7 | quiet release, no fire |
 | jink | 1/24/16, 1/10/20, 1/24/16, 1/10/120 | steady descent with fast sideways dashes (loops) |
 | breach-recoil | 2/48/7, 0/12/24, -1/24/27, -2/0/11 | silent diagonal dive, snap back across, firing climb |
 
 All path waves are mirrored from HPOS 124. The host model and the real-runtime
-probe show no pinned edge and no column to the end of any wave. Volley appears
+probe show no pinned edge and no column to the end of any wave. (Review VS65-34
+REV-M7-05: with a 24-frame third segment the peel's last drift pressed four of
+its five members against HPOS 48 or 200 for one to three refused steers at
+Y 210-230 on the real runtime. 40 frames ends it at HPOS 52-192 with the same
+vertical path and Director schedule; `tests/campaign-integrity.test.mjs` checks
+every campaign path wave for refused steers.) Volley appears
 on levels 5-6 and column fire on one wave each. The breach-recoil dive holds
 fire, and every post-capital swarm opens on a Wingman rampart sweep: three
 Interceptors firing from their first frame while the capital's pickup was

@@ -112,3 +112,43 @@ test("REV-M7-07: the timeline probe on a --campaign-start=4 build measures level
   assert.equal(run.lightSpawns.filter((spawn) => spawn.frame < end).length, members, "Lights admitted in the opening swarm");
   assert.equal(run.heavySpawns.filter((spawn) => spawn.frame < end).length, 0, "a Heavy in the opening swarm");
 });
+
+// lifecycle.c m3_path_tick's lateral step: a steering segment (flags 4/8, not
+// the tracking 12) moves 4 HPOS on the frames its low bits select and refuses
+// a move outside LIGHT_X_FIRST..LIGHT_X_LAST; Y advances by dy and the Light
+// retires at 232. Members start at the entry column or 4 HPOS left of it (the
+// real-runtime trace of the region 2 peels), either mirror, any frame phase.
+function refusedSteers(paths, motion, start, mirror, phase) {
+  let segment = motion, timer = paths[segment + 1], x = start, y = 0, refused = 0;
+  for (let frame = 0; frame < 4000; frame += 1) {
+    const dy = (paths[segment] << 24) >> 24, flags = paths[segment + 2];
+    if (((y + dy) & 0xff) >= 232) return refused;
+    y = (y + dy) & 0xff;
+    const steer = flags & 12;
+    if (steer !== 0 && steer !== 12 && ((frame + phase) & flags & 3) === 0) {
+      const next = x + ((steer === 4) !== (mirror === 1) ? 4 : -4);
+      if (next >= 48 && next <= 200) x = next; else refused += 1;
+    }
+    if (timer !== 0 && --timer === 0) {
+      if (flags & 128) return refused;
+      const back = (flags >> 5) & 3;
+      segment = back ? segment - 3 * back : segment + 3;
+      timer = paths[segment + 1];
+    }
+  }
+  return refused;
+}
+
+test("REV-M7-05: no campaign path wave presses a Light against the side clamp (the quiet peel's tail)", () => {
+  for (const level of campaign.levels) {
+    const file = sourceFile(level.source);
+    const compiled = compileLevel(applyCampaignLevel(loadLevelSource(file), level, file), { hullAsset, file });
+    const paths = compiled.payload.subarray(PAYLOAD_OFFSET.path, PAYLOAD_OFFSET.path + 96);
+    for (const wave of compiled.waves.filter((w) => w.path)) {
+      for (const start of [wave.entry, wave.entry - 4]) for (const mirror of [0, 1]) for (const phase of [0, 1, 2, 3]) {
+        assert.equal(refusedSteers(paths, wave.motion, start, mirror, phase), 0,
+          `level ${level.id} ${wave.path} from HPOS ${start}${mirror ? " mirrored" : ""}, phase ${phase}`);
+      }
+    }
+  }
+});

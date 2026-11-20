@@ -220,11 +220,15 @@ export function levelSourcePath(level) {
     `level-${String(level).padStart(2, "0")}.json`);
 }
 
+// level-NN.json are the standalone sources (level 1's reference route, the
+// level 2 M3 pilot); campaign-NN.json the M7 retail routes campaign.json names.
+export const CAMPAIGN_SOURCE_NAME = /^(?:level|campaign)-(\d{2})\.json$/;
+
 export function listLevelSources() {
   const directory = path.join(rootDirectory, "assets", "levels");
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory)
-    .filter((name) => /^level-\d\d\.json$/.test(name))
+    .filter((name) => CAMPAIGN_SOURCE_NAME.test(name))
     .sort()
     .map((name) => path.join(directory, name));
 }
@@ -239,7 +243,7 @@ export function loadCampaign() {
         region.summaryArt !== index + 1 || region.steel !== (index < 2 ? 0x88 : 0x84)) ||
       levels.some((level, index) => level.id !== index + 1 ||
         level.region !== regions[Math.floor(index / levelsPerRegion)].key ||
-        !/^level-\d{2}\.json$/.test(level.source))) {
+        !CAMPAIGN_SOURCE_NAME.test(level.source))) {
     throw new LevelValidationError("requires twelve dense levels in four ordered three-level regions",
       { file: "campaign.json" });
   }
@@ -344,7 +348,7 @@ function campaignSequence(source, entry, file, templates) {
 }
 
 export function applyCampaignLevel(source, entry, file, { lateAsteroid = false, campaign = null } = {}) {
-  const sourceLevel = Number(entry.source.slice(6, 8));
+  const sourceLevel = Number(CAMPAIGN_SOURCE_NAME.exec(entry.source)[1]);
   if (source.level !== sourceLevel) {
     fail({ file }, null, `campaign level ${entry.id} resolves to ${entry.source}, which must declare level ${sourceLevel}`);
   }

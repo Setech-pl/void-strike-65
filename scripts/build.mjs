@@ -2848,8 +2848,10 @@ async function build() {
   // level-01.json's own E C S E E E B route, the dock where it was: the same
   // sectors the campaign reuses, measured as before.
   const replayLevelImage = levelDebugId !== null || campaignStartId !== null ? startLevelImage : (() => {
-    const file = path.join(rootDirectory, "assets/levels", campaignLevels[0].source);
-    const reference = { id: 1, region: campaignLevels[0].region, source: campaignLevels[0].source,
+    // M7 region 1 gave campaign level 1 its own source (campaign-01.json);
+    // the reference stays level-01.json.
+    const file = levelSourcePath(1);
+    const reference = { id: 1, region: campaignLevels[0].region, source: path.basename(file),
       repairDock: { sector: 1, row: 144 } };
     const compiled = compileLevel(m3TempoSource(applyCampaignLevel(loadLevelSource(file), reference, file),
       m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });

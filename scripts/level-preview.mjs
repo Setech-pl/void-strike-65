@@ -62,7 +62,10 @@ function ledger(level) {
 }
 
 function pathPoints(wave, data, mirrored) {
-  let x = mirrored ? 248 - wave.entry : wave.entry;
+  // Every member enters at the wave's column, less four HPOS per Light slot
+  // (lifecycle.c m3_admit); mirror flips only left/right steering, never the
+  // entry or tracking. The mirrored member is drawn in the second slot.
+  let x = mirrored ? (wave.entry - 4 < 48 ? wave.entry + 12 : wave.entry - 4) : wave.entry;
   let y = 0;
   let at = wave.motion;
   let remaining = data[at + 1];

@@ -2994,6 +2994,17 @@ async function build() {
       alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages, levelTails,
     });
   })();
+  // VS65-37: both LIFE holes stay the kernel's in every image - nothing written
+  // after the tails (the LevelDef pages, a later recipe or capital) may land in them.
+  for (const [id, image] of [...levelImages, ["1 (replay)", replayLevelImage]]) {
+    for (const tail of levelTails) {
+      const offset = tail.address - levelBufferAddress;
+      if (!image.subarray(offset, offset + tail.capacityBytes).equals(tail.data)) {
+        throw new Error(`VS65-37: level ${id}'s image overwrites LIFE hole ${tail.name} ` +
+          `$${tail.address.toString(16)}-$${(tail.address + tail.capacityBytes - 1).toString(16)}`);
+      }
+    }
+  }
   // The same route for the host tests of level-01.json's authored waves
   // (tests/level-one-*.test.mjs): the image from its core page on.
   if (replayLevelImage !== startLevelImage) {
@@ -4581,6 +4592,20 @@ ${proc}`);
   }
   writeFile(path.join(buildDirectory, "boss.bin"), bossImage);
   writeFile(path.join(buildDirectory, "boss.lbl"), bossLinked.outputs[`${bossBase}.lbl`]);
+  // VS65-37 (VS65-33's placement rule): hole B holds fighter-only code (life_pick,
+  // life_enter, boss_enter_read) and every boss's band A lands over it, so no
+  // boss-side link may resolve a symbol into it.
+  const holeB = levelTails.find((tail) => tail.name === "B");
+  for (const [file, text] of [["boss.lbl", Buffer.from(bossLinked.outputs[`${bossBase}.lbl`])],
+    ...["boss-death.lbl", "boss-death-boot.lbl"].map((name) =>
+      [name, fs.readFileSync(path.join(buildDirectory, name))])]) {
+    for (const [name, address] of parseViceLabels(text.toString("utf8"))) {
+      if (address >= holeB.address && address < holeB.address + holeB.capacityBytes) {
+        throw new Error(`VS65-37: ${file} resolves ${name} to $${address.toString(16)}, ` +
+          "inside LIFE hole B: boss code must never call into it");
+      }
+    }
+  }
   writeFile(path.join(buildDirectory, "boss.map"), bossLinked.outputs[`${bossBase}.map`]);
   writeFile(path.join(buildDirectory, "boss.lst"), bossAsmAssembled.outputs[`${bossBase}.lst`]);
   writeFile(path.join(buildDirectory, "boss-c.lst"), bossCAssembled.outputs[`${bossBase}-c.lst`]);

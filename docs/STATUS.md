@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-20 (M7 integration: regions 1-4, review tooling, light smoothing R1 with columns)
+Last update: 2026-11-21 (M7 integration: regions 1-4, review tooling, light smoothing R1 with columns; one L8 missed frame)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,31 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M7 integration (VS65-37) — BLOCKED_PAL_FENCE_L8
+
+Branch `integration/m7` holds `feat/m7-region4` with `fix/m7-review-tooling`
+(VS65-36) and `feat/light-quads-columns` (VS65-33) merged in. Levels 1-12
+pass the compiler's source, BossDef, mask and W2 checks. REV-M7-05's
+side-clamp model now runs the mirrored track only on mirrored waves; region
+4's flank lines are unmirrored. It found one real defect: on L10-12 the
+piston's unmirrored member refused a steer at HPOS 48. The piston's spreading
+drop is now 20 frames, not 16. The build asserts that both LIFE holes
+(`$A817-$A87F`, `$A998-$A9FF`) carry the kernel's bytes in every level image,
+and that no boss link resolves a symbol into hole B. Byte gates are unchanged:
+212 sectors, images 2,048/2,048 B, slots C/D/E 2,045/2,048, 1,791/1,792 and
+575/576 B. Full `npm test` gives A2/B0/C0.
+
+DMA-on PAL, natural NORMAL to the summary: peaks are L1 31,367, L2 32,121,
+L3 31,861, L4 32,051, L5 31,731, L6 31,973, L7 32,171, L9 32,291, L10 31,654,
+L11 31,602 and L12 32,155. **L8 misses one frame (65,807, frame 3799).** The
+elite admits a Heavy formation and a Light of a new look on the same frame,
+with the capsule falling. R1's Light tick adds about 4,000 pre-fence cycles
+on that frame. See [diagnostics](diagnostics/m7-integration-l8-miss/README.md).
+L1 s2 Wingman 31,037 / 31,106, four-Light EASY 31,801, Spread 31,546,
+capital-960 brake 31,863. Boss loads 325-344 host frames. Real-SIO cold
+frontend 1,397/1,402. **NEXT TASK: owner decision on the L8 fence (content,
+admission policy, R1 Light tick, or hold R1), then owner smoke.**
 
 ### M7 region 4 (levels 10-12) — OWNER-SMOKE CANDIDATE
 

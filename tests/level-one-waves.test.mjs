@@ -130,12 +130,9 @@ test("W2: after the capital a swarm of both Light archetypes, elite (a), the Bom
     [{ archetype: "bomber", escort: null, count: 1 }], "the sector after (a) is not one Bomber pair");
 });
 
-// Owner addition 1: every level source, each its own subtest so a failure
-// names the level. A level that breaks the rule today would be recorded in
-// docs/recorded-test-failures.json against C1, never left out of this loop.
-// Review VS65-34 (REV-M7-02): the rule is the compiler's (levels:check and the
-// build refuse it), and it holds on every campaign route as composed - sector
-// lists and templates can build the seam from sources that each pass.
+// Owner addition 1: every level source and (review VS65-34 REV-M7-02) every
+// campaign route as composed, by the compiler's W2 check, a subtest each; a
+// breach is recorded in docs/recorded-test-failures.json against C1, not skipped.
 test("W2: no swarm sector directly after an elite sector, in every level source (kept with C1)", async (t) => {
   const sources = listLevelSources();
   assert.ok(sources.length >= 2, "fewer level sources than levels 1 and 2");

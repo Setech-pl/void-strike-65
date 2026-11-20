@@ -346,12 +346,11 @@ export function neutralBossTier(memory) {
 // Owner decision 2026-11-19: the gate's level image is campaign level 1, whose
 // sectors run in campaign.json's sequence, not level-01.json's order. The boss
 // sector's index in the built image (the Director's $80F6).
+// M7 region 1: levels 1-3 have their own sources, so the index is read from
+// the built image itself - a campaign level's boss is its last sector (the
+// compiler's requireCampaignBoss), and the core's byte 2 is the sector count.
 export function builtBossSector(id = 1) {
-  const source = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "level-01.json"), "utf8"));
-  const campaign = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "campaign.json"), "utf8"));
-  const sequence = campaign.levels.find((level) => level.id === id)?.sectors;
-  const boss = source.sectors.findIndex((sector) => sector.kind === "boss");
-  return sequence === undefined ? boss : sequence.indexOf(boss);
+  return readBuild(`level-${id}.bin`)[levelCompiler.LEVEL_CORE_OFFSET + 2] - 1;
 }
 // The built image of campaign level `id` in the level buffer, its tier and all.
 export function installLevelImage(memory, id) {

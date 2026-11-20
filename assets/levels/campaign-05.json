@@ -350,6 +350,68 @@
     },
     {
       "kind": "space",
+      "subtype": "swarm",
+      "rows": 1072,
+      "_": "Picket switchbacks, guard yo-yos with column fire, sentry jinks and a short sentry hold before the capital.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "switchback",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "guard",
+          "path": "yo-yo",
+          "mirror": true,
+          "fire": "column"
+        },
+        {
+          "row": 240,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "sentry",
+          "path": "jink",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 3,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "sentry",
+          "path": "sentry-hold",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
       "subtype": "elite",
       "rows": 760,
       "_": "Raider horde: assault Raiders with picket escorts, the armoured keep Raiders with guard escorts and a firing stop, Bombers from the right, Raiders with looping sentries, and a last Bomber pair.",
@@ -429,68 +491,6 @@
             "frames": 48
           },
           "afterCleared": true
-        }
-      ]
-    },
-    {
-      "kind": "space",
-      "subtype": "swarm",
-      "rows": 1072,
-      "_": "Picket switchbacks, guard yo-yos with column fire, sentry jinks and a short sentry hold before the capital.",
-      "archetypes": [
-        "wingman",
-        "interceptor"
-      ],
-      "lights": 3,
-      "heavies": 0,
-      "hazards": {
-        "debris": 1,
-        "pickups": true
-      },
-      "look": {
-        "stars": "white"
-      },
-      "waves": [
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "picket",
-          "path": "switchback",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "guard",
-          "path": "yo-yo",
-          "mirror": true,
-          "fire": "column"
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "jink",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 3,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "sentry-hold",
-          "mirror": true
         }
       ]
     },

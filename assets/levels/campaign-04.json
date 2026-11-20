@@ -299,6 +299,66 @@
     },
     {
       "kind": "space",
+      "subtype": "swarm",
+      "rows": 1040,
+      "_": "Ramparts: warden hook climbs, picket yo-yos, sentry switchbacks, and a quiet default peel before the capital.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "warden",
+          "path": "hook-climb",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "picket",
+          "path": "yo-yo",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "sentry",
+          "path": "switchback",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "path": "peel",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
       "subtype": "elite",
       "rows": 600,
       "_": "Heavy sector: Raiders with picket escorts from the left lane, Bombers from the right once clear, Raiders with looping sentry Interceptors, and a Bomber pair with a firing stop.",
@@ -361,66 +421,6 @@
             "frames": 48
           },
           "afterCleared": true
-        }
-      ]
-    },
-    {
-      "kind": "space",
-      "subtype": "swarm",
-      "rows": 1040,
-      "_": "Ramparts: warden hook climbs, picket yo-yos, sentry switchbacks, and a quiet default peel before the capital.",
-      "archetypes": [
-        "wingman",
-        "interceptor"
-      ],
-      "lights": 3,
-      "heavies": 0,
-      "hazards": {
-        "debris": 1,
-        "pickups": true
-      },
-      "look": {
-        "stars": "white"
-      },
-      "waves": [
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "warden",
-          "path": "hook-climb",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "picket",
-          "path": "yo-yo",
-          "mirror": true
-        },
-        {
-          "row": 240,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "switchback",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "path": "peel",
-          "mirror": true
         }
       ]
     },

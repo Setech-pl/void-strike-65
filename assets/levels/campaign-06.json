@@ -372,6 +372,68 @@
     },
     {
       "kind": "space",
+      "subtype": "swarm",
+      "rows": 1056,
+      "_": "Warden hook climbs with a volley, guard switchbacks, bulwark yo-yos and a guard peel before the capital.",
+      "archetypes": [
+        "wingman",
+        "interceptor"
+      ],
+      "lights": 3,
+      "heavies": 0,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "look": {
+        "stars": "white"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "warden",
+          "path": "hook-climb",
+          "mirror": true,
+          "fire": "volley"
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 6,
+          "spacing": 20,
+          "entry": 124,
+          "appearance": "guard",
+          "path": "switchback",
+          "mirror": true
+        },
+        {
+          "row": 240,
+          "archetype": "interceptor",
+          "count": 4,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "bulwark",
+          "path": "yo-yo",
+          "mirror": true
+        },
+        {
+          "row": 0,
+          "archetype": "wingman",
+          "count": 5,
+          "spacing": 24,
+          "entry": 124,
+          "appearance": "guard",
+          "path": "peel",
+          "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
       "subtype": "elite",
       "rows": 760,
       "_": "The region's heaviest Heavy sector: Raiders with looping warden Interceptors, Bombers once clear, armoured keep Raiders with guard escorts and a firing stop, assault Raiders from the right, and a held Bomber pair.",
@@ -451,68 +513,6 @@
             "frames": 48
           },
           "afterCleared": true
-        }
-      ]
-    },
-    {
-      "kind": "space",
-      "subtype": "swarm",
-      "rows": 1056,
-      "_": "Warden hook climbs with a volley, guard switchbacks, bulwark yo-yos and a guard peel before the capital.",
-      "archetypes": [
-        "wingman",
-        "interceptor"
-      ],
-      "lights": 3,
-      "heavies": 0,
-      "hazards": {
-        "debris": 1,
-        "pickups": true
-      },
-      "look": {
-        "stars": "white"
-      },
-      "waves": [
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "warden",
-          "path": "hook-climb",
-          "mirror": true,
-          "fire": "volley"
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "guard",
-          "path": "switchback",
-          "mirror": true
-        },
-        {
-          "row": 240,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "bulwark",
-          "path": "yo-yo",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "guard",
-          "path": "peel",
-          "mirror": true
         }
       ]
     },

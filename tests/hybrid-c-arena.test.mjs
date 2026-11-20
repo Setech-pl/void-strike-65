@@ -176,6 +176,9 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // guard's sector in the Light kernel's record.
   // RE-PINNED 2026-10-08 (feat/sector-flow, owner-accepted +163 B of window):
   // Moving the pickup masks out of L1 saves one packed disk sector.
+  // RE-PINNED VS65-27 (light smoothing R1): 212 -> 213, the Light kernel's
+  // record grew past its exactly full 8th sector (boot frontend 1,402).
+  // RE-PINNED VS65-33: 213 -> 212, LIFE left that record for the level image.
   assert.equal(manifest.transportCapacity.totalTransportSectors, 212);
   // v0.4.0: existing LZ decoding saves one reader transport sector.
   assert.equal(parsed.totalOccupiedSectors, 212);

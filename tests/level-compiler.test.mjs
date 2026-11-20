@@ -506,8 +506,18 @@ test("the pages the plan marks unchanged are byte-identical to the image that sh
   // data (plan §8 step 1; the session brief's reproduction gate).
   const UNCHANGED_PAGES_SHA256 =
     "109dc323e6cbc40dabfce5448656348428bea6e17b508923d90b5642bad4ab8f";
+  // VS65-33: LIFE and its neighbours ride two holes of the inert pattern
+  // (manifest.lightKernel.levelTails); the image they shipped in had the
+  // pattern there, so it is put back before the old hash is taken.
+  const shipped = Buffer.from(levelOneImage);
+  for (const tail of manifest.lightKernel.levelTails) {
+    const offset = tail.address - 0xa600;
+    for (let index = offset; index < offset + tail.capacityBytes; index += 1) {
+      shipped[index] = ((index * 7) + (shipped[3] * 0x1d) + 0x5a) & 0xff;
+    }
+  }
   const unchanged = Buffer.concat([
-    levelOneImage.subarray(0, 4), levelOneImage.subarray(7, 1024)]);
+    shipped.subarray(0, 4), shipped.subarray(7, 1024)]);
   assert.equal(crypto.createHash("sha256").update(unchanged).digest("hex"),
     UNCHANGED_PAGES_SHA256,
     "sectors 1-8 of the level image moved; the LevelDef pages may only be written " +

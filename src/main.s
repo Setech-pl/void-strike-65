@@ -11782,10 +11782,10 @@ publish_light_record:
     sta broadside_destination+2
     jsr broadside_unpack_command
     lda broadside_destination+1
-    cmp #<$3AEF
+    cmp #<LIGHT_KERNEL_END
     bne @bad
     lda broadside_destination+2
-    cmp #>$3AEF
+    cmp #>LIGHT_KERNEL_END
     bne @bad
     rts
 @bad:
@@ -13206,12 +13206,14 @@ l1_stage2_hold_validate_start:
     cmp #>$3643
     STAGE2_FAIL_NE
     ldy #$06
+    ; VS65-33: the composite's raw length follows LIGHT_KERNEL_END, the pin
+    ; the build checks the kernel link against (director-abi.inc).
     lda (frontend_data_ptr),y
-    cmp #<$04AC
+    cmp #<(LIGHT_KERNEL_END-$3643)
     STAGE2_FAIL_NE
     iny
     lda (frontend_data_ptr),y
-    cmp #>$04AC
+    cmp #>(LIGHT_KERNEL_END-$3643)
     STAGE2_FAIL_NE
     ldy #$0C
     lda (frontend_data_ptr),y

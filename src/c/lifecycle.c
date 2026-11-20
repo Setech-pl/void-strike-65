@@ -424,9 +424,12 @@ uint8_t light_archetype[LIGHT_SLOT_COUNT];
  * step 1a on; the ASM still uses the LIGHT_SCREEN_CODE constant until step 3
  * gives the appearance pairs more than one value to choose between. */
 uint8_t light_code[LIGHT_SLOT_COUNT];
-uint8_t light_screen_lo[LIGHT_SLOT_COUNT];
-uint8_t light_screen_hi[LIGHT_SLOT_COUNT];
-uint8_t light_backing[LIGHT_SLOT_COUNT * LIGHT_CELL_COUNT];
+/* Light smoothing R1: one entry per published ROW. Slot s's upper row is s;
+ * a slot straddling two ring rows publishes its lower row at s +
+ * LIGHT_SLOT_COUNT. Entry s alone says whether the slot is on screen. The
+ * eight backing bytes these took are now the ASM kernel's (c-asm-abi.s). */
+uint8_t light_screen_lo[LIGHT_SLOT_COUNT * 2u];
+uint8_t light_screen_hi[LIGHT_SLOT_COUNT * 2u];
 /* ASM-owned, C never reads or writes it: the backing resolver's hold for the
  * caller's X while it scans the slots. It lives here rather than in the 16-B
  * shared area so that area stays whole for the token and wave bytes of plan
@@ -712,8 +715,9 @@ void lifecycle_c_init(void)
         --light_slot;
         light_state[light_slot] = ENEMY_INACTIVE;
         light_burst_left[light_slot] = 0u;
-        /* the rebuilt playfield has no Light backing */
+        /* the rebuilt playfield has no Light backing, in either row */
         light_screen_hi[light_slot] = 0u;
+        (&light_screen_hi[LIGHT_SLOT_COUNT])[light_slot] = 0u;
         light_code[light_slot] = LIGHT_SCREEN_CODE;
         light_archetype[light_slot] = LIGHT_OFFSET_WINGMAN;
     } while (light_slot != 0u);

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { installLevelTails } from "../scripts/runtime-image.mjs";
 import { bossGateMemory, bossLevel, call, label, runBossEntry } from "./boss-harness.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 test("every direct boss install keeps ordinary drops cheap, with no LIFE policy or RNG, and restores SPACE selection", () => {
   const select = label("main", "weapon_pickup_select_operand");
@@ -33,6 +37,10 @@ test("every direct boss install keeps ordinary drops cheap, with no LIFE policy 
     }
     call(m, label("summary", "summary_boss_restore"));
     assert.deepEqual(m.slice(select, select + 2), shipped, "START GAME restores both selector bytes");
+    // VS65-33: every boss's band A lies over the level image's hole B, where
+    // life_pick lives; the boss entry cleared the level magic, so the level
+    // read after the summary (or the next START GAME) puts LIFE back first.
+    installLevelTails(m, root);
     m[kind] = 0; m[lives] = 3; m[spawned] = 0; m[0x80fb] = 3;
     m[type + 2] = 2;
     call(m, label("main", "weapon_pickup_spawn_capsule_at"), { a: 120 });

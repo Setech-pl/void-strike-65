@@ -24,7 +24,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { Nmos6502 } from "../scripts/nmos6502.mjs";
-import { installBootArtifact } from "../scripts/runtime-image.mjs";
+import { installBootArtifact, installLevelTails } from "../scripts/runtime-image.mjs";
 import { executeDebrisDestructionTrace } from "../scripts/debris-destruction-runtime.mjs";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -74,6 +74,8 @@ function bootedMemory() {
   run(memory, "unpack_loader_bitmap");
   run(memory, "unpack_starfield_runtime");
   memory.set(fs.readFileSync(path.join(root, "build", "integration-glue.bin")), 0x4efe);
+  // VS65-33: LIFE's pick veneer rides the level image; START GAME reads it.
+  installLevelTails(memory, root);
   memory.fill(0, 0x80f4, 0x8110);
   memory[0x80fb] = 0x6d;
   memory[0x80fc] = 0xff;

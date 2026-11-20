@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { Nmos6502 } from "./nmos6502.mjs";
-import { installBootArtifact, publishEnemyProfileScore } from "./runtime-image.mjs";
+import { installBootArtifact, installLevelTails, publishEnemyProfileScore } from "./runtime-image.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = path.resolve(scriptDirectory, "..");
@@ -442,6 +442,8 @@ export function nativeRoutineHarness({ root = defaultRoot, artifact = "atr" } = 
   runRoutine(memory, labels, "install_entity_effects_glyph");
   initialiseRows(memory, labels, 0);
   memory.fill(0, 0x4000, 0x4400);
+  // VS65-33: LIFE and the Light kill routines arrive with the level image.
+  installLevelTails(memory, root);
   return {
     memory,
     labels,
@@ -468,6 +470,8 @@ export function executeDebrisDestructionTrace({
   runRoutine(memory, labels, "unpack_loader_bitmap");
   runRoutine(memory, labels, "unpack_starfield_runtime");
   memory.set(fs.readFileSync(path.join(root, "build", "integration-glue.bin")), 0x4efe);
+  // VS65-33: LIFE and the Light kill routines arrive with the level image.
+  installLevelTails(memory, root);
   // Boot staging leaves residue in $8100-$810F; lifecycle_c_init clears the
   // Light record in the game, so the harness starts with no Light as well.
   // It leaves residue in the enemy profile above it too, which is what

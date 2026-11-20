@@ -91,8 +91,9 @@ test("the Light glyphs: the Wingman's and the Interceptor's two cells, byte for 
 test("the Light hit flash clears bit 7 of the slot's own codes for 3 frames and touches no colour register (decision AN 1)", () => {
   const kernel = source("hybrid/light-kernel.s");
   assert.match(kernel, /^LIGHT_FLASH_PATTERN = %01110000$/m);
-  assert.match(kernel, /lda LIGHT_FLASH,y\n\s+and #\$80\n\s+eor LIGHT_CODE,y\n\s+sta LIGHT_SLOT_SAVE/,
-    "the render draws LIGHT_CODE with bit 7 cleared while the flash's bit 7 is set");
+  // VS65-27 (light smoothing R1): the code drawn is the pair or its quad (X).
+  assert.match(kernel, /lda LIGHT_FLASH,y\n\s+asl\n\s+txa\n\s+bcc :\+\n\s+eor #\$80\n:\n\s+sta LIGHT_SLOT_SAVE/,
+    "the render draws the slot's code with bit 7 cleared while the flash's bit 7 is set");
   assert.match(kernel, /asl LIGHT_FLASH,x\n\s+jsr ENEMY_LIGHT_TICK/, "one shift a frame, before the render");
   // %01110000 shifted once a frame before the render: bit 7 set on three.
   let flash = 0b01110000;

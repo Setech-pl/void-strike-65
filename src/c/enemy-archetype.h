@@ -97,9 +97,9 @@ extern uint8_t light_hp[LIGHT_SLOT_COUNT_ABI];
 extern uint8_t light_x[LIGHT_SLOT_COUNT_ABI];
 extern uint8_t light_y[LIGHT_SLOT_COUNT_ABI];
 extern uint8_t light_fire_timer[LIGHT_SLOT_COUNT_ABI];
-extern uint8_t light_screen_lo[LIGHT_SLOT_COUNT_ABI];
-extern uint8_t light_screen_hi[LIGHT_SLOT_COUNT_ABI];
-extern uint8_t light_backing[LIGHT_SLOT_COUNT_ABI * LIGHT_CELL_COUNT_ABI];
+/* One entry per published row: a straddling slot's lower row is slot + 4. */
+extern uint8_t light_screen_lo[LIGHT_SLOT_COUNT_ABI * 2u];
+extern uint8_t light_screen_hi[LIGHT_SLOT_COUNT_ABI * 2u];
 /* ASM-owned scratch for the backing resolver; C never touches it. */
 extern uint8_t light_resolve_save;
 extern uint8_t light_cell_end;

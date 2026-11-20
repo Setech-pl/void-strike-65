@@ -876,9 +876,11 @@ test("L2 option A cross-link preserves MAIN/LIFE and checks fourteen sectors", (
   const run = manifest.overlays.runs.find(r => r.index === 11);
   assert.deepEqual([run.destination,run.sectors,run.startSector], [0x1900,14,251]);
   const kl = new Map([...fs.readFileSync(path.join(root,"build/light-kernel.lbl"),"utf8").matchAll(/^al ([0-9A-F]+) \.([^\s]+)/gmi)].map(m=>[m[2],parseInt(m[1],16)]));
-  assert.equal(kl.get("life_capsule_start"), 0x3a14);
-  assert.equal(kl.get("pause_frontend_marker_positions"), 0x3ae5);
-  assert.equal(manifest.lightKernel.bytes,1196);
+  // RE-PINNED VS65-33: LIFE in the level image's hole A, the pause markers
+  // behind the capital vector image, the composite 100 B shorter.
+  assert.equal(kl.get("life_capsule_start"), 0xa817);
+  assert.equal(kl.get("pause_frontend_marker_positions"), 0x39fe);
+  assert.equal(manifest.lightKernel.bytes,1096);
   const good = new PokeyStub({respond:atrDevice()});
   const result = runReadRun(good,11);
   assert.equal(result.failed,false);

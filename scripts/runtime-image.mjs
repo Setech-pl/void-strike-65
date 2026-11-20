@@ -94,6 +94,10 @@ export function loadRuntimeSegments(rootDirectory,
         manifest.capitalHulls.levelBlock.blockAddress,
         manifest.capitalHulls.levelBlock.blockBytes],
     ]),
+    // VS65-33: LIFE and the Light kill routines ride the per-level image in
+    // its two holes, so every runtime harness must place them too.
+    ...(manifest.lightKernel?.levelTails ?? []).map((tail) =>
+      [`lightKernelLevel${tail.name}`, tail.file, tail.address, tail.fileBytes]),
     // Roadmap 4.6 step 2: the LevelDef core page is the Director's schedule.
     // It is the third block of the per-level image, and like the music player
     // and the hull block it is present in RAM from START GAME onwards on both
@@ -237,6 +241,17 @@ export function installBootArtifact(memory, rootDirectory, artifact = "atr") {
 //
 // All three roster entries score $10; a harness that selects another roster
 // must republish this byte itself.
+// VS65-33: what START GAME's level read leaves in the level image's two LIFE
+// holes (LIFE and the Light kill routines), for a harness that boots the ATR
+// but reads no level.
+export function installLevelTails(memory, rootDirectory, buildDirectory) {
+  const directory = buildDirectory ?? path.join(rootDirectory, "build");
+  const manifest = JSON.parse(fs.readFileSync(path.join(directory, "manifest.json"), "utf8"));
+  for (const tail of manifest.lightKernel?.levelTails ?? []) {
+    memory.set(fs.readFileSync(path.join(directory, tail.file)), tail.address);
+  }
+}
+
 export function publishEnemyProfileScore(memory, rootDirectory) {
   const abi = fs.readFileSync(
     path.join(rootDirectory, "build", "director-abi.inc"), "utf8");

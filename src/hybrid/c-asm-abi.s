@@ -327,8 +327,11 @@ light_screen_hi = _light_screen_hi
 ; s+4 - so light_screen_lo/hi are eight entries each (src/c/lifecycle.c), and
 ; the two cells of each row and the code it drew live here, owned by ASM
 ; alone. C never reads them; bss with no file image, in DIRECTOR_RAM's free
-; tail (cfg/encounter-director.cfg).
+; tail (cfg/encounter-director.cfg). VS65-33 adds the per-slot column flag
+; light_columns writes before the fence and the render reads after it.
 .segment "HYBRID_LIGHT_ROWS"
+light_column:
+    .res 4                      ; per slot: another Light within |dx| < 8, |dy| < 16
 light_backing0:
     .res 8*2                    ; 8 rows x LIGHT_CELL_COUNT, cell-major
 light_backing1 = light_backing0+1

@@ -11782,10 +11782,10 @@ publish_light_record:
     sta broadside_destination+2
     jsr broadside_unpack_command
     lda broadside_destination+1
-    cmp #<$3AEF
+    cmp #<LIGHT_KERNEL_END
     bne @bad
     lda broadside_destination+2
-    cmp #>$3AEF
+    cmp #>LIGHT_KERNEL_END
     bne @bad
     rts
 @bad:

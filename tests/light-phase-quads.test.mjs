@@ -202,6 +202,11 @@ test("D2 hit box: the drawn top, so a shot 4 lines under the cell top meets the 
   shiftQuads(image);
   place(image, [{ x: 100, y: 100 }]);
   image[L("light_slot")] = 0;
+  // VS65-33: the hit box is the top the last publication drew (its lower row
+  // on screen), so a Light not yet published has its cell top.
+  assert.equal(call(image, "light_top").a, 96);
+  call(image, "light_publish");
+  image[L("light_slot")] = 0;                            // the publish walked the slots down
   assert.equal(call(image, "light_top").a, 100);
   // A player PairShot at line 107 overlaps the drawn hull (100-107) but not
   // the cell-aligned box (96-104, plus the one forgiving line).

@@ -1364,7 +1364,7 @@ function renderSectorReaderMainAbiInclude(labels) {
 // Roadmap 4.3 level image (plan §1.4). v1 carries an inert pattern the gates
 // read back byte-exact; 4.6 replaces the payload with LevelDef and hull data.
 // The eight-byte header is exactly what sector_reader_validate checks.
-function buildLevelImage({ id, sectors, musicBytes, hullBlock, alliedColpf1, levelPages }) {
+function buildLevelImage({ id, sectors, musicBytes, hullBlock, alliedColpf1, levelPages, levelTails }) {
   const bytes = Buffer.alloc(sectors * 128);
   bytes[0] = "V".charCodeAt(0);
   bytes[1] = "S".charCodeAt(0);
@@ -1393,6 +1393,11 @@ function buildLevelImage({ id, sectors, musicBytes, hullBlock, alliedColpf1, lev
   }
   hullBlock.copy(bytes, hullBlockImageOffset);
   bytes[hullBlockImageOffset + hullBlockAlliedColpf1Offset] = alliedColpf1;
+  // VS65-33: LIFE and the Light kill routines, the Light kernel link's
+  // LIFE_LEVEL_A/B, in the two holes the image leaves (src/hybrid/life-capsule.s).
+  for (const { address, data } of levelTails) {
+    data.copy(bytes, address - levelBufferAddress);
+  }
   // Roadmap 4.6 step 1: the three compiled LevelDef pages. They are written
   // last and over the inert pattern, so sectors 1-8 stay byte-identical to the
   // image that shipped before this step.
@@ -1476,7 +1481,7 @@ function renderLevelDirectoryInclude(levels) {
 }
 
 async function buildResidentModule({ sourcePath, configPath, stem, extraInputs = {},
-  configText = null, defines = [], includeDirectories = [] }) {
+  configText = null, defines = [], includeDirectories = [], extraOutputs = [] }) {
   const source = fs.readFileSync(sourcePath);
   const config = configText === null ? fs.readFileSync(configPath) : Buffer.from(configText);
   const base = `/project/build/${stem}`;
@@ -1492,7 +1497,7 @@ async function buildResidentModule({ sourcePath, configPath, stem, extraInputs =
     { [`${base}.o`]: assembled.outputs[`${base}.o`], [`${base}.cfg`]: config },
     ["-C", `${base}.cfg`, "-o", `${base}.bin`, "-m", `${base}.map`,
       "-Ln", `${base}.lbl`, `${base}.o`],
-    [`${base}.bin`, `${base}.map`, `${base}.lbl`],
+    [`${base}.bin`, `${base}.map`, `${base}.lbl`, ...extraOutputs],
   );
   const raw = Buffer.from(linked.outputs[`${base}.bin`]);
   const packed = packBroadsideLzss(raw);
@@ -1506,6 +1511,8 @@ async function buildResidentModule({ sourcePath, configPath, stem, extraInputs =
     listing: assembled.outputs[`${base}.lst`],
     map: linked.outputs[`${base}.map`],
     labels: linked.outputs[`${base}.lbl`],
+    // Memory areas the cfg writes to a file of their own, by that file's path.
+    extra: Object.fromEntries(extraOutputs.map((name) => [name, Buffer.from(linked.outputs[name])])),
   };
 }
 
@@ -1903,7 +1910,8 @@ function attachGlueToLowRecord(directorModule, glueRaw) {
   return lowSegment;
 }
 
-function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendMarkersAddress) {
+function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendMarkersAddress,
+  lightKernelEndExclusive) {
   const labels = parseViceLabels(labelBytes.toString("utf8"));
   const symbols = [
     ["FIGHTER_PICKUP_PMG_SHAPE", "fighter_pickup_pmg_shape"],
@@ -1979,6 +1987,7 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     ["LIGHT_SCREEN_HI", "light_screen_hi"],
     ["LIGHT_BACKING0", "light_backing0"],
     ["LIGHT_DRAWN", "light_drawn"],
+    ["LIGHT_COLUMN", "light_column"],
     ["LIGHT_RESOLVE_SAVE", "light_resolve_save"],
     ["LIGHT_CELL_END", "light_cell_end"],
     ["LIGHT_SCRATCH", "light_scratch"],
@@ -2028,6 +2037,9 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     // write-watch) takes it from this one line.
     `HYBRID_ASM_WINDOW_BASE = $${lightKernelAddress.toString(16).toUpperCase()}\n` +
     `PAUSE_FRONTEND_MARKERS = $${pauseFrontendMarkersAddress.toString(16).toUpperCase()}\n` +
+    // VS65-33: where the composite's unpack must end; publish_light_record
+    // (main) checks it, the kernel link is checked against it.
+    `LIGHT_KERNEL_END = $${lightKernelEndExclusive.toString(16).toUpperCase()}\n` +
     `HYBRID_C_WINDOW_LIMIT = $${hybridWindowEndExclusive.toString(16).toUpperCase()}\n` +
     LIGHT_KERNEL_VECTORS.map(([name], index) =>
       `${name} = HYBRID_ASM_WINDOW_BASE+${index * 3}\n`).join("") +
@@ -2341,9 +2353,14 @@ async function build() {
       `$${(hybridWindowEndExclusive - 1).toString(16)}`);
   }
   const lightKernelAddress = 0x3643;
-  const pauseFrontendMarkersAddress = 0x3ae5;
-  const directorAbiInclude =
-    renderDirectorAbiInclude(directorModule.labels, lightKernelAddress, pauseFrontendMarkersAddress);
+  // VS65-33: right behind the capital vector image (the region read and LIFE
+  // left for the level image).
+  const pauseFrontendMarkersAddress = 0x39fe;
+  // VS65-33: the composite's end, pinned for main's boot check; it moves only
+  // with the kernel link's last segment, and the build names the new value.
+  const lightKernelEndExclusive = 0x3a8b;
+  const directorAbiInclude = renderDirectorAbiInclude(directorModule.labels, lightKernelAddress,
+    pauseFrontendMarkersAddress, lightKernelEndExclusive);
   // Parallel fixture readers must see a complete ABI, including SCORE_BCD.
   // Publishing over a truncated file caused intermittent full-suite setup fails.
   const directorAbiPath = path.join(buildDirectory, "director-abi.inc");
@@ -2816,76 +2833,6 @@ async function build() {
     const problem = bossEscortPairingProblem(compiled, bossRegions[bossRunIndexForLevel(id)]);
     if (problem !== null) throw new Error(`level run ${id}: ${problem}`);
   }
-  const levelImages = new Map(levelRuns.map((run) =>
-    [run.id, buildLevelImage({
-      id: run.id, sectors: run.sectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: Buffer.from(
-        capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(run.id) - 1]),
-      alliedColpf1: alliedColpf1ForRun(run.id),
-      levelPages: compiledLevels.get(run.id).pages,
-    })]));
-  // The level START GAME loads: level 1, or level N on the debug route. Every
-  // read below keys on the run's OWN id - roadmap 4.6 step 3 (owner decision
-  // 2026-09-30, docs/plans/director-4.6.md §11 item 17): a hard-coded 1 here
-  // made every --level=N build but N = 1 throw, because the map above is keyed
-  // by the run's id and holds no level 1 on the debug route.
-  const startRun = levelRuns.find(run => run.id === (campaignStartId ?? levelRunId ?? 1));
-  const startLevelImage = levelImages.get(startRun.id);
-  // The block exactly as that level carries it, colour byte and all: the
-  // runtime harnesses install it at $A880 the way they install the music block.
-  const startLevelHullBlock = Buffer.from(startLevelImage.subarray(
-    hullBlockImageOffset, hullBlockImageOffset + hullBlockBytes));
-  writeFile(path.join(buildDirectory, "level-hull-block.bin"), startLevelHullBlock);
-  const levelDirectoryInclude = renderLevelDirectoryInclude(levelRuns);
-  writeFile(path.join(buildDirectory, "level-directory.inc"), levelDirectoryInclude);
-  const sectorReaderMainAbiInclude = renderSectorReaderMainAbiInclude(labels);
-  writeFile(path.join(buildDirectory, "main-abi.inc"), sectorReaderMainAbiInclude);
-  for (const run of levelRuns) {
-    writeFile(path.join(buildDirectory, `level-${run.id}.bin`), levelImages.get(run.id));
-  }
-  // Owner decision 2026-11-19 reordered the campaign's level 1 (two SPACE
-  // sectors before the capital). The CPU gate's replay below pokes the
-  // Director into the source route's sector 3 at world row 1104
-  // (scripts/runtime-cycles.mjs initialiseGameplay), so it keeps replaying
-  // level-01.json's own E C S E E E B route, the dock where it was: the same
-  // sectors the campaign reuses, measured as before.
-  const replayLevelImage = levelDebugId !== null || campaignStartId !== null ? startLevelImage : (() => {
-    const file = path.join(rootDirectory, "assets/levels", campaignLevels[0].source);
-    const reference = { id: 1, region: campaignLevels[0].region, source: campaignLevels[0].source,
-      repairDock: { sector: 1, row: 144 } };
-    const compiled = compileLevel(m3TempoSource(applyCampaignLevel(loadLevelSource(file), reference, file),
-      m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
-    return buildLevelImage({
-      id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: Buffer.from(capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(1) - 1]),
-      alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages,
-    });
-  })();
-  // The same route for the host tests of level-01.json's authored waves
-  // (tests/level-one-*.test.mjs): the image from its core page on.
-  if (replayLevelImage !== startLevelImage) {
-    writeFile(path.join(buildDirectory, "level-1-reference.bin"), replayLevelImage);
-  }
-  const replayLevelCorePage = Buffer.from(replayLevelImage.subarray(
-    LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
-  const replayLevelPayloadPage = Buffer.from(replayLevelImage.subarray(
-    LEVEL_PAYLOAD_OFFSET, LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES));
-  // Roadmap 4.6 step 2: the Director reads the core page at LEVEL_CORE_ADDRESS.
-  // On both media the sector reader puts it there as part of the level image;
-  // the runtime HARNESSES install segments from build/, so the page is written
-  // out on its own the way the gameplay music player and the hull block are,
-  // and scripts/runtime-image.mjs places it from the manifest. The pages are
-  // the replay route's, as the CPU gate's: level-01.json's own route on the
-  // default build (the Director and capital harnesses poke its sectors), the
-  // start level on a debug or campaign-start route.
-  writeFile(path.join(buildDirectory, "level-core.bin"), replayLevelCorePage);
-  // Roadmap 4.6 step 4: the capital resolvers and phase machine read the
-  // HullGeometry page, so the harnesses place it the same way.
-  writeFile(path.join(buildDirectory, "level-geometry.bin"), Buffer.from(
-    replayLevelImage.subarray(LEVEL_GEOMETRY_OFFSET, LEVEL_GEOMETRY_OFFSET + LEVEL_GEOMETRY_BYTES)));
-  // Roadmap 4.6 step 5: the Light install and the hostile glyph builder read
-  // the payload page, so the harnesses place it the same way.
-  writeFile(path.join(buildDirectory, "level-payload.bin"), replayLevelPayloadPage);
   // Light multiplicity step 1b (plan §3.1 [C1]): the fourth link. It runs HERE,
   // after main, because the kernel reaches 25 main-link symbols through
   // light-kernel-abi.inc - which is why it cannot live in the Director link,
@@ -2910,11 +2857,15 @@ async function build() {
     names: OVERLAY_DIRECTORY.slice(0, OVERLAY_L2), recordEntry: OVERLAY_SAVE_RECORD,
     sums: sums?.slice(0, OVERLAY_L2), identity: diskIdentity,
   });
+  // VS65-33: the link's LIFE_LEVEL_RAM area ($A817-$A9FF) goes to a file of
+  // its own; only its two holes are the image's, the rest is the hull block's.
+  const lightKernelLevelOutput = "/project/build/light-kernel-level.bin";
   const linkLightKernel = (diskGuardInclude) => buildResidentModule({
     sourcePath: path.join(rootDirectory, "src", "hybrid", "light-kernel.s"),
     configPath: path.join(rootDirectory, "cfg", "light-kernel.cfg"),
     configText: lightKernelConfig,
     stem: "light-kernel",
+    extraOutputs: [lightKernelLevelOutput],
     extraInputs: {
       "/project/build/life-capsule.s": fs.readFileSync(path.join(rootDirectory, "src/hybrid/life-capsule.s")),
       "/project/build/asteroid-bonus-abi.inc": asteroidBonusAbiInclude,
@@ -2954,7 +2905,115 @@ async function build() {
       `${lightKernelModule.raw.length} of ${lightKernelCapacityBytes} B above ` +
       `$${lightKernelAddress.toString(16)}`);
   }
+  if (lightKernelAddress + lightKernelModule.raw.length !== lightKernelEndExclusive) {
+    throw new Error(`VS65-33: the Light composite ends at $${(lightKernelAddress +
+      lightKernelModule.raw.length).toString(16)}, not at the pinned LIGHT_KERNEL_END ` +
+      `$${lightKernelEndExclusive.toString(16)}: update lightKernelEndExclusive`);
+  }
+  const lightKernelLevelTails = (module) => {
+    const area = module.extra[lightKernelLevelOutput];
+    const tailLabels = parseViceLabels(module.labels.toString("utf8"));
+    const areaStart = tailLabels.get("__LIFE_LEVEL_RAM_START__");
+    // Hole A: LIFE, then the kernel's light_hit_landed; hole B: LIFE's
+    // fighter-only half, then the boss entry's region read.
+    return [["A", 0xa817, 0xa880, ["LIFE_LEVEL_A", "LIGHT_LEVEL_A"]],
+      ["B", 0xa998, 0xaa00, ["LIFE_LEVEL_B", "LIGHT_LEVEL_B"]]].map(([name, address, end, segments]) => {
+      const first = tailLabels.get(`__${segments[0]}_RUN__`);
+      const last = segments.at(-1);
+      const used = tailLabels.get(`__${last}_RUN__`) + tailLabels.get(`__${last}_SIZE__`);
+      if (areaStart !== 0xa817 || area.length !== 0xaa00 - areaStart ||
+        first !== address || !(used <= end)) {
+        throw new Error(`VS65-33: ${segments.join(" + ")} is not inside its level-image hole ` +
+          `$${address.toString(16)}-$${(end - 1).toString(16)}`);
+      }
+      return { name, address, bytes: used - address, capacityBytes: end - address,
+        data: Buffer.from(area.subarray(address - areaStart, end - areaStart)) };
+    });
+  };
+  const levelTails = lightKernelLevelTails(lightKernelModule);
+  // Hole A starts where the boss theme's copy over the level's music data
+  // ends; hole B where the hull block's three sectors leave off.
+  if (gameplayMusicLabels.get("game_music_data_start") + bossThemeCopyBytes !== levelTails[0].address ||
+    hullBlockImageOffset + hullBlockBytes !== levelTails[1].address - levelBufferAddress ||
+    gameplayMusicAddress + gameplayMusicModule.raw.length > levelTails[0].address) {
+    throw new Error("VS65-33: a LIFE level-image hole moved under the music, theme or hull block");
+  }
+  for (const tail of levelTails) {
+    writeFile(path.join(buildDirectory, `light-kernel-level-${tail.name.toLowerCase()}.bin`), tail.data);
+  }
 
+  // VS65-33: the kernel links BEFORE the level images - LIFE and the Light
+  // kill routines are its LIFE_LEVEL_A/B segments, spliced into every image.
+  const levelImages = new Map(levelRuns.map((run) =>
+    [run.id, buildLevelImage({
+      id: run.id, sectors: run.sectors, musicBytes: gameplayMusicModule.raw,
+      hullBlock: Buffer.from(
+        capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(run.id) - 1]),
+      alliedColpf1: alliedColpf1ForRun(run.id),
+      levelPages: compiledLevels.get(run.id).pages, levelTails,
+    })]));
+  // The level START GAME loads: level 1, or level N on the debug route. Every
+  // read below keys on the run's OWN id - roadmap 4.6 step 3 (owner decision
+  // 2026-09-30, docs/plans/director-4.6.md §11 item 17): a hard-coded 1 here
+  // made every --level=N build but N = 1 throw, because the map above is keyed
+  // by the run's id and holds no level 1 on the debug route.
+  const startRun = levelRuns.find(run => run.id === (campaignStartId ?? levelRunId ?? 1));
+  const startLevelImage = levelImages.get(startRun.id);
+  // The block exactly as that level carries it, colour byte and all: the
+  // runtime harnesses install it at $A880 the way they install the music block.
+  const startLevelHullBlock = Buffer.from(startLevelImage.subarray(
+    hullBlockImageOffset, hullBlockImageOffset + hullBlockBytes));
+  writeFile(path.join(buildDirectory, "level-hull-block.bin"), startLevelHullBlock);
+  const levelDirectoryInclude = renderLevelDirectoryInclude(levelRuns);
+  writeFile(path.join(buildDirectory, "level-directory.inc"), levelDirectoryInclude);
+  const sectorReaderMainAbiInclude = renderSectorReaderMainAbiInclude(labels);
+  writeFile(path.join(buildDirectory, "main-abi.inc"), sectorReaderMainAbiInclude);
+  for (const run of levelRuns) {
+    writeFile(path.join(buildDirectory, `level-${run.id}.bin`), levelImages.get(run.id));
+  }
+  // Owner decision 2026-11-19 reordered the campaign's level 1 (two SPACE
+  // sectors before the capital). The CPU gate's replay below pokes the
+  // Director into the source route's sector 3 at world row 1104
+  // (scripts/runtime-cycles.mjs initialiseGameplay), so it keeps replaying
+  // level-01.json's own E C S E E E B route, the dock where it was: the same
+  // sectors the campaign reuses, measured as before.
+  const replayLevelImage = levelDebugId !== null || campaignStartId !== null ? startLevelImage : (() => {
+    const file = path.join(rootDirectory, "assets/levels", campaignLevels[0].source);
+    const reference = { id: 1, region: campaignLevels[0].region, source: campaignLevels[0].source,
+      repairDock: { sector: 1, row: 144 } };
+    const compiled = compileLevel(m3TempoSource(applyCampaignLevel(loadLevelSource(file), reference, file),
+      m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
+    return buildLevelImage({
+      id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,
+      hullBlock: Buffer.from(capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(1) - 1]),
+      alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages, levelTails,
+    });
+  })();
+  // The same route for the host tests of level-01.json's authored waves
+  // (tests/level-one-*.test.mjs): the image from its core page on.
+  if (replayLevelImage !== startLevelImage) {
+    writeFile(path.join(buildDirectory, "level-1-reference.bin"), replayLevelImage);
+  }
+  const replayLevelCorePage = Buffer.from(replayLevelImage.subarray(
+    LEVEL_CORE_OFFSET, LEVEL_CORE_OFFSET + LEVEL_CORE_BYTES));
+  const replayLevelPayloadPage = Buffer.from(replayLevelImage.subarray(
+    LEVEL_PAYLOAD_OFFSET, LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES));
+  // Roadmap 4.6 step 2: the Director reads the core page at LEVEL_CORE_ADDRESS.
+  // On both media the sector reader puts it there as part of the level image;
+  // the runtime HARNESSES install segments from build/, so the page is written
+  // out on its own the way the gameplay music player and the hull block are,
+  // and scripts/runtime-image.mjs places it from the manifest. The pages are
+  // the replay route's, as the CPU gate's: level-01.json's own route on the
+  // default build (the Director and capital harnesses poke its sectors), the
+  // start level on a debug or campaign-start route.
+  writeFile(path.join(buildDirectory, "level-core.bin"), replayLevelCorePage);
+  // Roadmap 4.6 step 4: the capital resolvers and phase machine read the
+  // HullGeometry page, so the harnesses place it the same way.
+  writeFile(path.join(buildDirectory, "level-geometry.bin"), Buffer.from(
+    replayLevelImage.subarray(LEVEL_GEOMETRY_OFFSET, LEVEL_GEOMETRY_OFFSET + LEVEL_GEOMETRY_BYTES)));
+  // Roadmap 4.6 step 5: the Light install and the hostile glyph builder read
+  // the payload page, so the harnesses place it the same way.
+  writeFile(path.join(buildDirectory, "level-payload.bin"), replayLevelPayloadPage);
   // M5a-S1: slot A and its restore run. The run IS the resident image's bytes
   // at the slot, so a restore can only ever put back what boot landed there.
   const slotAddress = labels.get("capital_slot_a");
@@ -4679,6 +4738,10 @@ ${proc}`);
         throw new Error(`audit-hardening: the guard's sums changed byte $${(lightKernelAddress + offset).toString(16)}`);
       }
     }
+    // VS65-33: the level images already carry the first pass's LIFE bytes.
+    if (!lightKernelLevelTails(lightKernelModule).every((tail, index) => tail.data.equals(levelTails[index].data))) {
+      throw new Error("VS65-33: relinking the Light kernel changed the LIFE bytes the level images carry");
+    }
   }
   writeFile(path.join(buildDirectory, "disk-guard-sums.inc"), diskGuardInclude);
   if (sectorReaderModule.raw.length > sectorReaderCapacityBytes) {
@@ -5989,6 +6052,10 @@ ${proc}`);
       vectors: Object.fromEntries(LIGHT_KERNEL_VECTORS.map(([name], index) =>
         [name, lightKernelAddress + index * 3])),
       transport: "own checked DFMC record, LZ, held until loader bitmap unpack",
+      // VS65-33: LIFE and the Light kill routines, in every level image.
+      levelTails: levelTails.map(({ name, address, bytes, capacityBytes }) => ({
+        name, address, bytes, capacityBytes, file: `light-kernel-level-${name.toLowerCase()}.bin`,
+        fileBytes: capacityBytes })),
     },
     residentCapacity: residentWindowSegment === null ? null : {
       window: {

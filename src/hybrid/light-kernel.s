@@ -273,7 +273,10 @@ light_publish:
     beq @render_next
     cmp #LIGHT_BREAKUP_PENDING   ; erased on its kill frame; never redrawn
     bcs @render_next
-    jsr light_top
+    ; The top this frame may draw, on its 4-line step. Not light_top: that
+    ; reads the rows the erase above has just cleared.
+    lda LIGHT_Y,y
+    and #$FC
     cmp #ENTITY_GAMEPLAY_TOP
     bcc @render_next
     cmp #LIGHT_RENDER_BOTTOM
@@ -287,6 +290,8 @@ light_publish:
     bcc @shape
     cmp #LIGHT_LAST_ROW          ; the lower row would be the recycled one
     bcs @shape
+    lda LIGHT_COLUMN,y           ; VS65-33: a column keeps its 8-line steps
+    bne @shape
     lda LIGHT_STRADDLE_LEFT
     beq @shape                   ; the cap: a fourth draws on its cell boundary
     lda LIGHT_QUAD-LIGHT_SCREEN_CODE,x
@@ -426,6 +431,8 @@ light_update:
     bne :+
     jmp @next                    ; an empty slot: two instructions and a jump
 :
+    lda #$00                     ; VS65-33: light_columns raises it again
+    sta LIGHT_COLUMN,x
     ; feat/interceptor-armour: one frame of a survived hit's feedback. It is
     ; a bit pattern light_hit_landed writes, shifted left once a frame until
     ; it is 0; bit 7 is this frame's - the render reads only that bit. 0
@@ -506,7 +513,7 @@ light_update:
 @next:
     dec LIGHT_SLOT
     bpl :+
-    rts
+    jmp light_columns            ; every tick done: the frame's column flags
 :
     jmp @slot
 
@@ -590,29 +597,15 @@ light_update:
     bne @level_glyph
     jmp @alive
 
-; C=0 on return; A is the drawn top scanline of the slot in LIGHT_SLOT, on
-; the 4-line step the render draws (a straddling slot's top is 4 lines into
-; its upper row). Only a straddle the render refuses - the cap, the bottom
-; row, a quad not generated yet - draws up to 4 lines above it, for a frame. Uses Y, never X: light_shot and the emit path hold the
-; projectile slot in X across this call.
-light_top:
-    ldy LIGHT_SLOT
-    lda LIGHT_Y,y
-    and #$FC                     ; owner D2: the drawn top, on a 4-line step
-    clc
-    rts
+; VS65-33: light_top and light_cell_resolve_sanitized moved to the
+; composite's tail for the column rule's render bytes; these keep the Light
+; resolver below, and every pinned segment behind the kernel, where R1 had them.
+    .res 3, $EA
 
 ; Effects: the existing debris resolver, then the Light resolver below.
 light_backing:
     jsr resolve_effect_backing_below_interactive_debris
     jmp light_cell_resolve
-
-; Debris capture: near-star sanitising (as before), then the Light resolver.
-light_cell_resolve_sanitized:
-    cmp #STAR_NEAR_POINT
-    bne light_cell_resolve
-    lda #CH_SPACE
-    rts
 
 ; A = captured cell byte, dst_ptr = the cell's own address. Returns that cell's
 ; lower backing so the lower layer's later erase cannot resurrect a Light
@@ -723,22 +716,28 @@ light_cell_resolve:
 
 light_kernel_end:
 
-; Light smoothing R1: the kill path below is cold - a hit, a kill, a
-; deferred break-up - so it lives in the LIFE tail's retired 64-byte art slot
-; (src/hybrid/life-capsule.s), which keeps the LIFE ABI fixed. That pays for
-; the two-row render's bytes in the kernel above.
-.macro LIGHT_KILL_ROUTINES
+; Light smoothing R1 moved the kill path below out of the kernel: it is cold
+; - a hit, a kill, a deferred break-up. VS65-33 keeps it resident in the
+; composite's last segment, and light_hit_landed in the level image's hole A
+; (src/hybrid/life-capsule.s): Lights live in fighter and boss play - the boss
+; escort - and hole A is resident in both.
+.segment "LIGHT_LEVEL_A"
 ; feat/interceptor-armour: A = enemy_light_hit's return, for the slot in
 ; LIGHT_SLOT. 0 is a hit it lives through: C has taken the hit point, and the
 ; kernel starts that slot's flash. Anything else is the kill, below.
 light_hit_landed:
     tay
-    bne light_destroyed
+    beq :+
+    jmp light_destroyed
+:
     ldy LIGHT_SLOT
     lda #LIGHT_FLASH_PATTERN
     sta LIGHT_FLASH,y
     rts
+light_level_a_end:
+.assert light_level_a_end <= LIFE_LEVEL_A_END, lderror, "LIGHT_LEVEL_A reaches the level image's hull block"
 
+.segment "LIGHT_KERNEL_TAIL"
 ; Lethal hit, for the slot in LIGHT_SLOT. Already-emitted Light shots are
 ; independent of the Light and of the leader: they keep their lifecycle.
 ;
@@ -768,7 +767,83 @@ light_spawn_breakup:
     ldx LIGHT_SLOT
     lda LIGHT_X,x
     jmp spawn_breakup_effects_at
-.endmacro
+
+; Debris capture: near-star sanitising (as before), then the Light resolver.
+; In the composite's tail since VS65-33; the vector table reaches it.
+light_cell_resolve_sanitized:
+    cmp #STAR_NEAR_POINT
+    beq :+
+    jmp light_cell_resolve
+:
+    lda #CH_SPACE
+    rts
+
+; C=0 on return; A is the drawn top scanline of the slot in LIGHT_SLOT (owner
+; D2): 4 lines into its upper row when the last publication drew its quad -
+; its lower row is on screen - its cell boundary otherwise: a column Light, a
+; straddle the render refused (the cap, the bottom row, a quad not shifted
+; yet), a Light 0-3 lines into its row. Exact for the PairShot scan, which
+; runs on the published positions; the contact and the emit, after the tick,
+; use the image still on screen. Uses Y, never X: light_shot and the emit path
+; hold the projectile slot in X across this call.
+light_top:
+    ldy LIGHT_SLOT
+    lda LIGHT_SCREEN_HI+LIGHT_SLOT_COUNT,y
+    beq :+
+    lda #$04
+:
+    ora #$F8
+    and LIGHT_Y,y
+    clc
+    rts
+
+; VS65-33 (owner decision 2026-11-20): a Light straddles only when no other
+; Light is within |dx| < 8 and |dy| < 16 of it. In a column each one is drawn
+; on its 8-line step, so no Light's lower row is another's upper row: VS65-27
+; measured the L1 s2 Wingman column losing half a hull while it straddled,
+; and every captured cell taking the four resolvers. Each pair once, after
+; every tick of the frame, so on the positions the render draws; before the
+; fence, which keeps it off the frame's wall maximum. A slot with any state
+; counts: a break-up pending is erased within a frame. light_update cleared
+; each live slot's LIGHT_COLUMN on its turn; the render reads it. Entered from
+; light_update with LIGHT_SLOT_LIMIT >= 1.
+LIGHT_COLUMN_LINES = 16
+light_columns:
+    ldx LIGHT_SLOT_LIMIT
+@slot:
+    dex
+    beq @done                    ; slot 0 has met every pair
+    lda LIGHT_STATE,x
+    beq @slot
+    lda LIGHT_X,x
+    sec
+    sbc #(LIGHT_WIDTH_HPOS-1)
+    sta LIGHT_SCRATCH            ; a neighbour's x minus this is 0..14
+    txa
+    tay
+@other:
+    dey
+    bmi @slot
+    lda LIGHT_STATE,y
+    beq @other
+    lda LIGHT_X,y
+    sec
+    sbc LIGHT_SCRATCH
+    cmp #(LIGHT_WIDTH_HPOS*2-1)
+    bcs @other
+    lda LIGHT_Y,y
+    sec
+    sbc LIGHT_Y,x
+    clc
+    adc #(LIGHT_COLUMN_LINES-1)
+    cmp #(LIGHT_COLUMN_LINES*2-1)
+    bcs @other
+    txa                          ; X >= 1: any nonzero raises the flag
+    sta LIGHT_COLUMN,x
+    sta LIGHT_COLUMN,y
+    bne @other                   ; always
+@done:
+    rts
 
 
 ; audit-hardening: the disk guard rides this link's record, in its own segment
@@ -787,13 +862,16 @@ capital_vector_image_end:
 .assert capital_vector_image_end - capital_vector_image = CAPITAL_VECTOR_COUNT*3, error, "the capital vector image does not match the window table"
 .export capital_vector_image
 
-; S5-1 (owner decision Q8): the HUD booster backup lived here, in this
-; segment, until feat/interceptor-armour (owner answer of 2026-10-12) inlined it
-; into its one caller, the entry's head in main's PICKUP_CODE (src/main.s
-; boss_enter_head), for the hit flash's room in this record. The segment keeps
-; its name: the region read below heads it now.
+; S5-1 (owner decision Q8): the HUD booster backup lived in this record until
+; feat/interceptor-armour (owner answer of 2026-10-12) inlined it into its one
+; caller, the entry's head in main's PICKUP_CODE (src/main.s boss_enter_head).
 .include "boss-layout.inc"
-.segment "HUD_BOOSTER_BACKUP"
+; VS65-33: the region read left the record for the level image's hole B, behind
+; LIFE's fighter-only half (src/hybrid/life-capsule.s). Fighter play runs it
+; once per boss entry, before the entry's band A run lands over the hole; a
+; failed read quits to the menu, and the next START GAME reads the level again
+; (the head cleared its magic).
+.segment "LIGHT_LEVEL_B"
 
 ; feat/interceptor-standoff (the top-hold loop): the boss entry's resident half
 ; from the region read on (M5b-S3; its head and history in
@@ -820,6 +898,8 @@ boss_enter_read:
     jmp BOSS_ENTRY_COLD
 @failed:
     jmp pin_sector_reader_failure_screen
+light_level_b_end:
+.assert light_level_b_end <= LIFE_LEVEL_B_END, lderror, "LIGHT_LEVEL_B reaches the level image's core page"
 
 .include "life-capsule.s"
 

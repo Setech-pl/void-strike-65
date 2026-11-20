@@ -50,8 +50,9 @@
 #pragma rodata-name ("DIRECTOR_C_RODATA")
 
 #define U8_AT(address) (*(volatile uint8_t*)(address))
-/* Fixed tail ABI; the last MAIN link asserts LIFE_CAPSULE_BASE = $3A14. */
-#define LIFE_CAPSULE_SPAWNED U8_AT(0x3A14u)
+/* Fixed LIFE ABI; the Light kernel link asserts LIFE_CAPSULE_BASE = $A817,
+ * in the level image since VS65-33 (src/hybrid/life-capsule-layout.inc). */
+#define LIFE_CAPSULE_SPAWNED U8_AT(0xA817u)
 
 #define DIFFICULTY_SETTING       U8_AT(0x4E70u)
 #define FRAME_COUNTER            U8_AT(0x0086u)

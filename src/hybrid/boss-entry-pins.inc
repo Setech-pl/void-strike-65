@@ -25,5 +25,6 @@ pin_sector_reader_blank          = $A03D   ; reader
 pin_sector_reader_failure_screen = $A0D0   ; reader
 pin_sr_slot_a_overlaid           = $A568   ; reader
 ; feat/interceptor-standoff: the boss entry's region read (its WARNING records
-; behind it went with the text screen, feat/boss-banners).
-pin_boss_enter_read              = $39FE   ; kernel
+; behind it went with the text screen, feat/boss-banners). VS65-33: in the
+; level image's hole B, behind LIFE's fighter-only half.
+pin_boss_enter_read              = $A9C5   ; kernel

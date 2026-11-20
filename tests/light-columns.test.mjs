@@ -85,9 +85,13 @@ function place(image, lights) {
   }
   call(image, "enemy_light_wave");
 }
-// What light_update ends with once the ticks have moved every Light, then the
+// What light_update does around the ticks - each live slot's column flag
+// cleared on its turn, light_columns once every Light has moved - then the
 // frame's late publication.
 function publish(image) {
+  for (let slot = 0; slot < 4; slot += 1) {
+    if (image[L("light_state") + slot] !== 0) image[L("light_column") + slot] = 0;
+  }
   call(image, "light_columns");
   call(image, "light_publish");
 }
@@ -192,8 +196,11 @@ for (const difficulty of [0, 1, 2]) {
         if (before !== undefined && drawn - before === 4) loneCellSteps += 1;
         lastTop.set(light.slot, drawn);
       }
-      // No half hull: a cell a published row drew holds that row's code, or
-      // something that is not a Light (a PairShot or an effect on top).
+      // No half hull: no straddling Light shares a cell with another Light. A
+      // published row's cell holds its own code, something that is not a
+      // Light (a PairShot or an effect on top), or - two Lights flying
+      // through each other on their cell boundaries, as on main - another
+      // pair's code; never a quad's, and never over a quad.
       for (let row = 0; row < 8; row += 1) {
         const hi = m.memory[H("light_screen_hi") + row];
         if (hi === 0) continue;
@@ -201,8 +208,9 @@ for (const difficulty of [0, 1, 2]) {
         const first = m.memory[H("light_drawn") + row] & 0x7f;
         for (const cell of [0, 1]) {
           const code = m.memory[at + cell];
-          assert.ok(!isLightCode(code) || (code & 0x7f) === first + cell,
-            `frame ${frames}: row slot ${row} cell ${cell} shows another Light's code ${code}`);
+          if (!isLightCode(code) || (code & 0x7f) === first + cell) continue;
+          assert.ok(!isQuad(code) && !isQuad(first),
+            `frame ${frames}: row slot ${row} cell ${cell} (${first + cell}) shows another Light's code ${code}`);
         }
       }
     }

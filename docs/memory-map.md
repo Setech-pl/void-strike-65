@@ -1,5 +1,21 @@
 # Current memory map
 
+## Light smoothing R1 columns — VS65-33 (2026-11-20)
+
+MEASURED from the build. LIFE (state, colour, collect, ordinary rotation,
+pick, sector entry) and the boss entry's region read leave the Light
+composite for two holes of the inert pattern every level image carries:
+`$A817-$A87F` (103/105 B, behind the boss theme's 256-B copy; resident in
+fighter and boss play) and `$A998-$A9FF` (67/104 B, behind the hull block;
+fighter play only, every boss's band A lands over it). The composite is
+`$3643-$3A8A` (1,096 B, 998 B packed, 8 sectors): kernel 822 B unchanged,
+disk guard and capital vector image on their pins, pause markers at `$39FE`,
+then the new `LIGHT_KERNEL_TAIL` (131 B: the kill path, `light_top`, the
+sanitizing resolver, `light_columns`); 117 B free before PMG RAM.
+`HYBRID_LIGHT_ROWS` grows 4 B down to `$9FDE` for the column flags;
+`DIRECTOR_RAM`'s declared area ends at `$9FDD` (free tail 142 B).
+Transport 212 sectors.
+
 ## M3 endings-only repair — 2026-11-02 candidate
 
 MEASURED admission spread adds43 CONTENT_CODE B,0 new state B,0 L2/window B.

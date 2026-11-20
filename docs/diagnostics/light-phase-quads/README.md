@@ -107,3 +107,54 @@ Other findings:
    one straddler in a column still overwrites half of its neighbour.
 4. **Shelve R1 and keep step 1 only.** Step 1 alone also costs one boot
    sector (frontend 1,402), unless that sector is recovered elsewhere.
+
+## Resolution: columns keep 8-line steps (VS65-33)
+
+Owner decision 2026-11-20: option 1. A Light straddles only when no other
+Light is within |dx| < 8 and |dy| < 16; otherwise it is drawn at its 8-line
+step. D1-D4 stay. Branch `feat/light-quads-columns`, from `2ed7be9`.
+
+* **Rule.** `light_columns` tests each pair once after every tick of the
+  frame, before the fence, and raises `LIGHT_COLUMN` (4 B bss at `$9FDE`) for
+  both Lights; `light_update` clears a live slot's flag on its turn; the
+  render's straddle branch refuses a flagged slot (+5 B, about +6 cycles a
+  straddle-phase slot after the fence). Pre-fence cost: about 25 cycles a pair
+  (IC), six pairs with four Lights.
+* **D2.** `light_top` is the top the last publication drew: 4 lines into the
+  row only when the slot's lower row is on screen. The PairShot scan runs on
+  the published positions, so the hit box is exact for a column Light and
+  for every refused straddle (cap, bottom row, quad not shifted). The contact
+  and the emit run after the tick and use the image still on screen.
+* **Room and the boot sector.** LIFE left the Light record for two holes of
+  the inert pattern every level image carries (a checked run read at START
+  GAME and at each level). Hole A, `$A817-$A87F`, behind the boss theme's
+  256-B copy: LIFE state, colour, collect, the ordinary rotation and
+  `light_hit_landed`, all reached in boss play; no boss run lands there.
+  Hole B, `$A998-$A9FF`, behind the hull block: `life_pick`, `life_enter` and
+  the boss entry's region read, fighter play only, because every boss's
+  band A run (`$A880-$A9FF`) lands over it and the head clears the level
+  magic. A write watch over natural L1 runs to the boss entry saw only the
+  two LIFE state bytes and the death colour patch; no other link places a
+  symbol in either hole. The kill path, `light_top`, the sanitizing resolver
+  and `light_columns` form the composite's new last segment.
+* **Stage 2.** The boot loader checked the held record against a literal raw
+  length of 1,196 B. The first native boot of the smaller record stopped on
+  `boot_stage2_error`; the 6502 harnesses install records through the JS
+  chunk loader and missed it. The length now follows `LIGHT_KERNEL_END`.
+
+| Route (DMA-on, 0 misses, 0 VBI/DLI) | Base | R1 | VS65-33 |
+|---|--:|--:|--:|
+| L1 s2 Wingman NORMAL | 30,712 | 32,771 | **31,037** |
+| L1 s2 Wingman HARD | 30,540 | 32,584 | **31,106** |
+| four-Light EASY | 31,397 | 31,855 | 31,801 (45 > 31,500) |
+| Spread NORMAL | 30,806 | 31,545 | 31,546 (1 > 31,500) |
+| capital-960 brake | 31,166 | 31,899 | 31,863 (10 > 31,500) |
+| boss entry L1, peak / host frames | 29,958 / 325 | 30,668 / 325 | 30,647 / 325 |
+| real-SIO cold frontend | 1,397 | 1,402 | **1,396** |
+
+Bytes: Light record 1,096 B raw, 998 B packed, 8 sectors (5 B slack);
+transport 212 sectors. Holes 103/105 and 67/104 B. The composite ends at
+`$3A8B`, 117 B before PMG RAM. The Spread and capital-960 rows stay where
+R1 put them: the resolver's code filter starts at 52, so hull codes 59-89
+take its slow path on capital frames (VS65-27). That is R1's cost, not the
+column rule's.

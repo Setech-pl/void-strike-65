@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-20 (M7 working line: hardware fixes and boss rotation)
+Last update: 2026-11-20 (light smoothing R1 with columns on the M7 working line)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,25 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Light smoothing R1 with columns — OWNER-SMOKE CANDIDATE
+
+Branch `feat/light-quads-columns` builds on `feat/m7-line` (`f3528cf`) with
+R1 ([diagnostics](diagnostics/light-phase-quads/README.md)): Lights step 4
+lines, drawing their pair's quad over two rows (D1-D4: hit box on the drawn
+top, codes 52-55/96-99/104-107, at most three straddling). Owner decision of
+2026-11-20: a Light straddles only when no other Light is within |dx| < 8
+and |dy| < 16, so a column such as the L1 s2 Wingmen keeps its 8-line steps
+and no Light loses half a hull. LIFE and the boss entry's region read ride
+two holes of every level image, so the Light record is 8 sectors again
+(998 B packed) and the transport 212 sectors.
+
+DMA-on PAL peaks: L1 s2 Wingman NORMAL 31,037 and HARD 31,106 (R1 32,771 /
+32,584), four-Light EASY 31,801, Spread NORMAL 31,546, capital-960 brake
+31,863, boss entry 30,647 in 325 host frames. No route misses a frame or
+exceeds 32,568; the last three exceed the 31,500 target on 45 / 1 / 10
+frames, as under R1. Real-SIO cold frontend 1,396/1,402. Play ATRs are under
+`~/Projects/cache/vs65/light-columns/`. **NEXT TASK: owner smoke.**
 
 ### M7 working line — OWNER-SMOKE CANDIDATE
 

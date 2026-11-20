@@ -15,12 +15,12 @@ frozen at step 1 and no step since has changed it.
 
 | Command | What it does |
 | --- | --- |
-| `npm run levels:check` | validates the twelve resolved campaign images, the standalone level sources, and the opt-in late-asteroid fixture. Campaign checks include the terminal boss and its regional escort. |
+| `npm run levels:check` | validates the twelve resolved campaign images, the standalone level sources, and the opt-in late-asteroid fixture. Campaign checks include the terminal boss, its bossDef and its regional escort. W2 (no swarm directly after an elite) applies to every source and to every campaign route as composed; the build refuses a retail route that breaks it. |
 | `npm run levels:preview -- 1` | previews the retail level, including campaign additions, under `.cache/level-preview/`. |
 | `npm run levels:preview -- 2 --debug` | previews the standalone M3 pilot in `assets/levels/level-02.json`. An explicit JSON path also selects standalone input. |
 | `npm run build` | compiles the twelve level images and checks the disk and linked byte budgets. |
 | `npm run level:play -- --level=N[:sector=M]` | builds a standalone level at sector M (zero-based) into `build/level-N-sM/`. |
-| `node scripts/level-timeline.mjs --build=build/level-N-s0 --difficulty=0` | runs the level's schedule on the real runtime image (no raster, no cycles) and prints every spawn, the frame and row each sector is entered on, and the peak live Lights per sector. It answers the sizing question below. |
+| `node scripts/level-timeline.mjs --build=build/level-N-s0 --difficulty=0` | runs the level's schedule on the real runtime image (no raster, no cycles) and prints every spawn, the frame and row each sector is entered on, and the peak live Lights per sector. It answers the sizing question below. On a `--campaign-start=N` build (`--build=build/campaign-start-N-s0`) it runs level N and reports the core's `level`; the load refuses an image of another level. |
 
 **Sizing a sector.** A wave's `row` is a *not-before* gate: an armed wave holds
 the Director's cursor until it is spent, and only the sector's END can cut a
@@ -64,7 +64,9 @@ Git; the file declares `"level": NN`. Names, not numbers; world rows, not
 eighths. `level-01.json` is level 1's reference route (the CPU gate and the
 level-one tests replay it) and `level-02.json` the M3 pilot (`--level=2`).
 `campaign-NN.json` are M7 retail routes that `campaign.json` names as a level's
-`source`; `levels:check` validates both kinds standalone too.
+`source`; `levels:check` validates both kinds standalone too. A
+`campaign-NN.json` serves level NN only; a shared `level-NN.json` may be reused
+by other levels through `sectors`.
 
 ```json
 {
@@ -176,7 +178,8 @@ level N names `regions[(N - 1) % 4].key` at tier `(N - 1) / 4 + 1`),
 - `bossTiers[t - 1]` gives a tier's `hpPercent` and `disabledGuns` per boss
   key. The compiler multiplies each difficulty's `hpScale` by `hpPercent` and
   rounds to the runtime's quarters (0.5..1.5). It resolves `disabledGuns`
-  against the boss's compiled module order into `bossDef.gunMask`. Only a
+  against the boss's compiled module order (the table the build links, so a
+  `--boss-variant` draft moves the bits with its modules) into `bossDef.gunMask`. Only a
   `pulse` or `salvo` gun may start destroyed, and at least one gun must stay;
   emitters, cores and armour are what the defeat and the cover rule need.
   `boss_c_init` applies both once at the install: a masked gun gets no hit
@@ -407,7 +410,7 @@ is **region data**, drawn as PNG drafts and converted by
 | `boss` | non-zero: the level ends in a boss sector. The id is written (`core[7]`) and **not read**: the boss run comes from the level id, `(id - 1) % 4` + 1 (`src/main.s` `boss_enter_head`; owner decision 2026-11-19). It is kept as the style/variant selector a later session may read. |
 | `bossDef.bonus` | the boss bonus in score units (0-9999), added to `STATS_BONUS` at the win, shown and scored by the summary. |
 | `bossDef.hpScale` | `{ easy, medium, hard }`, each 0.5, 0.75, 1, 1.25 or 1.5 (default 0.75 / 1 / 1.25, owner answer Q-B3): every module's hit points and damage thresholds scaled by that many quarters at the boss's install. A campaign level's tier multiplies it (below). |
-| `bossDef.gunMask` | set by the campaign tier, not authored: `boss_def` bytes 17-18, a module bit (table order) per gun that starts destroyed. 0 on debug routes. |
+| `bossDef.gunMask` | set by the campaign tier, never authored (the compiler refuses the field): `boss_def` bytes 17-18, a module bit (table order) per gun that starts destroyed. 0 on debug routes. Every campaign level must carry a `bossDef`. |
 
 The boss sector itself takes no `rows` (its clock is the boss's death), admits
 no Heavy and at most one Light, and an escort wave must arm on row 0 (the world
@@ -686,8 +689,8 @@ recipe makes the level install read the four slot-F sectors, as the dock does.
 `campaign-04..06.json` author every sector of levels 4-6 (the Citadel region:
 Bastion tier 1, Breaker tier 2, Citadel tier 2). The owner's three SPACE
 sectors before the capital are swarm, swarm, elite. The elite leads into the
-capital because the W2 rule (`tests/level-one-waves.test.mjs`) refuses a swarm
-directly after an elite. The post-capital SPACE is a swarm, then the late
+capital because the W2 rule (the compiler's `sectorTransitionProblem`, run by
+`levels:check` and the build) refuses a swarm directly after an elite. The post-capital SPACE is a swarm, then the late
 asteroid run (inline in the source, three score capsules), then the boss with
 its one Interceptor escort.
 
@@ -702,12 +705,17 @@ Region 2 paths, none of them flown in region 1. Each is four segments:
 | switchback | 2/16/16, 0/16/21, 2/16/16, 0/16/121 | square steps down (loops) |
 | hook-climb | 2/40/23, 2/32/16, 0/8/24, -2/0/11 | diagonal dive, snap inward, climb crossing back |
 | yo-yo | 2/40/16, -1/24/21, 2/48/25, 1/0/7 | dive, bounce up sideways, dive across, drift out |
-| peel | 1/32/0, 1/16/7, 2/24/0, 2/0/7 | quiet release, no fire |
+| peel | 1/32/0, 1/16/7, 2/40/0, 2/0/7 | quiet release, no fire |
 | jink | 1/24/16, 1/10/20, 1/24/16, 1/10/120 | steady descent with fast sideways dashes (loops) |
 | breach-recoil | 2/48/7, 0/12/24, -1/24/27, -2/0/11 | silent diagonal dive, snap back across, firing climb |
 
 All path waves are mirrored from HPOS 124. The host model and the real-runtime
-probe show no pinned edge and no column to the end of any wave. Volley appears
+probe show no pinned edge and no column to the end of any wave. (Review VS65-34
+REV-M7-05: with a 24-frame third segment the peel's last drift pressed four of
+its five members against HPOS 48 or 200 for one to three refused steers at
+Y 210-230 on the real runtime. 40 frames ends it at HPOS 52-192 with the same
+vertical path and Director schedule; `tests/campaign-integrity.test.mjs` checks
+every campaign path wave for refused steers.) Volley appears
 on levels 5-6 and column fire on one wave each. The breach-recoil dive holds
 fire, and every post-capital swarm opens on a Wingman rampart sweep: three
 Interceptors firing from their first frame while the capital's pickup was

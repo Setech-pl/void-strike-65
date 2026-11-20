@@ -286,37 +286,44 @@ export function tierHpScale(scale, hpPercent) {
 }
 
 // Modules in the compiled table order that boss_c_init indexes, alongside
-// the modules read by each boss's special mechanics.
+// the modules read by each boss's special mechanics. `region` is a compiled
+// boss table: the canonical asset's by default, or the one a build actually
+// links (a --boss-variant or --laser-fixture draft can reorder the modules).
 const campaignBossCache = new Map();
-function campaignBossModules(boss) {
+function campaignBossModules(boss, region = null) {
+  if (region !== null) return bossModuleTable(region);
   if (!campaignBossCache.has(boss)) {
     const asset = loadCampaignBossOrder()[boss];
-    const region = compileBossRegion(loadBossRegionDraft(bossRegionDirectory(rootDirectory, asset)));
-    const protectedModules = new Map();
-    if (region.gravity !== null) {
-      const { spires, core, axis } = region.gravity;
-      for (const index of [...spires, core, axis]) protectedModules.set(index, "gravity well");
-    }
-    if (region.field !== null) {
-      for (const half of region.field.halves) {
-        for (const index of half.generators) protectedModules.set(index, "force field");
-      }
-    }
-    if (region.rails !== null) {
-      for (const side of region.rails.sides) {
-        // After the last slide, the rear gun can start destroyed without
-        // triggering movement (the approved Bastion tier-1 mask).
-        for (const index of side.guns.slice(0, region.rails.positions)) protectedModules.set(index, "rail slide");
-      }
-    }
-    if (region.hangar !== null) {
-      protectedModules.set(region.hangar.doors, "hangar");
-      protectedModules.set(region.hangar.core, "hangar");
-    }
-    const modules = region.modules.map(({ name, kind }) => ({ name, kind }));
-    campaignBossCache.set(boss, { modules, protectedModules });
+    campaignBossCache.set(boss, bossModuleTable(
+      compileBossRegion(loadBossRegionDraft(bossRegionDirectory(rootDirectory, asset)))));
   }
   return campaignBossCache.get(boss);
+}
+
+function bossModuleTable(region) {
+  const protectedModules = new Map();
+  if (region.gravity !== null) {
+    const { spires, core, axis } = region.gravity;
+    for (const index of [...spires, core, axis]) protectedModules.set(index, "gravity well");
+  }
+  if (region.field !== null) {
+    for (const half of region.field.halves) {
+      for (const index of half.generators) protectedModules.set(index, "force field");
+    }
+  }
+  if (region.rails !== null) {
+    for (const side of region.rails.sides) {
+      // After the last slide, the rear gun can start destroyed without
+      // triggering movement (the approved Bastion tier-1 mask).
+      for (const index of side.guns.slice(0, region.rails.positions)) protectedModules.set(index, "rail slide");
+    }
+  }
+  if (region.hangar !== null) {
+    protectedModules.set(region.hangar.doors, "hangar");
+    protectedModules.set(region.hangar.core, "hangar");
+  }
+  const modules = region.modules.map(({ name, kind }) => ({ name, kind }));
+  return { modules, protectedModules };
 }
 
 export function campaignBossModuleNames(boss) {
@@ -328,14 +335,14 @@ export function campaignBossModuleNames(boss) {
 // start destroyed: an emitter, the core and armour are what the defeat or the
 // cover rule needs (owner decision 2026-11-19, "never disable a module the
 // boss needs to be defeatable"); at least one weapon must stay.
-export function campaignBossTier(campaign, entry, bossDef = {}) {
+export function campaignBossTier(campaign, entry, bossDef = {}, region = null) {
   const { boss, tier } = campaignBossOf(entry.id, campaign.regions.length);
   const definition = campaign.bossTiers[tier - 1];
   const key = campaign.regions[boss].key;
   const base = { ...BOSS_HP_SCALE_DEFAULTS, ...(bossDef.hpScale ?? {}) };
   const hpScale = Object.fromEntries(["easy", "medium", "hard"].map(difficulty =>
     [difficulty, tierHpScale(base[difficulty], definition.hpPercent)]));
-  const { modules, protectedModules } = campaignBossModules(boss);
+  const { modules, protectedModules } = campaignBossModules(boss, region);
   const names = definition.disabledGuns[key] ?? [];
   let gunMask = 0;
   for (const name of names) {
@@ -378,17 +385,37 @@ function campaignSequence(source, entry, file, templates) {
   return { ...source, level: entry.id, sectors };
 }
 
-export function applyCampaignLevel(source, entry, file, { lateAsteroid = false, campaign = null } = {}) {
+// The tier's gun mask rides on the resolved bossDef under a key no JSON source
+// can author: compileBossDef refuses an authored "gunMask", so every mask in an
+// image went through campaignBossTier's named-module checks (review VS65-34
+// REV-M7-03).
+const TIER_GUN_MASK = Symbol("tier gun mask");
+
+// `bossRegions` are the compiled boss tables by boss run, as the build links
+// them; without them the tier resolves against the canonical assets.
+export function applyCampaignLevel(source, entry, file,
+  { lateAsteroid = false, campaign = null, bossRegions = null } = {}) {
   const sourceLevel = Number(CAMPAIGN_SOURCE_NAME.exec(entry.source)[1]);
   if (source.level !== sourceLevel) {
     fail({ file }, null, `campaign level ${entry.id} resolves to ${entry.source}, which must declare level ${sourceLevel}`);
   }
+  // A dedicated campaign-NN.json is level NN's route and no other level's;
+  // only a shared level-NN.json may be reused through a sectors transform
+  // (review VS65-34 REV-M7-01).
+  if (entry.source.startsWith("campaign-") && sourceLevel !== entry.id) {
+    fail({ file }, `campaign level ${entry.id}`,
+      `names ${entry.source}, level ${sourceLevel}'s own route; a campaign-NN.json source serves only level NN`);
+  }
   campaign ??= loadCampaign();
   source = campaignSequence(source, entry, file, campaign.sectorTemplates);
-  if (source.bossDef !== undefined) {
-    const { hpScale, gunMask } = campaignBossTier(campaign, entry, source.bossDef);
-    source = { ...source, bossDef: { ...source.bossDef, hpScale, gunMask } };
+  // Every retail level ends on its boss, whose tier, bonus and laser scalars
+  // live in the bossDef (review VS65-34 REV-M7-03).
+  if (typeof source.bossDef !== "object" || source.bossDef === null || Array.isArray(source.bossDef)) {
+    fail({ file }, `campaign level ${entry.id}`, "carries no bossDef; a campaign level ends on its boss");
   }
+  const region = bossRegions?.[campaignBossOf(entry.id, campaign.regions.length).boss] ?? null;
+  const { hpScale, gunMask } = campaignBossTier(campaign, entry, source.bossDef, region);
+  source = { ...source, bossDef: { ...source.bossDef, hpScale, [TIER_GUN_MASK]: gunMask } };
   const { openingSector, repairDock } = entry;
   if (openingSector !== undefined) {
     source = { ...source, level: entry.id, sectors: [openingSector, ...source.sectors] };
@@ -417,6 +444,39 @@ export function requireCampaignBoss(compiled, id) {
       compiled.sectors.filter(sector => sector.kindName === "boss").length !== 1) {
     fail({ file: "campaign.json" }, `level ${id}`, "requires one terminal boss");
   }
+}
+
+// W2 (owner addition 1, docs/plans/w2-lights.md §3; kept beside C1 on
+// 2026-10-08): no swarm sector directly after an elite sector in an authored
+// route. A content rule, not a format rule - the sector-flow tests build that
+// seam on purpose to exercise C1 - so levels:check and the build apply it to
+// every level source and to every resolved campaign route rather than
+// compileLevel (VS65-32 decision 4, review VS65-34 REV-M7-02).
+export function sectorTransitionProblem(compiled) {
+  for (let s = 1; s < compiled.sectors.length; s += 1) {
+    const before = compiled.sectors[s - 1];
+    const sector = compiled.sectors[s];
+    if (sector.kindName === "space" && sector.subtypeName === "swarm" &&
+        before.kindName === "space" && before.subtypeName === "elite") {
+      return `swarm sector ${s} directly after elite sector ${s - 1} - a live Heavy would fly into ` +
+        "the swarm (W2, docs/plans/w2-lights.md §3)";
+    }
+  }
+  return null;
+}
+
+// One resolved campaign level as levels:check and the build accept it: the
+// composed route compiles, ends on one boss with that boss's escort, and keeps
+// W2. `bosses` are the compiled boss tables by boss run.
+export function checkCampaignLevel(source, entry, file,
+  { hullAsset, bosses, lateAsteroid = false, campaign = null }) {
+  const compiled = compileLevel(applyCampaignLevel(source, entry, file,
+    { lateAsteroid, campaign, bossRegions: bosses }), { hullAsset, file });
+  requireCampaignBoss(compiled, entry.id);
+  const problem = bossEscortPairingProblem(compiled, bosses[campaignBossOf(entry.id, bosses.length).boss]) ??
+    sectorTransitionProblem(compiled);
+  if (problem) fail({ file }, `campaign level ${entry.id}`, problem);
+  return compiled;
 }
 
 export function loadCampaignBossOrder() {
@@ -808,7 +868,13 @@ function compileBossDef(source, context, bossId) {
     block[BOSS_DEF_LASER_RELOAD_OFFSET + index] = reload & 0xff;
     block[BOSS_DEF_LASER_RELOAD_OFFSET + 3 + index] = reload >> 8;
   });
-  const gunMask = requireInteger(context, "bossDef", "gunMask", def.gunMask ?? 0, 0, 0xffff);
+  // The mask is the campaign tier's, never authored: a raw number could start
+  // a mechanic's switch or the last weapon destroyed (review VS65-34 REV-M7-03).
+  if (Object.hasOwn(def, "gunMask")) {
+    fail(context, "bossDef", "gunMask is set by the campaign tier (campaign.json bossTiers " +
+      "disabledGuns, by module name), not authored");
+  }
+  const gunMask = def[TIER_GUN_MASK] ?? 0;
   block[BOSS_DEF_GUN_MASK_OFFSET] = gunMask & 0xff;
   block[BOSS_DEF_GUN_MASK_OFFSET + 1] = gunMask >> 8;
   return block;
@@ -1311,14 +1377,11 @@ function main() {
       : path.relative(rootDirectory, file);
     try {
       const source = loadLevelSource(file);
-      const compiled = compileLevel(entry ? applyCampaignLevel(source, entry, file, { lateAsteroid }) : source,
-        { hullAsset, file });
-      if (entry) {
-        requireCampaignBoss(compiled, entry.id);
-        const boss = bosses[campaignBossOf(entry.id, bosses.length).boss];
-        const problem = bossEscortPairingProblem(compiled, boss);
-        if (problem) fail({ file }, `campaign level ${entry.id}`, problem);
-      }
+      const compiled = entry
+        ? checkCampaignLevel(source, entry, file, { hullAsset, bosses, lateAsteroid, campaign })
+        : compileLevel(source, { hullAsset, file });
+      const problem = sectorTransitionProblem(compiled);
+      if (problem) fail({ file }, null, problem);
       for (const warning of compiled.warnings) console.warn(`warning  ${warning}`);
       console.log(`ok       ${name}: ${compiled.sectors.length} sectors, ` +
         `${compiled.waves.length} waves, ${compiled.geometry.hullRows}-row hull`);

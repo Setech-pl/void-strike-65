@@ -31,8 +31,8 @@ import { fileURLToPath } from "node:url";
 
 import {
   ARCHETYPE_CLASS, ARCHETYPE_INDEX, ARCHETYPE_RECORD_BYTES, LEVEL_CORE_OFFSET, MAX_SECTORS,
-  NO_ESCORT, SECTOR_ARRAY_OFFSET, SECTOR_KIND, WAVE_ARRAY_OFFSET, compileLevelFile,
-  listLevelSources,
+  NO_ESCORT, SECTOR_ARRAY_OFFSET, SECTOR_KIND, WAVE_ARRAY_OFFSET, applyCampaignLevel, compileLevel,
+  compileLevelFile, defaultHullAsset, listLevelSources, loadCampaign, loadLevelSource, sectorTransitionProblem,
 } from "../scripts/level-compiler.mjs";
 import { captureTimeline } from "../scripts/level-timeline.mjs";
 
@@ -130,23 +130,23 @@ test("W2: after the capital a swarm of both Light archetypes, elite (a), the Bom
     [{ archetype: "bomber", escort: null, count: 1 }], "the sector after (a) is not one Bomber pair");
 });
 
-// Owner addition 1: every level source, each its own subtest so a failure
-// names the level. A level that breaks the rule today would be recorded in
-// docs/recorded-test-failures.json against C1, never left out of this loop.
+// Owner addition 1: every level source and (review VS65-34 REV-M7-02) every
+// campaign route as composed, by the compiler's W2 check, a subtest each; a
+// breach is recorded in docs/recorded-test-failures.json against C1, not skipped.
 test("W2: no swarm sector directly after an elite sector, in every level source (kept with C1)", async (t) => {
   const sources = listLevelSources();
   assert.ok(sources.length >= 2, "fewer level sources than levels 1 and 2");
   for (const source of sources) {
     await t.test(path.basename(source), () => {
-      const { sectors } = compileLevelFile(source, {});
-      for (let s = 1; s < sectors.length; s += 1) {
-        const before = sectors[s - 1];
-        const sector = sectors[s];
-        assert.ok(!(sector.kindName === "space" && sector.subtypeName === "swarm" &&
-          before.kindName === "space" && before.subtypeName === "elite"),
-          `${path.basename(source)}: swarm sector ${s} directly after elite sector ${s - 1} - a live ` +
-          "Heavy would fly into the swarm (docs/plans/w2-lights.md §3; fix C1, docs/STATUS.md backlog)");
-      }
+      assert.equal(sectorTransitionProblem(compileLevelFile(source, {})), null, path.basename(source));
+    });
+  }
+  for (const entry of loadCampaign().levels) {
+    await t.test(`campaign ${entry.id} <- ${entry.source}`, () => {
+      const file = path.join(root, "assets", "levels", entry.source);
+      const compiled = compileLevel(applyCampaignLevel(loadLevelSource(file), entry, file),
+        { hullAsset: defaultHullAsset(), file });
+      assert.equal(sectorTransitionProblem(compiled), null, `campaign level ${entry.id}`);
     });
   }
 });

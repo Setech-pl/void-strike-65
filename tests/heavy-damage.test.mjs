@@ -316,7 +316,8 @@ test('H14 recovery stays within the owner window budget and preserves full segme
   const manifest=JSON.parse(fs.readFileSync('build/manifest.json'));
   // M3 checkpoints1–2 append135 guarded window B and740 content B. Keep
   // H14's own234/250-B budget and every protected segment/address assertion.
-  assert.ok(manifest.residentCapacity.basicWindow.usedBytes-135-2068<=250,'H14 session window growth exceeds 250 B');
+  // VS65-38 (owner decision b): the deferred escort's 26 window B are not H14's.
+  assert.ok(manifest.residentCapacity.basicWindow.usedBytes-135-26-2068<=250,'H14 session window growth exceeds 250 B');
   assert.ok(L('_enemy_c_heavy_departure_notice')>=0xae00&&L('_enemy_c_heavy_departure_notice')<0xae00+manifest.residentCapacity.basicWindow.usedBytes);
   assert.equal(manifest.residentCapacity.arena.usedBytes,830);
   // The high record now carries P3 art after the unchanged Director code.

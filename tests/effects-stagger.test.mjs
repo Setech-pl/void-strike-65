@@ -82,7 +82,11 @@ test("PairShot and generic-effect backing resolvers stay below the local fix cei
   // resolver's code filter starts at the lowest quad code (52), so effect
   // captures of codes 52-119 take the masked range test too: +11 on the peak
   // frame. Delta over the baseline 198; the gate below is unchanged.
-  assert.equal(peak, 1020);
-  assert.equal(peak - 822, 198);
+  // RE-PINNED VS65-38 (owner decision c): 1,020 -> 1,026. The filter's bit-5
+  // test sends hull codes out early but costs +6 a captured code with bit 5
+  // set (the debris and fragment codes 110-119): one such capture on the peak
+  // frame. Delta over the baseline 204; the gate below is unchanged.
+  assert.equal(peak, 1026);
+  assert.equal(peak - 822, 204);
   assert.ok(peak - 822 < 300);
 });

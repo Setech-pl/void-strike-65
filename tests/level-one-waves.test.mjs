@@ -175,7 +175,7 @@ test("W2: on every difficulty each post-capital wave arms; the swarm holds sever
     assert.deepEqual(a.map((spawn) => spawn.archetype), ["raider"], `difficulty ${difficulty}: (a)'s Heavies`);
     const aLights = within(run.lightSpawns, swarmIndex + 1);
     assert.ok(aLights.some((spawn) => NAME_OF[spawn.archetypeOffset] === "interceptor" &&
-      spawn.frame === a[0].frame), `difficulty ${difficulty}: (a)'s Raiders came without their Interceptor`);
+      spawn.frame === a[0].frame + 1), `difficulty ${difficulty}: (a)'s Raiders came without their Interceptor`); // VS65-38 (b): one frame later
     const bombers = within(run.heavySpawns, swarmIndex + 2);
     assert.deepEqual(bombers.map((spawn) => spawn.archetype), ["bomber"], `difficulty ${difficulty}: the Bomber sector`);
     assert.equal(bombers[0].members.filter((member) => member.state !== 0).length, 2,

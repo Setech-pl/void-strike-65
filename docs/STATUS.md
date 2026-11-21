@@ -20,6 +20,21 @@ the values below.
 
 ## Checkpoint
 
+### Graphics critic loop (VS65-43) — tooling, owner review
+
+Branch `tools/gfx-critic` (on VS65-39). `node scripts/critic/capture.mjs
+--out=<dir>` captures the fixed pose set of
+[gfx/critic/poses.json](gfx/critic/poses.json): 25 poses in 16 scenes (title,
+menu, HUD, explosion, each region's Heavy and Lights, capital and BROADSIDE,
+the asteroid run, the four boss banners and fights, the boss death, the
+summary) from 15 debug routes, one emulator run each, every frame chosen by a
+READY condition. The trace header has a new opt-in `dfcritic` observer, so
+every emulator copy needs `--prepare` once. Round 0 is in
+`~/Projects/cache/vs65/gfx-critic/round-0/` (153 files; two fresh runs
+byte-identical). Protocol and task templates: [gfx/critic/](gfx/critic/CRITIC.md).
+Game artifacts are byte-identical to the base. **NEXT TASK: the round-0
+critic ([critic-spec.md](gfx/critic/critic-spec.md)), then fixer tasks.**
+
 ### M7 integration (VS65-37) — BLOCKED_PAL_FENCE_L8
 
 Branch `integration/m7` holds `feat/m7-region4` with `fix/m7-review-tooling`

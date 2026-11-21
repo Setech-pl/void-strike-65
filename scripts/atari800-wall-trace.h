@@ -1503,7 +1503,13 @@ static unsigned dfboot_trace_head;
  *     the START GAME before it: kills (PC hits at the three score routines)
  *     and PlayerFighter shots (FREE -> ACTIVE writes to the five slots);
  *   - with DFSUMMARY_END_SESSION, ends a replay once the level-end summary
- *     hands back to the menu.
+ *     hands back to the menu;
+ *   - VS65-39, with DFSUMMARY_FINALE: level 12's summary (the campaign's final
+ *     result, target $FF) hands over to campaign_finale, where its record
+ *     closes. A "finale" record then follows the frontend - the ranking,
+ *     GAME OVER and TOP SCORES for a placed score, the main menu - and closes
+ *     on the menu's first frontend frame, where DFSUMMARY_END_SESSION ends
+ *     the replay (the bot would otherwise start a new game).
  * One JSON object per summary, appended to DFSUMMARY_OUTPUT. */
 #define DFSUMMARY_ROWS 12u
 #define DFSUMMARY_MAX_FRAMES 96u
@@ -1550,6 +1556,14 @@ static UBYTE dfsummary_first_screen[DFSUMMARY_ROWS * 40u];
 static UBYTE dfsummary_entry_screen[DFSUMMARY_ENTRY_ROWS * 40u];
 static unsigned dfsummary_entry_dlist, dfsummary_entry_dma, dfsummary_entry_colpf1;
 static unsigned dfsummary_entry_colpf2, dfsummary_entry_colbk, dfsummary_entry_chbase;
+/* VS65-39: the finale after level 12's summary (all 0 without DFSUMMARY_FINALE). */
+static unsigned dfsummary_finale, dfsummary_game_over, dfsummary_top_scores, dfsummary_main_menu;
+static unsigned dfsummary_frontend_loop, dfsummary_game_state, dfsummary_cursor, dfsummary_cell;
+static unsigned dfsummary_top_lo, dfsummary_top_hi, dfsummary_names, dfsummary_score_lo;
+static int dfsummary_finale_open;
+static unsigned dfsummary_finale_entry, dfsummary_finale_score, dfsummary_finale_ranked_at;
+static unsigned dfsummary_finale_cursor, dfsummary_finale_cell;
+static unsigned dfsummary_finale_game_over, dfsummary_finale_top_scores, dfsummary_finale_menu;
 
 static unsigned dfsummary_env(const char *name)
 {
@@ -1605,6 +1619,20 @@ static void dfsummary_init(void)
 	dfsummary_projectile_active = dfsummary_env("DFSUMMARY_PROJECTILE_ACTIVE");
 	dfsummary_frame_counter = dfsummary_env("DFSUMMARY_FRAME_COUNTER");
 	dfsummary_stats_scan = dfsummary_env("DFSUMMARY_STATS_SCAN");
+	if (getenv("DFSUMMARY_FINALE") != NULL) {
+		dfsummary_finale = dfsummary_env("DFSUMMARY_FINALE");
+		dfsummary_game_over = dfsummary_env("DFSUMMARY_GAME_OVER");
+		dfsummary_top_scores = dfsummary_env("DFSUMMARY_TOP_SCORES");
+		dfsummary_main_menu = dfsummary_env("DFSUMMARY_MAIN_MENU");
+		dfsummary_frontend_loop = dfsummary_env("DFSUMMARY_FRONTEND_LOOP");
+		dfsummary_game_state = dfsummary_env("DFSUMMARY_GAME_STATE");
+		dfsummary_cursor = dfsummary_env("DFSUMMARY_CAMPAIGN_CURSOR");
+		dfsummary_cell = dfsummary_env("DFSUMMARY_CAMPAIGN_CELL");
+		dfsummary_top_lo = dfsummary_env("DFSUMMARY_TOP_SCORE_LO");
+		dfsummary_top_hi = dfsummary_env("DFSUMMARY_TOP_SCORE_HI");
+		dfsummary_names = dfsummary_env("DFSUMMARY_CAMPAIGN_NAMES");
+		dfsummary_score_lo = dfsummary_env("DFSUMMARY_SCORE_BCD_LO");
+	}
 }
 
 static void dfsummary_hex(const UBYTE *bytes, unsigned length)
@@ -1653,6 +1681,79 @@ static void dfsummary_close(unsigned frame, int failed)
 	fflush(dfsummary_file);
 	dfsummary_open = 0;
 	++dfsummary_count;
+}
+
+/* VS65-39: the finale record. `cursor`/`cell` are campaign_rank_entry's result
+ * (3 unranked, 4 a placed score opening; cell its TOP SCORES row), read as the
+ * frontend is first entered; the table, the letters and the score as the
+ * menu's first frontend frame sees them. */
+static void dfsummary_finale_close(unsigned frame, int failed)
+{
+	unsigned index;
+	UBYTE table[20];
+	for (index = 0; index < 10u; ++index) {
+		table[index] = MEMORY_mem[(dfsummary_top_lo + index) & 0xffffu];
+		table[10u + index] = MEMORY_mem[(dfsummary_top_hi + index) & 0xffffu];
+	}
+	fprintf(dfsummary_file, "{\"kind\":\"finale\",\"failed\":%d,\"entry\":%u,\"close\":%u,"
+		"\"score\":%u,\"cursor\":%d,\"cell\":%d,\"game_over\":%d,\"top_scores\":%d,"
+		"\"menu\":%d,\"game_state\":%u,\"frames\":[", failed, dfsummary_finale_entry, frame,
+		dfsummary_finale_score,
+		dfsummary_finale_ranked_at == 0xffffffffu ? -1 : (int) dfsummary_finale_cursor,
+		dfsummary_finale_ranked_at == 0xffffffffu ? -1 : (int) dfsummary_finale_cell,
+		dfsummary_finale_game_over == 0xffffffffu ? -1 : (int) dfsummary_finale_game_over,
+		dfsummary_finale_top_scores == 0xffffffffu ? -1 : (int) dfsummary_finale_top_scores,
+		dfsummary_finale_menu == 0xffffffffu ? -1 : (int) dfsummary_finale_menu,
+		MEMORY_mem[dfsummary_game_state & 0xffffu]);
+	for (index = 0; index < dfsummary_frame_count; ++index)
+		fprintf(dfsummary_file, "%s[%u,%u,%u]", index ? "," : "", dfsummary_frame_cmd[index],
+			dfsummary_frame_sector[index], dfsummary_frame_at[index]);
+	fprintf(dfsummary_file, "],\"table\":");
+	dfsummary_hex(table, sizeof(table));
+	fprintf(dfsummary_file, ",\"names\":");
+	dfsummary_hex(&MEMORY_mem[dfsummary_names & 0xffffu], 30u);
+	fprintf(dfsummary_file, "}\n");
+	fflush(dfsummary_file);
+	dfsummary_finale_open = 0;
+}
+
+static void dfsummary_finale_observe(unsigned pc, unsigned frame)
+{
+	if (pc == dfsummary_tx_done && dfsummary_frame_count < DFSUMMARY_MAX_FRAMES) {
+		dfsummary_frame_cmd[dfsummary_frame_count] = MEMORY_mem[(dfsummary_frame_bytes + 1u) & 0xffffu];
+		dfsummary_frame_sector[dfsummary_frame_count] =
+			MEMORY_mem[(dfsummary_frame_bytes + 2u) & 0xffffu] |
+			((unsigned) MEMORY_mem[(dfsummary_frame_bytes + 3u) & 0xffffu] << 8);
+		dfsummary_frame_at[dfsummary_frame_count] = frame;
+		++dfsummary_frame_count;
+	}
+	if ((pc == dfsummary_game_over || pc == dfsummary_main_menu) &&
+		dfsummary_finale_ranked_at == 0xffffffffu) {
+		dfsummary_finale_ranked_at = frame;
+		dfsummary_finale_cursor = MEMORY_mem[dfsummary_cursor & 0xffffu];
+		dfsummary_finale_cell = MEMORY_mem[dfsummary_cell & 0xffffu];
+	}
+	if (pc == dfsummary_game_over && dfsummary_finale_game_over == 0xffffffffu)
+		dfsummary_finale_game_over = frame;
+	if (pc == dfsummary_top_scores && dfsummary_finale_top_scores == 0xffffffffu)
+		dfsummary_finale_top_scores = frame;
+	if (pc == dfsummary_main_menu && dfsummary_finale_menu == 0xffffffffu)
+		dfsummary_finale_menu = frame;
+	if (pc == dfsummary_failure) {
+		++dfsummary_failures;
+		dfsummary_finale_close(frame, 1);
+		return;
+	}
+	/* The menu is up once its entry (and its read) returned to the loop. */
+	if (pc == dfsummary_frontend_loop && dfsummary_finale_menu != 0xffffffffu &&
+		MEMORY_mem[dfsummary_game_state & 0xffffu] == 1u) {
+		dfsummary_finale_close(frame, 0);
+		if (dfsummary_end_session) {
+			dftrace_write();
+			fflush(NULL);
+			exit(0);
+		}
+	}
 }
 
 static void dfsummary_observe(unsigned pc)
@@ -1785,6 +1886,24 @@ static void dfsummary_observe(unsigned pc)
 			dfsummary_death_stage = 0u;
 			dfsummary_scan_shots = dfsummary_scan_cancelled = 0u;
 		}
+	}
+	/* VS65-39: FIRE on the campaign's final summary reaches campaign_finale
+	 * (src/hybrid/campaign.s); the summary's record ends there. */
+	if (dfsummary_finale != 0u && pc == dfsummary_finale && dfsummary_open &&
+		dfsummary_kind == 1u && dfsummary_target == 0xffu) {
+		dfsummary_close(frame, 0);
+		dfsummary_finale_open = 1;
+		dfsummary_finale_entry = frame;
+		dfsummary_finale_score = MEMORY_mem[dfsummary_score_lo & 0xffffu] |
+			((unsigned) MEMORY_mem[(dfsummary_score_lo + 1u) & 0xffffu] << 8);
+		dfsummary_finale_ranked_at = dfsummary_finale_game_over = 0xffffffffu;
+		dfsummary_finale_top_scores = dfsummary_finale_menu = 0xffffffffu;
+		dfsummary_frame_count = 0u;
+		return;
+	}
+	if (dfsummary_finale_open) {
+		dfsummary_finale_observe(pc, frame);
+		return;
 	}
 	if (!dfsummary_open)
 		return;

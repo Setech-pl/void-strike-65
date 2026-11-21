@@ -588,6 +588,13 @@ const capitalPlayerGeometrySessions = [["ATR", 1], ["ATR", 2]].flatMap(([medium,
 // it: the budget grows for the fight (MEASURED on MEDIUM: entry at frame 8,787,
 // the three guns down by 10,243); the clauses below are unchanged in kind.
 const DIRECTOR_COMPLETION_FRAMES = 15_000;
+// VS65-39: the natural campaign-win-N replays' own budget. They end at the
+// level's summary (levels 1-11) or at the menu after the finale (level 12).
+// MEASURED (VS65-37): level 12's summary shows at host frame 14,893, the
+// longest route of the twelve and within 1 % of the old 15,000 (a replay's
+// rows are fewer than its host frames). A third more is the margin; a route
+// that never reaches its summary still fails, only later.
+const CAMPAIGN_WIN_FRAMES = 20_000;
 // feat/boss-r1-tuning (owner decision 2026-10-10, class (a): the scenario
 // moves, no clause weakens): the boss sector is played by the aiming bot
 // (policy boss-aim: the sweep, frame for frame, until the boss entry; then
@@ -1970,6 +1977,20 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_PROJECTILE_ACTIVE: address(labels, "FIGHTER_PROJECTILE_ACTIVE"),
     DFSUMMARY_FRAME_COUNTER: address(labels, "frame_counter"),
     DFSUMMARY_STATS_SCAN: address(reader, "stats_scan"),
+    // VS65-39: the finale after level 12's summary (the observer acts on them
+    // only after the campaign's final result, target $FF).
+    DFSUMMARY_FINALE: address(campaign, "campaign_finale"),
+    DFSUMMARY_GAME_OVER: address(labels, "enter_game_over"),
+    DFSUMMARY_TOP_SCORES: address(labels, "enter_top_scores"),
+    DFSUMMARY_MAIN_MENU: address(labels, "enter_main_menu"),
+    DFSUMMARY_FRONTEND_LOOP: address(labels, "frontend_loop"),
+    DFSUMMARY_GAME_STATE: address(labels, "game_state"),
+    DFSUMMARY_CAMPAIGN_CURSOR: address(campaign, "_campaign_cursor"),
+    DFSUMMARY_CAMPAIGN_CELL: address(campaign, "_campaign_cell"),
+    DFSUMMARY_TOP_SCORE_LO: address(labels, "TOP_SCORE_TABLE_LO"),
+    DFSUMMARY_TOP_SCORE_HI: address(labels, "TOP_SCORE_TABLE_HI"),
+    DFSUMMARY_CAMPAIGN_NAMES: address(campaign, "__CAMPAIGN_NAMES_RUN__"),
+    DFSUMMARY_SCORE_BCD_LO: address(labels, "score_bcd_lo"),
   };
 }
 
@@ -2099,11 +2120,13 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
     `${session.id}: BEST reads "${best}" after the level-end summary`);
   let outcome = "menu";
   let firstFrame;
+  let finale;
   if (end.target === 255) {
     invariant(end.level === 12 && starts.length === 1 &&
       /VICTORY\s+FIRE/.test(summaryRowText(end.final_screen, 11)),
     `${session.id}: no finale after level 12`);
-    outcome = "success";
+    finale = finaleClauses(session, records, end, lastRead(end));
+    outcome = finale === undefined ? "success" : "campaign-complete";
   } else if (end.target !== 0) {
     const next = starts.find(record => record.entry >= end.accept && record.target === end.target);
     invariant(next !== undefined && end.target === end.level + 1 && next.level === end.target &&
@@ -2132,8 +2155,66 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
     grade: row(8).trim().slice(-1), best,
     music_ticks: end.music_ticks, music_tick_frames: end.tick_frames,
     first_screen: [2, 3, 4, 5, 6, 7, 8].map((index) => row(index).trim()),
+    ...(finale === undefined ? {} : { finale }),
   };
   return evidence;
+}
+
+// VS65-39: the campaign's end. Level 12's result is the final one (target
+// $FF): FIRE on its VICTORY summary reaches campaign_finale
+// (src/hybrid/campaign.s), which ranks the run once. A placed score opens
+// GAME OVER (the menu data read), FIRE there opens TOP SCORES with the score's
+// first letter on A, FIRE confirms each of the three letters (the bot's FIRE:
+// "AAA") and FIRE returns to the main menu (the menu data read again); an
+// unranked score goes to the menu through quit_gameplay_to_menu. The observer
+// closes the summary's record at campaign_finale and the "finale" record on
+// the menu's first frontend frame, where an endAtSummary replay ends. A
+// session that brings no menu run (a replay other than campaign-win) keeps
+// the old outcome.
+function finaleClauses(session, records, end, summaryLastRead) {
+  const menuRun = session.menuDataRun;
+  if (menuRun === undefined) return undefined;
+  const finale = records.find((record) => record.kind === "finale");
+  invariant(finale !== undefined && finale.failed === 0 && finale.entry === end.accept,
+    `${session.id}: the VICTORY summary did not hand over to the campaign's finale ` +
+      `(summary closed ${end.accept}, finale ${JSON.stringify(finale && { entry: finale.entry, failed: finale.failed })})`);
+  invariant(end.ready >= summaryLastRead,
+    `${session.id} VICTORY summary: ready ${end.ready} before its last read ${summaryLastRead}`);
+  const ranked = finale.cursor === 4;
+  invariant(finale.cursor === 3 || ranked,
+    `${session.id} finale: campaign_rank_entry left the cursor at ${finale.cursor}`);
+  const writes = finale.frames.filter(([command]) => command !== 0x52);
+  const reads = finale.frames.map(([, sector]) => sector);
+  const menuSectors = Array.from({ length: menuRun.sectors }, (_, index) => menuRun.startSector + index);
+  const runs = ranked ? 2 : 1;
+  invariant(writes.length === 0 &&
+    JSON.stringify(reads) === JSON.stringify(Array.from({ length: runs }, () => menuSectors).flat()),
+  `${session.id} finale: expected ${runs} menu-data read(s) of sectors ${menuRun.startSector}-` +
+    `${menuRun.startSector + menuRun.sectors - 1} and no write; the wire carried ${JSON.stringify(finale.frames)}`);
+  invariant(finale.menu > finale.entry && finale.game_state === 1 && finale.close >= finale.menu,
+    `${session.id} finale: the main menu was not reached (menu ${finale.menu}, state ${finale.game_state})`);
+  const hex = (text, index) => Number.parseInt(text.slice(index * 2, index * 2 + 2), 16);
+  const bcd = (value) => value.toString(16).padStart(4, "0");
+  const score = bcd(finale.score);
+  const evidence = { entry: finale.entry, close: finale.close, ranked, game_over: null, top_scores: null,
+    menu: finale.menu, menu_data_runs: runs, writes: writes.length, summary_last_read: summaryLastRead,
+    score: `0${score}` };
+  if (!ranked) {
+    invariant(finale.game_over === -1 && finale.top_scores === -1,
+      `${session.id} finale: an unranked score opened GAME OVER (${finale.game_over}) or TOP SCORES (${finale.top_scores})`);
+    return evidence;
+  }
+  const cell = finale.cell;
+  const tableScore = bcd(hex(finale.table, cell) | (hex(finale.table, 10 + cell) << 8));
+  const letter = (code) => (code === 0 ? " " : String.fromCharCode(code - 11 + 65));
+  const name = [0, 10, 20].map((offset) => letter(hex(finale.names, offset + cell))).join("");
+  invariant(cell >= 0 && cell < 10 && finale.entry <= finale.game_over &&
+    finale.game_over <= finale.top_scores && finale.top_scores <= finale.menu &&
+    tableScore === score && name === "AAA",
+  `${session.id} finale: placed at row ${cell + 1}, GAME OVER ${finale.game_over}, TOP SCORES ` +
+    `${finale.top_scores}, menu ${finale.menu}; the row holds ${tableScore} "${name}", the run scored ${score}`);
+  return { ...evidence, game_over: finale.game_over, top_scores: finale.top_scores,
+    rank: cell + 1, name, table_score: `0${tableScore}` };
 }
 
 // Owner review of M5a-S2 (2026-10-03): START GAME keeps the old loader's top
@@ -4805,7 +4886,9 @@ function main() {
     sessionsToRun = [{
       id: onlySession, difficulty: 1, kind: "campaign-win", holdPlayerLives: 3,
       policy: level.bossAsset === 2 ? "boss-aim-careful" : "boss-aim",
-      fireDelay: 0, frames: DIRECTOR_COMPLETION_FRAMES, endAtSummary: true,
+      fireDelay: 0, frames: CAMPAIGN_WIN_FRAMES, endAtSummary: true,
+      // VS65-39: the finale's clause checks the frontend's reads against it.
+      menuDataRun: manifest.overlays.runs.find((run) => run.index === 10),
     }];
   }
   if(capitalEntrySessions.some(s=>s.id===onlySession))sessionsToRun=capitalEntrySessions.filter(s=>s.id===onlySession);

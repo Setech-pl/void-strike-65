@@ -8796,6 +8796,73 @@ static void dfshot_observe(void)
 	}
 }
 
+/* VS65-43 (docs/gfx/critic/CRITIC.md): the graphics critic's capture, opt-in.
+ * DFCRITIC_OUTPUT=<file> appends one line per host frame, written at its
+ * vertical blank (line 248, the picture finished): the host frame, a mask of
+ * the DFCRITIC_PCS (up to 16 comma-separated PCs) executed since the previous
+ * line, and the bytes at the DFCRITIC_PEEKS (up to 16 addresses). With
+ * DFCRITIC_SHOT_PREFIX the same blank also saves <prefix>-<host>.png for every
+ * host frame from DFCRITIC_SHOT_FROM to DFCRITIC_SHOT_TO. Host-side only: no
+ * emulated byte, register or input is touched. */
+static FILE *dfcritic_file;
+static int dfcritic_armed = -1;
+static unsigned dfcritic_pcs[16], dfcritic_pc_count;
+static unsigned dfcritic_peeks[16], dfcritic_peek_count;
+static unsigned dfcritic_mask, dfcritic_last = 0xffffffffu;
+static unsigned dfcritic_shot_from, dfcritic_shot_to;
+static const char *dfcritic_shot_prefix;
+
+static unsigned dfcritic_list(const char *name, unsigned *out)
+{
+	const char *list = getenv(name);
+	char *end;
+	unsigned count = 0u;
+	while (list != NULL && *list != '\0' && count < 16u) {
+		out[count++] = (unsigned) strtoul(list, &end, 0) & 0xffffu;
+		if (end == list || (*end != ',' && *end != '\0')) {
+			fprintf(stderr, "voidstrike65 trace: bad %s\n", name);
+			exit(2);
+		}
+		list = *end == ',' ? end + 1 : end;
+	}
+	return count;
+}
+
+static void dfcritic_observe(unsigned pc)
+{
+	unsigned host, i;
+	char name[1024];
+	if (dfcritic_armed < 0) {
+		dfcritic_armed = getenv("DFCRITIC_OUTPUT") != NULL;
+		if (!dfcritic_armed) return;
+		dfcritic_file = fopen(getenv("DFCRITIC_OUTPUT"), "w");
+		if (dfcritic_file == NULL) { perror("critic log"); exit(2); }
+		dfcritic_pc_count = dfcritic_list("DFCRITIC_PCS", dfcritic_pcs);
+		dfcritic_peek_count = dfcritic_list("DFCRITIC_PEEKS", dfcritic_peeks);
+		dfcritic_shot_prefix = getenv("DFCRITIC_SHOT_PREFIX");
+		if (dfcritic_shot_prefix != NULL) {
+			dfcritic_shot_from = dftrace_env_u("DFCRITIC_SHOT_FROM");
+			dfcritic_shot_to = dftrace_env_u("DFCRITIC_SHOT_TO");
+		}
+	}
+	if (!dfcritic_armed) return;
+	for (i = 0u; i < dfcritic_pc_count; ++i)
+		if (pc == dfcritic_pcs[i]) dfcritic_mask |= 1u << i;
+	host = (unsigned) Atari800_nframes;
+	if (ANTIC_ypos < 248 || host == dfcritic_last) return;
+	dfcritic_last = host;
+	fprintf(dfcritic_file, "%u,%u", host, dfcritic_mask);
+	for (i = 0u; i < dfcritic_peek_count; ++i)
+		fprintf(dfcritic_file, ",%u", MEMORY_mem[dfcritic_peeks[i]]);
+	fputc('\n', dfcritic_file);
+	fflush(dfcritic_file);
+	dfcritic_mask = 0u;
+	if (dfcritic_shot_prefix != NULL && host >= dfcritic_shot_from && host <= dfcritic_shot_to) {
+		snprintf(name, sizeof(name), "%s-%05u.png", dfcritic_shot_prefix, host);
+		if (!dftrace_save_screenshot(name, 0)) { perror("critic shot"); exit(2); }
+	}
+}
+
 static void dffence_observe(unsigned pc, unsigned x_register)
 {
 	unsigned state, host, vbi;
@@ -9003,6 +9070,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	dffence_observe(pc, x_register);
 	dftitle_observe(pc);
 	dfshot_observe();
+	dfcritic_observe(pc);
 	if (dftrace_published_dlist_lo == 0u && MEMORY_mem[dftrace_game_state] == 6u)
 		dftrace_published_dlist_lo = MEMORY_mem[dftrace_active_dlist_lo];
 	if (host_frame != dftrace_display_host_frame) {

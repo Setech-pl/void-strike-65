@@ -458,8 +458,7 @@
         "pc": "death_frame_begin",
         "lbl": "boss-death.lbl",
         "nth": "last"
-      },
-      "until": "first:summary_fire_release"
+      }
     },
     {
       "name": "summary",

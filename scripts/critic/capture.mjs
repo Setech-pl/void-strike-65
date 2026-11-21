@@ -359,7 +359,9 @@ export function probeSpec(plan, routeName) {
 // The probes resolved in the route's own build.
 export function routeProbes(plan, routeName, variantDirectory) {
   const { pcs, peeks } = probeSpec(plan, routeName);
-  const main = labelsOf(variantDirectory, "void-strike-65.lbl");
+  // Peeks are RAM labels of the resident link or of the encounter director's
+  // (the Light kernel's C state).
+  const files = ["void-strike-65.lbl", "encounter-director.lbl"].map((file) => labelsOf(variantDirectory, file));
   return {
     pcs: pcs.map((p) => {
       const address = labelsOf(variantDirectory, p.file).get(p.name);
@@ -368,7 +370,7 @@ export function routeProbes(plan, routeName, variantDirectory) {
     }),
     peeks: peeks.map((name) => {
       const [label, plus] = name.split("+");
-      const address = main.get(label);
+      const address = files.map((labels) => labels.get(label)).find(Number.isInteger);
       invariant(Number.isInteger(address), `no label ${label}`);
       return { name, address: address + Number(plus ?? 0) };
     }),

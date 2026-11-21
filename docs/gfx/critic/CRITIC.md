@@ -33,13 +33,13 @@ them. 29 poses in 16 scenes (VS65-49 changed poses 03, 05, 07, 09, 11, 14 and 18
 | main menu | `main-menu` (12 frames, every 4th) | same | the menu polls input with the menu state and input armed (+1); must end before START |
 | HUD | `hud` | L1 s5, the level's natural replay | in the boss fight (the VOID LANCE meter is drawn only there) with a weapon booster running, the ship alive and not blinking for 25 frames |
 | explosion | `explosion` (14, every 2nd) | same | the first frame of the first enemy explosion (-1) |
-| region looks x4 | `breaker-heavy`, `citadel-heavy`, `spine-heavy`, `bastion-heavy` | L2 s3, L5 s3, L7 s3, L10 s3 (the elite sectors), sweep bot, never firing | the region's armoured Raider colour on the Heavy pair, both members alive and the higher at y >= 24 (fully under the top) for 4 frames |
+| region looks x4 | `breaker-heavy`, `citadel-heavy`, `spine-heavy`, `bastion-heavy` | L3 s2, L5 s3, L8 s3, L11 s2 (elite sectors whose armoured pair arrives whole; on L2, L7 and L10 the sweep bot kills one member at the top edge, and without fire the first wave never clears), sweep bot firing | the region's armoured Raider colour on the Heavy pair, both members alive and the higher at y >= 24 (fully under the top) for 4 frames; of those, the frame where the two bodies are farthest apart |
 | region Lights x4 | `breaker-lights`, `citadel-lights`, `spine-lights`, `bastion-lights` (12, every 2nd) | L2 s2, L5 s1, L7 s1, L10 s1 (swarm sectors) | the most Lights alive at once on the route, held 8 frames |
 | Light looks x4 | `breaker-light-looks`, `citadel-light-looks`, `spine-light-looks`, `bastion-light-looks` (one frame per look) | same | for each look, the first frame where a Light wearing it has been on screen for 8 frames (the Light kernel's pair bytes `light_code`, `light_screen_hi`, `light_pair_key`) |
 | capital | `capital` (12, every 2nd), `broadside` (27, every 4th) | L1 s3 | the most capital-hull cells on screen; the first live BROADSIDE (-1, its warning), through the first enemy shell's impact |
 | asteroid and score capsule | `asteroid-bonus` (12, every 2nd) | L2 s1 (the asteroid opener) | an asteroid-bonus capsule live and past y 120 |
 | bosses x4 | `banner-*`, `boss-*` | L1 s5, L2 s6, L3 s5, L4 s7 | banner: the frame before the hand-over (picture and bar complete); boss: in the fight, intact, the ship steady, 25 frames after the entry |
-| boss death | `boss-death` (68, every 4th) | L1 s5, the level's natural replay | the first frame after the last gameplay frame, through the break-up engine's last frame (`death_frame_begin`), before the summary |
+| boss death | `boss-death` (68, every 4th) | L1 s5, the level's natural replay | the first frame after the last gameplay frame, through the break-up engine's last frame (`death_frame_begin`) |
 | summary | `summary` | same | the summary's FIRE poll has started (+2: PRESS FIRE drawn) |
 
 "L2 s3" is level 2, sector 3 counted from 1 (the build's `--campaign-start=2:sector=2`).

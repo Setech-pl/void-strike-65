@@ -30,7 +30,9 @@ for a local colour effect.
 The production frontend follows the accepted H3.1 Showcase Tactical Lite
 system. `VOID STRIKE 65`, section headings, and score values use amber `$1E`;
 ordinary data uses white `$0E`; structural accents use steel `$84`; active
-actions use green `$D8`; and the Game Over alert replaces steel with `$46`.
+actions use green `$DE` (`$D8` until VS65-50: the critic's round 0 read the
+olive `$D8` as a disabled entry; `$DE` keeps the hue at white's luminance,
+OWNER-SMOKE CANDIDATE); and the Game Over alert replaces steel with `$46`.
 No screen uses a fifth foreground colour. The custom angular font and 3x2 menu
 Player Fighter share one `$4800` charset and remain readable at native Atari scale.
 
@@ -128,11 +130,20 @@ the player's colour nor the hull red appears in hostile fire and the global
 palette is untouched:
 
 - `PULSE` (Raider, Light Wingman): white/steel tracer pulse — the accepted
-  two-pulse 2-HPOS footprint, each pulse a steel tail above a white leading row;
+  two-pulse 2-HPOS footprint, each pulse a steel tail above two white leading
+  rows (one row until VS65-50, too small and too dark in the critic's round 0);
 - `LASER` (Interceptor): a single thin 1-HPOS bolt, steel trail and white head;
 - `BOMBER` (Bomber, roadmap 4.5b candidate): a heavy shell, steel caps above
   and below a white five-row core, 2 HPOS wide; it falls at half the speed of
   the other classes.
+
+A level's own shot marks (`payload.weapons`) obey the same rule, and since
+VS65-50 (critic round 0, OWNER-SMOKE CANDIDATE) white is the larger share of
+every mark: the steel is `$84` on levels 7-12, a navy that disappears on
+black, so a mark drawn mostly in steel read as a dark hole. The capital
+BROADSIDE shell (glyphs 126/127) joins the family: a steel body and tail and a
+white head, no `%11` pixel. Until VS65-50 its body was `%11`, so the allied
+hull's shells wore the player's mint `$AE` and the enemy hull's the hull red.
 
 Spread Shot side projectiles must be identified by their symmetric fan geometry,
 not by borrowing a Hostile weapon look.

@@ -44,10 +44,10 @@ const ART = Object.freeze({
   "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "51172664ef75813b5b9ac19b792c1405c12cae4d103db22f98155448eb839386",
+  "fighter-weapons.inc": "22d99f423c89e48bf61801fec0de1b9fa160ff6fc60a144af3a552c9183f410c", // RE-PINNED VS65-50 (critic round 0, owner task): PULSE a steel row over two white rows
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
-  "loader-screen.inc": "718cd7bc49b6c21ad66e8d598e7a8d2eee6ba90d385476afd099d7dfc4e27f42",
+  "loader-screen.inc": "1f555f66508514e53cb1a61a90e20859b11ab64cff91f9b6b5ca0fbd0619faae", // RE-PINNED VS65-50 (critic round 0, owner task): title centred, footer 3 lines lower
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",
   "hull-style-R1.bin": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3",

@@ -611,7 +611,10 @@ CH_COLON    = 26
 CH_QUESTION = 31
 
 
-KAWASAKI_GREEN = $D8
+; VS65-50 (critic round 0): the active option was $D8, Atari800 olive 687b06,
+; darker than the white entries round it, so the chosen entry read as disabled.
+; $DE keeps the hue at white's luminance (d3e672 against d3d3d3).
+KAWASAKI_GREEN = $DE
 GAMEPLAY_COLPF0 = $0E
 ; Owner decision 2 of 2026-09-23 (docs/plans/hull-set-v1.md §13): the allied
 ; steel is LEVEL data now. $88 — the brighter steel the owner chose at the
@@ -815,6 +818,13 @@ MAIN_MENU_DMA = $22
 ; twelve cells; deriving the figure is what stops that recurring.
 .define MAIN_MENU_TITLE_TEXT "VOID STRIKE 65"
 MAIN_MENU_TITLE_LENGTH = .strlen(MAIN_MENU_TITLE_TEXT)
+; VS65-50 (critic round 0): one centre axis for the menu, the bars' (ANTIC 4
+; columns 7-32, x 64-271 in the critic's capture). In the 20-cell ANTIC 6/7 rows
+; an even-length entry centres exactly: the 14-cell title at column 3, START
+; GAME and TOP SCORES at 5, EXIT at 8. OPTIONS has seven letters and stays at
+; 6, half a cell left of the axis - a 16-pixel cell cannot split. Was 4 (the
+; title overhung the bars by 22 px), 4, 6, 4, 8.
+MAIN_MENU_TITLE_COLUMN = 3
 
 ; H3.1 mixed-mode screen bytes are sequential; blank display-list rows do not
 ; consume screen RAM. ANTIC 6/7 rows use 20 B and ANTIC 2/4 rows use 40 B.
@@ -2266,9 +2276,9 @@ draw_main_menu_scene:
 style_main_menu_title:
     ldx #MAIN_MENU_TITLE_LENGTH-1
 @title:
-    lda SCREEN+MAIN_MENU_TITLE_OFFSET+4,x
+    lda SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN,x
     ora #ANTIC67_COLOR_PF1
-    sta SCREEN+MAIN_MENU_TITLE_OFFSET+4,x
+    sta SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN,x
     dex
     bpl @title
     rts
@@ -7949,13 +7959,13 @@ charset_data_end:
 .segment "MENU_OVERLAY"
 frontend_screen_records:
 main_menu_screen_data:
-    .word SCREEN+MAIN_MENU_TITLE_OFFSET+4
+    .word SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN
     .byte MAIN_MENU_TITLE_TEXT,0
-    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+4
+    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+5
     .byte "START GAME",0
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+6
     .byte "OPTIONS",0
-    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
+    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+5
     .byte "TOP SCORES",0
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+8
     .byte "EXIT",0
@@ -8012,9 +8022,9 @@ game_over_screen_data:
 
 ; Main-menu ANTIC 6 rows, then ANTIC 2 options and exit choices.
 frontend_marker_positions:
-    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+3
+    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+5
-    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+3
+    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+7
     .word SCREEN+OPTIONS_SOUND_OFFSET+1, SCREEN+OPTIONS_MUSIC_OFFSET+1
     .word SCREEN+OPTIONS_DIFFICULTY_OFFSET+1, SCREEN+OPTIONS_BACK_OFFSET+1

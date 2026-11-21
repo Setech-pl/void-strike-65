@@ -155,7 +155,7 @@ to `$7BD0-$7CC9`, held at `$8600-$86F9`, and late-published to
 `$9FFA-$9FFF` is the untouched guard.
 
 The loader bitmap source is declarative. The build rasterizes 7,680 bytes for a
-mixed ANTIC F/E screen and packs them to **1,967 bytes**. It expands to
+mixed ANTIC F/E screen and packs them to **1,968 bytes**. It expands to
 `$4010-$5E0F`; a second LMS at `$5000` prevents a 4 KiB ANTIC boundary crossing.
 A separate 35-byte stream expands the 202-byte loader display list to
 `$3C00-$3CC9` only after the overlapping bitmap source has been consumed.

@@ -11,8 +11,8 @@
         "id": "PULSE",
         "weaponClass": 1,
         "stepPeriodFrames": 1,
-        "description": "white/steel tracer pulse: two stacked 2-HPOS pulses, steel tail above a white leading row",
-        "leftPhaseRows": ["00000000", "10100000", "01010000", "00000000", "00000000", "10100000", "01010000", "00000000"]
+        "description": "white/steel tracer pulse: two stacked 2-HPOS pulses, a steel tail above two white leading rows (critic round 0, VS65-50: was one white row, too small and too dark to read)",
+        "leftPhaseRows": ["10100000", "01010000", "01010000", "00000000", "10100000", "01010000", "01010000", "00000000"]
       },
       {
         "id": "LASER",

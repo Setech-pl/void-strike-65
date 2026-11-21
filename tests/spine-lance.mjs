@@ -6,9 +6,10 @@
 // minutes (MEASURED 1,184-1,959 s in full runs), longer than one 595-s
 // foreground batch. Each (level, state) pair is an independent composition
 // (scripts/measure-boss-stress-field.mjs, about 22 s on a quiet machine), so
-// the pairs are split over four files - a level's first or second nine states
-// each - with the same clauses on every pair; node --test runs the files in
-// parallel.
+// the pairs are split over six files - a third of a level's states each (six,
+// about 2.5 minutes alone on a quiet machine) - with the same clauses on every
+// pair; node --test runs the files in parallel. Four files of nine states
+// passed in 294 s at a load average of 20 but ran out of a 595-s batch at 50.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,12 +23,13 @@ const hasDraft = fs.existsSync(path.join(bossRegionDirectory(root, 3), "modules.
 // RE-POINTED feat/m7-boss-rotation (owner 2026-11-19): the Spine ends levels
 // 3 / 7 / 11; its laser tier 2 and tier 4 levels are 7 and 11.
 const SPINE_LEVELS = { 2: bossLevel(3), 4: bossLevel(3, 2) };
-const HALF = Math.ceil(LANCE_MODES.length / 2);
+export const SPINE_LANCE_PARTS = 3;
+const PART = Math.ceil(LANCE_MODES.length / SPINE_LANCE_PARTS);
 
-// tier: 2 or 4; half: 0 (the first nine states) or 1 (the rest).
-export function spineLanceTest(tier, half) {
+// tier: 2 or 4; part: 0, 1 or 2 (a third of LANCE_MODES, in order).
+export function spineLanceTest(tier, part) {
   const level = SPINE_LEVELS[tier];
-  const modes = LANCE_MODES.slice(half * HALF, (half + 1) * HALF);
+  const modes = LANCE_MODES.slice(part * PART, (part + 1) * PART);
   test(`M6: the Spine with the VOID LANCE - level ${level} (tier ${tier}), states ${modes[0]}-${modes.at(-1)} ` +
     "under 8,500 reachable, rule (B)", { timeout: 590_000 }, async () => {
     assert.ok(hasDraft);

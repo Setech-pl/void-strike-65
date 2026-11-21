@@ -275,5 +275,13 @@ test("the stress composition with the field: level 7 and level 9 under 8,500 rea
     }
   });
 
-// M6 stage 1: the VOID LANCE on the Spine's compositions runs from four files,
-// tests/boss-region-3-lance-{a,b,c,d}.test.mjs (tests/spine-lance.mjs; VS65-39).
+// M6 stage 1: the VOID LANCE on the Spine's compositions runs from six files,
+// tests/boss-region-3-lance-{a-f}.test.mjs (tests/spine-lance.mjs; VS65-39).
+test("the six Spine VOID LANCE files cover both levels and every third of the lance's states", async () => {
+  const { SPINE_LANCE_PARTS } = await import("./spine-lance.mjs");
+  const calls = fs.readdirSync(path.join(root, "tests")).filter((name) => /^boss-region-3-lance-[a-z]\.test\.mjs$/.test(name))
+    .flatMap((name) => [...fs.readFileSync(path.join(root, "tests", name), "utf8").matchAll(/^spineLanceTest\((\d), (\d)\);$/gm)]
+      .map((match) => `${match[1]}:${match[2]}`)).sort();
+  const expected = [2, 4].flatMap((tier) => Array.from({ length: SPINE_LANCE_PARTS }, (_, part) => `${tier}:${part}`));
+  assert.deepEqual(calls, expected);
+});

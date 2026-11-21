@@ -1,4 +1,4 @@
-// The Spine with the VOID LANCE, tier 4, half 1 of the states (tests/spine-lance.mjs).
+// The Spine with the VOID LANCE, tier 4, part 0 of the states (tests/spine-lance.mjs).
 import { spineLanceTest } from "./spine-lance.mjs";
 
-spineLanceTest(4, 1);
+spineLanceTest(4, 0);

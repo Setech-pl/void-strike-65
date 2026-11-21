@@ -1,0 +1,102 @@
+{
+ "artifact_sha256": {
+  "void-strike-65.atr": {
+   "path": "build/campaign-start-1-s0/void-strike-65.atr",
+   "bytes": 133136,
+   "sha256": "27252720b7dcf88ef28412c1d91feb7623f4839fc6016f8a49fe21a1ee2f086e"
+  }
+ },
+ "variant": "campaign-start-1-s0",
+ "sessions": [
+  {
+   "id": "campaign-win-1",
+   "kind": "campaign-win",
+   "difficulty": 1,
+   "policy": "boss-aim",
+   "measured_frames": 3866,
+   "maximum_wall_cycles": 31361,
+   "boss_transitions": [
+    {
+     "kind": "boss-transition",
+     "stage": "defeat",
+     "failed": 0,
+     "host_frame": 5102,
+     "trace_frame": 3867,
+     "active_gameplay_frame": 3818,
+     "fight_clock": 913,
+     "phase": 2
+    },
+    {
+     "kind": "boss-transition",
+     "stage": "engine",
+     "failed": 0,
+     "host_frame": 5194,
+     "trace_frame": 3867,
+     "active_gameplay_frame": 3818,
+     "fight_clock": 913,
+     "phase": 0
+    },
+    {
+     "kind": "boss-transition",
+     "stage": "handoff",
+     "failed": 0,
+     "host_frame": 5370,
+     "trace_frame": 3867,
+     "active_gameplay_frame": 3818,
+     "fight_clock": 913,
+     "phase": 0
+    }
+   ],
+   "level_summary": {
+    "level_end_summary": {
+     "level": 1,
+     "outcome": "next",
+     "target": 2,
+     "first_frame": {
+      "kind": "first-frame",
+      "failed": 0,
+      "level": 2,
+      "pending": 0,
+      "dma": 62,
+      "l2_valid": 1,
+      "cycles": 27400
+     },
+     "entry": 5371,
+     "display": 5372,
+     "ready": 5523,
+     "accept": 5524,
+     "shown_frames": 152,
+     "reads": 10,
+     "writes": 1,
+     "write_sector": 599,
+     "write_protected": false,
+     "shots": 416,
+     "hits": 98,
+     "kills": 37,
+     "observer_shots": 416,
+     "observer_cancelled": 0,
+     "observer_kills": 37,
+     "active_frames": 913,
+     "score": "02700",
+     "boss_bonus": 2000,
+     "percent": 23,
+     "time": "0:18",
+     "grade": "B",
+     "best": "BEST             B 02700",
+     "music_ticks": 152,
+     "music_tick_frames": 152,
+     "first_screen": [
+      "02700",
+      "37",
+      "23%",
+      "0:18",
+      "2",
+      "02000",
+      "B"
+     ]
+    }
+   }
+  }
+ ],
+ "passed": true
+}

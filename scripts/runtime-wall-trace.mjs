@@ -4883,8 +4883,13 @@ function main() {
     // Owner decision 2026-11-19: the level's own boss (a different one every
     // level), not its region's.
     const level = manifest.campaign.levels[manifest.campaign.startId - 1];
+    // VS65-47 (M8 T1, scripts/measure-campaign-balance.mjs): the balance
+    // baseline flies the same route on EASY and HARD too. MEDIUM stays the
+    // default; the session's id does not change.
+    const difficulty = Number(process.env.VS65_CAMPAIGN_WIN_DIFFICULTY ?? 1);
+    invariant([0, 1, 2].includes(difficulty), `VS65_CAMPAIGN_WIN_DIFFICULTY must be 0, 1 or 2`);
     sessionsToRun = [{
-      id: onlySession, difficulty: 1, kind: "campaign-win", holdPlayerLives: 3,
+      id: onlySession, difficulty, kind: "campaign-win", holdPlayerLives: 3,
       policy: level.bossAsset === 2 ? "boss-aim-careful" : "boss-aim",
       fireDelay: 0, frames: CAMPAIGN_WIN_FRAMES, endAtSummary: true,
       // VS65-39: the finale's clause checks the frontend's reads against it.

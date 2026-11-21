@@ -82,6 +82,7 @@ cost of keeping them true. The line follows the audience, not the directory.
 | Native capital-shell/player collision evidence | [capital-player-collision-trace.json](capital-player-collision-trace.json) |
 | Native menu lifecycle/raster evidence | [menu-raster-trace.json](menu-raster-trace.json) |
 | Visual and colour rules | [art-direction.md](art-direction.md) |
+| The graphics critic loop: protocol, fixed poses, critic and fixer task templates (`node scripts/critic/capture.mjs`) | [gfx/critic/](gfx/critic/CRITIC.md) |
 | Milestone/release hardware checklist | [hardware-testing.md](hardware-testing.md) |
 | Release-note drafts, before the owner publishes them on GitHub | [releases/](releases/) |
 | Accepted implementation plans, one file per feature set | [plans/](plans/) |

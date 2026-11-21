@@ -73,6 +73,21 @@ frontend 1,397/1,402. See
 under `build/play/vs65-40/`. **NEXT TASK:
 owner smoke, then merge; then M8 per the plan.**
 
+### Graphics critic loop (VS65-43) — tooling, owner review
+
+Branch `tools/gfx-critic` (on VS65-39). `node scripts/critic/capture.mjs
+--out=<dir>` captures the fixed pose set of
+[gfx/critic/poses.json](gfx/critic/poses.json): 25 poses in 16 scenes (title,
+menu, HUD, explosion, each region's Heavy and Lights, capital and BROADSIDE,
+the asteroid run, the four boss banners and fights, the boss death, the
+summary) from 15 debug routes, one emulator run each, every frame chosen by a
+READY condition. The trace header has a new opt-in `dfcritic` observer, so
+every emulator copy needs `--prepare` once. Round 0 is in
+`~/Projects/cache/vs65/gfx-critic/round-0/` (153 files; two fresh runs
+byte-identical). Protocol and task templates: [gfx/critic/](gfx/critic/CRITIC.md).
+Game artifacts are byte-identical to the base. **NEXT TASK: the round-0
+critic ([critic-spec.md](gfx/critic/critic-spec.md)), then fixer tasks.**
+
 ### M7 region 4 (levels 10-12) — OWNER-SMOKE CANDIDATE
 
 Branch `feat/m7-region4` (VS65-35) on `feat/m7-region3`. Levels 10-12 have

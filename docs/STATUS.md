@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-21 (final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
+Last update: 2026-11-21 (VS65-50 critic round 0 fixes candidate; before it: final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,38 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Graphics critic round 0 fixes (VS65-50) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-colours` on main `a3bf2c6`. Rows 5, 6, 10 and 12 of the round-0
+critic table ([gfx/critic/](gfx/critic/CRITIC.md)); art, layout and colour
+bytes only - no code path changed (the menu title's styling loop takes its new
+column through a constant):
+
+- **Enemy fire.** The default PULSE (level 1 and every boss fight's shot) is
+  a steel row over two white rows a pulse (was one white row). The shot marks
+  of levels 2-3 and 7-12 are redrawn two pixels wide with white the larger
+  share; levels 7-12 drew mostly in the `$84` steel, a navy that vanished on
+  black. Levels 4-6 keep theirs. A boss fight's shot stays the boss
+  palette's `COLPF0` (grey `$0A` on the Breaker): brighter means recolouring
+  the boss plates.
+- **BROADSIDE shell.** White/steel only, never `%11`: the allied hull's
+  shell no longer wears the player's mint (nor the enemy's the hull red).
+- **Main menu.** The active green `$D8` -> `$DE` (white's luminance); one
+  centre axis: title column 3, START GAME and TOP SCORES 5; OPTIONS (seven
+  letters) stays half a cell off at 6.
+- **Title picture.** The title 20 px right (margins 56 / 55), the footer
+  three lines lower, off the picture.
+
+Row 7 (the Citadel's gold gravity column, missile M3 in the capsule's
+`COLPM3`) needs code and reopens the owner's 2026-10-14 smoke choice:
+OWNER_DECISION_REQUIRED, options in the task report. Bytes: 101 + 111 = 212
+sectors; initial content 12,868 -> 12,871 B (envelope 60 -> 57); loader
+packed 1,967 -> 1,968 B; images 2,048/2,048 B; Light record 1,003 B; slots
+C/D/E unchanged. Quick check: Spread NORMAL 31,551, capital-960 brake 31,860
+(both as main), 0 misses. Critic set `round-1-VS65-50`: only the fixed poses
+and the level-1 shots in 04/18 differ from main. Play ATRs under
+`build/play/VS65-50/`. **NEXT TASK: owner smoke; owner decision on row 7.**
 
 ### Final M7 integration (VS65-40) — OWNER-SMOKE CANDIDATE
 

@@ -358,8 +358,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$8776-$8B65` | 1,008 B | segment | `PICKUP_CODE` — pickup/collision stream: PMG pickup, publication scaffold, backing resolver, admission helpers | `resident` | build/void-strike-65.map |
 | `$8B66` | 1 B | reserved | free tail of `PICKUP_CODE_RAM` | `resident` | cfg/atari-boot.cfg |
 | `$8B67-$8B87` | 33 B | segment | `COLLISION` — capital-bolt / Player Fighter collision module | `resident` | build/capital-player-collision.map |
-| `$8B88-$8C60` | 217 B | segment | `DIRECTOR_C_LOW` — low cc65 Director code | `resident` | build/encounter-director.map |
-| `$8C61-$8C7C` | 28 B | reserved | free tail of `DIRECTOR_C_LOW_RAM` | `resident` | cfg/encounter-director.cfg |
+| `$8B88-$8C63` | 220 B | segment | `DIRECTOR_C_LOW` — low cc65 Director code | `resident` | build/encounter-director.map |
+| `$8C64-$8C7C` | 25 B | reserved | free tail of `DIRECTOR_C_LOW_RAM` | `resident` | cfg/encounter-director.cfg |
 | `$8C7D-$8CAC` | 48 B | segment | `ENEMY_ARCHETYPE_DATA` — C EnemyArchetype table | `resident` | build/encounter-director.map |
 | `$8C80-$913B` | 1,212 B | transient | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) | `boot` | manifest DFMC records |
 | `$8CAD-$8F6A` | 702 B | segment | `HYBRID_C_EXT` — cc65 extension: sector, lifecycle, Light | `resident` | build/encounter-director.map |
@@ -378,7 +378,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$9D89-$9EB8` | 304 B | segment | `DIRECTOR_C_CODE` — high cc65 Director code | `resident` | build/encounter-director.map |
 | `$9EB9-$9EFF` | 71 B | unclaimed | **unclaimed — not measured** | — | — |
 | `$9F00-$9F4F` | 80 B | segment | `PICKUP_MASKS` — five sixteen-row P3 pickup masks | `resident` | build/encounter-director.map |
-| `$9F50-$9FDD` | 142 B | reserved | free tail of `DIRECTOR_RAM` | `resident` | cfg/encounter-director.cfg |
+| `$9F50-$9FDC` | 141 B | reserved | free tail of `DIRECTOR_RAM` | `resident` | cfg/encounter-director.cfg |
+| `$9FDD` | 1 B | segment | `HYBRID_LIGHT_ESCORT` — deferred Light escort (VS65-38, owner decision b): the escort offset + 1 a Heavy admission defers by one frame, bit 7 its admission frame; C-owned, no file image | `resident` | build/encounter-director.map |
 | `$9FDE-$9FF9` | 28 B | segment | `HYBRID_LIGHT_ROWS` — Light published rows (light smoothing R1, VS65-27): the four slots' column flags (VS65-33), then two backing cells and the first code drawn for each of the eight rows - a straddling slot's lower row is slot+4; ASM-owned, no file image | `resident` | build/encounter-director.map |
 | `$9FFA-$9FFF` | 6 B | guard | `DIRECTOR_GUARD`: reserved, no segment | `resident` | cfg/encounter-director.cfg |
 | `$A000-$BFFF` | 8,192 B | machine | RAM under the BASIC ROM: `disable_basic_rom` forces `PORTB` bit 1 and `BASICF` at every stage-2 entry (a description, not a claim) | `boot` `resident` | src/main.s, cfg/encounter-director.cfg |
@@ -401,14 +402,14 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$AD46-$AD51` | 12 B | slot | checked asteroid sector pickup records in the island page | `level` | manifest `asteroidBonus` |
 | `$AD52-$AD57` | 6 B | slot | repair dock descriptor and optional island recipe selector | `level` | manifest `repairDock` |
 | `$AD58-$AD7B` | 36 B | slot | optional island recipe replacement bytes | `level` | manifest `repairDock` |
-| `$AE00-$B426` | 1,575 B | segment | `HYBRID_C_WINDOW` — Director link's half of the BASIC window | `resident` | build/encounter-director.map |
-| `$B427` | 1 B | segment | `HYBRID_ASM_WINDOW` — the boss entry's resident half (M5b-S3), last in the Director link's window half | `resident` | build/encounter-director.map |
-| `$B428-$B4A1` | 122 B | segment | `HYBRID_C_WINDOW_FLOW` — the Director's sector-flow verdicts (feat/sector-flow), placed after the boss entry so the Light C keeps its addresses | `resident` | build/encounter-director.map |
-| `$B4A2-$B59D` | 252 B | segment | `HYBRID_C_WINDOW_HEAVY` — M3-H appended C: H9 admission and wave metadata | `resident` | build/encounter-director.map |
-| `$B59E-$B5D8` | 59 B | segment | `HYBRID_C_WINDOW_HEAVY_RODATA` — M3-H H9 presentation/health tables and A2 profile-field table | `resident` | build/encounter-director.map |
-| `$B5D9-$B72C` | 340 B | segment | `HYBRID_ASM_HEAVY_WINDOW` — M3-H appended armoured Raider executor, explicit kernel ABI | `resident` | build/encounter-director.map |
-| `$B72D-$B784` | 88 B | segment | `HYBRID_C_WINDOW_LOOK` — M3-H admission-only Heavy look colour policy | `resident` | build/encounter-director.map |
-| `$B785-$B8FF` | 379 B | reserved | free tail of `HYBRID_C_WINDOW_RAM` | `resident` | cfg/encounter-director.cfg |
+| `$AE00-$B43C` | 1,597 B | segment | `HYBRID_C_WINDOW` — Director link's half of the BASIC window | `resident` | build/encounter-director.map |
+| `$B43D` | 1 B | segment | `HYBRID_ASM_WINDOW` — the boss entry's resident half (M5b-S3), last in the Director link's window half | `resident` | build/encounter-director.map |
+| `$B43E-$B4B7` | 122 B | segment | `HYBRID_C_WINDOW_FLOW` — the Director's sector-flow verdicts (feat/sector-flow), placed after the boss entry so the Light C keeps its addresses | `resident` | build/encounter-director.map |
+| `$B4B8-$B5B7` | 256 B | segment | `HYBRID_C_WINDOW_HEAVY` — M3-H appended C: H9 admission and wave metadata | `resident` | build/encounter-director.map |
+| `$B5B8-$B5F2` | 59 B | segment | `HYBRID_C_WINDOW_HEAVY_RODATA` — M3-H H9 presentation/health tables and A2 profile-field table | `resident` | build/encounter-director.map |
+| `$B5F3-$B746` | 340 B | segment | `HYBRID_ASM_HEAVY_WINDOW` — M3-H appended armoured Raider executor, explicit kernel ABI | `resident` | build/encounter-director.map |
+| `$B747-$B79E` | 88 B | segment | `HYBRID_C_WINDOW_LOOK` — M3-H admission-only Heavy look colour policy | `resident` | build/encounter-director.map |
+| `$B79F-$B8FF` | 353 B | reserved | free tail of `HYBRID_C_WINDOW_RAM` | `resident` | cfg/encounter-director.cfg |
 | `$B900-$BBFF` | 768 B | slot | the VOID LANCE run (M6, decision BD 6): the window's unclaimed tail from $BBFF down, read at every boss entry after slot E, the boss sector only; run `boss-lance` (6 sectors, 712-717); the build fails when the window's record reaches it | `overlay` | manifest `boss.lance`, scripts/lance-layout.mjs |
 | `$B900-$BBF5` | 758 B | segment | `LANCE_CODE` — the VOID LANCE (M6): the tick (the meter, the readiness indicator - the ship green, its charge ramp - and its cue, the target under the ship, the reticle on P1 while a lance is ready - the crosshair over a target, the hollow mark over none - the charge's axis rule (journal §BL 4), the torpedo's flight - the hull on P1, the exhaust on P2, both homing - and its discharge on channel 3, the kill through boss_hit or the miss that keeps the lance, journal §BL 5) and its C policy (src/c/lance.c); read at every boss entry after slot E into the window's unclaimed tail from $BBFF down, the boss sector only | `overlay` | build/boss.map |
 | `$BBF6-$BBFA` | 5 B | segment | `LANCE_BSS` — the VOID LANCE's C state (the meter, the charge, the gesture, the target bit), inside the run: read as zeros at every boss entry - the meter resets (the rest of its state: LANCE_ZP) | `overlay` | build/boss.map |
@@ -463,15 +464,15 @@ Bytes a cfg area reserves past its own segments, up to the next byte another row
 | `$86F6-$86F9` | 4 B | `HYBRID_C_SECTOR_RAM` (encounter-director.cfg) | `HYBRID_C_SECTOR` |
 | `$876B-$8775` | 11 B | `DIRECTOR_ABI_RAM` (encounter-director.cfg) | `DIRECTOR_ABI` |
 | `$8B66` | 1 B | `PICKUP_CODE_RAM` (atari-boot.cfg) | `PICKUP_CODE` |
-| `$8C61-$8C7C` | 28 B | `DIRECTOR_C_LOW_RAM` (encounter-director.cfg) | `DIRECTOR_C_LOW` |
+| `$8C64-$8C7C` | 25 B | `DIRECTOR_C_LOW_RAM` (encounter-director.cfg) | `DIRECTOR_C_LOW` |
 | `$8FEE-$8FFF` | 18 B | `HYBRID_C_EXT_RAM` (encounter-director.cfg) | `ENEMY_ARCHETYPE_DATA`, `HYBRID_C_EXT`, `LIGHT_CODE`, `HEAVY_CODE` |
 | `$90ED-$90FF` | 19 B | `A2KERNEL_RAM` (atari-boot.cfg) | `A2_KERNEL` |
 | `$9D59-$9D5D` | 5 B | `ENTITY_CODE_RAM` (atari-boot.cfg) | `ENTITY_RUN_PAD`, `ENTITY_CODE` |
 | `$9D73-$9D74` | 2 B | `DIRECTOR_C_PRE_RAM` (encounter-director.cfg) | `DIRECTOR_C_PRE` |
-| `$9F50-$9FDD` | 142 B | `DIRECTOR_RAM` (encounter-director.cfg) | `DIRECTOR_C_RODATA`, `DIRECTOR_C_CODE`, `PICKUP_MASKS` |
+| `$9F50-$9FDC` | 141 B | `DIRECTOR_RAM` (encounter-director.cfg) | `DIRECTOR_C_RODATA`, `DIRECTOR_C_CODE`, `PICKUP_MASKS` |
 | `$A5F8-$A5FF` | 8 B | `SECTOR_READER_RAM` (sector-reader.cfg) | `SECTOR_READER` |
 | `$A808-$A816` | 15 B | `GAMEPLAY_MUSIC_RAM` (gameplay-music.cfg (rewritten by build.mjs)) | `GAMEPLAY_MUSIC` |
-| `$B785-$B8FF` | 379 B | `HYBRID_C_WINDOW_RAM` (encounter-director.cfg) | `HYBRID_C_WINDOW`, `HYBRID_ASM_WINDOW`, `HYBRID_C_WINDOW_FLOW`, `HYBRID_C_WINDOW_HEAVY`, `HYBRID_C_WINDOW_HEAVY_RODATA`, `HYBRID_ASM_HEAVY_WINDOW`, `HYBRID_C_WINDOW_LOOK` |
+| `$B79F-$B8FF` | 353 B | `HYBRID_C_WINDOW_RAM` (encounter-director.cfg) | `HYBRID_C_WINDOW`, `HYBRID_ASM_WINDOW`, `HYBRID_C_WINDOW_FLOW`, `HYBRID_C_WINDOW_HEAVY`, `HYBRID_C_WINDOW_HEAVY_RODATA`, `HYBRID_ASM_HEAVY_WINDOW`, `HYBRID_C_WINDOW_LOOK` |
 | `$BC15-$BC19` | 5 B | `READER_BSS_RAM` (sector-reader.cfg) | `READER_BSS` |
 
 ### Overlapping cfg areas
@@ -489,7 +490,8 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$80F4-$80FF` | 12 B | `ENTITY_STATE_RAM` `$8000-$80FF` (atari-boot.cfg) | `DIRECTOR_BSS` `$80F4-$80FF` (encounter-director.cfg) | Director state in the entity page |
 | `$9000-$90FF` | 256 B | `A2KERNEL_RAM` `$9000-$90FF` (atari-boot.cfg) | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | A2 kernel page |
 | `$9D5E-$9D74` | 23 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_C_PRE_RAM` `$9D5E-$9D74` (encounter-director.cfg) | Director RNG in the entity run |
-| `$9D75-$9FDD` | 617 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_RAM` `$9D75-$9FDD` (encounter-director.cfg) | Director in the entity run |
+| `$9D75-$9FDC` | 616 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_RAM` `$9D75-$9FDC` (encounter-director.cfg) | Director in the entity run |
+| `$9FDD` | 1 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `HYBRID_LIGHT_ESCORT_RAM` `$9FDD` (encounter-director.cfg) | deferred escort in the entity run |
 | `$9FDE-$9FF9` | 28 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `HYBRID_LIGHT_ROWS_RAM` `$9FDE-$9FF9` (encounter-director.cfg) | Light rows in the entity run |
 | `$9FFA-$9FFF` | 6 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_GUARD` `$9FFA-$9FFF` (encounter-director.cfg) | Director guard |
 | `$A608-$A87F` | 632 B | `LEVEL_BUFFER_RAM` `$A600-$ADFF` (sector-reader.cfg) | `GAMEPLAY_MUSIC_RAM` `$A608-$A87F` (gameplay-music.cfg (rewritten by build.mjs)) | music in the level image |
@@ -699,8 +701,8 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$8776-$8B65` | `resident` | `PICKUP_CODE` — pickup/collision stream: PMG pickup, publication scaffold, backing resolver, admission helpers |
 | `$8B66` | `resident` | free tail of `PICKUP_CODE_RAM` |
 | `$8B67-$8B87` | `resident` | `COLLISION` — capital-bolt / Player Fighter collision module |
-| `$8B88-$8C60` | `resident` | `DIRECTOR_C_LOW` — low cc65 Director code |
-| `$8C61-$8C7C` | `resident` | free tail of `DIRECTOR_C_LOW_RAM` |
+| `$8B88-$8C63` | `resident` | `DIRECTOR_C_LOW` — low cc65 Director code |
+| `$8C64-$8C7C` | `resident` | free tail of `DIRECTOR_C_LOW_RAM` |
 | `$8C7D-$8CAC` | `resident` | `ENEMY_ARCHETYPE_DATA` — C EnemyArchetype table |
 | `$8C80-$913B` | `boot` | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) |
 | `$8CAD-$8F6A` | `resident` | `HYBRID_C_EXT` — cc65 extension: sector, lifecycle, Light |
@@ -937,30 +939,30 @@ By topic: Heavy, Raider and Interceptor 89%, Director, sectors and waves 11%.
 
 By topic: Light enemies 57%, Director, sectors and waves 24%, Heavy, Raider and Interceptor 20%.
 
-#### `HYBRID_C_WINDOW` `$AE00-$B426`, 1,575 B (build/encounter-director.map)
+#### `HYBRID_C_WINDOW` `$AE00-$B43C`, 1,597 B (build/encounter-director.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `_light_tick_body` | `$B19E` | 601 B | 38.2% | Light enemies |
-| `_director_c_try_event` | `$AE21` | 180 B | 11.4% | Director, sectors and waves |
-| `_enter_sector` | `$AF88` | 114 B | 7.2% | Director, sectors and waves |
-| `_enemy_c_light_tick` | `$B031` | 85 B | 5.4% | Light enemies |
-| `_light_wave_step` | `$B15B` | 67 B | 4.3% | Light enemies |
+| `_light_tick_body` | `$B1E4` | 601 B | 37.6% | Light enemies |
+| `_director_c_try_event` | `$AE21` | 180 B | 11.3% | Director, sectors and waves |
+| `_enter_sector` | `$AF88` | 114 B | 7.1% | Director, sectors and waves |
+| `_enemy_c_light_tick` | `$B031` | 85 B | 5.3% | Light enemies |
+| `_enemy_c_light_wave` | `$B0F1` | 67 B | 4.2% | Light enemies |
+| `_light_wave_step` | `$B1A1` | 67 B | 4.2% | Light enemies |
 | `_enemy_c_light_hit` | `$B086` | 59 B | 3.7% | Light enemies |
-| `_archetype_allowed` | `$AFFA` | 55 B | 3.5% | Heavy, Raider and Interceptor |
+| `_archetype_allowed` | `$AFFA` | 55 B | 3.4% | Heavy, Raider and Interceptor |
 | `_compute_ceiling_row` | `$AF01` | 54 B | 3.4% | unclassified |
-| `_encounter_light_admit` | `$B3F7` | 48 B | 3.0% | Light enemies |
+| `_encounter_light_admit` | `$B134` | 47 B | 2.9% | Light enemies |
 | `_heavy_ceiling` | `$AF37` | 46 B | 2.9% | Heavy, Raider and Interceptor |
 | `_director_c_light_ceiling` | `$AED5` | 44 B | 2.8% | Light enemies |
-| `_enemy_c_light_wave` | `$B0F1` | 44 B | 2.8% | Light enemies |
 | (after _compute_wave_end) | `$AF65` | 35 B | 2.2% | Director, sectors and waves |
-| `_light_live_count` | `$B0CF` | 34 B | 2.2% | Light enemies |
+| `_light_live_count` | `$B0CF` | 34 B | 2.1% | Light enemies |
 | `_director_c_release` | `$AE00` | 33 B | 2.1% | Director, sectors and waves |
-| `_light_take_token` | `$B11D` | 33 B | 2.1% | Light enemies |
-| `_light_reload` | `$B13E` | 29 B | 1.8% | Light enemies |
+| `_light_take_token` | `$B163` | 33 B | 2.1% | Light enemies |
+| `_light_reload` | `$B184` | 29 B | 1.8% | Light enemies |
 | 1 smaller item | — | 14 B | 0.9% | — |
 
-By topic: Light enemies 67%, Director, sectors and waves 23%, Heavy, Raider and Interceptor 6%, unclassified 3%.
+By topic: Light enemies 68%, Director, sectors and waves 23%, Heavy, Raider and Interceptor 6%, unclassified 3%.
 
 #### `L2` `$1900-$1EFF`, 1,536 B (build/l2.map)
 
@@ -1348,7 +1350,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, capital ship 16
 | `CONTENT_CODE` | 1,848 B | placement name | — | unclassified (68%) | not judged |
 | `HYBRID_C_ARENA` | 644 B | placement name | — | Heavy, Raider and Interceptor (89%) | not judged |
 | `HYBRID_C_EXT` | 702 B | placement name | — | Light enemies (57%) | not judged |
-| `HYBRID_C_WINDOW` | 1,575 B | placement name | — | Light enemies (67%) | not judged |
+| `HYBRID_C_WINDOW` | 1,597 B | placement name | — | Light enemies (68%) | not judged |
 | `L2` | 1,536 B | placement name | — | unclassified (100%) | not judged |
 | `LEVEL_SUMMARY` | 1,792 B | level summary | 96% | level summary (96%) | fits |
 | `LIGHT_KERNEL` | 822 B | Light enemies | 96% | Light enemies (96%) | fits |

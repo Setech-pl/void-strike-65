@@ -72,6 +72,12 @@ function run(image, target, { a = 0, x = 0, y = 0 } = {}) {
     cpu.step();
   }
   assert.equal(cpu.pc, stop, `${target} did not return`);
+  // VS65-38 (option b): a Heavy admission's escort waits one frame; that
+  // frame's stepper and the next one's complete the formation.
+  if (target === "enemy_spawn_raiders") {
+    run(image, "enemy_light_wave");
+    run(image, "enemy_light_wave");
+  }
   return { a: cpu.a, x: cpu.x, y: cpu.y, carry: (cpu.p & 0x01) !== 0, cycles: cpu.cycles };
 }
 
@@ -159,9 +165,12 @@ test("source contract: the Light admission and tick hold no ordering or toggle l
   // Step 3: three writers, all of them the same decision reaching the slot -
   // the wave names the archetype, light_admit copies that name into the slot it
   // takes, and init clears every slot. No fourth path may appear.
+  // RE-PINNED VS65-38 (owner decision b): the escort's pre-store into
+  // light_archetype[light_slot] is gone; deferred to enemy_c_light_wave it would
+  // land on whatever slot light_shot last hit. light_admit writes the slot it takes.
   const assignments = [...lifecycleSource.matchAll(/light_archetype\[[^\]]*\]\s*=[^=]/g)];
-  assert.equal(assignments.length, 3,
-    "light_archetype[] writers: the wave admission, light_admit, and the init clear");
+  assert.equal(assignments.length, 2,
+    "light_archetype[] writers: light_admit and the init clear");
   assert.match(lifecycleSource, /light_archetype\[light_slot\]\s*=\s*light_record;/);
   // Re-pointed 2026-09-28 (owner decision 14). This slice used to be
   // encounter_light_schedule_advance and the two-entry schedule it indexed with
@@ -173,11 +182,13 @@ test("source contract: the Light admission and tick hold no ordering or toggle l
   // Roadmap 4.6 step 5 moved encounter_light_admit to the end of the window's
   // lifecycle code (plan §8.3), so its slice ends at its own closing brace
   // rather than at light_wave_step.
-  const escortStart = lifecycleSource.indexOf("static void encounter_light_admit");
+  // VS65-38: the definition, not the prototype enemy_c_light_wave needs.
+  const escortStart = lifecycleSource.indexOf("static void encounter_light_admit(void)\n{");
   const escortAdmit = lifecycleSource.slice(escortStart,
     lifecycleSource.indexOf("\n}\n", escortStart) + 3);
-  assert.match(escortAdmit, /light_record\s*=\s*heavy_escort_offset;/);
-  assert.match(escortAdmit, /light_archetype\[light_slot\]\s*=\s*light_record/);
+  // RE-PINNED VS65-38: the escort's record is the one its formation latched.
+  assert.match(escortAdmit, /light_record\s*=\s*\(uint8_t\)\(light_escort_next - 1u\);/);
+  assert.doesNotMatch(escortAdmit, /light_archetype\[light_slot\]\s*=/);
   const waveStep = lifecycleSource.slice(
     lifecycleSource.indexOf("static void light_wave_step"),
     lifecycleSource.indexOf("void enemy_c_light_wave"));
@@ -200,7 +211,7 @@ test("source contract: the Light admission and tick hold no ordering or toggle l
   // stops there.
   const lightTick = lifecycleSource.slice(
     lifecycleSource.indexOf("static uint8_t light_tick_body"),
-    lifecycleSource.indexOf("static void encounter_light_admit"));
+    lifecycleSource.indexOf("static void encounter_light_admit(void)\n{"));
   assert.doesNotMatch(lightTick, /light_archetype\[[^\]]*\]\s*=(?!=)/,
     "enemy_c_light_tick only reads the offset");
   // The tick hoists it once, and only there.

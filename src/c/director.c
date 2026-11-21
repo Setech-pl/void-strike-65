@@ -449,6 +449,8 @@ void director_c_init(void)
     STATE_WAVE_REMAINING = 0u;
     STATE_SPACING = 0u;
     STATE_FLAGS = 0u;
+    /* VS65-38: no escort deferred from the last game or level. */
+    light_escort_next = 0u;
     STATE_ADMISSION_FRAME = (uint8_t)(FRAME_COUNTER - 1u);
     /* The level's own seed, decorrelated per difficulty exactly as the caller's
      * was (start_gameplay passed 0x6D ^ DIFFICULTY_SETTING). A level authoring

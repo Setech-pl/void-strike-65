@@ -183,8 +183,9 @@ test("the code window is declared, guarded and addressable by the build", () => 
   // RE-PINNED VS65-33: LIFE and the region read left the composite for the
   // level image; the column rule's tail took 131 B of the room.
   assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3a8b, 117]);
-  assert.equal(window.address + window.directorHalfBytes, 46981);
-  assert.equal(window.address + window.usedBytes, 46981);
+  // RE-PINNED VS65-38 (owner decision b): the deferred escort, C half +26 B.
+  assert.equal(window.address + window.directorHalfBytes, 47007);
+  assert.equal(window.address + window.usedBytes, 47007);
   assert.ok(kernel.endExclusive <= 0x3b00, "Light must stop before PMG DMA RAM");
   const reader = manifest.sectorReader;
   assert.equal(reader.address, 0xa000);

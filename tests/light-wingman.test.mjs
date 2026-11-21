@@ -89,6 +89,12 @@ function run(image, target, { a = 0, x = 0, y = 0 } = {}) {
     cpu.step();
   }
   assert.equal(cpu.pc, stop, `${target} did not return`);
+  // VS65-38 (option b): a Heavy admission's escort waits one frame; that
+  // frame's stepper and the next one's complete the formation.
+  if (target === "enemy_spawn_raiders") {
+    run(image, "enemy_light_wave");
+    run(image, "enemy_light_wave");
+  }
   return { a: cpu.a, x: cpu.x, y: cpu.y, carry: (cpu.p & 0x01) !== 0, cycles: cpu.cycles };
 }
 

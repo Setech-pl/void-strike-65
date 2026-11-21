@@ -54,6 +54,12 @@ function run(image, target, { a = 0, x = 0, y = 0 } = {}) {
     cpu.step();
   }
   assert.equal(cpu.pc, stop, `${target} did not return`);
+  // VS65-38 (option b): a Heavy admission's escort waits one frame; that
+  // frame's stepper and the next one's complete the formation.
+  if (target === "enemy_spawn_raiders") {
+    run(image, "enemy_light_wave");
+    run(image, "enemy_light_wave");
+  }
   return { a: cpu.a, x: cpu.x, y: cpu.y, cycles: cpu.cycles };
 }
 
@@ -303,6 +309,9 @@ test("ownership is singular and generated C requires neither software stack nor 
   // asks _asm_world_rotate_due whether this frame will rotate the ring (the
   // marker the gate wrapper tests is stale inside handle_collisions). It is a
   // query into the main link, not a token claim: the claim sites stay five.
+  // RE-PINNED VS65-38 (owner decision b): enemy_c_light_wave calls
+  // _encounter_light_admit one frame after its formation, so it is no longer
+  // inlined into enemy_c_spawn_raiders and its _light_admit call moves with it.
   const jsrs = [...executableGenerated.matchAll(/\bjsr\s+([^\s;]+)/g)].map((match) => match[1]);
   // Owner fix (a): enemy_c_light_wave wraps _light_wave_step so the frame's
   // slot limit is derived on EVERY frame, not only while a wave is live.
@@ -317,7 +326,7 @@ test("ownership is singular and generated C requires neither software stack nor 
   // Q5A adds guarded path decisions and one shared volley token claim;
   // C-skin adds its guarded admission. Path/resident fire are exclusive.
   // The cold campaign helper calls the checked reader vector once.
-  assert.deepEqual(jsrs, ["_asm_sector_pressure_active","_sector_c_drain_clear","_asm_boss_enter","_l2_c_enter","$A03D","l2_invalidate","$A006","_heavy_publish_profile","_light_tick_body","_light_take_deferrable_token","_light_take_deferrable_token","_light_wave_step","_light_ceiling","_light_live_count","_light_free_slot","_light_take_token","_light_pair_for_record","_asm_m3_skin","_light_reload","_light_admit","_asm_m3_admit","_light_live_count","_asm_m3_tick","_light_take_token","_light_reload","_light_admit","_bomber_colour","_bomber_may_fire","_bomber_turn","_bomber_turn","_bomber_turn","_bomber_may_fire","_asm_world_rotate_due","_light_take_deferrable_token","_asm_heavy_departure_erase","_asm_world_rotate_due","_light_take_deferrable_token","_m3_escort","_m3_ready","_light_take_token","_m3_target","_asm_m3_volley","_m3_ready","_light_take_token","_light_reload"]);
+  assert.deepEqual(jsrs, ["_asm_sector_pressure_active","_sector_c_drain_clear","_asm_boss_enter","_l2_c_enter","$A03D","l2_invalidate","$A006","_heavy_publish_profile","_light_tick_body","_light_take_deferrable_token","_light_take_deferrable_token","_encounter_light_admit","_light_wave_step","_light_admit","_light_ceiling","_light_live_count","_light_free_slot","_light_take_token","_light_pair_for_record","_asm_m3_skin","_light_reload","_light_admit","_asm_m3_admit","_light_live_count","_asm_m3_tick","_light_take_token","_light_reload","_bomber_colour","_bomber_may_fire","_bomber_turn","_bomber_turn","_bomber_turn","_bomber_may_fire","_asm_world_rotate_due","_light_take_deferrable_token","_asm_heavy_departure_erase","_asm_world_rotate_due","_light_take_deferrable_token","_m3_escort","_m3_ready","_light_take_token","_m3_target","_asm_m3_volley","_m3_ready","_light_take_token","_light_reload"]);
   assert.equal(jsrs.filter((name) => name.startsWith("_light_take_")).length, 8,
     "six existing claim call-sites plus Q5A path-normal and shared-snapshot sites; resident/path fire are exclusive");
   assert.equal(jsrs.filter((name) => name === "_light_take_deferrable_token").length, 4,

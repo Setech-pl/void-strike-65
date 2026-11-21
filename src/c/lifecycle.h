@@ -63,6 +63,8 @@ extern uint8_t light_wave_timer;
 extern uint8_t light_wave_entry;
 extern uint8_t light_wave_archetype;
 extern uint8_t light_wave_spacing_frames;
+/* VS65-38: the escort a Heavy admission defers by one frame (lifecycle.c). */
+extern uint8_t light_escort_next;
 /* Roadmap 4.6 step 5 (docs/plans/director-4.6.md §8.3): the armed wave's look,
  * published by director_c_try_event for BOTH classes - a Light wave's members
  * and a Heavy wave's escort wear it. 0 is the archetype's own art; a payload

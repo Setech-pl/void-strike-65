@@ -36,6 +36,12 @@ function call(memory, name, hooks = {}) {
   cpu.pc = L(name);
   for (let steps = 0; steps < 200_000 && cpu.pc !== stop; steps += 1) cpu.step();
   assert.equal(cpu.pc, stop, `${name} did not return`);
+  // VS65-38 (option b): a Heavy admission's escort waits one frame; that
+  // frame's stepper and the next one's complete the formation.
+  if (name === "enemy_spawn_raiders") {
+    call(memory, "enemy_light_wave");
+    call(memory, "enemy_light_wave");
+  }
 }
 
 function soundMachine() {

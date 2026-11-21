@@ -80,6 +80,10 @@ extern uint8_t wave_path[20];
 #define LIGHT_X_ENTRY            124u
 /* WaveDef `wave_member_offset` for a Heavy wave with no Light escort. */
 #define NO_ESCORT                0xFFu
+/* VS65-38: light_escort_next's Heavy-admission-frame bit. Escort offsets are
+ * below ENEMY_ARCHETYPE_COUNT * ENEMY_ARCHETYPE_RECORD_BYTES = 48, so offset + 1
+ * never reaches it. */
+#define LIGHT_ESCORT_HEAVY_FRAME 0x80u
 #define LIGHT_X_STEP             4u
 /* The Interceptor's standoff (feat/interceptor-standoff, owner answers Q1/Q2
  * of 2026-10-11, docs/plans/interceptor-standoff.md): no kamikaze runs. It
@@ -599,6 +603,16 @@ static uint8_t light_look_key;
  * than per slot so that the tick's per-frame test stays one indexed compare
  * of two arrays under the same index - the shape of the compare it replaces. */
 uint8_t light_pair_key[LIGHT_APPEARANCE_PAIRS];
+/* VS65-38 (owner decision 2026-11-21, option b): no Light is admitted, and
+ * no Light look installed, on the frame a Heavy formation is admitted.
+ * enemy_c_spawn_raiders writes the formation's escort offset + 1 here (0: no
+ * escort) with bit 7 set; enemy_c_light_wave clears bit 7 on that frame
+ * without stepping, and admits the escort on the next. Its own byte under the
+ * Light rows ($9FDD): every area here is full. director_c_init clears it
+ * (HYBRID_C_EXT, lifecycle_c_init's home, is at its 16-B floor). */
+#pragma bss-name (push, "HYBRID_LIGHT_ESCORT")
+uint8_t light_escort_next;
+#pragma bss-name (pop)
 /* feat/interceptor-armour (owner answer F1 of 2026-10-12): the survived
  * hit's flash, per slot - a bit pattern the Light kernel writes when
  * enemy_c_light_hit returns 0 (the hit taken, the Light alive) and shifts left
@@ -610,6 +624,7 @@ uint8_t light_flash[LIGHT_SLOT_COUNT];
 
 /* Keep the profile copy loop within one page without changing its bytes. */
 static void bomber_turn(void);
+static void encounter_light_admit(void);
 static void heavy_publish_profile(void);
 
 /* Reload the selected Light archetype's post-burst pause for this difficulty.
@@ -1077,7 +1092,19 @@ static void light_wave_step(void)
  * tests/light-wingman.test.mjs pins that directly. */
 void enemy_c_light_wave(void)
 {
-    light_wave_step();
+    /* VS65-38 (option b): a Heavy formation was admitted this frame. Its
+     * escort and any Light wave armed after it wait one frame. The stepper
+     * has nothing else to do here: the Heavy was admitted with the lock clear,
+     * so a wave can only have been armed since, with its timer at 0. One
+     * load and a taken branch on every other frame. */
+    if (light_escort_next == 0u) {
+        light_wave_step();
+    } else if ((light_escort_next & LIGHT_ESCORT_HEAVY_FRAME) != 0u) {
+        light_escort_next &= (uint8_t)~LIGHT_ESCORT_HEAVY_FRAME;
+    } else {
+        encounter_light_admit();
+        light_wave_step();
+    }
     /* Unrolled, and on purpose: this runs on EVERY frame, so a loop over the
      * volatile light_slot would re-read it per iteration and cost more than
      * the three ASM loops it exists to skip - MEASURED, that was the first
@@ -1458,8 +1485,11 @@ uint8_t enemy_c_light_hit(void)
  * page, +1 cycle per live Light per frame (MEASURED natively). */
 static void encounter_light_admit(void)
 {
-    light_record = heavy_escort_offset;
-    light_archetype[light_slot] = light_record;
+    /* VS65-38: one frame after its formation, from enemy_c_light_wave. The
+     * old store into light_archetype[light_slot] is gone: light_admit writes
+     * the slot it takes, and light_slot here is whatever the last walk left. */
+    light_record = (uint8_t)(light_escort_next - 1u);
+    light_escort_next = 0u;
     light_admit_entry = LIGHT_X_ENTRY;
     light_admit_state = light_record == LIGHT_OFFSET_WINGMAN
         ? LIGHT_ACTIVE_ESCORT       /* takes its leader's column and lag */
@@ -1628,10 +1658,10 @@ void enemy_c_spawn_raiders(void)
         HEAVY_SLOT_STATE[10] = ENEMY_HP_0;
         HEAVY_SLOT_STATE[11] = ENEMY_HP_0;
     }
-    /* The wave's escort, or none: $FF is "no escort" (plan §2.2). */
-    if (heavy_escort_offset != NO_ESCORT) {
-        encounter_light_admit();
-    }
+    /* The wave's escort, or none: $FF is "no escort" (plan §2.2), which the
+     * add makes 0. VS65-38 (option b): admitted one frame later, by
+     * enemy_c_light_wave; bit 7 marks this frame for it. */
+    light_escort_next = (uint8_t)(heavy_escort_offset + 1u + LIGHT_ESCORT_HEAVY_FRAME);
 }
 
 #pragma rodata-name (pop)

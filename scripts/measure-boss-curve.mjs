@@ -1,28 +1,35 @@
 // MEASUREMENT. feat/boss-order-scale Phase B (the owner's decision AX 2-6,
-// docs/plans/boss-order-scale.md): the difficulty curve across the four boss
-// regions, measured on the emulator (the trace harness) and written as
-// evidence, docs/boss-curve.json, which tests/boss-order-scale.test.mjs holds
-// to the owner's targets.
+// docs/plans/boss-order-scale.md), re-keyed in M8 T2 (docs/plans/m8-balance.md
+// §4.1 and §6 T2, the owner's answers of 2026-11-21): the boss fight's length
+// per (boss, tier), measured on the emulator (the trace harness) and written
+// as evidence, docs/boss-curve.json, which tests/boss-order-scale.test.mjs
+// holds to the owner's targets.
 //
-//   node scripts/measure-boss-curve.mjs --run [--jobs=10] [--only=<route>]   build the routes, run the sessions
-//   node scripts/measure-boss-curve.mjs --report [--write]                  the table (and docs/boss-curve.json)
+//   node scripts/measure-boss-curve.mjs --run [--jobs=10] [--level=N[,M]] [--only=<route>] [--budget=S]
+//   node scripts/measure-boss-curve.mjs --report [--write]   the table (and docs/boss-curve.json)
 //
-// A cell is a region (its boss at its first level's laser tier; regions 2 and
-// 3 also at their later tier: levels 5-6 tier 2, level 9 tier 4) x a
-// difficulty. Each cell is measured three times - level 1's road entered at
-// sectors 0, 3 and 5 (three different arrivals at the boss: the same
-// production code, different states; sector 6 is the boss sector itself, where
-// the aiming bot's road-to-boss switch never fires) - with two bots:
+// A cell is a campaign level (owner decision 2026-11-19: level N meets boss
+// (N - 1) % 4 at tier (N - 1) / 4 + 1, so each level is exactly one (boss,
+// tier)) x a difficulty. Each cell is measured three times, the retail level
+// entered through --campaign-start=N:sector=M at three arrival states before
+// its boss: the capital, the SPACE sector after it and the sector before the
+// boss (levels 1-3 fly capital, SPACE, boss, so there the elite before the
+// capital stands in for the third). The boss sector itself is no start: the
+// aiming bot's road-to-boss switch never fires there. Two bots:
 //   boss-aim                 the fight's length (the owner's rule, journal
 //                            §AH: frames x main's plain sweep / main's aiming
 //                            bot, per difficulty, / 50) and its hits a minute;
 //   boss-aim-careful-dodge   the same bot leaving every warned beam.
 // The bots read the game's memory and press the joystick; they never write
 // memory. The cell's figures are the three replays' means (and their range).
-// The evidence names its inputs' SHA-256 (the boss data and the level's
-// bossDef): a change to them leaves it stale until this is run again.
+// The evidence names its inputs' SHA-256: the boss order, each boss's
+// modules, campaign.json's bossTiers and every level's bossDef - not the
+// levels' sectors, so a pacing change (M8 T5) does not stale the curve.
+// Comment keys ("_...") are not inputs.
 // --run resumes: a session already measured on the same data (its route's
 // stamp, the shown boss's data) is kept; --fresh measures everything again.
+// --budget=S launches no session after S seconds (the batch's own timeout
+// takes the rest); SIGTERM stops the sessions it started.
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -33,41 +40,58 @@ import { bossDanger } from "./measure-boss-danger.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Map(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, "").split("="); return [k, v ?? true]; }));
-const STARTS = [0, 3, 5];
 const BOTS = ["boss-aim", "boss-aim-careful-dodge"];
 const DIFFICULTIES = [0, 1, 2];
-export const CELLS = [
-  { region: 1, levels: "1-3", tier: 1, flags: [] },
-  { region: 2, levels: "4", tier: 1, flags: ["--boss-region=2"] },
-  { region: 2, levels: "5-6", tier: 2, flags: ["--boss-region=2", "--laser-tier=2"] },
-  { region: 3, levels: "7-8", tier: 2, flags: ["--boss-region=3"] },
-  { region: 3, levels: "9", tier: 4, flags: ["--boss-region=3", "--laser-tier=4"] },
-  { region: 4, levels: "10-12", tier: 4, flags: ["--boss-region=4"] },
-];
-const routeName = (cell, start) => [
-  ...(cell.flags.includes("--laser-tier=2") ? ["laser-tier-2"] : cell.flags.includes("--laser-tier=4") ? ["laser-tier-4"] : []),
-  ...(cell.region === 1 ? [] : [`boss-region-${cell.region}`]), `level-1-s${start}`].join("-");
+// The bosses in run order (level N meets run (N - 1) % 4).
+export const BOSSES = ["breaker", "citadel", "spine", "bastion"];
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+const campaign = () => readJson("assets/levels/campaign.json");
+const order = () => readJson("assets/graphics/boss-regions/order.json").order;
+// The data without its comments.
+const data = (value) => Array.isArray(value) ? value.map(data)
+  : value !== null && typeof value === "object"
+    ? Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, data(v)]))
+    : value;
+
+// The 12 cells' routes: the level's sectors as the build composes them
+// (campaign.json's openingSector in front - level 2's asteroid tutorial).
+export const CELLS = campaign().levels.map((entry) => {
+  const source = readJson(`assets/levels/${entry.source}`);
+  const sectors = [...(entry.openingSector === undefined ? [] : [entry.openingSector]), ...source.sectors];
+  const boss = sectors.length - 1;
+  const capital = sectors.findIndex((s) => s.kind === "capital");
+  if (sectors[boss].kind !== "boss" || capital < 1 || capital + 1 >= boss || sectors[capital + 1].kind !== "space") {
+    throw new Error(`level ${entry.id}: no capital, SPACE ..., boss sequence to start the curve from`);
+  }
+  const starts = capital + 1 < boss - 1 ? [capital, capital + 1, boss - 1] : [capital - 1, capital, capital + 1];
+  return { level: entry.id, boss: entry.boss, tier: entry.tier, source: entry.source, starts };
+});
+const routeName = (cell, start) => `campaign-start-${cell.level}-s${start}`;
 const OUT = path.join(root, "build", "boss-curve");
 
-// The curve's inputs: the order, each boss's data, the level's bossDef.
+// The curve's inputs: the order, each boss's data, the tiers, every level's bossDef.
 export function curveInputsHash() {
-  const files = ["assets/graphics/boss-regions/order.json", "assets/levels/level-01.json",
-    ...[1, 2, 3, 4].map((n) => `assets/graphics/boss-regions/region-${n}/modules.json`)];
   const hash = crypto.createHash("sha256");
-  for (const file of files) hash.update(file).update(fs.readFileSync(path.join(root, file)));
+  const add = (name, value) => hash.update(name).update(JSON.stringify(data(value)));
+  add("order.json", readJson("assets/graphics/boss-regions/order.json"));
+  for (const n of [1, 2, 3, 4]) {
+    add(`region-${n}/modules.json`, readJson(`assets/graphics/boss-regions/region-${n}/modules.json`));
+  }
+  add("bossTiers", campaign().bossTiers);
+  for (const cell of CELLS) add(`${cell.source} bossDef`, readJson(`assets/levels/${cell.source}`).bossDef);
   return hash.digest("hex");
 }
 
-// A route's stamp: the data its boss fight reads (the order, the level, the
-// shown boss's draft).
-const order = () => JSON.parse(fs.readFileSync(path.join(root, "assets/graphics/boss-regions/order.json"), "utf8")).order;
-function routeStamp(cell) {
+// A route's stamp: the data its boss fight reads (the order, the shown boss's
+// draft, the tiers, the level's bossDef).
+function routeStamp(cell, start) {
   const hash = crypto.createHash("sha256");
-  for (const file of ["assets/graphics/boss-regions/order.json", "assets/levels/level-01.json",
-    `assets/graphics/boss-regions/region-${order()[cell.region - 1]}/modules.json`]) {
-    hash.update(fs.readFileSync(path.join(root, file)));
+  for (const value of [readJson("assets/graphics/boss-regions/order.json"),
+    readJson(`assets/graphics/boss-regions/region-${order()[BOSSES.indexOf(cell.boss)]}/modules.json`),
+    campaign().bossTiers, readJson(`assets/levels/${cell.source}`).bossDef]) {
+    hash.update(JSON.stringify(data(value)));
   }
-  return hash.update(JSON.stringify(cell.flags)).digest("hex");
+  return hash.update(`${cell.level}:${start}`).digest("hex");
 }
 const measured = (route, id) => {
   const log = path.join(OUT, route, `${id}.log`);
@@ -89,41 +113,60 @@ const measured = (route, id) => {
 async function runAll() {
   const jobs = Number(args.get("jobs") ?? 10);
   const only = args.get("only");
+  const levels = args.has("level") ? String(args.get("level")).split(",").map(Number) : null;
+  const budget = args.has("budget") ? Number(args.get("budget")) * 1000 : Infinity;
+  const began = Date.now();
   if (args.get("fresh")) fs.rmSync(OUT, { recursive: true, force: true });
-  const all = CELLS.flatMap((cell) => STARTS.map((start) => ({ cell, start, route: routeName(cell, start) })))
-    .filter((b) => only === undefined || b.route === only);
+  const all = CELLS.flatMap((cell) => cell.starts.map((start) => ({ cell, start, route: routeName(cell, start) })))
+    .filter((b) => (only === undefined || b.route === only) && (levels === null || levels.includes(b.cell.level)));
   // A route measured on other data starts again.
-  for (const { cell, route } of all) {
+  for (const { cell, start, route } of all) {
     const stamp = path.join(OUT, route, "stamp");
-    if (fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8") !== routeStamp(cell)) {
+    if (fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8") !== routeStamp(cell, start)) {
       fs.rmSync(path.join(OUT, route), { recursive: true, force: true });
     }
   }
   const pending = (route) => BOTS.flatMap((bot) => DIFFICULTIES.map((d) => `${bot}-${d}`)).filter((id) => !measured(route, id));
   const builds = all.filter(({ route }) => pending(route).length > 0);
+  const children = new Set();
+  const stop = () => {
+    for (const child of children) { try { process.kill(-child.pid, "SIGTERM"); } catch { /* gone */ } }
+    process.exit(143);
+  };
+  process.on("SIGTERM", stop);
+  process.on("SIGINT", stop);
+  const run = (argv, options) => {
+    const child = spawn("node", argv, { cwd: root, detached: true, ...options });
+    children.add(child);
+    child.on("exit", () => children.delete(child));
+    return child;
+  };
   // The builds, a few at a time.
   for (let i = 0; i < builds.length; i += 4) {
     await Promise.all(builds.slice(i, i + 4).map(({ cell, start }) => new Promise((resolve, reject) => {
-      const child = spawn("node", ["scripts/build.mjs", `--level=1:sector=${start}`, ...cell.flags, "--quiet"],
-        { cwd: root, stdio: "ignore" });
-      child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`build ${cell.flags} s${start}: ${code}`))));
+      const child = run(["scripts/build.mjs", `--campaign-start=${cell.level}:sector=${start}`, "--quiet"], { stdio: "ignore" });
+      child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`build level ${cell.level} s${start}: ${code}`))));
     })));
   }
-  for (const { cell, route } of builds) {
+  for (const { cell, start, route } of builds) {
     fs.mkdirSync(path.join(OUT, route), { recursive: true });
-    fs.writeFileSync(path.join(OUT, route, "stamp"), routeStamp(cell));
+    fs.writeFileSync(path.join(OUT, route, "stamp"), routeStamp(cell, start));
   }
-  const sessions = builds.flatMap(({ route }) => pending(route).map((id) => ({ route, id })));
-  let next = 0, done = 0, failed = 0;
+  // The longest first: HARD before MEDIUM before EASY, the earliest start first.
+  const sessions = builds.flatMap(({ cell, start, route }) => pending(route).map((id) => ({ cell, start, route, id })))
+    .sort((a, b) => Number(b.id.at(-1)) - Number(a.id.at(-1)) || a.cell.starts.indexOf(a.start) - b.cell.starts.indexOf(b.start) ||
+      b.cell.level - a.cell.level);
+  let next = 0, done = 0, failed = 0, launched = 0;
   await new Promise((resolve) => {
     const launch = () => {
-      if (next >= sessions.length) { if (done === sessions.length) resolve(); return; }
+      if (next >= sessions.length || Date.now() - began > budget) { if (done === launched) resolve(); return; }
       const { route, id } = sessions[next++];
+      launched += 1;
       const dir = path.join(root, "build", route, "runtime-wall-trace");
       fs.mkdirSync(dir, { recursive: true });
       const log = fs.openSync(path.join(dir, `${id}.log`), "w");
-      const child = spawn("node", ["scripts/runtime-wall-trace.mjs", `--artifacts=build/${route}`, `--only-session=${id}`,
-        "--hit-trace", "--atari800-source=build/atari800-trace"], { cwd: root, stdio: ["ignore", log, log] });
+      const child = run(["scripts/runtime-wall-trace.mjs", `--artifacts=build/${route}`, `--only-session=${id}`,
+        "--hit-trace", "--atari800-source=build/atari800-trace"], { stdio: ["ignore", log, log] });
       child.on("exit", (code) => {
         fs.closeSync(log);
         const keep = path.join(OUT, route);
@@ -133,13 +176,13 @@ async function runAll() {
         }
         done += 1;
         if (code !== 0) failed += 1;
-        console.log(`${done}/${sessions.length} ${route} ${id} exit ${code}`);
+        console.log(`${done}/${sessions.length} ${route} ${id} exit ${code} (${Math.round((Date.now() - began) / 1000)} s)`);
         launch();
       });
     };
     for (let j = 0; j < jobs; j += 1) launch();
   });
-  console.log(`done: ${sessions.length} sessions, ${failed} exited non-zero`);
+  console.log(`done: ${done} of ${sessions.length} sessions, ${failed} exited non-zero`);
   if (failed) throw new Error(`${failed} curve replays failed; resume --run after repairing the cause`);
 }
 
@@ -150,7 +193,7 @@ export function report() {
   for (const cell of CELLS) {
     for (const d of DIFFICULTIES) {
       const aim = [], dodge = [];
-      for (const start of STARTS) {
+      for (const start of cell.starts) {
         const dir = path.join(OUT, routeName(cell, start));
         const a = path.join(dir, `boss-aim-${d}.csv`), b = path.join(dir, `boss-aim-careful-dodge-${d}.csv`);
         if (fs.existsSync(a)) aim.push(bossDanger(a));
@@ -159,9 +202,11 @@ export function report() {
       if (aim.length === 0) continue;
       const perMin = (r) => r.boss.hits / (r.fightFrames / 3000);
       const seconds = aim.map((r) => r.fightSeconds);
+      const raw = aim.map((r) => r.rawSeconds);
       cells.push({
-        region: cell.region, levels: cell.levels, tier: cell.tier, difficulty: d, replays: aim.length,
+        level: cell.level, boss: cell.boss, tier: cell.tier, difficulty: d, starts: cell.starts, replays: aim.length,
         seconds: round1(mean(seconds)), secondsRange: [Math.min(...seconds), Math.max(...seconds)],
+        rawSeconds: round1(mean(raw)), rawSecondsRange: [Math.min(...raw), Math.max(...raw)],
         aimHitsPerMinute: round1(mean(aim.map(perMin))), aimDeaths: round1(mean(aim.map((r) => r.boss.deaths))),
         // The boss's own fire (its guns' shots and its beams; not the escort's
         // laser, which is the shared Interceptor's).
@@ -170,6 +215,7 @@ export function report() {
         dodgeHitsPerMinute: dodge.length ? round1(mean(dodge.map(perMin))) : null,
         dodgeDeaths: dodge.length ? round1(mean(dodge.map((r) => r.boss.deaths))) : null,
         finished: aim.every((r) => r.finished), entryHostFrames: Math.max(...aim.map((r) => r.entryHostFrames ?? 0)),
+        dodgeEntryHostFrames: dodge.length ? Math.max(...dodge.map((r) => r.entryHostFrames ?? 0)) : null,
       });
     }
   }
@@ -182,18 +228,18 @@ if (isMain) {
   if (args.get("report")) {
     const cells = report();
     for (const c of cells) {
-      console.log(`R${c.region} L${c.levels.padEnd(5)} t${c.tier} ${"EMH"[c.difficulty]} ${String(c.seconds).padStart(6)} s ` +
-        `[${c.secondsRange.join("-")}] aim ${c.aimHitsPerMinute}/min (boss ${c.aimBossFirePerMinute}, escort ${c.aimEscortLaserPerMinute}) ` +
-        `d${c.aimDeaths} | dodge ${c.dodgeHitsPerMinute}/min ` +
-        `d${c.dodgeDeaths} | entry ${c.entryHostFrames}${c.finished ? "" : " UNFINISHED"}`);
+      console.log(`L${String(c.level).padEnd(2)} ${c.boss.padEnd(8)} t${c.tier} ${"EMH"[c.difficulty]} ${String(c.seconds).padStart(6)} s ` +
+        `[${c.secondsRange.join("-")}] raw ${c.rawSeconds} aim ${c.aimHitsPerMinute}/min (boss ${c.aimBossFirePerMinute}, ` +
+        `escort ${c.aimEscortLaserPerMinute}) d${c.aimDeaths} | dodge ${c.dodgeHitsPerMinute}/min ` +
+        `d${c.dodgeDeaths} | entry ${c.entryHostFrames}/${c.dodgeEntryHostFrames} n${c.replays}${c.finished ? "" : " UNFINISHED"}`);
     }
     if (args.get("write")) {
-      for (const cell of CELLS) for (const start of STARTS)
+      for (const cell of CELLS) for (const start of cell.starts)
         for (const bot of BOTS) for (const d of DIFFICULTIES)
           if (!measured(routeName(cell, start), `${bot}-${d}`))
             throw new Error(`Incomplete/unbound curve replay: ${routeName(cell, start)} ${bot}-${d}`);
-      const evidence = { generated: "scripts/measure-boss-curve.mjs --run --fresh --report --write", order: order(),
-        inputsSha256: curveInputsHash(), starts: STARTS, bots: BOTS, cells };
+      const evidence = { generated: "scripts/measure-boss-curve.mjs --run --report --write", order: order(),
+        inputsSha256: curveInputsHash(), bots: BOTS, cells };
       fs.writeFileSync(path.join(root, "docs", "boss-curve.json"), `${JSON.stringify(evidence, null, 1)}\n`);
       console.log("wrote docs/boss-curve.json");
     }

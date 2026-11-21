@@ -76,3 +76,53 @@ The evidence is in `~/Projects/cache/vs65/m7-integration/logs/`:
 
 The head method (an observer session with the `campaign-win` policy) matches
 `campaign-win-5` row for row over 2,500 frames.
+
+## Resolution (VS65-38): options (b) and (c)
+
+Owner decision 2026-11-21: options (b) and (c) together. Branch
+`fix/m7-r1-budget` on `integration/m7` `8b86334`.
+
+### What the frame really carried
+
+The same route re-run with the profile clocks, frame for frame against
+`8b86334`, attributes the miss differently from the cross-route comparison
+above:
+- The escort's own admission runs inside `enemy_c_spawn_raiders`, in the
+  `after_player -> after_enemy` segment. Deferring it takes that segment from
+  7,528 to 5,028 cycles on frame 3799: about 2,500 of the frame are the C
+  admission (`light_admit`, the pair search, the M3 escort set-up).
+- Its first tick and look install cost 1,257 more in the Light update
+  (`after_hull_contact -> after_entity_update`, 2,702 -> 1,445).
+- `after_interceptor_weapon -> after_world` is `update_starfield`; its 5,319
+  on frame 3799 is a ring-rotate frame (3,321 on the frame before, 5,246 two
+  frames before), not the Light tick.
+
+### (b) admission policy
+
+`enemy_c_spawn_raiders` latches the escort (offset + 1, bit 7 marks the
+frame) in `light_escort_next` (`$9FDD`); `enemy_c_light_wave` clears the mark
+on that frame without stepping and admits the escort on the next. A Light
+wave armed after the Heavy admission on the same frame waits one frame too.
+
+| L8 head (3,900 frames, `campaign-win` inputs) | `8b86334` | (b) |
+|---|--:|--:|
+| frame 3799 pre-fence | 25,066 | 20,620 |
+| frame 3799 wall | 65,807 (miss) | 30,167 |
+| frame 3800 pre-fence (the escort's frame now) | 16,600 | 17,668 |
+| misses / fence margin | 1 / 357 | 0 / 3,855 |
+
+### (c) R1's Light tick
+
+- The resolver's code filter tests bit 5 after the below-range exit: every
+  Light code has it, the capital hull and the hostile shots do not. Harness:
+  38 -> 18 cycles per captured hull cell, +6 for other codes with bit 5 set.
+  On Spread and capital-960 the capital frames' segments do not move (mean
+  -1.8 cycles, inside the DMA jitter): those routes capture few hull cells
+  through the Light resolver, so VS65-33's ~700-cycle estimate does not show.
+- The quad shifter runs after the ticks and skips a frame whose tick installed
+  a look: 308 cycles (harness) on such a frame when another quad is pending;
+  Spread frame 175 measures 2,089 -> 1,789 in the Light update. It costs 8
+  cycles a Light frame.
+
+Natural NORMAL L1-L12 and the fixed routes: see `docs/STATUS.md` and the
+VS65-38 report.

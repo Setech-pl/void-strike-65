@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-21 (M7 integration: regions 1-4, review tooling, light smoothing R1 with columns; one L8 missed frame)
+Last update: 2026-11-21 (M7 integration with the R1 budget fix: Heavy-frame Light deferral and R1 tick trims; no missed frame on L1-L12)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,30 +20,41 @@ the values below.
 
 ## Checkpoint
 
-### M7 integration (VS65-37) — BLOCKED_PAL_FENCE_L8
+### M7 integration with the R1 budget fix (VS65-38) — OWNER-SMOKE CANDIDATE
 
-Branch `integration/m7` holds `feat/m7-region4` with `fix/m7-review-tooling`
-(VS65-36) and `feat/light-quads-columns` (VS65-33) merged in. Levels 1-12
-pass the compiler's source, BossDef, mask and W2 checks. REV-M7-05's
-side-clamp model now runs the mirrored track only on mirrored waves; region
-4's flank lines are unmirrored. It found one real defect: on L10-12 the
-piston's unmirrored member refused a steer at HPOS 48. The piston's spreading
-drop is now 20 frames, not 16. The build asserts that both LIFE holes
-(`$A817-$A87F`, `$A998-$A9FF`) carry the kernel's bytes in every level image,
-and that no boss link resolves a symbol into hole B. Byte gates are unchanged:
-212 sectors, images 2,048/2,048 B, slots C/D/E 2,045/2,048, 1,791/1,792 and
-575/576 B. Full `npm test` gives A2/B0/C0.
+Branch `fix/m7-r1-budget` on `integration/m7` (VS65-37: `feat/m7-region4`
+with `fix/m7-review-tooling` and `feat/light-quads-columns` merged in, the
+REV-M7-05 piston fix of 20 frames on L10-12). Owner decision 2026-11-21:
+options (b) and (c) for VS65-37's L8 missed frame.
 
-DMA-on PAL, natural NORMAL to the summary: peaks are L1 31,367, L2 32,121,
-L3 31,861, L4 32,051, L5 31,731, L6 31,973, L7 32,171, L9 32,291, L10 31,654,
-L11 31,602 and L12 32,155. **L8 misses one frame (65,807, frame 3799).** The
-elite admits a Heavy formation and a Light of a new look on the same frame,
-with the capsule falling. R1's Light tick adds about 4,000 pre-fence cycles
-on that frame. See [diagnostics](diagnostics/m7-integration-l8-miss/README.md).
-L1 s2 Wingman 31,037 / 31,106, four-Light EASY 31,801, Spread 31,546,
-capital-960 brake 31,863. Boss loads 325-344 host frames. Real-SIO cold
-frontend 1,397/1,402. **NEXT TASK: owner decision on the L8 fence (content,
-admission policy, R1 Light tick, or hold R1), then owner smoke.**
+- **(b) admission policy.** No Light is admitted, and no Light look
+  installed, on the frame a Heavy formation is admitted. The formation's
+  escort is latched in `light_escort_next` (`$9FDD`) and admitted by the
+  next frame's stepper; a Light wave armed after the Heavy on the same frame
+  waits one frame too. L8 frame 3799 drops from 25,066 to 20,620 pre-fence
+  cycles; Spread's binding frame (a Heavy + escort admission) from 23,686 to
+  20,403.
+- **(c) R1's Light tick.** The resolver's code filter sends codes without bit
+  5 (the capital hull, hostile shots) out in 18 cycles, not 38. The quad
+  shifter runs after the ticks and skips a look-install frame (-308 cycles
+  there, +8 on every Light frame). Byte- and pin-neutral in the kernel body.
+
+Bytes: 212 sectors; the Light record is 1,003/1,003 B packed (8 sectors, no
+slack left); composite end `$3A91`, 111 B before PMG RAM; window C half
+2,463 B (1,121 free); images 2,048/2,048 B; slots C/D/E unchanged; LIFE holes
+A/B checked in all five play images. Full `npm test` A2/B0/C0.
+
+DMA-on PAL, natural NORMAL to the summary, 0 misses on every level: peaks
+L1 31,361, L2 32,120, L3 31,852, L4 32,054, L5 31,731, L6 31,976, L7 32,171,
+L8 32,400, L9 32,389, L10 31,830, L11 31,776, L12 31,569; worst fence margin
+2,065 (L3), L8 3,860 (was 357), L9 4,115 (was 821). L7 and L9-L12 were
+measured in segments under host load (an observer head frame-identical to
+the route, then natural tails from later sectors); L12's last ~3,500 boss
+frames before the finale's summary were not measured. Boss loads 325-344
+host frames. L1 s2 Wingman 31,061 / 31,097, four-Light EASY 31,801, Spread
+31,551, capital-960 brake 31,860. Real-SIO cold frontend 1,397/1,402.
+See [diagnostics](diagnostics/m7-integration-l8-miss/README.md). Play ATRs
+are under `build/play/vs65-38/`. **NEXT TASK: owner smoke, then merge.**
 
 ### M7 region 4 (levels 10-12) — OWNER-SMOKE CANDIDATE
 

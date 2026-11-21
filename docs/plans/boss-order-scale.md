@@ -13,6 +13,20 @@ figures and the smoke ATRs are in `docs/STATUS.md` (feat/boss-order-scale) and
 (`--boss-proposal`), the bosses' own data is unchanged. Evidence not
 regenerated (Phase B).
 
+> **2026-11-21 — curve re-keyed per (boss, tier) (VS65-42, M8 T2).** Since the
+> 2026-11-19 rotation every boss meets every tier, so the per-region curve
+> below (§6) is history. `scripts/measure-boss-curve.mjs` now measures the 12
+> campaign levels (one (boss, tier) each) through `--campaign-start=N:sector=M`
+> from three arrival states (capital, post-capital SPACE, sector before the
+> boss; levels 1-3 the elite before the capital), and hashes only the boss data
+> (`order.json`, the modules, `bossTiers`, each level's `bossDef`).
+> `tests/boss-order-scale.test.mjs` holds the owner-approved targets of
+> [m8-balance §4.1](m8-balance.md#41-boss-fight-length-per-boss-tier): tier 2
+> MEDIUM 92 / 102 / 112 / 122 s (§AH), tier 1 × 0.65, tier 3 × 1.15, EASY × 0.8,
+> HARD × 1.25, ±10 % a cell. `docs/boss-curve.json` was regenerated on unchanged
+> data (216 replays): 20 of 36 cells miss, and the danger order fails on tier 1.
+> Both are recorded for T3 in `docs/recorded-test-failures.json`.
+
 Labels: **M** measured on the Atari800 trace harness (debug routes, focused
 `--hit-trace` runs, one replay per cell); **M-N** the 6502 harness on the
 production main loop; **IC** instruction count; **EST** an estimate with its

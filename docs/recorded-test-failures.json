@@ -40,13 +40,23 @@
     },
     {
       "file": "tests/boss-order-scale.test.mjs",
-      "test": "the fight's length meets the owner's targets in every region and difficulty, and rises at every step",
+      "test": "the fight's length meets the owner's target in every (boss, tier) and difficulty, and rises at every step",
       "class": "C",
       "group": "M8",
-      "first_failing_assertion": "tests/boss-order-scale.test.mjs:86",
-      "first_failing_message": "region 3 L7-8 E: 104.3 s, target 90 +- 8",
-      "reason": "Fresh 108-replay curve exposes a pre-existing balance-target mismatch: Spine EASY calibrated104.3 versus89.6±8. Unchanged main export reproduces the exact same assertion with this fresh curve; game sources/data are unchanged by the milestone. No balance tuning authorized in this verification task.",
-      "cleared_by": "M8 balance review; docs/balance-backlog.md and docs/diagnostics/v040-milestone/debt-audit.md"
+      "first_failing_assertion": "tests/boss-order-scale.test.mjs:101",
+      "first_failing_message": "L1 breaker tier 1 E: 38.7 s, target 47.8 +- 4.8",
+      "reason": "VS65-42 (M8 T2) re-keyed the test and docs/boss-curve.json to the owner's per-(boss, tier) targets (m8-balance §4.1, answers of 2026-11-21) on the 12 campaign levels, on unchanged game data; the old region-cell entry (line 86, 'region 3 L7-8 E: 104.3 s, target 90 +- 8') moved here deliberately. 20 of 36 cells miss +-10 %: tier 1 short (L1 -19..-31 %), Citadel and Spine long at tiers 2-3 (L10 +38..+45 %). Balance data, not a defect in the tooling.",
+      "cleared_by": "M8 T3 (feat/m8-boss-tiers): bossTiers.hpPercent and per-level bossDef tuning; docs/plans/m8-balance.md §6 T3"
+    },
+    {
+      "file": "tests/boss-order-scale.test.mjs",
+      "test": "the danger rises in the order of the bosses within each tier (MEDIUM, the aiming bot); the Bastion the hardest, not a wall",
+      "class": "C",
+      "group": "M8",
+      "first_failing_assertion": "tests/boss-order-scale.test.mjs:143",
+      "first_failing_message": "L2 citadel tier 1 M: 16 hits a minute (boss 6.1), not above L1 breaker tier 1 M's 9.9 (boss 8.9)",
+      "reason": "VS65-42 (M8 T2) applies the danger rule ('the boss's own fire per minute rises in boss order on MEDIUM', m8-balance §4.1) to each tier's cells and anchors the Bastion's 17-21 hits a minute to tier 2, on unchanged game data. Measured: tier 1 Breaker 8.9 > Citadel 6.1 > Spine 2.3 (boss fire a minute); tier 3 Citadel 6.9 = Breaker 6.9; tier 2 rises, but the tier-2 Bastion takes 21.4 hits a minute. The old curve's cells passed; the new cells are a balance finding for T3.",
+      "cleared_by": "M8 T3 (feat/m8-boss-tiers), or an owner re-reading of the danger rule per tier; docs/plans/m8-balance.md §4.1"
     }
   ],
   "removed_2026_10_01": {

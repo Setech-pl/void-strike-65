@@ -182,7 +182,8 @@ test("the code window is declared, guarded and addressable by the build", () => 
   const kernel = manifest.lightKernel;
   // RE-PINNED VS65-33: LIFE and the region read left the composite for the
   // level image; the column rule's tail took 131 B of the room.
-  assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3a8b, 117]);
+  // RE-PINNED VS65-38 (owner decision c): light_update_end, +6 B in the tail.
+  assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3a91, 111]);
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, C half +26 B.
   assert.equal(window.address + window.directorHalfBytes, 47007);
   assert.equal(window.address + window.usedBytes, 47007);

@@ -880,7 +880,8 @@ test("L2 option A cross-link preserves MAIN/LIFE and checks fourteen sectors", (
   // behind the capital vector image, the composite 100 B shorter.
   assert.equal(kl.get("life_capsule_start"), 0xa817);
   assert.equal(kl.get("pause_frontend_marker_positions"), 0x39fe);
-  assert.equal(manifest.lightKernel.bytes,1096);
+  // RE-PINNED VS65-38 (owner decision c): the tail's light_update_end, +6 B.
+  assert.equal(manifest.lightKernel.bytes,1102);
   const good = new PokeyStub({respond:atrDevice()});
   const result = runReadRun(good,11);
   assert.equal(result.failed,false);

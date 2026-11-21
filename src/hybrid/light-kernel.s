@@ -61,6 +61,8 @@ LIGHT_BREAKUP_PENDING = 3
 ; enemy_light_hit's return: 1 lethal, spawn now; 2 lethal, breakup deferred.
 LIGHT_HIT_LETHAL_DEFER = 2
 LIGHT_GLYPH_BYTES = LIGHT_HEIGHT_SCANLINES*LIGHT_CELL_COUNT
+; VS65-38: the install's mark for light_update_end (bit 7 only).
+LIGHT_QUAD_INSTALLED = $80
 ; Light smoothing R1 (docs/plans/light-smoothing.md §5.1, owner decisions
 ; 2026-11-19): a slot whose top is 4 lines into a ring row straddles two rows
 ; and draws four cells from its pair's quad - the pair's art shifted down 4
@@ -90,6 +92,10 @@ LIGHT_RENDER_BOTTOM = ENTITY_GAMEPLAY_BOTTOM-8
 LIGHT_BACKING1 = LIGHT_BACKING0+1
 
 .assert LIGHT_GLYPH = 120, error, "Light glyphs must reuse the retired pickup bank"
+; VS65-38: the resolver's bit-5 test and the install's `and` rest on these.
+.assert (LIGHT_SCREEN_CODE & $07) = 0 && LIGHT_CODE_COUNT <= 8, error, "the install masks 2k out of the pair's code"
+.assert (LIGHT_SCREEN_CODE & LIGHT_QUAD_CODE_PAIR0 & LIGHT_QUAD_CODE_PAIR1 & LIGHT_QUAD_CODE_PAIR2 & $20) = $20, error, "every Light code must have bit 5 set"
+.assert ((LIGHT_QUAD_CODE_PAIR0 | LIGHT_QUAD_CODE_PAIR1 | LIGHT_QUAD_CODE_PAIR2) & $03) = 0, error, "a quad's four codes must share bit 5"
 .assert (LIGHT_SCREEN_CODE & (LIGHT_CELL_COUNT-1)) = 0, error, "an appearance pair must start on an even code"
 .assert LIGHT_SCREEN_CODE+LIGHT_CODE_COUNT <= $100, error, "the Light code range must fit the screen-code space"
 .assert (LIGHT_PROJECTILE_OWNER & FIGHTER_PROJECTILE_INTERCEPTOR_EMITTER_MASK) = 0, error, "Light shots are attributed to leader slot P1"
@@ -400,6 +406,9 @@ light_publish:
     ; The body is past a relative branch's reach (fix (a)), so it ends in a
     ; jump to the loop head.
     jmp @render_next
+    ; VS65-38: the byte light_update's head gave back, so its loops keep the
+    ; addresses R1 measured them at.
+    .res 1, $EA
 
 ; After entity/effect simulation, once per SLOT: C decides motion and fire,
 ; ASM performs the PairShot emission, the glyph install and the contact test.
@@ -412,15 +421,16 @@ light_publish:
 ; $80, the deferred breakup spawn, arrives with the token at step 4.
 light_update:
     jsr entity_effects_update
-    ; Light smoothing R1: one cell of a pending quad a frame, never on the
-    ; admission frame that asked for it (the install below runs after this).
-    jsr WEAPON_ROLES_LIGHT_QUAD
     ; The wave stepper AND the frame's slot limit: C derives how many slots
     ; these loops must walk, so an empty sector pays nothing for four of them.
     jsr ENEMY_LIGHT_WAVE
     lda LIGHT_SLOT_LIMIT
     bne :+
-    rts                          ; no slot occupied: the whole loop is skipped
+    ; No slot occupied: the whole loop is skipped, and nothing installs.
+    ; Light smoothing R1: one cell of a pending quad a frame. VS65-38 (owner
+    ; decision 2026-11-21, option c): it runs after the ticks now
+    ; (light_update_end), so it can skip a frame whose tick installed a look.
+    jmp WEAPON_ROLES_LIGHT_QUAD
 :
     sec
     sbc #$01
@@ -513,7 +523,7 @@ light_update:
 @next:
     dec LIGHT_SLOT
     bpl :+
-    jmp light_columns            ; every tick done: the frame's column flags
+    jmp light_update_end         ; every tick done: the quad cell, the column flags
 :
     jmp @slot
 
@@ -546,8 +556,7 @@ light_update:
 @install:
     ldx LIGHT_SLOT
     lda LIGHT_CODE,x
-    sec
-    sbc #LIGHT_SCREEN_CODE       ; = 2k
+    and #$07                     ; = 2k: LIGHT_SCREEN_CODE's low three bits are 0
     ; R1: the pair's quad shows the old look now. It draws on cell
     ; boundaries until the generator has shifted the new one, from next frame.
     tax
@@ -555,13 +564,14 @@ light_update:
     tay                          ; Y = k, the pair
     lda #$00
     sta LIGHT_QUAD,x
+    ; VS65-38: wakes the shifter, which light_update_end skips this frame.
+    lda #LIGHT_QUAD_INSTALLED
     sta LIGHT_QUAD_IDLE
     txa
     asl
     asl
-    asl                          ; = 16k, the pair's offset past pair 0
+    asl                          ; = 16k, the pair's offset past pair 0; C = 0
     sta LIGHT_CELL_END
-    clc
     adc #(LIGHT_GLYPH_BYTES-1)
     tax                          ; X = the pair's last byte
     ; One BELOW the pair's first byte, so the test is bne and not bcs: at
@@ -585,8 +595,7 @@ light_update:
 ; byte 16*slot+15 counted from one look BELOW the page - slot 1 copies bytes
 ; 15..0, slot 2 31..16, slot 3 47..32.
 @level_look:
-    ora #(LIGHT_GLYPH_BYTES-1)
-    and #$7F                     ; = 16*slot + 15
+    eor #($80|(LIGHT_GLYPH_BYTES-1)) ; = 16*slot + 15: the key's low nibble is 0
     tay
 @level_glyph:
     lda LEVEL_PAYLOAD_APPEARANCE-LIGHT_GLYPH_BYTES,y
@@ -598,12 +607,15 @@ light_update:
     jmp @alive
 
 ; VS65-33: light_top and light_cell_resolve_sanitized moved to the
-; composite's tail for the column rule's render bytes; these keep the Light
-; resolver below, and every pinned segment behind the kernel, where R1 had them.
-    .res 3, $EA
+; composite's tail for the column rule's render bytes. VS65-38 spent the three
+; pad bytes that followed, and the two the install above gave back, on the
+; resolver's bit-5 test: every pinned segment behind the kernel stays put.
 
 ; Effects: the existing debris resolver, then the Light resolver below.
+; VS65-38: its first byte, the JSR opcode $20, is also the resolver's bit-5
+; mask (LIGHT_CODE_BIT5).
 light_backing:
+LIGHT_CODE_BIT5 = light_backing
     jsr resolve_effect_backing_below_interactive_debris
     jmp light_cell_resolve
 
@@ -637,8 +649,16 @@ light_cell_resolve:
     ; too. Below the lowest is still the common case, one compare as before.
     cmp #LIGHT_QUAD_CODE_LOWEST
     bcs :+
+@out:
     rts                          ; below the Light codes: the common case
 :
+    ; VS65-38 (owner decision 2026-11-21, option c): every Light code, pair or
+    ; quad, flashing or not, has bit 5 set; the capital hull's ($40-$5F,
+    ; $C0-$DF) and the hostile shots' $DA-$DF do not. They leave here in 18
+    ; cycles, not 38 (tests/light-resolver-filter.test.mjs). A code with bit 5
+    ; set pays 6 more on its way to the exact test below.
+    bit LIGHT_CODE_BIT5
+    beq @out
     pha
     and #$7F                     ; bit 7 aside - the hit flash clears it
     cmp #(LIGHT_SCREEN_CODE & $7F)
@@ -770,13 +790,15 @@ light_spawn_breakup:
 
 ; Debris capture: near-star sanitising (as before), then the Light resolver.
 ; In the composite's tail since VS65-33; the vector table reaches it.
+; VS65-38: the near star becomes space by one shift, and space resolves to
+; itself (below LIGHT_QUAD_CODE_LOWEST): two bytes for light_update_end.
+.assert STAR_NEAR_POINT = 1 && CH_SPACE = 0, error, "the sanitising shift turns the near star into space"
 light_cell_resolve_sanitized:
     cmp #STAR_NEAR_POINT
-    beq :+
-    jmp light_cell_resolve
+    bne :+
+    lsr
 :
-    lda #CH_SPACE
-    rts
+    jmp light_cell_resolve
 
 ; C=0 on return; A is the drawn top scanline of the slot in LIGHT_SLOT (owner
 ; D2): 4 lines into its upper row when the last publication drew its quad -
@@ -808,6 +830,20 @@ light_top:
 ; each live slot's LIGHT_COLUMN on its turn; the render reads it. Entered from
 ; light_update with LIGHT_SLOT_LIMIT >= 1.
 LIGHT_COLUMN_LINES = 16
+; VS65-38 (owner decision 2026-11-21, option c): light_update's end, entered
+; with LIGHT_SLOT_LIMIT >= 1 once every tick is done. The quad shifter runs
+; here, after the ticks, and not on a frame whose tick installed a look: the
+; install wrote LIGHT_QUAD_INSTALLED, which the shift turns back into 0 (look
+; for work) for the next frame. It skipped only work a later frame does: the
+; install's own pair waits for the next frame as before (plan §4.3), another
+; pair's pending cell one frame longer. An idle shifter's 1 doubles each
+; frame and comes round to 0 after eight: one empty rescan, nothing skipped
+; that was due. Cost: 8 cycles a Light frame; a look-install frame saves a
+; pending cell's 308.
+light_update_end:
+    asl LIGHT_QUAD_IDLE
+    bcs light_columns            ; an install this frame
+    jsr WEAPON_ROLES_LIGHT_QUAD
 light_columns:
     ldx LIGHT_SLOT_LIMIT
 @slot:

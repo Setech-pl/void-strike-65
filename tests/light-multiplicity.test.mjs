@@ -138,6 +138,15 @@ function armCoincidence(m, count) {
   // serialised frame 6,497 vs 6,494 - and the threshold stays 300.
   const pair = (m.memory[L("light_code") + 1] - 0xf8) >> 1;
   m.memory[L("_light_appearance_installed") + pair] = 0xff;
+  // RE-POINTED VS65-38 (owner decision c): an install frame now skips R1's
+  // quad shifter, so a quad left pending by populate() made the un-serialised
+  // arm 308 cycles cheaper than the serialised one for a reason that is not the
+  // token. Every quad ready and the shifter idle in both arms: the token alone.
+  const LIGHT_QUAD = 0x5b3a;                          // src/hybrid/weapon-roles-abi.inc
+  for (const [index, code] of [[0, 96], [2, 104], [4, 52]]) {
+    m.memory[LIGHT_QUAD + index] = code | 0x80;
+  }
+  m.memory[LIGHT_QUAD + 3] = 1;
 }
 
 function measure(count, budget) {

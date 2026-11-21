@@ -240,7 +240,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$3979-$39D9` | 97 B | segment | `DISK_GUARD` — the disk guard (audit-hardening): the run fold and check, every directory run's expected value, the disk's identity block; behind the Light kernel in its record | `resident` | build/light-kernel.map |
 | `$39DA-$39FD` | 36 B | segment | `CAPITAL_VECTOR_IMAGE` — the capital vector table's boot image, which the reader's capital restore copies back (moved from the reader by audit-hardening) | `resident` | build/light-kernel.map |
 | `$39FE-$3A07` | 10 B | segment | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM | `resident` | build/light-kernel.map |
-| `$3A08-$3A8A` | 131 B | segment | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule | `resident` | build/light-kernel.map |
+| `$3A08-$3A90` | 137 B | segment | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule | `resident` | build/light-kernel.map |
 | `$3B00-$418B` | 1,676 B | transient | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) | `boss-entry` | manifest `boss.banner` |
 | `$3B00-$3FFF` | 1,280 B | state | PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`) | `resident` | src/main.s `PMG_BASE` |
 | `$3C00-$3CC9` | 202 B | transient | expanded loader display list (202 B) | `loader` | src/main.s `LOADER_DISPLAY_LIST_ADDRESS` |
@@ -572,7 +572,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$3979-$39D9` | `resident` | `DISK_GUARD` — the disk guard (audit-hardening): the run fold and check, every directory run's expected value, the disk's identity block; behind the Light kernel in its record |
 | `$39DA-$39FD` | `resident` | `CAPITAL_VECTOR_IMAGE` — the capital vector table's boot image, which the reader's capital restore copies back (moved from the reader by audit-hardening) |
 | `$39FE-$3A07` | `resident` | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM |
-| `$3A08-$3A8A` | `resident` | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule |
+| `$3A08-$3A90` | `resident` | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule |
 | `$3B00-$3FFF` | `boss-entry` | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) |
 | `$3B00-$3FFF` | `resident` | PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`) |
 | `$3C00-$3CC9` | `loader` | expanded loader display list (202 B) |
@@ -1012,10 +1012,10 @@ By topic: level summary 96%, unclassified 4%.
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `light_publish` | `$36DC` | 287 B | 34.9% | Light enemies |
-| `light_update` | `$37FB` | 283 B | 34.4% | Light enemies |
+| `light_publish` | `$36DC` | 288 B | 35.0% | Light enemies |
+| `light_update` | `$37FC` | 277 B | 33.7% | Light enemies |
 | `light_shot` | `$3676` | 102 B | 12.4% | Light enemies |
-| `light_cell_resolve` | `$391C` | 93 B | 11.3% | Light enemies |
+| `light_cell_resolve` | `$3917` | 98 B | 11.9% | Light enemies |
 | `capital_vector_table` | `$3652` | 36 B | 4.4% | capital ship |
 | `light_kernel_vectors` | `$3643` | 15 B | 1.8% | Light enemies |
 | 1 smaller item | — | 6 B | 0.7% | — |

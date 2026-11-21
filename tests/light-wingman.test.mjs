@@ -177,7 +177,8 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   assert.ok(kernel.endExclusive <= 0x3b00, "Light must stop before PMG RAM");
   // L1-03: the complete composite left exactly 17 B before PMG RAM.
   // RE-PINNED VS65-33: 117 B, LIFE and the region read rode out to the level image.
-  assert.equal(kernel.freeBytes, 117);
+  // RE-PINNED VS65-38 (owner decision c): 111 B, light_update_end in the tail (+6 B).
+  assert.equal(kernel.freeBytes, 111);
   // The frozen five-entry vector table is main.s's only binding to the kernel.
   assert.deepEqual(Object.values(kernel.vectors),
     [0, 1, 2, 3, 4].map((index) => kernel.address + index * 3));

@@ -2359,7 +2359,9 @@ async function build() {
   const pauseFrontendMarkersAddress = 0x39fe;
   // VS65-33: the composite's end, pinned for main's boot check; it moves only
   // with the kernel link's last segment, and the build names the new value.
-  const lightKernelEndExclusive = 0x3a8b;
+  // VS65-38: +6 B, light_update_end (the quad shifter after the ticks) less
+  // the sanitising resolver's two.
+  const lightKernelEndExclusive = 0x3a91;
   const directorAbiInclude = renderDirectorAbiInclude(directorModule.labels, lightKernelAddress,
     pauseFrontendMarkersAddress, lightKernelEndExclusive);
   // Parallel fixture readers must see a complete ABI, including SCORE_BCD.

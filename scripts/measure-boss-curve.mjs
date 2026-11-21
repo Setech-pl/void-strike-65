@@ -5,7 +5,7 @@
 // as evidence, docs/boss-curve.json, which tests/boss-order-scale.test.mjs
 // holds to the owner's targets.
 //
-//   node scripts/measure-boss-curve.mjs --run [--jobs=10] [--level=N[,M]] [--only=<route>] [--budget=S]
+//   node scripts/measure-boss-curve.mjs --run [--jobs=10] [--level=N[,M]] [--only=<route>[,<route>]] [--budget=S] [--reuse-builds]
 //   node scripts/measure-boss-curve.mjs --report [--write]   the table (and docs/boss-curve.json)
 //
 // A cell is a campaign level (owner decision 2026-11-19: level N meets boss
@@ -28,8 +28,8 @@
 // Comment keys ("_...") are not inputs.
 // --run resumes: a session already measured on the same data (its route's
 // stamp, the shown boss's data) is kept; --fresh measures everything again.
-// --budget=S launches no session after S seconds (the batch's own timeout
-// takes the rest); SIGTERM stops the sessions it started.
+// --budget=S launches no session S seconds after the first (the batch's own
+// timeout takes the rest); SIGTERM stops the sessions it started.
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -93,6 +93,27 @@ function routeStamp(cell, start) {
   }
   return hash.update(`${cell.level}:${start}`).digest("hex");
 }
+// The one clause failure the curve sets aside (VS65-42, MEASURED on L7 EASY):
+// a bot that takes an extra life on the road shows it in the HUD's lives cell
+// (cell 1), the replay's lives hold (holdPlayerLives, a host RAM write, never
+// the game's) puts the count back without a redraw, and the boss install
+// redraws the cell from RAM - so the boss-entry HUD clause sees cell 1 fall
+// from the HUD's count to the held one. Set aside only when the CSV shows that
+// top-up before the entry and the cell went from the raised count to the held.
+function livesHoldArtifact(route, id, message) {
+  const entryHud = /HUD changed across the boss entry at frame (\d+): cells 1$/.exec(message);
+  if (entryHud === null) return false;
+  const [header, ...lines] = fs.readFileSync(path.join(OUT, route, `${id}.csv`), "utf8").trim().split("\n");
+  const keys = header.split(",");
+  const rows = lines.map((line) => Object.fromEntries(line.split(",").map((v, i) => [keys[i], v])));
+  const entry = rows.find((r) => r.boss_entry === "1");
+  if (entry === undefined || entry.frame !== entryHud[1]) return false;
+  const raised = rows.filter((r) => Number(r.frame) < Number(entry.frame) &&
+    Number(r.player_lives_after) > Number(r.player_lives)).map((r) => Number(r.player_lives_after));
+  const cell = (hud) => Number.parseInt(hud.slice(2, 4), 16) - 0x10;
+  return raised.length > 0 && cell(entry.hud_entry_before) === Math.max(...raised) &&
+    cell(entry.hud_entry_after) === Number(entry.player_lives);
+}
 const measured = (route, id) => {
   const log = path.join(OUT, route, `${id}.log`);
   const report = path.join(OUT, route, `${id}-focused-run.json`);
@@ -103,8 +124,10 @@ const measured = (route, id) => {
   if (!fs.existsSync(atr) || value.artifact_sha256?.["void-strike-65.atr"]?.sha256 !==
     crypto.createHash("sha256").update(fs.readFileSync(atr)).digest("hex")) return false;
   const logText = fs.readFileSync(log, "utf8");
-  return value.passed === true && logText.includes("Focused report:") &&
-    !logText.includes("CLAUSE FAILURE") &&
+  const failures = value.behavioural_clause_failures ?? [];
+  const clean = value.passed === true && !logText.includes("CLAUSE FAILURE");
+  return (clean || (value.acceptance?.passed === true && failures.length > 0 &&
+      failures.every((f) => livesHoldArtifact(route, id, f.message)))) && logText.includes("Focused report:") &&
     value.sessions.some((s) => s.level_summary?.level_end_summary &&
       s.boss_transitions?.some((r) => r.stage === "defeat" && r.phase === 2) &&
       s.boss_transitions?.some((r) => r.stage === "handoff"));
@@ -115,10 +138,9 @@ async function runAll() {
   const only = args.get("only");
   const levels = args.has("level") ? String(args.get("level")).split(",").map(Number) : null;
   const budget = args.has("budget") ? Number(args.get("budget")) * 1000 : Infinity;
-  const began = Date.now();
   if (args.get("fresh")) fs.rmSync(OUT, { recursive: true, force: true });
   const all = CELLS.flatMap((cell) => cell.starts.map((start) => ({ cell, start, route: routeName(cell, start) })))
-    .filter((b) => (only === undefined || b.route === only) && (levels === null || levels.includes(b.cell.level)));
+    .filter((b) => (only === undefined || String(only).split(",").includes(b.route)) && (levels === null || levels.includes(b.cell.level)));
   // A route measured on other data starts again.
   for (const { cell, start, route } of all) {
     const stamp = path.join(OUT, route, "stamp");
@@ -141,9 +163,12 @@ async function runAll() {
     child.on("exit", () => children.delete(child));
     return child;
   };
-  // The builds, a few at a time.
-  for (let i = 0; i < builds.length; i += 4) {
-    await Promise.all(builds.slice(i, i + 4).map(({ cell, start }) => new Promise((resolve, reject) => {
+  // The builds, a few at a time (--reuse-builds keeps a route's built ATR; its
+  // replays stay bound to that ATR's SHA-256).
+  const toBuild = builds.filter(({ route }) => !args.get("reuse-builds") ||
+    !fs.existsSync(path.join(root, "build", route, "void-strike-65.atr")));
+  for (let i = 0; i < toBuild.length; i += 4) {
+    await Promise.all(toBuild.slice(i, i + 4).map(({ cell, start }) => new Promise((resolve, reject) => {
       const child = run(["scripts/build.mjs", `--campaign-start=${cell.level}:sector=${start}`, "--quiet"], { stdio: "ignore" });
       child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`build level ${cell.level} s${start}: ${code}`))));
     })));
@@ -157,9 +182,10 @@ async function runAll() {
     .sort((a, b) => Number(b.id.at(-1)) - Number(a.id.at(-1)) || a.cell.starts.indexOf(a.start) - b.cell.starts.indexOf(b.start) ||
       b.cell.level - a.cell.level);
   let next = 0, done = 0, failed = 0, launched = 0;
+  const launchedFrom = Date.now();
   await new Promise((resolve) => {
     const launch = () => {
-      if (next >= sessions.length || Date.now() - began > budget) { if (done === launched) resolve(); return; }
+      if (next >= sessions.length || Date.now() - launchedFrom > budget) { if (done === launched) resolve(); return; }
       const { route, id } = sessions[next++];
       launched += 1;
       const dir = path.join(root, "build", route, "runtime-wall-trace");
@@ -175,14 +201,14 @@ async function runAll() {
           fs.copyFileSync(path.join(dir, f), path.join(keep, f));
         }
         done += 1;
-        if (code !== 0) failed += 1;
-        console.log(`${done}/${sessions.length} ${route} ${id} exit ${code} (${Math.round((Date.now() - began) / 1000)} s)`);
+        if (!measured(route, id)) failed += 1;
+        console.log(`${done}/${sessions.length} ${route} ${id} exit ${code} (${Math.round((Date.now() - launchedFrom) / 1000)} s)`);
         launch();
       });
     };
     for (let j = 0; j < jobs; j += 1) launch();
   });
-  console.log(`done: ${done} of ${sessions.length} sessions, ${failed} exited non-zero`);
+  console.log(`done: ${done} of ${sessions.length} sessions, ${failed} not measured`);
   if (failed) throw new Error(`${failed} curve replays failed; resume --run after repairing the cause`);
 }
 

@@ -225,7 +225,7 @@ test("the window pays the entry's resident half inside the plan's S3 figure, and
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623. Still no byte of the boss.
   // L1: menu data leaves boot; compressed padding restores gameplay addresses.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12868);
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12871); // VS65-50: the critic round-0 art and menu bytes pack 3 B longer
   assert.ok(manifest.boss.reservedSectors.code[0] > manifest.transportCapacity.initialBootSectors,
     "boss code starts after the initial block");
 });

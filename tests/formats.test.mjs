@@ -125,7 +125,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20544,21272,23849,24080,728,231]); // Initials save 11 packed bytes; dock staging stays fixed.
+  ], [20547,21272,23849,24080,725,231]); // Initials save 11 packed bytes; dock staging stays fixed. VS65-50: sources end 3 B later (critic round-0 art)
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.

@@ -16,7 +16,9 @@
 // A shot's frame is chosen from those records after the run: the first frame
 // where its READY condition holds (an enemy formation fully in, the boss band
 // settled, the banner's bar full, PRESS FIRE drawn ...), never a fixed frame
-// number or a timeout. A condition that never holds fails the capture.
+// number or a timeout. A condition that never holds fails the capture, and so
+// does a sequence whose last frame comes before its `through` condition (the
+// scene's end: the BROADSIDE's impact, the break-up's last frame).
 //
 // The route stage keeps only the chosen frames (build/critic/<route>/); the
 // assemble stage writes <out>/: stills/ and seq/ at x3 nearest neighbour
@@ -60,6 +62,9 @@ export function loadPoses(file = POSES_PATH) {
     invariant(plan.routes[pose.route] !== undefined, `pose ${pose.name}: no route ${pose.route}`);
     invariant(typeof pose.look === "string" && pose.look.length > 0, `pose ${pose.name}: no look`);
     invariant(pose.ready?.source === "rows" || pose.ready?.source === "vbl", `pose ${pose.name}: ready.source`);
+    invariant(pose.through === undefined || ["rows", "vbl"].includes(pose.through.source), `pose ${pose.name}: through.source`);
+    invariant(pose.each === undefined || (pose.each === "light-look" && pose.ready.source === "vbl" && pose.seq === undefined),
+      `pose ${pose.name}: each is "light-look", on a vbl READY, without seq`);
   }
   for (const [name, route] of Object.entries(plan.routes)) {
     invariant(/^\d+:\d+$/.test(route.start), `route ${name}: start must be N:M`);
@@ -96,10 +101,37 @@ const DERIVED = {
   // The lowest live member of the Heavy pair (the trace carries y for two).
   heavy_y: (r) => Math.max(-1, ...[0, 1].filter((i) => Number(r[`enemy_member${i}_state`]) === 1)
     .map((i) => Number(r[`enemy_y${i}`]))),
+  // The highest live member of the pair: >= 24 puts both fully under the top.
+  heavy_top: (r) => Math.min(256, ...[0, 1].filter((i) => Number(r[`enemy_member${i}_state`]) === 1)
+    .map((i) => Number(r[`enemy_y${i}`]))),
   capital_cells: (r) => Number(r.capital_visible_allied_cells) + Number(r.capital_visible_enemy_cells),
   boss_modules_live: (r) => Number(r.boss_alive).toString(2).replace(/0/g, "").length,
   broadside_live: (r) => [0, 1, 2].filter((i) => Number(r[`broad${i}_state`]) !== 0).length,
+  broadside_flying: (r) => [0, 1, 2].filter((i) => Number(r[`broad${i}_state`]) === 2).length,
+  // Owner 1 is the enemy hull's turret (it fires right to left).
+  broadside_hostile_impact: (r) => [0, 1, 2].filter((i) => Number(r[`broad${i}_state`]) === 3 &&
+    Number(r[`broad${i}_owner`]) === 1).length,
 };
+
+// The Light kernel's per-slot pair code and screen pointer and each pair's
+// look (src/c/lifecycle.c: a pair's code is LIGHT_SCREEN_CODE + 2 x pair, its
+// look light_pair_key[pair]). A look is on screen when a slot drawn with its
+// pair has a screen pointer.
+const LIGHT_SCREEN_CODE = 0xf8;
+export const LIGHT_LOOK_PEEKS = [
+  ...[0, 1, 2, 3].map((i) => `_light_code+${i}`),
+  ...[0, 1, 2, 3].map((i) => `_light_screen_hi+${i}`),
+  ...[0, 1, 2].map((i) => `_light_pair_key+${i}`),
+];
+
+export function visibleLooks(record) {
+  const looks = new Set();
+  for (let slot = 0; slot < 4; slot += 1) {
+    const pair = (record[`_light_code+${slot}`] - LIGHT_SCREEN_CODE) & 0xff;
+    if (record[`_light_screen_hi+${slot}`] !== 0 && pair % 2 === 0 && pair < 6) looks.add(record[`_light_pair_key+${pair / 2}`]);
+  }
+  return looks;
+}
 
 export function column(row, name) {
   if (DERIVED[name]) return DERIVED[name](row);
@@ -170,7 +202,7 @@ export function resolveReady(ready, rows, vbl) {
     const hits = vbl.filter((r) => r.host > after && r.host < before &&
       (ready.pc === undefined || r.pcs.has(ready.pc)) &&
       Object.entries(ready.peek ?? {}).every(([name, value]) => r[name] === value));
-    const hit = hits[(ready.nth ?? 1) - 1];
+    const hit = ready.nth === "last" ? hits.at(-1) : hits[(ready.nth ?? 1) - 1];
     if (hit === undefined) return new Error(`no host frame with ${JSON.stringify(ready)}`);
     return hit.host + offset;
   }
@@ -209,6 +241,28 @@ export function shotHosts(pose, host) {
   const seq = pose.seq;
   if (seq === undefined) return [host];
   return Array.from({ length: seq.count }, (_, i) => host + (seq.start ?? 0) + i * seq.every);
+}
+
+// each: "light-look" - one frame per Light look the route shows: for every
+// look in order of its first appearance, the first host frame (inside
+// after/before) where it has been on screen `hold` blanks in a row, + offset.
+export function lookHosts(ready, rows, vbl) {
+  const at = anchors(rows, vbl);
+  const after = ready.after === undefined ? -Infinity : at[ready.after];
+  const before = ready.before === undefined ? Infinity : at[ready.before];
+  const hold = ready.hold ?? 1;
+  const runs = new Map();
+  const chosen = new Map();
+  for (const record of vbl) {
+    const looks = record.host > after && record.host < before ? visibleLooks(record) : new Set();
+    for (const look of [...runs.keys()]) if (!looks.has(look)) runs.delete(look);
+    for (const look of looks) {
+      runs.set(look, (runs.get(look) ?? 0) + 1);
+      if (runs.get(look) >= hold && !chosen.has(look)) chosen.set(look, record.host + (ready.offset ?? 0));
+    }
+  }
+  if (chosen.size === 0) return new Error(`no Light look on screen for ${hold} frames`);
+  return [...chosen.values()];
 }
 
 // --- Images ------------------------------------------------------------------
@@ -283,16 +337,25 @@ function labelsOf(variantDirectory, file) {
   return parseViceLabels(fs.readFileSync(path.join(variantDirectory, file), "utf8"));
 }
 
-// Every PC and RAM byte the route's poses name, resolved in its own build.
-export function routeProbes(plan, routeName, variantDirectory) {
+// Every PC and RAM byte (label or label+N) the route's poses name.
+export function probeSpec(plan, routeName) {
   const pcs = [];
   const peeks = ["game_state", "frontend_input_armed"];
   for (const pose of plan.poses.filter((p) => p.route === routeName)) {
-    if (pose.ready.pc !== undefined && !pcs.some((p) => p.name === pose.ready.pc)) {
-      pcs.push({ name: pose.ready.pc, file: pose.ready.lbl ?? "void-strike-65.lbl" });
+    for (const ready of [pose.ready, pose.through].filter(Boolean)) {
+      if (ready.pc !== undefined && !pcs.some((p) => p.name === ready.pc)) {
+        pcs.push({ name: ready.pc, file: ready.lbl ?? "void-strike-65.lbl" });
+      }
     }
+    if (pose.each === "light-look") peeks.push(...LIGHT_LOOK_PEEKS.filter((name) => !peeks.includes(name)));
   }
-  invariant(pcs.length <= 16, `route ${routeName}: more than 16 PCs`);
+  invariant(pcs.length <= 16 && peeks.length <= 16, `route ${routeName}: more than 16 PCs or peeks`);
+  return { pcs, peeks };
+}
+
+// The probes resolved in the route's own build.
+export function routeProbes(plan, routeName, variantDirectory) {
+  const { pcs, peeks } = probeSpec(plan, routeName);
   const main = labelsOf(variantDirectory, "void-strike-65.lbl");
   return {
     pcs: pcs.map((p) => {
@@ -301,19 +364,21 @@ export function routeProbes(plan, routeName, variantDirectory) {
       return { ...p, address };
     }),
     peeks: peeks.map((name) => {
-      const address = main.get(name);
-      invariant(Number.isInteger(address), `no label ${name}`);
-      return { name, address };
+      const [label, plus] = name.split("+");
+      const address = main.get(label);
+      invariant(Number.isInteger(address), `no label ${label}`);
+      return { name, address: address + Number(plus ?? 0) };
     }),
   };
 }
 
-// A route's run depends on its settings, its build and the trace header; the
-// choice of frames also on its poses, so a pose edit re-selects from the
-// frames kept (all of them after --keep-raw) without a new run.
+// A route's run depends on its settings, its build, the trace header and the
+// probes its poses need; the choice of frames also on its poses, so a pose
+// edit that needs no new probe re-selects from the frames kept (all of them
+// after --keep-raw) without a new run.
 export function routeKey(plan, routeName, atrBytes) {
   return sha256(JSON.stringify({ route: plan.routes[routeName], atr: sha256(atrBytes),
-    header: sha256(fs.readFileSync(HEADER)) }));
+    header: sha256(fs.readFileSync(HEADER)), probes: probeSpec(plan, routeName) }));
 }
 
 export const posesKey = (plan, routeName) => sha256(JSON.stringify(plan.poses.filter((p) => p.route === routeName)));
@@ -371,9 +436,10 @@ export function selectRoute(plan, routeName, directory, probes, rows, { keepRaw 
   const lastHost = vbl.at(-1)?.host ?? -1;
   const shots = {};
   for (const pose of plan.poses.filter((p) => p.route === routeName)) {
-    const host = resolveReady(pose.ready, rows, vbl);
-    invariant(!(host instanceof Error), `pose ${pose.name}: ${host?.message}`);
-    const hosts = shotHosts(pose, host);
+    const picked = pose.each === "light-look" ? lookHosts(pose.ready, rows, vbl) : resolveReady(pose.ready, rows, vbl);
+    invariant(!(picked instanceof Error), `pose ${pose.name}: ${picked?.message}`);
+    const host = Array.isArray(picked) ? picked[0] : picked;
+    const hosts = Array.isArray(picked) ? picked : shotHosts(pose, host);
     for (const h of hosts) {
       invariant(h >= 0 && h <= lastHost && fs.existsSync(rawFile(directory, h)),
         `pose ${pose.name}: host frame ${h} was not captured (route ended at ${lastHost})`);
@@ -381,6 +447,12 @@ export function selectRoute(plan, routeName, directory, probes, rows, { keepRaw 
     if (pose.until !== undefined) {
       const limit = anchors(rows, vbl)[pose.until];
       invariant(hosts.at(-1) < limit, `pose ${pose.name}: frames run past ${pose.until} (${limit}); see poses.json`);
+    }
+    // The scene's end must be inside the window: a sequence never stops early.
+    if (pose.through !== undefined) {
+      const end = resolveReady(pose.through, rows, vbl);
+      invariant(!(end instanceof Error), `pose ${pose.name}: through: ${end?.message}`);
+      invariant(hosts.at(-1) >= end, `pose ${pose.name}: frames end at ${hosts.at(-1)}, before the scene ends (${end}); see poses.json`);
     }
     const record = vbl.find((r) => r.host === host);
     shots[pose.name] = { ready: host, hosts, game_state: record?.game_state };
@@ -497,8 +569,9 @@ export function indexMarkdown(plan, records, files, commit) {
   ];
   plan.poses.forEach((pose, i) => {
     const shot = records[pose.route].shots[pose.name];
-    const frames = pose.seq === undefined ? `frame ${shot.ready} (t ${seconds(shot.ready)} s)`
-      : `${pose.seq.count} frames, every ${pose.seq.every}${pose.seq.every === 1 ? "" : " frames"}, from frame ${shot.hosts[0]}`;
+    const frames = pose.each !== undefined ? `${shot.hosts.length} frames, one per look: ${shot.hosts.join(", ")}`
+      : pose.seq === undefined ? `frame ${shot.ready} (t ${seconds(shot.ready)} s)`
+        : `${pose.seq.count} frames, every ${pose.seq.every}${pose.seq.every === 1 ? "" : " frames"}, from frame ${shot.hosts[0]}`;
     lines.push(`| ${i + 1} | ${pose.name} | ${pose.look} | ${frames} | ${files[pose.name].join(", ")} |`);
   });
   lines.push("");
@@ -515,7 +588,7 @@ function assemble(plan, records, out) {
     const shot = records[pose.route].shots[pose.name];
     const number = String(i + 1).padStart(2, "0");
     const raws = shot.hosts.map((h) => fs.readFileSync(rawFile(directory, h)));
-    if (pose.seq === undefined) {
+    if (pose.seq === undefined && pose.each === undefined) {
       const name = `stills/${number}-${pose.name}.png`;
       fs.writeFileSync(path.join(out, name), upscalePng(raws[0]));
       stills.push({ bytes: raws[0], caption: `${number} ${pose.name}` });

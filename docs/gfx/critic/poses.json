@@ -15,7 +15,7 @@
       "start": "2:2",
       "session": "observer",
       "policy": "sweep",
-      "fireDelay": 0,
+      "fireDelay": 4000,
       "difficulty": 1,
       "frames": 1200
     },
@@ -23,7 +23,7 @@
       "start": "5:2",
       "session": "observer",
       "policy": "sweep",
-      "fireDelay": 0,
+      "fireDelay": 4000,
       "difficulty": 1,
       "frames": 1200
     },
@@ -31,7 +31,7 @@
       "start": "7:2",
       "session": "observer",
       "policy": "sweep",
-      "fireDelay": 0,
+      "fireDelay": 4000,
       "difficulty": 1,
       "frames": 1200
     },
@@ -39,7 +39,7 @@
       "start": "10:2",
       "session": "observer",
       "policy": "sweep",
-      "fireDelay": 0,
+      "fireDelay": 4000,
       "difficulty": 1,
       "frames": 1200
     },
@@ -153,11 +153,17 @@
     },
     {
       "name": "hud",
-      "route": "opening",
-      "look": "level 1 starting: the player's ship at the bottom, the HUD line under the playfield (lives, weapon, VOID LANCE meter, score), the starfield",
+      "route": "boss-breaker",
+      "look": "the HUD line under the playfield in a boss fight with a weapon booster running: lives, hull, the booster's cells, the VOID LANCE meter and the score; the player's ship above it",
       "ready": {
         "source": "rows",
         "where": {
+          "boss_state": 1,
+          "boss_entry": 0,
+          "pickup_booster_state": [
+            ">",
+            0
+          ],
           "player_lifecycle": 0,
           "player_invulnerability": 0
         },
@@ -192,15 +198,18 @@
         "where": {
           "colpm1": 102,
           "live_heavy_formation": 1,
-          "heavy_y": [
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
             ">=",
             24
           ],
           "player_lifecycle": 0,
           "player_invulnerability": 0
         },
-        "hold": 4,
-        "select": "max:heavy_members_live"
+        "hold": 4
       }
     },
     {
@@ -228,15 +237,18 @@
         "where": {
           "colpm1": 104,
           "live_heavy_formation": 1,
-          "heavy_y": [
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
             ">=",
             24
           ],
           "player_lifecycle": 0,
           "player_invulnerability": 0
         },
-        "hold": 4,
-        "select": "max:heavy_members_live"
+        "hold": 4
       }
     },
     {
@@ -264,15 +276,18 @@
         "where": {
           "colpm1": 72,
           "live_heavy_formation": 1,
-          "heavy_y": [
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
             ">=",
             24
           ],
           "player_lifecycle": 0,
           "player_invulnerability": 0
         },
-        "hold": 4,
-        "select": "max:heavy_members_live"
+        "hold": 4
       }
     },
     {
@@ -300,15 +315,18 @@
         "where": {
           "colpm1": 70,
           "live_heavy_formation": 1,
-          "heavy_y": [
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
             ">=",
             24
           ],
           "player_lifecycle": 0,
           "player_invulnerability": 0
         },
-        "hold": 4,
-        "select": "max:heavy_members_live"
+        "hold": 4
       }
     },
     {
@@ -344,7 +362,7 @@
     {
       "name": "broadside",
       "route": "capital",
-      "look": "a capital ship's BROADSIDE: a turret fires across the corridor, its warning and its bolts",
+      "look": "a capital ship's BROADSIDE: a turret's warning at its muzzle, the bolt crossing the corridor and its impact; the first shot comes from the left hull, the next from the right",
       "ready": {
         "source": "rows",
         "where": {
@@ -356,8 +374,17 @@
         "offset": -1
       },
       "seq": {
-        "every": 2,
-        "count": 12
+        "every": 4,
+        "count": 27
+      },
+      "through": {
+        "source": "rows",
+        "where": {
+          "broadside_hostile_impact": [
+            ">=",
+            1
+          ]
+        }
       }
     },
     {
@@ -413,15 +440,22 @@
     {
       "name": "boss-death",
       "route": "boss-breaker",
-      "look": "the Blockade Breaker's destruction: the break-up and explosions after the last module falls",
+      "look": "the Blockade Breaker's destruction, from the last frame of the fight to the end of the break-up: the wreck held while the break-up is read from disk, then the break-up and explosions",
       "ready": {
         "source": "vbl",
         "anchor": "gameplay-end"
       },
       "seq": {
         "every": 4,
-        "count": 16
-      }
+        "count": 68
+      },
+      "through": {
+        "source": "vbl",
+        "pc": "death_frame_begin",
+        "lbl": "boss-death.lbl",
+        "nth": "last"
+      },
+      "until": "first:summary_fire_release"
     },
     {
       "name": "summary",
@@ -514,6 +548,50 @@
           "player_invulnerability": 0
         },
         "hold": 25
+      }
+    },
+    {
+      "name": "breaker-light-looks",
+      "route": "breaker-swarm",
+      "each": "light-look",
+      "look": "the Blockade Breaker region (levels 1-3): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    },
+    {
+      "name": "citadel-light-looks",
+      "route": "citadel-swarm",
+      "each": "light-look",
+      "look": "the Void Citadel region (levels 4-6): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    },
+    {
+      "name": "spine-light-looks",
+      "route": "spine-swarm",
+      "each": "light-look",
+      "look": "the Spine region (levels 7-9): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    },
+    {
+      "name": "bastion-light-looks",
+      "route": "bastion-swarm",
+      "each": "light-look",
+      "look": "the Bastion region (levels 10-12): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
       }
     }
   ]

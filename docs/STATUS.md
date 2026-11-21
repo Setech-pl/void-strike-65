@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-21 (M7 integration with the R1 budget fix: Heavy-frame Light deferral and R1 tick trims; no missed frame on L1-L12)
+Last update: 2026-11-21 (final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,41 +20,58 @@ the values below.
 
 ## Checkpoint
 
-### M7 integration with the R1 budget fix (VS65-38) — OWNER-SMOKE CANDIDATE
+### Final M7 integration (VS65-40) — OWNER-SMOKE CANDIDATE
 
-Branch `fix/m7-r1-budget` on `integration/m7` (VS65-37: `feat/m7-region4`
-with `fix/m7-review-tooling` and `feat/light-quads-columns` merged in, the
-REV-M7-05 piston fix of 20 frames on L10-12). Owner decision 2026-11-21:
-options (b) and (c) for VS65-37's L8 missed frame.
+Branch `integration/m7-final` on `fix/m7-r1-budget` (VS65-38, which carries
+`integration/m7`, VS65-37: regions 1-4, the review tooling, R1 with columns
+and the REV-M7-05 piston fix of 20 frames on L10-12). Merged on top, both
+without conflicts:
+
+- `fix/harness-finale` (VS65-39): the campaign harness follows the finale.
+  `campaign-win-12` ends at the menu after VICTORY, GAME OVER and the
+  initials; `CAMPAIGN_WIN_FRAMES` is 20,000 (`campaign-win-N` only); the
+  Spine VOID LANCE test runs as `tests/boss-region-3-lance-{a..f}.test.mjs`.
+- `docs/plan-m8` (VS65-41): [plans/m8-balance.md](plans/m8-balance.md), the
+  M8 balance plan. Its RE-MEASURE baseline is the table below.
+
+The play images are byte-identical to VS65-38's: the merges touch only the
+trace harness (`scripts/atari800-wall-trace.h`, `scripts/runtime-wall-trace.mjs`),
+`tests/` and `docs/plans/`.
+
+VS65-38's changes (owner decision 2026-11-21, options (b) and (c) for
+VS65-37's L8 missed frame) and its decisions stand:
 
 - **(b) admission policy.** No Light is admitted, and no Light look
   installed, on the frame a Heavy formation is admitted. The formation's
   escort is latched in `light_escort_next` (`$9FDD`) and admitted by the
   next frame's stepper; a Light wave armed after the Heavy on the same frame
-  waits one frame too. L8 frame 3799 drops from 25,066 to 20,620 pre-fence
-  cycles; Spread's binding frame (a Heavy + escort admission) from 23,686 to
-  20,403.
-- **(c) R1's Light tick.** The resolver's code filter sends codes without bit
-  5 (the capital hull, hostile shots) out in 18 cycles, not 38. The quad
-  shifter runs after the ticks and skips a look-install frame (-308 cycles
-  there, +8 on every Light frame). Byte- and pin-neutral in the kernel body.
+  waits one frame too. The stray `light_archetype[light_slot]` pre-store in
+  `encounter_light_admit` stays removed (it could write `$80F0` or a live
+  slot's record).
+- **(c) R1's Light tick.** The resolver's bit-5 code filter is kept: codes
+  without bit 5 (the capital hull, hostile shots) leave in 18 cycles, not
+  38; exact for all 256 codes and byte-neutral, though not measurable on the
+  native capital routes. The quad shifter runs after the ticks and skips a
+  look-install frame (-308 cycles there, +8 on every Light frame).
 
-Bytes: 212 sectors; the Light record is 1,003/1,003 B packed (8 sectors, no
-slack left); composite end `$3A91`, 111 B before PMG RAM; window C half
-2,463 B (1,121 free); images 2,048/2,048 B; slots C/D/E unchanged; LIFE holes
-A/B checked in all five play images. Full `npm test` A2/B0/C0.
+Bytes: 101 + 111 = 212 sectors; the Light record is 1,003/1,003 B packed
+(8 sectors, no slack left); composite end `$3A91`, 111 B before PMG RAM;
+window C half 2,463 B (1,121 free); images 2,048/2,048 B; slots C/D/E
+2,045/2,048, 1,791/1,792, 575/576 B; LIFE holes A/B (103/105, 67/104 B)
+checked in all five play images.
 
-DMA-on PAL, natural NORMAL to the summary, 0 misses on every level: peaks
-L1 31,361, L2 32,120, L3 31,852, L4 32,054, L5 31,731, L6 31,976, L7 32,171,
-L8 32,400, L9 32,389, L10 31,830, L11 31,776, L12 31,569; worst fence margin
-2,065 (L3), L8 3,860 (was 357), L9 4,115 (was 821). L7 and L9-L12 were
-measured in segments under host load (an observer head frame-identical to
-the route, then natural tails from later sectors); L12's last ~3,500 boss
-frames before the finale's summary were not measured. Boss loads 325-344
-host frames. L1 s2 Wingman 31,061 / 31,097, four-Light EASY 31,801, Spread
-31,551, capital-960 brake 31,860. Real-SIO cold frontend 1,397/1,402.
-See [diagnostics](diagnostics/m7-integration-l8-miss/README.md). Play ATRs
-are under `build/play/vs65-38/`. **NEXT TASK: owner smoke, then merge.**
+DMA-on PAL, natural NORMAL `campaign-win-N` from sector 0 to the summary,
+every level in one run, 0 misses and nothing over 32,568: peaks L1 31,361,
+L2 32,120, L3 31,852, L4 32,054, L5 31,731, L6 31,976, L7 32,171, L8 32,400,
+L9 32,389, L10 31,657, L11 31,607, L12 31,584; worst fence margin 2,065
+(L3), L8 3,860. L12 runs 13,018 frames through the whole boss fight,
+VICTORY, GAME OVER and the initials to the menu (boss-phase peak 29,880).
+Boss loads 325-344 host frames. L1 s2 Wingman 31,061 / 31,097, four-Light
+EASY 31,801, Spread 31,551, capital-960 brake 31,860. Real-SIO cold
+frontend 1,397/1,402. See
+[diagnostics](diagnostics/m7-integration-l8-miss/README.md). Play ATRs are
+under `build/play/vs65-40/`. **NEXT TASK:
+owner smoke, then merge; then M8 per the plan.**
 
 ### M7 region 4 (levels 10-12) — OWNER-SMOKE CANDIDATE
 
@@ -79,9 +96,9 @@ over 31,500); densest SPACE sectors EASY/HARD at most 31,391; capitals
 31,166. No misses or VBI/DLI anomalies. Boss loads are 340 / 344 / 344 host
 frames. Boot frontend 1,397/1,402 and real-SIO cold frontend pass on both play
 images. Every image is 2,048/2,048 B, and boot stays at 101 + 111 = 212
-sectors. Level 12's `campaign-win-12` replay reaches the summary, but its
-level-end clause fails because the finale returns to the menu (pre-existing on
-the base). Play ATRs are under `build/play/vs65-35/`. **NEXT TASK: owner smoke
+sectors. Since VS65-39 the harness follows the finale: `campaign-win-12` ends
+at the menu after VICTORY, GAME OVER and the initials (13,368 rows), and its
+clause passes. Play ATRs are under `build/play/vs65-35/`. **NEXT TASK: owner smoke
 of levels 10-12, the finale and a fresh START.**
 
 ### M7 region 3 (levels 7-9) — OWNER-SMOKE CANDIDATE
@@ -225,8 +242,8 @@ host frames for Breaker / Citadel / Spine / Bastion. Real-SIO cold frontend
 1,397/1,402. The CPU gate replay and the level-one tests keep level-01.json's
 own route (`build/level-1-reference.bin`). Two issues are pre-existing. The
 boot smoke's forced-restore session misses its 3,400-frame window. The
-`campaign-win-12` replay cannot end at level 12's summary because the
-finale follows it.
+`campaign-win-12` replay could not end at level 12's summary because the
+finale follows it (fixed by VS65-39).
 
 Play ATRs are under `build/play/vs65-25/`. **NEXT TASK: owner hardware smoke.**
 

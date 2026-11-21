@@ -451,7 +451,8 @@
       },
       "seq": {
         "every": 4,
-        "count": 68
+        "count": 68,
+        "start": 2
       },
       "through": {
         "source": "vbl",

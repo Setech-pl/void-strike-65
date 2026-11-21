@@ -39,7 +39,7 @@ them. 29 poses in 16 scenes (VS65-49 changed poses 03, 05, 07, 09, 11, 14 and 18
 | capital | `capital` (12, every 2nd), `broadside` (27, every 4th) | L1 s3 | the most capital-hull cells on screen; the first live BROADSIDE (-1, its warning), through the first enemy shell's impact |
 | asteroid and score capsule | `asteroid-bonus` (12, every 2nd) | L2 s1 (the asteroid opener) | an asteroid-bonus capsule live and past y 120 |
 | bosses x4 | `banner-*`, `boss-*` | L1 s5, L2 s6, L3 s5, L4 s7 | banner: the frame before the hand-over (picture and bar complete); boss: in the fight, intact, the ship steady, 25 frames after the entry |
-| boss death | `boss-death` (68, every 4th) | L1 s5, the level's natural replay | the first frame after the last gameplay frame, through the break-up engine's last frame (`death_frame_begin`) |
+| boss death | `boss-death` (68, every 4th) | L1 s5, the level's natural replay | from 2 frames after the last gameplay frame (the phase that samples the break-up's two-frame opening flash), through the break-up engine's last frame (`death_frame_begin`) |
 | summary | `summary` | same | the summary's FIRE poll has started (+2: PRESS FIRE drawn) |
 
 "L2 s3" is level 2, sector 3 counted from 1 (the build's `--campaign-start=2:sector=2`).

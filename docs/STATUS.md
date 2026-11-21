@@ -20,20 +20,24 @@ the values below.
 
 ## Checkpoint
 
-### Graphics critic loop (VS65-43) — tooling, owner review
+### Graphics critic loop (VS65-43, VS65-49) — tooling, owner review
 
-Branch `tools/gfx-critic` (on VS65-39). `node scripts/critic/capture.mjs
---out=<dir>` captures the fixed pose set of
-[gfx/critic/poses.json](gfx/critic/poses.json): 25 poses in 16 scenes (title,
-menu, HUD, explosion, each region's Heavy and Lights, capital and BROADSIDE,
-the asteroid run, the four boss banners and fights, the boss death, the
-summary) from 15 debug routes, one emulator run each, every frame chosen by a
-READY condition. The trace header has a new opt-in `dfcritic` observer, so
-every emulator copy needs `--prepare` once. Round 0 is in
-`~/Projects/cache/vs65/gfx-critic/round-0/` (153 files; two fresh runs
-byte-identical). Protocol and task templates: [gfx/critic/](gfx/critic/CRITIC.md).
-Game artifacts are byte-identical to the base. **NEXT TASK: the round-0
-critic ([critic-spec.md](gfx/critic/critic-spec.md)), then fixer tasks.**
+Branch `tools/gfx-critic-poses-r1` (VS65-49, on VS65-43's `tools/gfx-critic`).
+`node scripts/critic/capture.mjs --out=<dir>` captures the fixed pose set of
+[gfx/critic/poses.json](gfx/critic/poses.json): 29 poses in 16 scenes (title,
+menu, HUD, explosion, each region's Heavy pair, Lights and one frame per Light
+look, capital and BROADSIDE, the asteroid run, the four boss banners and
+fights, the boss death, the summary) from 15 debug routes, one emulator run
+each, every frame chosen by a READY condition; a sequence with a `through`
+condition fails the capture if it ends before its scene does. The trace
+header's opt-in `dfcritic` observer needs `--prepare` once per emulator copy.
+Round 0 (VS65-45 critic: FAIL) raised two blockers that were capture windows:
+the BROADSIDE pose ended in the first warning, the boss-death pose in the
+disk-read hold before the break-up. Both are fixed in round 0b
+(`~/Projects/cache/vs65/gfx-critic/round-0b/`, two fresh runs byte-identical);
+the hull panels blinking white are the engine banks' two-phase animation
+([CRITIC.md §6](gfx/critic/CRITIC.md)). Game artifacts are byte-identical to
+the base. **NEXT TASK: a new critic on round 0b, then fixer tasks.**
 
 ### M7 integration (VS65-37) — BLOCKED_PAL_FENCE_L8
 

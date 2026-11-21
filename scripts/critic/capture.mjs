@@ -104,6 +104,9 @@ const DERIVED = {
   // The highest live member of the pair: >= 24 puts both fully under the top.
   heavy_top: (r) => Math.min(256, ...[0, 1].filter((i) => Number(r[`enemy_member${i}_state`]) === 1)
     .map((i) => Number(r[`enemy_y${i}`]))),
+  // How far apart the pair's two bodies are (HPOS; 16 = touching), -1 unless both live.
+  heavy_gap: (r) => (Number(r.enemy_member0_state) === 1 && Number(r.enemy_member1_state) === 1
+    ? Math.abs(Number(r.enemy_x0) - Number(r.enemy_x1)) : -1),
   capital_cells: (r) => Number(r.capital_visible_allied_cells) + Number(r.capital_visible_enemy_cells),
   boss_modules_live: (r) => Number(r.boss_alive).toString(2).replace(/0/g, "").length,
   broadside_live: (r) => [0, 1, 2].filter((i) => Number(r[`broad${i}_state`]) !== 0).length,

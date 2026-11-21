@@ -102,6 +102,9 @@ test("VS65-49: the pair's top member, BROADSIDE phases and owners", () => {
     broad0_state: 2, broad0_owner: 0, broad1_state: 3, broad1_owner: 1, broad2_state: 3, broad2_owner: 0 });
   assert.equal(column(r, "heavy_top"), 26, "the higher of the two live members");
   assert.equal(column(row(0), "heavy_top"), 256, "no live member never passes a >= test by accident");
+  assert.equal(column(row(0, { enemy_member0_state: 1, enemy_member1_state: 1, enemy_x0: 100, enemy_x1: 118 }), "heavy_gap"), 18);
+  assert.equal(column(row(0, { enemy_member0_state: 1, enemy_x0: 100, enemy_x1: 140 }), "heavy_gap"), -1,
+    "a lone member has no gap");
   assert.equal(column(r, "broadside_live"), 3);
   assert.equal(column(r, "broadside_flying"), 1);
   assert.equal(column(r, "broadside_hostile_impact"), 1, "only the enemy hull's shell counts");

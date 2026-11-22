@@ -12,12 +12,12 @@ difficulty, / 50; `scripts/measure-boss-danger.mjs` `PLAIN_MAIN` /
 `AIM_MAIN` = 2.08 / 2.07 / 2.24 on EASY / MEDIUM / HARD). Raw seconds are the
 bot's own fight frames / 50.
 
-**To be re-measured.** VS65-38 (`fix/m7-r1-budget`, `190e874`: (b) no Light
-admission on a Heavy admission frame; (c) R1 Light-tick trims) is still
-running. It changes hit timing, so it moves every route that admits Lights:
-frame peaks, fence margins, frames over 31,500, bot route lengths, boss
-arrival states and fight clocks. Every **M-R1** figure below is marked
-RE-MEASURE. The first M8 task re-measures it on the integrated tree.
+**Re-measured (VS65-47, T1).** §3 now holds the integrated tree
+(`integration/m7-final` `b01e178`, VS65-38 in). Its source is
+[docs/m8-baseline.json](../m8-baseline.json) and the
+[baseline report](../diagnostics/m8-baseline/README.md): 36 natural routes,
+L1–L12 on E/M/H, 0 misses, nothing over 32,568. No **M-R1** figure remains in
+§3.
 
 ## 1. Goals
 
@@ -67,51 +67,68 @@ Rows come from `assets/levels/campaign-NN.json` (M, at `b75022e`). L2 also
 has the M6 opening asteroid tutorial in front. **No-kill** is the
 level-timeline probe's time before the boss: Lights fly their own paths and
 Heavies are killed on entry (M, VS65-28/30/32/35, pre-R1). **Bot route** is
-`campaign-win-N`, natural NORMAL, rows to the summary / 50 (M-R1, VS65-37;
-L12 from VS65-39, which counts to the menu, less about 255 finale frames,
-EST). **Bot at boss** is bot route to the boss's defeat minus the fight
-(M, VS65-35, pre-R1); L1–L9 are not measured.
+`campaign-win-N` from sector 0, rows to the summary / 50, on EASY / MEDIUM /
+HARD (M, VS65-47). **Bot at boss** is the same route's boss-entry row / 50
+(M, VS65-47). Each is one replay of the bot, held at 3 lives.
 
-| Lv | Boss, tier | Sectors (rows) | SPACE rows | Capital | Waves | No-kill to boss (s) | Bot at boss (s) | Bot route (s) |
+| Lv | Boss, tier | Sectors (rows) | SPACE rows | Capital | Waves | No-kill to boss (s) | Bot at boss E / M / H (s) | Bot route E / M / H (s) |
 | --: | --- | --- | --: | --: | --: | --: | --: | --: |
-| 1 | Breaker 1 | E272 E120 C S896 B | 1,288 | 480 | 8 | 74 | — | 77 |
-| 2 | Citadel 1 | (A) S704 E560 C S928 B | 2,192 | 480 | 12 | 94 | — | 124 |
-| 3 | Spine 1 | S1096 E640 C S1448 B | 3,184 | 480 | 15 | 111 | — | 139 |
-| 4 | Bastion 1 | S800 S1040 E600 C S1000 A B | 3,440 | 480 | 16 | 146 | — | 151 |
-| 5 | Breaker 2 | S1056 S1072 E760 C S1056 A B | 3,944 | 480 | 18 | 165 | — | 193 |
-| 6 | Citadel 2 | S1016 S1056 E760 C S1240 A B | 4,072 | 480 | 19 | 168 | — | 212 |
-| 7 | Spine 2 | S1064 S1080 E720 C S728 A B | 3,592 | 704 | 19 | 185 | — | 214 |
-| 8 | Bastion 2 | S1088 S864 E720 C E720 A B | 3,392 | 768 | 20 | 197 | — | 222 |
-| 9 | Breaker 3 | S1272 E720 E720 C S840 A B | 3,552 | 832 | 20 | 199 | — | 236 |
-| 10 | Citadel 3 | S832 S960 E720 C S720 A B | 3,232 | 864 | 19 | 179 | 159 | 234 |
-| 11 | Spine 3 | S1096 E720 E720 C S688 A B | 3,224 | 912 | 19 | 191 | 178 | 235 |
-| 12 | Bastion 3 | S1288 E720 E720 C E720 A B | 3,448 | 960 | 20 | 212 | 195 | ≈262 |
+| 1 | Breaker 1 | E272 E120 C S896 B | 1,288 | 480 | 8 | 74 | 68 / 59 / 58 | 86 / 77 / 83 |
+| 2 | Citadel 1 | (A) S704 E560 C S928 B | 2,192 | 480 | 12 | 94 | 95 / 97 / 95 | 121 / 124 / 128 |
+| 3 | Spine 1 | S1096 E640 C S1448 B | 3,184 | 480 | 15 | 111 | 125 / 118 / 111 | 147 / 139 / 140 |
+| 4 | Bastion 1 | S800 S1040 E600 C S1000 A B | 3,440 | 480 | 16 | 146 | 132 / 125 / 111 | 159 / 151 / 150 |
+| 5 | Breaker 2 | S1056 S1072 E760 C S1056 A B | 3,944 | 480 | 18 | 165 | 149 / 143 / 132 | 186 / 193 / 186 |
+| 6 | Citadel 2 | S1016 S1056 E760 C S1240 A B | 4,072 | 480 | 19 | 168 | 158 / 155 / 145 | 205 / 212 / 216 |
+| 7 | Spine 2 | S1064 S1080 E720 C S728 A B | 3,592 | 704 | 19 | 185 | 164 / 155 / 148 | 202 / 214 / 221 |
+| 8 | Bastion 2 | S1088 S864 E720 C E720 A B | 3,392 | 768 | 20 | 197 | 187 / 162 / 153 | 233 / 222 / 225 |
+| 9 | Breaker 3 | S1272 E720 E720 C S840 A B | 3,552 | 832 | 20 | 199 | 189 / 178 / 166 | 236 / 236 / 231 |
+| 10 | Citadel 3 | S832 S960 E720 C S720 A B | 3,232 | 864 | 19 | 179 | 158 / 157 / 150 | 225 / 234 / 247 |
+| 11 | Spine 3 | S1096 E720 E720 C S688 A B | 3,224 | 912 | 19 | 191 | 192 / 177 / 164 | 251 / 235 / 268 |
+| 12 | Bastion 3 | S1288 E720 E720 C E720 A B | 3,448 | 960 | 20 | 212 | 223 / 189 / 178 | 279 / 260 / 262 |
 
 Swarms drain with about 30 % of their rows left when nothing is killed, on
 E/N/H (M, region reports). Row clocks are 2.5 / 2.22 / 2.0 frames a row on
-E/M/H (M, `level-N-timeline.json`). The bot's whole campaign is about
-38 min (sum of the bot routes, M-R1, RE-MEASURE). Its levels are uneven:
-+32 % no-kill from L3 to L4, +13 % from L4 to L5, then 165–212 s for L5–L12,
-with L10 shorter than L9.
+E/M/H (M, `level-N-timeline.json`). The bot's whole campaign is 38.8 /
+38.3 / 39.3 min on E/M/H (sum of the bot routes, M, VS65-47). Its levels are
+uneven: +32 % no-kill from L3 to L4, +13 % from L4 to L5, then 165–212 s for
+L5–L12, with L10 shorter than L9. The bot route steps +60 % from L1 to L2 and
++27 % from L4 to L5, while L9, L10 and L11 are all about 235 s. The bot
+reaches L10's boss 21 s before L9's, and the longer Citadel fight makes up
+the difference.
 
 ### 3.2 Boss fight lengths per (boss, tier)
 
-MEDIUM (PILOT), `boss-aim` bot. Raw seconds, then §AH seconds (raw × 2.07).
+MEDIUM (PILOT). Raw seconds, then §AH seconds (raw × 2.07). The curve rows
+are VS65-42's `docs/boss-curve.json` (now on this branch): the `boss-aim` bot,
+the mean of three starts before the boss sector. The natural-route rows are
+T1's single `campaign-win-N` replay. Its Spine cells (\*) fly
+`boss-aim-careful`, so their §AH is approximate.
 
 | Tier (levels) | HP E/M/H × module HP | Breaker | Citadel | Spine | Bastion | Source |
 | --- | --- | --: | --: | --: | --: | --- |
-| 1 (L1–4) | 0.5 / 0.5 / 0.75, outer gun pair off | 20.1 → **41.6** | 26.7 → **55.2** | 31.2 → **64.5** | 31.5 → **65.1** | M, m7-content §8 (placeholder road) |
-| 2 (L5–8) | 0.75 / 1 / 1.25 | not measured | not measured | not measured | not measured | — |
-| 3 (L9–12) | 1 / 1.25 / 1.5 | 57.4 → **118.7** | 74.4 → **153.8** | 72.2 → **149.3** | 69.7 → **144.1** | M, m7-content §8 |
-| 3, natural route | as above | — | 75 → 155 | 67 → 138 | 69 → 143 | M, VS65-35 (one replay each) |
+| 1 (L1–4) | 0.5 / 0.5 / 0.75, outer gun pair off | 19.9 → **41.1** | 26.2 → **54.1** | 24 → **49.6** | 27.4 → **56.7** | M, VS65-42 curve (3 starts) |
+| 1, natural route | as above | 18.2 → 37.7 | 27 → 55.7 | 21.8 → 45\* | 26.6 → 55 | M, VS65-47 (one replay) |
+| 2 (L5–8) | 0.75 / 1 / 1.25 | 44.7 → **92.3** | 57.8 → **119.4** | 57.3 → **118.4** | 59.8 → **123.7** | M, VS65-42 curve (3 starts) |
+| 2, natural route | as above | 49.6 → 102.5 | 57.6 → 119 | 59.1 → 122.2\* | 60.2 → 124.5 | M, VS65-47 (one replay) |
+| 3 (L9–12) | 1 / 1.25 / 1.5 | 52.3 → **108.1** | 78.3 → **161.8** | 75.1 → **155.2** | 71.6 → **148.1** | M, VS65-42 curve (3 starts) |
+| 3, natural route | as above | 57.5 → 118.9 | 77.2 → 159.7 | 58.1 → 120.1\* | 71.3 → 147.4 | M, VS65-47 (one replay) |
 
-Tier 2 has no measurement on the rotation. The nearest reference is the old
-per-region curve (`docs/boss-curve.json`, pre-rotation, HP × 1 on MEDIUM =
-tier 2's HP, but mixed laser tiers): Breaker 89.8 (laser tier 1), Citadel
-104.6 / 119.8 (laser 1 / 2), Spine 111.6 (laser 2), Bastion 120.6 (laser 4)
-§AH s. EASY and HARD per cell have not been measured on the rotation. In the
-old curve HARD runs 1.27–1.36 × MEDIUM, and STATUS notes "HARD is far longer
-than MEDIUM, for M8".
+EASY and HARD, §AH seconds, curve (3 starts) / natural route (one replay):
+
+| Tier | EASY Breaker | Citadel | Spine | Bastion | HARD Breaker | Citadel | Spine | Bastion |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: |
+| 1 | 38.7 / 37 | 54.3 / 54.8 | 44.7 / 45.4 | 56.4 / 56 | 51.7 / 57.1 | 79.1 / 75.2 | 81.7 / 64 | 86.9 / 87.2 |
+| 2 | 75.1 / 76.7 | 93.1 / 97.1 | 101.9 / 80.5 | 97 / 95.2 | 121.2 / 121.6 | 154.4 / 159.5 | 146.6 / 163.8 | 164.1 / 161.8 |
+| 3 | 85.8 / 97.7 | 133.2 / 139 | 116.2 / 121.4 | 118.2 / 116.9 | 134.3 / 145.4 | 212.3 / 216.9 | 175.7 / 231.5 | 193.2 / 186.4 |
+
+On the curve, H/M is 1.24–1.33 on tiers 2–3 except Spine tier 3 (1.13).
+On tier 1 it is 1.26–1.65, because HARD's tier 1 HP is 0.75, which is
+1.5 × MEDIUM's 0.5. E/M is 0.75–0.86 on tiers 2–3, and 0.90–1.00 on tier 1,
+where EASY and MEDIUM share HP 0.5. In-tier boss order breaks twice on
+MEDIUM: Spine tier 1 is shorter than Citadel tier 1, and Spine tier 3 is
+longer than Bastion tier 3 (curve). STATUS's "HARD is far longer than
+MEDIUM" holds most on tier 1, and on the natural route at L10 and L11
+(217 and 232 §AH s).
 
 Each boss gets the same bossDef on all 12 levels (bonus 2,000; `hpScale`
 0.75 / 1 / 1.25; laser damage 5 / 10 / 10, warning 40 / 32 / 25 frames,
@@ -121,27 +138,35 @@ tier 1), and the laser tier comes from the level number. Boss loads are
 Breaker 325, Citadel 340, Spine 344 and Bastion 344 host frames, against a
 bound of 350 (M).
 
-### 3.3 Peak frames per level (DMA-on PAL, natural NORMAL)
+### 3.3 Peak frames per level (DMA-on PAL, natural routes)
 
-M-R1 from VS65-37, all **RE-MEASURE after VS65-38**. The pre-R1 column is
-from the region branches (M, VS65-28/30/32/35).
+Natural routes from sector 0, M, VS65-47 (MEDIUM = VS65-40's figures, frame
+for frame). The pre-R1 column is from the region branches (M,
+VS65-28/30/32/35). E and H give peak / fence margin. All 36 routes have
+0 misses and nothing over 32,568.
 
-| Lv | Frames | Peak | > 31,500 | Fence margin | Boss-phase peak | Pre-R1 peak |
-| --: | --: | --: | --: | --: | --: | --: |
-| 1 | 3,866 | 31,367 | 0 | 3,069 | 30,011 | 30,681 |
-| 2 | 6,200 | 32,121 | 39 | 3,251 | 29,630 | 31,629 |
-| 3 | 6,965 | 31,861 | 42 | 2,143 | 30,115 | 31,641 |
-| 4 | 7,560 | 32,051 | 29 | 2,859 | 29,761 | 31,796 |
-| 5 | 9,636 | 31,731 | 12 | 2,473 | 30,062 | 31,734 |
-| 6 | 10,618 | 31,973 | 21 | 4,233 | 30,268 | 31,627 |
-| 7 | 10,719 | 32,171 | 58 | 2,895 | 31,002 | 31,746 |
-| 8 | 11,096 | **65,807 miss**; next 32,401 | 49 | **357** | 29,530 | 31,477 |
-| 9 | 11,775 | 32,291 | 53 | 821 | 29,922 | 31,639 |
-| 10 | 11,722 | 31,654 | 4 | 2,933 | 30,620 | 31,172 |
-| 11 | 11,764 | 31,602 | 8 | 4,455 | 30,224 | 31,307 |
-| 12 | 13,368 | 32,155 | 22 | 3,744 | 29,969 | 31,058 |
+| Lv | Frames | Peak | > 31,500 | Fence margin | Boss-phase peak | Pre-R1 peak | E peak / margin | H peak / margin |
+| --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| 1 | 3,866 | 31,361 | 0 | 3,247 | 30,011 | 30,681 | 31,790 / 4,093 | 31,645 / 4,223 |
+| 2 | 6,200 | 32,120 | 39 | 3,186 | 30,068 | 31,629 | 31,633 / 2,967 | 31,882 / 3,858 |
+| 3 | 6,965 | 31,852 | 42 | 2,065 | 30,122 | 31,641 | 31,656 / 3,441 | 32,184 / 3,511 |
+| 4 | 7,560 | 32,054 | 30 | 3,974 | 29,761 | 31,796 | 31,941 / 4,887 | 32,054 / 3,285 |
+| 5 | 9,636 | 31,731 | 12 | 4,114 | 30,065 | 31,734 | 31,879 / 4,114 | 32,101 / 3,639 |
+| 6 | 10,618 | 31,976 | 21 | 4,209 | 30,265 | 31,627 | 31,884 / 4,432 | 31,956 / 4,277 |
+| 7 | 10,719 | 32,171 | 59 | 3,119 | 31,003 | 31,746 | 31,942 / 2,861 | 32,207 / 2,828 |
+| 8 | 11,096 | 32,400 | 50 | 3,860 | 29,533 | 31,477 | 32,106 / 4,538 | 31,963 / 2,599 |
+| 9 | 11,775 | 32,389 | 54 | 4,115 | 29,922 | 31,639 | 31,760 / 4,763 | 31,883 / 3,127 |
+| 10 | 11,722 | 31,657 | 6 | 3,457 | 30,617 | 31,172 | 31,675 / 1,643 | 31,607 / 3,980 |
+| 11 | 11,764 | 31,607 | 7 | 4,403 | 30,224 | 31,307 | 31,898 / 4,045 | 31,614 / 4,261 |
+| 12 | 13,018 | 31,584 | 4 | 3,982 | 29,880 | 31,058 | 31,637 / 4,469 | 32,155 / 2,991 |
 
-Quick-check routes (M-R1): Spread NORMAL 31,546 and capital-960 brake 31,863.
+L8's M-R1 miss (65,807, margin 357, VS65-37) is gone: VS65-38's (b) fixed it.
+The lowest margins now are EASY L10 1,643 (capital entry, peak 28,957 there)
+and MEDIUM L3 2,065. Route peaks sit in swarms or elites. The boss phase
+tops out at 31,003 (L7 Spine tier 2). Quick-check routes (M, VS65-40, on
+the same byte-identical play ATR): Spread NORMAL 31,551 and capital-960
+brake 31,860.
+
 **R1's cost** is +100 to +1,100 cycles on the natural peaks, and about +4,000
 pre-fence cycles on L8's Heavy-plus-new-Light admission frame (VS65-37). Every
 hot frame outside L8 is three Lights with the full shot load. M8 tuning must
@@ -163,9 +188,9 @@ fit 60-s cells.
 
 | MEDIUM target (§AH s) | Breaker | Citadel | Spine | Bastion | Measured now → change needed |
 | --- | --: | --: | --: | --: | --- |
-| Tier 1 (L1–4) | 60 | 66 | 73 | 79 | 42 / 55 / 65 / 65 → +44 / +20 / +13 / +21 % |
-| Tier 2 (L5–8) | 92 | 102 | 112 | 122 | not measured (EST near target, from the old curve) |
-| Tier 3 (L9–12) | 106 | 117 | 129 | 140 | 119 / 154 / 149 / 144 → −11 / −24 / −14 / −3 % |
+| Tier 1 (L1–4) | 60 | 66 | 73 | 79 | 41 / 54 / 50 / 57 → +46 / +22 / +47 / +39 % (VS65-42 curve) |
+| Tier 2 (L5–8) | 92 | 102 | 112 | 122 | 92 / 119 / 118 / 124 → 0 / −15 / −5 / −1 % (VS65-42 curve) |
+| Tier 3 (L9–12) | 106 | 117 | 129 | 140 | 108 / 162 / 155 / 148 → −2 / −28 / −17 / −5 % (VS65-42 curve) |
 
 Ordering rules: within a tier, each boss is longer than the one before it on
 MEDIUM and HARD, and on EASY it may dip by up to 5 % (today's rule). Each
@@ -227,6 +252,17 @@ length question. Tempo is tuned in the hardware task. Total bot campaign
 - **Wrap:** T1 measures the full-campaign score on PILOT. If it passes
   9,999, scale the bonuses, not enemy values (enemy values are in the
   player docs, EN and PL).
+  - **Measured (VS65-47).** The sum of the 12 PILOT routes is **41,621**.
+    The score passes 9,999 during L4 and wraps four times (EASY 42,016,
+    HARD 39,861).
+  - **Bonus scaling cannot prevent it.** The 12 boss bonuses are 24,000 of
+    the total, and without them the campaign still scores 17,621. The
+    tiered bonus above also sums to 24,000.
+  - **Owner decision for T7.** Either a fifth digit (code: HUD, summary,
+    high-score table) or lower enemy values (player docs, EN and PL).
+  - **The summary time is the boss fight's clock** (`active_frames`), not
+    the route. On L1 MEDIUM it is 0:18, against a 77-s route. Per-level
+    time thresholds must come from the fight lengths, not the bot route.
 
 ## 5. Known debts to pay
 
@@ -362,7 +398,8 @@ target is report-only. Play ATRs go under `build/play/<task>/`.
   the region tests; the reference route stays byte-identical; natural NORMAL
   per level; quick check; full `npm test` A/B/C.
 - **Risks:** new Light/Heavy/pickup coincidences above 31,500, with L8 and L9
-  closest (fence margins 357 and 821, M-R1, RE-MEASURE). Level 1's attract
+  closest before VS65-38. Now the lowest are EASY L10 1,643 (capital) and
+  MEDIUM L3 2,065 (M, VS65-47). Level 1's attract
   and dock are out of bounds; L1 needs no trim. Changing L4–L9 ends also
   changes the bot's arrival state at the boss, but not the §AH curve, which
   starts in the late sectors.

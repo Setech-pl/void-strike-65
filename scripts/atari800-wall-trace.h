@@ -8790,10 +8790,17 @@ static void dftitle_observe(unsigned pc)
 static void dfshot_observe(void)
 {
 	static unsigned last = 0xffffffffu;
-	const char *prefix = getenv("DFTRACE_SHOT_PREFIX");
-	const char *list = getenv("DFTRACE_SHOT_HOSTS");
+	static int configured;
+	static const char *prefix, *shot_hosts;
+	const char *list;
 	unsigned host = (unsigned) Atari800_nframes;
 	char name[1024];
+	if (!configured) {
+		prefix = getenv("DFTRACE_SHOT_PREFIX");
+		shot_hosts = getenv("DFTRACE_SHOT_HOSTS");
+		configured = 1;
+	}
+	list = shot_hosts;
 	if (prefix == NULL || list == NULL || ANTIC_ypos < 248 || host == last)
 		return;
 	while (*list != '\0') {
@@ -8877,10 +8884,16 @@ static void dfcritic_observe(unsigned pc)
 
 static void dffence_observe(unsigned pc, unsigned x_register)
 {
+	static int configured;
+	static const char *output;
 	unsigned state, host, vbi;
-	if (getenv("DFTRACE_FENCE_OUTPUT") == NULL) return;
+	if (!configured) {
+		output = getenv("DFTRACE_FENCE_OUTPUT");
+		configured = 1;
+	}
+	if (output == NULL) return;
 	if (dffence_file == NULL) {
-		dffence_file = fopen(getenv("DFTRACE_FENCE_OUTPUT"), "w");
+		dffence_file = fopen(output, "w");
 		if (dffence_file == NULL) { perror("pickup fence trace"); exit(2); }
 		dffence_wait = dftrace_env_u("DFTRACE_FENCE_WAIT");
 		dffence_loop = dftrace_env_u("DFTRACE_FENCE_LOOP");
@@ -8896,7 +8909,7 @@ static void dffence_observe(unsigned pc, unsigned x_register)
 			((MEMORY_mem[dftrace_entity_state + 1u] == 1u && MEMORY_mem[dftrace_entity_timer + 1u] <= 9u) ||
 			 (MEMORY_mem[dftrace_entity_state + 1u] == 2u && MEMORY_mem[dftrace_entity_y + 1u] <= 44u))) {
 			char screenshot[1024];
-			snprintf(screenshot, sizeof(screenshot), "%s-host%u.png", getenv("DFTRACE_FENCE_OUTPUT"), host);
+			snprintf(screenshot, sizeof(screenshot), "%s-host%u.png", output, host);
 			if (!dftrace_save_screenshot(screenshot, 0)) { perror("fence screenshot"); exit(2); }
 		}
 	}
@@ -8992,6 +9005,9 @@ static void dfstrips_observe(unsigned pc, unsigned x, unsigned y)
 static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_register,
 	unsigned y_register, unsigned s_register)
 {
+	/* The harness sets these options at process launch. Looking them up for
+	 * each guest instruction dominates host time on long captures. */
+	static int menu_observer = -1, boot_observer = -1;
     dfstrips_observe(pc,x_register,y_register);
 	/* M5b-S4b.5 (slot E): on every instruction, measured frame or not -
 	 * start_gameplay rebuilds the hull maps outside the measured frames. A
@@ -9054,13 +9070,17 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				dftrace_previous_pc;
 	}
 	dfwatch_track(pc, x_register, y_register);
-	if (getenv("DFMENU_OUTPUT") != NULL) {
+	if (menu_observer < 0) {
+		menu_observer = getenv("DFMENU_OUTPUT") != NULL;
+		boot_observer = getenv("DFBOOT_OUTPUT") != NULL;
+	}
+	if (menu_observer) {
 		dfmenu_observe(pc);
 		/* M5a-S2: START GAME waits on the summary's FIRE. */
 		dfsummary_observe(pc);
 		return;
 	}
-	if (getenv("DFBOOT_OUTPUT") != NULL) {
+	if (boot_observer) {
 		dfboot_observe(pc, a_register, x_register, y_register, s_register);
 		return;
 	}

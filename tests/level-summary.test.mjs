@@ -1151,7 +1151,7 @@ test("a five-digit level best updates a version 1 record and survives a fresh ST
 
 test("the level summary preserves the full bonus but credits only points below the campaign cap", () => {
   const drive = new Drive({ trig: fireLate });
-  const run = levelEnd(drive, { setup(memory) {
+  const run = levelEnd(drive, { campaignLevel: 12, setup(memory) {
     memory[main("score_bcd_top")] = 9;
     setWord(memory, main("score_bcd_lo"), 0x9980);
     memory[campaignLabels.get("_campaign_score_top")] = 9;

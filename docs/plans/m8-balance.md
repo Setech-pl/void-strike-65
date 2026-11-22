@@ -224,6 +224,17 @@ then `laserReload` / `laserWarning`, then laser damage. First candidates
 1.25); L11 Spine tier 3 reload +15 %; L1 Breaker tier 1 may stay short if the
 owner wants the first boss to teach (Q2).
 
+**T3 result (VS65-52, 2026-11-22, MEASURED, `docs/boss-curve.json`).**
+- Tier 1 `hpPercent` is 80, as proposed.
+- Tier 3 `hpPercent` is **100, not 130**. Each level 9-12 carries its own
+  HP in its bossDef `hpScale`. At 130 a 0.5 base rounds up to 0.75, so L10
+  EASY stayed at +13…+45 % over 15 laser variants.
+- The effective HP of L9, L11 and L12 is unchanged by the move.
+- All 36 cells are within ±10 %. The danger rule holds per tier on MEDIUM,
+  paid with laser data: long PILOT warnings (3 s) on the Breaker L1 and L9,
+  and short ones on the Citadel L10 (0.4 s) and the Spine L11 (0.24 s).
+- The per-level values are in [bosses.md](../bosses.md#every-levels-boss).
+
 ### 4.3 Level length ramp
 
 The target is the no-kill time before the boss on the probe, rising evenly

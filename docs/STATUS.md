@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-21 (final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
+Last update: 2026-11-22 (M8 T3 boss tuning: every (boss, tier) cell of the boss curve within ±10 % and the danger order per tier, by boss data only)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M8 T3 boss tuning (VS65-52) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-boss-tiers` on `chore/m8-baseline` (VS65-47). Data only, no
+code: `campaign.json` `bossTiers.hpPercent` tier 1 60 → 80, tier 3 130 →
+100 (the tier-3 toughness moved into each level's bossDef `hpScale`), and
+per-level bossDef `hpScale` and laser data on levels 1-4 and 6-11. The
+per-level values are in [bosses.md](bosses.md#every-levels-boss)
+([PL](bosses.pl.md#boss-każdego-poziomu)); the reasoning is in
+[plans/m8-balance.md](plans/m8-balance.md) §4.2.
+
+- `docs/boss-curve.json`: 216 replays, 0 cells outside ±10 % (VS65-42: 20
+  of 36). Boss fire a minute on MEDIUM rises in boss order in every tier
+  (t1 5.6 / 6.4 / 9.3 / 14.8, t2 3.1 / 5.5 / 7.3 / 10.8, t3 5.9 / 6.7 /
+  9.2 / 13.9); the tier-2 Bastion takes 17.8 hits a minute.
+  `boss-order-scale` 5/5; both recorded M8 debts for it are removed.
+- Natural MEDIUM `campaign-win-1..12`: every boss defeated, 0 misses,
+  nothing over 32,568; boss-phase peaks 29,362-31,003 (L7), all under
+  31,500; whole-route peaks as VS65-40. Boss loads 325-344 host frames.
+  Spread NORMAL 31,551, capital-960 brake 31,860.
+- Play ATRs under `build/play/vs65-52/`. **NEXT TASK: owner smoke, then
+  merge; then the next M8 task per the plan.**
 
 ### Final M7 integration (VS65-40) — OWNER-SMOKE CANDIDATE
 

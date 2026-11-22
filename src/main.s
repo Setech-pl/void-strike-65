@@ -4158,7 +4158,7 @@ erase_bullet:
 ; Ten fixed PairShot slots provide five PlayerFighter and five fighter-enemy
 ; launch positions without consuming M0 or the three capital-warning missiles.
 ; Each logical object owns one screen cell and one exact backing byte while its
-; glyph depicts two visible impulses. Collision remains one bounded swept event.
+; glyph supplies its silhouette. Collision remains one bounded swept event.
 init_fighter_projectiles:
     ; All ten slot arrays, both burst controllers and both explosion records
     ; are one contiguous 112-byte owned block. A single cold/reset loop is
@@ -9205,11 +9205,11 @@ update_engine_animation:
 copy_engine_animation_phase:
     lda ENGINE_ANIMATION_PHASE
     bne @bright
-    lda #$96                    ; allied steel|white|white|steel nozzle streaks
-    ldy #$EB                    ; enemy hull|steel|steel|hull
+    lda #$BE                    ; allied steel|mint|mint|steel nozzle streaks
+    ldy #$96                    ; enemy steel|white|white|steel
     bne @values
 @bright:
-    lda #$BE                    ; steel sides, mint (allied) or hull colour (enemy) core
+    lda #$D7                    ; both: hull side|white|white|hull side (allied %11 = mint)
     tay
 @values:
     sta BROAD_WORK_VALUE
@@ -11952,7 +11952,7 @@ finish_startup_after_loader:
 .endif
 
 ; If a PlayerFighter Spread PairShot meets a lower character layer, build one
-; slot-owned glyph from that backing and merge both two-row impulses into it.
+; slot-owned glyph from that backing and merge the projectile phase into it.
 ; The pair is always contained in the same character cell.
 compose_player_fighter_projectile_glyph:
     and #$7F

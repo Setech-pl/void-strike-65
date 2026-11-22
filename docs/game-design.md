@@ -71,13 +71,11 @@ five backing cells. Shield uses its distinct energy glyph.
 
 ### Combat and scoring
 
-The normal Player Fighter weapon fires four logical PairShots at one PairShot
-every nine active frames, followed by a 12-frame pause. Each one-cell PairShot
-glyph contains two separated pulses, preserving eight visible impulses. Shots
-travel upward by six scanlines per active frame. Rapid uses five PairShots for
-ten visible impulses; Spread uses four PairShots for eight. One PairShot is one
-movement/lifecycle object and produces one collision event, so the visual pair
-does not double damage.
+The normal Player Fighter weapon fires four PairShots, one every nine active
+frames, followed by a 12-frame pause. Each appears as a solid mint bolt, two
+pixels wide and eight scanlines tall, and travels upward by six scanlines per
+active frame. Rapid uses five PairShots and Spread uses four. Each PairShot
+moves as one object and produces one collision event.
 
 Player shots end on the next hull or island character cell, including a solid
 spawn cell. Existing turret, debris and enemy hit handling runs first, retaining
@@ -347,7 +345,7 @@ phase.
 ### Rapid Fire — implemented
 
 Rapid Fire lasts exactly 600 active PAL frames (12 seconds). It expands the
-burst to five PairShots / ten visible impulses, keeps the 12-frame post-burst
+burst to five PairShots, keeps the 12-frame post-burst
 pause, and reduces the in-burst interval from nine frames to six. At most five
 PairShots remain active, and they retain the Player Fighter's established
 colour, mint `$AE` (plasma FX, owner 2026-10-06; it was yellow/gold `$1E`).
@@ -357,7 +355,7 @@ damage units to an armoured Raider or a Bomber. Other targets use their ordinary
 ### Spread Shot — implemented
 
 Spread Shot lasts exactly 600 active PAL frames (12 seconds), uses four
-PairShots / eight visible impulses and retains the 12-frame post-burst pause.
+PairShots and retains the 12-frame post-burst pause.
 The burst is two fire events at the 28-active-frame interval: it opens with a
 simultaneous left/centre/right volley and then fires a single centre follow-up,
 so the fan is readable in one glance. It never combines with Rapid Fire. A

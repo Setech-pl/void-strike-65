@@ -198,12 +198,11 @@ singleton surface noise remain prohibited.
 Engine banks have exactly two phases: `dim` and `bright`. Each phase lasts eight
 active PAL frames, producing a 16-frame loop. The phases change only the engine
 pixels while preserving the established hull silhouette and backing behavior.
-Both phases draw each engine cell as two vertical nozzle streaks, never a flat
-fill (VS65-51, critic round 0 row 11; OWNER-SMOKE CANDIDATE): allied `dim`
-steel|mint|mint|steel and `bright` mint|white|white|mint (mint is the allied
-side's `COLPF2`); enemy `dim` hull|steel|steel|hull and `bright`
-hull|white|white|hull. The bright phase is half white, not a solid white
-block, so the banks read as engines rather than missing tiles.
+Both phases draw two vertical nozzle streaks per cell. The allied bank uses
+steel|mint|mint|steel and mint|white|white|mint. The enemy bank keeps its white
+streaks in both phases and alternates the sides between steel and the hull's
+regional colour. This softens the enemy bank's flicker while preserving its
+two eight-frame phases and the half-white bright phase.
 
 ## Enemy visual roles
 

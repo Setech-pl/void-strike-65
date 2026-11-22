@@ -40,7 +40,7 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // building both.
 const ART = Object.freeze({
   "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
-  "capital-hulls.inc": "feb965de4b54f0fdda91a2da330ecc72d052bb7196a35d49e6a8d9ee085c59b5", // VS65-58: larger warning spans and closer engine phase luminances.
+  "capital-hulls.inc": "a37fd98dc2c69fb6850275b133ab6d64739fac6a84fe6a51c3c397045a6b0ddb", // VS65-58: larger warning spans and closer engine phase luminances.
   "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.

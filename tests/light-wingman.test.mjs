@@ -247,7 +247,8 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   // start's 5-byte SKCTL write lengthens the ENTITY_CODE staging.
   // L1-02 compressed address pads spend 32 B of ENTITY staging headroom.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 231,
+  // Five-digit score changes the relocated ENTITY stream from 2,577 to 2,625 B.
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 183,
     "ENTITY_CODE staging margin tracks the Light art tables");
   assert.equal(manifest.capitalPlayerCollisionRuntime.runAddress, 0x8b67);
   // light_add_score exactly fills the retired 17-byte BROADSIDE entry pad.

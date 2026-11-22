@@ -170,12 +170,11 @@ test("current documentation keeps implemented, planned and historical state dist
   assert.match(gameDesign,
     /### Rapid Fire — implemented[\s\S]+retain the Player Fighter's established\s+colour, mint `\$AE`/);
   assert.doesNotMatch(currentSources, /Rapid Fire projectile:[^\n]*red/i);
-  // Production burst sizes, in the current PairShot terminology: 4/4/5 logical
-  // PairShots for 8/8/10 visible impulses.
+  // VS65-58: each PairShot reads as one bolt. All three burst sizes stay put.
   assert.match(gameDesign,
-    /normal Player Fighter weapon fires four logical PairShots[\s\S]+preserving eight visible impulses[\s\S]+Rapid uses five PairShots for\s+ten visible impulses; Spread uses four PairShots for eight/);
+    /normal Player Fighter weapon fires four PairShots[\s\S]+solid mint bolt[\s\S]+Rapid uses five PairShots and Spread uses four/);
   assert.match(gameDesign,
-    /### Rapid Fire — implemented[\s\S]+expands the\s+burst to five PairShots \/ ten visible impulses/);
+    /### Rapid Fire — implemented[\s\S]+expands the\s+burst to five PairShots/);
   assert.doesNotMatch(gameDesign, /normal Player Fighter weapon fires a ten-projectile burst/);
 });
 

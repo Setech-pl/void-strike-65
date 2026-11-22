@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-22 (M8 T3 boss tuning: every (boss, tier) cell of the boss curve within ±10 % and the danger order per tier, by boss data only)
+Last update: 2026-11-22 (VS65-59 M8 integration: T3 boss tiers, T5a/T5b pacing and the game line to VS65-58 merged on `feat/m8-integration`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -41,6 +41,93 @@ per-level values are in [bosses.md](bosses.md#every-levels-boss)
   Spread NORMAL 31,551, capital-960 brake 31,860.
 - Play ATRs under `build/play/vs65-52/`. **NEXT TASK: owner smoke, then
   merge; then the next M8 task per the plan.**
+
+### Graphics critic round 0 rows 7 and 9 (VS65-53) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-code-rows` on `gfx/r0-owner-decisions` (VS65-51, below). The
+owner's decisions of 2026-11-22 (options (a) of the VS65-50 and VS65-51
+reports), recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7:
+
+- **Row 7, the Citadel's gravity column** is missile M0 in `COLPM0` again,
+  the ship's white, flashing with the ship (damage flash, Shield, respawn
+  blink, lance-ready green). It supersedes the 2026-10-14 / 10-23 smoke
+  choice of M3 in the capsule gold; the one-shot entry trampoline
+  (`gravity_init`) is gone. Citadel slot F block 429 -> 406 B.
+- **Row 9, one hue per region**: R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA` in
+  every level's heavy-look colour. Every Heavy drawn with the Raider art
+  (plain and armoured Raider, the Heavy Interceptor) wears it; the Bomber keeps
+  hue C. `director_init` patches the gameplay DLI's `COLPF3` immediate from
+  it once per gameplay start, so the Lights, the enemy capital hull and its
+  rotor pods wear it too; the boss and death DLIs restore it under the band.
+- Confirmed as is: the boss death's opening/final flash, the menu's `$DE`
+  and OPTIONS half a cell off axis (CRITIC.md §5).
+
+Bytes: 212 sectors; initial content 12,874 B and Light record 1,003 B
+unchanged; `DIRECTOR_ABI` 106 B unchanged (its record has 2 B of sector
+slack, so the 9-B publisher sits last in the window: 2,463 -> 2,472 B, record
+padding 13 -> 5 B); slot A 2,038 -> 2,039 B (9 free); slots C/D/E unchanged;
+boss death engine +1 B (1,024 free); images 2,048/2,048 B. CPU: 0 cycles a
+frame in the gameplay DLI (immediate kept); +2 cycles in the boss DLI under
+the band and in the death ring DLI; +7 cycles on a plain Raider's admission
+frame only (the store the armoured Raider always paid). Quick check: Spread
+31,551, capital-960 brake 31,860, natural heads L2 32,120 / L5 31,731 / L8
+32,400 / L11 31,607 - all as VS65-51, 0 misses. **NEXT TASK: owner smoke.**
+
+### Graphics critic round 0 owner decisions (VS65-51) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-owner-decisions` on `gfx/r0-colours` (VS65-50, below). The
+owner's decisions of 2026-11-21 on rows 3, 8, 9 and 11 and the boss death
+hold, recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7. Colour and
+art data plus three byte-neutral fill operands; no code path changed:
+
+- **No kill flash.** A Heavy or boss-module kill leaves the background black
+  (`enemy_fighter_flash_colors` all black); the player's death keeps its flash.
+- **Score diamond** in the pickup gold `$1C` (was rust `$28`).
+- **Engine banks**: still two 8-frame phases, now two vertical nozzle streaks
+  per cell in both (allied steel/mint -> mint/white, enemy hull/steel ->
+  hull/white) instead of a flat hull/white block.
+- **Boss death hold** (1.9 s read strobe) is on the leave-as-is lists.
+
+Row 9 (one hue per region for Heavies and Lights) is not changed: Lights wear
+the shared `COLPF3` and the plain Raider a C constant, so it needs code -
+OWNER_DECISION_REQUIRED, palette and options in the task report. Bytes: 212
+sectors; initial content 12,871 -> 12,874 B (envelope 57 -> 54); images
+2,048/2,048 B; Light record 1,003 B. Quick check: Spread 31,551, capital-960
+brake 31,860, natural heads L2 32,120 / L5 31,731 / L8 32,400 / L11 31,607 (the
+recorded full-route peaks), 0 misses. **NEXT TASK: owner smoke; owner decision
+on row 9.**
+
+### Graphics critic round 0 fixes (VS65-50) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-colours` on main `a3bf2c6`. Rows 5, 6, 10 and 12 of the round-0
+critic table ([gfx/critic/](gfx/critic/CRITIC.md)); art, layout and colour
+bytes only - no code path changed (the menu title's styling loop takes its new
+column through a constant):
+
+- **Enemy fire.** The default PULSE (level 1 and every boss fight's shot) is
+  a steel row over two white rows a pulse (was one white row). The shot marks
+  of levels 2-3 and 7-12 are redrawn two pixels wide with white the larger
+  share; levels 7-12 drew mostly in the `$84` steel, a navy that vanished on
+  black. Levels 4-6 keep theirs. A boss fight's shot stays the boss
+  palette's `COLPF0` (grey `$0A` on the Breaker): brighter means recolouring
+  the boss plates.
+- **BROADSIDE shell.** White/steel only, never `%11`: the allied hull's
+  shell no longer wears the player's mint (nor the enemy's the hull red).
+- **Main menu.** The active green `$D8` -> `$DE` (white's luminance); one
+  centre axis: title column 3, START GAME and TOP SCORES 5; OPTIONS (seven
+  letters) stays half a cell off at 6.
+- **Title picture.** The title 20 px right (margins 56 / 55), the footer
+  three lines lower, off the picture.
+
+Row 7 (the Citadel's gold gravity column, missile M3 in the capsule's
+`COLPM3`) needs code and reopens the owner's 2026-10-14 smoke choice:
+OWNER_DECISION_REQUIRED, options in the task report. Bytes: 101 + 111 = 212
+sectors; initial content 12,868 -> 12,871 B (envelope 60 -> 57); loader
+packed 1,967 -> 1,968 B; images 2,048/2,048 B; Light record 1,003 B; slots
+C/D/E unchanged. Quick check: Spread NORMAL 31,551, capital-960 brake 31,860
+(both as main), 0 misses. Critic set `round-1-VS65-50`: only the fixed poses
+and the level-1 shots in 04/18 differ from main. Play ATRs under
+`build/play/VS65-50/`. **NEXT TASK: owner smoke; owner decision on row 7.**
 
 ### Final M7 integration (VS65-40) — OWNER-SMOKE CANDIDATE
 
@@ -94,6 +181,21 @@ frontend 1,397/1,402. See
 [diagnostics](diagnostics/m7-integration-l8-miss/README.md). Play ATRs are
 under `build/play/vs65-40/`. **NEXT TASK:
 owner smoke, then merge; then M8 per the plan.**
+
+### Graphics critic loop (VS65-43) — tooling, owner review
+
+Branch `tools/gfx-critic` (on VS65-39). `node scripts/critic/capture.mjs
+--out=<dir>` captures the fixed pose set of
+[gfx/critic/poses.json](gfx/critic/poses.json): 25 poses in 16 scenes (title,
+menu, HUD, explosion, each region's Heavy and Lights, capital and BROADSIDE,
+the asteroid run, the four boss banners and fights, the boss death, the
+summary) from 15 debug routes, one emulator run each, every frame chosen by a
+READY condition. The trace header has a new opt-in `dfcritic` observer, so
+every emulator copy needs `--prepare` once. Round 0 is in
+`~/Projects/cache/vs65/gfx-critic/round-0/` (153 files; two fresh runs
+byte-identical). Protocol and task templates: [gfx/critic/](gfx/critic/CRITIC.md).
+Game artifacts are byte-identical to the base. **NEXT TASK: the round-0
+critic ([critic-spec.md](gfx/critic/critic-spec.md)), then fixer tasks.**
 
 ### M7 region 4 (levels 10-12) — OWNER-SMOKE CANDIDATE
 

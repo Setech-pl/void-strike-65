@@ -146,7 +146,7 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // B packed, still 6 sectors (28 B spare).
   // feat/interceptor-standoff (owner answer Q3): + director_c_arm_wave, 719
   // -> 740 B packed, still 6 sectors (7 B spare).
-  assert.deepEqual([record.packedLength, record.sectorCount], [702,6]);
+  assert.deepEqual([record.packedLength, record.sectorCount], [701,6]); // VS65-50: the arena record packs 1 B shorter
   // Death-frame deferral (2026-09-17): player_dying_tick adds 18 B to ENTITY_CODE.
   // Debris score (2026-09-18): add_debris_score plus its call adds 21 B to
   // ENTITY_CODE; BROADSIDE, the arena and the sector counts are unchanged.
@@ -159,10 +159,10 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623, the envelope 78 -> 73 B; the sector count holds.
   // L1 menu run removes boot content; compressed pads restore the ENTITY address profile.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12868);
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12884); // VS65-58: solid shot phases compress 32 B smaller.
   // The envelope 75 -> 78 B with the same 3 B, then 78 -> 73 with F2's 5 B;
   // the sector count holds.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 60);
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 44); // VS65-58: 32 B recovered inside the same 101 sectors.
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   // RE-PINNED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): 208 -> 209. The
   // code window's C half took the one extension sector budget-1.0 M2 granted

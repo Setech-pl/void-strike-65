@@ -40,14 +40,14 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // building both.
 const ART = Object.freeze({
   "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
-  "capital-hulls.inc": "ccdea30b8561a3cc96eabbe7534f3d67eaccea9670720ba80a459b4b2c1a9b04",
+  "capital-hulls.inc": "a37fd98dc2c69fb6850275b133ab6d64739fac6a84fe6a51c3c397045a6b0ddb", // VS65-58: larger warning spans and closer engine phase luminances.
   "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "51172664ef75813b5b9ac19b792c1405c12cae4d103db22f98155448eb839386",
+  "fighter-weapons.inc": "07150f46adc6433651ca470188e669fc6b5f71fc34a487c07161c91f129de777", // VS65-58: solid player shot phases.
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
-  "loader-screen.inc": "718cd7bc49b6c21ad66e8d598e7a8d2eee6ba90d385476afd099d7dfc4e27f42",
+  "loader-screen.inc": "6b805299a55c7cbbd5733f534c80b922e827b9519b990188de7380386ff111c9", // VS65-58: two repaired title strokes.
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",
   "hull-style-R1.bin": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3",
@@ -56,7 +56,7 @@ const ART = Object.freeze({
   "hull-style-R4.bin": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1",
   "level-hull-block.bin": "e9e39ec1e358a8b8841d7a700821a4dd4dad9d2ce1f550e8e697500dfd8e2674",
   "level-payload.bin": "935f0e78a14dd538cc7c88f0bfe0bc7dfdc1910105b2ac54e81f2d3e230b1f64", // Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
-  "level-summary-art-1.bin": "0367e8a39d120c8d3fff028b650568c01813c92a886445339aadc69523ce9c51",
+  "level-summary-art-1.bin": "b491ef676535e4f6159ef9de960f8388f05c155e8a945347258c9fec33304a03", // VS65-58: brighter text and redesigned percent sign.
   "boot-splash.bin": "d0b287a7b11d3eb27841a4a0cc388f553d6dfc47876d2d6607f3e27f2a16ec83",
 });
 
@@ -130,7 +130,7 @@ test("the gameplay DLI's instructions are the pinned ones (comments aside)", () 
     "gameplay_dli_sync_gameplay = *", "sta WSYNC",
     "lda #>CHARSET", "sta CHBASE", "lda #GAMEPLAY_COLPF0", "sta COLPF0",
     "gameplay_dli_allied_colpf1_load = *", "lda #GAMEPLAY_COLPF1", "sta COLPF1",
-    "lda #GAMEPLAY_COLPF2", "sta COLPF2", "lda #GAMEPLAY_COLPF3", "sta COLPF3",
+    "lda #GAMEPLAY_COLPF2", "sta COLPF2", "gameplay_dli_colpf3_load = *", "lda #GAMEPLAY_COLPF3", "sta COLPF3", // VS65-53: critic row 9 (owner 2026-11-22), the region hue's operand label
     "inc gameplay_dli_phase", "pla", "profile_gameplay_dli_end = *", "rti", ".byte $EA",
     "gameplay_dli_sync_hud = *", "lda #$00", "sta WSYNC",
     "gameplay_dli_hud = *", "lda #>HUD_CHARSET", "sta CHBASE", "lda #HUD_COLPF1", "sta COLPF1",

@@ -1926,7 +1926,13 @@ uint8_t enemy_c_heavy_visual_claim(void)
 #pragma code-name (push, "HYBRID_C_WINDOW_LOOK")
 void enemy_c_heavy_look_colour(void)
 {
-    if (heavy_armoured != 0u) {
+    /* Critic round 0 row 9 (owner decision 2026-11-22, option (a)): one hue
+     * per region. Every Heavy drawn with the Raider art - the plain and the
+     * armoured Raider, the Heavy Interceptor - wears the level's colour, its
+     * region's hue; the Bomber (shape 2) keeps its green HP ramp. Shape 0 is
+     * tested as zero: the same bytes and cycles as the armour test it
+     * replaces. */
+    if (ENEMY_ARCHETYPE == ROSTER_SHAPE_RAIDER) {
         heavy_hull_colour = U8_AT(LEVEL_HEAVY_LOOK_COLOUR_ADDRESS);
     }
 }

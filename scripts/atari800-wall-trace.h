@@ -280,7 +280,7 @@ typedef struct {
 	unsigned entity_type[4];
 	unsigned entity_state[4];
 	unsigned score_lo;
-	unsigned score_hi;
+	unsigned score_hi, score_top;
 	unsigned colbk;
 	unsigned colpm0;
 	unsigned colpm1;
@@ -861,7 +861,7 @@ static unsigned dftrace_entity_backing3;
 static unsigned dftrace_playfield_row_lo;
 static unsigned dftrace_playfield_row_hi;
 static unsigned dftrace_score_lo;
-static unsigned dftrace_score_hi;
+static unsigned dftrace_score_hi, dftrace_score_top;
 static unsigned dftrace_effect_active_mask;
 static unsigned dftrace_effect_active_count;
 static unsigned dftrace_effect_rendered_mask;
@@ -1528,6 +1528,7 @@ static unsigned dfsummary_defeat_pc, dfsummary_defeat_phase, dfsummary_death_eng
 static unsigned dfsummary_death_stage;
 static unsigned dfsummary_level_loaded, dfsummary_resident_flag;
 static unsigned dfsummary_campaign_next, dfsummary_entering_score_lo, dfsummary_entering_score_hi;
+static unsigned dfsummary_entering_score_top;
 static unsigned dfsummary_target, dfsummary_entering_score, dfsummary_deaths, dfsummary_death_counter;
 static int dfsummary_open, dfsummary_after_install;
 static uint64_t dfsummary_first_frame_start;
@@ -1559,7 +1560,7 @@ static unsigned dfsummary_entry_colpf2, dfsummary_entry_colbk, dfsummary_entry_c
 /* VS65-39: the finale after level 12's summary (all 0 without DFSUMMARY_FINALE). */
 static unsigned dfsummary_finale, dfsummary_game_over, dfsummary_top_scores, dfsummary_main_menu;
 static unsigned dfsummary_frontend_loop, dfsummary_game_state, dfsummary_cursor, dfsummary_cell;
-static unsigned dfsummary_top_lo, dfsummary_top_hi, dfsummary_names, dfsummary_score_lo;
+static unsigned dfsummary_top_lo, dfsummary_top_hi, dfsummary_top_top, dfsummary_names, dfsummary_score_lo;
 static int dfsummary_finale_open;
 static unsigned dfsummary_finale_entry, dfsummary_finale_score, dfsummary_finale_ranked_at;
 static unsigned dfsummary_finale_cursor, dfsummary_finale_cell;
@@ -1605,6 +1606,8 @@ static void dfsummary_init(void)
 	dfsummary_death_counter = dfsummary_env("DFSUMMARY_DEATH_COUNTER");
 	dfsummary_entering_score_lo = dfsummary_env("DFSUMMARY_ENTERING_SCORE_LO");
 	dfsummary_entering_score_hi = dfsummary_env("DFSUMMARY_ENTERING_SCORE_HI");
+	dfsummary_entering_score_top = dfsummary_env("DFSUMMARY_ENTERING_SCORE_TOP");
+	dfsummary_score_lo = dfsummary_env("DFSUMMARY_SCORE_BCD_LO");
 	dfsummary_score_pc[0] = dfsummary_env("DFSUMMARY_SCORE_HEAVY");
 	dfsummary_score_pc[1] = dfsummary_env("DFSUMMARY_SCORE_LIGHT");
 	dfsummary_score_pc[2] = dfsummary_env("DFSUMMARY_SCORE_DEBRIS");
@@ -1631,7 +1634,7 @@ static void dfsummary_init(void)
 		dfsummary_top_lo = dfsummary_env("DFSUMMARY_TOP_SCORE_LO");
 		dfsummary_top_hi = dfsummary_env("DFSUMMARY_TOP_SCORE_HI");
 		dfsummary_names = dfsummary_env("DFSUMMARY_CAMPAIGN_NAMES");
-		dfsummary_score_lo = dfsummary_env("DFSUMMARY_SCORE_BCD_LO");
+		dfsummary_top_top = dfsummary_env("DFSUMMARY_TOP_SCORE_TOP");
 	}
 }
 
@@ -1690,10 +1693,11 @@ static void dfsummary_close(unsigned frame, int failed)
 static void dfsummary_finale_close(unsigned frame, int failed)
 {
 	unsigned index;
-	UBYTE table[20];
+	UBYTE table[30];
 	for (index = 0; index < 10u; ++index) {
 		table[index] = MEMORY_mem[(dfsummary_top_lo + index) & 0xffffu];
 		table[10u + index] = MEMORY_mem[(dfsummary_top_hi + index) & 0xffffu];
+		table[20u + index] = MEMORY_mem[(dfsummary_top_top + index) & 0xffffu];
 	}
 	fprintf(dfsummary_file, "{\"kind\":\"finale\",\"failed\":%d,\"entry\":%u,\"close\":%u,"
 		"\"score\":%u,\"cursor\":%d,\"cell\":%d,\"game_over\":%d,\"top_scores\":%d,"
@@ -1857,7 +1861,8 @@ static void dfsummary_observe(unsigned pc)
 		dfsummary_open = 1;
 		dfsummary_target = MEMORY_mem[dfsummary_campaign_next];
 		dfsummary_entering_score = MEMORY_mem[dfsummary_entering_score_lo] |
-			((unsigned) MEMORY_mem[dfsummary_entering_score_hi] << 8);
+			((unsigned) MEMORY_mem[dfsummary_entering_score_hi] << 8) |
+			((unsigned) MEMORY_mem[dfsummary_entering_score_top] << 16);
 		dfsummary_deaths = MEMORY_mem[dfsummary_death_counter];
 		dfsummary_kind = pc == dfsummary_end_entry;
 		dfsummary_entry_frame = frame;
@@ -1868,7 +1873,9 @@ static void dfsummary_observe(unsigned pc)
 		for (index = 0; index < 10u; ++index)
 			dfsummary_stats[index] = MEMORY_mem[0xacu + index];
 		dfsummary_stats[10] = MEMORY_mem[0x4ff8u] | ((unsigned) MEMORY_mem[0x4ff9u] << 8);
-		dfsummary_stats[11] = MEMORY_mem[0x008du] | ((unsigned) MEMORY_mem[0x008eu] << 8);
+		dfsummary_stats[11] = MEMORY_mem[dfsummary_score_lo] |
+			((unsigned) MEMORY_mem[dfsummary_score_lo + 1u] << 8) |
+			((unsigned) MEMORY_mem[dftrace_score_top] << 16);
 		dfsummary_entry_kills = dfsummary_kills;
 		dfsummary_entry_shots = dfsummary_kind ? dfsummary_scan_shots : dfsummary_shots;
 		dfsummary_entry_cancelled = dfsummary_kind ? dfsummary_scan_cancelled : dfsummary_cancelled;
@@ -1895,7 +1902,8 @@ static void dfsummary_observe(unsigned pc)
 		dfsummary_finale_open = 1;
 		dfsummary_finale_entry = frame;
 		dfsummary_finale_score = MEMORY_mem[dfsummary_score_lo & 0xffffu] |
-			((unsigned) MEMORY_mem[(dfsummary_score_lo + 1u) & 0xffffu] << 8);
+			((unsigned) MEMORY_mem[(dfsummary_score_lo + 1u) & 0xffffu] << 8) |
+			((unsigned) MEMORY_mem[dftrace_score_top] << 16);
 		dfsummary_finale_ranked_at = dfsummary_finale_game_over = 0xffffffffu;
 		dfsummary_finale_top_scores = dfsummary_finale_menu = 0xffffffffu;
 		dfsummary_frame_count = 0u;
@@ -5869,6 +5877,7 @@ static void dftrace_snapshot(DFTraceFrame *frame)
 	}
 	frame->score_lo = MEMORY_mem[dftrace_score_lo];
 	frame->score_hi = MEMORY_mem[dftrace_score_hi];
+	frame->score_top = MEMORY_mem[dftrace_score_top];
 }
 
 static unsigned dftrace_logical_row_address(unsigned row)
@@ -7020,6 +7029,7 @@ static void dftrace_snapshot_flash(DFTraceFrame *frame)
 	}
 	frame->score_lo = MEMORY_mem[dftrace_score_lo];
 	frame->score_hi = MEMORY_mem[dftrace_score_hi];
+	frame->score_top = MEMORY_mem[dftrace_score_top];
 	frame->active_gameplay_frame = MEMORY_mem[dftrace_active_gameplay_frame_lo] |
 		((unsigned) MEMORY_mem[dftrace_active_gameplay_frame_lo + 1u] << 8);
 	frame->enemy_state = MEMORY_mem[dftrace_enemy_active];
@@ -7221,7 +7231,7 @@ static void dftrace_write(void)
 		perror("voidstrike65 trace output");
 		exit(2);
 	}
-	fprintf(file, "session,frame,start_clock,end_clock,next_start_clock,wall_cycles,start_host_frame,end_host_frame,next_start_host_frame,start_scanline,start_cycle,end_scanline,end_cycle,host_vbi_boundaries,extra_vbi_boundaries,missed_frames,dli_nmis,dma_ctl,nmi_en,projectiles,broadside,far_rendered,live_heavy_formation,fighter_explosion,capital_explosion,music_active,fire_sfx,hit_sfx,capital_sfx,sound_enabled,player_lifecycle,sector_state,gameplay_frame,difficulty,active_muzzles,entity_active,entity_x,entity_y,entity_vx,entity_move_accumulator,entity_vertical_accumulator,entity_render_id,colbk,colpm0,colpm1,colpm2,colpm3,colpf0,colpf1,colpf2,colpf3,player_fighter_explosion_timer,enemy_explosion_timer,events,effect_active_mask,effect_active_count,effect_rendered_mask,entity_active_mask,pickup_state,pickup_counter,pickup_x,pickup_y,pickup_timer_lo,pickup_timer_hi,pickup_animation,pickup_render_id,pickup_drawn_mask,score_lo,score_hi,rapid_projectiles,rapid_projectile_slot,rapid_projectile_address,rapid_projectile_screen_code,rapid_projectile_backing,dli_sequence_violations,maximum_dlis_per_host_frame,pause_test_completed,pause_timer_before,pause_timer_after,pause_engine_timer_before,pause_engine_timer_after,pause_engine_phase_before,pause_engine_phase_after,pause_host_frames,player_fighter_projectiles,pickup_booster_state,pickup_prev_x,pickup_prev_y,pickup_prev_render_row,pickup_prev_render_phase,pickup_render_row,pickup_render_phase,pickup_vscroll,pickup_a2_head,pickup_erase_calls,pickup_draw_calls,pickup_erase_scanline,pickup_erase_cycle,pickup_draw_scanline,pickup_draw_cycle,pickup_old_address0,pickup_old_address1,pickup_old_address2,pickup_old_address3,pickup_old_address4,pickup_old_address5,pickup_old_backing0,pickup_old_backing1,pickup_old_backing2,pickup_old_backing3,pickup_old_backing4,pickup_old_backing5,pickup_old_before_erase0,pickup_old_before_erase1,pickup_old_before_erase2,pickup_old_before_erase3,pickup_old_before_erase4,pickup_old_before_erase5,pickup_old_after_erase0,pickup_old_after_erase1,pickup_old_after_erase2,pickup_old_after_erase3,pickup_old_after_erase4,pickup_old_after_erase5,pickup_new_address0,pickup_new_address1,pickup_new_address2,pickup_new_address3,pickup_new_address4,pickup_new_address5,pickup_new_backing0,pickup_new_backing1,pickup_new_backing2,pickup_new_backing3,pickup_new_backing4,pickup_new_backing5,pickup_new_after_draw0,pickup_new_after_draw1,pickup_new_after_draw2,pickup_new_after_draw3,pickup_new_after_draw4,pickup_new_after_draw5,pickup_glyph_cells_before,pickup_glyph_cells_after,pickup_footprints_before,pickup_footprints_after,pickup_first_overwrite_pc,pickup_first_overwrite_address,pickup_first_overwrite_value,pickup_first_overwrite_scanline,engine_timer,engine_phase,corridor_phase,ring_flags,engine_vscroll,engine_a2_head,engine_allied_cells,engine_enemy_cells,capital_visible_allied_cells,capital_visible_enemy_cells,engine_copy_calls,engine_copy_scanline,engine_copy_cycle,engine_first_write_pc,engine_first_write_address,engine_first_write_old,engine_first_write_new,engine_first_write_scanline,engine_first_write_cycle,engine_charset_hash,engine_displayed_dlist_lo,engine_published_dlist_lo,engine_active_dlist_lo,engine_next_dlist_lo,engine_row0_address,engine_displayed_row0_address,engine_active_row0_address,engine_divider0,engine_divider1,engine_divider2,engine_divider3,engine_divider4,engine_divider5,engine_divider6,engine_divider7,engine_recycled0,engine_recycled1,engine_recycled2,engine_recycled3,engine_recycled4,engine_recycled5,engine_recycled6,engine_recycled7,engine_first_dlist_write_pc,engine_first_dlist_write_address,engine_first_dlist_write_old,engine_first_dlist_write_new,engine_first_dlist_write_scanline,engine_first_dlist_write_cycle,engine_first_recycled_write_pc,engine_first_recycled_write_address,engine_first_recycled_write_old,engine_first_recycled_write_new,engine_first_recycled_write_scanline,engine_first_recycled_write_cycle,engine_playfield_select_calls,engine_playfield_select_scanline,engine_playfield_select_cycle,engine_playfield_select_dlist,engine_playfield_select_active_lo,gameplay_generation");
+	fprintf(file, "session,frame,start_clock,end_clock,next_start_clock,wall_cycles,start_host_frame,end_host_frame,next_start_host_frame,start_scanline,start_cycle,end_scanline,end_cycle,host_vbi_boundaries,extra_vbi_boundaries,missed_frames,dli_nmis,dma_ctl,nmi_en,projectiles,broadside,far_rendered,live_heavy_formation,fighter_explosion,capital_explosion,music_active,fire_sfx,hit_sfx,capital_sfx,sound_enabled,player_lifecycle,sector_state,gameplay_frame,difficulty,active_muzzles,entity_active,entity_x,entity_y,entity_vx,entity_move_accumulator,entity_vertical_accumulator,entity_render_id,colbk,colpm0,colpm1,colpm2,colpm3,colpf0,colpf1,colpf2,colpf3,player_fighter_explosion_timer,enemy_explosion_timer,events,effect_active_mask,effect_active_count,effect_rendered_mask,entity_active_mask,pickup_state,pickup_counter,pickup_x,pickup_y,pickup_timer_lo,pickup_timer_hi,pickup_animation,pickup_render_id,pickup_drawn_mask,score_lo,score_hi,rapid_projectiles,rapid_projectile_slot,rapid_projectile_address,rapid_projectile_screen_code,rapid_projectile_backing,dli_sequence_violations,maximum_dlis_per_host_frame,pause_test_completed,pause_timer_before,pause_timer_after,pause_engine_timer_before,pause_engine_timer_after,pause_engine_phase_before,pause_engine_phase_after,pause_host_frames,player_fighter_projectiles,pickup_booster_state,pickup_prev_x,pickup_prev_y,pickup_prev_render_row,pickup_prev_render_phase,pickup_render_row,pickup_render_phase,pickup_vscroll,pickup_a2_head,pickup_erase_calls,pickup_draw_calls,pickup_erase_scanline,pickup_erase_cycle,pickup_draw_scanline,pickup_draw_cycle,pickup_old_address0,pickup_old_address1,pickup_old_address2,pickup_old_address3,pickup_old_address4,pickup_old_address5,pickup_old_backing0,pickup_old_backing1,pickup_old_backing2,pickup_old_backing3,pickup_old_backing4,pickup_old_backing5,pickup_old_before_erase0,pickup_old_before_erase1,pickup_old_before_erase2,pickup_old_before_erase3,pickup_old_before_erase4,pickup_old_before_erase5,pickup_old_after_erase0,pickup_old_after_erase1,pickup_old_after_erase2,pickup_old_after_erase3,pickup_old_after_erase4,pickup_old_after_erase5,pickup_new_address0,pickup_new_address1,pickup_new_address2,pickup_new_address3,pickup_new_address4,pickup_new_address5,pickup_new_backing0,pickup_new_backing1,pickup_new_backing2,pickup_new_backing3,pickup_new_backing4,pickup_new_backing5,pickup_new_after_draw0,pickup_new_after_draw1,pickup_new_after_draw2,pickup_new_after_draw3,pickup_new_after_draw4,pickup_new_after_draw5,pickup_glyph_cells_before,pickup_glyph_cells_after,pickup_footprints_before,pickup_footprints_after,pickup_first_overwrite_pc,pickup_first_overwrite_address,pickup_first_overwrite_value,pickup_first_overwrite_scanline,engine_timer,engine_phase,corridor_phase,ring_flags,engine_vscroll,engine_a2_head,engine_allied_cells,engine_enemy_cells,capital_visible_allied_cells,capital_visible_enemy_cells,engine_copy_calls,engine_copy_scanline,engine_copy_cycle,engine_first_write_pc,engine_first_write_address,engine_first_write_old,engine_first_write_new,engine_first_write_scanline,engine_first_write_cycle,engine_charset_hash,engine_displayed_dlist_lo,engine_published_dlist_lo,engine_active_dlist_lo,engine_next_dlist_lo,engine_row0_address,engine_displayed_row0_address,engine_active_row0_address,engine_divider0,engine_divider1,engine_divider2,engine_divider3,engine_divider4,engine_divider5,engine_divider6,engine_divider7,engine_recycled0,engine_recycled1,engine_recycled2,engine_recycled3,engine_recycled4,engine_recycled5,engine_recycled6,engine_recycled7,engine_first_dlist_write_pc,engine_first_dlist_write_address,engine_first_dlist_write_old,engine_first_dlist_write_new,engine_first_dlist_write_scanline,engine_first_dlist_write_cycle,engine_first_recycled_write_pc,engine_first_recycled_write_address,engine_first_recycled_write_old,engine_first_recycled_write_new,engine_first_recycled_write_scanline,engine_first_recycled_write_cycle,engine_playfield_select_calls,engine_playfield_select_scanline,engine_playfield_select_cycle,engine_playfield_select_dlist,engine_playfield_select_active_lo,gameplay_generation,score_top");
 	for (index = 0; index < DFTRACE_PROFILE_COUNT; ++index)
 		fprintf(file, ",profile_clock%u", index);
 	for (index = 0; index < DFTRACE_PROFILE_DLI_COUNT; ++index)
@@ -7436,6 +7446,7 @@ static void dftrace_write(void)
 			frame->engine_playfield_select_dlist,
 			frame->engine_playfield_select_active_lo,
 			frame->gameplay_generation);
+		fprintf(file, ",%u", frame->score_top);
 		for (unsigned profile = 0; profile < DFTRACE_PROFILE_COUNT; ++profile)
 			fprintf(file, ",%llu", (unsigned long long) frame->profile_clock[profile]);
 		for (unsigned dli = 0; dli < DFTRACE_PROFILE_DLI_COUNT; ++dli)
@@ -8585,6 +8596,7 @@ static void dftrace_init(void)
 	DFTRACE_ADDRESS(dftrace_playfield_row_hi, "DFTRACE_PLAYFIELD_ROW_HI");
 	DFTRACE_ADDRESS(dftrace_score_lo, "DFTRACE_SCORE_LO");
 	DFTRACE_ADDRESS(dftrace_score_hi, "DFTRACE_SCORE_HI");
+	DFTRACE_ADDRESS(dftrace_score_top, "DFTRACE_SCORE_TOP");
 	DFTRACE_ADDRESS(dftrace_effect_active_mask, "DFTRACE_EFFECT_ACTIVE_MASK");
 	DFTRACE_ADDRESS(dftrace_effect_active_count, "DFTRACE_EFFECT_ACTIVE_COUNT");
 	DFTRACE_ADDRESS(dftrace_projectile_x, "DFTRACE_PROJECTILE_X");
@@ -8778,10 +8790,17 @@ static void dftitle_observe(unsigned pc)
 static void dfshot_observe(void)
 {
 	static unsigned last = 0xffffffffu;
-	const char *prefix = getenv("DFTRACE_SHOT_PREFIX");
-	const char *list = getenv("DFTRACE_SHOT_HOSTS");
+	static int configured;
+	static const char *prefix, *shot_hosts;
+	const char *list;
 	unsigned host = (unsigned) Atari800_nframes;
 	char name[1024];
+	if (!configured) {
+		prefix = getenv("DFTRACE_SHOT_PREFIX");
+		shot_hosts = getenv("DFTRACE_SHOT_HOSTS");
+		configured = 1;
+	}
+	list = shot_hosts;
 	if (prefix == NULL || list == NULL || ANTIC_ypos < 248 || host == last)
 		return;
 	while (*list != '\0') {
@@ -8796,12 +8815,85 @@ static void dfshot_observe(void)
 	}
 }
 
+/* VS65-43 (docs/gfx/critic/CRITIC.md): the graphics critic's capture, opt-in.
+ * DFCRITIC_OUTPUT=<file> appends one line per host frame, written at its
+ * vertical blank (line 248, the picture finished): the host frame, a mask of
+ * the DFCRITIC_PCS (up to 16 comma-separated PCs) executed since the previous
+ * line, and the bytes at the DFCRITIC_PEEKS (up to 16 addresses). With
+ * DFCRITIC_SHOT_PREFIX the same blank also saves <prefix>-<host>.png for every
+ * host frame from DFCRITIC_SHOT_FROM to DFCRITIC_SHOT_TO. Host-side only: no
+ * emulated byte, register or input is touched. */
+static FILE *dfcritic_file;
+static int dfcritic_armed = -1;
+static unsigned dfcritic_pcs[16], dfcritic_pc_count;
+static unsigned dfcritic_peeks[16], dfcritic_peek_count;
+static unsigned dfcritic_mask, dfcritic_last = 0xffffffffu;
+static unsigned dfcritic_shot_from, dfcritic_shot_to;
+static const char *dfcritic_shot_prefix;
+
+static unsigned dfcritic_list(const char *name, unsigned *out)
+{
+	const char *list = getenv(name);
+	char *end;
+	unsigned count = 0u;
+	while (list != NULL && *list != '\0' && count < 16u) {
+		out[count++] = (unsigned) strtoul(list, &end, 0) & 0xffffu;
+		if (end == list || (*end != ',' && *end != '\0')) {
+			fprintf(stderr, "voidstrike65 trace: bad %s\n", name);
+			exit(2);
+		}
+		list = *end == ',' ? end + 1 : end;
+	}
+	return count;
+}
+
+static void dfcritic_observe(unsigned pc)
+{
+	unsigned host, i;
+	char name[1024];
+	if (dfcritic_armed < 0) {
+		dfcritic_armed = getenv("DFCRITIC_OUTPUT") != NULL;
+		if (!dfcritic_armed) return;
+		dfcritic_file = fopen(getenv("DFCRITIC_OUTPUT"), "w");
+		if (dfcritic_file == NULL) { perror("critic log"); exit(2); }
+		dfcritic_pc_count = dfcritic_list("DFCRITIC_PCS", dfcritic_pcs);
+		dfcritic_peek_count = dfcritic_list("DFCRITIC_PEEKS", dfcritic_peeks);
+		dfcritic_shot_prefix = getenv("DFCRITIC_SHOT_PREFIX");
+		if (dfcritic_shot_prefix != NULL) {
+			dfcritic_shot_from = dftrace_env_u("DFCRITIC_SHOT_FROM");
+			dfcritic_shot_to = dftrace_env_u("DFCRITIC_SHOT_TO");
+		}
+	}
+	if (!dfcritic_armed) return;
+	for (i = 0u; i < dfcritic_pc_count; ++i)
+		if (pc == dfcritic_pcs[i]) dfcritic_mask |= 1u << i;
+	host = (unsigned) Atari800_nframes;
+	if (ANTIC_ypos < 248 || host == dfcritic_last) return;
+	dfcritic_last = host;
+	fprintf(dfcritic_file, "%u,%u", host, dfcritic_mask);
+	for (i = 0u; i < dfcritic_peek_count; ++i)
+		fprintf(dfcritic_file, ",%u", MEMORY_mem[dfcritic_peeks[i]]);
+	fputc('\n', dfcritic_file);
+	fflush(dfcritic_file);
+	dfcritic_mask = 0u;
+	if (dfcritic_shot_prefix != NULL && host >= dfcritic_shot_from && host <= dfcritic_shot_to) {
+		snprintf(name, sizeof(name), "%s-%05u.png", dfcritic_shot_prefix, host);
+		if (!dftrace_save_screenshot(name, 0)) { perror("critic shot"); exit(2); }
+	}
+}
+
 static void dffence_observe(unsigned pc, unsigned x_register)
 {
+	static int configured;
+	static const char *output;
 	unsigned state, host, vbi;
-	if (getenv("DFTRACE_FENCE_OUTPUT") == NULL) return;
+	if (!configured) {
+		output = getenv("DFTRACE_FENCE_OUTPUT");
+		configured = 1;
+	}
+	if (output == NULL) return;
 	if (dffence_file == NULL) {
-		dffence_file = fopen(getenv("DFTRACE_FENCE_OUTPUT"), "w");
+		dffence_file = fopen(output, "w");
 		if (dffence_file == NULL) { perror("pickup fence trace"); exit(2); }
 		dffence_wait = dftrace_env_u("DFTRACE_FENCE_WAIT");
 		dffence_loop = dftrace_env_u("DFTRACE_FENCE_LOOP");
@@ -8817,7 +8909,7 @@ static void dffence_observe(unsigned pc, unsigned x_register)
 			((MEMORY_mem[dftrace_entity_state + 1u] == 1u && MEMORY_mem[dftrace_entity_timer + 1u] <= 9u) ||
 			 (MEMORY_mem[dftrace_entity_state + 1u] == 2u && MEMORY_mem[dftrace_entity_y + 1u] <= 44u))) {
 			char screenshot[1024];
-			snprintf(screenshot, sizeof(screenshot), "%s-host%u.png", getenv("DFTRACE_FENCE_OUTPUT"), host);
+			snprintf(screenshot, sizeof(screenshot), "%s-host%u.png", output, host);
 			if (!dftrace_save_screenshot(screenshot, 0)) { perror("fence screenshot"); exit(2); }
 		}
 	}
@@ -8913,6 +9005,9 @@ static void dfstrips_observe(unsigned pc, unsigned x, unsigned y)
 static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_register,
 	unsigned y_register, unsigned s_register)
 {
+	/* The harness sets these options at process launch. Looking them up for
+	 * each guest instruction dominates host time on long captures. */
+	static int menu_observer = -1, boot_observer = -1;
     dfstrips_observe(pc,x_register,y_register);
 	/* M5b-S4b.5 (slot E): on every instruction, measured frame or not -
 	 * start_gameplay rebuilds the hull maps outside the measured frames. A
@@ -8975,13 +9070,17 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 				dftrace_previous_pc;
 	}
 	dfwatch_track(pc, x_register, y_register);
-	if (getenv("DFMENU_OUTPUT") != NULL) {
+	if (menu_observer < 0) {
+		menu_observer = getenv("DFMENU_OUTPUT") != NULL;
+		boot_observer = getenv("DFBOOT_OUTPUT") != NULL;
+	}
+	if (menu_observer) {
 		dfmenu_observe(pc);
 		/* M5a-S2: START GAME waits on the summary's FIRE. */
 		dfsummary_observe(pc);
 		return;
 	}
-	if (getenv("DFBOOT_OUTPUT") != NULL) {
+	if (boot_observer) {
 		dfboot_observe(pc, a_register, x_register, y_register, s_register);
 		return;
 	}
@@ -9003,6 +9102,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	dffence_observe(pc, x_register);
 	dftitle_observe(pc);
 	dfshot_observe();
+	dfcritic_observe(pc);
 	if (dftrace_published_dlist_lo == 0u && MEMORY_mem[dftrace_game_state] == 6u)
 		dftrace_published_dlist_lo = MEMORY_mem[dftrace_active_dlist_lo];
 	if (host_frame != dftrace_display_host_frame) {

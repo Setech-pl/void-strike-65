@@ -540,8 +540,9 @@ test("placement contract: legal composite and packed size, state inside its rese
   // 3,161 / 5 since 2026-10-10 (fix/hardware-audio, F2): the cold start's SKCTL write, 5 B; the free tail 10 -> 5 B.
   // L1 moves cold frontend display lists, difficulty data and glyphs into
   // the checked menu run, leaving the ENTITY_CODE gameplay tail free.
-  assert.equal(manifest.entityEffects.codeBytes, 3161);
-  assert.equal(manifest.residentCapacity.tails.entityCode, 5);
+  // VS65-57 shares the score adder and reclaims four bytes of the ENTITY_CODE tail.
+  assert.equal(manifest.entityEffects.codeBytes, 3157);
+  assert.equal(manifest.residentCapacity.tails.entityCode, 9);
   // Step 1b: LIGHT_RESIDENT's 229 B left the pickup stream with the kernel.
   // Re-recorded 2026-09-22: the Heavy break-up (plan-4.6-placement.md §7.4
   // variant 2) spends 122 B of that fill and the debris reward's
@@ -646,7 +647,7 @@ test("placement contract: legal composite and packed size, state inside its rese
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): $9D22 -> $9D27 and $9D32 ->
   // $9D37, the cold start's 5-byte SKCTL write sits ahead of both in
   // ENTITY_CODE; the tables are byte-identical.
-  assert.equal(L("light_glyph"), 40231);
+  assert.equal(L("light_glyph"), 0x9d23); // VS65-57: four bytes reclaimed before the intact glyphs
   assert.equal(L("light_interceptor_glyph"), L("light_glyph") + 16);
   // REBASELINED for Light multiplicity: HYBRID_LIGHT_STATE keeps only the
   // SHARED scalars; the per-slot state is 48 B of SoA arrays at $7FC4-$7FF3,
@@ -719,15 +720,16 @@ test("no PMG: no P1/P2 or PMG register touched by the ASM files this task change
   const pmgPattern = /\b(?:PLAYER0|PLAYER1|PLAYER2|PLAYER3|MISSILE0|MISSILE1|MISSILE2|MISSILE3|HPOSP\d|SIZEP\d|GRACTL|PMBASE)\b/;
   assert.doesNotMatch(lightSource, pmgPattern);
   assert.doesNotMatch(abiSource, pmgPattern);
-  // ASM is limited to the ABI equate, the read before the score add and the
-  // adc,x in the 17-byte pad; it must not introduce a second archetype field.
+  // The score veneer loads the existing indexed field and uses the common
+  // BCD adder.
   // Step 3: the archetype is per-slot, so the two reads are indexed by slot -
   // one to score a kill, one to pick the art the install copies.
   // RE-POINTED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): the install picks
   // its art from the look C admitted the PAIR for (LIGHT_PAIR_KEY), which for
   // appearance 0 is this same archetype offset - so the archetype field is
   // read once now, for the score, and the look once, for the install.
-  assert.equal((mainSource.match(/adc LIGHT_SCORE_BCD,x/g) ?? []).length, 1);
+  assert.match(mainSource, /light_add_score:\s+lda LIGHT_SCORE_BCD,x\s+jmp score_add_bcd_low/);
+  assert.equal((mainSource.match(/lda LIGHT_SCORE_BCD,x/g) ?? []).length, 1);
   assert.equal((lightSource.match(/lda LIGHT_ARCHETYPE_OFFSET,x/g) ?? []).length, 1);
   assert.equal((lightSource.match(/lda LIGHT_PAIR_KEY,y/g) ?? []).length, 1);
   // Only the comment on the LIGHT_SCORE_BCD equate names it unindexed.
@@ -744,7 +746,7 @@ test("weapon_class visuals: Raider PULSE publishes $DA/$E4, the Interceptor LASE
   run(image, "init_fighter_projectiles");
   run(image, "build_hostile_weapon_glyphs");
   // Authored per class: left phase at 89+c, right phase (>> 4) at 99+c.
-  const pulse = [0x00, 0xa0, 0x50, 0x00, 0x00, 0xa0, 0x50, 0x00];
+  const pulse = [0xa0, 0x50, 0x50, 0x00, 0xa0, 0x50, 0x50, 0x00]; // VS65-50: two white rows a pulse
   const laser = [0x20, 0x20, 0x20, 0x10, 0x10, 0x10, 0x10, 0x00];
   const glyph = (index) => [...image.subarray(CHARSET + index * 8, CHARSET + (index + 1) * 8)];
   assert.deepEqual(glyph(90), pulse);

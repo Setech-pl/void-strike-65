@@ -6,31 +6,31 @@
       "region": 1,
       "hullStyle": "R1",
       "segmentRow": 4,
-      "palette": { "COLPF0": "$0E", "COLPF1": "$8A", "COLPF3": "$34" },
+      "palette": { "COLPF0": "$0E", "COLPF1": "$8C", "COLPF3": "$34" },
       "stars": [[14, 1], [24, 3], [18, 6], [27, 8], [12, 9]]
     },
     {
       "region": 2,
       "hullStyle": "R2",
       "segmentRow": 4,
-      "palette": { "COLPF0": "$0E", "COLPF1": "$9A", "COLPF3": "$26" },
+      "palette": { "COLPF0": "$0E", "COLPF1": "$9C", "COLPF3": "$26" },
       "stars": [[22, 0], [13, 2], [26, 5], [16, 7], [20, 9]]
     },
     {
       "region": 3,
       "hullStyle": "R3",
       "segmentRow": 4,
-      "palette": { "COLPF0": "$0C", "COLPF1": "$7A", "COLPF3": "$54" },
+      "palette": { "COLPF0": "$0C", "COLPF1": "$7C", "COLPF3": "$54" },
       "stars": [[15, 0], [25, 2], [12, 4], [21, 7], [28, 9]]
     },
     {
       "region": 4,
       "hullStyle": "R4",
       "segmentRow": 4,
-      "palette": { "COLPF0": "$0C", "COLPF1": "$AA", "COLPF3": "$B4" },
+      "palette": { "COLPF0": "$0C", "COLPF1": "$AC", "COLPF3": "$B4" },
       "stars": [[19, 1], [13, 3], [27, 4], [23, 8], [16, 9]]
     }
   ],
   "star": ["....", ".1..", "....", "....", "....", "....", "....", "...."],
-  "percent": ["$62", "$64", "$08", "$10", "$26", "$46", "$00", "$00"]
+  "percent": ["$C1", "$C2", "$04", "$08", "$10", "$23", "$43", "$00"]
 }

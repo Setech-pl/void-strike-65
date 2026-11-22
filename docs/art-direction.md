@@ -14,9 +14,17 @@ official affiliation or endorsement.
   bit, and `PLAYER3` belongs to the pickup capsule now. `COLPM3`'s warm `$28`
   survives where it is actually visible — the broadside missile `M3` and the
   player explosion inside a capital sector.
-- Hostile machinery uses dark metal and burgundy/red hull accents. Hostile
-  weapon visuals belong to the weapon class, not to the hull colour (owner
-  decision 19).
+- Hostile machinery uses dark metal and its **region's hue** (critic round 0
+  row 9, owner decision 2026-11-22, option (a); `OWNER-SMOKE CANDIDATE`): one
+  hue per region - R1 Breaker (levels 1-3) rose-red `$3A`, R2 Citadel (4-6)
+  violet `$6A`, R3 Spine (7-9) teal `$9A`, R4 Bastion (10-12) olive `$EA`. The
+  level's heavy-look colour byte carries it; every non-Bomber Heavy (plain and
+  armoured Raider, Heavy Interceptor) wears it in `COLPM1`/`COLPM2`, and
+  `director_init` publishes it as the gameplay DLI's `COLPF3` (the Lights, the
+  enemy capital hull and its rotor pods, the boss ring under the band). The
+  Bomber keeps its green HP ramp. Until then the hull accents were
+  burgundy/red (`$44`/`$46`) in every region. Hostile weapon visuals belong to
+  the weapon class, not to the hull colour (owner decision 19).
 - Damage uses short, local flashes and fragments; it must not repaint the global
   palette or obscure the HUD.
 - Pixel shapes favor readable mass, panel rhythm, and negative space over tiny
@@ -30,7 +38,9 @@ for a local colour effect.
 The production frontend follows the accepted H3.1 Showcase Tactical Lite
 system. `VOID STRIKE 65`, section headings, and score values use amber `$1E`;
 ordinary data uses white `$0E`; structural accents use steel `$84`; active
-actions use green `$D8`; and the Game Over alert replaces steel with `$46`.
+actions use green `$DE` (`$D8` until VS65-50: the critic's round 0 read the
+olive `$D8` as a disabled entry; `$DE` keeps the hue at white's luminance,
+OWNER-SMOKE CANDIDATE); and the Game Over alert replaces steel with `$46`.
 No screen uses a fifth foreground colour. The custom angular font and 3x2 menu
 Player Fighter share one `$4800` charset and remain readable at native Atari scale.
 
@@ -128,11 +138,20 @@ the player's colour nor the hull red appears in hostile fire and the global
 palette is untouched:
 
 - `PULSE` (Raider, Light Wingman): white/steel tracer pulse — the accepted
-  two-pulse 2-HPOS footprint, each pulse a steel tail above a white leading row;
+  two-pulse 2-HPOS footprint, each pulse a steel tail above two white leading
+  rows (one row until VS65-50, too small and too dark in the critic's round 0);
 - `LASER` (Interceptor): a single thin 1-HPOS bolt, steel trail and white head;
 - `BOMBER` (Bomber, roadmap 4.5b candidate): a heavy shell, steel caps above
   and below a white five-row core, 2 HPOS wide; it falls at half the speed of
   the other classes.
+
+A level's own shot marks (`payload.weapons`) obey the same rule, and since
+VS65-50 (critic round 0, OWNER-SMOKE CANDIDATE) white is the larger share of
+every mark: the steel is `$84` on levels 7-12, a navy that disappears on
+black, so a mark drawn mostly in steel read as a dark hole. The capital
+BROADSIDE shell (glyphs 126/127) joins the family: a steel body and tail and a
+white head, no `%11` pixel. Until VS65-50 its body was `%11`, so the allied
+hull's shells wore the player's mint `$AE` and the enemy hull's the hull red.
 
 Spread Shot side projectiles must be identified by their symmetric fan geometry,
 not by borrowing a Hostile weapon look.
@@ -179,6 +198,11 @@ singleton surface noise remain prohibited.
 Engine banks have exactly two phases: `dim` and `bright`. Each phase lasts eight
 active PAL frames, producing a 16-frame loop. The phases change only the engine
 pixels while preserving the established hull silhouette and backing behavior.
+Both phases draw two vertical nozzle streaks per cell. The allied bank uses
+steel|mint|mint|steel and mint|white|white|mint. The enemy bank keeps its white
+streaks in both phases and alternates the sides between steel and the hull's
+regional colour. This softens the enemy bank's flicker while preserving its
+two eight-frame phases and the half-white bright phase.
 
 ## Enemy visual roles
 
@@ -202,8 +226,9 @@ pixels while preserving the established hull silhouette and backing behavior.
   Light renderer class, so a character enemy with no PMG player, sharing glyphs
   120-121 with the Wingman; `light_update` installs the art of the selected
   archetype. It is an X/quad silhouette in three colours of the same hostile
-  cells: steel `COLPF1` arms, red `COLPF3` corner rotor pods and a white
-  `COLPF0` hub. The Wingman stays a one-colour red swept wing,
+  cells: steel `COLPF1` arms, `COLPF3` corner rotor pods in the region's hue
+  and a white `COLPF0` hub. The Wingman stays a one-colour swept wing in the
+  region's hue,
   so the two read apart by silhouette and by colour mass. Since roadmap 4.4c
   the Interceptor fires the thin `LASER` bolt and the Wingman the `PULSE`
   tracer (see the weapon colours above).
@@ -235,7 +260,10 @@ with a vertical slot, Spread Shot a boxier casing carrying a three-shot fan, and
 Shield a crest tapering to a point. These are the original capsule shapes from
 `assets/graphics/entity-effects.json` reduced to one bit per colour clock; the
 original also distinguished types by colour, which a one-register mark cannot
-reproduce. All three wear the one **boost colour — gold `$1C`** (owner
+reproduce. All three wear the one **boost colour — gold `$1C`**, and so does
+the asteroid run's **score diamond** (VS65-51, owner decision 2026-11-21: it
+was rust `$28` and read as a hazard; its diamond silhouette tells it from the
+weapon capsules and the life cross) (owner
 decision, 2026-09-29, at the hardware smoke of the three review builds), which
 is what the mark means. Hue 1 is the Player Fighter's own projectile hue, so the
 mark reads as *player energy*: it is deliberately an allied hue, three steps

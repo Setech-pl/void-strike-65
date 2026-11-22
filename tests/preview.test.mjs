@@ -143,7 +143,7 @@ test("preview consumes the canonical charset, screen, PMG, and palette source", 
     // docs/plans/plasma-fx.md §14). It was decision U's yellow $1E.
     [0x00, 0x0e, 0x88, 0xae, 0x46, 0x0e, 0x44, 0x44, 0x28],
   );
-  assert.equal(graphics.frontendHardwareState.get("COLPF3"), 0xd8);
+  assert.equal(graphics.frontendHardwareState.get("COLPF3"), 0xde); // VS65-50: the active green at white's luminance
   assert.match(
     source.slice(source.indexOf("init_screen:"), source.indexOf("; -----------------------------------------------------------------------------\n; Player and input")),
     /sbc #\$20\s+sta SCREEN,x/,

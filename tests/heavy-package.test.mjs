@@ -128,7 +128,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
   // M6 fills resident padding and adds the world-row veneer to L2.
  // The M4 initials drawer saves 11 packed bytes in the initial block.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12868);
+  assert.equal(m.transportCapacity.initialBootContentBytes,12884); // VS65-58: solid shot phases compress 32 B smaller.
   assert.equal(m.l2.usedBytes,1290+167+30+20+29); // Checked repair dock loader in the remaining L2 tail.
 });
 

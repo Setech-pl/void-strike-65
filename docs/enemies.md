@@ -35,6 +35,13 @@ Every enemy shot costs you one tenth of your hull. Flying into an enemy costs
 the whole hull, unless the Shield is up or you are still blinking after a
 respawn.
 
+**Region colours.** Every enemy except the Bomber wears its region's colour:
+rose-red on levels 1–3 (the Breaker region), violet on 4–6 (the Citadel), teal
+on 7–9 (the Spine) and olive on 10–12 (the Bastion). It covers the Raiders,
+the coloured parts of the Light fighters and the enemy capital hull; the shapes
+and the white and steel details stay as described below. The pictures on this
+page were captured before the region colours, in the old dark red.
+
 ---
 
 ## Heavy
@@ -45,8 +52,8 @@ respawn.
 
 The standard enemy fighter, flying as a pair.
 
-Level 2 also uses an armoured profile: broader plated wings, a violet
-hull, 2 /2 /3 hits to kill, an authored firing stop and a sideways dodge after
+Level 2 also uses an armoured profile: broader plated wings, the
+region's colour, 2 /2 /3 hits to kill, an authored firing stop and a sideways dodge after
 a surviving hit. Assault Raiders keep their original silhouette and one-hit
 health. Both profiles share the Raider's weapons, score and renderer.
 Armour loses a visible piece of one wing at 2 and 1 HP; a 2-HP Raider jumps straight to the
@@ -121,7 +128,7 @@ A small escort fighter.
 The fastest thing on the screen, and the only enemy that flies upward. It does
 not ram you: it holds above you and fires down.
 
-- **Hits to kill:** 3. When it survives a hit, its red pods flash for a moment.
+- **Hits to kill:** 3. When it survives a hit, its pods flash for a moment.
 - **Points:** 15.
 - **Weapon:** a thin laser bolt, fired straight down and only when it is in
   your column. Between bolts it waits 40 / 31 / 20 frames, which comes to one,
@@ -157,7 +164,7 @@ groups of up to four Lights; different markings still use the same weapons
 and award the same points.
 
 In the campaign, level 2 sends hunters (two hits), escorts and lancers (three
-hits), and level 3 adds two new looks: the split-wing Wingman, a red V split
+hits), and level 3 adds two new looks: the split-wing Wingman, a V split
 down the middle, and the needle Interceptor, a narrow dart with steel fins
 (two hits); its lancers take four. Both levels fly fanning, crossing and
 climbing routes with at most three Lights at once. Levels 2 and 3 also give
@@ -173,7 +180,7 @@ of the screen, some stop and fire, then climb away. Others step down in square
 switchbacks, dash sideways, or dive out and snap back across the screen. There
 are still at most three Lights at once. Some groups fire together in a volley.
 Shots carry twin-bolt and zigzag marks. On levels 5 and 6 the armoured Raider
-looks like a dark-violet keep.
+looks like a keep.
 
 Levels 7–9, the Spine region, carry thorned, ribbed markings. The thorn is a
 Wingman with spikes on every side. The rib is a column of white ribs (two or
@@ -184,7 +191,7 @@ they fan out. Others coil down in loops, hover and fire before they plunge,
 dash out flat and dive back across the screen, or snap sideways and drift
 back while firing. Groups come in from the left, the centre and the right.
 There are still at most three Lights at once. Shots carry chevron and
-vertebra marks. The armoured Raider has a scarlet ridged back.
+vertebra marks. The armoured Raider has a ridged back.
 
 Levels 10–12, the Bastion region, carry heavy, shouldered markings. The
 trident has three prongs with white tips. The visor is a block with a white
@@ -195,33 +202,35 @@ after your ship. Others descend slowly firing and fork apart, dive across and
 climb back in a hairpin, hover and fire like pistons, or curve out and return
 across the top. Whole lines sweep the field from the far left or the far
 right. There are still at most three Lights at once. Shots carry doubled-slug
-and double-rail marks. The armoured Raider is a bright-red crenellated tower.
+and double-rail marks. The armoured Raider is a crenellated tower.
 
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="The flight-lead Wingman: the red V with white wingtips and a white nose">
 
-The red V with white wingtips and a white nose. It leads the swarm after
+The V with white wingtips and a white nose. It leads the swarm after
 level 1's capital run: the first column of three Wingmen wears it.
 
 ### Wingman: escort <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 <img src="media/enemies/wingman-escort.png" width="360" alt="The escort Wingman: the red V with a steel inner edge">
 
-The red V with a steel inner edge. It escorts the Bombers of level 2.
+The V with a steel inner edge. It escorts the Bombers of level 2.
 
 ### Interceptor: hunter <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 <img src="media/enemies/interceptor-hunter.png" width="360" alt="The hunter Interceptor: red arms, white rotor pods and a steel hub">
 
-The Interceptor recoloured: red arms, white rotor pods, a steel hub. It flies
+The Interceptor recoloured: arms in the region's colour, white rotor pods, a
+steel hub. It flies
 in level 2's swarms.
 
 ### Interceptor: lancer <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 <img src="media/enemies/interceptor-lancer.png" width="360" alt="The lancer Interceptor: a kite-shaped dart with a red outline, steel body and white core">
 
-A different shape: a kite-shaped dart, red outline, steel body, white core. It
+A different shape: a kite-shaped dart, an outline in the region's colour,
+steel body, white core. It
 flies in level 2's swarms.
 
 <img src="media/enemies/swarm.gif" width="640" alt="Seven seconds of level 1's swarm: a column of flight-lead Wingmen, then three Interceptors stacking above the fighter and looping to the top of the screen">
@@ -238,7 +247,8 @@ first, then three Interceptors that stack above you and loop.*
 <img src="media/enemies/capital.png" width="640" alt="The capital run: the blue allied hull on the left, the purple hostile hull on the right with a turret, the fighter between them">
 
 Two capital ships fighting each other, and you fly the corridor between them.
-The blue one on the left is yours; the purple one on the right is the enemy's.
+The blue one on the left is yours; the one on the right, in the region's
+colour, is the enemy's.
 
 - **Neither can be destroyed**, and nor can their turrets. Fly around them.
 - **Both fire `BROADSIDE` shells, and both hit you.** Your own side's fire is

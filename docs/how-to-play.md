@@ -133,6 +133,10 @@ The game remembers the furthest level you reached and lets you start there.
 This is held in memory until the machine is switched off. It is not written to
 disk. The same is true of the score table.
 
+The HUD shows your five-digit campaign score. It stops at **99,999**.
+The level summary shows the points credited on that level, up to the
+campaign limit. Your best credited score for each level is saved to disk.
+
 ## Enemies
 
 | Enemy | Class | Behaviour | Score |
@@ -212,7 +216,7 @@ LIFE is suppressed and ordinary capsules continue. The life count changes
 immediately in the bottom HUD when you collect it.
 
 After the first boss, level 2 opens with an asteroid run. Fly through the
-amber capsules for **25 points each**. You can skip a capsule and keep flying.
+gold diamond capsules for **25 points each**. You can skip a capsule and keep flying.
 Any weapon charge you carried into the sector works as usual.
 
 ## The boss

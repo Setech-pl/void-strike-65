@@ -209,7 +209,7 @@ const SEGMENTS = {
   LANCE_BSS: ["the VOID LANCE's C state (the meter, the charge, the gesture, the target bit), inside the run: read as zeros at every boss entry - the meter resets (the rest of its state: LANCE_ZP)", "overlay"],
   // S5-3 (feat/boss-region-3): region 3's field code, in slot F after the look tail's 110 B.
   BOSS_F_CODE: ["region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only", "overlay"],
-  BOSS_G_CODE: ["region 4's gravity well (S5-4): the pull, the core's pulse and the gravity column (missile M3, capsule gold; one-shot stale LIFE normalization), its code, wave table and state in region 4's block (slot F, after the look tail's 110 B, at region 3's field's address - one region's block is in memory at a time); read with that block at region 4's boss entry only", "overlay"],
+  BOSS_G_CODE: ["region 4's gravity well (S5-4): the pull, the core's pulse and the gravity column (missile M0, the ship's white), its code, wave table and state in region 4's block (slot F, after the look tail's 110 B, at region 3's field's address - one region's block is in memory at a time); read with that block at region 4's boss entry only", "overlay"],
   // S5-5 (feat/boss-region-2): region 2's rails' code after the look tail's
   // 110 B, their tables and state in the block's room before it.
   BOSS_R_CODE: ["region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only", "overlay"],
@@ -498,6 +498,8 @@ function collectRows(build) {
   add(sym("MUZZLE_ROW_DOMAIN"), sym("SESSION_SCORE_COMPAT_END") - 1, "state", "muzzle row-domain state", "resident", "src/main.s `MUZZLE_ROW_DOMAIN`");
   add(sym("MUSIC_ACTIVE"), sym("MUZZLE_TRACKING_STATE_END") - 1, "state", "music and tracked-muzzle state", "resident", "src/main.s `MUSIC_ACTIVE`");
   add(sym("TOP_SCORE_TABLE"), sym("TOP_SCORE_TABLE_END") - 1, "state", "TOP SCORES table (packed BCD)", "resident", "src/main.s `TOP_SCORE_TABLE`");
+  add(sym("TOP_SCORE_TABLE_TOP"), sym("TOP_SCORE_TABLE_TOP_END") - 1, "state", "TOP SCORES leading digits", "resident", "src/main.s `TOP_SCORE_TABLE_TOP`");
+  add(sym("score_bcd_top"), sym("score_bcd_top"), "state", "live score leading digit", "resident", "src/main.s `score_bcd_top`");
   add(sym("ACTIVE_GAMEPLAY_FRAME_LO"), sym("ACTIVE_GAMEPLAY_FRAME_HI"), "state", "16-bit active-gameplay frame counter", "resident", "src/main.s `ACTIVE_GAMEPLAY_FRAME_LO`");
   add(sym("HUD_CHARSET"), sym("HUD_CHARSET") + 0x3ff, "state", "gameplay HUD charset", "resident", "src/main.s `HUD_CHARSET`");
   add(sym("HUD_BOOSTER_BACKING"), sym("CHUNK_FINAL_ADDRESS") - 1, "state", "BOOST HUD-cell backing", "resident", "src/main.s `HUD_BOOSTER_BACKING`");

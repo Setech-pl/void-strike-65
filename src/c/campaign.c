@@ -4,6 +4,7 @@
 #define LIVE_LIVES        (*(uint8_t *)0x4EAB)
 #define LIVE_SCORE_LO     (*(uint8_t *)0x008D)
 #define LIVE_SCORE_HI     (*(uint8_t *)0x008E)
+#define LIVE_SCORE_TOP    (*(uint8_t *)0x00C6)
 #define LIVE_BOOST        (*(uint8_t *)0x8016)
 #define LIVE_BOOST_LO     (*(uint8_t *)0x8032)
 #define LIVE_BOOST_HI     (*(uint8_t *)0x802E)
@@ -17,6 +18,7 @@ uint8_t campaign_next;
 uint8_t campaign_id;  /* Installed from the checked image before the first HUD. */
 uint8_t campaign_score_lo;
 uint8_t campaign_score_hi;
+uint8_t campaign_score_top;
 uint8_t campaign_deaths;
 static uint8_t lives, boost, boost_lo, boost_hi;
 
@@ -34,6 +36,7 @@ void campaign_capture(void)
 {
     campaign_score_lo = LIVE_SCORE_LO;
     campaign_score_hi = LIVE_SCORE_HI;
+    campaign_score_top = LIVE_SCORE_TOP;
     lives = LIVE_LIVES;
     if (campaign_next >= 4 && !(campaign_next & 1) && lives < LIFE_CAP) {
         ++lives;
@@ -49,6 +52,7 @@ void campaign_install(void)
     if (campaign_next != 0) {
         LIVE_SCORE_LO = campaign_score_lo;
         LIVE_SCORE_HI = campaign_score_hi;
+        LIVE_SCORE_TOP = campaign_score_top;
         LIVE_LIVES = lives;
         LIVE_BOOST = boost;
         LIVE_BOOST_LO = boost_lo;

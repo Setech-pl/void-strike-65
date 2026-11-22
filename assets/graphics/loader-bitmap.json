@@ -133,18 +133,16 @@
       "name": "title",
       "text": "VOID STRIKE 65",
       "font": "military5x7",
-      "x": 36,
+      "x": 56,
       "y": 7,
       "scaleX": 3,
       "scaleY": 4,
       "pattern": "solid"
     },
-    {"kind": "rect", "x": 33, "y": 18, "width": 4, "height": 2, "value": 0},
-    {"kind": "rect", "x": 83, "y": 28, "width": 5, "height": 2, "value": 0},
-    {"kind": "rect", "x": 125, "y": 12, "width": 3, "height": 2, "value": 0},
-    {"kind": "rect", "x": 181, "y": 26, "width": 4, "height": 2, "value": 0},
-    {"kind": "rect", "x": 238, "y": 13, "width": 5, "height": 2, "value": 0},
-    {"kind": "rect", "x": 278, "y": 25, "width": 4, "height": 2, "value": 0},
+    {"kind": "rect", "x": 145, "y": 12, "width": 3, "height": 2, "value": 0},
+    {"kind": "rect", "x": 201, "y": 26, "width": 4, "height": 2, "value": 0},
+    {"kind": "rect", "x": 258, "y": 13, "width": 5, "height": 2, "value": 0},
+    {"kind": "rect", "x": 298, "y": 25, "width": 4, "height": 2, "value": 0},
 
     {
       "kind": "polygon",
@@ -257,7 +255,7 @@
       "text": "(C) 2026",
       "font": "anticE3x7Bold",
       "x": 130,
-      "y": 157,
+      "y": 160,
       "scaleX": 2,
       "scaleY": 2,
       "letterSpacing": 2,
@@ -269,7 +267,7 @@
       "text": "SETECH GAME STUDIO",
       "font": "anticE3x7Bold",
       "x": 90,
-      "y": 173,
+      "y": 176,
       "scaleX": 2,
       "scaleY": 2,
       "letterSpacing": 2,
@@ -277,15 +275,15 @@
     }
   ],
   "landmarks": {
-    "title": {"x": 36, "y": 7, "width": 231, "height": 28},
+    "title": {"x": 56, "y": 7, "width": 231, "height": 28},
     "ship": {"x": 10, "y": 48, "width": 299, "height": 104},
     "engineBands": [
       {"x": 10, "y": 52, "width": 154, "height": 26},
       {"x": 10, "y": 77, "width": 138, "height": 36},
       {"x": 14, "y": 113, "width": 153, "height": 39}
     ],
-    "copyright": {"x": 130, "y": 157, "width": 60, "height": 14},
-    "studio": {"x": 90, "y": 173, "width": 140, "height": 14},
-    "footer": {"x": 90, "y": 157, "width": 140, "height": 30}
+    "copyright": {"x": 130, "y": 160, "width": 60, "height": 14},
+    "studio": {"x": 90, "y": 176, "width": 140, "height": 14},
+    "footer": {"x": 90, "y": 160, "width": 140, "height": 30}
   }
 }

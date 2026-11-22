@@ -119,12 +119,12 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // the pickup stream.
   // RE-PINNED M6 stage 1b: the initial block's packed content 1 B shorter: 162 -> 163.
   // RE-PINNED 2026-11-18, M4-B initials: STARFIELD packs 11 B shorter (zero pad), margin 692 -> 703.
-  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 703);
+  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 735); // VS65-58: the solid shot phases save 32 B in the packed suffix.
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): 22 -> 17, the cold start's
   // 5-byte SKCTL write lengthens the ENTITY_CODE staging; the pickup margin
   // stays 162.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 231);
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 183); // VS65-57: packed ENTITY_CODE grows by 48 B
   assert.ok(manifest.broadsideRuntime.bytes <= manifest.broadsideRuntime.reservedBytes);
   assert.equal(manifest.a2Kernel.runAddress, 0x9000);
   assert.equal(manifest.a2Kernel.bytes, 237);
@@ -135,7 +135,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): 78 -> 73, the cold start's
   // 5-byte SKCTL write; 13,618 -> 13,623 B in the same 107 sectors.
   // M4 initials recover 11 packed bytes in the same 101 sectors.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 60);
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 44); // VS65-58: 32 B recovered inside the same 101 sectors.
   assert.equal(manifest.transportCapacity.manifest.parsed.records.length, 11);
   assert.equal(manifest.transportCapacity.format, "DFMC-v1 multi-chunk");
 });

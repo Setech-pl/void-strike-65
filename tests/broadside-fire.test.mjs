@@ -505,12 +505,12 @@ test("broadside source timing and schedule are deterministic and generated with 
     warningEarlyFrames: 8,
     warningMediumFrames: 9,
     warningPulsePeriodFrames: 2,
-    warningEarlyHeight: 2,
-    warningMediumHeight: 4,
+    warningEarlyHeight: 4,
+    warningMediumHeight: 6,
     worldScrollRateDenominator: 20,
     hullScrollRateDenominator: 40,
     projectileSpeed: 2,
-    warningHeight: 6,
+    warningHeight: 8,
     flyingHeight: 4,
     projectileVisuals: {
       player: { widthHpos: 1, height: 2, coreRegister: "COLPF2", coreValue: 0x1e },
@@ -704,7 +704,7 @@ test("all 25 warning frames visibly grow compact-medium-hot and launch without a
   );
   assert.deepEqual(
     [alliedFrames[0].area, alliedFrames[8].area, alliedFrames[17].area],
-    [2, 8, 24],
+    [4, 12, 32],
   );
   assert.deepEqual(alliedFrames.slice(17).map(({ size }) => size), [3, 3, 1, 1, 3, 3, 1, 1]);
   assert.equal(alliedFrames[24].size, 1, "final warning uses the flying double width");
@@ -712,7 +712,7 @@ test("all 25 warning frames visibly grow compact-medium-hot and launch without a
   assert.equal(enemyFrames[24].x, enemy.x, "enemy launch keeps the final warning HPOS");
   assert.ok(alliedFrames[17].x >= allied.x, "allied charge grows right into the corridor");
   assert.ok(enemyFrames[17].x < enemy.x, "enemy charge grows left into the corridor");
-  assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 3);
+  assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 4);
   assert.equal(missileWidth(alliedFrames[24].size), 2);
   assert.match(routine("render_broadside_warning", "scroll_broadside_scene"),
     /set_broadside_slot_normal[\s\S]+set_broadside_slot_double[\s\S]+set_broadside_slot_quad/);
@@ -748,8 +748,8 @@ test("assembled isolated BROADSIDE slot is one connected object across a 100-fra
   // (sanitize_dynamic_near_backing), so a row holding it can never be restored
   // byte-exactly.
   const base = Uint8Array.from({ length: 40 }, (_, index) => 2 + (index & 7));
-  const glyphBytes = [0x00, 0x3e, 0x3e, 0x7f, 0x7f, 0x3e, 0x3e, 0x00,
-    0x00, 0x7c, 0x7c, 0xfe, 0xfe, 0x7c, 0x7c, 0x00];
+  const glyphBytes = [0x00, 0x2a, 0xaa, 0xaa, 0xaa, 0xaa, 0x2a, 0x00, // VS65-50: white/steel, no %11 (was $3E/$7F)
+    0x00, 0x54, 0x54, 0x54, 0x54, 0x54, 0x54, 0x00];
 
   for (const owner of [0, 1]) {
     const memory = createLinkedRuntimeMemory();
@@ -1009,8 +1009,11 @@ test("capital cadence restores the legacy world rate without changing fighter ti
     labels.get("init_state"),
     labels.get("clear_pmg") - labels.get("init_state"),
   );
-  assert.notEqual(init.indexOf(Buffer.from([0xa9, 0x00, 0x85,
-    labels.get("scroll_accumulator")])), -1);
+  const memory = createLinkedRuntimeMemory();
+  const scrollAccumulator = labels.get("scroll_accumulator");
+  memory[scrollAccumulator] = 19;
+  runAssembledRoutine(memory, "init_state");
+  assert.equal(memory[scrollAccumulator], 0, "gameplay init clears the scroll remainder");
   assert.notEqual(init.indexOf(Buffer.from([0x8d,
     difficultyAddress + 1 & 0xff, difficultyAddress + 1 >> 8])), -1);
 });
@@ -2424,7 +2427,7 @@ test("acceptance sequence is source-derived across warning, contact, damage, and
   ]);
   assert.deepEqual(
     state.panelDefinitions.slice(0, 3).map(({ spans }) => [spans[0].height, spans[0].size]),
-    [[2, 0], [4, 1], [6, 3]],
+    [[4, 0], [6, 1], [8, 3]], // VS65-58: two extra lines in each warning phase.
   );
   const alliedContact = state.panelDefinitions[6];
   const enemyContact = state.panelDefinitions[7];

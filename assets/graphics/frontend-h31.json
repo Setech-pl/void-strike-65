@@ -24,7 +24,7 @@
     "amber": 30,
     "steel": 132,
     "alert": 70,
-    "activeGreen": 216
+    "activeGreen": 222
   },
   "menuStars": {
     "comment": "Owner decision A' (2026-09-23), refining decision A (2026-09-22). Main-menu background stars, sixteen of them: the sky is paid for in packed bytes of the DFMC initial block and 16 is the largest one inside the 107-sector boot ceiling (docs/diagnostics/menu-stars-alternative-a-boot-sectors.md). Raising any rows[].stars costs a boot sector the tree has not got. scripts/frontend-h31-assets.mjs turns this into the runtime tables; the seed fixes the sky once at build time, so it is identical on every boot. displayRow is the eight-scanline band the row occupies in the menu display list, which is what clearance is measured in - screen RAM is not laid out in display order. spans are the ANTIC 4 columns a row may use: the five rows that already exist keep clear of the blue bars (columns 7-32), the fighter (18-20) and the hint (7-30).",

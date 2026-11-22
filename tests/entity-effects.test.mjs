@@ -2236,9 +2236,9 @@ test("executed Raider destruction is character-free and ATR exact", () => {
   ], [1, 2, 0, 0, 0, 0, 0, 0]);
   // RE-POINTED 2026-10-05, plasma FX decision 3 and B1.1 item e (docs/plans/
   // plasma-fx.md): the full-screen profile of a Heavy kill lasts 6 frames, was
-  // 4, stepped - two strong frames, a dark-blue fade, then black.
+  // 4, stepped - two strong frames, a dark-blue fade, then black. VS65-51 (owner 2026-11-21): all black, no kill flash.
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((index) => frame(index).colbk),
-    [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00, 0x00], "accepted full-screen profile changed");
+    [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], "accepted full-screen profile changed");
   for (let index = 0; index <= 31; index += 1) {
     assert.deepEqual([
       frame(index).effectPending, frame(index).effectActiveMask,

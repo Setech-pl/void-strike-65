@@ -147,10 +147,10 @@ export function loadFighterWeaponsDefinition(sourcePath) {
     integer(weapon?.poolSlots, `${id}.poolSlots`, 1, 16);
     integer(weapon.activeLimit, `${id}.activeLimit`, 1, weapon.poolSlots);
     invariant(weapon.visiblePulsesPerObject === 2,
-      `${id} PairShot must depict exactly two visible pulses`);
+      `${id} PairShot must retain its two-pulse burst accounting`);
     invariant(Array.isArray(weapon.pairGlyphRows) &&
-      weapon.pairGlyphRows.join(",") === "1,2,5,6",
-    `${id} PairShot base phase must contain two two-row impulses`);
+      weapon.pairGlyphRows.join(",") === "0,1,2,3,4,5,6,7",
+      `${id} PairShot must draw a solid eight-line bolt in every phase`);
     invariant(weapon.verticalPhases === 8,
       `${id} PairShot must encode every logical scanline phase`);
     invariant(weapon.burstCount === 4 && weapon.visibleBurstPulses === 8,

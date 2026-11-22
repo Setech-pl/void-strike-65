@@ -79,7 +79,7 @@ test("main menu labels are exact, ordered, and default to START GAME", () => {
   const title = frontend.mainMenuRecords.find(({ mode }) => mode === 7);
   assert.deepEqual(
     [title.text, title.column, title.y],
-    ["VOID STRIKE 65", 4, 24],
+    ["VOID STRIKE 65", 3, 24],          // VS65-50: centred on the bars (was 4)
   );
   assert.equal(frontend.defaultSelection, 0);
   assert.equal(frontend.markerAddresses.length, 13);
@@ -253,8 +253,8 @@ test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
   // RE-POINTED 2026-11-18, M4-B: the HI load moved into draw_top_score_initials
   // (letters in cells 4-6, then the same HI load), a same-width JSR.
   assert.match(routine("draw_top_score_rows"),
-    /jsr draw_top_score_initials[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
-  assert.match(routine("draw_top_score_initials"), /CAMPAIGN_NAMES[\s\S]+lda TOP_SCORE_TABLE_HI,x\s+rts/);
+    /jsr draw_top_score_initials[^\n]*\n\s+ldy #12\s+jsr draw_ranked_score[\s\S]+cpx #10/);
+  assert.match(routine("draw_top_score_initials"), /ora TOP_SCORE_TABLE_TOP,x\s+beq @empty[\s\S]+CAMPAIGN_NAMES/);
   assert.match(source,
     /TOP_SCORE_RECORD_COUNT\s*=\s*10[\s\S]+draw_top_score_bcd_byte:[\s\S]+CH_FRONT_ZERO/);
   // RE-POINTED 2026-11-18, M4-B: GAME OVER's input is the checked overlay's
@@ -264,14 +264,14 @@ test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
   assert.doesNotMatch(residentSource, /jsr SIOV|initials_entry|save_high_scores/i);
 });
 
-test("ANTIC 6 attributes route the selected marker and full label to $D8", () => {
+test("ANTIC 6 attributes route the selected marker and full label to $DE", () => {
   const defaultState = readStartMenuRuntimeState(source, 0);
   const movedState = readStartMenuRuntimeState(source, 1);
   const { constants, mainMenuHardwareState } = defaultState.graphics;
   const screenAddress = constants.get("SCREEN");
   const highlight = constants.get("KAWASAKI_GREEN");
 
-  assert.equal(highlight, 0xd8);
+  assert.equal(highlight, 0xde);   // VS65-50: $D8 olive read as disabled
   assert.equal(mainMenuHardwareState.get("COLPF3"), highlight);
   assert.equal(defaultState.selection, 0);
 
@@ -304,10 +304,10 @@ test("ANTIC 6 attributes route the selected marker and full label to $D8", () =>
   const menuRecords = defaultState.graphics.mainMenuRecords.filter(
     ({ mode }) => mode === 6,
   );
-  assert.deepEqual(recordColors(defaultState, menuRecords[0]), new Set([0x00, 0xd8]));
+  assert.deepEqual(recordColors(defaultState, menuRecords[0]), new Set([0x00, 0xde]));
   assert.deepEqual(recordColors(defaultState, menuRecords[1]), new Set([0x00, 0x0e]));
   assert.deepEqual(recordColors(movedState, menuRecords[0]), new Set([0x00, 0x0e]));
-  assert.deepEqual(recordColors(movedState, menuRecords[1]), new Set([0x00, 0xd8]));
+  assert.deepEqual(recordColors(movedState, menuRecords[1]), new Set([0x00, 0xde]));
 
   const defaultMarker = defaultState.graphics.markerAddresses[0] - screenAddress;
   assert.equal(
@@ -505,15 +505,15 @@ test("mixed display list, screen offsets, title, menu, and hint are bounded", ()
   );
 
   const title = state.graphics.mainMenuRecords.find(({ text }) => text === "VOID STRIKE 65");
-  assert.deepEqual([title.mode, title.column, title.text.length, title.y], [7, 4, 14, 24]);
+  assert.deepEqual([title.mode, title.column, title.text.length, title.y], [7, 3, 14, 24]); // VS65-50: one centre axis (title was 4)
   const menuRecords = state.graphics.mainMenuRecords.filter(({ mode }) => mode === 6);
   assert.equal(menuRecords.length, 4);
-  assert.deepEqual(menuRecords.map(({ column }) => column), [4,6,4,8]);
+  assert.deepEqual(menuRecords.map(({ column }) => column), [5,6,5,8]); // VS65-50: START GAME / TOP SCORES were 4
   assert.ok(menuRecords.every((record) => record.column + record.text.length <= 20));
   const hint = state.graphics.mainMenuRecords.find(({ mode }) => mode === 2);
   assert.deepEqual(
     [hint.text, hint.column, hint.text.length],
-    ["UP/DOWN MOVE FIRE SELECT", 7, 24],
+    ["UP/DOWN MOVE FIRE SELECT", 8, 24],
   );
   const visibleColors = (record, cellWidth, height) => {
     const colors = new Set();

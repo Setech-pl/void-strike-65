@@ -555,6 +555,36 @@ function summaryMemory() {
   return memory;
 }
 
+test("T1 PILOT route carries the measured twelve level totals through to 41,621", () => {
+  const route = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "t1-pilot-score.json")));
+  const expected = [2700, 5848, 8943, 12047, 15382, 18920, 22320, 26239, 30004, 33817, 37417, 41621];
+  const memory = runtimeMemory();
+  memory.set(summaryImage, SUMMARY_BASE);
+  memory.set(levelOneImage, LEVEL_BUFFER);
+  const next = campaignLabels.get("_campaign_next");
+  const scoreLo = main("score_bcd_lo");
+  const scoreHi = main("score_bcd_hi");
+  const scoreTop = mainLabels.get("score_bcd_top");
+  const bcd = (points) => Number.parseInt(String(points), 16);
+  for (const { level, awards, bonus } of route.levels) {
+    memory[LEVEL_BUFFER + 3] = level;
+    callRoutine(memory, campaignLabels.get("_campaign_install"));
+    for (const award of awards) {
+      callRoutine(memory, main("add_score_bcd_low"), { a: bcd(award) });
+    }
+    setWord(memory, ZP.bonus, bcd(bonus));
+    callRoutine(memory, summary("summary_bonus"));
+    assert.equal((memory[scoreTop] << 16) | (memory[scoreHi] << 8) | memory[scoreLo],
+      bcd(expected[level - 1]), `L${level} running total`);
+    if (level < expected.length) {
+      memory[next] = level + 1;
+      callRoutine(memory, campaignLabels.get("_campaign_capture"));
+      memory[scoreLo] = memory[scoreHi] = memory[scoreTop] = 0;
+    }
+  }
+  assert.equal(route.levels.length, expected.length);
+});
+
 test("accuracy is hits per shot as a whole per cent, clamped to 100, 0 without a shot", () => {
   const cases = [
     [0, 0, 0], [0, 7, 0], [1, 3, 33], [2, 3, 66], [3, 3, 100], [5, 3, 100],
@@ -900,7 +930,8 @@ test("the level-end summary keeps its layout: LEVEL nn on top, a blank row under
   assert.equal(lines[1].scanline, 47, "the picture moved");
   assert.deepEqual(lines.slice(11).map((line) => line.address),
     Array.from({ length: 10 }, (_, index) => SCREEN + (2 + index) * 40));
-  assert.equal(lines[11].scanline, 131, "the panel moved");
+  assert.equal(lines[11].scanline, 127, "the stats start immediately after the picture");
+  assert.equal(lines[17].scanline - lines[16].scanline, 12, "GRADE starts after a four-line gap");
   assert.ok(!lines.some((line) => line.address === SCREEN + 40), "row 1 (the AI line's) is shown");
 });
 
@@ -936,7 +967,7 @@ test("before the summary module arrives the screen shows only the summary's top 
   assert.equal(shown[0].scanline, 32, "not at the summary's top-line scanline");
   assert.ok(lines.every((line) => line.mode === 2), "the interim screen draws only text");
   // The summary's colours: ANTIC 2 text takes COLPF2's hue and COLPF1's
-  // luminance; the summary's top line is luminance $A on black throughout.
+  // luminance; the loading text is $A until the region art raises it to $C.
   assert.equal(interim.memory[CHBASE], 0x48);
   assert.equal(interim.memory[COLPF2], 0x00);
   assert.equal(interim.memory[COLBK], 0x00);
@@ -945,7 +976,7 @@ test("before the summary module arrives the screen shows only the summary's top 
   assert.equal(summaryOn[COLPF1] & 0x0f, interim.memory[COLPF1] & 0x0f);
   assert.equal(summaryOn[COLPF2], 0x00);
   assert.equal(summaryOn[COLBK], 0x00);
-  assert.equal(run.memory[COLPF1] & 0x0f, 0x0a, "the region palette changed the text luminance");
+  assert.equal(run.memory[COLPF1] & 0x0f, 0x0c, "the region palette brightens the stats");
 });
 
 // Owner review of M5a-S2, item 1: the minimum counts frame edges from the
@@ -1098,6 +1129,42 @@ test("the save record round-trips: written at the level's end, read back at the 
   next.sectors.set(SAVE_SECTOR, record);
   const start = startGame(next);
   assert.match(rowText(start.memory, ROWS.best), /A\s+01234\b/);
+});
+
+test("a five-digit level best updates a version 1 record and survives a fresh START GAME", () => {
+  const drive = new Drive({ trig: fireLate });
+  drive.sectors.set(SAVE_SECTOR, saveRecord({ levels: {
+    1: { grade: "S", bcd: [0, 0x99, 0x99] },
+    2: { grade: "B", bcd: [0, 0x07, 0x89] },
+  } }));
+  const run = levelEnd(drive, { setup(memory) {
+    memory[main("score_bcd_top")] = 1;
+  } });
+  assert.equal(run.end, "records");
+  assert.match(rowText(run.snapshot, ROWS.score), /\b11234\b/);
+  assert.match(rowText(run.memory, ROWS.best), /S\s+11234\b/);
+  const record = drive.writes.find((entry) => entry.applied).data;
+  assert.deepEqual([...record.subarray(64, 72)], [4, 1, 0x12, 0x34, 2, 0, 0x07, 0x89]);
+  const next = new Drive({ trig: fireLate });
+  next.sectors.set(SAVE_SECTOR, record);
+  assert.match(rowText(startGame(next).memory, ROWS.best), /S\s+11234\b/);
+});
+
+test("the level summary preserves the full bonus but credits only points below the campaign cap", () => {
+  const drive = new Drive({ trig: fireLate });
+  const run = levelEnd(drive, { campaignLevel: 12, setup(memory) {
+    memory[main("score_bcd_top")] = 9;
+    setWord(memory, main("score_bcd_lo"), 0x9980);
+    memory[campaignLabels.get("_campaign_score_top")] = 9;
+    memory[campaignLabels.get("_campaign_score_hi")] = 0x99;
+    memory[campaignLabels.get("_campaign_score_lo")] = 0x50;
+    setWord(memory, ZP.bonus, 0x2000);
+  } });
+  assert.equal(run.end, "records");
+  assert.match(rowText(run.snapshot, ROWS.score), /\b00049\b/);
+  assert.match(rowText(run.snapshot, ROWS.bonus), /\b02000\b/);
+  assert.equal(run.memory[main("score_bcd_top")], 9);
+  assert.equal(word(run.memory, main("score_bcd_lo")), 0x9999);
 });
 
 test("a better result replaces the best and a worse one leaves it", () => {
@@ -1445,6 +1512,7 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
   const idAddr = campaignLabels.get("_campaign_id");
   const scoreLo = campaignLabels.get("_campaign_score_lo");
   const scoreHi = campaignLabels.get("_campaign_score_hi");
+  const scoreTop = campaignLabels.get("_campaign_score_top");
   for (let id = 1; id <= 12; ++id) {
     const drive = new Drive({ trig: fireLate });
     const lives = id === 3 ? 8 : 2;
@@ -1453,14 +1521,16 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
       setup: (mem) => {
         mem[main("PLAYER_LIVES")] = lives;
         mem[scoreLo] = 0x90;
-        mem[scoreHi] = 0x99; // play crossed 10,000 once, yielding 1,244 this level
+        mem[scoreHi] = 0x99;
+        mem[scoreTop] = 0;
+        mem[main("score_bcd_top")] = 1; // 11,234 minus 9,990 earns 1,244
       },
       watch: () => pc => {
         if (pc === campaignLabels.get("campaign_minigame")) stubCalls.push(id);
         if (pc === main("insert_top_score")) rankCalls.push(id);
       },
     });
-    assert.match(rowText(run.snapshot, ROWS.score), /\b01244\b/, `level ${id} uses the modular delta`);
+    assert.match(rowText(run.snapshot, ROWS.score), /\b01244\b/, `level ${id} reports the level delta across 10,000`);
     const record = drive.writes.find(write => write.applied)?.data;
     assert.deepEqual([...record.subarray(66 + 4 * (id - 1), 68 + 4 * (id - 1))], [0x12, 0x44]);
     if (id === 12) {
@@ -1472,6 +1542,7 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
       assert.equal(run.end, "next", `level ${id}`);
       assert.equal(memory[idAddr], id + 1);
       assert.equal(memory[main("PLAYER_LIVES")], [5, 7, 9, 11].includes(id) ? 3 : lives);
+      assert.equal(memory[main("score_bcd_top")], 1);
       assert.equal(memory[main("score_bcd_hi")], 0x12);
       assert.equal(memory[main("score_bcd_lo")], 0x34);
     }

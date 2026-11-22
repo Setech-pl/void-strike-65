@@ -247,7 +247,8 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   // start's 5-byte SKCTL write lengthens the ENTITY_CODE staging.
   // L1-02 compressed address pads spend 32 B of ENTITY staging headroom.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 231,
+  // Five-digit score changes the relocated ENTITY stream from 2,577 to 2,625 B.
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 183,
     "ENTITY_CODE staging margin tracks the Light art tables");
   assert.equal(manifest.capitalPlayerCollisionRuntime.runAddress, 0x8b67);
   // light_add_score exactly fills the retired 17-byte BROADSIDE entry pad.
@@ -418,8 +419,8 @@ test("light_update installs the selected archetype's art into glyphs 120/121", (
   }
   // Both 16-byte tables sit contiguously at the ENTITY_CODE tail, one page.
   const wingman = L("light_glyph");
-  // L1-02 restores the original ENTITY_CODE table addresses.
-  assert.equal(L("light_interceptor_glyph"), 0x9d37);
+  // VS65-57 reclaims four bytes ahead of the contiguous glyph tables.
+  assert.equal(L("light_interceptor_glyph"), 0x9d33);
   assert.equal(L("light_interceptor_glyph"), wingman + 16);
   assert.equal(L("light_glyph_end"), wingman + 32);
   assert.equal(wingman >> 8, (wingman + 31) >> 8, "no page crossing");

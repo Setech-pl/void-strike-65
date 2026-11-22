@@ -125,7 +125,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20544,21272,23849,24080,728,231]); // Initials save 11 packed bytes; dock staging stays fixed.
+  ], [20560,21272,23897,24080,712,183]); // VS65-58: solid shot phases move packed sources 32 B earlier.
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.
@@ -185,8 +185,8 @@ test("the code window is declared, guarded and addressable by the build", () => 
   // RE-PINNED VS65-38 (owner decision c): light_update_end, +6 B in the tail.
   assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3a91, 111]);
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, C half +26 B.
-  assert.equal(window.address + window.directorHalfBytes, 47007);
-  assert.equal(window.address + window.usedBytes, 47007);
+  assert.equal(window.address + window.directorHalfBytes, 47016); // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
+  assert.equal(window.address + window.usedBytes, 47016);
   assert.ok(kernel.endExclusive <= 0x3b00, "Light must stop before PMG DMA RAM");
   const reader = manifest.sectorReader;
   assert.equal(reader.address, 0xa000);

@@ -1,0 +1,606 @@
+{
+  "schema": "vs65-critic/1",
+  "_": "VS65-43: the graphics critic's canonical pose set (docs/gfx/critic/CRITIC.md), captured by scripts/critic/capture.mjs. routes: a debug-route build that starts the campaign at level N, sector M (scripts/build.mjs --campaign-start=N:sector=M; the art and code are the game's) and one trace session on it - observer = the trace's observer smoke with the named bot policy, fire delay (gameplay frames before the bot fires; 4000 = never), difficulty (0 EASY, 1 NORMAL, 2 HARD), gameplay-frame budget and optional frontend delay (host frames the bot leaves the menu alone); campaign-win = the level's own natural replay to its summary (boss-aim bot, NORMAL, lives held). poses: look = what the pose is meant to show (handed to the critic word for word, so it never hints at a change); ready = when the scene is really there: source rows = a gameplay frame of the trace CSV where every `where` test holds (column: value, or [op, value]; value max/min = that column's extreme on the route; derived columns lights_live, heavy_members_live, heavy_y, heavy_top, heavy_gap, capital_cells, boss_modules_live, broadside_live, broadside_flying, broadside_hostile_impact), held `hold` frames, `select` first or max:/min:<column>; source vbl = a host frame of the dfcritic log in which `pc` (a label of `lbl`) ran with the `peek` bytes (the nth such frame, or the last with nth \"last\"), or a named `anchor`; after/before = gameplay-start, gameplay-end, menu, first:<pc>, last:<pc>; offset in host frames. seq = every-th host frame, count frames, from the ready frame (+start). until = an anchor the last frame must precede; through = a READY condition (rows or vbl) the last frame must reach, so a sequence never ends before its scene does. each \"light-look\" (vbl READY, no seq) = one frame per Light look of the route: for each look, the first host frame where a Light wearing it has been on screen `hold` blanks in a row (VS65-49). Changing a pose or a route makes old sets incomparable: say so in the critic spec (round label).",
+  "routes": {
+    "opening": {
+      "start": "1:0",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 150,
+      "difficulty": 1,
+      "frames": 400,
+      "frontendDelay": 800
+    },
+    "breaker-elite": {
+      "start": "3:1",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 1200
+    },
+    "citadel-elite": {
+      "start": "5:2",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 1200
+    },
+    "spine-elite": {
+      "start": "8:2",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 1200
+    },
+    "bastion-elite": {
+      "start": "11:1",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 1200
+    },
+    "breaker-swarm": {
+      "start": "2:1",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 700
+    },
+    "citadel-swarm": {
+      "start": "5:0",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 700
+    },
+    "spine-swarm": {
+      "start": "7:0",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 700
+    },
+    "bastion-swarm": {
+      "start": "10:0",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 700
+    },
+    "capital": {
+      "start": "1:2",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 700
+    },
+    "asteroid": {
+      "start": "2:0",
+      "session": "observer",
+      "policy": "sweep",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 260
+    },
+    "boss-breaker": {
+      "start": "1:4",
+      "session": "campaign-win"
+    },
+    "boss-citadel": {
+      "start": "2:5",
+      "session": "observer",
+      "policy": "boss-aim",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 120
+    },
+    "boss-spine": {
+      "start": "3:4",
+      "session": "observer",
+      "policy": "boss-aim",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 120
+    },
+    "boss-bastion": {
+      "start": "4:6",
+      "session": "observer",
+      "policy": "boss-aim-careful",
+      "fireDelay": 0,
+      "difficulty": 1,
+      "frames": 120
+    }
+  },
+  "poses": [
+    {
+      "name": "title",
+      "route": "opening",
+      "look": "the title screen shown while the game boots: the game's name, a capital ship picture, the copyright line",
+      "ready": {
+        "source": "vbl",
+        "pc": "splash_hold",
+        "before": "menu",
+        "offset": 2
+      }
+    },
+    {
+      "name": "main-menu",
+      "route": "opening",
+      "look": "the main menu: title, emblem, the four entries with the cursor, the hint line and the twinkling star sky",
+      "ready": {
+        "source": "vbl",
+        "pc": "frontend_input_poll",
+        "peek": {
+          "game_state": 1,
+          "frontend_input_armed": 1
+        },
+        "offset": 1
+      },
+      "seq": {
+        "every": 4,
+        "count": 12
+      },
+      "until": "last:frontend_input_poll"
+    },
+    {
+      "name": "hud",
+      "route": "boss-breaker",
+      "look": "the HUD line under the playfield in a boss fight with a weapon booster running: lives, hull, the booster's cells, the VOID LANCE meter and the score; the player's ship above it",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "boss_state": 1,
+          "boss_entry": 0,
+          "pickup_booster_state": [
+            ">",
+            0
+          ],
+          "player_lifecycle": 0,
+          "player_invulnerability": 0
+        },
+        "hold": 25
+      }
+    },
+    {
+      "name": "explosion",
+      "route": "opening",
+      "look": "a Heavy enemy destroyed by the player's fire: the explosion and its debris from the first frame",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "enemy_explosion_timer": [
+            ">",
+            0
+          ]
+        },
+        "offset": -1
+      },
+      "seq": {
+        "every": 2,
+        "count": 14
+      }
+    },
+    {
+      "name": "breaker-heavy",
+      "route": "breaker-elite",
+      "look": "the Blockade Breaker region (levels 1-3): its armoured Raider pair (large enemy ships in the region's colour) fully on screen, any escort with it",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "colpm1": 58,
+          "heavy_armoured": 1,
+          "live_heavy_formation": 1,
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
+            ">=",
+            24
+          ],
+          "player_lifecycle": 0,
+          "player_invulnerability": 0
+        },
+        "hold": 4,
+        "select": "max:heavy_gap"
+      }
+    },
+    {
+      "name": "breaker-lights",
+      "route": "breaker-swarm",
+      "look": "the Blockade Breaker region (levels 1-3): a swarm sector: the most small Light enemies at once, in the region's skins; Lights move in 4-line steps",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "lights_live": "max"
+        },
+        "hold": 8
+      },
+      "seq": {
+        "every": 2,
+        "count": 12
+      }
+    },
+    {
+      "name": "citadel-heavy",
+      "route": "citadel-elite",
+      "look": "the Void Citadel region (levels 4-6): its armoured Raider pair (large enemy ships in the region's colour) fully on screen, any escort with it",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "colpm1": 106,
+          "heavy_armoured": 1,
+          "live_heavy_formation": 1,
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
+            ">=",
+            24
+          ],
+          "player_lifecycle": 0,
+          "player_invulnerability": 0
+        },
+        "hold": 4,
+        "select": "max:heavy_gap"
+      }
+    },
+    {
+      "name": "citadel-lights",
+      "route": "citadel-swarm",
+      "look": "the Void Citadel region (levels 4-6): a swarm sector: the most small Light enemies at once, in the region's skins; Lights move in 4-line steps",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "lights_live": "max"
+        },
+        "hold": 8
+      },
+      "seq": {
+        "every": 2,
+        "count": 12
+      }
+    },
+    {
+      "name": "spine-heavy",
+      "route": "spine-elite",
+      "look": "the Spine region (levels 7-9): its armoured Raider pair (large enemy ships in the region's colour) fully on screen, any escort with it",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "colpm1": 154,
+          "heavy_armoured": 1,
+          "live_heavy_formation": 1,
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
+            ">=",
+            24
+          ],
+          "player_lifecycle": 0,
+          "player_invulnerability": 0
+        },
+        "hold": 4,
+        "select": "max:heavy_gap"
+      }
+    },
+    {
+      "name": "spine-lights",
+      "route": "spine-swarm",
+      "look": "the Spine region (levels 7-9): a swarm sector: the most small Light enemies at once, in the region's skins; Lights move in 4-line steps",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "lights_live": "max"
+        },
+        "hold": 8
+      },
+      "seq": {
+        "every": 2,
+        "count": 12
+      }
+    },
+    {
+      "name": "bastion-heavy",
+      "route": "bastion-elite",
+      "look": "the Bastion region (levels 10-12): its armoured Raider pair (large enemy ships in the region's colour) fully on screen, any escort with it",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "colpm1": 234,
+          "heavy_armoured": 1,
+          "live_heavy_formation": 1,
+          "heavy_members_live": [
+            ">=",
+            2
+          ],
+          "heavy_top": [
+            ">=",
+            24
+          ],
+          "player_lifecycle": 0,
+          "player_invulnerability": 0
+        },
+        "hold": 4,
+        "select": "max:heavy_gap"
+      }
+    },
+    {
+      "name": "bastion-lights",
+      "route": "bastion-swarm",
+      "look": "the Bastion region (levels 10-12): a swarm sector: the most small Light enemies at once, in the region's skins; Lights move in 4-line steps",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "lights_live": "max"
+        },
+        "hold": 8
+      },
+      "seq": {
+        "every": 2,
+        "count": 12
+      }
+    },
+    {
+      "name": "capital",
+      "route": "capital",
+      "look": "the capital-ship run: two hulls scrolling along both sides of the corridor, turrets, engine banks, islands in the corridor",
+      "ready": {
+        "source": "rows",
+        "where": {},
+        "select": "max:capital_cells"
+      },
+      "seq": {
+        "every": 2,
+        "count": 12
+      }
+    },
+    {
+      "name": "broadside",
+      "route": "capital",
+      "look": "a capital ship's BROADSIDE: a turret's warning at its muzzle, the bolt crossing the corridor and its impact; the first shot comes from the left hull, the next from the right",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "broadside_live": [
+            ">=",
+            1
+          ]
+        },
+        "offset": -1
+      },
+      "seq": {
+        "every": 4,
+        "count": 27
+      },
+      "through": {
+        "source": "rows",
+        "where": {
+          "broadside_hostile_impact": [
+            ">=",
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "asteroid-bonus",
+      "route": "asteroid",
+      "look": "the asteroid bonus run that opens level 2: score capsules (the diamond-marked bonus) falling towards the player over the starfield",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "slot1_type": [
+            "&",
+            128
+          ],
+          "slot1_state": 2,
+          "pickup_y": [
+            ">=",
+            120
+          ]
+        }
+      },
+      "seq": {
+        "every": 2,
+        "count": 12
+      }
+    },
+    {
+      "name": "banner-breaker",
+      "route": "boss-breaker",
+      "look": "the boss loading screen of the Blockade Breaker: its picture, WARNING, the name, INCOMING, the VOID LANCE hint and the full loading bar",
+      "ready": {
+        "source": "vbl",
+        "pc": "banner_hand_over",
+        "lbl": "boss.lbl",
+        "after": "gameplay-start",
+        "offset": -1
+      }
+    },
+    {
+      "name": "boss-breaker",
+      "route": "boss-breaker",
+      "look": "the Blockade Breaker boss intact at the top of the screen, the player below",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "boss_state": 1,
+          "boss_entry": 0,
+          "boss_alive": "max",
+          "player_invulnerability": 0
+        },
+        "hold": 25
+      }
+    },
+    {
+      "name": "boss-death",
+      "route": "boss-breaker",
+      "look": "the Blockade Breaker's destruction, from the last frame of the fight to the end of the break-up: the wreck held while the break-up is read from disk, then the break-up and explosions",
+      "ready": {
+        "source": "vbl",
+        "anchor": "gameplay-end"
+      },
+      "seq": {
+        "every": 4,
+        "count": 68,
+        "start": 2
+      },
+      "through": {
+        "source": "vbl",
+        "pc": "death_frame_begin",
+        "lbl": "boss-death.lbl",
+        "nth": "last"
+      }
+    },
+    {
+      "name": "summary",
+      "route": "boss-breaker",
+      "look": "the level summary after level 1: the two ship pictures, the stats table, the grade and PRESS FIRE",
+      "ready": {
+        "source": "vbl",
+        "pc": "summary_fire_release",
+        "lbl": "level-summary.lbl",
+        "after": "gameplay-start",
+        "offset": 2
+      }
+    },
+    {
+      "name": "banner-citadel",
+      "route": "boss-citadel",
+      "look": "the boss loading screen of the Void Citadel with the full loading bar",
+      "ready": {
+        "source": "vbl",
+        "pc": "banner_hand_over",
+        "lbl": "boss.lbl",
+        "after": "gameplay-start",
+        "offset": -1
+      }
+    },
+    {
+      "name": "boss-citadel",
+      "route": "boss-citadel",
+      "look": "the Void Citadel boss intact at the top of the screen, the player below",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "boss_state": 1,
+          "boss_entry": 0,
+          "boss_alive": "max",
+          "player_invulnerability": 0
+        },
+        "hold": 25
+      }
+    },
+    {
+      "name": "banner-spine",
+      "route": "boss-spine",
+      "look": "the boss loading screen of the Spine with the full loading bar",
+      "ready": {
+        "source": "vbl",
+        "pc": "banner_hand_over",
+        "lbl": "boss.lbl",
+        "after": "gameplay-start",
+        "offset": -1
+      }
+    },
+    {
+      "name": "boss-spine",
+      "route": "boss-spine",
+      "look": "the Spine boss intact at the top of the screen, the player below",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "boss_state": 1,
+          "boss_entry": 0,
+          "boss_alive": "max",
+          "player_invulnerability": 0
+        },
+        "hold": 25
+      }
+    },
+    {
+      "name": "banner-bastion",
+      "route": "boss-bastion",
+      "look": "the boss loading screen of the Bastion with the full loading bar",
+      "ready": {
+        "source": "vbl",
+        "pc": "banner_hand_over",
+        "lbl": "boss.lbl",
+        "after": "gameplay-start",
+        "offset": -1
+      }
+    },
+    {
+      "name": "boss-bastion",
+      "route": "boss-bastion",
+      "look": "the Bastion boss intact at the top of the screen, the player below",
+      "ready": {
+        "source": "rows",
+        "where": {
+          "boss_state": 1,
+          "boss_entry": 0,
+          "boss_alive": "max",
+          "player_invulnerability": 0
+        },
+        "hold": 25
+      }
+    },
+    {
+      "name": "breaker-light-looks",
+      "route": "breaker-swarm",
+      "each": "light-look",
+      "look": "the Blockade Breaker region (levels 1-3): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    },
+    {
+      "name": "citadel-light-looks",
+      "route": "citadel-swarm",
+      "each": "light-look",
+      "look": "the Void Citadel region (levels 4-6): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    },
+    {
+      "name": "spine-light-looks",
+      "route": "spine-swarm",
+      "each": "light-look",
+      "look": "the Spine region (levels 7-9): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    },
+    {
+      "name": "bastion-light-looks",
+      "route": "bastion-swarm",
+      "each": "light-look",
+      "look": "the Bastion region (levels 10-12): one frame for each look of its small Light enemies in the swarm sector, each look fully on screen",
+      "ready": {
+        "source": "vbl",
+        "after": "gameplay-start",
+        "hold": 8
+      }
+    }
+  ]
+}

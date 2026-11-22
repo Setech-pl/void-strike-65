@@ -1,5 +1,13 @@
 # Citadel gravity colour — DONE / OWNER-ACCEPTED
 
+> **Superseded 2026-11-22** (owner decision on critic round 0 row 7, option
+> (a); VS65-53, branch `gfx/r0-code-rows`, `OWNER-SMOKE CANDIDATE`): the column
+> is missile M0 in `COLPM0` again, the ship's white, and flashes with the ship
+> (damage flash, Shield, respawn blink, lance-ready green). The M3 move and its
+> one-shot entry trampoline (`gravity_init`: the stale-LIFE reset and the
+> `HPOSM3` patch) are removed; slot F's Citadel block is back to 406 B. The
+> history below is kept as it was.
+
 2026-10-23. Session: Codex. Branch: `codex/citadel-gravity-color`.
 Baseline: main/origin/main `6dae5a6`. Decision §BS committed first in `4413a91`.
 

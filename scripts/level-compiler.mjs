@@ -1427,6 +1427,9 @@ export function renderLevelDefCa65Include() {
   lines.push(`LEVEL_PAYLOAD_SUMMARY = ` +
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.summary).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_PAYLOAD_HEAVY_LOOK = $${(LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET).toString(16).toUpperCase()}`);
+  // Critic round 0 row 9: the look's colour byte is the region's hue, which
+  // director_init also publishes as the gameplay DLI's COLPF3.
+  lines.push(`LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR = $${(LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET + 16).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_PAYLOAD_BOSS_DEF = ` +
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.bossDef).toString(16).toUpperCase()}`);
   lines.push(`BOSS_DEF_LASER_DAMAGE = ${BOSS_DEF_LASER_DAMAGE_OFFSET}`);

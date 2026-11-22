@@ -8,6 +8,7 @@
 .export attract_begin_frame_call, attract_init_call, attract_fire_gate_read
 .export attract_weapon_fire_read, attract_death_call, frontend_menu_ready
 .include "campaign-layout.inc"
+.include "level-summary-layout.inc"
 .include "campaign-abi.inc"
 
 ; Void Strike 65 0.1 vertical slice
@@ -359,15 +360,17 @@ MUZZLE_SCREEN_LO             = MUZZLE_VISIBLE_ROW+$02       ; 2 B exact overlay 
 MUZZLE_SCREEN_HI             = MUZZLE_SCREEN_LO+$02         ; 2 B, zero means inactive
 MUZZLE_TRACKING_STATE_END    = MUZZLE_SCREEN_HI+$02
 TOP_SCORE_RECORD_COUNT       = 10
-TOP_SCORE_RECORD_BYTES       = 2
+TOP_SCORE_RECORD_BYTES       = 3
 TOP_SCORE_STORAGE_COUNT      = TOP_SCORE_RECORD_COUNT
 TOP_SCORE_TABLE_BYTES        = TOP_SCORE_STORAGE_COUNT*TOP_SCORE_RECORD_BYTES
 TOP_SCORE_TABLE              = MUZZLE_TRACKING_STATE_END
 TOP_SCORE_TABLE_LO           = TOP_SCORE_TABLE
 TOP_SCORE_TABLE_HI           = TOP_SCORE_TABLE_LO+TOP_SCORE_STORAGE_COUNT
-TOP_SCORE_BCD_LO             = TOP_SCORE_TABLE_LO
-TOP_SCORE_BCD_HI             = TOP_SCORE_TABLE_HI
-TOP_SCORE_TABLE_END          = TOP_SCORE_TABLE+TOP_SCORE_TABLE_BYTES
+; LO/HI abut integration glue. The third column lives between the checked
+; campaign overlay and the BOOST HUD backing.
+TOP_SCORE_TABLE_END          = TOP_SCORE_TABLE_HI+TOP_SCORE_STORAGE_COUNT
+TOP_SCORE_TABLE_TOP          = $5E00
+TOP_SCORE_TABLE_TOP_END      = TOP_SCORE_TABLE_TOP+TOP_SCORE_STORAGE_COUNT
 SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 
 .export MUZZLE_ROW_DOMAIN, MUZZLE_VISIBLE_ROW, MUZZLE_SCREEN_LO, MUZZLE_SCREEN_HI
@@ -400,6 +403,7 @@ SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 .export TOP_SCORE_TABLE, TOP_SCORE_TABLE_LO, TOP_SCORE_TABLE_HI, TOP_SCORE_TABLE_END
 .export TOP_SCORE_RECORD_COUNT, TOP_SCORE_RECORD_BYTES, TOP_SCORE_STORAGE_COUNT
 .export TOP_SCORE_TABLE_BYTES
+.export TOP_SCORE_TABLE_TOP, TOP_SCORE_TABLE_TOP_END
 
 .assert SESSION_SCORE_STATE_END <= $5000, error, "score table, music and muzzle state exceed reclaimed loader RAM"
 
@@ -611,7 +615,10 @@ CH_COLON    = 26
 CH_QUESTION = 31
 
 
-KAWASAKI_GREEN = $D8
+; VS65-50 (critic round 0): the active option was $D8, Atari800 olive 687b06,
+; darker than the white entries round it, so the chosen entry read as disabled.
+; $DE keeps the hue at white's luminance (d3e672 against d3d3d3).
+KAWASAKI_GREEN = $DE
 GAMEPLAY_COLPF0 = $0E
 ; Owner decision 2 of 2026-09-23 (docs/plans/hull-set-v1.md §13): the allied
 ; steel is LEVEL data now. $88 — the brighter steel the owner chose at the
@@ -664,12 +671,12 @@ FLASH_YELLOW_BRIGHT = $1E
 FLASH_RED_BRIGHT = $3C
 FLASH_BLUE_DARK = $82
 FLASH_BLUE_NIGHT = $80
-; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of a Heavy
-; kill (and of a boss module, which shares it) and of the player's death lasts
-; 6 frames, stepped: two strong frames, a short dark-blue fade, then black -
-; the same in every colour build: an enemy's flash is not the player's colour.
-ENEMY_FLASH_1 = FLASH_YELLOW_BRIGHT
-ENEMY_FLASH_2 = FLASH_RED_BRIGHT
+; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of the
+; player's death lasts 6 frames, stepped: two strong frames, a short dark-blue
+; fade, then black. VS65-51 (critic round 0 row 3, owner decision 2026-11-21):
+; a Heavy kill (and a boss module, which shares it) no longer flashes the
+; background - its 6-frame profile is all black, so the ship and enemy fire
+; stay visible; the local hit flash and the break-up are the kill's feedback.
 ENEMY_FIGHTER_FLASH_FRAMES = 6
 PLAYER_DEATH_FLASH_FRAMES = 6
 ; Plasma FX decision 3: the player's death stays 24 frames (its respawn frame
@@ -815,6 +822,13 @@ MAIN_MENU_DMA = $22
 ; twelve cells; deriving the figure is what stops that recurring.
 .define MAIN_MENU_TITLE_TEXT "VOID STRIKE 65"
 MAIN_MENU_TITLE_LENGTH = .strlen(MAIN_MENU_TITLE_TEXT)
+; VS65-50 (critic round 0): one centre axis for the menu, the bars' (ANTIC 4
+; columns 7-32, x 64-271 in the critic's capture). In the 20-cell ANTIC 6/7 rows
+; an even-length entry centres exactly: the 14-cell title at column 3, START
+; GAME and TOP SCORES at 5, EXIT at 8. OPTIONS has seven letters and stays at
+; 6, half a cell left of the axis - a 16-pixel cell cannot split. Was 4 (the
+; title overhung the bars by 22 px), 4, 6, 4, 8.
+MAIN_MENU_TITLE_COLUMN = 3
 
 ; H3.1 mixed-mode screen bytes are sequential; blank display-list rows do not
 ; consume screen RAM. ANTIC 6/7 rows use 20 B and ANTIC 2/4 rows use 40 B.
@@ -889,8 +903,8 @@ GAME_OVER_TOP_ROW_OFFSET = 100
 GAME_OVER_LINE_BOTTOM_OFFSET = 120
 GAME_OVER_FOOTER_OFFSET = 160
 GAME_OVER_SCREEN_BYTES = 180
-GAME_OVER_SCORE_DIGITS = SCREEN+GAME_OVER_SCORE_ROW_OFFSET+14
-GAME_OVER_TOP_DIGITS   = SCREEN+GAME_OVER_TOP_ROW_OFFSET+14
+GAME_OVER_SCORE_DIGITS = SCREEN+GAME_OVER_SCORE_ROW_OFFSET+13
+GAME_OVER_TOP_DIGITS   = SCREEN+GAME_OVER_TOP_ROW_OFFSET+13
 
 CH_FRONT_LINE = 48
 CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 58
@@ -1111,6 +1125,8 @@ gameplay_dli_phase = loader_dli_phase
 MUSIC_VOICE_COLUMN  = $A2       ; 4 pointer pairs, indexed by channel*2
 MUSIC_VOICE_SCRATCH = $AA       ; AUDC / AUDF held across the publication tail
 MUSIC_ZEROPAGE_END  = $AC
+score_bcd_top       = $C6       ; first byte after the reserved boss LANCE_ZP area
+.export score_bcd_top
 .import __ZP_LAST__
 .assert __ZP_LAST__ <= $A0, lderror, "main's zero page reaches READER_ZP and the menu music pointers"
 
@@ -2266,9 +2282,9 @@ draw_main_menu_scene:
 style_main_menu_title:
     ldx #MAIN_MENU_TITLE_LENGTH-1
 @title:
-    lda SCREEN+MAIN_MENU_TITLE_OFFSET+4,x
+    lda SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN,x
     ora #ANTIC67_COLOR_PF1
-    sta SCREEN+MAIN_MENU_TITLE_OFFSET+4,x
+    sta SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN,x
     dex
     bpl @title
     rts
@@ -2704,11 +2720,9 @@ draw_top_score_rows:
     lda #CH_FRONT_ZERO+1
     sta (dst_ptr),y
 @next:
-    ldy #13
     jsr draw_top_score_initials     ; M4-B: letters in cells 4-6, same width
-    jsr draw_top_score_bcd_byte
-    lda TOP_SCORE_TABLE_LO,x
-    jsr draw_top_score_bcd_byte
+    ldy #12
+    jsr draw_ranked_score
     lda #ANTIC67_COLOR_PF0
     cpx #$00
     bne :+
@@ -2728,7 +2742,7 @@ draw_top_score_rows:
     iny
     cpy #$07
     bne @rank_color
-    ldy #11
+    ldy #12
 @score_color:
     lda (dst_ptr),y
     ora loader_repeat_value
@@ -2747,6 +2761,7 @@ draw_top_score_rows:
     cpx #10
     bne @row
     rts
+    .res 6, $00                  ; shared score formatter keeps subsequent CODE pins
 
 ; One reset path owns all gameplay state, hardware latches, PMG and audio.
 start_gameplay:
@@ -3489,12 +3504,10 @@ init_state:
     sta damage_timer
     sta score_bcd_lo
     sta score_bcd_hi
+    sta score_bcd_top
     sta ENEMY_PENDING_DAMAGE
     sta ENEMY_PENDING_SOURCE
-    lda #$00                    ; finite flagship sector begins before its prows
-    sta corridor_phase
-
-    lda #$00
+    sta corridor_phase          ; finite flagship sector begins before its prows
     sta scroll_accumulator
     sta HULL_SCROLL_ACCUMULATOR
     jsr init_fighter_projectiles
@@ -3799,6 +3812,10 @@ gameplay_dli_allied_colpf1_load = *    ; operand patched per level by publish_le
     sta COLPF1
     lda #GAMEPLAY_COLPF2
     sta COLPF2
+; Critic round 0 row 9 (owner decision 2026-11-22): the region's hue, patched
+; once per gameplay start by director_init (DIRECTOR_ABI) from the level's
+; heavy-look colour byte. An equate, as above.
+gameplay_dli_colpf3_load = *
     lda #GAMEPLAY_COLPF3
     sta COLPF3
     inc gameplay_dli_phase
@@ -3827,7 +3844,8 @@ profile_gameplay_dli_hud_end = *
     rti
 
 .export profile_gameplay_dli_end, profile_gameplay_dli_hud_end
-.export gameplay_dli_allied_colpf1_load
+.export gameplay_dli_allied_colpf1_load, gameplay_dli_colpf3_load
+.assert gameplay_dli_colpf3_load+1 = GAMEPLAY_DLI_COLPF3_OPERAND, lderror, "the gameplay DLI's COLPF3 operand moved: set GAMEPLAY_DLI_COLPF3_OPERAND in src/hybrid/c-asm-abi.s to its new address"
 ; M5b-S3: the boss DLI's third phase continues into the HUD restore (M6
 ; stage 1b: after its own WSYNC, at gameplay_dli_hud).
 .export gameplay_dli_sync_hud, gameplay_dli_hud
@@ -4140,7 +4158,7 @@ erase_bullet:
 ; Ten fixed PairShot slots provide five PlayerFighter and five fighter-enemy
 ; launch positions without consuming M0 or the three capital-warning missiles.
 ; Each logical object owns one screen cell and one exact backing byte while its
-; glyph depicts two visible impulses. Collision remains one bounded swept event.
+; glyph supplies its silhouette. Collision remains one bounded swept event.
 init_fighter_projectiles:
     ; All ten slot arrays, both burst controllers and both explosion records
     ; are one contiguous 112-byte owned block. A single cold/reset loop is
@@ -4520,7 +4538,7 @@ allocate_player_fighter_projectile_at_slot:
 ; and is one byte shorter; this byte keeps play_player_fighter_projectile_sound
 ; and every later CODE address, and RODATA at $317E, where they were.
 spread_volley_code_slack:
-    .res 3, $00
+    .res 5, $00                 ; init_state reuses A=0 for all its reset stores
 
 allocate_player_fighter_projectile:
     ldy ENTITY_STATE+WEAPON_BOOSTER_SLOT
@@ -5607,36 +5625,22 @@ resolve_enemy_damage:
 ; The score is descriptor data, not a Interceptor collision constant. A is the
 ; already-arbitrated lethal source; all score-awarding sources share this path.
 add_archetype_score = add_archetype_score_tail
-.if 0
-add_archetype_score_obsolete:
-    ldx ENEMY_ARCHETYPE
-    sed
-    clc
-    lda score_bcd_lo
-    adc enemy_scores,x
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
-    jmp update_score_display
-.endif
 
 .segment "STARFIELD"
 
 ; M4-B: placement and the initials editor moved to the checked campaign
 ; overlay, loaded before any game can end. The old entry places a final score
 ; there; the freed bytes draw the letters, so STARFIELD keeps its size.
-INSERT_TOP_SCORE_BYTES = 50
+INSERT_TOP_SCORE_BYTES = 48
 insert_top_score:
     jmp CAMPAIGN_RANK_ENTRY
 
-; TOP SCORES row X: the record's three letters into cells 4-6, then the
-; replaced HI load with Y=13 again. An empty record keeps the template's
-; blanks, so letters the overlay never wrote (cold menu) are never drawn.
+; TOP SCORES row X: the record's three letters into cells 4-6. An empty
+; record keeps the template's blanks, even before the overlay is loaded.
 draw_top_score_initials:
     lda TOP_SCORE_TABLE_LO,x
     ora TOP_SCORE_TABLE_HI,x
+    ora TOP_SCORE_TABLE_TOP,x
     beq @empty
     ldy #4
     lda CAMPAIGN_NAMES,x
@@ -5647,30 +5651,22 @@ draw_top_score_initials:
     iny
     lda CAMPAIGN_NAMES+2*TOP_SCORE_RECORD_COUNT,x
     sta (dst_ptr),y
-    ldy #13
 @empty:
-    lda TOP_SCORE_TABLE_HI,x
     rts
     .res INSERT_TOP_SCORE_BYTES - (* - insert_top_score), $00
 
 .segment "BROADSIDE"
 
-; The static Game Over records supply two leading zeroes. Reuse the table's
-; bounded pointer formatter for the remaining four live BCD digits.
+; Right-align the five live digits in each Game Over row.
 .assert >GAME_OVER_SCORE_DIGITS = >GAME_OVER_TOP_DIGITS, error, "Game Over score fields must share one page"
 draw_game_over_scores:
-    lda #(CH_FRONT_ZERO|ANTIC67_COLOR_PF1)
-    ldx #$05
-@zeroes:
-    sta SCREEN+GAME_OVER_SCORE_ROW_OFFSET+12,x
-    sta SCREEN+GAME_OVER_TOP_ROW_OFFSET+12,x
-    dex
-    bpl @zeroes
     lda #<GAME_OVER_SCORE_DIGITS
     sta dst_ptr
     lda #>GAME_OVER_SCORE_DIGITS
     sta dst_ptr+1
     ldy #$00
+    lda score_bcd_top
+    jsr draw_top_score_digit
     lda score_bcd_hi
     jsr draw_top_score_bcd_byte
     lda score_bcd_lo
@@ -5679,11 +5675,9 @@ draw_game_over_scores:
 
     lda #<GAME_OVER_TOP_DIGITS
     sta dst_ptr
+    ldx #0
     ldy #$00
-    lda TOP_SCORE_BCD_HI
-    jsr draw_top_score_bcd_byte
-    lda TOP_SCORE_BCD_LO
-    jsr draw_top_score_bcd_byte
+    jsr draw_ranked_score
 color_game_over_digits:
     ldy #$00
 @color:
@@ -5691,9 +5685,18 @@ color_game_over_digits:
     ora #ANTIC67_COLOR_PF1
     sta (dst_ptr),y
     iny
-    cpy #$04
+    cpy #$05
     bne @color
     rts
+
+; X = rank index, Y = output column. Used by TOP SCORES and Game Over.
+draw_ranked_score:
+    lda TOP_SCORE_TABLE_TOP,x
+    jsr draw_top_score_digit
+    lda TOP_SCORE_TABLE_HI,x
+    jsr draw_top_score_bcd_byte
+    lda TOP_SCORE_TABLE_LO,x
+    jmp draw_top_score_bcd_byte
 
 draw_top_score_bcd_byte:
     pha
@@ -5701,17 +5704,16 @@ draw_top_score_bcd_byte:
     lsr
     lsr
     lsr
-    clc
-    adc #CH_FRONT_ZERO
-    sta (dst_ptr),y
-    iny
+    jsr draw_top_score_digit
     pla
     and #$0F
+draw_top_score_digit:
     clc
     adc #CH_FRONT_ZERO
     sta (dst_ptr),y
     iny
     rts
+    .res 89 - (* - draw_game_over_scores), $EA ; retain subsequent BROADSIDE ABIs
 
 .segment "BROADSIDE"
 
@@ -5763,7 +5765,8 @@ player_contacts_enemy:
 
 ; M6 stage 1b (journal §BL 2): the score's five digits at the HUD's right end.
 update_score_display:
-    lda #CH_ZERO
+    lda score_bcd_top
+    ora #CH_ZERO
     sta SCREEN+35
 
     lda score_bcd_hi
@@ -7781,7 +7784,48 @@ prepare_hull_cells:
 
 .segment "ENTITY_CODE"
 .align $100
-    .res 151, $00                ; options/scores/GAME OVER lists moved to menu
+; A = low BCD award, Y = high BCD award for the summary's two-byte bonus.
+; Keep X intact and return with decimal mode clear. Saturate on the carry
+; out of a leading 9 so every consumer sees a valid five-digit score.
+score_add_bcd_low:
+    ldy #0
+score_add_bcd:
+    sed
+    clc
+    adc score_bcd_lo
+    sta score_bcd_lo
+    tya
+    adc score_bcd_hi
+    sta score_bcd_hi
+    bcs @carry
+    cld
+    rts
+@carry:
+    jmp score_add_carry
+
+; Y = leading digit, A = high BCD byte, X = low BCD byte.
+draw_summary_bcd_score:
+        pha
+        tya
+        ldy #(SUMMARY_VALUE_END - 4)
+        jsr draw_top_score_digit
+        pla
+        jsr draw_top_score_bcd_byte
+        txa
+        jmp draw_top_score_bcd_byte
+
+; Campaign rank insertion shifts the three score columns before its initials.
+shift_top_score:
+    lda TOP_SCORE_TABLE_LO - 1,x
+    sta TOP_SCORE_TABLE_LO,x
+    lda TOP_SCORE_TABLE_HI - 1,x
+    sta TOP_SCORE_TABLE_HI,x
+    lda TOP_SCORE_TABLE_TOP - 1,x
+    sta TOP_SCORE_TABLE_TOP,x
+    rts
+
+    .res 151 - (* - score_add_bcd_low), $00 ; the retired frontend lists
+
 .segment "MENU_OVERLAY"
 options_display_list:
     .byte $70,$70,$70,$47,<SCREEN,>SCREEN,$70
@@ -7902,8 +7946,8 @@ loader_display_list_lzss:
     ; Last frame first. A 0 (black) entry reaches the same black through
     ; update_sound's restore paths, after damage_timer has been cleared.
 enemy_fighter_flash_colors:
-    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
-    .byte FLASH_BLUE_DARK,ENEMY_FLASH_2,ENEMY_FLASH_1
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
 player_death_flash_colors:
     .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
     .byte FLASH_BLUE_DARK,FLASH_RED_BRIGHT,FLASH_YELLOW_BRIGHT
@@ -7949,17 +7993,17 @@ charset_data_end:
 .segment "MENU_OVERLAY"
 frontend_screen_records:
 main_menu_screen_data:
-    .word SCREEN+MAIN_MENU_TITLE_OFFSET+4
+    .word SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN
     .byte MAIN_MENU_TITLE_TEXT,0
-    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+4
+    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+5
     .byte "START GAME",0
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+6
     .byte "OPTIONS",0
-    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
+    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+5
     .byte "TOP SCORES",0
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+8
     .byte "EXIT",0
-    .word SCREEN+MAIN_MENU_HINT_OFFSET+7
+    .word SCREEN+MAIN_MENU_HINT_OFFSET+8
     .byte "UP/DOWN MOVE FIRE SELECT",0
     .byte $FF
 
@@ -8012,9 +8056,9 @@ game_over_screen_data:
 
 ; Main-menu ANTIC 6 rows, then ANTIC 2 options and exit choices.
 frontend_marker_positions:
-    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+3
+    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+5
-    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+3
+    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+7
     .word SCREEN+OPTIONS_SOUND_OFFSET+1, SCREEN+OPTIONS_MUSIC_OFFSET+1
     .word SCREEN+OPTIONS_DIFFICULTY_OFFSET+1, SCREEN+OPTIONS_BACK_OFFSET+1
@@ -8209,8 +8253,8 @@ top_score_row_template:
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
     .byte CH_FRONT_PIPE|ANTIC67_COLOR_PF2
-    .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
-    .byte CH_FRONT_ZERO,CH_FRONT_ZERO,CH_FRONT_ZERO
+    .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
+    .byte CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_ZERO,CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
 
@@ -9161,11 +9205,11 @@ update_engine_animation:
 copy_engine_animation_phase:
     lda ENGINE_ANIMATION_PHASE
     bne @bright
-    lda #$AA
-    ldy #$FF
+    lda #$BE                    ; allied steel|mint|mint|steel nozzle streaks
+    ldy #$96                    ; enemy steel|white|white|steel
     bne @values
 @bright:
-    lda #$55
+    lda #$D7                    ; both: hull side|white|white|hull side (allied %11 = mint)
     tay
 @values:
     sta BROAD_WORK_VALUE
@@ -10851,27 +10895,22 @@ entity_begin_sector_complete:
 entity_complete_scroll_tick:
     jmp HYBRID_SECTOR_COMPLETE_SCROLL_TICK
 .ifdef ENEMY_LIGHT_TICK
-; The 17-byte entry-preservation pad holds the Light-class BCD score add. It
-; is an exact fit, so every following BROADSIDE entry address stays fixed.
-; X selects the Light archetype record; absolute,X keeps the pad exact.
-; Step 1b: the kernel that calls this moved to its own link, so the record
-; field it indexes is spelled here rather than in the kernel source.
+; X selects the Light archetype record. Keep the fixed BROADSIDE entry pad.
 LIGHT_SCORE_BCD = ENEMY_ARCHETYPE_TABLE+10
 light_add_score:
-    sed
-    clc
-    lda score_bcd_lo
-    adc LIGHT_SCORE_BCD,x
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
-    rts
-    .assert * - light_add_score = 17, error, "Light score add must exactly fill the retired pad"
+    lda LIGHT_SCORE_BCD,x
+    jmp score_add_bcd_low
 .else
-    .res 17,$EA                 ; preserve fixed BROADSIDE entry addresses
+    .res 6,$EA                  ; preserve fixed BROADSIDE entry addresses
 .endif
+; Reuse the rest of the 17-byte pad for the rare fifth-digit carry.
+score_add_carry:
+    inc score_bcd_top
+    lda score_bcd_top
+    cmp #10
+    bcc score_add_carry_done
+    jmp score_saturate
+    .assert * - entity_complete_scroll_tick = 20, error, "score carry exceeds the BROADSIDE pad"
 
 .segment "ENTITY_CODE"
 
@@ -10948,20 +10987,11 @@ entity_debris_shot = entity_player_fighter_projectile_debris_target
 ; awards. Debris released by the despawn path (entity_despawn_debris), by
 ; falling past ENTITY_GAMEPLAY_BOTTOM or by a sector DRAIN/COMPLETE boundary
 ; still never calls it. Same mechanism as light_add_score /
-; add_archetype_score_tail: one packed BCD add and the shared HUD refresh. No
-; per-object state, no new RAM.
-; MEASURED-ESTIMATE ~105 cycles, only on a debris-kill frame.
+; add_archetype_score_tail: one packed BCD add and the shared HUD refresh.
 add_debris_score:
     lda #DEBRIS_SCORE
 add_score_bcd_low = *
-    sed
-    clc
-    adc score_bcd_lo
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
+    jsr score_add_bcd_low
     jmp update_score_display
 
 ; The projectile is one HPOS unit wide. Its two-scanline previous/current
@@ -11334,7 +11364,6 @@ resolve_effect_backing_below_interactive_debris:
     rts
 
 .export resolve_effect_backing_below_interactive_debris
-
 .segment "PICKUP_CODE"
 ; Fighter-only pickup wrapper. PENDING is frozen outside OPEN; ACTIVE is
 ; updated and republished to PLAYER3 only in fighter OPEN. Movement, collection
@@ -11861,9 +11890,11 @@ finish_startup_after_loader:
     jsr clear_screen
 
     ; clear_screen returns A=CH_SPACE ($00), so reuse it for the cold table.
-    ldx #(TOP_SCORE_TABLE_BYTES-1)
+    ldx #(TOP_SCORE_STORAGE_COUNT-1)
 @clear_top_scores:
-    sta TOP_SCORE_TABLE,x
+    sta TOP_SCORE_TABLE_LO,x
+    sta TOP_SCORE_TABLE_HI,x
+    sta TOP_SCORE_TABLE_TOP,x
     dex
     bpl @clear_top_scores
 
@@ -11921,7 +11952,7 @@ finish_startup_after_loader:
 .endif
 
 ; If a PlayerFighter Spread PairShot meets a lower character layer, build one
-; slot-owned glyph from that backing and merge both two-row impulses into it.
+; slot-owned glyph from that backing and merge the projectile phase into it.
 ; The pair is always contained in the same character cell.
 compose_player_fighter_projectile_glyph:
     and #$7F
@@ -12279,16 +12310,19 @@ provisional_capital_budgets:
     .byte $03,$04,$05
 
 add_archetype_score_tail:
-    sed
-    clc
-    lda score_bcd_lo
-    adc ENEMY_PROFILE_SCORE_BCD
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
+    lda ENEMY_PROFILE_SCORE_BCD
+    jsr score_add_bcd_low
     jmp SECTOR_READER_STATS_KILL ; M5a-S2: one kill, then update_score_display
+
+score_saturate:
+    lda #9
+    sta score_bcd_top
+    lda #$99
+    sta score_bcd_lo
+    sta score_bcd_hi
+score_add_carry_done:
+    cld
+    rts
 
 .segment "PICKUP_CODE"
 ; Roadmap 4.6 step 2 retired the provisional Interceptor request wrapper here.

@@ -71,13 +71,11 @@ five backing cells. Shield uses its distinct energy glyph.
 
 ### Combat and scoring
 
-The normal Player Fighter weapon fires four logical PairShots at one PairShot
-every nine active frames, followed by a 12-frame pause. Each one-cell PairShot
-glyph contains two separated pulses, preserving eight visible impulses. Shots
-travel upward by six scanlines per active frame. Rapid uses five PairShots for
-ten visible impulses; Spread uses four PairShots for eight. One PairShot is one
-movement/lifecycle object and produces one collision event, so the visual pair
-does not double damage.
+The normal Player Fighter weapon fires four PairShots, one every nine active
+frames, followed by a 12-frame pause. Each appears as a solid mint bolt, two
+pixels wide and eight scanlines tall, and travels upward by six scanlines per
+active frame. Rapid uses five PairShots and Spread uses four. Each PairShot
+moves as one object and produces one collision event.
 
 Player shots end on the next hull or island character cell, including a solid
 spawn cell. Existing turret, debris and enemy hit handling runs first, retaining
@@ -117,6 +115,13 @@ an authored stop at row 24 or 40, and a surviving-hit dodge 12 HPOS away from
 the player over six frames with Y held. Its stop clock continues through a
 hit. Assault HP remains 1/1/1 and assault Raiders do not dodge.
 
+**One hue per region** (critic round 0 row 9, owner decision 2026-11-22,
+option (a); `OWNER-SMOKE CANDIDATE`). The level's heavy-look colour is its
+region's hue - R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA` - and every Heavy drawn
+with the Raider art (assault and armoured Raider, Heavy Interceptor) wears it;
+`director_init` also publishes it as the playfield's `COLPF3`, so the Lights,
+the enemy capital hull and its rotor pods share it. The Bomber keeps hue C.
+
 Bomber HP is 4/4/5 and its flash adds four luminance units, keeping the full
 ramp inside hue C. A surviving hit triggers a six-frame sideways dodge with
 Y held; an authored stop continues to its original expiry. Without authored
@@ -155,8 +160,10 @@ shot or the player's own contact destroys it (`DEBRIS_SCORE = $25`,
 release awards anything: not a non-lethal hit, not the despawn path, not falling
 past the bottom of the gameplay area, and not a sector drain or completion.
 
-Raider destruction retains its 24-frame full-screen background flash and sound,
-but creates no character-cell core or flying breakup fragments. Debris destruction
+Raider destruction keeps its sound but no longer flashes the background (owner
+decision 2026-11-21, critic round 0 row 3: the background stays black on every
+kill; the local hit flash and the break-up are the feedback). It creates no
+character-cell core or flying breakup fragments. Debris destruction
 still has one core plus four
 fragments. These are transient effects, not interactive enemies.
 
@@ -171,7 +178,8 @@ The world alternates between open space and a broadside corridor formed by a
 Allied capital ship and a Hostile capital ship. The corridor scrolls through
 engines, aft, combat, forward, and prow sections, followed by drain, complete,
 and open-space transition states. Capital-ship engines alternate between dim
-and bright phases, each lasting eight active frames.
+and bright phases, each lasting eight active frames; both phases draw two
+vertical nozzle streaks per engine (VS65-51), never a flat block.
 
 Difficulty changes the measured vertical rates.
 
@@ -337,7 +345,7 @@ phase.
 ### Rapid Fire — implemented
 
 Rapid Fire lasts exactly 600 active PAL frames (12 seconds). It expands the
-burst to five PairShots / ten visible impulses, keeps the 12-frame post-burst
+burst to five PairShots, keeps the 12-frame post-burst
 pause, and reduces the in-burst interval from nine frames to six. At most five
 PairShots remain active, and they retain the Player Fighter's established
 colour, mint `$AE` (plasma FX, owner 2026-10-06; it was yellow/gold `$1E`).
@@ -347,7 +355,7 @@ damage units to an armoured Raider or a Bomber. Other targets use their ordinary
 ### Spread Shot — implemented
 
 Spread Shot lasts exactly 600 active PAL frames (12 seconds), uses four
-PairShots / eight visible impulses and retains the 12-frame post-burst pause.
+PairShots and retains the 12-frame post-burst pause.
 The burst is two fire events at the 28-active-frame interval: it opens with a
 simultaneous left/centre/right volley and then fires a single centre follow-up,
 so the fan is readable in one glance. It never combines with Rapid Fire. A
@@ -747,8 +755,10 @@ section "Decyzje literowe 2026-09-20".
   move away - towards the well's **axis**, and the core pulses (it dims for 3
   frames every 16). The axis is shown by a **gravity column**: a white S-wave
   under the core, from the boss down the playfield (missile M0, the ship's
-  white - never a laser's colour; P1 / P2 stay free for the M6 VOID LANCE
-  reticle). **The axis is danger, not a refuge** (owner answer 4): the
+  white, flashing with the ship - never a laser's colour; P1 / P2 stay free
+  for the M6 VOID LANCE reticle; back on M0 by the owner's decision of
+  2026-11-22, critic round 0 row 7, after M3 in the capsule gold from
+  2026-10-23). **The axis is danger, not a refuge** (owner answer 4): the
   core fires its own beam down the column from its lens - the column flares
   in the beam's warning and gives way to the beam - and the lens cannot be
   hurt while a spire stands; two narrow laser cannons hug the core on both

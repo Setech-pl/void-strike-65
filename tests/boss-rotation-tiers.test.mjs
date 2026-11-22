@@ -20,7 +20,7 @@ import {
 const campaign = loadCampaign();
 const BOSSES = ["breaker", "citadel", "spine", "bastion"];
 const NAMES = ["Blockade Breaker", "Void Citadel", "Siege Spine", "Bastion"];
-const levelSource = loadLevelSource(path.join(root, "assets", "levels", "level-01.json"));
+const sourceOf = (level) => loadLevelSource(path.join(root, "assets", "levels", level.source));
 const lbl = (name) => label("boss", name);
 const main = (name) => label("main", name);
 const bossDefAt = (image) => image.subarray(lbl("_boss_def") - 0xa600);
@@ -57,7 +57,7 @@ test("the boss entry's head reads boss run (id - 1) % 4 for every level", () => 
 test("every built level image carries its tier: hpScale x the tier's percentage in quarters, the outermost gun pair on tier 1", () => {
   for (const level of campaign.levels) {
     const def = bossDefAt(readBuild(`level-${level.id}.bin`));
-    const expected = campaignBossTier(campaign, level, levelSource.bossDef);
+    const expected = campaignBossTier(campaign, level, sourceOf(level).bossDef);   // VS65-52: each level's own bossDef
     ["easy", "medium", "hard"].forEach((difficulty, index) => {
       assert.equal(def[BOSS_DEF_HP_SCALE_OFFSET + index], BOSS_HP_SCALES[expected.hpScale[difficulty]] & 0xff,
         `level ${level.id} ${difficulty}`);
@@ -79,9 +79,13 @@ test("every built level image carries its tier: hpScale x the tier's percentage 
     const disabled = modules.flatMap((module, index) => (bit(mask, index) ? [module.name] : []));
     assert.deepEqual(disabled.sort(), [guns[0], guns.at(-1)].sort(), `level ${level.id}: the outermost guns`);
   }
-  const [tier1, tier2, tier3] = [1, 5, 9].map((id) => campaignBossTier(campaign, campaign.levels[id - 1], levelSource.bossDef));
+  // Today's boss (level-01.json) through each tier's percentage. VS65-52 (M8
+  // T3): tier 3 is 100 % - its toughness is each level's own bossDef, and the
+  // measured fights rise tier by tier (tests/boss-order-scale.test.mjs).
+  const today = loadLevelSource(path.join(root, "assets", "levels", "level-01.json")).bossDef;
+  const [tier1, tier2, tier3] = [1, 5, 9].map((id) => campaignBossTier(campaign, campaign.levels[id - 1], today));
   assert.deepEqual(tier2.hpScale, { easy: 0.75, medium: 1, hard: 1.25 }, "tier 2 is today's boss");
-  assert.ok(tier1.hpScale.medium < 1 && tier3.hpScale.medium > 1, "tier 1 weaker, tier 3 tougher");
+  assert.ok(tier1.hpScale.medium < 1 && tier3.hpScale.medium >= 1, "tier 1 weaker, tier 3 not weaker");
 });
 
 test("campaign tiers cannot disable a boss mechanic's switch or trigger", () => {
@@ -219,11 +223,17 @@ test("a tier is applied once at the install: disabled guns start destroyed and d
     // The hit points: the composed scale, every live module.
     const tierQuarters = (tiered[def + BOSS_DEF_HP_SCALE_OFFSET + 1] << 24) >> 24;
     const neutralQuarters = (neutral[def + BOSS_DEF_HP_SCALE_OFFSET + 1] << 24) >> 24;
-    assert.ok(tierQuarters < neutralQuarters, `level ${id}: tier 1 scales MEDIUM down`);
+    // VS65-52 (M8 T3): the tier's 80 % composes with the level's own bossDef
+    // (level 1's MEDIUM 1.25 x 0.8 = 1, today's scale), so the install carries
+    // the composed scale, and the hit points follow it.
+    const level = campaign.levels[id - 1];
+    const quarters = BOSS_HP_SCALES[campaignBossTier(campaign, level, sourceOf(level).bossDef).hpScale.medium];
+    assert.equal(tierQuarters, (quarters << 24) >> 24, `level ${id}: the tier's composed MEDIUM scale`);
     for (let index = 0; index < count; index += 1) {
       if (bit(mask, index) || neutral[lbl("_boss_hp") + index] < 4) continue;
-      assert.ok(tiered[lbl("_boss_hp") + index] < neutral[lbl("_boss_hp") + index],
-        `level ${id}: module ${index} keeps today's hit points`);
+      const [ours, today] = [tiered[lbl("_boss_hp") + index], neutral[lbl("_boss_hp") + index]];
+      assert.ok(Math.sign(ours - today) === Math.sign(tierQuarters - neutralQuarters),
+        `level ${id}: module ${index} has ${ours} hit points against today's ${today}`);
     }
     // Once: the fight's frames never read the tier's bytes again.
     const reads = [];

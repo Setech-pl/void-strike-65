@@ -861,9 +861,11 @@ function compileBossDef(source, context, bossId) {
   });
   const laserWarning = { ...BOSS_LASER_WARNING_DEFAULTS, ...(def.laserWarning ?? {}) };
   const laserReload = { ...BOSS_LASER_RELOAD_DEFAULTS, ...(def.laserReload ?? {}) };
+  // At most 85 frames: laser_place (src/hybrid/boss.s) takes the frames left x 3
+  // in one byte for the warning line's thirds (VS65-52).
   ["easy", "medium", "hard"].forEach((difficulty, index) => {
     block[BOSS_DEF_LASER_WARNING_OFFSET + index] = requireInteger(context, "bossDef",
-      `laserWarning.${difficulty}`, laserWarning[difficulty], 4, 255);
+      `laserWarning.${difficulty}`, laserWarning[difficulty], 4, 85);
     const reload = requireInteger(context, "bossDef", `laserReload.${difficulty}`, laserReload[difficulty], 1, 0xffff);
     block[BOSS_DEF_LASER_RELOAD_OFFSET + index] = reload & 0xff;
     block[BOSS_DEF_LASER_RELOAD_OFFSET + 3 + index] = reload >> 8;

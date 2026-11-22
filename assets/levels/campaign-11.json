@@ -685,7 +685,7 @@
     "laserWarning": {
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
       "easy": 40,
-      "medium": 32,
+      "medium": 12,
       "hard": 25
     },
     "laserReload": {

@@ -10,6 +10,7 @@ import { LOADER_DISPLAY_LIST_ADDRESS, loadLoaderBitmapDefinition } from "./loade
 import { runtimeArtifactSet, runtimeArtifactNames } from "./runtime-evidence.mjs";
 import { canonicalPlayfield } from "./playfield.mjs";
 import {bossDefeat} from "./boss-trace-completion.mjs";
+import { BANNER_DL, BANNER_DMACTL } from "./boss-banner.mjs";
 import { readStartMenuRuntimeState } from "./preview.mjs";
 import { compileMenuStars, loadFrontendH31Definition } from "./frontend-h31-assets.mjs";
 import {
@@ -2542,6 +2543,42 @@ function hudRowWriterInventory(watches, nameOf) {
   };
 }
 
+export function bossEntryBlackFrames(raw, entry) {
+  let armed = null;
+  let observation = null;
+  const fail = (violation) => ({ armed, observation, violation });
+  if (!raw?.trim()) return fail("missing DFTITLE observation");
+  let records;
+  try {
+    records = raw.trim().split(/\r?\n/).map((line) => JSON.parse(line));
+  } catch {
+    return fail("malformed DFTITLE JSONL");
+  }
+  if (records[0]?.event !== "armed" || records[0].armed !== true) {
+    armed = false;
+    return fail("DFTITLE observer was not armed");
+  }
+  armed = true;
+  if (records.length === 1) return fail("missing DFTITLE display-on observation");
+  if (records.length !== 2 || records[1]?.event !== "display_on")
+    return fail("expected exactly one DFTITLE display-on observation");
+  observation = records[1];
+  const { from_host: from, to_host: to, host_frames: interval,
+    a, dmactl_before: before, dmactl: after, dlist, colbk } = observation;
+  if (![from, to, interval, a, before, after, dlist, colbk].every(Number.isInteger) ||
+      from < 0 || to < from || interval !== to - from)
+    return fail("malformed DFTITLE display-on observation");
+  if (from < entry.start_host_frame || to > entry.next_start_host_frame)
+    return fail("DFTITLE observation is outside the boss-entry transition");
+  if (before !== 0) return fail(`DMACTL was ${before} before the banner store; expected 0`);
+  if (after !== BANNER_DMACTL)
+    return fail(`DMACTL was ${after} after the banner store; expected ${BANNER_DMACTL}`);
+  if (a !== BANNER_DMACTL) return fail(`the banner store's accumulator was ${a}; expected ${BANNER_DMACTL}`);
+  if (dlist !== BANNER_DL) return fail(`the display list was ${dlist}; expected the banner's ${BANNER_DL}`);
+  if (colbk !== 0) return fail(`the banner background was ${colbk}; expected black`);
+  return { armed, observation, violation: null };
+}
+
 function parseCsv(csvText, sessionDefinition) {
   const lines = csvText.trim().split(/\r?\n/);
   // A focused handoff capture may end after an exact number of boss frames.
@@ -4614,6 +4651,8 @@ function main() {
       addressEnvironment.DFTRACE_PC_BOSS_PAL_DLI = hex(bossLabels, "boss_pal_dli");
       addressEnvironment.DFTRACE_PC_BOSS_PAL_LANDED = hex(bossLabels, "boss_pal_landed");
       addressEnvironment.DFTRACE_PC_BOSS_ENTER = hex(directorLabels, "_asm_boss_enter");
+      addressEnvironment.DFTITLE_FROM = hex(labels, "boss_enter_head");
+      addressEnvironment.DFTITLE_STORE = hex(bossLabels, "banner_display_on");
       // S5-1: the install's arrival in the main loop (the HUD row's second look).
       addressEnvironment.DFTRACE_PC_MAIN_LOOP = hex(labels, "main_loop");
       addressEnvironment.DFSUMMARY_SCORE_BOSS = hex(bossLabels, "boss_module_scored");
@@ -5016,9 +5055,13 @@ function main() {
     // play a level to its end stop at that level's summary (class (a): they
     // used to keep flying in the terminal COMPLETE until the frame budget).
     const summaryOutput = path.join(buildDirectory, `${session.id}-summary.jsonl`);
+    const titleOutput = path.join(buildDirectory, `${session.id}-title.jsonl`);
     // S5-1: the writers of slot F and the HUD row over the whole replay.
     const watchOutput = path.join(buildDirectory, `${session.id}-watch.json`);
-    if (!reuseExistingTraces) fs.rmSync(watchOutput, { force: true });
+    if (!reuseExistingTraces) {
+      fs.rmSync(watchOutput, { force: true });
+      fs.rmSync(titleOutput, { force: true });
+    }
     const environment = {
       ...process.env,
       ...(session.kind==='natural-capital-entry'?{
@@ -5033,6 +5076,7 @@ function main() {
       SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER ?? "dummy",
       ...addressEnvironment,
       ...summaryEnvironment,
+      ...(addressEnvironment.DFTITLE_STORE === undefined ? {} : { DFTITLE_OUTPUT: titleOutput }),
       DFSUMMARY_OUTPUT: summaryOutput,
       ...(session.endAtSummary ? { DFSUMMARY_END_SESSION: "1" } : {}),
       DFTRACE_FRAMES: String(activeFrames === 0 ? session.frames : activeFrames + 256),
@@ -5187,6 +5231,12 @@ function main() {
     }
     const summaryRecords = readSummaryRecords(summaryOutput);
     const rows = parseCsv(fs.readFileSync(outputPath, "utf8"), session);
+    if (session.bossEntry !== undefined) {
+      const raw = fs.existsSync(titleOutput) ? fs.readFileSync(titleOutput, "utf8") : undefined;
+      session.bossEntryBlackFrames = bossEntryBlackFrames(raw, session.bossEntry);
+      const { violation } = session.bossEntryBlackFrames;
+      recordClauseFailure(session.id, violation === null, `boss-entry black frames: ${violation}`);
+    }
     session.bossTransitions = summaryRecords.filter((record) => record.kind === "boss-transition");
     session.bossDefeat = bossDefeat(rows, summaryRecords);
     // (after parseCsv, which records the session's boss entry)
@@ -6447,13 +6497,26 @@ function main() {
     if (missEvents !== 0) process.exitCode = 1;
     if (!palTimingAuditsPassed(palTimingAudits)) process.exitCode = 1;
   }
+  const bossEntrySessions = sessionsToRun.filter((session) => session.bossEntry !== undefined);
+  const requiresBossEntry = sessionsToRun.some((session) => session.kind === "director-level-complete");
+  const bossEntryBlackFramesCoverage = {
+    clause: "at the banner's display-on store DMACTL changes from 0 to the banner mode, " +
+      "with the banner display list and black background",
+    subject: bossEntrySessions.length,
+    observations: bossEntrySessions.map((session) => ({
+      session: session.id, ...session.bossEntryBlackFrames,
+    })),
+    held: (!requiresBossEntry || bossEntrySessions.length > 0) &&
+      bossEntrySessions.every((session) => session.bossEntryBlackFrames.violation === null),
+  };
+  recordClauseFailure("boss-entry-black-frames", !requiresBossEntry || bossEntrySessions.length > 0,
+    "boss-entry black frames: no replay entered the boss");
   // feat/sector-flow (owner smoke of 2026-10-09, docs/plans/sector-flow.md
   // §4): no debris may be live on the boss entry frame. The world stops
   // there, so a live debris cell would stay frozen where it was, shootable,
   // for the whole fight. Subject: every boss entry of the run (ENTITY slot 0,
   // bit 0 of ENTITY_ACTIVE_MASK, on the entry row); it must be non-empty
   // whenever the run carries the director-complete replays.
-  const bossEntrySessions = sessionsToRun.filter((session) => session.bossEntry !== undefined);
   const bossEntryDebris = {
     clause: "no debris live on the boss entry frame (ENTITY_ACTIVE_MASK bit 0 clear on the entry row), " +
       "over every boss entry of the run",
@@ -7904,6 +7967,7 @@ function main() {
       ...(layout.variant === null ? {} : { variant: layout.variant, diagnostic_only: true }),
       sessions: summaries,
       acceptance,
+      boss_entry_black_frames: bossEntryBlackFramesCoverage,
       ...(entryFailures.length?{natural_capital_entry_failures:entryFailures}:{}),
       behavioural_clause_failures: sessionFailures,
       passed,
@@ -9952,6 +10016,7 @@ function main() {
         global_heaviest_has_director_event: (heaviest.events & ((1 << 20) | (1 << 21) | (1 << 22))) !== 0,
       },
       boss_entry_debris: bossEntryDebris,
+      boss_entry_black_frames: bossEntryBlackFramesCoverage,
       boss_entry_hud: bossEntryHud,
       slot_f_writes: slotFWrites,
       ...(windowTailWrites === null ? {} : { window_tail_writes: windowTailWrites }),
@@ -10167,4 +10232,4 @@ function main() {
   if (!report.gate.passed) process.exitCode = 1;
 }
 
-main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();

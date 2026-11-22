@@ -8752,16 +8752,17 @@ static void dffence_event(const char *event, unsigned pc)
 		dffence_iterations, dffence_leave_iterations);
 }
 
-/* fix/boss-polish (plan boss-polish §11): the boss loading screen's title
- * timing, opt-in. DFTITLE_OUTPUT names a file; DFTITLE_FROM and DFTITLE_TO are
- * two PCs (the kernel's boss_enter_read, entered with WARNING on screen, and
- * boss_enter_title, which draws the name and INCOMING). Each pair appends one
- * line: the host frame at each and the difference. */
+/* DFTITLE_OUTPUT enables the title observer. With DFTITLE_STORE, emit JSONL:
+ * arming status, then the interval from DFTITLE_FROM to the instruction after
+ * STA abs, including ANTIC state on both sides of the store. Manual two-PC
+ * timing with DFTITLE_FROM and DFTITLE_TO still appends three-column CSV. */
 static FILE *dftitle_file;
 static unsigned dftitle_from_pc, dftitle_to_pc, dftitle_from_host;
+static unsigned dftitle_store_pc, dftitle_store_a, dftitle_dma_before;
+static int dftitle_store_seen;
 static int dftitle_armed = -1;
 
-static void dftitle_observe(unsigned pc)
+static void dftitle_observe(unsigned pc, unsigned a_register)
 {
 	unsigned host;
 	if (dftitle_armed < 0) {
@@ -8770,14 +8771,37 @@ static void dftitle_observe(unsigned pc)
 		dftitle_file = fopen(getenv("DFTITLE_OUTPUT"), "a");
 		if (dftitle_file == NULL) { perror("title timing"); exit(2); }
 		dftitle_from_pc = dftrace_env_u("DFTITLE_FROM");
-		dftitle_to_pc = dftrace_env_u("DFTITLE_TO");
 		dftitle_from_host = 0xffffffffu;
+		if (getenv("DFTITLE_STORE") != NULL) {
+			dftitle_store_pc = dftrace_env_u("DFTITLE_STORE");
+			dftitle_to_pc = dftitle_store_pc + 3u; /* length of STA abs */
+			fputs("{\"event\":\"armed\",\"armed\":true}\n", dftitle_file);
+			fflush(dftitle_file);
+		}
+		else dftitle_to_pc = dftrace_env_u("DFTITLE_TO");
 	}
 	if (!dftitle_armed) return;
 	host = (unsigned) Atari800_nframes;
-	if (pc == dftitle_from_pc) dftitle_from_host = host;
+	if (pc == dftitle_from_pc && (dftitle_store_pc == 0u || dftrace_active)) {
+		dftitle_from_host = host;
+		dftitle_store_seen = 0;
+	}
+	if (dftitle_from_host != 0xffffffffu && dftitle_store_pc != 0u && pc == dftitle_store_pc) {
+		dftitle_store_a = a_register;
+		dftitle_dma_before = ANTIC_DMACTL;
+		dftitle_store_seen = 1;
+	}
 	if (pc == dftitle_to_pc && dftitle_from_host != 0xffffffffu) {
-		fprintf(dftitle_file, "%u,%u,%u\n", dftitle_from_host, host, host - dftitle_from_host);
+		if (dftitle_store_pc == 0u) {
+			fprintf(dftitle_file, "%u,%u,%u\n", dftitle_from_host, host, host - dftitle_from_host);
+		}
+		else if (dftitle_store_seen) {
+			fprintf(dftitle_file, "{\"event\":\"display_on\",\"from_host\":%u,\"to_host\":%u,"
+				"\"host_frames\":%u,\"a\":%u,\"dmactl_before\":%u,\"dmactl\":%u,"
+				"\"dlist\":%u,\"colbk\":%u}\n", dftitle_from_host, host, host - dftitle_from_host,
+				dftitle_store_a, dftitle_dma_before, (unsigned) ANTIC_DMACTL,
+				(unsigned) ANTIC_dlist, (unsigned) GTIA_COLBK);
+		}
 		fflush(dftitle_file);
 		dftitle_from_host = 0xffffffffu;
 	}
@@ -9100,7 +9124,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	dftrace_near_observe(pc, x_register);
 	dftrace_watch_interceptor_projectiles();
 	dffence_observe(pc, x_register);
-	dftitle_observe(pc);
+	dftitle_observe(pc, a_register);
 	dfshot_observe();
 	dfcritic_observe(pc);
 	if (dftrace_published_dlist_lo == 0u && MEMORY_mem[dftrace_game_state] == 6u)

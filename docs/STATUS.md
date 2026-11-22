@@ -1151,20 +1151,13 @@ the shipped game reaches - level 1 and region 1's boss (the owner's run,
 [hardware-testing.md](hardware-testing.md) §36) - and the rest are accepted
 on emulator smoke.
 
-**Backlog for M8 (owner decision 2026-10-19, journal §BB 2): the boss entry's
-black-frames trace clause** (the m5 audit's addendum M2), about 2-3 h
-(ESTIMATE):
-- the title-timing observer (DFTITLE) armed per session and parsed by
-  `scripts/runtime-wall-trace.mjs`;
-- a stable label at the banner's display-on (DMACTL) store;
-- register logging in the trace header (`--prepare`);
-- negative fixtures that fail on empty input;
-- a trace rerun.
-
-Until then `tests/boss-banners.test.mjs` guards the order on the 6502 core:
-black from the level's end, no old WARNING screen, the banner's screen first.
-The length of the black (16 host frames) is a one-off native measurement
-(plan `boss-banners` §9.6), not a gate.
+**M8 T8 (owner decision 2026-10-19, journal §BB 2): the boss-entry black-frames
+trace clause.** The wall-trace harness arms DFTITLE for each gameplay replay.
+For every boss entry, it requires an armed observation at the linked
+`banner_display_on` store. DMACTL must change from zero to the banner's
+mode, with its display list selected and a black background. The historical
+16 PAL host frames remain a measurement (plan `boss-banners` §9.6).
+`tests/boss-banners.test.mjs` checks the sequence of writes on the 6502 core.
 
 **Recorded test failure accepted (owner decision 2026-10-19, journal §BB 3):**
 `tests/preview.test.mjs:164` stays recorded
@@ -1628,13 +1621,8 @@ Audit [audits/2026-10-19-m5.md](audits/2026-10-19-m5.md) (Codex, `main` `2e93173
 - **M3:** the 5,000 / 4,999 comment in `tests/runtime-wall-trace.test.mjs` now says what it counts: CSV rows minus the one boss-entry row (entry at frame 2,808, MEASURED).
 - **M6:** closed (the "until M5" line above corrected).
 - **M12:** the inventory note above.
-- **M2 (a boss-entry black-frames clause in the trace): STOP, not built; deferred to the M8 backlog (§BB 2, above).** It needs:
-  - the opt-in DFTITLE observer armed per session, plus parsing in `scripts/runtime-wall-trace.mjs`;
-  - a stable label at the banner's DMACTL store;
-  - header-side register logging (`--prepare`);
-  - negative fixtures;
-  - a trace rerun.
-  That is about 2-3 h (ESTIMATE), over the 1-h limit. `tests/boss-banners.test.mjs` covers the black-then-banner order on the 6502 core, not the 16-frame length.
+- **M2 (a boss-entry black-frames clause in the trace): implemented in M8 T8
+  (§BB 2, above).**
 - **Optional `chore/preview-29-rows`: not started, then dropped (§BB 3; the recorded failure accepted, above).** `SOURCE_HEIGHT` (24) is shared by every preview: PMG and shot clipping, plus the panel, comparison and grid layouts across ~10 functions. Drawing 29 rows also needs regenerated preview media: ~100-200 lines (ESTIMATE), over the ~50-line limit.
 
 **Resident bytes: 0.**

@@ -3738,6 +3738,7 @@ banner_show:
     lda #>BANNER_DL
     sta DLISTH
     lda #BANNER_DMACTL
+    .export banner_display_on := *
     sta DMACTL
     ; 5. The run's other sectors under it (the reader's sector and destination
     ;    go on from the cold tail's call), checked against the head's fold as

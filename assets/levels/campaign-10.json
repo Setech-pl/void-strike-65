@@ -629,7 +629,7 @@
       "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
       "kind": "boss",
       "look": {
-        "stars": "yellow"
+        "stars": "steel"
       },
       "archetypes": [
         "interceptor"

@@ -35,7 +35,7 @@
     "poolSlots": 5,
     "activeLimit": 5,
     "visiblePulsesPerObject": 2,
-    "pairGlyphRows": [1, 2, 5, 6],
+    "pairGlyphRows": [0, 1, 2, 3, 4, 5, 6, 7],
     "verticalPhases": 8,
     "burstCount": 4,
     "visibleBurstPulses": 8,

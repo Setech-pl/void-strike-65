@@ -49,7 +49,7 @@ export const BANNER_NAME_ROW = BANNER_WARNING_ROW + 20;        // 20 B
 export const BANNER_INCOMING_ROW = BANNER_NAME_ROW + 20;       // 16 B
 // The bar: two mode F rows of 32 B - A, the bar's lines with no dash (0-2 and
 // 4-7 of the frontend charset's dash glyph), and B, the dash's line - 20 cells
-// of the dash ($FE) in the empty part, both filled from the left a pixel at a
+// of the dash ($F8) in the empty part, both filled from the left a pixel at a
 // time.
 export const BANNER_BAR_A = BANNER_INCOMING_ROW + 16;
 export const BANNER_BAR_B = BANNER_BAR_A + 32;
@@ -64,7 +64,7 @@ export const BANNER_BAR_B = BANNER_BAR_A + 32;
 export const BANNER_LANCE_ROW = BANNER_BAR_B + 32;
 export const BANNER_SCREEN_END = BANNER_LANCE_ROW + 32;        // $4250: cleared $4000 up to here
 export const BANNER_BAR_PIXELS = BANNER_WIDTH;
-export const BANNER_BAR_DASH = 0xfe;
+export const BANNER_BAR_DASH = 0xf8;
 export const BANNER_BAR_LINES = Object.freeze(["A", "A", "A", "B", "A", "A", "A", "A"]);
 export const BANNER_HSCROL = 4;
 export const BANNER_WHITE = 0x0e;

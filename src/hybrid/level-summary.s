@@ -1044,9 +1044,12 @@ summary_display_list:
         .repeat SUMMARY_PICTURE_ROWS - 1
         .byte $04
         .endrepeat
-        .byte $30
         .byte $42, <(SUMMARY_SCREEN + 2 * 40), >(SUMMARY_SCREEN + 2 * 40)
-        .repeat 9
+        .repeat SUMMARY_ROW_GRADE - SUMMARY_ROW_SCORE - 1
+        .byte $02
+        .endrepeat
+        .byte $30                       ; four lines before GRADE and BEST
+        .repeat SUMMARY_ROW_PROMPT - SUMMARY_ROW_GRADE + 1
         .byte $02
         .endrepeat
         .byte $41, <summary_display_list, >summary_display_list

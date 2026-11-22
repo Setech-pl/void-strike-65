@@ -8003,7 +8003,7 @@ main_menu_screen_data:
     .byte "TOP SCORES",0
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+8
     .byte "EXIT",0
-    .word SCREEN+MAIN_MENU_HINT_OFFSET+7
+    .word SCREEN+MAIN_MENU_HINT_OFFSET+8
     .byte "UP/DOWN MOVE FIRE SELECT",0
     .byte $FF
 
@@ -9205,11 +9205,11 @@ update_engine_animation:
 copy_engine_animation_phase:
     lda ENGINE_ANIMATION_PHASE
     bne @bright
-    lda #$BE                    ; VS65-51 dim: allied steel|mint|mint|steel nozzle streaks
+    lda #$96                    ; allied steel|white|white|steel nozzle streaks
     ldy #$EB                    ; enemy hull|steel|steel|hull
     bne @values
 @bright:
-    lda #$D7                    ; both: hull side|white|white|hull side (allied %11 = mint)
+    lda #$BE                    ; steel sides, mint (allied) or hull colour (enemy) core
     tay
 @values:
     sta BROAD_WORK_VALUE

@@ -4364,7 +4364,7 @@ gravity_frame:
     and #$02
     beq @pulse
 @column:
-    lda #(GRAVITY_AXIS - 4)             ; quad M0 (8 clocks) centred on the axis
+    lda #(GRAVITY_AXIS - 2)             ; double M0 (4 clocks) centred on the axis
     sec
     sbc boss_shown_pos
     sta boss_m0_hpos
@@ -4411,7 +4411,7 @@ gravity_rts:
     rts
 
 ; SECTOR_COMPLETION, after laser_frame set this frame's SIZEM bits: M0's
-; (quad, SIZEM bits 0-1), published by the next band DLI; then, never on a
+; (double, SIZEM bits 0-1), published by the next band DLI; then, never on a
 ; kill or exposure-check frame (the draw queue's rule; the stress frame is a
 ; kill frame), one line in eight of the column rewritten - the column draws
 ; itself so in its first eight quiet frames - and on every eighth slice the
@@ -4420,7 +4420,7 @@ gravity_late:
     lda gravity_on
     beq @rts
     lda boss_laser_sizem
-    ora #$03
+    ora #$01
     sta boss_laser_sizem
     lda boss_frame_heavy
     ora _boss_heavy
@@ -4461,9 +4461,11 @@ gravity_late:
 @rts:
     rts
 
-; M0's two bits a line (quad: each four colour clocks): left, both, right -
-; an S-bend over sixteen lines.
-gravity_wave:   .byte $02, $02, $02, $02, $03, $03, $01, $01, $01, $01, $01, $01, $03, $03, $02, $02
+; M0's two bits per line (double: each two colour clocks). Both halves
+; stay lit in every phase to draw an uninterrupted core.
+gravity_wave:   .repeat 16
+                .byte $03
+                .endrepeat
 
 ; The state - data, not BSS: the block is read from the disk at every entry,
 ; so every fight starts from these values. The trace's slot F write clause

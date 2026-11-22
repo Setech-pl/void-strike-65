@@ -139,8 +139,6 @@
       "scaleY": 4,
       "pattern": "solid"
     },
-    {"kind": "rect", "x": 53, "y": 18, "width": 4, "height": 2, "value": 0},
-    {"kind": "rect", "x": 103, "y": 28, "width": 5, "height": 2, "value": 0},
     {"kind": "rect", "x": 145, "y": 12, "width": 3, "height": 2, "value": 0},
     {"kind": "rect", "x": 201, "y": 26, "width": 4, "height": 2, "value": 0},
     {"kind": "rect", "x": 258, "y": 13, "width": 5, "height": 2, "value": 0},

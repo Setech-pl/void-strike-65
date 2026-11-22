@@ -7797,11 +7797,11 @@ score_add_bcd:
     tya
     adc score_bcd_hi
     sta score_bcd_hi
-    bcc @done
-    jmp score_add_carry
-@done:
+    bcs @carry
     cld
     rts
+@carry:
+    jmp score_add_carry
 
 ; Y = leading digit, A = high BCD byte, X = low BCD byte.
 draw_summary_bcd_score:

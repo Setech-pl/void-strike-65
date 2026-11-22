@@ -20,6 +20,36 @@ the values below.
 
 ## Checkpoint
 
+### M8 integration (VS65-59) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration` on `chore/m8-baseline` (`0daf36c`). Real merge
+commits, in order: `feat/m8-boss-tiers` (VS65-52, T3), `feat/m8-pacing-l1-6`
+(VS65-54, T5a), `feat/m8-pacing-l7-12` (VS65-55, T5b) - the M8-only
+checkpoint `0875292` - then `gfx/r1-fixes` (VS65-58), which carries
+VS65-50/51/53, the 5-digit score (VS65-57) and main `a3bf2c6`'s review and
+critic merges. Conflicts were adjacent-line only (`balance-backlog.md`,
+`STATUS.md`, `tests/gfx-pins.test.mjs`); no test pin needed re-pinning. The
+sections below describe each branch.
+
+- Bytes: equal to VS65-58 (M8 is data only): 101 + 111 = 212 sectors,
+  initial content 12,884 B, window 2,472 / 3,584 B, slots A/C/D/E
+  2,039 / 2,045 / 1,781 / 575 B, Light record 1,003 / 1,003 B, summary
+  1,792 / 1,792 B, images 2,048 / 2,048 B.
+- Natural NORMAL `campaign-win-1..12`: every boss defeated, L12 to the menu,
+  0 misses; worst peak 32,171 (L7), worst fence margin 3,227 (L1), boss-phase
+  peaks 29,488-30,837, boss loads 325-344. Spread 31,551, capital-960 brake
+  31,860. Boss stress worst 8,174 (Citadel L10) of 8,500. Real-SIO frontend
+  1,396 / 1,402.
+- **Boss curve (216 replays):** six cells leave §4.1's ±10 % and five order
+  rules break - the same on the M8-only checkpoint, so T3 + T5 cause it, not
+  the graphics line ([balance backlog](balance-backlog.md#m8-integration-the-boss-curve-after-pacing-vs65-59)).
+  `boss-order-scale` reads VS65-52's committed curve and stays green.
+- Full `npm test` twice: 1,854 tests, 1 failure (recorded
+  `level-one-waves:223`), reconcile PASS.
+
+Play ATRs under `build/play/vs65-59/` (normal `7ca66006…`). **NEXT TASK:
+owner smoke; owner decision on re-tuning T3 for the paced levels.**
+
 ### M8 T3 boss tuning (VS65-52) — OWNER-SMOKE CANDIDATE
 
 Branch `feat/m8-boss-tiers` on `chore/m8-baseline` (VS65-47). Data only, no

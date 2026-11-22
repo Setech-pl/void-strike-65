@@ -131,3 +131,23 @@ step within L7–L12 is 7.3% at L10 → L11. L12's base on this probe is
 219.36 s, including 51.2 s for the 960-row capital and 41.06 s for the
 post-capital elite. On hardware, check whether the shorter swarm approach
 still gives the finale enough contrast with its three Heavy sectors.
+
+## M8 integration: the boss curve after pacing (VS65-59)
+
+Measured on `feat/m8-integration` (2026-11-22, agent measurement, 216
+replays per build). The T3 boss data (VS65-52) was tuned on levels before
+the T5a/T5b swarm trims. On the M8-only merge `0875292` (T3 + T5a + T5b, no
+graphics line) and on the integration `39f6fc5` the curve is the same, and
+six cells leave §4.1's ±10 %: L2 Citadel M 74.7 s (+12.7 %), L3 Spine E /
+M / H 64.6 / 65.2 / 81.4 s (+10.9 / −10.4 / −10.5 %), L4 Bastion E 56.2 s
+(−11.4 %), L7 Spine H 172.4 s (+23.1 %). Order breaks: t1 E Bastion < Spine,
+t1 M Spine < Citadel, t2 H Bastion < Spine, Spine H t3 < t2, and the t2
+MEDIUM danger order (Spine 6.8 < Citadel 7.7 boss fire a minute). L1, L8,
+L10 and L12 are unchanged; the graphics line moves only L11 M (120.4 →
+123.5 s). The cause is the arrival state: the curve starts from the
+capital, the SPACE sector after it and the sector before the boss, and on
+L2-L7 and L9 that SPACE sector is a trimmed swarm; on L8 and L12 it is an
+elite and on L10-L11 the swarm was not trimmed, and those cells hold. The curve's
+input hash leaves the sectors out, so `boss-order-scale` still reads
+VS65-52's committed curve and stays green. A T3 re-tune on the paced levels
+(or a re-key of the hash) is an owner decision.

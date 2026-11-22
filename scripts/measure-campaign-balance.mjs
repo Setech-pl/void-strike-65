@@ -214,8 +214,11 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   const argv = process.argv.slice(2);
   const write = argv.find((a) => a.startsWith("--write="))?.slice("--write=".length);
-  const routes = argv.filter((a) => !a.startsWith("--")).map(measureRoute)
-    .sort((a, b) => a.difficulty - b.difficulty || a.level - b.level);
+  // A route copied from an earlier task's run carries a SOURCE.txt naming it.
+  const routes = argv.filter((a) => !a.startsWith("--")).map((dir) => {
+    const source = path.join(dir, "SOURCE.txt");
+    return { ...measureRoute(dir), source: fs.existsSync(source) ? fs.readFileSync(source, "utf8").trim() : "this run" };
+  }).sort((a, b) => a.difficulty - b.difficulty || a.level - b.level);
   const campaign = summarize(routes);
   if (argv.includes("--json")) console.log(JSON.stringify({ routes, campaign }, null, 1));
   else {

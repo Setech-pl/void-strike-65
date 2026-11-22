@@ -2005,6 +2005,9 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     // is its own label.
     ["LIGHT_PAIR_KEY", "light_pair_key"],
     ["NEAR_STAR_PIXEL_OPERAND", "near_star_pixel_operand_abi"],
+    // Critic round 0 row 9: the gameplay DLI's COLPF3 immediate, which
+    // director_init patches with the region's hue; src/main.s asserts it.
+    ["GAMEPLAY_DLI_COLPF3_OPERAND", "gameplay_dli_colpf3_operand_abi"],
     // The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9):
     // the routine the claim calls, which src/main.s asserts is its own label.
     ["WORLD_ROTATE_DUE", "world_rotate_due_abi"],
@@ -3775,7 +3778,7 @@ ${proc}`);
   // the once-only install at $7810 - links LAST, against every link above.
   const bossImportNames = {
     main: ["init_broadside", "PHYSICAL_PAL_FRAME_ID", "GAMEPLAY_PAL_FRAME_CONSUMED", "CHARSET",
-      "GAMEPLAY_COLPF0", "GAMEPLAY_COLPF2", "GAMEPLAY_COLPF3", "gameplay_dli_allied_colpf1_load",
+      "GAMEPLAY_COLPF0", "GAMEPLAY_COLPF2", "GAMEPLAY_COLPF3", "gameplay_dli_allied_colpf1_load", "gameplay_dli_colpf3_load",
       "gameplay_dli_sync_hud", "gameplay_dli_hud", "PLAYFIELD_DLIST_A", "PLAYFIELD_DLIST_ENTRY", "PLAYFIELD_ROW_LO", "PLAYFIELD_ROW_HI",
       "PLAYFIELD_ACTIVE_DLIST_LO", "PLAYFIELD_NEXT_DLIST_LO", "PLAYFIELD_PREBUILD_PENDING",
       "frame_counter", "FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_X",

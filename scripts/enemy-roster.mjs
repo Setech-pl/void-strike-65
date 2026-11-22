@@ -253,8 +253,12 @@ export function compileHeavyLook(look) {
   invariant(rows.some(Boolean), "heavy look draws no pixel");
   const colour = typeof look.colour === "string" && /^\$[0-9a-f]{2}$/i.test(look.colour)
     ? Number.parseInt(look.colour.slice(1), 16) : look.colour;
-  invariant(Number.isInteger(colour) && [0x44,0x46,0x48,0x64,0x66,0x68].includes(colour),
-    "heavy look colour must be hostile red $44/$46/$48 or armoured violet $64/$66/$68");
+  // Critic round 0 row 9 (owner decision 2026-11-22): the colour is the
+  // region's hue - R1 $3x, R2 $6x, R3 $9x, R4 $Ex, an even luminance $x4-$xC
+  // (adjustable within the hue) - or the old hostile red $44/$46/$48.
+  invariant(Number.isInteger(colour) && ([0x44,0x46,0x48].includes(colour) ||
+    ([0x3,0x6,0x9,0xe].includes(colour >> 4) && (colour & 1) === 0 && (colour & 15) >= 4 && (colour & 15) <= 12)),
+    "heavy look colour must be a region hue $3x/$6x/$9x/$Ex (even, $x4-$xC) or hostile red $44/$46/$48");
   return Buffer.from([...rows, 0, 0, colour]);
 }
 

@@ -14,9 +14,17 @@ official affiliation or endorsement.
   bit, and `PLAYER3` belongs to the pickup capsule now. `COLPM3`'s warm `$28`
   survives where it is actually visible — the broadside missile `M3` and the
   player explosion inside a capital sector.
-- Hostile machinery uses dark metal and burgundy/red hull accents. Hostile
-  weapon visuals belong to the weapon class, not to the hull colour (owner
-  decision 19).
+- Hostile machinery uses dark metal and its **region's hue** (critic round 0
+  row 9, owner decision 2026-11-22, option (a); `OWNER-SMOKE CANDIDATE`): one
+  hue per region - R1 Breaker (levels 1-3) rose-red `$3A`, R2 Citadel (4-6)
+  violet `$6A`, R3 Spine (7-9) teal `$9A`, R4 Bastion (10-12) olive `$EA`. The
+  level's heavy-look colour byte carries it; every non-Bomber Heavy (plain and
+  armoured Raider, Heavy Interceptor) wears it in `COLPM1`/`COLPM2`, and
+  `director_init` publishes it as the gameplay DLI's `COLPF3` (the Lights, the
+  enemy capital hull and its rotor pods, the boss ring under the band). The
+  Bomber keeps its green HP ramp. Until then the hull accents were
+  burgundy/red (`$44`/`$46`) in every region. Hostile weapon visuals belong to
+  the weapon class, not to the hull colour (owner decision 19).
 - Damage uses short, local flashes and fragments; it must not repaint the global
   palette or obscure the HUD.
 - Pixel shapes favor readable mass, panel rhythm, and negative space over tiny
@@ -219,8 +227,9 @@ block, so the banks read as engines rather than missing tiles.
   Light renderer class, so a character enemy with no PMG player, sharing glyphs
   120-121 with the Wingman; `light_update` installs the art of the selected
   archetype. It is an X/quad silhouette in three colours of the same hostile
-  cells: steel `COLPF1` arms, red `COLPF3` corner rotor pods and a white
-  `COLPF0` hub. The Wingman stays a one-colour red swept wing,
+  cells: steel `COLPF1` arms, `COLPF3` corner rotor pods in the region's hue
+  and a white `COLPF0` hub. The Wingman stays a one-colour swept wing in the
+  region's hue,
   so the two read apart by silhouette and by colour mass. Since roadmap 4.4c
   the Interceptor fires the thin `LASER` bolt and the Wingman the `PULSE`
   tracer (see the weapon colours above).

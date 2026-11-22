@@ -78,7 +78,7 @@ test('armoured look publishes payload rows and C colour; escort-loop bits do not
     assert.equal(m.memory[p]|m.memory[p+1]<<8,LEVEL_PAYLOAD_ADDRESS+HEAVY_LOOK_OFFSET);
     m.memory[L('_heavy_wave_flags')]=0;call(m,'reset_enemy');
     assert.equal(m.memory[p]|m.memory[p+1]<<8,L('enemy_body_data'));
-    assert.equal(m.memory[0xd013],0x44);assert.equal(m.memory[0xd014],0x44);
+    assert.equal(m.memory[0xd013],0x48);assert.equal(m.memory[0xd014],0x48); // critic round 0 row 9: a plain Raider wears the level colour too
   }
 });
 

@@ -190,7 +190,10 @@ Owner-accepted design, not defects (report only if it breaks, e.g. tears):
 - A boss's death hold: after the last module, about 1.9 s (93 frames in the
   emulator, longer on a slow drive) of the held wreck with one colour band
   stepping (the read strobe) while the break-up engine loads from disk, then
-  the 175-frame break-up (owner, 2026-11-21; round 0 #2).
+  the 175-frame break-up (owner, 2026-11-21; round 0 #2); the boss death
+  engine's own opening and final flash (owner, 2026-11-22).
+- The main menu's active green `$DE`; OPTIONS (seven letters) half a cell off
+  the menu's centre axis (owner, 2026-11-22; round 0 #10).
 
 The owner adds to this list when a critic's finding is accepted as intended.
 
@@ -215,7 +218,17 @@ branch `gfx/r0-owner-decisions`):
 |---|---|---|
 | 3 full-screen kill flash | **Remove.** The background stays black on every kill (a Heavy, a boss module); only the brief local hit flash stays (leave as is). The player's own death keeps its flash. | done: `enemy_fighter_flash_colors` all black |
 | 8 score capsule reads as a hazard | **Pickup gold.** The asteroid run's score diamond wears the capsules' gold `$1C` (was rust `$28`); the diamond shape stays, it tells it from the life cross. | done: `asteroid_bonus_colour` operand |
-| 9 regions look alike | **One distinct hue per region R1-R4** for Heavies and Lights, a brighter level-1 Heavy, each readable against black, enemy fire, the player's shots and pickups. | palette proposed in the VS65-51 report; Lights (`COLPF3`) and the plain Raider (a C constant) need code: OWNER_DECISION_REQUIRED |
+| 9 regions look alike | **One distinct hue per region R1-R4** for Heavies and Lights, a brighter level-1 Heavy, each readable against black, enemy fire, the player's shots and pickups. | done (VS65-53, below) |
 | 11 engine banks blink flat white | **Keep two phases, redraw them** so they read as engines: two vertical nozzle streaks per cell in both phases, half white in the bright one ([art-direction.md](../../art-direction.md)). | done: engine glyph art + the three fill operands |
 | 2 boss death hold (1.9 s read strobe) | **Leave as is** (section 5). | listed |
+
+Owner, 2026-11-22 06:26 (the options proposed in the VS65-50 and VS65-51
+reports; the fixer is VS65-53, branch `gfx/r0-code-rows`):
+
+| round-0 # | decision | state |
+|---|---|---|
+| 7 Citadel beam is a gold checkerboard | **Option (a): back to missile M0 in the ship's white**; the column flashes with the ship (damage flash, Shield, respawn blink, lance-ready green). Supersedes the owner's 2026-10-14 / 2026-10-23 smoke choice of M3 in the capsule gold ([plans/citadel-gravity-color.md](../../plans/citadel-gravity-color.md)). | done: `gravity_late` M0 masks and `SIZEM` bits 0-1, the wave table, the Citadel entry trampoline removed (slot F block 2 -23 B) |
+| 9 regions look alike | **Option (a): the level colour for every non-Bomber Heavy and for `COLPF3`**; palette R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA`; the enemy capital hull and rotor pods take the region hue too; the brighter L1 Heavy follows from R1. | done: level `heavyLook` colours, the C look policy (shape test), `director_init` patches the gameplay DLI's `COLPF3` immediate, the boss and death DLIs restore it under the band |
+| 2 boss death opening / final flash | **Stays** (part of the break-up). | listed (section 5) |
+| 10 menu active green `$DE`, OPTIONS half a cell off axis | **Accepted.** | listed (section 5) |
 

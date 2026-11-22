@@ -117,6 +117,13 @@ an authored stop at row 24 or 40, and a surviving-hit dodge 12 HPOS away from
 the player over six frames with Y held. Its stop clock continues through a
 hit. Assault HP remains 1/1/1 and assault Raiders do not dodge.
 
+**One hue per region** (critic round 0 row 9, owner decision 2026-11-22,
+option (a); `OWNER-SMOKE CANDIDATE`). The level's heavy-look colour is its
+region's hue - R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA` - and every Heavy drawn
+with the Raider art (assault and armoured Raider, Heavy Interceptor) wears it;
+`director_init` also publishes it as the playfield's `COLPF3`, so the Lights,
+the enemy capital hull and its rotor pods share it. The Bomber keeps hue C.
+
 Bomber HP is 4/4/5 and its flash adds four luminance units, keeping the full
 ramp inside hue C. A surviving hit triggers a six-frame sideways dodge with
 Y held; an authored stop continues to its original expiry. Without authored
@@ -750,8 +757,10 @@ section "Decyzje literowe 2026-09-20".
   move away - towards the well's **axis**, and the core pulses (it dims for 3
   frames every 16). The axis is shown by a **gravity column**: a white S-wave
   under the core, from the boss down the playfield (missile M0, the ship's
-  white - never a laser's colour; P1 / P2 stay free for the M6 VOID LANCE
-  reticle). **The axis is danger, not a refuge** (owner answer 4): the
+  white, flashing with the ship - never a laser's colour; P1 / P2 stay free
+  for the M6 VOID LANCE reticle; back on M0 by the owner's decision of
+  2026-11-22, critic round 0 row 7, after M3 in the capsule gold from
+  2026-10-23). **The axis is danger, not a refuge** (owner answer 4): the
   core fires its own beam down the column from its lens - the column flares
   in the beam's warning and gives way to the beam - and the lens cannot be
   hurt while a spire stands; two narrow laser cannons hug the core on both

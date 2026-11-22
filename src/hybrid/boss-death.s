@@ -979,7 +979,7 @@ death_dli_ring:
     sta COLPF0
     lda gameplay_dli_allied_colpf1_load+1
     sta COLPF1
-    lda #GAMEPLAY_COLPF3
+    lda gameplay_dli_colpf3_load+1      ; the region's hue (critic round 0 row 9)
     sta COLPF3
     lda #0
     sta $D01A

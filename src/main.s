@@ -3809,6 +3809,10 @@ gameplay_dli_allied_colpf1_load = *    ; operand patched per level by publish_le
     sta COLPF1
     lda #GAMEPLAY_COLPF2
     sta COLPF2
+; Critic round 0 row 9 (owner decision 2026-11-22): the region's hue, patched
+; once per gameplay start by director_init (DIRECTOR_ABI) from the level's
+; heavy-look colour byte. An equate, as above.
+gameplay_dli_colpf3_load = *
     lda #GAMEPLAY_COLPF3
     sta COLPF3
     inc gameplay_dli_phase
@@ -3837,7 +3841,8 @@ profile_gameplay_dli_hud_end = *
     rti
 
 .export profile_gameplay_dli_end, profile_gameplay_dli_hud_end
-.export gameplay_dli_allied_colpf1_load
+.export gameplay_dli_allied_colpf1_load, gameplay_dli_colpf3_load
+.assert gameplay_dli_colpf3_load+1 = GAMEPLAY_DLI_COLPF3_OPERAND, lderror, "the gameplay DLI's COLPF3 operand moved: set GAMEPLAY_DLI_COLPF3_OPERAND in src/hybrid/c-asm-abi.s to its new address"
 ; M5b-S3: the boss DLI's third phase continues into the HUD restore (M6
 ; stage 1b: after its own WSYNC, at gameplay_dli_hud).
 .export gameplay_dli_sync_hud, gameplay_dli_hud

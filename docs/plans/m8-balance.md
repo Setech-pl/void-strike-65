@@ -231,8 +231,10 @@ owner wants the first boss to teach (Q2).
   EASY stayed at +13…+45 % over 15 laser variants.
 - The effective HP of L9, L11 and L12 is unchanged by the move.
 - All 36 cells are within ±10 %. The danger rule holds per tier on MEDIUM,
-  paid with laser data: long PILOT warnings (3 s) on the Breaker L1 and L9,
-  and short ones on the Citadel L10 (0.4 s) and the Spine L11 (0.24 s).
+  paid with data: the longest PILOT warning the runtime allows (85 frames,
+  1.7 s - `laser_place` takes the frames left x 3 in one byte) on the
+  Breaker L1 and L9, with L1's PILOT HP x 1.25 and L9's reload 6 s; short
+  warnings on the Citadel L10 (0.4 s) and the Spine L11 (0.24 s).
 - The per-level values are in [bosses.md](../bosses.md#every-levels-boss).
 
 ### 4.3 Level length ramp

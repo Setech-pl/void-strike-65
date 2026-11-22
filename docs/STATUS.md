@@ -32,7 +32,7 @@ per-level values are in [bosses.md](bosses.md#every-levels-boss)
 
 - `docs/boss-curve.json`: 216 replays, 0 cells outside ±10 % (VS65-42: 20
   of 36). Boss fire a minute on MEDIUM rises in boss order in every tier
-  (t1 5.6 / 6.4 / 9.3 / 14.8, t2 3.1 / 5.5 / 7.3 / 10.8, t3 5.9 / 6.7 /
+  (t1 4.1 / 6.4 / 9.3 / 14.8, t2 3.1 / 5.5 / 7.3 / 10.8, t3 5.9 / 6.7 /
   9.2 / 13.9); the tier-2 Bastion takes 17.8 hits a minute.
   `boss-order-scale` 5/5; both recorded M8 debts for it are removed.
 - Natural MEDIUM `campaign-win-1..12`: every boss defeated, 0 misses,

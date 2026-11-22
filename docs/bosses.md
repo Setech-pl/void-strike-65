@@ -20,7 +20,7 @@ every campaign level (see *Every level's boss* below). The
 
 | Boss | Levels | Signature | Fight on PILOT, by level |
 | --- | ---: | --- | ---: |
-| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | twin laser cannons that take turns | 65 / 92 / 106 s |
+| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | twin laser cannons that take turns | 61 / 92 / 98 s |
 | [Void Citadel](#void-citadel-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 2, 6, 10 | a gravity well | 71 / 98 / 111 s |
 | [Siege Spine](#siege-spine-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 3, 7, 11 | a force field | 73 / 118 / 120 s |
 | [Bastion](#bastion-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 4, 8, 12 | sliding gun rails and armoured bays | 78 / 123 / 148 s |
@@ -86,7 +86,7 @@ the table. Fights are the aiming test bot's.
 
 | Level | Boss | Appearance | Hits | Laser warning (PILOT) | Reload (PILOT) | Fight |
 | ---: | --- | --- | --- | ---: | ---: | --- |
-| 1 | Blockade Breaker | first | 0.75 / 1 / 1.25× | 3 s | 24 s | 52 / 65 / 74 s |
+| 1 | Blockade Breaker | first | 0.75 / 1.25 / 1.25× | 1.7 s | 24 s | 52 / 61 / 74 s |
 | 2 | Void Citadel | first | 0.5 / 0.75 / 0.75× | 0.64 s | 1.8 s | 54 / 71 / 79 s |
 | 3 | Siege Spine | first | 0.75 / 0.75 / 1× | 0.64 s | 1.8 s | 57 / 73 / 89 s |
 | 4 | Bastion | first | 0.5 / 0.75 / 1× | 0.64 s | 6 s | 61 / 78 / 107 s |
@@ -94,7 +94,7 @@ the table. Fights are the aiming test bot's.
 | 6 | Void Citadel | second | 0.5 / 0.75 / 1× | 0.64 s | 3 s | 76 / 98 / 127 s |
 | 7 | Siege Spine | second | 0.5 / 1 / 1.25× | 0.64 s | 4.5 s | 91 / 118 / 147 s |
 | 8 | Bastion | second | 0.75 / 1 / 1.25× | 0.64 s | 5.3 s | 97 / 123 / 164 s |
-| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 3 s | 4.5 s | 86 / 106 / 134 s |
+| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 86 / 98 / 134 s |
 | 10 | Void Citadel | third | 0.5 / 0.75 / 1× | 0.4 s | 4.5 s | 88 / 111 / 149 s |
 | 11 | Siege Spine | third | 0.75 / 1 / 1.25× | 0.24 s | 4.5 s | 101 / 120 / 150 s |
 | 12 | Bastion | third | 1 / 1.25 / 1.25× | 0.64 s | 4.5 s | 118 / 148 / 166 s |
@@ -123,7 +123,7 @@ drifts slowly across the screen and back.
   - Under them runs a belt of eight armour plates. A plate must fall before
     the weapon above it can be hit.
 - **No last stand:** when the armour is gone, the guns keep their pace.
-- **Fight:** on PILOT about 65 s on level 1, 92 s on level 5 and 106 s on
+- **Fight:** on PILOT about 61 s on level 1, 92 s on level 5 and 98 s on
   level 9 (52-86 s on ROOKIE, 74-134 s on ACE).
 
 | Module | Count | Hits (1×) | Points |

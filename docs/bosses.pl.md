@@ -21,7 +21,7 @@ niżej). [Przeciwnicy](enemies.pl.md) mają własną stronę.
 
 | Boss | Poziomy | Znak rozpoznawczy | Walka na PILOT, według poziomów |
 | --- | ---: | --- | ---: |
-| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | dwa działa laserowe strzelające na zmianę | 65 / 92 / 106 s |
+| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | dwa działa laserowe strzelające na zmianę | 61 / 92 / 98 s |
 | [Void Citadel](#void-citadel-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 2, 6, 10 | studnia grawitacyjna | 71 / 98 / 111 s |
 | [Siege Spine](#siege-spine-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 3, 7, 11 | pole siłowe | 73 / 118 / 120 s |
 | [Bastion](#bastion-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 4, 8, 12 | przesuwane szyny z działkami i opancerzone zatoki | 78 / 123 / 148 s |
@@ -89,7 +89,7 @@ tabelą. Długość walki zmierzył bot, który celuje w bossa.
 
 | Poziom | Boss | Spotkanie | Trafienia | Ostrzeżenie lasera (PILOT) | Przeładowanie (PILOT) | Walka |
 | ---: | --- | --- | --- | ---: | ---: | --- |
-| 1 | Blockade Breaker | pierwsze | 0,75 / 1 / 1,25× | 3 s | 24 s | 52 / 65 / 74 s |
+| 1 | Blockade Breaker | pierwsze | 0,75 / 1,25 / 1,25× | 1,7 s | 24 s | 52 / 61 / 74 s |
 | 2 | Void Citadel | pierwsze | 0,5 / 0,75 / 0,75× | 0,64 s | 1,8 s | 54 / 71 / 79 s |
 | 3 | Siege Spine | pierwsze | 0,75 / 0,75 / 1× | 0,64 s | 1,8 s | 57 / 73 / 89 s |
 | 4 | Bastion | pierwsze | 0,5 / 0,75 / 1× | 0,64 s | 6 s | 61 / 78 / 107 s |
@@ -97,7 +97,7 @@ tabelą. Długość walki zmierzył bot, który celuje w bossa.
 | 6 | Void Citadel | drugie | 0,5 / 0,75 / 1× | 0,64 s | 3 s | 76 / 98 / 127 s |
 | 7 | Siege Spine | drugie | 0,5 / 1 / 1,25× | 0,64 s | 4,5 s | 91 / 118 / 147 s |
 | 8 | Bastion | drugie | 0,75 / 1 / 1,25× | 0,64 s | 5,3 s | 97 / 123 / 164 s |
-| 9 | Blockade Breaker | trzecie | 1 / 1 / 1,5× | 3 s | 4,5 s | 86 / 106 / 134 s |
+| 9 | Blockade Breaker | trzecie | 1 / 1 / 1,5× | 1,7 s | 6 s | 86 / 98 / 134 s |
 | 10 | Void Citadel | trzecie | 0,5 / 0,75 / 1× | 0,4 s | 4,5 s | 88 / 111 / 149 s |
 | 11 | Siege Spine | trzecie | 0,75 / 1 / 1,25× | 0,24 s | 4,5 s | 101 / 120 / 150 s |
 | 12 | Bastion | trzecie | 1 / 1,25 / 1,25× | 0,64 s | 4,5 s | 118 / 148 / 166 s |
@@ -126,7 +126,7 @@ wojenny, który powoli dryfuje przez ekran tam i z powrotem.
   - Pod nimi biegnie pas ośmiu płyt pancernych. Płyta musi paść, zanim da się
     trafić broń nad nią.
 - **Bez ostatniego boju:** gdy pancerza już nie ma, działa nie przyspieszają.
-- **Walka:** na PILOT ok. 65 s na poziomie 1, 92 s na poziomie 5 i 106 s na
+- **Walka:** na PILOT ok. 61 s na poziomie 1, 92 s na poziomie 5 i 98 s na
   poziomie 9 (52-86 s na ROOKIE, 74-134 s na ACE).
 
 | Moduł | Liczba | Trafienia (1×) | Punkty |

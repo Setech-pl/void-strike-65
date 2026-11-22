@@ -161,24 +161,28 @@ test("GAME OVER renders final SCORE and TOP from packed BCD without changing the
 
   const memory = createRuntimeMemory();
   const screen = 0x4000;
-  const scoreDigits = screen + 80 + 12;
-  const topDigits = screen + 100 + 12;
+  const scoreDigits = screen + 80 + 13;
+  const topDigits = screen + 100 + 13;
   const frontendZero = 1;
   const scoreLow = labels.get("score_bcd_lo");
   const scoreHigh = labels.get("score_bcd_hi");
+  const scoreTop = labels.get("score_bcd_top");
   const topLow = labels.get("TOP_SCORE_TABLE_LO");
   const topHigh = labels.get("TOP_SCORE_TABLE_HI");
+  const topDigit = labels.get("TOP_SCORE_TABLE_TOP");
 
-  memory.fill(frontendZero, scoreDigits, scoreDigits + 6);
-  memory.fill(frontendZero, topDigits, topDigits + 6);
+  memory.fill(frontendZero, scoreDigits, scoreDigits + 5);
+  memory.fill(frontendZero, topDigits, topDigits + 5);
+  memory[scoreTop] = 4;
   memory[scoreHigh] = 0x12;
   memory[scoreLow] = 0x34;
+  memory[topDigit] = 8;
   memory[topHigh] = 0x56;
   memory[topLow] = 0x78;
 
   const instructions = executeGameOverFormatter(memory);
-  assert.deepEqual([...memory.subarray(scoreDigits, scoreDigits + 6)], [65, 65, 66, 67, 68, 69]);
-  assert.deepEqual([...memory.subarray(topDigits, topDigits + 6)], [65, 65, 70, 71, 72, 73]);
+  assert.deepEqual([...memory.subarray(scoreDigits, scoreDigits + 5)], [69, 66, 67, 68, 69]);
+  assert.deepEqual([...memory.subarray(topDigits, topDigits + 5)], [73, 70, 71, 72, 73]);
   assert.deepEqual([memory[scoreHigh], memory[scoreLow]], [0x12, 0x34]);
   assert.deepEqual([memory[topHigh], memory[topLow]], [0x56, 0x78]);
   assert.ok(instructions < 256);

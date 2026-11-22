@@ -237,7 +237,7 @@ state, while a live sector transition preserves session-scoped score and
 booster state. Pause copies the visible screen to a reclaimed staging buffer
 and freezes gameplay timers before resuming the same state.
 
-TOP SCORES owns ten two-byte packed-BCD records in RAM, with three parallel
+TOP SCORES owns ten five-digit packed-BCD records in RAM, with three parallel
 ten-byte letter columns (initials) at `$5DE2` in the checked campaign overlay
 (M4-B). A final score, at the last death or a terminal campaign result, is
 placed exactly once by the overlay: a bottom-up scan moves every lower record

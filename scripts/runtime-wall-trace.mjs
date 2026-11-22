@@ -1327,6 +1327,7 @@ const traceLabels = {
   DFTRACE_PLAYFIELD_ROW_HI: "PLAYFIELD_ROW_HI",
   DFTRACE_SCORE_LO: "score_bcd_lo",
   DFTRACE_SCORE_HI: "score_bcd_hi",
+  DFTRACE_SCORE_TOP: "score_bcd_top",
   DFTRACE_EFFECT_ACTIVE_MASK: "EFFECT_ACTIVE_MASK",
   DFTRACE_EFFECT_ACTIVE_COUNT: "EFFECT_ACTIVE_COUNT",
   DFTRACE_EFFECT_RENDERED_MASK: "EFFECT_RENDERED_MASK",
@@ -1448,7 +1449,7 @@ const numericCsvFields = new Set([
   "emitter_owned_physical_slot0_at_kill", "enemy_projectile_stale_cells",
   "entity_active_mask", "pickup_state", "pickup_booster_state", "pickup_counter", "pickup_x", "pickup_y",
   "pickup_timer_lo", "pickup_timer_hi", "pickup_animation", "pickup_render_id",
-  "pickup_drawn_mask", "score_lo", "score_hi", "rapid_projectiles",
+  "pickup_drawn_mask", "score_lo", "score_hi", "score_top", "rapid_projectiles",
   "player_fighter_projectiles",
   "player_x", "player_y", "prior", "player_erase_calls", "player_draw_calls",
   "player_erase_scanline", "player_draw_scanline",
@@ -1968,6 +1969,7 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_DEATH_COUNTER: address(campaign, "_campaign_deaths"),
     DFSUMMARY_ENTERING_SCORE_LO: address(campaign, "_campaign_score_lo"),
     DFSUMMARY_ENTERING_SCORE_HI: address(campaign, "_campaign_score_hi"),
+    DFSUMMARY_ENTERING_SCORE_TOP: address(campaign, "_campaign_score_top"),
     DFSUMMARY_TX_DONE: address(reader, "sector_reader_tx_loop_end"),
     DFSUMMARY_FRAME_BYTES: address(reader, "sr_frame"),
     DFSUMMARY_TICK: `0x${(music.get("gameplay_music_vectors") + 3).toString(16)}`,
@@ -1989,6 +1991,7 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_CAMPAIGN_CELL: address(campaign, "_campaign_cell"),
     DFSUMMARY_TOP_SCORE_LO: address(labels, "TOP_SCORE_TABLE_LO"),
     DFSUMMARY_TOP_SCORE_HI: address(labels, "TOP_SCORE_TABLE_HI"),
+    DFSUMMARY_TOP_SCORE_TOP: address(labels, "TOP_SCORE_TABLE_TOP"),
     DFSUMMARY_CAMPAIGN_NAMES: address(campaign, "__CAMPAIGN_NAMES_RUN__"),
     DFSUMMARY_SCORE_BCD_LO: address(labels, "score_bcd_lo"),
   };
@@ -2081,11 +2084,11 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   // RE-POINTED M5b-S3 (plan §5.6, decision 30): the summary adds the boss
   // bonus (STATS_BONUS, stats 8-9, packed BCD) to the score before its first
   // frame, as summary_bonus always did; level 1's bonus per tier point is 0
-  // until M8, so that term stays zero. Use the modular delta from entry.
-  const fromBcd = (value) => Number.parseInt(value.toString(16).padStart(4, "0"), 10);
+  // until M8, so that term stays zero. Credit points up to the campaign cap.
+  const fromBcd = (value) => Number.parseInt(value.toString(16), 10);
   const bonusTotal = fromBcd(end.stats[8] | (end.stats[9] << 8));
-  const shownScore = (10000 + fromBcd(end.stats[11]) + bonusTotal - fromBcd(end.entering_score)) % 10000;
-  const score = `0${String(shownScore).padStart(4, "0")}`;
+  const totalScore = Math.min(99999, fromBcd(end.stats[11]) + bonusTotal);
+  const score = String(totalScore - fromBcd(end.entering_score)).padStart(5, "0");
   const row = (index) => summaryRowText(end.first_screen, index);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const lives = end.deaths;
@@ -2116,7 +2119,7 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
     `${session.id}: the record was not verified by a read-back, or the disk does not hold it`);
   }
   const best = summaryRowText(end.final_screen, 9).trim();
-  invariant(/[SABC]\s+0\d{4}/.test(best),
+  invariant(/[SABC]\s+\d{5}$/.test(best),
     `${session.id}: BEST reads "${best}" after the level-end summary`);
   let outcome = "menu";
   let firstFrame;
@@ -2194,18 +2197,19 @@ function finaleClauses(session, records, end, summaryLastRead) {
   invariant(finale.menu > finale.entry && finale.game_state === 1 && finale.close >= finale.menu,
     `${session.id} finale: the main menu was not reached (menu ${finale.menu}, state ${finale.game_state})`);
   const hex = (text, index) => Number.parseInt(text.slice(index * 2, index * 2 + 2), 16);
-  const bcd = (value) => value.toString(16).padStart(4, "0");
+  const bcd = (value) => value.toString(16).padStart(5, "0");
   const score = bcd(finale.score);
   const evidence = { entry: finale.entry, close: finale.close, ranked, game_over: null, top_scores: null,
     menu: finale.menu, menu_data_runs: runs, writes: writes.length, summary_last_read: summaryLastRead,
-    score: `0${score}` };
+    score };
   if (!ranked) {
     invariant(finale.game_over === -1 && finale.top_scores === -1,
       `${session.id} finale: an unranked score opened GAME OVER (${finale.game_over}) or TOP SCORES (${finale.top_scores})`);
     return evidence;
   }
   const cell = finale.cell;
-  const tableScore = bcd(hex(finale.table, cell) | (hex(finale.table, 10 + cell) << 8));
+  const tableScore = bcd(hex(finale.table, cell) | (hex(finale.table, 10 + cell) << 8) |
+    (hex(finale.table, 20 + cell) << 16));
   const letter = (code) => (code === 0 ? " " : String.fromCharCode(code - 11 + 65));
   const name = [0, 10, 20].map((offset) => letter(hex(finale.names, offset + cell))).join("");
   invariant(cell >= 0 && cell < 10 && finale.entry <= finale.game_over &&
@@ -2214,7 +2218,7 @@ function finaleClauses(session, records, end, summaryLastRead) {
   `${session.id} finale: placed at row ${cell + 1}, GAME OVER ${finale.game_over}, TOP SCORES ` +
     `${finale.top_scores}, menu ${finale.menu}; the row holds ${tableScore} "${name}", the run scored ${score}`);
   return { ...evidence, game_over: finale.game_over, top_scores: finale.top_scores,
-    rank: cell + 1, name, table_score: `0${tableScore}` };
+    rank: cell + 1, name, table_score: tableScore };
 }
 
 // Owner review of M5a-S2 (2026-10-03): START GAME keeps the old loader's top
@@ -2799,7 +2803,7 @@ function frameState(row, includeCpuReference = false) {
       },
       player_fighter_projectiles: row.player_fighter_projectiles,
       rapid_player_fighter_projectiles: row.rapid_projectiles,
-      score_bcd: [row.score_hi, row.score_lo],
+      score_bcd: [row.score_top, row.score_hi, row.score_lo],
       effect_active_mask: row.effect_active_mask,
       effect_active_count: row.effect_active_count,
       effect_rendered_mask: row.effect_rendered_mask,

@@ -199,7 +199,7 @@ test("only the two player-caused destruction paths call add_debris_score", () =>
   // The shared mechanism: packed-BCD add then the shared HUD refresh, exactly
   // as light_add_score / add_archetype_score_tail do.
   assert.match(source,
-    /add_debris_score:\s*\n\s*lda #DEBRIS_SCORE\s*\nadd_score_bcd_low = \*\s*\n\s*sed\s*\n\s*clc\s*\n\s*adc score_bcd_lo\s*\n\s*sta score_bcd_lo\s*\n\s*lda score_bcd_hi\s*\n\s*adc #\$00\s*\n\s*sta score_bcd_hi\s*\n\s*cld\s*\n\s*jmp update_score_display/);
+    /add_debris_score:\s*\n\s*lda #DEBRIS_SCORE\s*\nadd_score_bcd_low = \*\s*\n\s*jsr score_add_bcd_low\s*\n\s*jmp update_score_display/);
   assert.match(source, /^DEBRIS_SCORE = \$25$/m);
   // Difficulty-independent: no difficulty table feeds the debris award.
   assert.doesNotMatch(source, /add_debris_score:[\s\S]{0,200}?DIFFICULTY_SETTING/);

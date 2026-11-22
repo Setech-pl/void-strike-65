@@ -268,7 +268,7 @@ test("release gameplay remains one Interceptor with the accepted behaviour and s
   assert.match(source,
     /update_fighter_projectiles:[\s\S]+DAMAGE_PLAYER_PROJECTILE[\s\S]+jsr queue_enemy_damage/);
   assert.match(source, /handle_collisions:[\s\S]+jsr resolve_enemy_damage/);
-  assert.match(source, /add_archetype_score_tail:[\s\S]+adc ENEMY_PROFILE_SCORE_BCD/);
+  assert.match(source, /add_archetype_score_tail:[\s\S]+lda ENEMY_PROFILE_SCORE_BCD/);
   assert.doesNotMatch(source, /ENEMY_ARCHETYPE_TALON\s+sta ENEMY_ARCHETYPE/);
   assert.doesNotMatch(source, /ENEMY_ARCHETYPE_SCYTHE_BOMBER\s+sta ENEMY_ARCHETYPE/);
 });

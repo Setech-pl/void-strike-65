@@ -89,8 +89,8 @@ GRADE_LIVES_2    = LEVEL_PAYLOAD_SUMMARY + 7
 GRADE_BONUS      = LEVEL_PAYLOAD_SUMMARY + 8
 
 ; The save record (§4.8.4): "VR", version 1, a carry wrap-around checksum of
-; bytes 4-127, ten score-table entries (M4 fills them: BCD score, initials),
-; then twelve levels of {best grade, best score as three BCD bytes}.
+; bytes 4-127. Bytes 4-63 are reserved. Twelve {grade, top, hi, lo} records
+; start at byte 64. Existing v1 scores already have a zero top byte.
 RECORD           = SAVE_RECORD_BUFFER
 RECORD_MAGIC_0   = 'V'
 RECORD_MAGIC_1   = 'R'
@@ -305,8 +305,9 @@ summary_draw_stats:
         lda #SUMMARY_ROW_SCORE
         jsr summary_row
         ldx summary_score_lo
+        ldy summary_score_top
         lda summary_score_hi
-        jsr summary_bcd_score
+        jsr draw_summary_bcd_score
         lda #SUMMARY_ROW_KILLS
         jsr summary_row
         lda STATS_KILLS
@@ -341,8 +342,9 @@ summary_draw_stats:
         lda #SUMMARY_ROW_BONUS
         jsr summary_row
         ldx summary_bonus_total
+        ldy #0
         lda summary_bonus_total+1
-        jsr summary_bcd_score
+        jsr draw_summary_bcd_score
         lda #SUMMARY_ROW_GRADE
         jsr summary_row
         ldx summary_grade_code
@@ -365,10 +367,11 @@ summary_draw_best:
         sta (dst_ptr),y
         lda RECORD+2,x
         pha
+        ldy RECORD+1,x
         lda RECORD+3,x
         tax
         pla
-        jmp summary_bcd_score
+        jmp draw_summary_bcd_score
 @none:
         lda #CH_FRONT_DASH
         ldy #SUMMARY_VALUE_END-1
@@ -376,18 +379,6 @@ summary_draw_best:
         iny
         sta (dst_ptr),y
         rts
-
-; A = high, X = low packed BCD: the HUD's fixed leading 0 and four digits.
-summary_bcd_score:
-        pha
-        ldy #VALUE_FIELD
-        lda #CH_FRONT_ZERO
-        sta (dst_ptr),y
-        iny
-        pla
-        jsr draw_top_score_bcd_byte
-        txa
-        jmp draw_top_score_bcd_byte
 
 ; A = row: dst_ptr = the row's first cell.
 summary_row:
@@ -604,17 +595,16 @@ summary_update_record:
         sta RECORD,x
         inc summary_changed
 @score:
-        lda RECORD+1,x                  ; a stored top byte beats four digits
-        bne @write
-        lda summary_score_hi
-        cmp RECORD+2,x
-        bcc @write
-        bne @better
-        lda summary_score_lo
-        cmp RECORD+3,x
-        bcc @write
-        beq @write
-@better:
+        ; The stored score wins ties. Follow binary borrow from lo to top.
+        lda RECORD+3,x
+        cmp summary_score_lo
+        lda RECORD+2,x
+        sbc summary_score_hi
+        lda RECORD+1,x
+        sbc summary_score_top
+        bcs @write
+        lda summary_score_top
+        sta RECORD+1,x
         lda summary_score_hi
         sta RECORD+2,x
         lda summary_score_lo
@@ -973,14 +963,11 @@ summary_bonus:
         sta summary_bonus_total+1
         jmp @tier
 @add:
-        lda score_bcd_lo
-        clc
-        adc summary_bonus_total
-        sta score_bcd_lo
-        lda score_bcd_hi
-        adc summary_bonus_total+1
-        sta score_bcd_hi
-        ; Keep the live campaign total and store the modular level delta for BEST.
+        lda summary_bonus_total
+        ldy summary_bonus_total+1
+        jsr score_add_bcd
+        ; Level SCORE and BEST count points credited before the campaign cap.
+        sed
         sec
         lda score_bcd_lo
         sbc _campaign_score_lo
@@ -988,7 +975,10 @@ summary_bonus:
         lda score_bcd_hi
         sbc _campaign_score_hi
         sta summary_score_hi
-        cld                            ; discard the borrow for the modular delta
+        lda score_bcd_top
+        sbc _campaign_score_top
+        sta summary_score_top
+        cld
         rts
 
 ; ---------------------------------------------------------------------------
@@ -1040,13 +1030,7 @@ summary_animate:
         bne @cell
         rts
 
-; M6 (journal §BF): the boss restore table grew by 6 B (read_input's stick
-; operand); the powers tables (10 B) moved past the display lists and these
-; 4 B keep summary_display_list where the release's level-end checks find it
-; (journal §BC: Setech Arcade's record test reads $0B58). Journal §BG's
-; indicator C restores COLPM0 too: one entry, 3 B of the 4. The capsule
-; selector restores two more operands; move summary_letters (5 B) past the
-; lists, using the last padding byte while preserving the $0B58 contract.
+; Setech Arcade's record test reads the level-end list at $0B58 (journal §BC).
 summary_letters:
         .byte 0, CH_FRONT_A + 2, CH_FRONT_A + 1, CH_FRONT_A, CH_FRONT_A + 18  ; -, C, B, A, S
         .res $0B58 - SUMMARY_MODULE - (* - summary_vectors), $00
@@ -1108,6 +1092,7 @@ summary_number:         .word 0
 summary_hits:           .word 0
 summary_score_lo = summary_hits            ; accuracy has finished before the score delta
 summary_score_hi = summary_hits+1
+summary_score_top = summary_seconds         ; time and grade have finished too
 summary_digit:          .byte 0
 summary_seen:           .byte 0
 summary_percent:        .byte 0

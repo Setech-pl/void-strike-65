@@ -498,6 +498,8 @@ function collectRows(build) {
   add(sym("MUZZLE_ROW_DOMAIN"), sym("SESSION_SCORE_COMPAT_END") - 1, "state", "muzzle row-domain state", "resident", "src/main.s `MUZZLE_ROW_DOMAIN`");
   add(sym("MUSIC_ACTIVE"), sym("MUZZLE_TRACKING_STATE_END") - 1, "state", "music and tracked-muzzle state", "resident", "src/main.s `MUSIC_ACTIVE`");
   add(sym("TOP_SCORE_TABLE"), sym("TOP_SCORE_TABLE_END") - 1, "state", "TOP SCORES table (packed BCD)", "resident", "src/main.s `TOP_SCORE_TABLE`");
+  add(sym("TOP_SCORE_TABLE_TOP"), sym("TOP_SCORE_TABLE_TOP_END") - 1, "state", "TOP SCORES leading digits", "resident", "src/main.s `TOP_SCORE_TABLE_TOP`");
+  add(sym("score_bcd_top"), sym("score_bcd_top"), "state", "live score leading digit", "resident", "src/main.s `score_bcd_top`");
   add(sym("ACTIVE_GAMEPLAY_FRAME_LO"), sym("ACTIVE_GAMEPLAY_FRAME_HI"), "state", "16-bit active-gameplay frame counter", "resident", "src/main.s `ACTIVE_GAMEPLAY_FRAME_LO`");
   add(sym("HUD_CHARSET"), sym("HUD_CHARSET") + 0x3ff, "state", "gameplay HUD charset", "resident", "src/main.s `HUD_CHARSET`");
   add(sym("HUD_BOOSTER_BACKING"), sym("CHUNK_FINAL_ADDRESS") - 1, "state", "BOOST HUD-cell backing", "resident", "src/main.s `HUD_BOOSTER_BACKING`");

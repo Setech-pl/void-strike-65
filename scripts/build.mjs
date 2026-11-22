@@ -1103,11 +1103,13 @@ const SUMMARY_MAIN_SYMBOLS = Object.freeze([
   ["render_frontend_data", "jsr clear_screen, then the record loop (the summary enters at +3)"],
   ["clear_screen", "clears SCREEN"],
   ["wait_frame_start", "returns just after VCOUNT leaves zero"],
-  ["draw_top_score_bcd_byte", "two BCD digits at (dst_ptr),y"],
+  ["draw_summary_bcd_score", "five BCD digits in the summary score field"],
   ["dst_ptr", "zero-page destination pointer"],
   ["frontend_data_ptr", "zero-page source pointer read by render_frontend_data"],
   ["score_bcd_lo", "the score, packed BCD"],
   ["score_bcd_hi", "the score, packed BCD"],
+  ["score_bcd_top", "the fifth score digit"],
+  ["score_add_bcd", "add a two-byte BCD bonus to the live score"],
   ["MUSIC_ACTIVE", "the music player's live flag"],
   ["PLAYER_LIFECYCLE", "PLAYER_LIVES is the byte after it"],
   ["ACTIVE_GAMEPLAY_FRAME_LO", "the active gameplay clock, 16-bit"],
@@ -2056,7 +2058,7 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
 
 // Roadmap 4.5M-M1: cut the STARFIELD runtime into two independently packed
 // LZ streams. The largest raw prefix that packs into stream A's window is found
-// first; the cut is then moved down in 16-byte raw steps (up to 192 B) and the
+// first; the cut is then moved down in four-byte raw steps (up to 192 B) and the
 // candidate with the smallest packed total that fits both windows wins, so the
 // split overhead stays small and deterministic for a given runtime image.
 function splitStarfieldStreams(raw, stagingStreams) {
@@ -2070,7 +2072,7 @@ function splitStarfieldStreams(raw, stagingStreams) {
     if (fitsFirst(middle)) low = middle; else high = middle - 1;
   }
   let best = null;
-  for (let cut = low; cut >= Math.max(1, low - 192); cut -= 16) {
+  for (let cut = low; cut >= Math.max(1, low - 192); cut -= 4) {
     const packedA = packBroadsideLzss(raw.subarray(0, cut));
     const packedB = packBroadsideLzss(raw.subarray(cut));
     if (packedA.length > first.capacityBytes || packedB.length > second.capacityBytes) continue;
@@ -2385,6 +2387,8 @@ async function build() {
   // labels, is generated after it links.
   const gameplayMusicAbiInclude = renderGameplayMusicAbiInclude();
   writeFile(path.join(buildDirectory, "gameplay-music-abi.inc"), gameplayMusicAbiInclude);
+  const summaryLayoutInclude = renderSummaryLayoutInclude();
+  writeFile(path.join(buildDirectory, "level-summary-layout.inc"), summaryLayoutInclude);
   const levelHullBlockInclude = renderLevelHullBlockInclude();
   writeFile(path.join(buildDirectory, "level-hull-block.inc"), levelHullBlockInclude);
 
@@ -2392,6 +2396,7 @@ async function build() {
     "ca65",
     {
       "/project/src/main.s": source,
+      "/project/build/level-summary-layout.inc": Buffer.from(summaryLayoutInclude),
       "/project/build/campaign-layout.inc": campaignLayoutInclude,
       "/project/build/campaign-abi.inc": campaignAbiInclude,
       "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory,"src/hybrid/l2-abi.inc")),
@@ -3378,8 +3383,6 @@ ${proc}`);
   if (summaryArtRuns.some(run => (run.startSector >> 8) !== (summaryArtBaseSector >> 8))) {
     throw new Error("Summary art starts must share a sector high byte");
   }
-  const summaryLayoutInclude = renderSummaryLayoutInclude();
-  writeFile(path.join(buildDirectory, "level-summary-layout.inc"), summaryLayoutInclude);
   // The summary module links after the reader (it calls the reader), but the
   // reader's directory names the module's sector count: the reader links once
   // with the region's full 14 sectors, the module links, and the reader is
@@ -3400,7 +3403,7 @@ ${proc}`);
     "-D", `CAMPAIGN_DEBUG_TERMINAL=${Number(levelDebugId !== null)}`,
     "-o", "/project/campaign-policy.s", "/project/campaign.c"], ["/project/campaign-policy.s"]);
   for (const [name, address] of Object.entries({
-    PLAYER_LIVES: 0x4eab, score_bcd_lo: 0x8d, score_bcd_hi: 0x8e,
+    PLAYER_LIVES: 0x4eab, score_bcd_lo: 0x8d, score_bcd_hi: 0x8e, score_bcd_top: BOSS_LANCE_ZP_ADDRESS + BOSS_LANCE_ZP_BYTES,
     BOOST_STATE: 0x8016, BOOST_TIMER_LO: 0x8032, BOOST_TIMER_HI: 0x802e,
   })) {
     if (labels.get(name) !== address) throw new Error(`Campaign policy ABI moved: ${name}`);
@@ -3409,11 +3412,12 @@ ${proc}`);
     "PLAYER_LIVES", "init_screen", "backup_weapon_booster_hud", "restore_weapon_booster_hud",
     "update_shield_player_fighter_colors", "BOOST_STATE", "SHIELD_STATE",
     "HUD_BOOSTER_BACKING", "HUD_BOOSTER_CELLS",
-    "score_bcd_lo", "score_bcd_hi",
+    "score_bcd_lo", "score_bcd_hi", "score_bcd_top",
     // M4-B initials: placement, the GAME OVER input and the TOP SCORES editor.
     "stick_value", "handle_top_scores_input", "enter_top_scores", "game_state",
     "draw_top_score_rows", "wait_frame_start", "clear_pmg",
-    "insert_top_score", "quit_gameplay_to_menu", "TOP_SCORE_TABLE_LO", "TOP_SCORE_TABLE_HI",
+    "insert_top_score", "quit_gameplay_to_menu", "shift_top_score",
+    "TOP_SCORE_TABLE_LO", "TOP_SCORE_TABLE_HI", "TOP_SCORE_TABLE_TOP",
     "frontend_loop", "enter_game_over",
   ];
   const campaignModule = await buildResidentModule({
@@ -3440,6 +3444,10 @@ ${proc}`);
       campaignAddress < starfieldRunAddress + starfieldRuntime.length) {
     throw new Error(`Campaign overlay uses ${campaignModuleBytes} B; cannot land below its letter table in ${campaignLoadSectors} sectors`);
   }
+  if (labels.get("TOP_SCORE_TABLE_TOP") < campaignAddress + campaignLoadSectors * 128 ||
+      labels.get("TOP_SCORE_TABLE_TOP_END") > labels.get("HUD_BOOSTER_BACKING")) {
+    throw new Error("Top Scores fifth-digit column overlaps the campaign overlay or BOOST backing");
+  }
   const campaignDiskRun = {
     startSector: campaignSector, sectors: campaignLoadSectors, destination: campaignAddress,
     data: Buffer.concat([campaignModule.raw,
@@ -3448,7 +3456,7 @@ ${proc}`);
   const campaignFold = guardFold(campaignDiskRun.data);
   const campaignLabelsInclude = Buffer.concat([
     labelInclude(campaignLabels, ["campaign_start", "campaign_end", "campaign_final_records",
-      "_campaign_next", "_campaign_score_lo", "_campaign_score_hi", "_campaign_deaths"]),
+      "_campaign_next", "_campaign_score_lo", "_campaign_score_hi", "_campaign_score_top", "_campaign_deaths"]),
     Buffer.from(`CAMPAIGN_EXPECTED_FOLD = ${(campaignFold.hi << 8) | campaignFold.lo}
 `),
   ]);
@@ -3784,8 +3792,8 @@ ${proc}`);
       "frame_counter", "FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_X",
       "FIGHTER_PROJECTILE_Y", "FIGHTER_PROJECTILE_FREE", "FIGHTER_EXPLOSION_TIMER",
       "FIGHTER_PROJECTILE_PREV_Y", "FIGHTER_PROJECTILE_LIFETIME", "BROAD_DAMAGE_COOLDOWN",
-      "FIGHTER_EXPLOSION_ENEMY_SLOT", "CAPITAL_EXPLOSION_SOUND_TIMER", "score_bcd_lo",
-      "score_bcd_hi", "play_hit_sound", "dst_ptr", "ACTIVE_GAMEPLAY_FRAME_LO",
+      "FIGHTER_EXPLOSION_ENEMY_SLOT", "CAPITAL_EXPLOSION_SOUND_TIMER",
+      "score_add_bcd_low", "play_hit_sound", "dst_ptr", "ACTIVE_GAMEPLAY_FRAME_LO",
       "world_scroll_rates", "hull_scroll_rates", "resume_gameplay_dli_lo_operand",
       "resume_gameplay_dli_hi_operand", "player_y", "hud_ascii",
       "SCREEN", "update_score_display", "update_hud_status", "set_gameplay_row_ptr",
@@ -4693,7 +4701,7 @@ ${proc}`);
           "begin_fighter_projectile_frame", "attract_begin_frame_call", "attract_init_call", "main_loop_option_poll",
           "read_input", "attract_fire_gate_read", "attract_weapon_fire_read", "attract_death_call",
           "attract_advance_jump", "_cc2_advance", "CAMPAIGN_INIT_SCREEN", "CAMPAIGN_DEATH",
-          "score_bcd_lo", "score_bcd_hi", "PLAYER_LIVES", "BOOST_STATE", "BOOST_TIMER_LO",
+          "score_bcd_lo", "score_bcd_hi", "score_bcd_top", "PLAYER_LIVES", "BOOST_STATE", "BOOST_TIMER_LO",
           "BOOST_TIMER_HI", "rng_state", "STAR_RNG_STATE", "ENTITY_RNG_STATE", "BROAD_PLAYER_HEALTH",
         ]),
         Buffer.from(`CAMPAIGN_LOAD_GUARD = ${attractSymbols.get("campaign_load_guard")}\n` +

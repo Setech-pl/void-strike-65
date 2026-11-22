@@ -81,7 +81,7 @@ function fixture({ warm = false, sectorOf } = {}) {
 
 test("SPACE plays the checked level from cold with the display blanked and no record writes", () => {
   const f = fixture();
-  const watchedState = ["DIFFICULTY_SETTING", "score_bcd_lo", "score_bcd_hi", "PLAYER_LIVES",
+  const watchedState = ["DIFFICULTY_SETTING", "score_bcd_lo", "score_bcd_hi", "score_bcd_top", "PLAYER_LIVES",
     "BOOST_STATE", "BOOST_TIMER_LO", "BOOST_TIMER_HI"].map(main);
   watchedState.forEach((address, i) => { f.memory[address] = i + 2; });
   const rank = main("TOP_SCORE_TABLE");
@@ -106,7 +106,7 @@ test("SPACE plays the checked level from cold with the display blanked and no re
   f.controls.key = 0x21;
   assert.equal(f.frame(), "menu");
   assert.equal(f.cpu.sp, 0xff);
-  assert.deepEqual(watchedState.map(address => f.memory[address]), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(watchedState.map(address => f.memory[address]), [2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(f.memory[rank], 0x91);
   assert.deepEqual(f.puts, []);
   const before = f.drive.readSectors.length;

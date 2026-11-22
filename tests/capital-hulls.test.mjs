@@ -723,7 +723,7 @@ test("joystick, FIRE, projectile, enemy, and scoring routines remain connected",
   // reader's stat vector, which counts the kill and continues into
   // update_score_display (tests/level-summary.test.mjs proves the continuation).
   assert.match(source,
-    /add_archetype_score_tail:[\s\S]+adc ENEMY_PROFILE_SCORE_BCD[\s\S]+cld[\s\S]+jmp SECTOR_READER_STATS_KILL/);
+    /add_archetype_score_tail:[\s\S]+lda ENEMY_PROFILE_SCORE_BCD\s+jsr score_add_bcd_low\s+jmp SECTOR_READER_STATS_KILL/);
   assert.match(source,
     /update_player_death:[\s\S]+@game_over:[\s\S]+jsr insert_top_score/);
   assert.match(source,

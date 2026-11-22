@@ -253,8 +253,8 @@ test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
   // RE-POINTED 2026-11-18, M4-B: the HI load moved into draw_top_score_initials
   // (letters in cells 4-6, then the same HI load), a same-width JSR.
   assert.match(routine("draw_top_score_rows"),
-    /jsr draw_top_score_initials[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
-  assert.match(routine("draw_top_score_initials"), /CAMPAIGN_NAMES[\s\S]+lda TOP_SCORE_TABLE_HI,x\s+rts/);
+    /jsr draw_top_score_initials[^\n]*\n\s+ldy #12\s+jsr draw_ranked_score[\s\S]+cpx #10/);
+  assert.match(routine("draw_top_score_initials"), /ora TOP_SCORE_TABLE_TOP,x\s+beq @empty[\s\S]+CAMPAIGN_NAMES/);
   assert.match(source,
     /TOP_SCORE_RECORD_COUNT\s*=\s*10[\s\S]+draw_top_score_bcd_byte:[\s\S]+CH_FRONT_ZERO/);
   // RE-POINTED 2026-11-18, M4-B: GAME OVER's input is the checked overlay's

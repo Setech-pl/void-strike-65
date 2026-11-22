@@ -556,9 +556,8 @@ function summaryMemory() {
 }
 
 test("T1 PILOT route carries the measured twelve level totals through to 41,621", () => {
-  // VS65-47, M8 T1, PILOT (MEDIUM). Replay the measured credits at the
-  // scoring ABI and execute the real summary and campaign handoffs.
-  const levelScores = [2700, 3148, 3095, 3104, 3335, 3538, 3400, 3919, 3765, 3813, 3600, 4204];
+  const route = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "t1-pilot-score.json")));
+  const expected = [2700, 5848, 8943, 12047, 15382, 18920, 22320, 26239, 30004, 33817, 37417, 41621];
   const memory = runtimeMemory();
   memory.set(summaryImage, SUMMARY_BASE);
   memory.set(levelOneImage, LEVEL_BUFFER);
@@ -567,22 +566,23 @@ test("T1 PILOT route carries the measured twelve level totals through to 41,621"
   const scoreHi = main("score_bcd_hi");
   const scoreTop = mainLabels.get("score_bcd_top");
   const bcd = (points) => Number.parseInt(String(points), 16);
-  let total = 0;
-  for (const [index, points] of levelScores.entries()) {
-    memory[LEVEL_BUFFER + 3] = index + 1;
+  for (const { level, awards, bonus } of route.levels) {
+    memory[LEVEL_BUFFER + 3] = level;
     callRoutine(memory, campaignLabels.get("_campaign_install"));
-    setWord(memory, ZP.bonus, bcd(points));
-    callRoutine(memory, summary("summary_bonus"), { x: 0 });
-    total += points;
+    for (const award of awards) {
+      callRoutine(memory, main("add_score_bcd_low"), { a: bcd(award) });
+    }
+    setWord(memory, ZP.bonus, bcd(bonus));
+    callRoutine(memory, summary("summary_bonus"));
     assert.equal((memory[scoreTop] << 16) | (memory[scoreHi] << 8) | memory[scoreLo],
-      bcd(total), `L${index + 1} running total`);
-    if (index < levelScores.length - 1) {
-      memory[next] = index + 2;
+      bcd(expected[level - 1]), `L${level} running total`);
+    if (level < expected.length) {
+      memory[next] = level + 1;
       callRoutine(memory, campaignLabels.get("_campaign_capture"));
       memory[scoreLo] = memory[scoreHi] = memory[scoreTop] = 0;
     }
   }
-  assert.equal(total, 41621);
+  assert.equal(route.levels.length, expected.length);
 });
 
 test("accuracy is hits per shot as a whole per cent, clamped to 100, 0 without a shot", () => {
@@ -1128,6 +1128,42 @@ test("the save record round-trips: written at the level's end, read back at the 
   next.sectors.set(SAVE_SECTOR, record);
   const start = startGame(next);
   assert.match(rowText(start.memory, ROWS.best), /A\s+01234\b/);
+});
+
+test("a five-digit level best updates a version 1 record and survives a fresh START GAME", () => {
+  const drive = new Drive({ trig: fireLate });
+  drive.sectors.set(SAVE_SECTOR, saveRecord({ levels: {
+    1: { grade: "S", bcd: [0, 0x99, 0x99] },
+    2: { grade: "B", bcd: [0, 0x07, 0x89] },
+  } }));
+  const run = levelEnd(drive, { setup(memory) {
+    memory[main("score_bcd_top")] = 1;
+  } });
+  assert.equal(run.end, "records");
+  assert.match(rowText(run.snapshot, ROWS.score), /\b11234\b/);
+  assert.match(rowText(run.memory, ROWS.best), /S\s+11234\b/);
+  const record = drive.writes.find((entry) => entry.applied).data;
+  assert.deepEqual([...record.subarray(64, 72)], [4, 1, 0x12, 0x34, 2, 0, 0x07, 0x89]);
+  const next = new Drive({ trig: fireLate });
+  next.sectors.set(SAVE_SECTOR, record);
+  assert.match(rowText(startGame(next).memory, ROWS.best), /S\s+11234\b/);
+});
+
+test("the level summary preserves the full bonus but credits only points below the campaign cap", () => {
+  const drive = new Drive({ trig: fireLate });
+  const run = levelEnd(drive, { setup(memory) {
+    memory[main("score_bcd_top")] = 9;
+    setWord(memory, main("score_bcd_lo"), 0x9980);
+    memory[campaignLabels.get("_campaign_score_top")] = 9;
+    memory[campaignLabels.get("_campaign_score_hi")] = 0x99;
+    memory[campaignLabels.get("_campaign_score_lo")] = 0x50;
+    setWord(memory, ZP.bonus, 0x2000);
+  } });
+  assert.equal(run.end, "records");
+  assert.match(rowText(run.snapshot, ROWS.score), /\b00049\b/);
+  assert.match(rowText(run.snapshot, ROWS.bonus), /\b02000\b/);
+  assert.equal(run.memory[main("score_bcd_top")], 9);
+  assert.equal(word(run.memory, main("score_bcd_lo")), 0x9999);
 });
 
 test("a better result replaces the best and a worse one leaves it", () => {

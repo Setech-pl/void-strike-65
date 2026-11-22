@@ -3279,15 +3279,8 @@ boss_m0_hpos:   .byte 0
 ; routines.)
 boss_module_scored:
     jsr boss_record_of
-    sed
-    clc
-    lda score_bcd_lo
-    adc BOSS_T_MODULES + BOSS_M_SCORE,y
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
+    lda BOSS_T_MODULES + BOSS_M_SCORE,y
+    jsr score_add_bcd_low
     jsr SECTOR_READER_STATS_KILL
     jsr play_hit_sound
     jsr laser_killed                    ; S4b: a destroyed emitter's laser off now

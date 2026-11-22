@@ -140,6 +140,10 @@ Gra zapamiętuje najdalszy osiągnięty poziom i pozwala od niego zacząć.
 Trzyma to w pamięci do wyłączenia zasilania. Nie zapisuje na dysk. Tak samo jest
 z tabelą wyników.
 
+HUD pokazuje pięciocyfrowy wynik kampanii, który zatrzymuje się na **99 999**.
+Podsumowanie poziomu pokazuje punkty doliczone na tym poziomie, aż do limitu
+kampanii. Najlepszy wynik każdego poziomu zapisuje się na dysku.
+
 ## Przeciwnicy
 
 | Przeciwnik | Klasa | Zachowanie | Punkty |

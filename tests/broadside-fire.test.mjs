@@ -1009,8 +1009,11 @@ test("capital cadence restores the legacy world rate without changing fighter ti
     labels.get("init_state"),
     labels.get("clear_pmg") - labels.get("init_state"),
   );
-  assert.notEqual(init.indexOf(Buffer.from([0xa9, 0x00, 0x85,
-    labels.get("scroll_accumulator")])), -1);
+  const memory = createLinkedRuntimeMemory();
+  const scrollAccumulator = labels.get("scroll_accumulator");
+  memory[scrollAccumulator] = 19;
+  runAssembledRoutine(memory, "init_state");
+  assert.equal(memory[scrollAccumulator], 0, "gameplay init clears the scroll remainder");
   assert.notEqual(init.indexOf(Buffer.from([0x8d,
     difficultyAddress + 1 & 0xff, difficultyAddress + 1 >> 8])), -1);
 });

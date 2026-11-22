@@ -84,7 +84,7 @@ test("PlayerFighter death wins same-frame arbitration and enemy flashes cannot r
     assert.equal(explosionFlashColorForTimers(runtime, { playerTimer, enemyTimer: 24 }),
       runtime.baseColor, "enemy flash cannot replace the restored PlayerFighter profile");
   }
-  const resolution = routine("resolve_enemy_damage", "add_archetype_score_obsolete");
+  const resolution = routine("resolve_enemy_damage", "insert_top_score");
   // REWRITTEN 2026-10-01 (recorded failures review, B6; owner-approved): the pattern read the
   // ASM that decremented ENEMY_LIVE_COUNT and set ENEMY_ACTIVE. Damage and
   // lifecycle are C now (AGENTS.md, C/ASM ownership): the routine calls the

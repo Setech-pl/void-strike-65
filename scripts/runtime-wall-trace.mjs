@@ -9437,7 +9437,7 @@ function main() {
   // Was: the enemy's 4 frames $1E $3C $1C $34, the player's $1E $3C $1C $3C
   // $38 $34. The scenario is rewritten, the clauses are the same: every timer
   // value observed, every row on its profile, black after the player's.
-  const enemyFlashSequence = [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00];
+  const enemyFlashSequence = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]; // VS65-51 (owner 2026-11-21): a kill stays black
   const playerFlashSequence = [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00];
   const enemyFlashRows = fighterFlashRows.filter((row) =>
     row.player_lifecycle === 0 && row.player_fighter_explosion_timer < 19 &&

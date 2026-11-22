@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-21 (VS65-50 critic round 0 fixes candidate; before it: final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
+Last update: 2026-11-22 (VS65-51 critic round 0 owner decisions candidate, on VS65-50's round 0 fixes; before them: final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Graphics critic round 0 owner decisions (VS65-51) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-owner-decisions` on `gfx/r0-colours` (VS65-50, below). The
+owner's decisions of 2026-11-21 on rows 3, 8, 9 and 11 and the boss death
+hold, recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7. Colour and
+art data plus three byte-neutral fill operands; no code path changed:
+
+- **No kill flash.** A Heavy or boss-module kill leaves the background black
+  (`enemy_fighter_flash_colors` all black); the player's death keeps its flash.
+- **Score diamond** in the pickup gold `$1C` (was rust `$28`).
+- **Engine banks**: still two 8-frame phases, now two vertical nozzle streaks
+  per cell in both (allied steel/mint -> mint/white, enemy hull/steel ->
+  hull/white) instead of a flat hull/white block.
+- **Boss death hold** (1.9 s read strobe) is on the leave-as-is lists.
+
+Row 9 (one hue per region for Heavies and Lights) is not changed: Lights wear
+the shared `COLPF3` and the plain Raider a C constant, so it needs code -
+OWNER_DECISION_REQUIRED, palette and options in the task report. Bytes: 212
+sectors; initial content 12,871 -> 12,874 B (envelope 57 -> 54); images
+2,048/2,048 B; Light record 1,003 B. Quick check: Spread 31,551, capital-960
+brake 31,860, natural heads L2 32,120 / L5 31,731 / L8 32,400 / L11 31,607 (the
+recorded full-route peaks), 0 misses. **NEXT TASK: owner smoke; owner decision
+on row 9.**
 
 ### Graphics critic round 0 fixes (VS65-50) — OWNER-SMOKE CANDIDATE
 

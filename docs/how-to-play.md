@@ -212,7 +212,7 @@ LIFE is suppressed and ordinary capsules continue. The life count changes
 immediately in the bottom HUD when you collect it.
 
 After the first boss, level 2 opens with an asteroid run. Fly through the
-amber capsules for **25 points each**. You can skip a capsule and keep flying.
+gold diamond capsules for **25 points each**. You can skip a capsule and keep flying.
 Any weapon charge you carried into the sector works as usual.
 
 ## The boss

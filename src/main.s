@@ -667,12 +667,12 @@ FLASH_YELLOW_BRIGHT = $1E
 FLASH_RED_BRIGHT = $3C
 FLASH_BLUE_DARK = $82
 FLASH_BLUE_NIGHT = $80
-; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of a Heavy
-; kill (and of a boss module, which shares it) and of the player's death lasts
-; 6 frames, stepped: two strong frames, a short dark-blue fade, then black -
-; the same in every colour build: an enemy's flash is not the player's colour.
-ENEMY_FLASH_1 = FLASH_YELLOW_BRIGHT
-ENEMY_FLASH_2 = FLASH_RED_BRIGHT
+; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of the
+; player's death lasts 6 frames, stepped: two strong frames, a short dark-blue
+; fade, then black. VS65-51 (critic round 0 row 3, owner decision 2026-11-21):
+; a Heavy kill (and a boss module, which shares it) no longer flashes the
+; background - its 6-frame profile is all black, so the ship and enemy fire
+; stay visible; the local hit flash and the break-up are the kill's feedback.
 ENEMY_FIGHTER_FLASH_FRAMES = 6
 PLAYER_DEATH_FLASH_FRAMES = 6
 ; Plasma FX decision 3: the player's death stays 24 frames (its respawn frame
@@ -7912,8 +7912,8 @@ loader_display_list_lzss:
     ; Last frame first. A 0 (black) entry reaches the same black through
     ; update_sound's restore paths, after damage_timer has been cleared.
 enemy_fighter_flash_colors:
-    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
-    .byte FLASH_BLUE_DARK,ENEMY_FLASH_2,ENEMY_FLASH_1
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
 player_death_flash_colors:
     .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
     .byte FLASH_BLUE_DARK,FLASH_RED_BRIGHT,FLASH_YELLOW_BRIGHT
@@ -9171,11 +9171,11 @@ update_engine_animation:
 copy_engine_animation_phase:
     lda ENGINE_ANIMATION_PHASE
     bne @bright
-    lda #$AA
-    ldy #$FF
+    lda #$BE                    ; VS65-51 dim: allied steel|mint|mint|steel nozzle streaks
+    ldy #$EB                    ; enemy hull|steel|steel|hull
     bne @values
 @bright:
-    lda #$55
+    lda #$D7                    ; both: hull side|white|white|hull side (allied %11 = mint)
     tay
 @values:
     sta BROAD_WORK_VALUE

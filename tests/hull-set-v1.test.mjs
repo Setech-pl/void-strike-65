@@ -39,7 +39,7 @@ const SURFACE_CODES = [59, 60, 61, 62, 63, 64, 65, 70, 71, 72, 73, 74, 75, 76];
 // not a value this generator may re-derive.
 const CORE_INDICES = [66, 67, 68, 69, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89];
 const CORE_BYTES_SHA256 =
-  "bb3333bde6d826e160fb0a9cd875c7a71981fff3fbb4d89741d4200d947712ee";
+  "379f6e83c27433f49109e3e02391bc81557cbbfcea165a328ab00e304fc1e4f6";
 
 const DRAFT_REGIONS = new Map([
   ["R1", "R1-slab"],

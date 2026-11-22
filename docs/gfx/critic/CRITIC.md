@@ -187,6 +187,10 @@ Owner-accepted design, not defects (report only if it breaks, e.g. tears):
 - Atari800's palette rendering (a real PAL set differs a little); the left and
   right black borders of the capture.
 - Anything the test bot does: its position, hits taken, score.
+- A boss's death hold: after the last module, about 1.9 s (93 frames in the
+  emulator, longer on a slow drive) of the held wreck with one colour band
+  stepping (the read strobe) while the break-up engine loads from disk, then
+  the 175-frame break-up (owner, 2026-11-21; round 0 #2).
 
 The owner adds to this list when a critic's finding is accepted as intended.
 
@@ -201,3 +205,17 @@ The owner adds to this list when a critic's finding is accepted as intended.
    may accept a named major as known; it then goes to the leave-as-is list.
 4. A minor that survives three rounds goes to the owner for a decision.
 5. The owner smokes the ATR of every fixer task, as for any task.
+
+## 7. Owner decisions on round 0
+
+Owner, 2026-11-21 23:43 (all the recommended options; the fixer is VS65-51,
+branch `gfx/r0-owner-decisions`):
+
+| round-0 # | decision | state |
+|---|---|---|
+| 3 full-screen kill flash | **Remove.** The background stays black on every kill (a Heavy, a boss module); only the brief local hit flash stays (leave as is). The player's own death keeps its flash. | done: `enemy_fighter_flash_colors` all black |
+| 8 score capsule reads as a hazard | **Pickup gold.** The asteroid run's score diamond wears the capsules' gold `$1C` (was rust `$28`); the diamond shape stays, it tells it from the life cross. | done: `asteroid_bonus_colour` operand |
+| 9 regions look alike | **One distinct hue per region R1-R4** for Heavies and Lights, a brighter level-1 Heavy, each readable against black, enemy fire, the player's shots and pickups. | palette proposed in the VS65-51 report; Lights (`COLPF3`) and the plain Raider (a C constant) need code: OWNER_DECISION_REQUIRED |
+| 11 engine banks blink flat white | **Keep two phases, redraw them** so they read as engines: two vertical nozzle streaks per cell in both phases, half white in the bright one ([art-direction.md](../../art-direction.md)). | done: engine glyph art + the three fill operands |
+| 2 boss death hold (1.9 s read strobe) | **Leave as is** (section 5). | listed |
+

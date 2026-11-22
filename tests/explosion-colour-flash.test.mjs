@@ -39,7 +39,7 @@ function linkedBytes(label, length) {
 // RE-POINTED 2026-10-05, plasma FX decision 3 and B1.1 item e (docs/plans/
 // plasma-fx.md): both profiles - a Heavy kill (and a boss module), the player's
 // death - last 6 frames, stepped: two strong frames, a dark-blue fade
-// (FLASH_BLUE_DARK $82, FLASH_BLUE_NIGHT $80), then black. Was: a 4-frame
+// (FLASH_BLUE_DARK $82, FLASH_BLUE_NIGHT $80), then black; VS65-51 (owner 2026-11-21): the kill's 6 frames are all black. Was: a 4-frame
 // enemy profile and a 6-frame yellow/red death profile. Every assertion below
 // still runs, against the stepped profiles.
 test("named PAL colours and linked tables define the exact two fighter profiles", () => {
@@ -51,7 +51,7 @@ test("named PAL colours and linked tables define the exact two fighter profiles"
   });
   assert.equal(runtime.baseColor, 0x00);
   assert.equal(runtime.playerDamageColor, 0x42);
-  assert.deepEqual(runtime.enemySequence, [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]);
+  assert.deepEqual(runtime.enemySequence, [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
   assert.deepEqual(runtime.playerSequence, [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]);
   assert.deepEqual(linkedBytes("enemy_fighter_flash_colors", 6), [...runtime.enemySequence].reverse());
   assert.deepEqual(linkedBytes("player_death_flash_colors", 6), [...runtime.playerSequence].reverse());
@@ -113,7 +113,7 @@ test("the flash has one COLBK owner while gameplay DLI preserves the gameplay-re
 
 test("legacy nonlethal damage remains bounded while fighter flashes own their restore", () => {
   assert.equal(explosionFlashColorForTimers(runtime, { damageTimer: 18 }), 0x42);
-  assert.equal(explosionFlashColorForTimers(runtime, { enemyTimer: 24, damageTimer: 18 }), 0x1e);
+  assert.equal(explosionFlashColorForTimers(runtime, { enemyTimer: 24, damageTimer: 18 }), 0x00);
   assert.equal(explosionFlashColorForTimers(runtime, { enemyTimer: 18, damageTimer: 0 }), 0x00);
   assert.match(routine("update_sound", "silence_audio"),
     /@enemy_fighter_flash:[\s\S]+sta damage_timer[\s\S]+enemy_fighter_flash_colors,x/);
@@ -164,7 +164,7 @@ test("enemy death during broadside uses the same bounded profile without changin
     /jsr schedule_broadside[\s\S]+@done:\s+rts/);
   assert.doesNotMatch(routine("tick_capital_explosions", "render_capital_explosions"), /COLBK|damage_timer/);
   assert.doesNotMatch(routine("tick_launch_flashes", "render_launch_flashes"), /COLBK|damage_timer/);
-  assert.equal(explosionFlashColorForTimers(runtime, { enemyTimer: 24 }), 0x1e);
+  assert.equal(explosionFlashColorForTimers(runtime, { enemyTimer: 24 }), 0x00);
 });
 
 test("flash selection does not touch RNG, cadence, glyphs, or entity/effects limits", () => {
@@ -202,7 +202,7 @@ test("owner previews and frame trace are deterministic source-derived evidence",
   const trace = createExplosionFlashTrace(source).trimEnd().split("\n");
   assert.equal(trace.length, 15);
   assert.deepEqual(trace.slice(1, 8).map((line) => line.split(",")[3]),
-    ["$1E", "$3C", "$82", "$80", "$00", "$00", "$00"]);
+    ["$00", "$00", "$00", "$00", "$00", "$00", "$00"]);
   assert.deepEqual(trace.slice(8).map((line) => line.split(",")[3]),
     ["$1E", "$3C", "$82", "$80", "$00", "$00", "$00"]);
 });

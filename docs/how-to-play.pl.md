@@ -220,7 +220,7 @@ kapsuły pojawiają się dalej. Po zebraniu liczba żyć od razu zmienia się
 w dolnym HUD-zie.
 
 Po pokonaniu pierwszego bossa poziom 2 zaczyna się od przelotu przez pole
-asteroid. Przeleć przez bursztynową kapsułę, aby zdobyć **25 punktów**.
+asteroid. Przeleć przez złotą kapsułę w kształcie rombu, aby zdobyć **25 punktów**.
 Pominięcie kapsuły nie zatrzymuje lotu. Przeniesiony ładunek broni działa
 tak jak w pozostałych sektorach.
 

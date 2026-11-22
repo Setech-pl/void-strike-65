@@ -40,7 +40,7 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // building both.
 const ART = Object.freeze({
   "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
-  "capital-hulls.inc": "ccdea30b8561a3cc96eabbe7534f3d67eaccea9670720ba80a459b4b2c1a9b04",
+  "capital-hulls.inc": "0a0c106c8ace4d7fe149a57f92dcd4780814b9fd8548d32a40104573551e9f76",
   "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.

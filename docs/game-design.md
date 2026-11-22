@@ -155,8 +155,10 @@ shot or the player's own contact destroys it (`DEBRIS_SCORE = $25`,
 release awards anything: not a non-lethal hit, not the despawn path, not falling
 past the bottom of the gameplay area, and not a sector drain or completion.
 
-Raider destruction retains its 24-frame full-screen background flash and sound,
-but creates no character-cell core or flying breakup fragments. Debris destruction
+Raider destruction keeps its sound but no longer flashes the background (owner
+decision 2026-11-21, critic round 0 row 3: the background stays black on every
+kill; the local hit flash and the break-up are the feedback). It creates no
+character-cell core or flying breakup fragments. Debris destruction
 still has one core plus four
 fragments. These are transient effects, not interactive enemies.
 
@@ -171,7 +173,8 @@ The world alternates between open space and a broadside corridor formed by a
 Allied capital ship and a Hostile capital ship. The corridor scrolls through
 engines, aft, combat, forward, and prow sections, followed by drain, complete,
 and open-space transition states. Capital-ship engines alternate between dim
-and bright phases, each lasting eight active frames.
+and bright phases, each lasting eight active frames; both phases draw two
+vertical nozzle streaks per engine (VS65-51), never a flat block.
 
 Difficulty changes the measured vertical rates.
 

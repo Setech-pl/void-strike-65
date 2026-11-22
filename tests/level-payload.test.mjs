@@ -201,8 +201,8 @@ test("T13: level 1 shows a sky per sector and one re-skinned Light wave; level 2
   // yellow of the sector before it (assets/levels/level-01.json).
   // RE-POINTED (data/w2-lights): seven sectors; the last space sector, elite
   // (b), and the boss fly under yellow, the capital under steel, the rest white.
-  assert.deepEqual(sky(one), [1, 2, 1, 1, 1, 3, 3],
-    "white, steel at the capital, white, yellow on the last space sector and the boss");
+  assert.deepEqual(sky(one), [1, 2, 1, 1, 1, 3, 2],
+    "white, steel at the capital, white, mint in the last space sector and steel at the boss");
   const variants = one.waves.map((wave, index) => [index, wave.appearance])
     .filter(([, appearance]) => appearance !== 0);
   // RE-POINTED 2026-10-07 (M5b-S4b.4, owner decision W1): sector 3 keeps one

@@ -9,7 +9,7 @@ import { executePlayerFighterBurstBalanceTrace } from
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-test("PairShot uses one logical record and one character cell for two pulses", () => {
+test("PairShot uses one logical record and one character cell per shot", () => {
   const proof = measurePairShotProof(root);
   assert.deepEqual(proof.fighterWeapons.poolSlots, {
     player_fighter: 5, interceptor: 5, total: 10,
@@ -19,7 +19,7 @@ test("PairShot uses one logical record and one character cell for two pulses", (
   });
   assert.equal(proof.fighterWeapons.player_fighter.visiblePulsesPerObject, 2);
   assert.equal(proof.fighterWeapons.interceptor.visiblePulsesPerObject, 2);
-  assert.deepEqual(proof.fighterWeapons.player_fighter.pairGlyphRows, [1, 2, 5, 6]);
+  assert.deepEqual(proof.fighterWeapons.player_fighter.pairGlyphRows, [0, 1, 2, 3, 4, 5, 6, 7]);
   for (const scenario of Object.values(proof.scenarios)) {
     const count = scenario.counts.player + scenario.counts.enemy;
     assert.equal(scenario.dynamicCells, count);
@@ -29,7 +29,7 @@ test("PairShot uses one logical record and one character cell for two pulses", (
   }
 });
 
-test("Normal, Rapid and Spread retain 8/10/8 visible pulses as 4/5/4 PairShots", () => {
+test("Normal, Rapid and Spread retain their 4/5/4 PairShot bursts", () => {
   const trace = executePlayerFighterBurstBalanceTrace({
     root, artifact: "atr", windowFrames: 160,
   });

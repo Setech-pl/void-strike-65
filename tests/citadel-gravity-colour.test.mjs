@@ -28,7 +28,7 @@ test('Citadel column is M0: the disk publisher, no trampoline, M0 bits and size 
  m[boss('boss_frame_heavy')]=1;
  m[boss('boss_laser_sizem')]=0x3c;
  call(m,boss('gravity_late'));
- assert.equal(m[boss('boss_laser_sizem')],0x3f,'quad M0 (SIZEM bits 0-1) preserves the lasers\' size bits');
+ assert.equal(m[boss('boss_laser_sizem')],0x3d,'double M0 (SIZEM bits 0-1) preserves the lasers\' size bits');
  const wave=[...m.slice(boss('gravity_wave'),boss('gravity_wave')+16)];
- assert.ok(wave.every(v=>v>=1&&v<=3),`the wave draws M0's two bits only: ${wave}`);
+ assert.deepEqual(wave, Array(16).fill(3), 'both M0 halves are solid in every phase');
 });

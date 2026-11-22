@@ -67,8 +67,9 @@ const HSCROL = 0xd404;
 const PINS = [
   { picture: "blockade-breaker", sha256: "e806393d49fadf0d46e31d95d8f840b888904d9c42dafda85877399cfae5e0fd",
     packed: 398, runSectors: 9, entrySectors: 84 },
-  { picture: "void-citadel-column", sha256: "f4c4b36cfabf1f47d3aeec838781c388eec0dbdad244ca898bafc550845e07e2",
-    packed: 368, runSectors: 9, entrySectors: 88 },
+  // VS65-58: the shortened, solid gravity column still keeps the chosen banner.
+  { picture: "void-citadel-column", sha256: "5a39338ba1f8a7cf3267cde5f7cdc6367006ae8f43d7d845f8ba4c83e4a73ab3",
+    packed: 364, runSectors: 9, entrySectors: 88 },
   { picture: "siege-spine-side", sha256: "59497bd0e673a39442eee7135caaec809d66210a0db9b2390f22367cb703d0e7",
     packed: 429, runSectors: 10, entrySectors: 89 },
   { picture: "bastion-rails", sha256: "59c45fef7d99c62c776fbc9b885ad897ae2783ac4651fee20b3e4db70057b32f",

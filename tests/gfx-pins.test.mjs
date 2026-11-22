@@ -40,14 +40,14 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // building both.
 const ART = Object.freeze({
   "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
-  "capital-hulls.inc": "0a0c106c8ace4d7fe149a57f92dcd4780814b9fd8548d32a40104573551e9f76",
+  "capital-hulls.inc": "feb965de4b54f0fdda91a2da330ecc72d052bb7196a35d49e6a8d9ee085c59b5", // VS65-58: larger warning spans and closer engine phase luminances.
   "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "22d99f423c89e48bf61801fec0de1b9fa160ff6fc60a144af3a552c9183f410c", // RE-PINNED VS65-50 (critic round 0, owner task): PULSE a steel row over two white rows
+  "fighter-weapons.inc": "07150f46adc6433651ca470188e669fc6b5f71fc34a487c07161c91f129de777", // VS65-58: solid player shot phases.
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
-  "loader-screen.inc": "1f555f66508514e53cb1a61a90e20859b11ab64cff91f9b6b5ca0fbd0619faae", // RE-PINNED VS65-50 (critic round 0, owner task): title centred, footer 3 lines lower
+  "loader-screen.inc": "6b805299a55c7cbbd5733f534c80b922e827b9519b990188de7380386ff111c9", // VS65-58: two repaired title strokes.
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",
   "hull-style-R1.bin": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3",
@@ -56,7 +56,7 @@ const ART = Object.freeze({
   "hull-style-R4.bin": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1",
   "level-hull-block.bin": "e9e39ec1e358a8b8841d7a700821a4dd4dad9d2ce1f550e8e697500dfd8e2674",
   "level-payload.bin": "aa05fce12e6d89bd97ce021abd61820d0de0ffc4814b125d54acae30d1dea015", // Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625.
-  "level-summary-art-1.bin": "0367e8a39d120c8d3fff028b650568c01813c92a886445339aadc69523ce9c51",
+  "level-summary-art-1.bin": "b491ef676535e4f6159ef9de960f8388f05c155e8a945347258c9fec33304a03", // VS65-58: brighter text and redesigned percent sign.
   "boot-splash.bin": "d0b287a7b11d3eb27841a4a0cc388f553d6dfc47876d2d6607f3e27f2a16ec83",
 });
 

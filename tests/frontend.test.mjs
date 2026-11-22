@@ -513,7 +513,7 @@ test("mixed display list, screen offsets, title, menu, and hint are bounded", ()
   const hint = state.graphics.mainMenuRecords.find(({ mode }) => mode === 2);
   assert.deepEqual(
     [hint.text, hint.column, hint.text.length],
-    ["UP/DOWN MOVE FIRE SELECT", 7, 24],
+    ["UP/DOWN MOVE FIRE SELECT", 8, 24],
   );
   const visibleColors = (record, cellWidth, height) => {
     const colors = new Set();

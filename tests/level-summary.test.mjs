@@ -930,7 +930,8 @@ test("the level-end summary keeps its layout: LEVEL nn on top, a blank row under
   assert.equal(lines[1].scanline, 47, "the picture moved");
   assert.deepEqual(lines.slice(11).map((line) => line.address),
     Array.from({ length: 10 }, (_, index) => SCREEN + (2 + index) * 40));
-  assert.equal(lines[11].scanline, 131, "the panel moved");
+  assert.equal(lines[11].scanline, 127, "the stats start immediately after the picture");
+  assert.equal(lines[17].scanline - lines[16].scanline, 12, "GRADE starts after a four-line gap");
   assert.ok(!lines.some((line) => line.address === SCREEN + 40), "row 1 (the AI line's) is shown");
 });
 
@@ -966,7 +967,7 @@ test("before the summary module arrives the screen shows only the summary's top 
   assert.equal(shown[0].scanline, 32, "not at the summary's top-line scanline");
   assert.ok(lines.every((line) => line.mode === 2), "the interim screen draws only text");
   // The summary's colours: ANTIC 2 text takes COLPF2's hue and COLPF1's
-  // luminance; the summary's top line is luminance $A on black throughout.
+  // luminance; the loading text is $A until the region art raises it to $C.
   assert.equal(interim.memory[CHBASE], 0x48);
   assert.equal(interim.memory[COLPF2], 0x00);
   assert.equal(interim.memory[COLBK], 0x00);
@@ -975,7 +976,7 @@ test("before the summary module arrives the screen shows only the summary's top 
   assert.equal(summaryOn[COLPF1] & 0x0f, interim.memory[COLPF1] & 0x0f);
   assert.equal(summaryOn[COLPF2], 0x00);
   assert.equal(summaryOn[COLBK], 0x00);
-  assert.equal(run.memory[COLPF1] & 0x0f, 0x0a, "the region palette changed the text luminance");
+  assert.equal(run.memory[COLPF1] & 0x0f, 0x0c, "the region palette brightens the stats");
 });
 
 // Owner review of M5a-S2, item 1: the minimum counts frame edges from the

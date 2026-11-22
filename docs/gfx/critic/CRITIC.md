@@ -32,8 +32,8 @@ them. 29 poses in 16 scenes (VS65-49 changed poses 03, 05, 07, 09, 11, 14 and 18
 | title | `title` | L1 s1, menu held | the boot splash's hold loop has started (+2 frames: the first frame at full brightness) |
 | main menu | `main-menu` (12 frames, every 4th) | same | the menu polls input with the menu state and input armed (+1); must end before START |
 | HUD | `hud` | L1 s5, the level's natural replay | in the boss fight (the VOID LANCE meter is drawn only there) with a weapon booster running, the ship alive and not blinking for 25 frames |
-| explosion | `explosion` (14, every 2nd) | same | the first frame of the first enemy explosion (-1) |
-| region looks x4 | `breaker-heavy`, `citadel-heavy`, `spine-heavy`, `bastion-heavy` | L3 s2, L5 s3, L8 s3, L11 s2 (elite sectors whose armoured pair arrives whole; on L2, L7 and L10 the sweep bot kills one member at the top edge, and without fire the first wave never clears), sweep bot firing | the region's armoured Raider colour on the Heavy pair, both members alive and the higher at y >= 24 (fully under the top) for 4 frames; of those, the frame where the two bodies are farthest apart |
+| explosion | `explosion` (14, every 2nd) | L1 s1, sweep bot | the first frame of the first enemy explosion (-1) |
+| region looks x4 | `breaker-heavy`, `citadel-heavy`, `spine-heavy`, `bastion-heavy` | L3 s2, L5 s3, L8 s3, L11 s2 (elite sectors whose armoured pair arrives whole; on L2, L7 and L10 the sweep bot kills one member at the top edge, and without fire the first wave never clears), sweep bot firing | the region colour on a Heavy pair identified by HP at admission, both members alive and the higher at y >= 24 (fully under the top) for 4 frames; of those, the frame where the two bodies are farthest apart |
 | region Lights x4 | `breaker-lights`, `citadel-lights`, `spine-lights`, `bastion-lights` (12, every 2nd) | L2 s2, L5 s1, L7 s1, L10 s1 (swarm sectors) | the most Lights alive at once on the route, held 8 frames |
 | Light looks x4 | `breaker-light-looks`, `citadel-light-looks`, `spine-light-looks`, `bastion-light-looks` (one frame per look) | same | for each look, the first frame where a Light wearing it has been on screen for 8 frames (the Light kernel's pair bytes `light_code`, `light_screen_hi`, `light_pair_key`) |
 | capital | `capital` (12, every 2nd), `broadside` (27, every 4th) | L1 s3 | the most capital-hull cells on screen; the first live BROADSIDE (-1, its warning), through the first enemy shell's impact |
@@ -210,7 +210,7 @@ that might have been capture artefacts. Checked against code and trace:
   a field character pair at 2 HPOS per frame and impacts
   (`update_broadside`). Round 0's 24-frame window ended during the first
   warning. The first shot of the L1 s3 route is the allied (left) hull's,
-  drawn mint; the next is the enemy (right) hull's, drawn in its hull colours.
+  drawn white and steel; the next is the enemy (right) hull's, also in white and steel.
 - **Boss death frozen (round 0 #2): capture artefact, fixed; the hold is the
   accepted design.** After the last module, `death_boot`
   (`src/hybrid/boss-death-boot.s`) reads the break-up engine from disk while
@@ -224,14 +224,13 @@ that might have been capture artefacts. Checked against code and trace:
 - **Hull panels blinking white (round 0 #11): the engine banks, by design.**
   `update_engine_animation` (`src/main.s`) rewrites glyphs 83 (allied) and 84
   (enemy) every 8 frames (`engineAnimationFrames`, 16-frame loop, two phases):
-  dim = hull colour (allied colour 2, enemy colour 3), bright = colour 1, the
-  cold white. The cells are the engine-bank overlay of
+  round 0 used a solid white bright phase. The cells are the engine-bank overlay of
   `assets/graphics/capital-hulls.json` (`engineOverlay`: two 2-cell-wide
   blocks, six or seven rows), [art direction](../../art-direction.md)
   "Engine banks have exactly two phases". Whether it reads well is the
   critic's call; it is not a glitch.
 
-## 7. Done rule and the loop
+## 6a. Done rule and the loop
 
 1. Round 0 is the baseline on the current build: its table is the starting
    backlog, not a gate.

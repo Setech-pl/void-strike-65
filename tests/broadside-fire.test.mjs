@@ -505,12 +505,12 @@ test("broadside source timing and schedule are deterministic and generated with 
     warningEarlyFrames: 8,
     warningMediumFrames: 9,
     warningPulsePeriodFrames: 2,
-    warningEarlyHeight: 2,
-    warningMediumHeight: 4,
+    warningEarlyHeight: 4,
+    warningMediumHeight: 6,
     worldScrollRateDenominator: 20,
     hullScrollRateDenominator: 40,
     projectileSpeed: 2,
-    warningHeight: 6,
+    warningHeight: 8,
     flyingHeight: 4,
     projectileVisuals: {
       player: { widthHpos: 1, height: 2, coreRegister: "COLPF2", coreValue: 0x1e },
@@ -704,7 +704,7 @@ test("all 25 warning frames visibly grow compact-medium-hot and launch without a
   );
   assert.deepEqual(
     [alliedFrames[0].area, alliedFrames[8].area, alliedFrames[17].area],
-    [2, 8, 24],
+    [4, 12, 32],
   );
   assert.deepEqual(alliedFrames.slice(17).map(({ size }) => size), [3, 3, 1, 1, 3, 3, 1, 1]);
   assert.equal(alliedFrames[24].size, 1, "final warning uses the flying double width");
@@ -712,7 +712,7 @@ test("all 25 warning frames visibly grow compact-medium-hot and launch without a
   assert.equal(enemyFrames[24].x, enemy.x, "enemy launch keeps the final warning HPOS");
   assert.ok(alliedFrames[17].x >= allied.x, "allied charge grows right into the corridor");
   assert.ok(enemyFrames[17].x < enemy.x, "enemy charge grows left into the corridor");
-  assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 3);
+  assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 4);
   assert.equal(missileWidth(alliedFrames[24].size), 2);
   assert.match(routine("render_broadside_warning", "scroll_broadside_scene"),
     /set_broadside_slot_normal[\s\S]+set_broadside_slot_double[\s\S]+set_broadside_slot_quad/);

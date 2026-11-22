@@ -162,7 +162,7 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   assert.equal(manifest.transportCapacity.initialBootContentBytes, 12916); // VS65-57: five-digit score, still 101 initial sectors
   // The envelope 75 -> 78 B with the same 3 B, then 78 -> 73 with F2's 5 B;
   // the sector count holds.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 54); // VS65-50/51: 6 B of critic round-0 art, same 101 sectors
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 12); // VS65-57: the 101-sector block retains the footer
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   // RE-PINNED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): 208 -> 209. The
   // code window's C half took the one extension sector budget-1.0 M2 granted

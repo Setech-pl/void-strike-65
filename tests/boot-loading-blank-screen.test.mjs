@@ -70,7 +70,7 @@ test("the blanking costs 9 bytes of the initial block and no sector", () => {
   // the resident runtime one byte shorter: 13,623 -> 13,622 B, the sector count unmoved.
   const HUD_AT_THE_BOTTOM_BYTES = -1;
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(content, 12874); // VS65-50/51: critic round-0 art, menu, flash, diamond and engine bytes pack 6 B longer
+  assert.equal(content, 12916); // VS65-57: five-digit score fills the initial block up to its footer
   assert.ok(content <= INITIAL_BLOCK_STOP_BYTES);
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   assert.equal(labels.get("start"), 0x201e);

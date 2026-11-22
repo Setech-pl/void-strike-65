@@ -684,6 +684,23 @@ Island recipe replacements use host templates from `l2-islands.json`:
 `asymmetric-wreck` (level 2, slot 1) and `wide-plate` (level 3, slot 3). A
 recipe makes the level install read the four slot-F sectors, as the dock does.
 
+Swarm rows and waves after the M8 pacing trim (T5a, VS65-54). Elites,
+capitals and level 1 are unchanged. No-kill time is the level-timeline probe
+on EASY: swarms and elites with Lights ticking and no kills, the capital under
+the kill policy. Reserve is the swarm's unused rows with no kills on the HARD
+row clock (2.0 frames a row). Before the trim, swarms ran 704 / 928 rows (L2)
+and 1,096 / 1,448 (L3), and no-kill time was 119 / 144 s.
+
+| Level | Swarm rows | Waves (Lights) per swarm | No-kill to boss | HARD reserve |
+| --: | --- | --- | --: | --- |
+| 1 | 896 | 4 (14) | 76.8 s | 17 % |
+| 2 | 392 / 304 | 2 (8) / 2 (7) | 88.0 s | 18 / 18 % |
+| 3 | 664 / 576 | 3 (12) / 3 (12) | 100.2 s | 18 / 17 % |
+
+Two waves keep a lower `row` gate, so that with no kills the gate does not
+leave the sky empty: L3's opening lancers at 248 and its post-capital lancers
+at 224. L2's post-capital lancers follow the high arc at row 0.
+
 ## Region 2 (M7, levels 4-6)
 
 `campaign-04..06.json` author every sector of levels 4-6 (the Citadel region:
@@ -726,6 +743,18 @@ Island templates in `l2-islands.json`: `jagged-wreck` (level 4, slot 1),
 `l-shape` (level 5, slot 2) and `side-engine` (level 6, slot 3). All parts stay
 inside -5..5 and reuse the replaced recipe's glyph roles. The E/M/H width caps
 bound them as they bound the originals.
+
+Swarm rows and waves after the M8 pacing trim (T5a, VS65-54). The method is as
+in §Region 1. Every look, both fire styles and the opening rampart sweep of
+each post-capital swarm stay. Before the trim, swarms ran 800 / 1,040 / 1,000
+(L4), 1,056 / 1,072 / 1,056 (L5) and 1,016 / 1,056 / 1,240 rows (L6), and
+no-kill time was 147 / 166 / 169 s.
+
+| Level | Swarm rows | Waves (Lights) per swarm | No-kill to boss | HARD reserve |
+| --: | --- | --- | --: | --- |
+| 4 | 648 / 496 / 552 | 3 (11) / 2 (8) / 3 (10) | 114.7 s | 30 / 30 / 30 % |
+| 5 | 536 / 712 / 696 | 2 (10) / 3 (12) / 3 (13) | 129.8 s | 30 / 30 / 30 % |
+| 6 | 672 / 808 / 824 | 3 (14) / 3 (13) / 3 (15) | 140.0 s | 30 / 30 / 30 % |
 
 ## Region 3 (M7, levels 7-9)
 

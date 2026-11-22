@@ -79,3 +79,32 @@ halberd 3 / tower 4 (level 12). The unmirrored flank sweeps cross the whole
 field along one line: check that they read as a flanking line rather than a
 conga. The hot frames are three Lights with the full shot load (31,300–31,400
 after the level 11 fix).
+
+M8 T5a level pacing, levels 1–6 (VS65-54, 2026-11-22, agent measurement).
+Owner decision (2026-11-22, this task): follow plan §4.3's absolute no-kill
+targets. Re-measured on the real-runtime probe, L2 and L3 were 119 and 144 s,
+not 94 and 111 s: VS65-28's probe ran `level-01.json`'s reference route. The
+probe is EASY, with swarms and elites ticking Lights without kills and the
+capital under the kill policy. Swarm content only changed (members and waves,
+three lancer gates, rows). Elites, capitals and level 1 are unchanged.
+
+| Level | No-kill to boss, before → after (s) | Step | Swarm Lights | Bot route MEDIUM, before → after (s) | Bot at boss (s) |
+| --: | --- | --: | --- | --- | --- |
+| 1 | 76.8 → 76.8 | — | 14 → 14 | 77.3 (unchanged) | 59.1 |
+| 2 | 119.4 → 88.0 | +14.6 % | 36 → 15 | 124.0 → 104.8 | 97.0 → 76.3 |
+| 3 | 143.7 → 100.2 | +13.9 % | 51 → 24 | 139.3 → 113.1 | 117.5 → 90.6 |
+| 4 | 147.1 → 114.7 | +14.5 % | 53 → 29 | 151.2 → 125.9 | 124.6 → 97.7 |
+| 5 | 165.7 → 129.8 | +13.2 % | 58 → 35 | 192.7 → 155.8 | 143.1 → 111.3 |
+| 6 | 169.2 → 140.0 | +7.9 % | 64 → 42 | 212.4 → 186.5 | 154.8 → 124.7 |
+
+Each step stays within +15 %, so L2 and L3 sit 2 % and 5 % under the table's
+90 / 105 s, and L4 4 % under 120 s. With no kills, each swarm still drains
+inside its rows: 17–18 % row reserve on the HARD clock for L2–L3 and 30 % for
+L4–L6, as before. Elite Heavy admissions are unchanged on E/M/H. The natural
+NORMAL routes and the densest swarms on EASY and HARD stay under 32,568 with no
+miss (worst 32,202, L3's opening swarm on HARD). For hardware: L2 now has two
+short swarms (8 and 7 Lights) around its elite. Judge whether region 1 still
+teaches the paths it dropped (snake-weave, scatter-dive, cross-weave,
+rise-release on L2; crossfire-hold and bracket on L3). L4 and L5 keep every
+path they flew. L6 drops the peel, and L4 drops its sentry switchbacks and
+warden yo-yos, though both paths still fly with other looks.

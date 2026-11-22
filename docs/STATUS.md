@@ -172,6 +172,25 @@ and boot stays at 101 + 111 = 212 sectors. A transition into levels 4-6 now
 reads the four slot-F sectors, as levels 2-3 do. Play ATRs are under
 `build/play/vs65-30/`. **NEXT TASK: owner smoke of levels 4-6.**
 
+### M8 T5a level pacing, levels 1-6 (VS65-54) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-pacing-l1-6` on the M8 baseline `0daf36c`. Only the swarm
+sectors of `campaign-02..06.json` change: member counts, trailing waves,
+three lancer gates and rows. Elites, capitals, level 1 and the reference
+route (`level-1-reference.bin`, byte-identical) do not. The owner decided on
+2026-11-22 to follow plan §4.3's absolute targets after the re-measure showed
+L2/L3 at 119 / 144 s, not 94 / 111. EASY no-kill time to the boss on the
+real-runtime probe is 76.8 / 88.0 / 100.2 / 114.7 / 129.8 / 140.0 s on
+L1-L6, each step at most +15 %. With no kills, every swarm drains inside its
+rows (HARD reserve 17-18 % on L2-L3, 30 % on L4-L6). Natural NORMAL routes
+L2-L6 have 0 misses: peaks 31,950 / 32,061 / 31,659 / 31,822 / 31,924, worst
+margin 3,542. The densest swarm of each level on EASY and HARD peaks at
+32,202 at worst (L3 s0 HARD). The quick check is Spread 31,551 and
+capital-960 31,860. See [balance-backlog.md](balance-backlog.md) and the
+row tables in [level-authoring.md](level-authoring.md#region-1-m7-levels-1-3).
+Play ATRs are under `build/play/vs65-54/`. **NEXT TASK: owner smoke of the
+shorter L2-L6 swarms.**
+
 ### M7 region 1 (levels 1-3) — OWNER-SMOKE CANDIDATE
 
 Branch `feat/m7-region1` (VS65-28) on `feat/m7-line`. Levels 1-3 have their

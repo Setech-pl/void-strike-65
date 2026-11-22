@@ -312,7 +312,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1088,
+      "rows": 648,
       "_": "Lash: spur lashes snap out and drift back firing, rib coils (back-to-back), thorn stalkers from the left, spur fan-climbs and a plain glide.",
       "archetypes": [
         "wingman",
@@ -351,30 +351,11 @@
         {
           "row": 240,
           "archetype": "wingman",
-          "count": 6,
+          "count": 2,
           "spacing": 20,
           "entry": 100,
           "appearance": "thorn",
           "path": "stalk",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "spur",
-          "path": "fan-climb",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 148,
-          "path": "glide",
           "mirror": true
         }
       ]
@@ -382,7 +363,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 864,
+      "rows": 240,
       "_": "Thorn rakes, rib fan-climbs with a volley, spur pincers from the right, rib talons with column fire and a quiet thorn glide.",
       "archetypes": [
         "wingman",
@@ -411,44 +392,13 @@
         {
           "row": 0,
           "archetype": "interceptor",
-          "count": 4,
+          "count": 3,
           "spacing": 24,
           "entry": 124,
           "appearance": "rib",
           "path": "fan-climb",
           "mirror": true,
           "fire": "volley"
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 148,
-          "appearance": "spur",
-          "path": "pincer",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 100,
-          "appearance": "rib",
-          "path": "talon",
-          "mirror": true,
-          "fire": "column"
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "thorn",
-          "path": "glide",
-          "mirror": true
         }
       ]
     },

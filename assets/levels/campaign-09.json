@@ -313,7 +313,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1272,
+      "rows": 744,
       "_": "Spine gauntlet: spur stalkers, barb coils (back-to-back), plain pincers from the left, carapace stingers from the right, spur lashes with a volley and a barb fan-climb.",
       "archetypes": [
         "wingman",
@@ -356,37 +356,6 @@
           "spacing": 20,
           "entry": 100,
           "path": "pincer",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 148,
-          "appearance": "carapace",
-          "path": "stinger",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "spur",
-          "path": "lash",
-          "mirror": true,
-          "fire": "volley"
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "barb",
-          "path": "fan-climb",
           "mirror": true
         }
       ]
@@ -558,7 +527,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 840,
+      "rows": 456,
       "_": "Post-capital exam: spur pincers open on a silent dash (the capital pickup is often still live), barb talons with column fire, carapace rakes from the left, spur lashes from the right and plain stalkers into the asteroid run.",
       "archetypes": [
         "wingman",
@@ -603,25 +572,6 @@
           "entry": 100,
           "appearance": "carapace",
           "path": "rake",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 148,
-          "appearance": "spur",
-          "path": "lash",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "path": "stalk",
           "mirror": true
         }
       ]

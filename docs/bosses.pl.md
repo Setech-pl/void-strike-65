@@ -16,16 +16,15 @@ niżej).
 
 Poziomy trudności to **ROOKIE / PILOT / ACE**, w tej kolejności wszędzie,
 gdzie podane są trzy liczby. Długość walki zmierzył testowy bot gry, który
-celuje w bossa, zanim bossowie zaczęli się zmieniać, przy trafieniach z
-drugiego spotkania; pierwsze spotkanie jest krótsze, trzecie dłuższe.
-[Przeciwnicy](enemies.pl.md) mają własną stronę.
+celuje w bossa, na każdym poziomie kampanii (zobacz *Boss każdego poziomu*
+niżej). [Przeciwnicy](enemies.pl.md) mają własną stronę.
 
-| Boss | Poziomy | Znak rozpoznawczy | Walka na PILOT |
+| Boss | Poziomy | Znak rozpoznawczy | Walka na PILOT, według poziomów |
 | --- | ---: | --- | ---: |
-| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | dwa działa laserowe strzelające na zmianę | 93 s |
-| [Void Citadel](#void-citadel-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 2, 6, 10 | studnia grawitacyjna | 99 s |
-| [Siege Spine](#siege-spine-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 3, 7, 11 | pole siłowe | 106 s |
-| [Bastion](#bastion-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 4, 8, 12 | przesuwane szyny z działkami i opancerzone zatoki | 122 s |
+| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | dwa działa laserowe strzelające na zmianę | 61 / 92 / 98 s |
+| [Void Citadel](#void-citadel-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 2, 6, 10 | studnia grawitacyjna | 71 / 98 / 111 s |
+| [Siege Spine](#siege-spine-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 3, 7, 11 | pole siłowe | 73 / 118 / 120 s |
+| [Bastion](#bastion-) <img src="media/badges/wkrotce.svg" height="14" alt="WKRÓTCE"> | 4, 8, 12 | przesuwane szyny z działkami i opancerzone zatoki | 78 / 123 / 148 s |
 
 ---
 
@@ -53,26 +52,26 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
 - **Działa** strzelają impulsami prosto w dół. Każdy zabiera jedną dziesiątą
   kadłuba.
 - **Działa laserowe ostrzegają przed strzałem.** Wylot działa się nagrzewa, a
-  narastający dźwięk gra przez 0,8 / 0,64 / 0,5 s. Potem promień pali prosto
-  w dół przez sekundę. Promień zabiera połowę kadłuba na ROOKIE i cały kadłub
-  na PILOT i ACE. Działo przeładowuje się 6 / 4,5 / 3 s. Zejdź z kolumny,
-  póki ostrzega.
+  narastający dźwięk gra, domyślnie przez 0,8 / 0,64 / 0,5 s. Potem promień
+  pali prosto w dół przez sekundę. Promień zabiera połowę kadłuba na ROOKIE i
+  cały kadłub na PILOT i ACE. Działo przeładowuje się domyślnie 6 / 4,5 / 3 s.
+  Niektóre poziomy to zmieniają (zobacz *Boss każdego poziomu* niżej). Zejdź z
+  kolumny, póki ostrzega.
 - **Eskorta.** Od pierwszego zniszczonego działa albo działa laserowego co
   trzy do czterech sekund przylatuje Interceptor, pojedynczo, aż boss padnie
   ([eskorta bossa](enemies.pl.md#eskorta-bossa)).
 - **Ostatni bój.** Na Void Citadel, Siege Spine i Bastionie każda ocalała broń
   strzela trzystrzałowymi salwami co pół swojego przeładowania, gdy padnie
   ostatni pancerz. Blockade Breaker ostatniego boju nie ma.
-- **Trudność** skaluje moduły bossów: wytrzymują 0,75 raza tyle trafień na
-  ROOKIE i 1,25 raza tyle na ACE. Liczby niżej dotyczą poziomu PILOT.
+- **Trudność i poziom** skalują moduły bossów: każdy poziom ustala, ile
+  trafień wytrzymują na ROOKIE, PILOT i ACE, jako wielokrotność liczb z
+  tabeli każdego bossa (zobacz *Boss każdego poziomu* niżej).
 - **Trzy spotkania.** Każdy boss wraca co czwarty poziom, za każdym razem
   twardszy:
   - **Pierwsze (poziomy 1-4):** jego skrajna para działek jest już rozbita,
-    gdy nadlatuje, a moduły wytrzymują o połowę mniej trafień (0,5 raza na
-    ROOKIE i PILOT, 0,75 raza na ACE).
+    gdy nadlatuje.
   - **Drugie (poziomy 5-8):** tak jak opisano niżej.
-  - **Trzecie (poziomy 9-12):** moduły wytrzymują więcej trafień (1 / 1,25 /
-    1,5 raza).
+  - **Trzecie (poziomy 9-12):** moduły wytrzymują najwięcej trafień.
   - Działa laserowe dołączają według spotkań, jak mówi opis każdego bossa.
 - **Punkty.** Każdy moduł daje punkty, gdy zostanie zniszczony. Pokonanie
   bossa dodaje **2000 punktów** premii, wypłacanej na podsumowaniu poziomu.
@@ -81,6 +80,32 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
   (nigdy rdzeń ani to, czego nie ranią Twoje strzały); pudło zostawia lancę.
   Ostatnia linia banera mówi, jak: `VOID LANCE: HOLD FIRE+FORWARD`
   ([jak grać](how-to-play.pl.md#void-lance)).
+
+### Boss każdego poziomu
+
+Trafienia to wielokrotność liczb z tabeli każdego bossa, ROOKIE / PILOT /
+ACE. Kolumny lasera dotyczą poziomu PILOT; zmiany na ROOKIE i ACE są pod
+tabelą. Długość walki zmierzył bot, który celuje w bossa.
+
+| Poziom | Boss | Spotkanie | Trafienia | Ostrzeżenie lasera (PILOT) | Przeładowanie (PILOT) | Walka |
+| ---: | --- | --- | --- | ---: | ---: | --- |
+| 1 | Blockade Breaker | pierwsze | 0,75 / 1,25 / 1,25× | 1,7 s | 24 s | 52 / 61 / 74 s |
+| 2 | Void Citadel | pierwsze | 0,5 / 0,75 / 0,75× | 0,64 s | 1,8 s | 54 / 71 / 79 s |
+| 3 | Siege Spine | pierwsze | 0,75 / 0,75 / 1× | 0,64 s | 1,8 s | 57 / 73 / 89 s |
+| 4 | Bastion | pierwsze | 0,5 / 0,75 / 1× | 0,64 s | 6 s | 61 / 78 / 107 s |
+| 5 | Blockade Breaker | drugie | 0,75 / 1 / 1,25× | 0,64 s | 4,5 s | 75 / 92 / 121 s |
+| 6 | Void Citadel | drugie | 0,5 / 0,75 / 1× | 0,64 s | 3 s | 76 / 98 / 127 s |
+| 7 | Siege Spine | drugie | 0,5 / 1 / 1,25× | 0,64 s | 4,5 s | 91 / 118 / 147 s |
+| 8 | Bastion | drugie | 0,75 / 1 / 1,25× | 0,64 s | 5,3 s | 97 / 123 / 164 s |
+| 9 | Blockade Breaker | trzecie | 1 / 1 / 1,5× | 1,7 s | 6 s | 86 / 98 / 134 s |
+| 10 | Void Citadel | trzecie | 0,5 / 0,75 / 1× | 0,4 s | 4,5 s | 88 / 111 / 149 s |
+| 11 | Siege Spine | trzecie | 0,75 / 1 / 1,25× | 0,24 s | 4,5 s | 101 / 120 / 150 s |
+| 12 | Bastion | trzecie | 1 / 1,25 / 1,25× | 0,64 s | 4,5 s | 118 / 148 / 166 s |
+
+- **ROOKIE:** działa przeładowują się 4 s na poziomie 3 i 3 s na poziomach 4
+  i 6; na poziomie 7 ostrzegają przez 0,4 s i przeładowują się 1,2 s.
+- **PILOT:** na poziomie 10 promień zabiera połowę kadłuba.
+- **ACE:** na poziomie 1 działa przeładowują się 2 s.
 
 ---
 
@@ -101,9 +126,10 @@ wojenny, który powoli dryfuje przez ekran tam i z powrotem.
   - Pod nimi biegnie pas ośmiu płyt pancernych. Płyta musi paść, zanim da się
     trafić broń nad nią.
 - **Bez ostatniego boju:** gdy pancerza już nie ma, działa nie przyspieszają.
-- **Walka:** ok. 93 s na PILOT (78 s na ROOKIE, 125 s na ACE).
+- **Walka:** na PILOT ok. 61 s na poziomie 1, 92 s na poziomie 5 i 98 s na
+  poziomie 9 (52-86 s na ROOKIE, 74-134 s na ACE).
 
-| Moduł | Liczba | Trafienia (PILOT) | Punkty |
+| Moduł | Liczba | Trafienia (1×) | Punkty |
 | --- | ---: | ---: | ---: |
 | Działo | 6 | 9 | 50 |
 | Działo laserowe | 2 | 14 | 60 |
@@ -144,10 +170,10 @@ cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
   - Na poziomie 2 oba działa stoją jako żaluzjowy pancerz.
   - Prawe działo dołącza na poziomie 10.
 - **Ostatni bój:** salwy z każdej ocalałej broni, gdy padnie ostatni pancerz.
-- **Walka:** ok. 99 s na PILOT z samą soczewką (84 s na ROOKIE, 126 s na
-  ACE); 120 s na PILOT, gdy strzela też lewe działo.
+- **Walka:** na PILOT ok. 71 s na poziomie 2, 98 s na poziomie 6 i 111 s na
+  poziomie 10 (54-88 s na ROOKIE, 79-149 s na ACE).
 
-| Moduł | Liczba | Trafienia (PILOT) | Punkty |
+| Moduł | Liczba | Trafienia (1×) | Punkty |
 | --- | ---: | ---: | ---: |
 | Iglica (salwy) | 2 | 12 | 80 |
 | Działo | 6 | 11 | 50 |
@@ -187,10 +213,10 @@ powrotem.
     poziomie 11 oba.
   - Najwyżej dwa lasery naraz nagrzewają się albo strzelają.
 - **Ostatni bój:** salwy z każdej ocalałej broni, gdy padnie ostatni pancerz.
-- **Walka:** ok. 106 s na PILOT z dwoma laserami (97 s na ROOKIE, 139 s na
-  ACE); 112 s na PILOT ze wszystkimi trzema.
+- **Walka:** na PILOT ok. 73 s na poziomie 3, 118 s na poziomie 7 i 120 s na
+  poziomie 11 (57-101 s na ROOKIE, 89-150 s na ACE).
 
-| Moduł | Liczba | Trafienia (PILOT) | Punkty |
+| Moduł | Liczba | Trafienia (1×) | Punkty |
 | --- | ---: | ---: | ---: |
 | Kula generatora | 2 | 13 | 50 |
 | Działo | 4 | 9 | 50 |
@@ -239,9 +265,10 @@ okrągły hangar z rdzeniem reaktora, a z bramy u jego stóp startuje eskorta.
   zakrywają hangaru.
 - **Lasery:** strzelają oba działa, każde po swojemu.
 - **Ostatni bój:** gdy padnie brama, rdzeń strzela salwami.
-- **Walka:** ok. 122 s na PILOT (96 s na ROOKIE, 161 s na ACE).
+- **Walka:** na PILOT ok. 78 s na poziomie 4, 123 s na poziomie 8 i 148 s na
+  poziomie 12 (61-118 s na ROOKIE, 107-166 s na ACE).
 
-| Moduł | Liczba | Trafienia (PILOT) | Punkty |
+| Moduł | Liczba | Trafienia (1×) | Punkty |
 | --- | ---: | ---: | ---: |
 | Działko szyny | 6 | 16 | 40 |
 | Działo laserowe (w zatoce) | 2 | 8 | 80 |

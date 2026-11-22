@@ -653,20 +653,20 @@
     "bonus": 2000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
-      "easy": 0.75,
-      "medium": 1,
-      "hard": 1.25
+      "easy": 0.5,
+      "medium": 0.75,
+      "hard": 1
     },
     "laserDamage": {
       "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
       "easy": 5,
-      "medium": 10,
+      "medium": 5,
       "hard": 10
     },
     "laserWarning": {
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
       "easy": 40,
-      "medium": 32,
+      "medium": 20,
       "hard": 25
     },
     "laserReload": {

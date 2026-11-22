@@ -339,6 +339,19 @@ export function neutralBossTier(memory) {
   ["easy", "medium", "hard"].forEach((difficulty, index) => {
     memory[def + levelCompiler.BOSS_DEF_HP_SCALE_OFFSET + index] = levelCompiler.BOSS_HP_SCALES[scale[difficulty]] & 0xff;
   });
+  // VS65-52 (M8 T3): campaign level 1's bossDef carries its own laser tuning;
+  // the gate keeps today's laser data too - level-01.json's damage, warning
+  // and reload. A test of a level's own data installs its image.
+  const laser = (field, defaults) => ({ ...defaults, ...(source.bossDef?.[field] ?? {}) });
+  const damage = laser("laserDamage", levelCompiler.BOSS_LASER_DAMAGE_DEFAULTS);
+  const warning = laser("laserWarning", levelCompiler.BOSS_LASER_WARNING_DEFAULTS);
+  const reload = laser("laserReload", levelCompiler.BOSS_LASER_RELOAD_DEFAULTS);
+  ["easy", "medium", "hard"].forEach((difficulty, index) => {
+    memory[def + levelCompiler.BOSS_DEF_LASER_DAMAGE_OFFSET + index] = damage[difficulty];
+    memory[def + levelCompiler.BOSS_DEF_LASER_WARNING_OFFSET + index] = warning[difficulty];
+    memory[def + levelCompiler.BOSS_DEF_LASER_RELOAD_OFFSET + index] = reload[difficulty] & 0xff;
+    memory[def + levelCompiler.BOSS_DEF_LASER_RELOAD_OFFSET + 3 + index] = reload[difficulty] >> 8;
+  });
   memory[def + levelCompiler.BOSS_DEF_GUN_MASK_OFFSET] = 0;
   memory[def + levelCompiler.BOSS_DEF_GUN_MASK_OFFSET + 1] = 0;
   return memory;

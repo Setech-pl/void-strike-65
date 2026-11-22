@@ -46,6 +46,8 @@ import {
   SECTOR_ARRAY_OFFSET,
   WAVE_ARRAY_OFFSET,
   applyCampaignLevel,
+  BOSS_HP_SCALES,
+  campaignBossTier,
   compileLevel,
   compileLevelFile,
   defaultHullAsset,
@@ -442,12 +444,20 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
       payload.subarray(179,184), payload.subarray(213)]);
     assert.equal(Buffer.compare(outside, Buffer.alloc(outside.length)), 0,
       "Light look, paths, 17-B Heavy look, grade, boss bonus/HP/laser data; other reserved bytes stay zero");
-    assert.deepEqual([...payload.subarray(202, 205)], [40, 32, 25], "the laser's warning, EASY / MEDIUM / HARD");
-    assert.deepEqual([...payload.subarray(205, 211)], [300 & 0xff, 225, 150, 300 >> 8, 0, 0], "the laser's reload, low then high");
-    assert.deepEqual([...payload.subarray(199, 202)], [5, 10, 10], "the laser's damage, EASY / MEDIUM / HARD");
-    // 2026-11-19: level 1 meets its boss at tier 1 - x 3/4, x 1, x 5/4 times
-    // 60 %, in quarters: x 1/2, x 1/2, x 3/4 - and its outermost gun pair down.
-    assert.deepEqual([...payload.subarray(196, 199)], [0xfe, 0xfe, 0xff], "tier 1: x 1/2, x 1/2, x 3/4");
+    // RE-POINTED VS65-52 (M8 T3, owner answers of 2026-11-21): level 1's
+    // bossDef carries its own HP and laser tuning (campaign-01.json); the
+    // bytes are that data, the defaults where it gives none.
+    const campaign = loadCampaign();
+    const levelOneDef = loadLevelSource(path.join(rootDirectory, "assets", "levels", campaign.levels[0].source)).bossDef;
+    const per = (field, defaults) => ["easy", "medium", "hard"].map((d) => ({ ...defaults, ...(levelOneDef[field] ?? {}) })[d]);
+    const reload = per("laserReload", { easy: 300, medium: 225, hard: 150 });
+    assert.deepEqual([...payload.subarray(202, 205)], per("laserWarning", { easy: 40, medium: 32, hard: 25 }), "the laser's warning, EASY / MEDIUM / HARD");
+    assert.deepEqual([...payload.subarray(205, 211)], [...reload.map((r) => r & 0xff), ...reload.map((r) => r >> 8)], "the laser's reload, low then high");
+    assert.deepEqual([...payload.subarray(199, 202)], per("laserDamage", { easy: 5, medium: 10, hard: 10 }), "the laser's damage, EASY / MEDIUM / HARD");
+    // 2026-11-19: level 1 meets its boss at tier 1 - its hpScale times the
+    // tier's percentage, in quarters - and its outermost gun pair down.
+    const tier = campaignBossTier(campaign, campaign.levels[0], levelOneDef);
+    assert.deepEqual([...payload.subarray(196, 199)], ["easy", "medium", "hard"].map((d) => BOSS_HP_SCALES[tier.hpScale[d]] & 0xff), "tier 1's composed scale");
     assert.notEqual(payload[211] | payload[212], 0, "tier 1's gun mask");
     assert.deepEqual([...payload.subarray(194, 196)], [0x00, 0x20], "level 1's boss bonus, 2,000 BCD");
     assert.ok(payload.subarray(184, 194).some((byte) => byte !== 0), "level 1 grades");

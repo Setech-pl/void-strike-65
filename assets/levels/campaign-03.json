@@ -569,7 +569,7 @@
     "bonus": 2000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
-      "easy": 0.75,
+      "easy": 1,
       "medium": 1,
       "hard": 1.25
     },
@@ -587,8 +587,8 @@
     },
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
-      "easy": 300,
-      "medium": 225,
+      "easy": 200,
+      "medium": 90,
       "hard": 150
     }
   }

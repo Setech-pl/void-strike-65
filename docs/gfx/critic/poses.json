@@ -190,7 +190,8 @@
       "ready": {
         "source": "rows",
         "where": {
-          "colpm1": 102,
+          "colpm1": 58,
+          "heavy_armoured": 1,
           "live_heavy_formation": 1,
           "heavy_y": [
             ">=",
@@ -226,7 +227,8 @@
       "ready": {
         "source": "rows",
         "where": {
-          "colpm1": 104,
+          "colpm1": 106,
+          "heavy_armoured": 1,
           "live_heavy_formation": 1,
           "heavy_y": [
             ">=",
@@ -262,7 +264,8 @@
       "ready": {
         "source": "rows",
         "where": {
-          "colpm1": 72,
+          "colpm1": 154,
+          "heavy_armoured": 1,
           "live_heavy_formation": 1,
           "heavy_y": [
             ">=",
@@ -298,7 +301,8 @@
       "ready": {
         "source": "rows",
         "where": {
-          "colpm1": 70,
+          "colpm1": 234,
+          "heavy_armoured": 1,
           "live_heavy_formation": 1,
           "heavy_y": [
             ">=",

@@ -10,7 +10,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
-  FRAME_HEIGHT, FRAME_WIDTH, SCALE, buildArgument, column, indexMarkdown, loadPoses, matches, parseVbl,
+  FRAME_HEIGHT, FRAME_WIDTH, SCALE, annotateRows, buildArgument, column, indexMarkdown, loadPoses, matches, parseVbl,
   resolveReady, routeVariant, sessionId, sheetPng, shotHosts, upscalePng,
 } from "../scripts/critic/capture.mjs";
 import { readIndexedPng } from "../scripts/github-showcase.mjs";
@@ -79,6 +79,18 @@ test("a rows READY: first frame after the hold, max select, extremes and anchors
   assert.equal(resolveReady({ source: "rows", where: { lights_live: 1 }, offset: -1 }, rows, []), 102);
   const never = resolveReady({ source: "rows", where: { lights_live: 4 } }, rows, []);
   assert.ok(never instanceof Error, "a condition that never holds is an error, never a fallback frame");
+});
+
+// VS65-53 (critic round 0 row 9): every Raider wears its region's colour, so
+// the elite poses find the armoured formation by its admission HP instead.
+test("heavy_armoured: a formation admitted with 2+ HP outside hue C, on all its rows", () => {
+  const heavy = (hp0, hp1, colpm1, live = 1) => row(0, { live_heavy_formation: live, enemy_member0_hp: hp0, enemy_member1_hp: hp1, colpm1 });
+  const rows = annotateRows([heavy(1, 1, 0x6a), heavy(0, 0, 0x6a, 0), heavy(2, 2, 0x6a), heavy(1, 0, 0x6a),
+    heavy(0, 0, 0x6a, 0), heavy(4, 4, 0xc8), heavy(1, 1, 0x2c)]);
+  assert.deepEqual(rows.map((r) => r.heavy_armoured), ["0", "0", "1", "1", "0", "0", "0"]);
+  const elite = plan.poses.filter((p) => /-heavy$/.test(p.name));
+  assert.deepEqual(elite.map((p) => [p.ready.where.heavy_armoured, p.ready.where.colpm1]),
+    [[1, 0x3a], [1, 0x6a], [1, 0x9a], [1, 0xea]], "the four region hues");
 });
 
 test("a vbl READY: PC hits, peeks, anchors and nth", () => {

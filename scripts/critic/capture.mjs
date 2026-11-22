@@ -89,6 +89,26 @@ export function parseCsv(text) {
   });
 }
 
+// heavy_armoured: 1 on every row of a Heavy formation admitted with 2+ HP and
+// not in the Bomber's hue C - the armoured Raider. Since every Raider wears its
+// region's colour (critic round 0 row 9, owner 2026-11-22) colpm1 no longer
+// tells the armoured formation from the assault one; the trace has no armour
+// flag, so the formation's admission row decides it for the whole formation.
+export function annotateRows(rows) {
+  let armoured = 0;
+  let live = false;
+  for (const row of rows) {
+    const now = Number(row.live_heavy_formation) === 1;
+    if (now && !live) {
+      armoured = Math.max(Number(row.enemy_member0_hp), Number(row.enemy_member1_hp)) >= 2 &&
+        Number(row.colpm1) >> 4 !== 0xc ? 1 : 0;
+    }
+    live = now;
+    row.heavy_armoured = String(now ? armoured : 0);
+  }
+  return rows;
+}
+
 // Derived columns a READY condition may name next to the CSV's own.
 const DERIVED = {
   lights_live: (r) => [0, 1, 2, 3].filter((i) => Number(r[`light_state${i}`]) !== 0).length,
@@ -394,7 +414,7 @@ export function selectRoute(plan, routeName, directory, probes, rows, { keepRaw 
 }
 
 function recordRoute(plan, routeName, directory, base, options) {
-  const rows = parseCsv(fs.readFileSync(path.join(directory, "trace.csv"), "utf8"));
+  const rows = annotateRows(parseCsv(fs.readFileSync(path.join(directory, "trace.csv"), "utf8")));
   const { shots, hostFrames } = selectRoute(plan, routeName, directory, base.probes, rows, options);
   const record = { ...base, poses: posesKey(plan, routeName), hostFrames, gameplayFrames: rows.length, shots };
   fs.writeFileSync(path.join(directory, "route.json"), `${JSON.stringify(record, null, 2)}\n`);

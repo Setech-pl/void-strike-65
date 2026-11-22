@@ -10,8 +10,9 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
-  FRAME_HEIGHT, FRAME_WIDTH, SCALE, annotateRows, buildArgument, column, indexMarkdown, loadPoses, matches, parseVbl,
-  resolveReady, routeVariant, sessionId, sheetPng, shotHosts, upscalePng,
+  FRAME_HEIGHT, FRAME_WIDTH, LIGHT_LOOK_PEEKS, SCALE, annotateRows, buildArgument, column, indexMarkdown,
+  loadPoses, lookHosts, matches, parseVbl, probeSpec, resolveReady, routeVariant, sessionId, sheetPng,
+  shotHosts, upscalePng, visibleLooks,
 } from "../scripts/critic/capture.mjs";
 import { readIndexedPng } from "../scripts/github-showcase.mjs";
 import { encodeIndexedPng } from "../scripts/pages/png.mjs";
@@ -107,6 +108,66 @@ test("a vbl READY: PC hits, peeks, anchors and nth", () => {
   assert.ok(resolveReady({ source: "vbl", pc: "frontend_input_poll", before: "first:splash_hold" }, rows, vbl) instanceof Error);
   assert.deepEqual(shotHosts({ seq: { every: 4, count: 3 } }, 13), [13, 17, 21]);
   assert.deepEqual(shotHosts({}, 13), [13]);
+});
+
+test("VS65-49: the pair's top member, BROADSIDE phases and owners", () => {
+  const r = row(0, { enemy_member0_state: 1, enemy_member1_state: 1, enemy_y0: 30, enemy_y1: 26,
+    broad0_state: 2, broad0_owner: 0, broad1_state: 3, broad1_owner: 1, broad2_state: 3, broad2_owner: 0 });
+  assert.equal(column(r, "heavy_top"), 26, "the higher of the two live members");
+  assert.equal(column(row(0), "heavy_top"), 256, "no live member never passes a >= test by accident");
+  assert.equal(column(row(0, { enemy_member0_state: 1, enemy_member1_state: 1, enemy_x0: 100, enemy_x1: 118 }), "heavy_gap"), 18);
+  assert.equal(column(row(0, { enemy_member0_state: 1, enemy_x0: 100, enemy_x1: 140 }), "heavy_gap"), -1,
+    "a lone member has no gap");
+  assert.equal(column(r, "broadside_live"), 3);
+  assert.equal(column(r, "broadside_flying"), 1);
+  assert.equal(column(r, "broadside_hostile_impact"), 1, "only the enemy hull's shell counts");
+});
+
+test("VS65-49: a through condition and the last PC hit", () => {
+  const vbl = parseVbl(["10,1,0,0", "11,1,0,0", "14,1,0,0", "15,0,0,0"].join("\n"), ["death_frame_begin"],
+    ["game_state", "frontend_input_armed"]);
+  assert.equal(resolveReady({ source: "vbl", pc: "death_frame_begin", nth: "last" }, [], vbl), 14);
+  assert.equal(resolveReady({ source: "vbl", pc: "death_frame_begin" }, [], vbl), 10);
+  for (const pose of plan.poses.filter((p) => p.through !== undefined)) {
+    assert.ok(pose.seq !== undefined, `${pose.name}: through bounds a sequence`);
+  }
+  const names = Object.fromEntries(plan.poses.map((p) => [p.name, p]));
+  assert.ok(names.broadside.through && names["boss-death"].through, "the two windows round 0 cut short");
+});
+
+test("VS65-49: Light looks on screen, one frame per look", () => {
+  const record = (host, codes, his, keys) => {
+    const r = { host, pcs: new Set() };
+    codes.forEach((v, i) => { r[`_light_code+${i}`] = v; });
+    his.forEach((v, i) => { r[`_light_screen_hi+${i}`] = v; });
+    keys.forEach((v, i) => { r[`_light_pair_key+${i}`] = v; });
+    return r;
+  };
+  const keys = [0x90, 0xa0, 0x12];
+  assert.deepEqual([...visibleLooks(record(1, [0xf8, 0xfa, 0xf8, 0xfc], [0x40, 0, 0x41, 0], keys))], [0x90],
+    "a slot without a screen pointer shows nothing");
+  assert.deepEqual([...visibleLooks(record(1, [0xf8, 0xfa, 0xfc, 0xf8], [0x40, 0x40, 0x40, 0], keys))].sort((a, b) => a - b),
+    [0x12, 0x90, 0xa0]);
+  const vbl = [
+    record(10, [0xf8, 0xfa, 0, 0], [0x40, 0, 0, 0], keys),
+    record(11, [0xf8, 0xfa, 0, 0], [0x40, 0x40, 0, 0], keys),
+    record(12, [0xf8, 0xfa, 0, 0], [0x40, 0x40, 0, 0], keys),
+    record(13, [0xf8, 0xfa, 0, 0], [0, 0x40, 0, 0], keys),
+  ];
+  assert.deepEqual(lookHosts({ source: "vbl", hold: 2 }, [], vbl), [11, 12]);
+  assert.deepEqual(lookHosts({ source: "vbl", hold: 2, offset: 1 }, [], vbl), [12, 13]);
+  assert.ok(lookHosts({ source: "vbl", hold: 5 }, [], vbl) instanceof Error, "never a fallback frame");
+});
+
+test("VS65-49: probes follow the poses; a route's run key changes with them", () => {
+  const swarm = plan.poses.find((p) => p.each === "light-look");
+  assert.ok(swarm !== undefined, "a per-look Light pose");
+  const spec = probeSpec(plan, swarm.route);
+  for (const name of LIGHT_LOOK_PEEKS) assert.ok(spec.peeks.includes(name), name);
+  assert.ok(spec.peeks.length <= 16, "the dfcritic observer reads at most 16 bytes");
+  const death = probeSpec(plan, plan.poses.find((p) => p.name === "boss-death").route);
+  assert.ok(death.pcs.some((p) => p.name === "death_frame_begin" && p.file === "boss-death.lbl"),
+    "a through condition's PC is probed in its own label file");
 });
 
 function syntheticFrame(seed) {

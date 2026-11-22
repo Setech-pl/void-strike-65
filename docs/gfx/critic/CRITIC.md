@@ -25,20 +25,21 @@ Lessons carried over from HEMS:
 
 [`poses.json`](poses.json) (`vs65-critic/1`) holds the routes and poses;
 [`scripts/critic/capture.mjs`](../../../scripts/critic/capture.mjs) captures
-them. 25 poses in 16 scenes:
+them. 29 poses in 16 scenes (VS65-49 changed poses 03, 05, 07, 09, 11, 14 and 18 and added 26-29):
 
 | scene | poses | route (campaign start, bot) | ready when |
 |---|---|---|---|
 | title | `title` | L1 s1, menu held | the boot splash's hold loop has started (+2 frames: the first frame at full brightness) |
 | main menu | `main-menu` (12 frames, every 4th) | same | the menu polls input with the menu state and input armed (+1); must end before START |
-| HUD | `hud` | L1 s1, fire after 150 frames | the ship alive and not blinking for 25 frames |
+| HUD | `hud` | L1 s5, the level's natural replay | in the boss fight (the VOID LANCE meter is drawn only there) with a weapon booster running, the ship alive and not blinking for 25 frames |
 | explosion | `explosion` (14, every 2nd) | same | the first frame of the first enemy explosion (-1) |
-| region looks x4 | `breaker-heavy`, `citadel-heavy`, `spine-heavy`, `bastion-heavy` | L2 s3, L5 s3, L7 s3, L10 s3 (the elite sectors), sweep bot firing | the region's armoured Raider colour on the Heavy pair, its lowest live member at y >= 24 for 4 frames, most members alive |
+| region looks x4 | `breaker-heavy`, `citadel-heavy`, `spine-heavy`, `bastion-heavy` | L3 s2, L5 s3, L8 s3, L11 s2 (elite sectors whose armoured pair arrives whole; on L2, L7 and L10 the sweep bot kills one member at the top edge, and without fire the first wave never clears), sweep bot firing | the region's armoured Raider colour on the Heavy pair, both members alive and the higher at y >= 24 (fully under the top) for 4 frames; of those, the frame where the two bodies are farthest apart |
 | region Lights x4 | `breaker-lights`, `citadel-lights`, `spine-lights`, `bastion-lights` (12, every 2nd) | L2 s2, L5 s1, L7 s1, L10 s1 (swarm sectors) | the most Lights alive at once on the route, held 8 frames |
-| capital | `capital` (12, every 2nd), `broadside` (12, every 2nd) | L1 s3 | the most capital-hull cells on screen; the first live BROADSIDE (-1) |
+| Light looks x4 | `breaker-light-looks`, `citadel-light-looks`, `spine-light-looks`, `bastion-light-looks` (one frame per look) | same | for each look, the first frame where a Light wearing it has been on screen for 8 frames (the Light kernel's pair bytes `light_code`, `light_screen_hi`, `light_pair_key`) |
+| capital | `capital` (12, every 2nd), `broadside` (27, every 4th) | L1 s3 | the most capital-hull cells on screen; the first live BROADSIDE (-1, its warning), through the first enemy shell's impact |
 | asteroid and score capsule | `asteroid-bonus` (12, every 2nd) | L2 s1 (the asteroid opener) | an asteroid-bonus capsule live and past y 120 |
 | bosses x4 | `banner-*`, `boss-*` | L1 s5, L2 s6, L3 s5, L4 s7 | banner: the frame before the hand-over (picture and bar complete); boss: in the fight, intact, the ship steady, 25 frames after the entry |
-| boss death | `boss-death` (16, every 4th) | L1 s5, the level's natural replay | the first frame after the last gameplay frame (the break-up overlay) |
+| boss death | `boss-death` (68, every 4th) | L1 s5, the level's natural replay | from 2 frames after the last gameplay frame (the phase that samples the break-up's two-frame opening flash), through the break-up engine's last frame (`death_frame_begin`) |
 | summary | `summary` | same | the summary's FIRE poll has started (+2: PRESS FIRE drawn) |
 
 "L2 s3" is level 2, sector 3 counted from 1 (the build's `--campaign-start=2:sector=2`).
@@ -197,7 +198,40 @@ Owner-accepted design, not defects (report only if it breaks, e.g. tears):
 
 The owner adds to this list when a critic's finding is accepted as intended.
 
-## 6. Done rule and the loop
+## 6. What the game does (round-0 triage, VS65-49)
+
+For task cutters, not for the critic. Round 0 (VS65-45) raised three findings
+that might have been capture artefacts. Checked against code and trace:
+
+- **BROADSIDE without a bolt (round 0 #1): capture artefact, fixed.** A
+  BROADSIDE warns (35 frames in the L1 s3 NORMAL replay) with a missile at
+  the muzzle in that slot's player colour (`render_broadside_warning`,
+  `src/main.s`: normal, then double, then a quad/double pulse), then flies as
+  a field character pair at 2 HPOS per frame and impacts
+  (`update_broadside`). Round 0's 24-frame window ended during the first
+  warning. The first shot of the L1 s3 route is the allied (left) hull's,
+  drawn mint; the next is the enemy (right) hull's, drawn in its hull colours.
+- **Boss death frozen (round 0 #2): capture artefact, fixed; the hold is the
+  accepted design.** After the last module, `death_boot`
+  (`src/hybrid/boss-death-boot.s`) reads the break-up engine from disk while
+  the safe DLI `boss_death_strobe` (`src/hybrid/boss.s`) keeps the fight
+  picture and steps COLPF3 (a new value every second frame in the capture):
+  93 frames (1.9 s) in the emulator's L1 replay, longer on a slow drive. Then `death_frame_begin`
+  (`src/hybrid/boss-death.s`) runs the accepted variant B break-up (§BQ:
+  flash, crown and wings fly apart, secondary blasts, final flash), about 160
+  frames in that replay, and hands over to the summary. Round 0's 60-frame window covered
+  only the hold.
+- **Hull panels blinking white (round 0 #11): the engine banks, by design.**
+  `update_engine_animation` (`src/main.s`) rewrites glyphs 83 (allied) and 84
+  (enemy) every 8 frames (`engineAnimationFrames`, 16-frame loop, two phases):
+  dim = hull colour (allied colour 2, enemy colour 3), bright = colour 1, the
+  cold white. The cells are the engine-bank overlay of
+  `assets/graphics/capital-hulls.json` (`engineOverlay`: two 2-cell-wide
+  blocks, six or seven rows), [art direction](../../art-direction.md)
+  "Engine banks have exactly two phases". Whether it reads well is the
+  critic's call; it is not a glitch.
+
+## 7. Done rule and the loop
 
 1. Round 0 is the baseline on the current build: its table is the starting
    backlog, not a gate.

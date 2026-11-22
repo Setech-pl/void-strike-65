@@ -291,7 +291,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1064,
+      "rows": 928,
       "_": "Spine approach: thorn stalkers track the ship and fan out, rib pincers cross straight after them (back-to-back), plain glides from the left, barb coils from the right and a thorn rake.",
       "archetypes": [
         "wingman",
@@ -345,23 +345,13 @@
           "appearance": "barb",
           "path": "coil",
           "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "thorn",
-          "path": "rake",
-          "mirror": true
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1080,
+      "rows": 480,
       "_": "Rib stingers hover and plunge, thorn pincers from the left, barb talons from the right, plain coils and a quiet thorn glide before the Heavies.",
       "archetypes": [
         "wingman",
@@ -400,30 +390,11 @@
         {
           "row": 240,
           "archetype": "interceptor",
-          "count": 4,
+          "count": 3,
           "spacing": 24,
           "entry": 148,
           "appearance": "barb",
           "path": "talon",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "path": "coil",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "thorn",
-          "path": "glide",
           "mirror": true
         }
       ]
@@ -514,7 +485,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 728,
+      "rows": 456,
       "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers into the asteroid run.",
       "archetypes": [
         "wingman",
@@ -553,20 +524,10 @@
         {
           "row": 240,
           "archetype": "wingman",
-          "count": 5,
+          "count": 3,
           "spacing": 20,
           "entry": 100,
           "path": "pincer",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 148,
-          "appearance": "barb",
-          "path": "stinger",
           "mirror": true
         }
       ]

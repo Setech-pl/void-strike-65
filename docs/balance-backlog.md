@@ -108,3 +108,26 @@ teaches the paths it dropped (snake-weave, scatter-dive, cross-weave,
 rise-release on L2; crossfire-hold and bracket on L3). L4 and L5 keep every
 path they flew. L6 drops the peel, and L4 drops its sentry switchbacks and
 warden yo-yos, though both paths still fly with other looks.
+
+## T5b late-campaign pacing (VS65-55)
+
+Measured with the level timeline on each campaign image. The NORMAL
+no-kill estimate joins the pre- and post-capital sections of the probe
+with its kill-policy capital traversal. Swarm reserve is measured on
+EASY, NORMAL and HARD after the last Light leaves. Each remaining swarm
+wave admits all its members.
+
+| Level | Swarm rows before → after | Waves before → after | No-kill seconds before → after | No-kill change | Swarm reserve after |
+| --: | --- | --- | --- | ---: | ---: |
+| 7 | 1,064 / 1,080 / 728 → 928 / 480 / 456 | 19 → 15 | 184.66 → 149.62 | −19.0% | 29.8–30.5% |
+| 8 | 1,088 / 864 → 648 / 240 | 20 → 15 | 196.96 → 159.66 | −18.9% | 29.9–31.3% |
+| 9 | 1,272 / 840 → 744 / 456 | 20 → 15 | 200.56 → 168.96 | −15.8% | 29.6–30.0% |
+| 10 | 832 / 960 / 720 | 19 | 179.96 → 179.96 | 0% | 30.2–30.7% |
+| 11 | 1,096 / 688 | 19 | 193.16 → 193.16 | 0% | 30.1–30.2% |
+| 12 | 1,288 → 736 | 20 → 17 | 219.36 → 200.02 | −8.8% | 30.2% |
+
+The no-kill route to L10's boss is 11.00 s longer than L9's. The largest
+step within L7–L12 is 7.3% at L10 → L11. L12's base on this probe is
+219.36 s, including 51.2 s for the 960-row capital and 41.06 s for the
+post-capital elite. On hardware, check whether the shorter swarm approach
+still gives the finale enough contrast with its three Heavy sectors.

@@ -149,6 +149,20 @@ images. Every image is 2,048/2,048 B, and boot stays at 101 + 111 = 212
 sectors. A transition into levels 7-9 reads the four slot-F sectors. Play
 ATRs are under `build/play/vs65-32/`. **NEXT TASK: owner smoke of levels 7-9.**
 
+### M8 T5b late-campaign pacing (VS65-55)
+
+On the M8 baseline `0daf36c`, the L7, L8, L9 and L12 swarms end earlier
+after wave-tail and row-budget trims. The NORMAL no-kill probe reaches the
+boss in 149.62 / 159.66 / 168.96 / 179.96 / 193.16 / 200.02 s on L7–L12.
+The largest step is 7.3%, and L10 follows L9 by 11.00 s. Swarm row reserve
+is 29.6–31.3% across EASY, NORMAL and HARD. See the [T5b before/after
+table](balance-backlog.md#t5b-late-campaign-pacing-vs65-55).
+
+The authoring changes are confined to four levels' swarm sectors.
+Candidate play ATRs are in `~/Projects/cache/vs65/m8-pacing-l7-12/`.
+**NEXT TASK: owner smoke of the shorter swarms, including L12's approach
+to the finale.**
+
 ### M7 review tooling (VS65-36) — OWNER-SMOKE CANDIDATE
 
 Branch `fix/m7-review-tooling` on `feat/m7-region3`, with Codex review

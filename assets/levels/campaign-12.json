@@ -291,7 +291,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1288,
+      "rows": 736,
       "_": "Siege: trident recalls, halberd forks straight after them (back-to-back), a tower line from the far left, plain pistons with column fire, a trident line from the far right, halberd hairpins with a volley and a quiet plain scatter.",
       "archetypes": [
         "wingman",
@@ -345,35 +345,6 @@
           "path": "piston",
           "mirror": true,
           "fire": "column"
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 188,
-          "appearance": "trident",
-          "path": "flank-west"
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 148,
-          "appearance": "halberd",
-          "path": "hairpin",
-          "mirror": true,
-          "fire": "volley"
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 100,
-          "path": "disperse",
-          "mirror": true
         }
       ]
     },

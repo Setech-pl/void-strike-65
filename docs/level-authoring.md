@@ -762,11 +762,11 @@ no-kill time was 147 / 166 / 169 s.
 Spine tier 2, Bastion tier 2, Breaker tier 3). The three SPACE sectors before
 the capital and the one after it are:
 
-| Level | Sequence | Capital | Waves / paths |
-| --: | --- | --- | --- |
-| 7 | swarm, swarm, elite, capital, swarm, asteroid, boss | 704, Offset Weave | 19 / 7 |
-| 8 | swarm, swarm, elite, capital, **elite**, asteroid, boss | 768, Offset Weave | 20 / 8 |
-| 9 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 832, Tight Weave | 20 / 8 |
+| Level | Sequence | Capital | M8 swarm rows in route order | M8 waves / authored paths |
+| --: | --- | --- | --- | --- |
+| 7 | swarm, swarm, elite, capital, swarm, asteroid, boss | 704, Offset Weave | 928 / 480 / 456 | 15 / 7 |
+| 8 | swarm, swarm, elite, capital, **elite**, asteroid, boss | 768, Offset Weave | 648 / 240 | 15 / 8 |
+| 9 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 832, Tight Weave | 744 / 456 | 15 / 8 |
 
 The W2 rule (no swarm directly after an elite) shapes the orders: level 8 puts
 its Heavy pressure after the capital, level 9 runs two Heavy sectors back to
@@ -822,11 +822,11 @@ host model with no kills; size the post-capital sector with
 region: Citadel, Spine and Bastion, all at tier 3). The number of Heavy
 sectors rises by one per level toward the finale:
 
-| Level | Sequence | Capital | Waves / paths |
-| --: | --- | --- | --- |
-| 10 | swarm, swarm, elite, capital, swarm, asteroid, boss | 864, Offset Weave | 19 / 8 |
-| 11 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 912, Tight Weave | 19 / 8 |
-| 12 | swarm, **elite, elite**, capital, **elite**, asteroid, boss | 960, Offset Weave | 20 / 7 |
+| Level | Sequence | Capital | M8 swarm rows in route order | M8 waves / authored paths |
+| --: | --- | --- | --- | --- |
+| 10 | swarm, swarm, elite, capital, swarm, asteroid, boss | 864, Offset Weave | 832 / 960 / 720 | 19 / 8 |
+| 11 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 912, Tight Weave | 1,096 / 688 | 19 / 8 |
+| 12 | swarm, **elite, elite**, capital, **elite**, asteroid, boss | 960, Offset Weave | 736 (four opening waves, ending on piston) | 17 / 7 |
 
 All three orders keep the W2 rule. Level 12's single swarm is a seven-wave
 sector that flies the region's shapes in turn and ends on a quiet scatter.

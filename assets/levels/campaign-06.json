@@ -311,8 +311,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1016,
-      "_": "Keep approach: guard rampart sweeps into warden breach recoils (back-to-back), guard jinks, then bulwark sentry holds with column fire.",
+      "rows": 672,
+      "_": "Keep approach: guard rampart sweeps into warden breach recoils (back-to-back), then bulwark sentry holds with column fire. M8 T5a (VS65-54) pacing trim: the guard jinks cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -348,16 +348,6 @@
           "mirror": true
         },
         {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "guard",
-          "path": "jink",
-          "mirror": true
-        },
-        {
           "row": 0,
           "archetype": "interceptor",
           "count": 4,
@@ -373,8 +363,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1056,
-      "_": "Warden hook climbs with a volley, guard switchbacks, bulwark yo-yos and a guard peel before the capital.",
+      "rows": 808,
+      "_": "Warden hook climbs with a volley, guard switchbacks and bulwark yo-yos before the capital. M8 T5a (VS65-54) pacing trim: the guard peel cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -403,7 +393,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "guard",
@@ -418,16 +408,6 @@
           "entry": 124,
           "appearance": "bulwark",
           "path": "yo-yo",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "guard",
-          "path": "peel",
           "mirror": true
         }
       ]
@@ -534,8 +514,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1240,
-      "_": "Post-capital exam: guard rampart sweeps, warden breach recoils with a volley (back-to-back), guard jinks, bulwark sentry holds, and a quiet default peel into the asteroid run.",
+      "rows": 824,
+      "_": "Post-capital exam: guard rampart sweeps, warden breach recoils with a volley (back-to-back) and guard jinks into the asteroid run. M8 T5a (VS65-54) pacing trim: the bulwark sentry holds and the default peel cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -574,30 +554,11 @@
         {
           "row": 240,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "guard",
           "path": "jink",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "bulwark",
-          "path": "sentry-hold",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "path": "peel",
           "mirror": true
         }
       ]

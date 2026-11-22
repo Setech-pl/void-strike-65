@@ -250,8 +250,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 800,
-      "_": "Gate approach: picket rampart sweeps straight into sentry holds (back-to-back), then plain Wingmen down the switchback.",
+      "rows": 648,
+      "_": "Gate approach: picket rampart sweeps straight into sentry holds (back-to-back), then plain Wingmen down the switchback. M8 T5a (VS65-54) pacing trim: fewer members per wave; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -269,7 +269,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
@@ -289,7 +289,7 @@
         {
           "row": 240,
           "archetype": "wingman",
-          "count": 5,
+          "count": 3,
           "spacing": 20,
           "entry": 124,
           "path": "switchback",
@@ -300,8 +300,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1040,
-      "_": "Ramparts: warden hook climbs, picket yo-yos, sentry switchbacks, and a quiet default peel before the capital.",
+      "rows": 496,
+      "_": "Ramparts: warden hook climbs, then picket yo-yos before the capital. M8 T5a (VS65-54) pacing trim: the sentry switchbacks and the default peel cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -329,30 +329,11 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
           "path": "yo-yo",
-          "mirror": true
-        },
-        {
-          "row": 240,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "switchback",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "path": "peel",
           "mirror": true
         }
       ]
@@ -442,8 +423,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1000,
-      "_": "Post-capital swarm: picket rampart sweeps into sentry holds (back-to-back), warden yo-yos and a quiet picket peel into the asteroid run. A Wingman wave whose first segment holds fire opens every region 2 post-capital swarm (the capital pickup is often still live).",
+      "rows": 552,
+      "_": "Post-capital swarm: picket rampart sweeps into sentry holds (back-to-back) and a quiet picket peel into the asteroid run. A Wingman wave whose first segment holds fire opens every region 2 post-capital swarm (the capital pickup is often still live). M8 T5a (VS65-54) pacing trim: the warden yo-yos cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -461,7 +442,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
@@ -471,7 +452,7 @@
         {
           "row": 0,
           "archetype": "interceptor",
-          "count": 4,
+          "count": 3,
           "spacing": 24,
           "entry": 124,
           "appearance": "sentry",
@@ -479,19 +460,9 @@
           "mirror": true
         },
         {
-          "row": 240,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "warden",
-          "path": "yo-yo",
-          "mirror": true
-        },
-        {
           "row": 0,
           "archetype": "wingman",
-          "count": 5,
+          "count": 3,
           "spacing": 24,
           "entry": 124,
           "appearance": "picket",

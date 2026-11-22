@@ -418,8 +418,8 @@ test("light_update installs the selected archetype's art into glyphs 120/121", (
   }
   // Both 16-byte tables sit contiguously at the ENTITY_CODE tail, one page.
   const wingman = L("light_glyph");
-  // L1-02 restores the original ENTITY_CODE table addresses.
-  assert.equal(L("light_interceptor_glyph"), 0x9d37);
+  // VS65-57 reclaims four bytes ahead of the contiguous glyph tables.
+  assert.equal(L("light_interceptor_glyph"), 0x9d33);
   assert.equal(L("light_interceptor_glyph"), wingman + 16);
   assert.equal(L("light_glyph_end"), wingman + 32);
   assert.equal(wingman >> 8, (wingman + 31) >> 8, "no page crossing");

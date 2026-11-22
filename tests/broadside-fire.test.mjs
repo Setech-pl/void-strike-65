@@ -2427,7 +2427,7 @@ test("acceptance sequence is source-derived across warning, contact, damage, and
   ]);
   assert.deepEqual(
     state.panelDefinitions.slice(0, 3).map(({ spans }) => [spans[0].height, spans[0].size]),
-    [[2, 0], [4, 1], [6, 3]],
+    [[4, 0], [6, 1], [8, 3]], // VS65-58: two extra lines in each warning phase.
   );
   const alliedContact = state.panelDefinitions[6];
   const enemyContact = state.panelDefinitions[7];

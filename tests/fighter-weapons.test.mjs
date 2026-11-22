@@ -363,15 +363,13 @@ test("PlayerFighter glyphs and the assembled Interceptor glyph builder match aut
 test("Player PairShot publishes all eight logical vertical phases without changing its 36-glyph ABI", () => {
   assert.equal(weapons.player_fighter.verticalPhases, 8);
   assert.equal(weapons.glyphs.player_fighter.length, 36);
-  for (const bank of [0, 18]) {
-    for (let phase = 0; phase < 8; phase += 1) {
-      const glyph = weapons.glyphs.player_fighter[bank + phase];
-      const occupiedRows = glyph.flatMap((value, row) => value === 0 ? [] : [row]);
-      assert.deepEqual(occupiedRows,
-        [phase, phase + 1, phase + 4, phase + 5].map((row) => row & 7).sort((a, b) => a - b));
+  // VS65-58: all published and reserved phases draw the same solid bolt.
+  for (let horizontal = 0; horizontal < 4; horizontal += 1) {
+    const expected = Array(8).fill(0xc0 >> (horizontal * 2));
+    for (let phase = 0; phase < 9; phase += 1) {
+      const glyph = weapons.glyphs.player_fighter[horizontal * 9 + phase];
+      assert.deepEqual(glyph, expected);
     }
-    assert.deepEqual(weapons.glyphs.player_fighter[bank + 8],
-      weapons.glyphs.player_fighter[bank], "reserved ninth glyph remains phase-zero compatible");
   }
   const renderer = source.slice(source.indexOf("render_fighter_projectile_overlays:"),
     source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));

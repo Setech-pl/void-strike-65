@@ -388,8 +388,8 @@ test("packed loader footer uses distinct bold glyphs made of full ANTIC E pixels
   }
   assert.equal(
     sha256(outsideMask),
-    "d3e32794a236f891295c316f1a4e6385a21c2ceabb6b04052c0880cd664d516c",
-    "loader bytes outside the footer mask must match accepted cd62731, re-pinned by VS65-50 (the title 20 px right, centred)",
+    "f56cdccd2ae368f424436cf3c8a4a28428d01cbe7d31a888199295e26b2119de",
+    "VS65-58: the bytes outside the footer mask include the repaired V and D strokes",
   );
 });
 

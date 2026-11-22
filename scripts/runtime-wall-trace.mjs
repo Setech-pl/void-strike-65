@@ -6558,6 +6558,8 @@ function main() {
   const windowTailWrites = manifest.boss?.lance === undefined ? null : (() => {
     const bossLabelPath = path.join(layout.inputDirectory, "boss.lbl");
     const boss = fs.existsSync(bossLabelPath) ? parseViceLabels(fs.readFileSync(bossLabelPath, "utf8")) : new Map();
+    const campaign = parseViceLabels(fs.readFileSync(path.join(layout.inputDirectory, "campaign.lbl"), "utf8"));
+    const attract = parseViceLabels(fs.readFileSync(path.join(layout.inputDirectory, "attract.lbl"), "utf8"));
     return windowTailWriteClause(sessionWatches, {
       labels, readerAddress: manifest.sectorReader.address,
       readerEnd: manifest.sectorReader.address + manifest.sectorReader.bytes,
@@ -6571,6 +6573,16 @@ function main() {
         end: manifest.boss.lance.zeroPage.address + manifest.boss.lance.zeroPage.bytes,
         installStart: boss.get("__BOSS_INSTALL_RUN__") ?? boss.get("__BOSS_INSTALL_LOAD__"),
         installEnd: (boss.get("__BOSS_INSTALL_RUN__") ?? boss.get("__BOSS_INSTALL_LOAD__")) + (boss.get("__BOSS_INSTALL_SIZE__") ?? 0) },
+      scoreState: {
+        address: labels.get("score_bcd_top"),
+        writers: [
+          [labels.get("init_state"), labels.get("clear_pmg")],
+          [labels.get("score_add_carry"), labels.get("score_add_carry") + 2],
+          [labels.get("score_saturate"), labels.get("score_add_carry_done")],
+          [campaign.get("_campaign_install"), campaign.get("__CAMPAIGN_STATE_RUN__")],
+          [attract.get("attract_restore_state"), attract.get("attract_patch_game")],
+        ],
+      },
     });
   })();
   if (windowTailWrites !== null) {

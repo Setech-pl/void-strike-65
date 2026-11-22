@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-22 (VS65-51 critic round 0 owner decisions candidate, on VS65-50's round 0 fixes; before them: final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
+Last update: 2026-11-22 (VS65-53 critic round 0 rows 7 and 9 candidate: the Citadel column on M0, one hue per region; on VS65-51's owner decisions and VS65-50's round 0 fixes; before them: final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,37 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Graphics critic round 0 rows 7 and 9 (VS65-53) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-code-rows` on `gfx/r0-owner-decisions` (VS65-51, below). The
+owner's decisions of 2026-11-22 (options (a) of the VS65-50 and VS65-51
+reports), recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7:
+
+- **Row 7, the Citadel's gravity column** is missile M0 in `COLPM0` again,
+  the ship's white, flashing with the ship (damage flash, Shield, respawn
+  blink, lance-ready green). It supersedes the 2026-10-14 / 10-23 smoke
+  choice of M3 in the capsule gold; the one-shot entry trampoline
+  (`gravity_init`) is gone. Citadel slot F block 429 -> 406 B.
+- **Row 9, one hue per region**: R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA` in
+  every level's heavy-look colour. Every Heavy drawn with the Raider art
+  (plain and armoured Raider, the Heavy Interceptor) wears it; the Bomber keeps
+  hue C. `director_init` patches the gameplay DLI's `COLPF3` immediate from
+  it once per gameplay start, so the Lights, the enemy capital hull and its
+  rotor pods wear it too; the boss and death DLIs restore it under the band.
+- Confirmed as is: the boss death's opening/final flash, the menu's `$DE`
+  and OPTIONS half a cell off axis (CRITIC.md §5).
+
+Bytes: 212 sectors; initial content 12,874 B and Light record 1,003 B
+unchanged; `DIRECTOR_ABI` 106 B unchanged (its record has 2 B of sector
+slack, so the 9-B publisher sits last in the window: 2,463 -> 2,472 B, record
+padding 13 -> 5 B); slot A 2,038 -> 2,039 B (9 free); slots C/D/E unchanged;
+boss death engine +1 B (1,024 free); images 2,048/2,048 B. CPU: 0 cycles a
+frame in the gameplay DLI (immediate kept); +2 cycles in the boss DLI under
+the band and in the death ring DLI; +7 cycles on a plain Raider's admission
+frame only (the store the armoured Raider always paid). Quick check: Spread
+31,551, capital-960 brake 31,860, natural heads L2 32,120 / L5 31,731 / L8
+32,400 / L11 31,607 - all as VS65-51, 0 misses. **NEXT TASK: owner smoke.**
 
 ### Graphics critic round 0 owner decisions (VS65-51) — OWNER-SMOKE CANDIDATE
 

@@ -369,6 +369,20 @@ function awardOnePoint({ scoreLow, scoreHigh, topLow, topHigh }) {
   return { memory, instructions };
 }
 
+test("the live score carries into digit five and saturates at 99,999", () => {
+  for (const [initial, expected] of [[9999, "10000"], [99998, "99999"], [99999, "99999"]]) {
+    const memory = createRuntimeMemory();
+    const packed = Number.parseInt(String(initial), 16);
+    memory[addresses.scoreLow] = packed & 0xff;
+    memory[addresses.scoreHigh] = (packed >> 8) & 0xff;
+    memory[labels.get("score_bcd_top")] = packed >> 16;
+    memory[addresses.enemyScores] = 0x01;
+    runAssembledRoutine(memory, addresses.addScore);
+    const digits = memory.subarray(addresses.screen + 35, addresses.screen + 40);
+    assert.equal([...digits].map((glyph) => glyph - 16).join(""), expected, `${initial} + 1`);
+  }
+});
+
 // REWRITTEN 2026-10-01 (recorded failures review, B18; owner-approved). This
 // was "all score writes use one BCD award path while source ownership stays
 // unchanged" and counted two `sta score_bcd_lo` in the source. There are three

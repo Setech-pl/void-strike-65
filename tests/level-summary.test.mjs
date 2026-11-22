@@ -555,6 +555,36 @@ function summaryMemory() {
   return memory;
 }
 
+test("T1 PILOT route carries the measured twelve level totals through to 41,621", () => {
+  // VS65-47, M8 T1, PILOT (MEDIUM). Replay the measured credits at the
+  // scoring ABI and execute the real summary and campaign handoffs.
+  const levelScores = [2700, 3148, 3095, 3104, 3335, 3538, 3400, 3919, 3765, 3813, 3600, 4204];
+  const memory = runtimeMemory();
+  memory.set(summaryImage, SUMMARY_BASE);
+  memory.set(levelOneImage, LEVEL_BUFFER);
+  const next = campaignLabels.get("_campaign_next");
+  const scoreLo = main("score_bcd_lo");
+  const scoreHi = main("score_bcd_hi");
+  const scoreTop = mainLabels.get("score_bcd_top");
+  const bcd = (points) => Number.parseInt(String(points), 16);
+  let total = 0;
+  for (const [index, points] of levelScores.entries()) {
+    memory[LEVEL_BUFFER + 3] = index + 1;
+    callRoutine(memory, campaignLabels.get("_campaign_install"));
+    setWord(memory, ZP.bonus, bcd(points));
+    callRoutine(memory, summary("summary_bonus"), { x: 0 });
+    total += points;
+    assert.equal((memory[scoreTop] << 16) | (memory[scoreHi] << 8) | memory[scoreLo],
+      bcd(total), `L${index + 1} running total`);
+    if (index < levelScores.length - 1) {
+      memory[next] = index + 2;
+      callRoutine(memory, campaignLabels.get("_campaign_capture"));
+      memory[scoreLo] = memory[scoreHi] = memory[scoreTop] = 0;
+    }
+  }
+  assert.equal(total, 41621);
+});
+
 test("accuracy is hits per shot as a whole per cent, clamped to 100, 0 without a shot", () => {
   const cases = [
     [0, 0, 0], [0, 7, 0], [1, 3, 33], [2, 3, 66], [3, 3, 100], [5, 3, 100],

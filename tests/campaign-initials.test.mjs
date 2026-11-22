@@ -173,6 +173,18 @@ const text = (memory, start, length) => [...memory.subarray(start, start + lengt
     : code <= 10 ? String(code - 1) : code <= 36 ? String.fromCharCode(code - LETTER_A + 65) : "?")
   .join("");
 
+test("initials: a five-digit Game Over result outranks four digits and keeps its name", () => {
+  const memory = runtimeMemory();
+  writeTable(memory, [[9999, "MAX"], [500, "OLD"]]);
+  gameOver(memory, 10000);
+  assert.equal(rankOf(memory), 1);
+  assert.match(text(memory, SCREEN + 80, 20), /10000/);
+  enterName(memory, "NEW");
+  assert.match(text(memory, TOP_ROW, 20), /NEW.*10000/);
+  assert.deepEqual(readTable(memory).slice(0, 3), [[10000, "NEW"], [9999, "MAX"], [500, "OLD"]]);
+  assert.equal(place(memory, 10000), 2, "ties stay in arrival order across five digits");
+});
+
 test("initials: the overlay pins its table and entries, and the module loads in four sectors", () => {
   assert.equal(NAMES, 0x5de2, "three parallel ten-byte letter columns end the 512-B home");
   assert.equal(campaign("campaign_rank_entry"), pin("CAMPAIGN_RANK_ENTRY"));

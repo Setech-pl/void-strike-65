@@ -314,8 +314,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1096,
-      "_": "Opening swarm: split-wing zigzag dives straight into needle loops and a split-wing crossfire (a back-to-back triple), a pause, then the lancers' braided weave with column fire.",
+      "rows": 664,
+      "_": "Opening swarm: split-wing zigzag dives straight into needle loops (back-to-back), a pause, then the lancers' braided weave with column fire. M8 T5a (VS65-54) pacing trim: the crossfire hold cut, the lancer gate moved to row 248 so it does not idle the sky with no kills; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -333,7 +333,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "split-wing",
@@ -343,7 +343,7 @@
         {
           "row": 0,
           "archetype": "interceptor",
-          "count": 5,
+          "count": 3,
           "spacing": 20,
           "entry": 124,
           "appearance": "needle",
@@ -351,17 +351,7 @@
           "mirror": true
         },
         {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "split-wing",
-          "path": "crossfire-hold",
-          "mirror": true
-        },
-        {
-          "row": 400,
+          "row": 248,
           "archetype": "interceptor",
           "count": 4,
           "spacing": 24,
@@ -463,8 +453,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1448,
-      "_": "Post-capital swarm, the exam: wide X sweeps into needle scatter-dives (back-to-back), split-wing brackets into needle loops (back-to-back), lancer swoops, and a split-wing release of zigzag dives before the boss.",
+      "rows": 576,
+      "_": "Post-capital swarm, the exam: wide X sweeps into needle scatter-dives (back-to-back), then lancer swoops before the boss. M8 T5a (VS65-54) pacing trim: brackets, needle loops and the zigzag release cut, the lancer gate at row 224; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -482,7 +472,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "appearance": "split-wing",
@@ -492,7 +482,7 @@
         {
           "row": 0,
           "archetype": "interceptor",
-          "count": 5,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "appearance": "needle",
@@ -500,42 +490,13 @@
           "mirror": true
         },
         {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "path": "bracket",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "needle",
-          "path": "loop-back",
-          "mirror": true
-        },
-        {
-          "row": 240,
+          "row": 224,
           "archetype": "interceptor",
           "count": 4,
           "spacing": 24,
           "entry": 124,
           "appearance": "lancer",
           "path": "swoop-return",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "split-wing",
-          "path": "zig-dive",
           "mirror": true
         }
       ]

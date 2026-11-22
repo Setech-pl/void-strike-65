@@ -289,8 +289,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1056,
-      "_": "Breach: picket jinks into guard breach recoils with a volley (back-to-back), then sentry rampart sweeps into sentry hook climbs.",
+      "rows": 536,
+      "_": "Breach: picket jinks into guard breach recoils with a volley (back-to-back). M8 T5a (VS65-54) pacing trim: the sentry rampart sweeps and hook climbs cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -325,34 +325,14 @@
           "path": "breach-recoil",
           "mirror": true,
           "fire": "volley"
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "rampart-sweep",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "hook-climb",
-          "mirror": true
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1072,
-      "_": "Picket switchbacks, guard yo-yos with column fire, sentry jinks and a short sentry hold before the capital.",
+      "rows": 712,
+      "_": "Picket switchbacks, guard yo-yos with column fire and a short sentry hold before the capital. M8 T5a (VS65-54) pacing trim: the sentry jinks cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -370,7 +350,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
@@ -387,16 +367,6 @@
           "path": "yo-yo",
           "mirror": true,
           "fire": "column"
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "jink",
-          "mirror": true
         },
         {
           "row": 0,
@@ -512,8 +482,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1056,
-      "_": "Post-capital swarm: picket rampart sweeps, guard breach recoils (back-to-back), sentry hook climbs with a volley and a sentry jink release.",
+      "rows": 696,
+      "_": "Post-capital swarm: picket rampart sweeps, guard breach recoils (back-to-back) and sentry hook climbs with a volley. M8 T5a (VS65-54) pacing trim: the sentry jink release cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -531,7 +501,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
@@ -558,16 +528,6 @@
           "path": "hook-climb",
           "mirror": true,
           "fire": "volley"
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "jink",
-          "mirror": true
         }
       ]
     },

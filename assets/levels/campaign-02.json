@@ -277,8 +277,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 704,
-      "_": "Opening swarm after the asteroid: a full-width X sweep straight into hunter swoops (back-to-back), a pause, then a braided escort weave.",
+      "rows": 392,
+      "_": "Opening swarm after the asteroid: a full-width X sweep straight into hunter swoops (back-to-back). M8 T5a (VS65-54) pacing trim: the escort snake-weave and two X-sweep members cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -296,7 +296,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "path": "wide-x",
@@ -310,16 +310,6 @@
           "entry": 124,
           "appearance": "hunter",
           "path": "swoop-return",
-          "mirror": true
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "escort",
-          "path": "snake-weave",
           "mirror": true
         }
       ]
@@ -400,8 +390,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 928,
-      "_": "Post-capital swarm, five shapes: high arc, then hunter scatter-dive and an escort crossing back-to-back, a pause, lancer swoops, and a quiet climbing release before the boss.",
+      "rows": 304,
+      "_": "Post-capital swarm: an escort high arc into lancer swoops before the boss. M8 T5a (VS65-54) pacing trim: scatter-dive, crossing and climbing release cut, the lancers follow the arc without the row-320 pause; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -419,7 +409,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 5,
+          "count": 4,
           "spacing": 24,
           "entry": 124,
           "appearance": "escort",
@@ -429,40 +419,11 @@
         {
           "row": 0,
           "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "hunter",
-          "path": "scatter-dive",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "path": "cross-weave",
-          "mirror": true
-        },
-        {
-          "row": 320,
-          "archetype": "interceptor",
           "count": 3,
           "spacing": 32,
           "entry": 124,
           "appearance": "lancer",
           "path": "swoop-return",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 4,
-          "spacing": 32,
-          "entry": 124,
-          "appearance": "escort",
-          "path": "rise-release",
           "mirror": true
         }
       ]

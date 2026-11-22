@@ -179,9 +179,9 @@ test("an alternating pair of waves alternates the formation's roster shape, hull
     image[L("light_state")] = 0;
   }
   assert.deepEqual(formations, [
-    [OFFSET_RAIDER, 0, 0x44, 0x44, 1, 1],
+    [OFFSET_RAIDER, 0, image[0xabb2], image[0xabb2], 1, 1], // VS65-53 (critic row 9): a plain Raider wears the level colour
     [OFFSET_BOMBER, ROSTER_SHAPE_BOMBER, HULL, HULL, 4, 4],
-    [OFFSET_RAIDER, 0, 0x44, 0x44, 1, 1],
+    [OFFSET_RAIDER, 0, image[0xabb2], image[0xabb2], 1, 1],
     [OFFSET_BOMBER, ROSTER_SHAPE_BOMBER, HULL, HULL, 4, 4],
   ]);
 });

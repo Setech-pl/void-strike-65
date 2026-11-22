@@ -130,7 +130,7 @@ test("the gameplay DLI's instructions are the pinned ones (comments aside)", () 
     "gameplay_dli_sync_gameplay = *", "sta WSYNC",
     "lda #>CHARSET", "sta CHBASE", "lda #GAMEPLAY_COLPF0", "sta COLPF0",
     "gameplay_dli_allied_colpf1_load = *", "lda #GAMEPLAY_COLPF1", "sta COLPF1",
-    "lda #GAMEPLAY_COLPF2", "sta COLPF2", "lda #GAMEPLAY_COLPF3", "sta COLPF3",
+    "lda #GAMEPLAY_COLPF2", "sta COLPF2", "gameplay_dli_colpf3_load = *", "lda #GAMEPLAY_COLPF3", "sta COLPF3", // VS65-53: critic row 9 (owner 2026-11-22), the region hue's operand label
     "inc gameplay_dli_phase", "pla", "profile_gameplay_dli_end = *", "rti", ".byte $EA",
     "gameplay_dli_sync_hud = *", "lda #$00", "sta WSYNC",
     "gameplay_dli_hud = *", "lda #>HUD_CHARSET", "sta CHBASE", "lda #HUD_COLPF1", "sta COLPF1",

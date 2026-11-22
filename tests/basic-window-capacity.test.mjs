@@ -38,7 +38,7 @@ test("the window's free tail agrees with the linker map's Light kernel tail", ()
   // bytes. This is the assertion that fails on the pre-fix manifest: the
   // window claimed 735 free while the map's own tail was 27.
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, +26 B of window C.
-  assert.equal(basicWindow.freeBytes, 1121);
+  assert.equal(basicWindow.freeBytes, 1112); // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
   assert.equal(lightKernel.windowLimit, 0x3b00);
   assert.equal(lightKernel.endExclusive + lightKernel.freeBytes, lightKernel.windowLimit);
 });
@@ -133,7 +133,7 @@ test("the window has room for the Director: the free tail stays at 900 B or more
   // RE-PINNED VS65-38 (owner decision b of 2026-11-21): the escort a Heavy
   // admission defers by one frame - enemy_c_light_wave's latch test and
   // encounter_light_admit's latch read - the C half +26 B, the tail 1,147 -> 1,121.
-  assert.equal(basicWindow.freeBytes, 1121,
+  assert.equal(basicWindow.freeBytes, 1112, // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
     "M3 guarded dispatch adds135 B; L1 Light kernel stays out of the window");
   assert.ok(basicWindow.usedBytes - 2302 <= 300, "M3 resident growth target");
   assert.ok(basicWindow.usedBytes <= 2811, "lance and protected tails remain reserved");

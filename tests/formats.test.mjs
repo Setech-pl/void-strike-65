@@ -185,8 +185,8 @@ test("the code window is declared, guarded and addressable by the build", () => 
   // RE-PINNED VS65-38 (owner decision c): light_update_end, +6 B in the tail.
   assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3a91, 111]);
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, C half +26 B.
-  assert.equal(window.address + window.directorHalfBytes, 47007);
-  assert.equal(window.address + window.usedBytes, 47007);
+  assert.equal(window.address + window.directorHalfBytes, 47016); // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
+  assert.equal(window.address + window.usedBytes, 47016);
   assert.ok(kernel.endExclusive <= 0x3b00, "Light must stop before PMG DMA RAM");
   const reader = manifest.sectorReader;
   assert.equal(reader.address, 0xa000);

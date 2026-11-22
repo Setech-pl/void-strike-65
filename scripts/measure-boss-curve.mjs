@@ -6,6 +6,7 @@
 // holds to the owner's targets.
 //
 //   node scripts/measure-boss-curve.mjs --run [--jobs=10] [--level=N[,M]] [--only=<route>[,<route>]] [--budget=S] [--reuse-builds]
+//                                       [--bot=boss-aim] [--difficulty=1[,2]]   (M8 T3 tuning: a subset of a route's sessions)
 //   node scripts/measure-boss-curve.mjs --report [--write]   the table (and docs/boss-curve.json)
 //
 // A cell is a campaign level (owner decision 2026-11-19: level N meets boss
@@ -148,7 +149,9 @@ async function runAll() {
       fs.rmSync(path.join(OUT, route), { recursive: true, force: true });
     }
   }
-  const pending = (route) => BOTS.flatMap((bot) => DIFFICULTIES.map((d) => `${bot}-${d}`)).filter((id) => !measured(route, id));
+  const bots = args.has("bot") ? String(args.get("bot")).split(",") : BOTS;
+  const difficulties = args.has("difficulty") ? String(args.get("difficulty")).split(",").map(Number) : DIFFICULTIES;
+  const pending = (route) => bots.flatMap((bot) => difficulties.map((d) => `${bot}-${d}`)).filter((id) => !measured(route, id));
   const builds = all.filter(({ route }) => pending(route).length > 0);
   const children = new Set();
   const stop = () => {

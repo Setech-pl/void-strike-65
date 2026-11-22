@@ -1511,6 +1511,7 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
   const idAddr = campaignLabels.get("_campaign_id");
   const scoreLo = campaignLabels.get("_campaign_score_lo");
   const scoreHi = campaignLabels.get("_campaign_score_hi");
+  const scoreTop = campaignLabels.get("_campaign_score_top");
   for (let id = 1; id <= 12; ++id) {
     const drive = new Drive({ trig: fireLate });
     const lives = id === 3 ? 8 : 2;
@@ -1519,14 +1520,16 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
       setup: (mem) => {
         mem[main("PLAYER_LIVES")] = lives;
         mem[scoreLo] = 0x90;
-        mem[scoreHi] = 0x99; // play crossed 10,000 once, yielding 1,244 this level
+        mem[scoreHi] = 0x99;
+        mem[scoreTop] = 0;
+        mem[main("score_bcd_top")] = 1; // 11,234 minus 9,990 earns 1,244
       },
       watch: () => pc => {
         if (pc === campaignLabels.get("campaign_minigame")) stubCalls.push(id);
         if (pc === main("insert_top_score")) rankCalls.push(id);
       },
     });
-    assert.match(rowText(run.snapshot, ROWS.score), /\b01244\b/, `level ${id} uses the modular delta`);
+    assert.match(rowText(run.snapshot, ROWS.score), /\b01244\b/, `level ${id} reports the level delta across 10,000`);
     const record = drive.writes.find(write => write.applied)?.data;
     assert.deepEqual([...record.subarray(66 + 4 * (id - 1), 68 + 4 * (id - 1))], [0x12, 0x44]);
     if (id === 12) {
@@ -1538,6 +1541,7 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
       assert.equal(run.end, "next", `level ${id}`);
       assert.equal(memory[idAddr], id + 1);
       assert.equal(memory[main("PLAYER_LIVES")], [5, 7, 9, 11].includes(id) ? 3 : lives);
+      assert.equal(memory[main("score_bcd_top")], 1);
       assert.equal(memory[main("score_bcd_hi")], 0x12);
       assert.equal(memory[main("score_bcd_lo")], 0x34);
     }

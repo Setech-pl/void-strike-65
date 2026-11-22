@@ -486,11 +486,11 @@ test("the rotate gate keeps its pin and M3-H preserves the initial block and are
   // 2026-10-30 phase resync: 23 code bytes reuse padding, adding
   // 22 packed bytes over B1 without changing segments or the sector count.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12874); // VS65-50/51: critic round-0 art, menu, flash, diamond and engine bytes pack 6 B longer
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12916); // VS65-57: five-digit score, still 101 initial sectors
   assert.equal(manifest.bootSectors, 101);
   // BROADSIDE (extension record 1): the routine replaces zero-pin bytes, so
   // the segment's size, the pin's address and every label after it hold.
-  assert.equal(manifest.broadsideRuntime.bytes, 6653);
+  assert.equal(manifest.broadsideRuntime.bytes, 6655);
   assert.equal(manifest.broadsideRuntime.externalChunk.sectors, 44);
   assert.equal(L("hull_sequence_reserve"), 0x69d7);
   assert.equal(L("world_rotate_due"), L("hull_sequence_reserve"),

@@ -540,8 +540,9 @@ test("placement contract: legal composite and packed size, state inside its rese
   // 3,161 / 5 since 2026-10-10 (fix/hardware-audio, F2): the cold start's SKCTL write, 5 B; the free tail 10 -> 5 B.
   // L1 moves cold frontend display lists, difficulty data and glyphs into
   // the checked menu run, leaving the ENTITY_CODE gameplay tail free.
-  assert.equal(manifest.entityEffects.codeBytes, 3161);
-  assert.equal(manifest.residentCapacity.tails.entityCode, 5);
+  // VS65-57 shares the score adder and reclaims four bytes of the ENTITY_CODE tail.
+  assert.equal(manifest.entityEffects.codeBytes, 3157);
+  assert.equal(manifest.residentCapacity.tails.entityCode, 9);
   // Step 1b: LIGHT_RESIDENT's 229 B left the pickup stream with the kernel.
   // Re-recorded 2026-09-22: the Heavy break-up (plan-4.6-placement.md §7.4
   // variant 2) spends 122 B of that fill and the debris reward's

@@ -266,7 +266,7 @@ test("layout and transport gates remain legal after blue-far removal", () => {
   assert.ok(manifest.starfieldRuntime.bytes <= manifest.starfieldRuntime.reservedBytes);
   assert.ok(manifest.starfieldRuntime.packedBytes <= manifest.starfieldRuntime.stagingBytes);
   assert.ok(manifest.a2Kernel.bytes <= manifest.a2Kernel.reservedBytes);
-  assert.equal(manifest.broadsideRuntime.reservedBytes - manifest.broadsideRuntime.bytes, 3);
+  assert.equal(manifest.broadsideRuntime.reservedBytes - manifest.broadsideRuntime.bytes, 1); // VS65-57: saturation takes two bytes of the tail
   // 103 -> 104 with owner decision A (2026-09-20): the boot block was exactly
   // full (13,172 content + 12 envelope = 103 x 128), so the six bytes of
   // disable_basic_rom call sites that make the ATR boot without OPTION cost a

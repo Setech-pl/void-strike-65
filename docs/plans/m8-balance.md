@@ -229,7 +229,8 @@ owner wants the first boss to teach (Q2).
 - Tier 3 `hpPercent` is **100, not 130**. Each level 9-12 carries its own
   HP in its bossDef `hpScale`. At 130 a 0.5 base rounds up to 0.75, so L10
   EASY stayed at +13…+45 % over 15 laser variants.
-- The effective HP of L9, L11 and L12 is unchanged by the move.
+- The move itself keeps tier 3's effective HP (the bossDefs were rebased
+  first); the per-level tuning then lowered L9 PILOT, L11 and L12 ACE.
 - All 36 cells are within ±10 %. The danger rule holds per tier on MEDIUM,
   paid with data: the longest PILOT warning the runtime allows (85 frames,
   1.7 s - `laser_place` takes the frames left x 3 in one byte) on the

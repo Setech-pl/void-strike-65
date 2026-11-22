@@ -17,7 +17,7 @@
         "bastion": ["rail-l-3", "rail-r-3"]
       }},
     {"tier": 2, "hpPercent": 100, "_": "Tier 2, levels 5-8: today's boss.", "disabledGuns": {}},
-    {"tier": 3, "hpPercent": 100, "_": "Tier 3, levels 9-12: tougher. M8 T3 (VS65-52): hpPercent 130 -> 100 - the toughness lives in each level's bossDef hpScale (a 130 % tier put a 0.5 base on the 0.75 step, and L10 EASY could not reach its target); the effective HP of levels 9, 11 and 12 is unchanged.", "disabledGuns": {}}
+    {"tier": 3, "hpPercent": 100, "_": "Tier 3, levels 9-12: tougher. M8 T3 (VS65-52): hpPercent 130 -> 100 - the toughness lives in each level's bossDef hpScale (a 130 % tier put a 0.5 base on the 0.75 step, and L10 EASY could not reach its target). Each level 9-12 sets its effective HP in its own bossDef.", "disabledGuns": {}}
   ],
   "_sectors": "Owner decision 2026-11-19: levels get longer and the capital comes later. Levels 1-3: two SPACE, capital, SPACE, boss. Levels 4-6: three SPACE, capital, SPACE, asteroid, boss. Levels 7-12: as 4-6 with longer capitals. A number names that sector of the level's source; a name, a template below. Placeholder content reused from the source until the M7 region sessions author each level.",
   "sectorTemplates": {

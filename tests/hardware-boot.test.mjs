@@ -34,6 +34,7 @@ test("the built ATR boots through real SIO to gameplay, BASIC on and off (script
   { skip: emulatorMissing && "the trace emulator source is not in build/atari800-trace" }, () => {
     const out = path.join("build", "sio-boot-repro-test");
     const result = spawnSync(process.execPath, [path.join(root, "scripts", "sio-boot-repro.mjs"),
+      `--diag-build=${path.join(out, "atari800")}`,
       "--start-game", "--frames=6000", `--out=${out}`, `--json=${path.join(out, "report.json")}`],
     { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);

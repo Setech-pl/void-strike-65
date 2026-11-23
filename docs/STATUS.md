@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-22 (VS65-59 M8 integration: T3 boss tiers, T5a/T5b pacing and the game line to VS65-58 merged on `feat/m8-integration`)
+Last update: 2026-11-23 (VS65-66 M8 boss re-tune on `feat/m8-boss-retune-final-2`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,29 @@ the values below.
 ---
 
 ## Checkpoint
+
+### M8 boss re-tune (VS65-66) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-boss-retune-final-2` carries the re-tuned data from `9f53fdd`.
+The owner approved a 0.95× floor for the tier-1 PILOT Void Citadel's
+boss-attributed damaging hits per minute relative to the Blockade Breaker
+(4.0 vs 4.1 measured). The other eight steps still require a strict rise.
+See the [balance backlog](balance-backlog.md#the-boss-re-tune-on-the-paced-levels-vs65-62--vs65-65)
+and [M8 plan §8](plans/m8-balance.md#8-as-built-decisions).
+
+- The curve hash and replay stamps use composed sectors and the level's hull.
+  The 216 replays in VS65-65 reproduced all 36 length values exactly, all
+  within ±10 %. The VS65-66 validation ATR is byte-identical to that build
+  (`4264ea14…`). Runtime delta from `9f53fdd` is 0 cycles and 0 resident bytes.
+- Byte gates pass at 212 transport sectors and 12,884 B initial content.
+  The bound curve's worst frame is 32,177 / 32,568 cycles with a minimum
+  fence margin of 3,186 / 500. Quick PAL routes are 31,551 cycles (Spread
+  NORMAL) and 31,860 (capital-960 brake), with zero misses on both.
+- The parallel audio and boot tests use private SIO diagnostic emulator
+  builds, with the same hardware assertions.
+
+Play ATRs under `build/play/vs65-66/`. **NEXT TASK: owner smoke on PILOT
+with the plain and god-mode full-game disks.**
 
 ### M8 integration (VS65-59) — OWNER-SMOKE CANDIDATE
 
@@ -47,8 +70,8 @@ sections below describe each branch.
 - Full `npm test` twice: 1,854 tests, 1 failure (recorded
   `level-one-waves:223`), reconcile PASS.
 
-Play ATRs under `build/play/vs65-59/` (normal `7ca66006…`). **NEXT TASK:
-owner smoke; owner decision on re-tuning T3 for the paced levels.**
+Play ATRs under `build/play/vs65-59/` (normal `7ca66006…`). The owner's
+re-tune decision and the current smoke candidate are recorded above.
 
 ### M8 T3 boss tuning (VS65-52) — OWNER-SMOKE CANDIDATE
 

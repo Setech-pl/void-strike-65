@@ -107,6 +107,8 @@ test("campaign tiers cannot disable a boss mechanic's switch or trigger", () => 
 // stack and four GTIA registers. Watch each store, including same-value ones.
 function checkedLaserInstall(memory, id, seedMaskedKind = false) {
   const laserPrepare = lbl("laser_prepare");
+  const gravityPrepare = lbl("gravity_render_prepare");
+  const citadel = manifest.campaign.levels[id - 1].boss === "citadel";
   const hp = lbl("_boss_hp");
   const kind = lbl("_boss_kind");
   const missilePage = main("MISSILES") + main("PMG_Y_SHIFT");
@@ -129,7 +131,9 @@ function checkedLaserInstall(memory, id, seedMaskedKind = false) {
     memory,
     prepare: (ram) => installLevelImage(ram, id),
     watch: (pc, cpu) => {
-      if (entryStack !== null && cpu.sp > entryStack) entryStack = null;
+      // The Citadel's cold graphics task is a separate routine entered by
+      // tail jump once b2_prepare has finished all laser writes.
+      if (entryStack !== null && (cpu.sp > entryStack || (citadel && pc === gravityPrepare))) entryStack = null;
       if (pc !== laserPrepare) return;
       calls += 1;
       entryStack = cpu.sp;

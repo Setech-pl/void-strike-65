@@ -195,7 +195,7 @@ const SEGMENTS = {
   BOSS_BANNER_KEEP: ["boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list", "boss-entry"],
   BOSS_BANNER_KEEP_BSS: ["boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk", "boss-entry"],
   // M5b-S4b (owner decision Q7): slot D in the claim grown to $1FFF.
-  BOSS_D_CODE: ["boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the publish's tail jump to the gravity column's M0, S5-4, a build with the well), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install", "overlay"],
+  BOSS_D_CODE: ["boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install", "overlay"],
   BOSS_D_BSS: ["boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk)", "overlay"],
   BOSS_E_CODE: ["boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only", "overlay"],
   BOSS_E_BSS: ["boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk", "overlay"],
@@ -209,7 +209,7 @@ const SEGMENTS = {
   LANCE_BSS: ["the VOID LANCE's C state (the meter, the charge, the gesture, the target bit), inside the run: read as zeros at every boss entry - the meter resets (the rest of its state: LANCE_ZP)", "overlay"],
   // S5-3 (feat/boss-region-3): region 3's field code, in slot F after the look tail's 110 B.
   BOSS_F_CODE: ["region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only", "overlay"],
-  BOSS_G_CODE: ["region 4's gravity well (S5-4): the pull, the core's pulse and the gravity column (missile M0, the ship's white), its code, wave table and state in region 4's block (slot F, after the look tail's 110 B, at region 3's field's address - one region's block is in memory at a time); read with that block at region 4's boss entry only", "overlay"],
+  BOSS_G_CODE: ["the Void Citadel's gravity well (S5-4): the pull, lens pulse, and the prototype ANTIC 4 gravity column, stored in slot F behind the 110 B look-tail reservation", "overlay"],
   // S5-5 (feat/boss-region-2): region 2's rails' code after the look tail's
   // 110 B, their tables and state in the block's room before it.
   BOSS_R_CODE: ["region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only", "overlay"],
@@ -488,7 +488,7 @@ function collectRows(build) {
   // (PMG_Y_SHIFT); the DMA RAM is the page itself, PMG_BASE + $300.
   add(pmg + 0x300, pmg + 0x7ff, "state", "PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`)", "resident", "src/main.s `PMG_BASE`");
   add(sym("SCREEN"), sym("CHARSET") - 1, "state", "screen: HUD prefix, divider, frontend screen RAM", "resident", "src/main.s `SCREEN`");
-  add(sym("CHARSET"), sym("CHARSET") + 0x3ff, "state", "gameplay charset", "resident", "src/main.s `CHARSET`");
+  add(sym("CHARSET"), sym("CHARSET") + 0x3ff, "state", "gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column)", "resident", "src/main.s `CHARSET` and src/hybrid/boss.s");
   add(sym("FRONTEND_CHARSET"), sym("FRONTEND_CHARSET") + 0x3ff, "state", "frontend charset", "resident", "src/main.s `FRONTEND_CHARSET`");
   add(sym("CAPITAL_HULL_RUNTIME_ALLIED"), sym("CAPITAL_HULL_RUNTIME_ENEMY") - 1, "state", "expanded Allied hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector", "resident", "src/main.s `CAPITAL_HULL_RUNTIME_ALLIED`");
   add(sym("CAPITAL_HULL_RUNTIME_ENEMY"), sym("CAPITAL_HULL_RUNTIME_END") - 1, "state", "expanded Hostile hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector", "resident", "src/main.s `CAPITAL_HULL_RUNTIME_ENEMY`");

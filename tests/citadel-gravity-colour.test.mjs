@@ -1,34 +1,54 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import {runBossEntry,label,labelsOf,call,bossLevel} from './boss-harness.mjs';
+import assert from "node:assert/strict";
+import test from "node:test";
+import {bossLevel, call, label, nmi, runBossEntry} from "./boss-harness.mjs";
 
-// Critic round 0 row 7 (owner decision 2026-11-22, option (a)): the gravity
-// column is missile M0 again, in COLPM0 - the ship's white, flashing with the
-// ship - superseding the owner's 2026-10-14 smoke choice of M3 in the capsule
-// gold. The shared slot-E publisher stores to HPOSM0 as the disk has it, and
-// the well's hook is gravity_frame: no Citadel entry trampoline.
-const boss=n=>label('boss',n);
-test('Citadel column is M0: the disk publisher, no trampoline, M0 bits and size only',()=>{
- const entry=runBossEntry({prepare(m){m[0xa603]=bossLevel(4);}});
- assert.equal(entry.end,'main_loop');
- const m=entry.memory;
- const hp=boss('boss_m0_publish'),hook=boss('gravity_hooks');
- assert.equal(m[hp+3],0x8d,'STA absolute');
- assert.equal(m[hp+4]|m[hp+5]<<8,0xd004,'the publisher addresses HPOSM0');
- assert.equal(m[hook],0x4c);
- assert.equal(m[hook+1]|m[hook+2]<<8,boss('gravity_frame'),'the well needs no entry trampoline');
- assert.ok(!labelsOf.boss.has('gravity_init'),'the M3 trampoline is gone');
- call(m,hook);
- assert.equal(m[hp+4]|m[hp+5]<<8,0xd004,'still HPOSM0 after the first frame');
- m[boss('boss_m0_hpos')]=100;
- const writes=[];
- call(m,hp,{hooks:{write:(a,v)=>{if(a>=0xd000)writes.push([a,v]);return undefined;}}});
- assert.deepEqual(writes,[[0xd004,100]],'HPOSM0 only: the column has no colour of its own (COLPM0, the ship)');
- m[boss('gravity_on')]=1;
- m[boss('boss_frame_heavy')]=1;
- m[boss('boss_laser_sizem')]=0x3c;
- call(m,boss('gravity_late'));
- assert.equal(m[boss('boss_laser_sizem')],0x3d,'double M0 (SIZEM bits 0-1) preserves the lasers\' size bits');
- const wave=[...m.slice(boss('gravity_wave'),boss('gravity_wave')+16)];
- assert.deepEqual(wave, Array(16).fill(3), 'both M0 halves are solid in every phase');
+const boss = name => label("boss", name);
+const main = name => label("main", name);
+
+test("Citadel gravity draws a white ANTIC core and violet edges with unblended ship occlusion", () => {
+  const entry = runBossEntry({prepare(memory) { memory[0xa603] = bossLevel(4); }});
+  assert.equal(entry.end, "main_loop");
+  const memory = entry.memory;
+  const glyph = main("CHARSET") + 9 * 8;
+  const firstRow = 5;
+  const rowLo = main("PLAYFIELD_ROW_LO"), rowHi = main("PLAYFIELD_ROW_HI");
+  const column = 19;
+  const cells = Array.from({length: 27 - firstRow}, (_, index) => {
+    const row = firstRow + index;
+    return (memory[rowLo + row] | memory[rowHi + row] << 8) + column;
+  });
+  assert.deepEqual(cells.map(address => memory[address]), cells.map(() => 0x89));
+  assert.deepEqual([...memory.slice(glyph, glyph + 8)], Array(8).fill(0));
+  assert.equal(memory[boss("boss_m0_publish")], 0x4c);
+
+  // On this L2 route the overworld uses $3A. Only this boss sees $6A.
+  const ringColours = [];
+  memory[main("loader_dli_phase")] = 1;
+  nmi(memory, boss("boss_dli"), {hooks: {write(address, value) {
+    if (address === 0xd019) ringColours.push(value);
+  }}});
+  assert.deepEqual(ringColours, [0x6a]);
+
+  const missiles = main("MISSILES");
+  for (let line = 1; line <= 256; line++) {
+    assert.equal(memory[missiles + line] & 0xc3, 0, `the beam uses no missile bits at line ${line}`);
+  }
+
+  const registers = [];
+  const hooks = {write(address, value) {
+    if (address >= 0xd000) registers.push([address, value]);
+  }};
+  for (const shipColour of [0x0e, 0xca, 0x84, 0x42]) {
+    memory[0xd012] = shipColour;
+    memory[boss("boss_m0_hpos")] = 124;
+    call(memory, boss("boss_m0_publish"), {hooks});
+    assert.deepEqual([...memory.slice(glyph, glyph + 8)], Array(8).fill(0xd7));
+  }
+  assert.deepEqual(registers, [[0xd01b, 1]], "foreground PMG only while the beam is lit");
+  registers.length = 0;
+  memory[boss("boss_m0_hpos")] = 0;
+  call(memory, boss("boss_m0_publish"), {hooks});
+  assert.deepEqual([...memory.slice(glyph, glyph + 8)], Array(8).fill(0));
+  assert.deepEqual(registers, [[0xd01b, 0]]);
+  assert.equal(memory[cells[0]], 0x89, "the backing code survives a warning blink");
 });

@@ -225,13 +225,13 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$18B9-$18F1` | 57 B | segment | `CONTENT_DATA` — checked content state, reset on level load | `level` | build/encounter-director.map |
 | `$18FB-$18FF` | 5 B | segment | `BOSS_HUD_BACKUP` — the HUD's five booster cells across the boss entry (S5-1; five since journal §BL 2), the scratch page's last five bytes | `overlay` | build/boss.map |
 | `$1900-$1FFF` | 1,792 B | slot | boss slot D: the lasers and the boss's shots in the band, run `boss-slot-d` (14 sectors) | `overlay` | manifest `boss.slotD` |
-| `$1900-$1F8C` | 1,677 B | segment | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the publish's tail jump to the gravity column's M0, S5-4, a build with the well), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install | `overlay` | build/boss.map |
+| `$1900-$1F94` | 1,685 B | segment | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install | `overlay` | build/boss.map |
 | `$1900-$1EFF` | 1,536 B | segment | `L2` — checked fighter/capital phase module; overwritten by boss D/death | `level` | build/l2.map |
 | `$1951-$19FF` | 175 B | segment | `DEATH_DATA` — boss breakup: all four regions' source-row palettes and glyph codes | `boss` `death` | build/boss-death.map |
 | `$1E00-$1FFF` | 512 B | slot | boss breakup: second wing buffer, published after the fence; reuses dead boss claim | `boss` `death` | cfg/boss-death.cfg |
 | `$1E00-$1FFF` | 512 B | segment | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D | `boss` `death` | build/boss-death.map |
 | `$1E0A-$1EB0` | 167 B | segment | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death | `level` | build/encounter-director.map |
-| `$1F8D-$1FF4` | 104 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
+| `$1F95-$1FFC` | 104 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
 | `$2000-$5253` | 12,884 B | transient | initial boot block image, 101 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
 | `$2000-$316F` | 4,464 B | segment | `CODE` — main: resident code | `resident` | build/void-strike-65.map |
 | `$21C1-$2766` | 1,446 B | segment | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it | `boot` | build/void-strike-65.map |
@@ -251,7 +251,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4010-$4FFF` | 4,080 B | transient | loader bitmap lines 0-101 | `loader` | manifest `loaderScreen` |
 | `$41B8-$424F` | 152 B | transient | boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1) | `boss-entry` | manifest `boss.banner` |
 | `$4374-$4521` | 430 B | transient | packed STARFIELD stream B | `boot` | manifest `starfieldRuntime.streams` |
-| `$4400-$47FF` | 1,024 B | state | gameplay charset | `resident` | src/main.s `CHARSET` |
+| `$4400-$47FF` | 1,024 B | state | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) | `resident` | src/main.s `CHARSET` and src/hybrid/boss.s |
 | `$4522-$460E` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
 | `$460F-$504F` | 2,625 B | transient | packed ENTITY_CODE source | `boot` | manifest `entityEffects` |
 | `$4800-$4BFF` | 1,024 B | state | frontend charset | `resident` | src/main.s `FRONTEND_CHARSET` |
@@ -281,9 +281,9 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$5200-$526D` | 110 B | slot | boss region look tail (open looks, nozzle phases, hull stops; owner decision E4 (b)): the region block, first in slot F (S5-1; slot D's head until then) | `overlay` | manifest `boss.slotF.lookTail` |
 | `$5233-$526C` | 58 B | segment | `BOSS_R_DATA` — region 2's cannons' lens cells, the rails' scratch and the frame hook (S5-5, "B - the window"; the owner's look at 110c274): the locked bays' laser countdown, the warning's heat on each lens, the missile plane's armour row - no beam behind a locked bay's armour; in region 2's block between its look tail and BOSS_F_HOOK; read with that block at region 2's boss entry only | `overlay` | build/boss.map |
 | `$5250-$5253` | 4 B | transient | boot payload trailer `DFB1` | `boot` | manifest `bootPayloadTrailer` |
-| `$526E-$53FB` | 398 B | segment | `BOSS_R_CODE` — region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only | `overlay` | build/boss.map |
-| `$526E-$5395` | 296 B | segment | `BOSS_G_CODE` — region 4's gravity well (S5-4): the pull, the core's pulse and the gravity column (missile M0, the ship's white), its code, wave table and state in region 4's block (slot F, after the look tail's 110 B, at region 3's field's address - one region's block is in memory at a time); read with that block at region 4's boss entry only | `overlay` | build/boss.map |
-| `$526E-$5360` | 243 B | segment | `BOSS_F_CODE` — region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only | `overlay` | build/boss.map |
+| `$526E-$53FC` | 399 B | segment | `BOSS_R_CODE` — region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only | `overlay` | build/boss.map |
+| `$526E-$53B3` | 326 B | segment | `BOSS_G_CODE` — the Void Citadel's gravity well (S5-4): the pull, lens pulse, and the prototype ANTIC 4 gravity column, stored in slot F behind the 110 B look-tail reservation | `overlay` | build/boss.map |
+| `$526E-$5361` | 244 B | segment | `BOSS_F_CODE` — region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only | `overlay` | build/boss.map |
 | `$5318-$5D58` | 2,625 B | transient | ENTITY_CODE packed source after its backward staging copy | `boot` | manifest `entityEffects` |
 | `$5400-$54C5` | 198 B | segment | `PROJECTILES` — PairShot pool, burst controllers, fighter explosions, Raider records, menu music voice state, M3-H damaged-body reservation | `resident` | build/void-strike-65.map |
 | `$549E-$54BD` | 32 B | reserved | M3-H 32-B damaged-body buffer; admission invalidates its lazy copy | `resident` | src/main.s `M3H_DAMAGED_BODY_BUFFER` |
@@ -304,8 +304,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$5E10-$780E` | 6,655 B | segment | `BROADSIDE` — relocated BROADSIDE segment (see contents); holds overlay slot A | `resident` | build/void-strike-65.map |
 | `$6DE8-$75E7` | 2,048 B | slot | overlay slot A (`update_broadside` onward; run `capital-slot-a`) | `overlay` | manifest `overlays.slotA` |
 | `$6DE8-$6E0E` | 39 B | segment | `BOSS_HEAD` — boss overlay: head JMP and the capital vector table's boss image | `overlay` | build/boss.map |
-| `$6E0F-$75BA` | 1,964 B | segment | `BOSS_CODE` — boss overlay: band, boss DLI, motion, the column map, shot-versus-module, hit feedback, fire, the draw queue, nozzles, drawing, hand-off | `overlay` | build/boss.map |
-| `$75BB-$75DE` | 36 B | segment | `BOSS_HEAD_CHECK` — boss overlay: the head's run check and module-count bound (audit-hardening), last in slot A | `overlay` | build/boss.map |
+| `$6E0F-$75BB` | 1,965 B | segment | `BOSS_CODE` — boss overlay: band, boss DLI, motion, the column map, shot-versus-module, hit feedback, fire, the draw queue, nozzles, drawing, hand-off | `overlay` | build/boss.map |
+| `$75BC-$75DF` | 36 B | segment | `BOSS_HEAD_CHECK` — boss overlay: the head's run check and module-count bound (audit-hardening), last in slot A | `overlay` | build/boss.map |
 | `$780F` | 1 B | reserved | free tail of `BROADSIDE_RAM` | `resident` | cfg/atari-boot.cfg |
 | `$7810-$7BCF` | 960 B | transient | pause-screen backup (`PAUSE_SCREEN_BACKUP`) | `pause` | manifest `pause` |
 | `$7810-$7B8F` | 896 B | slot | seven-sector checked demo overlay in idle pause backing | `attract` | manifest `attract` |
@@ -545,13 +545,13 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$18B9-$18F1` | `level` | `CONTENT_DATA` — checked content state, reset on level load |
 | `$18FB-$18FF` | `overlay` | `BOSS_HUD_BACKUP` — the HUD's five booster cells across the boss entry (S5-1; five since journal §BL 2), the scratch page's last five bytes |
 | `$1900-$1FFF` | `overlay` | boss slot D: the lasers and the boss's shots in the band, run `boss-slot-d` (14 sectors) |
-| `$1900-$1F8C` | `overlay` | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the publish's tail jump to the gravity column's M0, S5-4, a build with the well), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install |
+| `$1900-$1F94` | `overlay` | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install |
 | `$1900-$1EFF` | `level` | `L2` — checked fighter/capital phase module; overwritten by boss D/death |
 | `$1951-$19FF` | `boss` `death` | `DEATH_DATA` — boss breakup: all four regions' source-row palettes and glyph codes |
 | `$1E00-$1FFF` | `boss` `death` | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D |
 | `$1E00-$1FFF` | `boss` `death` | boss breakup: second wing buffer, published after the fence; reuses dead boss claim |
 | `$1E0A-$1EB0` | `level` | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death |
-| `$1F8D-$1FF4` | `overlay` | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) |
+| `$1F95-$1FFC` | `overlay` | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) |
 
 **`$2000-$37FF` — the initial block over `MAIN` (stage 2 and its suffix)**
 
@@ -592,7 +592,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4010-$4FFF` | `loader` | loader bitmap lines 0-101 |
 | `$41B8-$424F` | `boss-entry` | boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1) |
 | `$4374-$4521` | `boot` | packed STARFIELD stream B |
-| `$4400-$47FF` | `resident` | gameplay charset |
+| `$4400-$47FF` | `resident` | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) |
 | `$4522-$460E` | `boot` | A2 kernel image in the initial block |
 | `$460F-$504F` | `boot` | packed ENTITY_CODE source |
 | `$4800-$4BFF` | `resident` | frontend charset |
@@ -622,9 +622,9 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$5200-$526D` | `overlay` | boss region look tail (open looks, nozzle phases, hull stops; owner decision E4 (b)): the region block, first in slot F (S5-1; slot D's head until then) |
 | `$5233-$526C` | `overlay` | `BOSS_R_DATA` — region 2's cannons' lens cells, the rails' scratch and the frame hook (S5-5, "B - the window"; the owner's look at 110c274): the locked bays' laser countdown, the warning's heat on each lens, the missile plane's armour row - no beam behind a locked bay's armour; in region 2's block between its look tail and BOSS_F_HOOK; read with that block at region 2's boss entry only |
 | `$5250-$5253` | `boot` | boot payload trailer `DFB1` |
-| `$526E-$53FB` | `overlay` | `BOSS_R_CODE` — region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only |
-| `$526E-$5395` | `overlay` | `BOSS_G_CODE` — region 4's gravity well (S5-4): the pull, the core's pulse and the gravity column (missile M0, the ship's white), its code, wave table and state in region 4's block (slot F, after the look tail's 110 B, at region 3's field's address - one region's block is in memory at a time); read with that block at region 4's boss entry only |
-| `$526E-$5360` | `overlay` | `BOSS_F_CODE` — region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only |
+| `$526E-$53FC` | `overlay` | `BOSS_R_CODE` — region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only |
+| `$526E-$53B3` | `overlay` | `BOSS_G_CODE` — the Void Citadel's gravity well (S5-4): the pull, lens pulse, and the prototype ANTIC 4 gravity column, stored in slot F behind the 110 B look-tail reservation |
+| `$526E-$5361` | `overlay` | `BOSS_F_CODE` — region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only |
 | `$5318-$5D58` | `boot` | ENTITY_CODE packed source after its backward staging copy |
 | `$5400-$54C5` | `resident` | `PROJECTILES` — PairShot pool, burst controllers, fighter explosions, Raider records, menu music voice state, M3-H damaged-body reservation |
 | `$549E-$54BD` | `resident` | M3-H 32-B damaged-body buffer; admission invalidates its lazy copy |
@@ -727,8 +727,8 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$6DE8-$75E7` | `resident` | `BROADSIDE` — relocated BROADSIDE segment (see contents); holds overlay slot A |
 | `$6DE8-$75E7` | `overlay` | overlay slot A (`update_broadside` onward; run `capital-slot-a`) |
 | `$6DE8-$6E0E` | `overlay` | `BOSS_HEAD` — boss overlay: head JMP and the capital vector table's boss image |
-| `$6E0F-$75BA` | `overlay` | `BOSS_CODE` — boss overlay: band, boss DLI, motion, the column map, shot-versus-module, hit feedback, fire, the draw queue, nozzles, drawing, hand-off |
-| `$75BB-$75DE` | `overlay` | `BOSS_HEAD_CHECK` — boss overlay: the head's run check and module-count bound (audit-hardening), last in slot A |
+| `$6E0F-$75BB` | `overlay` | `BOSS_CODE` — boss overlay: band, boss DLI, motion, the column map, shot-versus-module, hit feedback, fire, the draw queue, nozzles, drawing, hand-off |
+| `$75BC-$75DF` | `overlay` | `BOSS_HEAD_CHECK` — boss overlay: the head's run check and module-count bound (audit-hardening), last in slot A |
 
 **`$A600-$ADFF` — the level buffer**
 
@@ -805,40 +805,40 @@ By topic: capital ship 72%, unclassified 28%.
 
 By topic: unclassified 90%, player, input and weapons 10%.
 
-#### `BOSS_D_CODE` `$1900-$1F8C`, 1,677 B (build/boss.map)
+#### `BOSS_D_CODE` `$1900-$1F94`, 1,685 B (build/boss.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
 | `laser_prepare` | `$1916` | 249 B | 14.8% | unclassified |
-| `laser_publish` | `$1E93` | 189 B | 11.3% | unclassified |
-| `laser_hostile_shots` | `$1DDB` | 153 B | 9.1% | Heavy, Raider and Interceptor |
-| `laser_frame` | `$1B89` | 144 B | 8.6% | unclassified |
-| `laser_place` | `$1C60` | 86 B | 5.1% | unclassified |
-| `laser_collide` | `$1D52` | 81 B | 4.8% | unclassified |
+| `laser_publish` | `$1E9B` | 189 B | 11.2% | unclassified |
+| `laser_hostile_shots` | `$1DE3` | 153 B | 9.1% | Heavy, Raider and Interceptor |
+| `laser_frame` | `$1B91` | 144 B | 8.5% | unclassified |
+| `laser_place` | `$1C68` | 86 B | 5.1% | unclassified |
+| `laser_collide` | `$1D5A` | 81 B | 4.8% | unclassified |
 | `laser_rearm` | `$1A0F` | 76 B | 4.5% | unclassified |
-| `laser_warn` | `$1C19` | 71 B | 4.2% | unclassified |
-| `laser_cool` | `$1D19` | 57 B | 3.4% | unclassified |
+| `laser_warn` | `$1C21` | 71 B | 4.2% | unclassified |
+| `laser_cool` | `$1D21` | 57 B | 3.4% | unclassified |
 | `laser_first_shot` | `$1ABD` | 54 B | 3.2% | player, input and weapons |
+| `b2_prepare` | `$1B08` | 53 B | 3.1% | unclassified |
 | `laser_twin_off` | `$1A5B` | 51 B | 3.0% | unclassified |
-| `laser_off` | `$1CDD` | 46 B | 2.7% | unclassified |
-| `b2_prepare` | `$1B08` | 45 B | 2.7% | unclassified |
-| `boss_module_scored` | `$1F50` | 40 B | 2.4% | frontend and HUD |
+| `laser_off` | `$1CE5` | 46 B | 2.7% | unclassified |
+| `boss_module_scored` | `$1F58` | 40 B | 2.4% | frontend and HUD |
 | `laser_begin` | `$1A8E` | 39 B | 2.3% | unclassified |
-| `b2_take` | `$1B4F` | 35 B | 2.1% | unclassified |
-| `boss_band_measure` | `$1E74` | 31 B | 1.8% | unclassified |
-| `laser_erase_step` | `$1DBF` | 28 B | 1.7% | unclassified |
-| `b2_restore` | `$1B35` | 26 B | 1.6% | unclassified |
-| `boss_shot_admit` | `$1DA3` | 25 B | 1.5% | player, input and weapons |
+| `b2_take` | `$1B57` | 35 B | 2.1% | unclassified |
+| `boss_band_measure` | `$1E7C` | 31 B | 1.8% | unclassified |
+| `laser_erase_step` | `$1DC7` | 28 B | 1.7% | unclassified |
+| `b2_restore` | `$1B3D` | 26 B | 1.5% | unclassified |
+| `boss_shot_admit` | `$1DAB` | 25 B | 1.5% | player, input and weapons |
 | `laser_tier` | `$1900` | 22 B | 1.3% | unclassified |
-| `boss_nozzle_operand` | `$1CB6` | 22 B | 1.3% | unclassified |
-| `b2_free` | `$1B72` | 19 B | 1.1% | unclassified |
+| `boss_nozzle_operand` | `$1CBE` | 22 B | 1.3% | unclassified |
+| `b2_free` | `$1B7A` | 19 B | 1.1% | unclassified |
 | `laser_exposed_module` | `$1AF6` | 18 B | 1.1% | unclassified |
-| `laser_killed` | `$1CCC` | 17 B | 1.0% | unclassified |
-| 8 smaller items | — | 53 B | 3.2% | — |
+| `laser_killed` | `$1CD4` | 17 B | 1.0% | unclassified |
+| 8 smaller items | — | 53 B | 3.1% | — |
 
 By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and weapons 5%, frontend and HUD 2%.
 
-#### `BOSS_CODE` `$6E0F-$75BA`, 1,964 B (build/boss.map)
+#### `BOSS_CODE` `$6E0F-$75BB`, 1,965 B (build/boss.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
@@ -847,7 +847,7 @@ By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and 
 | `boss_fire` | `$7131` | 126 B | 6.4% | player, input and weapons |
 | `boss_rebuild_module` | `$7508` | 126 B | 6.4% | unclassified |
 | `boss_ring_set` | `$71F7` | 120 B | 6.1% | display, PMG and raster |
-| `boss_dli` | `$6EEF` | 111 B | 5.7% | display, PMG and raster |
+| `boss_dli` | `$6EEF` | 111 B | 5.6% | display, PMG and raster |
 | `boss_runs` | `$6E81` | 110 B | 5.6% | unclassified |
 | `boss_hit` | `$706C` | 98 B | 5.0% | unclassified |
 | `boss_motion` | `$6F9B` | 79 B | 4.0% | unclassified |
@@ -856,7 +856,7 @@ By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and 
 | `boss_column_base` | `$74CA` | 62 B | 3.2% | unclassified |
 | `boss_apply_pos` | `$6F5E` | 61 B | 3.1% | unclassified |
 | `boss_open_looks` | `$70F7` | 58 B | 3.0% | unclassified |
-| `boss_queue_draw` | `$734D` | 56 B | 2.9% | unclassified |
+| `boss_queue_draw` | `$734D` | 56 B | 2.8% | unclassified |
 | `boss_nozzles` | `$7385` | 48 B | 2.4% | unclassified |
 | `boss_frame_timers` | `$71AF` | 43 B | 2.2% | unclassified |
 | `boss_death_read` | `$7038` | 38 B | 1.9% | unclassified |
@@ -865,9 +865,9 @@ By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and 
 | `boss_column_from` | `$74A7` | 35 B | 1.8% | unclassified |
 | `boss_tick_sound` | `$71DA` | 29 B | 1.5% | music and audio |
 | `boss_completion` | `$7586` | 21 B | 1.1% | unclassified |
-| 32 smaller items | — | 227 B | 11.6% | — |
+| 33 smaller items | — | 228 B | 11.6% | — |
 
-By topic: unclassified 74%, display, PMG and raster 16%, player, input and weapons 6%, music and audio 2%, frontend and HUD 1%, boot, loader and transport 1%.
+By topic: unclassified 74%, display, PMG and raster 17%, player, input and weapons 6%, music and audio 2%, frontend and HUD 1%, boot, loader and transport 1%.
 
 #### `LANCE_CODE` `$B900-$BBF5`, 758 B (build/boss.map)
 
@@ -1351,8 +1351,8 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `ATTRACT` | 627 B | placement name | — | unclassified (89%) | not judged |
 | `DEATH_CODE` | 1,893 B | placement name | — | capital ship (72%) | not judged |
 | `BOSS_C_CODE` | 1,317 B | placement name | — | unclassified (90%) | not judged |
-| `BOSS_D_CODE` | 1,677 B | placement name | — | unclassified (84%) | not judged |
-| `BOSS_CODE` | 1,964 B | placement name | — | unclassified (74%) | not judged |
+| `BOSS_D_CODE` | 1,685 B | placement name | — | unclassified (84%) | not judged |
+| `BOSS_CODE` | 1,965 B | placement name | — | unclassified (74%) | not judged |
 | `LANCE_CODE` | 758 B | placement name | — | unclassified (86%) | not judged |
 | `CONTENT_CODE` | 1,848 B | placement name | — | unclassified (68%) | not judged |
 | `HYBRID_C_ARENA` | 644 B | placement name | — | Heavy, Raider and Interceptor (89%) | not judged |

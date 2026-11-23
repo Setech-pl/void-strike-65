@@ -68,6 +68,7 @@
 HSCROL          = $D404
 VCOUNT          = $D40B
 HPOSM0          = $D004
+PRIOR           = $D01B
 SIZEM           = $D00C
 WSYNC           = $D40A
 CHBASE          = $D409
@@ -376,7 +377,7 @@ boss_dli:
     lda gameplay_dli_phase
     beq @top
     lsr                                 ; phase 1 -> C=1; phase 2 -> C=0
-    bcs @below_band
+    bcs boss_dli_below_band
     ; Phase 2, the HUD, ahead of phase 1's code (the owner's smoke of e76ddee,
     ; M6 stage 1b - MEASURED, plan m6-gauges §9): the OS's NMI dispatch and
     ; line 239's DMA bring this DLI in at cycle ~60 of the line, and through
@@ -403,12 +404,12 @@ boss_dli:
     sta COLPF2
     lda BOSS_T_PALETTE+3
     sta COLPF3
-@publish:
+boss_dli_publish = * + 1
     jsr laser_publish                   ; S4b: the lasers' HPOS and SIZEM (A only)
     inc gameplay_dli_phase
     pla
     rti
-@below_band:
+boss_dli_below_band = *
     sta WSYNC
     ; QA2's COLPF3-first order is superseded by B2 (no laser pixel is COLPF3):
     ; the charset first. S5-4 (owner decision of 2026-10-14, the scanline
@@ -424,10 +425,10 @@ boss_dli:
     sta COLPF0
     lda gameplay_dli_allied_colpf1_load+1   ; the level's allied steel
     sta COLPF1
-    lda gameplay_dli_colpf3_load+1      ; the region's hue (critic round 0 row 9)
+boss_ring_colpf3_load = * + 1
+    lda gameplay_dli_colpf3_load+1      ; the sector's hue, overridden by the Citadel install
     sta COLPF3
     inc gameplay_dli_phase
-boss_dli_publish = @publish + 1
 boss_dli_motion = *
     lda boss_dli_pos
     cmp boss_shown_pos
@@ -1464,6 +1465,9 @@ boss_dl_lms_offsets:
 ; Once-per-entry code in slot C (BOSS_C_ASM, read with the controller): the
 ; plan's lever for slot A (§5.13.6), taken by the fortress session (§5.15.7).
 ; ---------------------------------------------------------------------------
+boss_citadel_ring_violet:
+    .byte $6A
+
 .segment "BOSS_C_ASM"
 
 ; S5-1, owner decision 2026-10-09 (A): the controller's next-gun search, called
@@ -2557,6 +2561,12 @@ b2_prepare:
     sta COLPM2
     sta b2_colour                       ; F1: the DLI publishes these
     sta b2_colour+1
+.ifdef BOSS_GRAVITY
+    lda BOSS_F_HOOK
+    beq :+
+    jmp BOSS_F_HOOK + 6                 ; region's cold publication setup (display off)
+:
+.endif
     rts
 
 ; Leaving the boss sector: COLPM1 / COLPM2 as gameplay has them, M1 / M2 off.
@@ -3257,12 +3267,8 @@ laser_publish:
 .endif
 .ifdef BOSS_GRAVITY
 .segment "BOSS_E_CODE"
-; S5-4 Phase A-2: region 4's gravity column, missile M0 (COLPM0, the ship's
-; white - it flashes with the ship; critic round 0 row 7, owner decision
-; 2026-11-22, superseding the 2026-10-14 smoke's M3 in the capsule gold), at
-; the HPOS the well set this frame (0: off screen); from laser_publish, A only.
-; The byte is data in slot E, read from the disk at every entry (0 in every
-; other region).
+; Slot E is read anew at every boss entry. The Citadel redirects this
+; phase-0 DLI hook. Keep the publication byte for the native observer.
 boss_m0_publish:
     lda boss_m0_hpos
     sta HPOSM0
@@ -4121,6 +4127,7 @@ FIELD_GLYPH         = BOSS_CHARSET + (FIELD_CODE & $7F) * 8
 field_hooks:
     jmp field_frame                     ; BOSS_F_HOOK: every frame, from laser_frame (slot D)
     jmp field_late                      ; BOSS_F_HOOK + 3: SECTOR_COMPLETION (slot E)
+    rts                                 ; BOSS_F_HOOK + 6: no cold publication setup
 
 ; Every boss frame, from laser_frame, before the player's shots meet the band:
 ; the first frame's setup, a half whose generators all fell starts to fall,
@@ -4286,33 +4293,24 @@ field_state_end:
 ; * the pulse: every GRAVITY_PULSE_FRAMES frames the hit flash (b3) is asked
 ;   for the core - the frame's one module draw, bit 7 of the core's cells for
 ;   its 3 frames - unless a hit's flash is waiting or showing;
-; * the gravity column (owner answers 1-2 of 2026-10-14; its colour the
-;   owner's decision of 2026-11-22, critic round 0 row 7): missile M0 (COLPM0,
-;   the ship's white, flashing with the ship; no laser's register - P1 / P2
-;   stay free for the M6 VOID LANCE reticle) from the first line under the band
-;   to the ring's last, 8 colour clocks centred on the axis, its HPOS published
-;   by the band DLI (slot E's boss_m0_publish); an S-wave of M0's left / both /
-;   right halves
-;   over 16 lines, one line in eight rewritten a quiet frame (never on a kill
-;   or exposure-check frame), the bend moving GRAVITY_WAVE_STEP lines down
-;   every 8 frames. In the axis's warning the column flares (shown by 2-frame
-;   groups); in its beam the beam is the column (M0 off screen).
+; * the gravity column uses one ANTIC 4 cell per row on the stationary axis.
+;   Its white centre uses COLPF0, its edges COLPF3. The phase-0 DLI changes
+;   only the glyph bitmap, so projectile backing remains valid across blinks.
 ; Both spires fallen: the pull, the pulse and the column stop at once.
-; No resident byte; of the shared slots only slot D's laser_publish tail jump
-; (+2 B) and slot E's boss_m0_publish (+8 B).
 ; ===========================================================================
 .ifdef BOSS_GRAVITY
 .include "boss-gravity.inc"
 
 HPOSP0              = $D000
-GRAVITY_COLUMN_TOP  = BAND_TOP_Y + GRAVITY_BAND_ROWS * 8
 .assert GRAVITY_X_BASE - 63 > PLAYER_X_LIMIT_MIN, error, "the well's target must stay right of the input's left limit"
 .assert GRAVITY_X_BASE < PLAYER_X_LIMIT_MAX, error, "the well's target must stay left of the input's right limit"
 
 .segment "BOSS_G_CODE"
 gravity_hooks:
     jmp gravity_frame                   ; BOSS_F_HOOK: every frame, from laser_frame (slot D)
-    jmp gravity_late                    ; BOSS_F_HOOK + 3: SECTOR_COMPLETION (slot E): the column
+    rts                                 ; BOSS_F_HOOK + 3: no late publication
+    .res 2, $EA
+    jmp gravity_render_prepare          ; BOSS_F_HOOK + 6: boss install
 
 gravity_off:
     rts
@@ -4365,7 +4363,7 @@ gravity_frame:
     and #$02
     beq @pulse
 @column:
-    lda #(GRAVITY_AXIS - 2)             ; double M0 (4 clocks) centred on the axis
+    lda #(GRAVITY_AXIS - 2)             ; left edge of the four-clock ring cell
     sec
     sbc boss_shown_pos
     sta boss_m0_hpos
@@ -4411,62 +4409,77 @@ gravity_frame:
 gravity_rts:
     rts
 
-; SECTOR_COMPLETION, after laser_frame set this frame's SIZEM bits: M0's
-; (double, SIZEM bits 0-1), published by the next band DLI; then, never on a
-; kill or exposure-check frame (the draw queue's rule; the stress frame is a
-; kill frame), one line in eight of the column rewritten - the column draws
-; itself so in its first eight quiet frames - and on every eighth slice the
-; wave moves GRAVITY_WAVE_STEP lines down. No frame writes more than 22 lines.
-gravity_late:
-    lda gravity_on
-    beq @rts
-    lda boss_laser_sizem
-    ora #$01
-    sta boss_laser_sizem
-    lda boss_frame_heavy
-    ora _boss_heavy
-    bne @rts
-    lda gravity_slice
-    clc
-    adc #1
-    and #$07
-    sta gravity_slice
-    bne :+
-    lda gravity_phase
-    clc
-    adc #GRAVITY_WAVE_STEP
-    sta gravity_phase
-:
-    lda gravity_slice
-    clc
-    adc #GRAVITY_COLUMN_TOP             ; the slice's first line
-    tay
-    clc
-    adc gravity_phase                   ; its wave index
-    and #$0F
-    tax
-@line:
-    lda LASER_MISSILES,y
-    and #$FC
-    ora gravity_wave,x
-    sta LASER_MISSILES,y
-    txa
-    eor #$08                            ; eight lines on: half the wave's period
-    tax
-    tya
-    clc
-    adc #8
-    tay
-    cpy #(LASER_LAST_LINE + 1)
-    bcc @line
-@rts:
+; Glyph 9 is the separator in the separate HUD charset. The gameplay
+; charset has no ring owner for it. Selector 3 with bit 7 set is COLPF3.
+GRAVITY_GLYPH = 9
+GRAVITY_SCREEN_CODE = GRAVITY_GLYPH | $80
+GRAVITY_GLYPH_ADDR = CHARSET + GRAVITY_GLYPH * 8
+GRAVITY_CLOCK_LEFT = GRAVITY_AXIS - 2 - GRAVITY_BAND_START
+.assert (GRAVITY_CLOCK_LEFT - GAMEPLAY_LEFT_HPOS) .mod 4 = 0, error, "Citadel axis must be centred in a ring cell"
+GRAVITY_COLUMN = (GRAVITY_CLOCK_LEFT - GAMEPLAY_LEFT_HPOS) / 4
+
+; Set up the column while boss install has DMA off and no new shots have
+; been published. The ring freezes in combat. Shots/effects that later
+; cross the beam save and restore this stable underlay.
+gravity_render_prepare:
+    ; The boss rotation can place the Citadel in another region's level.
+    ; Keep the ring's existing COLPF3 objects on the Citadel palette here.
+    lda #<boss_citadel_ring_violet
+    sta boss_ring_colpf3_load
+    lda #>boss_citadel_ring_violet
+    sta boss_ring_colpf3_load + 1
+    lda #0
+    .repeat 8, row
+        sta GRAVITY_GLYPH_ADDR + row
+    .endrepeat
+    ldx #GRAVITY_BAND_ROWS
+    ldy #GRAVITY_COLUMN
+@row:
+    lda PLAYFIELD_ROW_LO,x
+    sta dst_ptr
+    lda PLAYFIELD_ROW_HI,x
+    sta dst_ptr+1
+    lda (dst_ptr),y
+    bne @next
+    lda #GRAVITY_SCREEN_CODE
+    sta (dst_ptr),y
+@next:
+    inx
+    cpx #RING_ROWS
+    bcc @row
+    ; DMA is off. The first active phase 0 uses the completed jump.
+    lda #<gravity_render
+    sta boss_m0_publish + 1
+    lda #>gravity_render
+    sta boss_m0_publish + 2
+    lda #$4C
+    sta boss_m0_publish
     rts
 
-; M0's two bits per line (double: each two colour clocks). Both halves
-; stay lit in every phase to draw an uninterrupted core.
-gravity_wave:   .repeat 16
-                .byte $03
-                .endrepeat
+; Phase 0 is above the boss band, before ANTIC fetches any affected row.
+; The previous visibility lives in the glyph itself. $D7 = violet / white /
+; white / violet (one colour clock per pixel in ANTIC 4).
+gravity_render:
+    lda boss_m0_hpos
+    beq :+
+    lda #$D7
+:
+    cmp GRAVITY_GLYPH_ADDR + 7
+    beq @done
+    ; With the column lit, the ship passes in front of it. PRIOR 0
+    ; would OR the two colours on every overlapping pixel.
+    pha
+    cmp #0
+    beq :+
+    lda #$01
+:
+    sta PRIOR
+    pla
+    .repeat 8, row
+        sta GRAVITY_GLYPH_ADDR + row
+    .endrepeat
+@done:
+    rts
 
 ; The state - data, not BSS: the block is read from the disk at every entry,
 ; so every fight starts from these values. The trace's slot F write clause
@@ -4476,8 +4489,6 @@ gravity_on:     .byte 0                 ; 1 on a frame the pull is on
 gravity_pulse:  .byte GRAVITY_PULSE_FRAMES
 gravity_timer:  .byte GRAVITY_FRAMES
 gravity_steps:  .word 0                 ; the steps taken (the trace counts them)
-gravity_slice:  .byte 0                 ; the column's next slice (one line in eight)
-gravity_phase:  .byte 0                 ; the wave's offset
 gravity_state_end:
 .endif
 
@@ -4580,6 +4591,7 @@ rail_stepped        = laser_n           ; a column stepped this frame
 rail_hooks:
     jmp rail_bays                       ; BOSS_F_HOOK: every frame, from laser_frame (slot D)
     jmp rail_late                       ; BOSS_F_HOOK + 3: SECTOR_COMPLETION (slot E)
+    rts                                 ; BOSS_F_HOOK + 6: no cold publication setup
 
 ; SECTOR_COMPLETION, once the band has been shown (slot E's boss_shots_late),
 ; after the frame's kills and the controller's tick: the hangar; per side, a

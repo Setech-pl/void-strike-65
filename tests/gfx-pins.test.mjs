@@ -28,7 +28,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { label, nmi, readBuild, root, runBossEntry, word } from "./boss-harness.mjs";
+import { label, manifest, nmi, readBuild, root, runBossEntry, word } from "./boss-harness.mjs";
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const source = (file) => fs.readFileSync(path.join(root, "src", ...file.split("/")), "utf8");
@@ -182,6 +182,7 @@ test("the boss link's colour, charset and DLI-vector stores: only the pinned rou
     "boss_install COLPF3": 1, "boss_install VDSLST": 1,
     "boss_pal_dli COLPF1": 1, "boss_pal_dli COLPF3": 1, "boss_pal_frame VDSLST": 1, "boss_pal_landed VDSLST": 1,
     "laser_publish COLPM1": 1, "laser_publish COLPM2": 1,
+    "gravity_render PRIOR": 1,
   }, "a new colour, charset or DLI-vector store in the boss link: show it stays in the band, then re-pin");
 });
 
@@ -191,7 +192,8 @@ const boss = (name) => label("boss", name);
 
 for (let r = 0; r < 4; r += 1) {
   test(`region ${r + 1}'s route: the band's end puts back the gameplay charset and palette, and hands VDSLST back to boss_dli`, () => {
-    const run = runBossEntry({ prepare: (m) => { m[0xa603] = ROUTE_LEVEL[r]; } });
+    const level = ROUTE_LEVEL[r];
+    const run = runBossEntry({ prepare: (m) => { m[0xa603] = level; } });
     assert.equal(run.end, "main_loop");
     const m = run.memory;
     const gameplay = {
@@ -199,7 +201,8 @@ for (let r = 0; r < 4; r += 1) {
       COLPF0: label("main", "GAMEPLAY_COLPF0"),
       COLPF1: m[label("main", "gameplay_dli_allied_colpf1_load") + 1], // the level's allied steel
       COLPF2: label("main", "GAMEPLAY_COLPF2"),
-      COLPF3: label("main", "GAMEPLAY_COLPF3"),
+      COLPF3: manifest.campaign.levels[level - 1].boss === "citadel"
+        ? 0x6a : label("main", "GAMEPLAY_COLPF3"), // VS65-72 ring palette
     };
     for (let frame = 0; frame < 2; frame += 1) {
       m[label("main", "loader_dli_phase")] = 0;

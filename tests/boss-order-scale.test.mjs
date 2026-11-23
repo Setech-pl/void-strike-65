@@ -134,13 +134,17 @@ test("the fight's length meets the owner's target in every (boss, tier) and diff
 // every hit a minute includes the shared escort's laser (decision AX 7: no
 // per-boss Interceptor). Both reported in the evidence. The Bastion's 17-21
 // hits a minute is anchored to tier 2, the full-HP boss AX set it on.
+// Owner decision (a), 2026-11-23: allow the tier-1 Citadel a 5% dip on PILOT.
+const TIER_1_CITADEL_DANGER_FACTOR = 0.95;
 test("the danger rises in the order of the bosses within each tier (MEDIUM, the aiming bot); the Bastion the hardest, not a wall", () => {
   const { cells } = curve();
   for (const tier of [1, 2, 3]) {
     for (let i = 1; i < BOSSES.length; i += 1) {
       const before = cellOf(cells, BOSSES[i - 1], tier, 1);
       const c = cellOf(cells, BOSSES[i], tier, 1);
-      assert.ok(c.aimBossFirePerMinute > before.aimBossFirePerMinute,
+      assert.ok(tier === 1 && c.boss === "citadel"
+        ? c.aimBossFirePerMinute >= before.aimBossFirePerMinute * TIER_1_CITADEL_DANGER_FACTOR
+        : c.aimBossFirePerMinute > before.aimBossFirePerMinute,
         `${name(c)}: ${c.aimHitsPerMinute} hits a minute (boss ${c.aimBossFirePerMinute}), ` +
         `not above ${name(before)}'s ${before.aimHitsPerMinute} (boss ${before.aimBossFirePerMinute})`);
     }

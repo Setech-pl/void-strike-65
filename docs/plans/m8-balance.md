@@ -194,10 +194,10 @@ fit 60-s cells.
 
 Ordering rules: within a tier, each boss is longer than the one before it on
 MEDIUM and HARD, and on EASY it may dip by up to 5 % (today's rule). Each
-boss is longer at every tier step. E < M < H in every cell. The danger rule
-stays: the boss's own fire per minute rises in boss order on MEDIUM. The
-Bastion's 17–21 hits a minute is re-anchored to tier 2 and re-measured on
-tiers 1 and 3 for the report only.
+boss is longer at every tier step. E < M < H in every cell. Boss-attributed
+damaging hits per minute rise in boss order on MEDIUM, with the tier-1
+Citadel exception in §8. The Bastion's 17–21 hits a minute is re-anchored
+to tier 2 and re-measured on tiers 1 and 3 for the report only.
 
 Including the boss, L12 on PILOT then takes about 195 + 68 raw s, which is
 about the same as today (EST). Tier 3 gets shorter, and the level ramp in
@@ -509,3 +509,11 @@ files allow parallel work, if the owner chooses to run it.
    **Recommended: yes; if T1 shows a wrap, scale bonuses, not enemy values.**
 8. **Milestone.** Close M8 with T9 and a tag (`v0.5.0`)? **Recommended: yes**,
    so that M9 starts from a verified baseline.
+
+## 8. As-built decisions
+
+- **Tier-1 danger rule — decided (a), 2026-11-23 (VS65-65).** The owner
+  kept the boss data from `9f53fdd` and approved a minimum of 0.95× the
+  preceding boss's attributed damaging hits per minute for the L2 Void
+  Citadel on PILOT. This is the L1 Blockade Breaker → L2 Void Citadel step
+  (4.1 → 4.0 measured). All eight other MEDIUM steps remain strict.

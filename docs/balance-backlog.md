@@ -152,7 +152,7 @@ input hash leaves the sectors out, so `boss-order-scale` still reads
 VS65-52's committed curve and stays green. A T3 re-tune on the paced levels
 (or a re-key of the hash) is an owner decision.
 
-## The boss re-tune on the paced levels (VS65-62) — BLOCKED on one rule
+## The boss re-tune on the paced levels (VS65-62 / VS65-65)
 
 Measured on `feat/m8-boss-retune` (2026-11-23, agent measurement, 216
 replays). The curve's input hash now covers every sector a cell's replays
@@ -173,8 +173,9 @@ All 36 cells are within ±10 % (worst 9.4 %), and every length and order
 rule holds. The t2 and t3 MEDIUM danger orders hold. **One rule breaks:
 t1 MEDIUM danger, Citadel 4.0 against Breaker 4.1 boss fire a minute.**
 
-**L2 MEDIUM has no data setting that meets both its band and the danger
-rule** (about 30 variants: hpScale, reload 30–600, warning 4–85, damage 3–10).
+VS65-62 found no L2 MEDIUM data setting that met both its band and the
+strict danger rule in about 30 variants (hpScale, reload 30–600, warning
+4–85, damage 3–10). Its explanation at the time was:
 - The quarter HP steps give 58–59 s at effective 0.5, which is under the
   band and under L1's 61.2 s, and 71.7–77 s at effective 0.75.
 - At 0.75 the outcome is discrete, set by whether the emitter's second
@@ -187,4 +188,9 @@ rule** (about 30 variants: hpScale, reload 30–600, warning 4–85, damage 3–
   reload ≥ 1,200), and a shorter or longer L1 fight raises it (effective
   1.0: 5.2; effective 1.5 via a tier-1 hpPercent ≥ 92: 5.1 at 73.1 s).
 
-Owner options are in the VS65-62 report.
+**Owner decision (a), 2026-11-23 (VS65-65).** Keep the boss data from
+`9f53fdd`. On PILOT the tier-1 Void Citadel may deliver at least 0.95× the
+Blockade Breaker's boss-attributed damaging hits per minute (4.0 vs 4.1
+measured). The other danger comparisons still require a strict rise.
+VS65-64 observed beam starts in all three L1 PILOT aiming replays and found
+that the sampled L2 variants did not establish data-only impossibility.

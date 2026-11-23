@@ -39,6 +39,7 @@ and [M8 plan §8](plans/m8-balance.md#8-as-built-decisions).
   NORMAL) and 31,860 (capital-960 brake), with zero misses on both.
 - The parallel audio and boot tests use private SIO diagnostic emulator
   builds, with the same hardware assertions.
+- **VS65-70 INTEGRATION CANDIDATE** on `feat/m8-integration-4` combines M8 re-tune candidate `444eeb9` with the T8 cherry-picks (RED `791b24a`, GREEN `282161c`).
 
 Play ATRs under `build/play/vs65-66/`. **NEXT TASK: owner smoke on PILOT
 with the plain and god-mode full-game disks.**

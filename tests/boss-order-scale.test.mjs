@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 
 import { bossRegionDirectory, compileBossRegion, loadBossRegionDraft } from "../scripts/boss-assets.mjs";
 import { regionRules } from "../scripts/boss-art-rules.mjs";
-import { BOSSES, CELLS, curveInputsHash } from "../scripts/measure-boss-curve.mjs";
+import { BOSSES, CELLS, curveInputsHash, routeStamp } from "../scripts/measure-boss-curve.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORDER_FILE = path.join(root, "assets", "graphics", "boss-regions", "order.json");
@@ -186,10 +186,37 @@ test("the curve's inputs cover every sector its replays fly: a pacing change the
 });
 
 // A reader of the repository's JSON with one level file changed in memory.
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
 function readWith(source, change) {
   return (file) => {
-    const value = JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+    const value = readJson(file);
     if (file === `assets/levels/${source}`) change(value);
     return value;
   };
 }
+
+const citadel = CELLS.find((cell) => cell.level === 2);
+
+function assertRouteInvalidated(before, after) {
+  assert.notEqual(curveInputsHash(after), curveInputsHash(before), "flown route change must stale the curve");
+  for (const start of citadel.starts) {
+    assert.notEqual(routeStamp(citadel, start, after), routeStamp(citadel, start, before),
+      `L2 s${start}: flown route change must stale the replay cache`);
+  }
+}
+
+test("changing a flown capital hull invalidates the curve and every level route stamp", () => {
+  assertRouteInvalidated(readJson, readWith(citadel.source, (source) => { source.hull.length = 2; }));
+});
+
+test("campaign sector composition and flown named templates invalidate the curve and route stamps", () => {
+  const source = readJson(`assets/levels/${citadel.source}`);
+  const space = source.sectors.findIndex((sector) => sector.kind === "capital") + 1;
+  const withTemplate = (rows) => readWith("campaign.json", (campaign) => {
+    const entry = campaign.levels.find((level) => level.id === citadel.level);
+    entry.sectors = source.sectors.map((_, index) => index === space ? "probe" : index);
+    campaign.sectorTemplates = { ...campaign.sectorTemplates, probe: { ...source.sectors[space], rows } };
+  });
+  assertRouteInvalidated(readJson, withTemplate(source.sectors[space].rows + 8));
+  assertRouteInvalidated(withTemplate(source.sectors[space].rows + 8), withTemplate(source.sectors[space].rows + 16));
+});

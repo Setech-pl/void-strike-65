@@ -151,3 +151,40 @@ elite and on L10-L11 the swarm was not trimmed, and those cells hold. The curve'
 input hash leaves the sectors out, so `boss-order-scale` still reads
 VS65-52's committed curve and stays green. A T3 re-tune on the paced levels
 (or a re-key of the hash) is an owner decision.
+
+## The boss re-tune on the paced levels (VS65-62) — BLOCKED on one rule
+
+Measured on `feat/m8-boss-retune` (2026-11-23, agent measurement, 216
+replays). The curve's input hash now covers every sector a cell's replays
+fly, so a pacing change stales `docs/boss-curve.json`. Data-only re-tune
+(bossDef only; `bossTiers` and pacing untouched):
+
+| Level | Cell | Change | Before → after (§AH s) |
+| --- | --- | --- | --- |
+| L2 Citadel t1 | M | `laserReload` 90 → 300 | 74.7 → 72.5 |
+| L3 Spine t1 | E | `laserReload` 200 → 300 | 64.6 → 62.5 |
+| L3 Spine t1 | M | `hpScale` 1 → 1.25 (effective 0.75 → 1.0), `laserReload` 90 → 60 | 65.2 → 73.5 |
+| L3 Spine t1 | H | `hpScale` 1.25 → 1.5 (effective 1.0 → 1.25) | 81.4 → 97.2 |
+| L4 Bastion t1 | E | `laserReload` 150 → 60, `laserWarning` 40 → 20 | 56.2 → 62.1 |
+| L7 Spine t2 | M | `laserReload` 225 → 150 (danger: boss fire 6.8 → 8.3) | 104.7 → 119.0 |
+| L7 Spine t2 | H | `hpScale` 1.25 → 1, `laserReload` 150 → 135 | 172.4 → 143.3 |
+
+All 36 cells are within ±10 % (worst 9.4 %), and every length and order
+rule holds. The t2 and t3 MEDIUM danger orders hold. **One rule breaks:
+t1 MEDIUM danger, Citadel 4.0 against Breaker 4.1 boss fire a minute.**
+
+**L2 MEDIUM has no data setting that meets both its band and the danger
+rule** (about 30 variants: hpScale, reload 30–600, warning 4–85, damage 3–10).
+- The quarter HP steps give 58–59 s at effective 0.5, which is under the
+  band and under L1's 61.2 s, and 71.7–77 s at effective 0.75.
+- At 0.75 the outcome is discrete, set by whether the emitter's second
+  beam fires inside the fight:
+  - it fires: 74.0–74.6 s (+12 %), boss fire 5.0;
+  - it does not: 71.7–72.5 s, boss fire 3.4–4.0.
+- Damage does not decouple the two, because the beam itself lengthens the
+  fight.
+- L1's 4.1 is the Breaker's pulse guns alone (no L1 MEDIUM beam fires at
+  reload ≥ 1,200), and a shorter or longer L1 fight raises it (effective
+  1.0: 5.2; effective 1.5 via a tier-1 hpPercent ≥ 92: 5.1 at 73.1 s).
+
+Owner options are in the VS65-62 report.

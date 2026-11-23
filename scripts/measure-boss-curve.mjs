@@ -24,9 +24,12 @@
 // The bots read the game's memory and press the joystick; they never write
 // memory. The cell's figures are the three replays' means (and their range).
 // The evidence names its inputs' SHA-256: the boss order, each boss's
-// modules, campaign.json's bossTiers and every level's bossDef - not the
-// levels' sectors, so a pacing change (M8 T5) does not stale the curve.
-// Comment keys ("_...") are not inputs.
+// modules, campaign.json's bossTiers, every level's bossDef and the sectors
+// its replays fly (the earliest start to the boss sector: their rows and
+// composition set the arrival state at the fight). VS65-62: M8 T2 left the
+// sectors out so a pacing change would not stale the curve; T5's trims then
+// moved six cells while VS65-52's curve still passed. A sector before the
+// earliest start is no input. Comment keys ("_...") are not inputs.
 // --run resumes: a session already measured on the same data (its route's
 // stamp, the shown boss's data) is kept; --fresh measures everything again.
 // --budget=S launches no session S seconds after the first (the batch's own
@@ -56,8 +59,8 @@ const data = (value) => Array.isArray(value) ? value.map(data)
 
 // The 12 cells' routes: the level's sectors as the build composes them
 // (campaign.json's openingSector in front - level 2's asteroid tutorial).
-export const CELLS = campaign().levels.map((entry) => {
-  const source = readJson(`assets/levels/${entry.source}`);
+function levelRoute(entry, read) {
+  const source = read(`assets/levels/${entry.source}`);
   const sectors = [...(entry.openingSector === undefined ? [] : [entry.openingSector]), ...source.sectors];
   const boss = sectors.length - 1;
   const capital = sectors.findIndex((s) => s.kind === "capital");
@@ -65,31 +68,47 @@ export const CELLS = campaign().levels.map((entry) => {
     throw new Error(`level ${entry.id}: no capital, SPACE ..., boss sequence to start the curve from`);
   }
   const starts = capital + 1 < boss - 1 ? [capital, capital + 1, boss - 1] : [capital - 1, capital, capital + 1];
-  return { level: entry.id, boss: entry.boss, tier: entry.tier, source: entry.source, starts };
+  return { level: entry.id, boss: entry.boss, tier: entry.tier, source: entry.source, starts, sectors };
+}
+export const CELLS = campaign().levels.map((entry) => {
+  const { sectors, ...cell } = levelRoute(entry, readJson);
+  return cell;
 });
+// The sectors a level's replays fly: from the earliest start through the boss sector.
+const flownSectors = (entry, read) => {
+  const route = levelRoute(entry, read);
+  return route.sectors.slice(route.starts[0]);
+};
 const routeName = (cell, start) => `campaign-start-${cell.level}-s${start}`;
 const OUT = path.join(root, "build", "boss-curve");
 
-// The curve's inputs: the order, each boss's data, the tiers, every level's bossDef.
-export function curveInputsHash() {
+// The curve's inputs: the order, each boss's data, the tiers, every level's
+// bossDef and flown sectors. `read` (a repository-relative JSON reader) lets
+// the test change one input in memory.
+export function curveInputsHash(read = readJson) {
   const hash = crypto.createHash("sha256");
   const add = (name, value) => hash.update(name).update(JSON.stringify(data(value)));
-  add("order.json", readJson("assets/graphics/boss-regions/order.json"));
+  add("order.json", read("assets/graphics/boss-regions/order.json"));
   for (const n of [1, 2, 3, 4]) {
-    add(`region-${n}/modules.json`, readJson(`assets/graphics/boss-regions/region-${n}/modules.json`));
+    add(`region-${n}/modules.json`, read(`assets/graphics/boss-regions/region-${n}/modules.json`));
   }
-  add("bossTiers", campaign().bossTiers);
-  for (const cell of CELLS) add(`${cell.source} bossDef`, readJson(`assets/levels/${cell.source}`).bossDef);
+  const levels = read("assets/levels/campaign.json");
+  add("bossTiers", levels.bossTiers);
+  for (const entry of levels.levels) {
+    add(`${entry.source} bossDef`, read(`assets/levels/${entry.source}`).bossDef);
+    add(`${entry.source} flown sectors`, flownSectors(entry, read));
+  }
   return hash.digest("hex");
 }
 
 // A route's stamp: the data its boss fight reads (the order, the shown boss's
-// draft, the tiers, the level's bossDef).
+// draft, the tiers, the level's bossDef and the sectors it flies).
 function routeStamp(cell, start) {
   const hash = crypto.createHash("sha256");
+  const entry = campaign().levels.find((e) => e.id === cell.level);
   for (const value of [readJson("assets/graphics/boss-regions/order.json"),
     readJson(`assets/graphics/boss-regions/region-${order()[BOSSES.indexOf(cell.boss)]}/modules.json`),
-    campaign().bossTiers, readJson(`assets/levels/${cell.source}`).bossDef]) {
+    campaign().bossTiers, readJson(`assets/levels/${cell.source}`).bossDef, flownSectors(entry, readJson)]) {
     hash.update(JSON.stringify(data(value)));
   }
   return hash.update(`${cell.level}:${start}`).digest("hex");

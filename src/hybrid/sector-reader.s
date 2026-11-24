@@ -400,7 +400,15 @@ sector_reader_publish_screen:
 ; ===========================================================================
 sector_reader_failure_screen:
         sta sr_status
-        jsr sector_reader_quiesce        ; the wire is done with either way
+        ; VS65-73 (owner fix F1): blank GTIA/PMG before drawing. The two
+        ; post-kill boss reads (720-, 724-) fail with GRACTL $03 and the ship's
+        ; GRAFP0 latched and reached here without sector_reader_blank: a
+        ; full-height P0 column beside the text. The wire needs nothing more:
+        ; every failure arrives from sector_reader_read_sectors, which has
+        ; already quiesced on both exits, or from a check or a missing-region
+        ; branch with no command since that quiesce. Same 3 bytes as the old
+        ; jsr sector_reader_quiesce, so no address and no record sector moves.
+        jsr sector_reader_blank          ; DMACTL, GRACTL, NMIEN, GRAF*, PMG = 0
 
         ; Replace the AI line with the two-word reason for this status.
         lda sr_status

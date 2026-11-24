@@ -7,6 +7,9 @@ import {bossGateMemory,atrSector,label,manifest,readBuild,runUntil} from './boss
 
 // Compare instructions exactly, resolving only the named reader references.
 // Baseline bytes, symbols and map range were captured from the 5053697 build.
+// VS65-73 (owner fix F1): the screen's first call now targets
+// sector_reader_blank, which blanks GTIA/PMG; the wire was already quiesced.
+const CURRENT_TARGET={sector_reader_quiesce:'sector_reader_blank'};
 test('mandatory content failures retain the 5053697 error-screen and FIRE implementation',()=>{
  const baseline=JSON.parse(fs.readFileSync(new URL('./fixtures/sector-reader-error-5053697.json',import.meta.url)));
  const start=label('reader','sector_reader_failure_screen'),end=label('reader','sector_reader_drain_ready');
@@ -16,7 +19,7 @@ test('mandatory content failures retain the 5053697 error-screen and FIRE implem
  assert.ok(map,'baseline map must identify the reader segment');
  assert.equal(actual.length,expected.length,'instruction sequence length');
  for(const {symbol,low,high} of baseline.relocations){
-  const current=label('reader',symbol),previous=baseline.labels[symbol];
+  const current=label('reader',CURRENT_TARGET[symbol]??symbol),previous=baseline.labels[symbol];
   assert.ok(previous>=parseInt(map[1],16)&&previous<=parseInt(map[2],16),symbol);
   assert.equal(expected[low]|expected[high]<<8,previous,`5053697 reference to ${symbol}`);
   assert.equal(actual[low]|actual[high]<<8,current,`current reference to ${symbol}`);

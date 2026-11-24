@@ -7,9 +7,11 @@
 // this pins the CODE PATH and the register state, not real-hardware timing.
 // Set VS65_71_EVIDENCE=<dir> to write the observations as JSON.
 //
-// The last two tests pin the CURRENT defect (GRACTL left at $03 on this
-// failure path). When the proposed fix lands they become stale expectations:
-// invert them to GRACTL $00 and GRAF* $00 rather than deleting them.
+// VS65-73 (owner fix F1): the two post-kill failure tests were inverted from
+// the VS65-71 defect pin (GRACTL left at $03) to the fixed state: the failure
+// screen blanks GTIA/PMG itself, so GRACTL, GRAF* and the PMG memory are zero.
+// The control (a silent drive at the summary art, read 600, which was always
+// clean) stays clean.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -55,7 +57,7 @@ class LoggingDrive extends Drive {
   }
 }
 
-function fixture(silent) {
+function fixture(silent, { start = "boss_completion" } = {}) {
   const entry = runBossEntry({ prepare: (m) => { m[0xa603] = 1; } });  // level 1
   assert.equal(entry.end, "main_loop");
   const m = entry.memory;
@@ -86,7 +88,8 @@ function fixture(silent) {
   });
   drive.cpu = cpu;
   const before = Object.fromEntries(Object.entries(PMG_REGISTERS).map(([k, a]) => [k, m[a]]));
-  cpu.pc = B("boss_completion"); cpu.sp = 0xf0;
+  cpu.pc = start === "boss_completion" ? B("boss_completion") : label("reader", start);
+  cpu.sp = 0xf0;
   const ends = {
     animation: D("death_loop"),
     failure: label("reader", "sector_reader_failure_screen"),
@@ -126,16 +129,34 @@ test("the boss kill reads the death boot (720-723) and death code (724-) while g
   assert.ok(f.commands.every((c) => c.command === "R" && c.device === "$31"));
 });
 
+// No player or missile can show: GTIA's own graphics latches are zero, the
+// player/missile DMA is off and so is GRACTL, and the PMG memory is clear.
+function assertCleanScreen(f) {
+  const s = f.screen.state;
+  assert.equal(s.DMACTL, "$22");
+  assert.equal(s.GRACTL, "$00");
+  assert.equal(s.NMIEN, "$00");
+  for (const r of ["GRAFP0", "GRAFP1", "GRAFP2", "GRAFP3", "GRAFM"]) assert.equal(s[r], "$00", r);
+  assert.deepEqual(f.screen.missileBytes, ["$00"]);
+  const players = [...new Set(f.m.slice(0x3c00, 0x4000))];
+  assert.deepEqual(players, [0], "player memory not clear");
+}
+
 for (const [name, sector] of [["death boot (first post-kill read)", 720], ["death code (second post-kill read)", 724]]) {
-  test(`a silent drive at the ${name} reaches the failure screen with the fight's PMG still latched`, () => {
+  test(`a silent drive at the ${name} reaches a failure screen with GTIA and PMG blanked`, () => {
     const f = fixture(new Set([sector]));
     assert.equal(f.end, "failure");
     record(`silent-${sector}`, { end: f.end, commands: f.commands, screen: f.screen });
-    // The reader's screen turns PMG DMA off (DMACTL $22) but never writes
-    // GRACTL, GRAF*, SIZEM or HPOS*: GTIA keeps showing its last GRAF bytes
-    // on every line, a full-height column.
-    assert.equal(f.screen.state.DMACTL, "$22");
-    assert.equal(f.screen.state.GRACTL, "$03");
-    assert.ok(!f.screen.written.some((w) => /^\$D0(0[0-9A-F]|1[01D])=/.test(w)), f.screen.written.join(" "));
+    assert.equal(f.commands.at(-1).sector, sector);
+    assert.ok(f.screen.written.includes("$D01D=$00"), f.screen.written.join(" "));
+    assertCleanScreen(f);
   });
 }
+
+test("control: a silent drive at the summary art (read 600) after the level's end shows a clean failure screen", () => {
+  const f = fixture(new Set([600]), { start: "sector_reader_level_end" });
+  assert.equal(f.end, "failure");
+  record("silent-600", { end: f.end, commands: f.commands, screen: f.screen });
+  assert.equal(f.commands.at(-1).sector, 600);
+  assertCleanScreen(f);
+});

@@ -1374,22 +1374,22 @@ boss_rebuild_module:
     inx
     bne @candidate
 @listed:
-    stx boss_candidate_count
+    ; The list stays fixed through this rebuild. Patch the loop's immediate
+    ; bound here, before any column reads it.
+    stx boss_candidate_limit
     ldx boss_col_start
 @column:
     lda boss_column_map,x
     cmp boss_dead
     bne @keep
-    txa
     ldy #$00
 @try:
-    cpy boss_candidate_count
+    cpy #$00
     beq @base
     sty boss_tmp
-    pha
     lda boss_candidates,y
     tay
-    pla
+    txa                                 ; X already holds the column across every candidate
     cmp boss_mx,y
     bcc @not
     cmp boss_mxe,y
@@ -1411,6 +1411,8 @@ boss_rebuild_module:
     cpx boss_col_end
     bne @column
     rts
+    .res 3, $EA                         ; keep the following boss kernel addresses fixed
+boss_candidate_limit = @try + 1
 
 ; ===========================================================================
 ; SECTOR_COMPLETION, late in every frame: once the chain and its hold are
@@ -1812,7 +1814,7 @@ boss_cavity_left:   .res 1      ; a gone draw's rows still inside the hull
 boss_hit_result:    .res 1
 boss_dead:          .res 1
 boss_col_start:     .res 1
-boss_candidate_count: .res 1
+                       .res 1          ; former candidate count; preserve scratch placement
 boss_frame_heavy:   .res 1
 boss_head_region:   .res 1      ; S5-1: the region the head read, for its check
 boss_column:        .res 1      ; the band column boss_cell_at reads

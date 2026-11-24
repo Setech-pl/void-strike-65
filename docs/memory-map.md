@@ -414,8 +414,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$B750-$B7A7` | 88 B | segment | `HYBRID_C_WINDOW_LOOK` — M3-H admission-only Heavy look colour policy | `resident` | build/encounter-director.map |
 | `$B7A8-$B8FF` | 344 B | reserved | free tail of `HYBRID_C_WINDOW_RAM` | `resident` | cfg/encounter-director.cfg |
 | `$B900-$BBFF` | 768 B | slot | the VOID LANCE run (M6, decision BD 6): the window's unclaimed tail from $BBFF down, read at every boss entry after slot E, the boss sector only; run `boss-lance` (6 sectors, 712-717); the build fails when the window's record reaches it | `overlay` | manifest `boss.lance`, scripts/lance-layout.mjs |
-| `$B900-$BBF5` | 758 B | segment | `LANCE_CODE` — the VOID LANCE (M6): the tick (the meter, the readiness indicator - the ship green, its charge ramp - and its cue, the target under the ship, the reticle on P1 while a lance is ready - the crosshair over a target, the hollow mark over none - the charge's axis rule (journal §BL 4), the torpedo's flight - the hull on P1, the exhaust on P2, both homing - and its discharge on channel 3, the kill through boss_hit or the miss that keeps the lance, journal §BL 5) and its C policy (src/c/lance.c); read at every boss entry after slot E into the window's unclaimed tail from $BBFF down, the boss sector only | `overlay` | build/boss.map |
-| `$BBF6-$BBFA` | 5 B | segment | `LANCE_BSS` — the VOID LANCE's C state (the meter, the charge, the gesture, the target bit), inside the run: read as zeros at every boss entry - the meter resets (the rest of its state: LANCE_ZP) | `overlay` | build/boss.map |
+| `$B900-$BBFA` | 763 B | segment | `LANCE_CODE` — the VOID LANCE (M6): the tick (the meter, the readiness indicator - the ship green, its charge ramp - and its cue, the target under the ship, the reticle on P1 while a lance is ready - the crosshair over a target, the hollow mark over none - the charge's axis rule (journal §BL 4), the torpedo's flight - the hull on P1, the exhaust on P2, both homing - and its discharge on channel 3, the kill through boss_hit or the miss that keeps the lance, journal §BL 5) and its C policy (src/c/lance.c); read at every boss entry after slot E into the window's unclaimed tail from $BBFF down, the boss sector only | `overlay` | build/boss.map |
+| `$BBFB-$BBFF` | 5 B | segment | `LANCE_BSS` — the VOID LANCE's C state (the meter, the charge, the gesture, the target bit), inside the run: read as zeros at every boss entry - the meter resets (the rest of its state: LANCE_ZP) | `overlay` | build/boss.map |
 | `$BC00-$BC14` | 21 B | segment | `READER_BSS` — sector reader state | `resident` | build/sector-reader.map |
 | `$BC15-$BC19` | 5 B | reserved | free tail of `READER_BSS_RAM` | `resident` | cfg/sector-reader.cfg |
 | `$BC1A-$BC1F` | 6 B | guard | `HYBRID_C_WINDOW_GUARD` / `READER_GUARD`: reserved, no segment | `resident` | cfg/encounter-director.cfg, cfg/sector-reader.cfg |
@@ -869,24 +869,24 @@ By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and 
 
 By topic: unclassified 74%, display, PMG and raster 17%, player, input and weapons 6%, music and audio 2%, frontend and HUD 1%, boot, loader and transport 1%.
 
-#### `LANCE_CODE` `$B900-$BBF5`, 758 B (build/boss.map)
+#### `LANCE_CODE` `$B900-$BBFA`, 763 B (build/boss.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `lance_aim` | `$B948` | 218 B | 28.8% | unclassified |
-| (unlabelled head of boss-lance-c.o) | `$BB54` | 162 B | 21.4% | unclassified |
-| `torpedo_flight` | `$BA28` | 97 B | 12.8% | Light enemies |
-| `torpedo_arrive` | `$BAA8` | 72 B | 9.5% | unclassified |
+| `lance_aim` | `$B948` | 218 B | 28.6% | unclassified |
+| (unlabelled head of boss-lance-c.o) | `$BB59` | 162 B | 21.2% | unclassified |
+| `torpedo_flight` | `$BA28` | 97 B | 12.7% | Light enemies |
+| `torpedo_arrive` | `$BAA8` | 77 B | 10.1% | unclassified |
 | `lance_meter` | `$B916` | 50 B | 6.6% | unclassified |
-| `lance_indicate` | `$BAF0` | 44 B | 5.8% | unclassified |
+| `lance_indicate` | `$BAF5` | 44 B | 5.8% | unclassified |
 | `lance_tick` | `$B900` | 22 B | 2.9% | unclassified |
 | `torpedo_clear_p2` | `$BA89` | 16 B | 2.1% | unclassified |
 | `torpedo_clear_p1` | `$BA99` | 15 B | 2.0% | unclassified |
-| `lance_centre` | `$BB1C` | 15 B | 2.0% | unclassified |
-| `boss_cell_at` | `$BB2B` | 14 B | 1.8% | unclassified |
-| `lance_sound` | `$BB39` | 11 B | 1.5% | music and audio |
-| `lance_shape` | `$BB44` | 8 B | 1.1% | unclassified |
-| `lance_ramp` | `$BB4C` | 8 B | 1.1% | unclassified |
+| `lance_centre` | `$BB21` | 15 B | 2.0% | unclassified |
+| `boss_cell_at` | `$BB30` | 14 B | 1.8% | unclassified |
+| `lance_sound` | `$BB3E` | 11 B | 1.4% | music and audio |
+| `lance_shape` | `$BB49` | 8 B | 1.0% | unclassified |
+| `lance_ramp` | `$BB51` | 8 B | 1.0% | unclassified |
 | 1 smaller item | — | 6 B | 0.8% | — |
 
 By topic: unclassified 86%, Light enemies 13%, music and audio 1%.
@@ -1353,7 +1353,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `BOSS_C_CODE` | 1,317 B | placement name | — | unclassified (90%) | not judged |
 | `BOSS_D_CODE` | 1,685 B | placement name | — | unclassified (84%) | not judged |
 | `BOSS_CODE` | 1,965 B | placement name | — | unclassified (74%) | not judged |
-| `LANCE_CODE` | 758 B | placement name | — | unclassified (86%) | not judged |
+| `LANCE_CODE` | 763 B | placement name | — | unclassified (86%) | not judged |
 | `CONTENT_CODE` | 1,848 B | placement name | — | unclassified (68%) | not judged |
 | `HYBRID_C_ARENA` | 644 B | placement name | — | Heavy, Raider and Interceptor (89%) | not judged |
 | `HYBRID_C_EXT` | 702 B | placement name | — | Light enemies (57%) | not judged |
@@ -1589,7 +1589,7 @@ Design notes; the generated block above has every range. Plan §5.12.
     down: the tick, the meter's and the charge's C policy, the readiness
     indicator, the aim and the marks, the axis rule, the torpedo's flight,
     arrival and kill, the ordinary fire's hold after a launch and (since the
-    owner's smoke of `e76ddee`) slot A's `boss_cell_at`: 758 B,
+    owner's smoke of `e76ddee`) slot A's `boss_cell_at`: 763 B,
     and the C policy's 5 B of BSS read as zeros - the meter resets at every
     entry (manifest `boss.lance`). Stage
     1's run was `$BA80-$BBFF` (384 B), §BG's `$BA00-$BBFF`, §BH's

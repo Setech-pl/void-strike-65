@@ -468,14 +468,20 @@ torpedo_clear_p1:
 ; rows, the ready cue; the owner's pick after the smoke of e8d9488: the
 ; spindle's 24 rows and the reticle's 8 on one frame went over 8,500).
 torpedo_arrive:
-    lda lance_head
-    ldx #(TORPEDO_HULL - 1)
-    jsr torpedo_clear_p1
-    lda lance_head
-    clc
-    adc #TORPEDO_HULL
-    ldx #(TORPEDO_FLAME_LONG - 1)
-    jsr torpedo_clear_p2                ; X = 0
+    ldy lance_head
+    lda #$00
+    ; Clear the exhaust rows beyond the paired span, then clear one row
+    ; in each plane per iteration. Y is the hull's current PMG line.
+    .repeat TORPEDO_FLAME_LONG - TORPEDO_HULL, R
+        sta LANCE_P2 + 2 * TORPEDO_HULL + R,y
+    .endrepeat
+    ldx #TORPEDO_HULL
+@clear:
+    sta LANCE_P1,y
+    sta LANCE_P2 + TORPEDO_HULL,y
+    iny
+    dex
+    bne @clear                          ; X = 0 on a miss
     ldy _lance_module
     cpy #BOSS_MAX_MODULES
     bcs @missed

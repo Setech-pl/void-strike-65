@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-23 (VS65-66 M8 boss re-tune on `feat/m8-boss-retune-final-2`)
+Last update: 2026-11-24 (VS65-73 loader failure screen blank on `fix/vs65-73-failure-screen-blank`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,19 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Loader failure screen blank (VS65-73, owner fix F1) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-73-failure-screen-blank`. `sector_reader_failure_screen` now
+calls `sector_reader_blank` (DMACTL, GRACTL, NMIEN, GRAF* and PMG memory to 0)
+in place of its redundant `sector_reader_quiesce`, so a failed post-kill boss
+read (720-, 724-) no longer shows the ship's P0 as a full-height column beside
+`DISK READ FAILED`. Same 3 bytes: reader 1,528 raw, packed 1,379 -> 1,384 of
+the 11-sector record's 1,387; 212 sectors; no address moves; no gameplay
+cycle. Reads, retries and NMIEN during the reads are unchanged (F2 not
+approved). Play ATRs under `~/Projects/cache/vs65/VS65-73/`. **NEXT TASK:
+owner smoke (drive off -> START GAME -> clean NO DRIVE; three boss kills per
+ATR).**
 
 ### M8 boss re-tune (VS65-66) — OWNER-SMOKE CANDIDATE
 

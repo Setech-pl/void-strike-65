@@ -6,7 +6,8 @@ export async function buildBossDeath({ root, build, runTool, compileC, imports, 
   const base = "/project/build/boss-death";
   const pins = `DEATH_LIGHT_STATE = $${lightState.toString(16)}\n` + ["boss_ring_timer", "boss_ring_restore", "boss_queue_draw", "laser_hostile_shots", "boss_head_region", "boss_shown_pos",
     "boss_band_last_operand", "_boss_n", "boss_mx", "boss_mxe", "boss_mflash_timer", "boss_mflash_off"]
-    .map(n => `${n} = $${labels.get(n).toString(16)}`).join("\n") + "\n";
+    .map(n => `${n} = $${labels.get(n).toString(16)}`).join("\n") + "\n" +
+    "DEATH_SPARK_LEFT = $53E0\nDEATH_SPARK_RIGHT = DEATH_SPARK_LEFT + 10\n";
   const palettes = `palettes:\n${regions.map(r => "    .byte " + Array.from({length:8}, (_,i) =>
     r.rowPalette.rows[Math.min(i,r.bandShownRows-1)]).flat().join(",")).join("\n")}\n` +
     `shot_codes:\n    .byte ${regions.map(r=>r.shotCode).join(",")}\n` +

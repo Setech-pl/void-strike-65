@@ -188,6 +188,7 @@ extern uint8_t wave_path[20];
 #define ROSTER_SHAPE_RAIDER      0u
 #define ROSTER_SHAPE_BOMBER      2u
 #define HULL_COLOUR_RAIDER       0x44u
+#define BROADSIDE_WARNING_COLOUR 0x1cu
 /* 4.5d identity: the Bomber leaves the Raider's red family, and its luminance
  * is its remaining HP: the hull visibly darkens as it is worn down, which is
  * also the non-lethal Heavy hit feedback STATUS lists as a gap. No new
@@ -759,7 +760,7 @@ void lifecycle_c_init(void)
     heavy_wave_flags = 0u;
     ENEMY_ARCHETYPE = ROSTER_SHAPE_RAIDER;
     heavy_archetype_offset = HEAVY_OFFSET_RAIDER;
-    heavy_hull_colour = HULL_COLOUR_RAIDER;
+    heavy_hull_colour = BROADSIDE_WARNING_COLOUR;
     heavy_publish_profile();
 }
 
@@ -1185,9 +1186,9 @@ uint8_t enemy_c_apply_pending_damage(void)
 void enemy_c_recycle(void)
 {
     ENEMY_ACTIVE = ENEMY_INACTIVE;
-    /* With no Heavy on screen P1/P2 colour only the capital broadside missiles
-     * M1/M2 (PRIOR 0): give them back the Raider faction colour. */
-    heavy_hull_colour = HULL_COLOUR_RAIDER;
+    /* Empty P1/P2 lend their registers to capital's M1/M2 (PRIOR 0).
+     * Heavy admission publishes a hull colour before drawing either player. */
+    heavy_hull_colour = BROADSIDE_WARNING_COLOUR;
     /* Roadmap 4.6 step 2: nothing is armed here any more. A swarm follows a
      * Heavy formation because the LEVEL authored a Light wave on the next row,
      * not because a recycle poked a measurement counter. The

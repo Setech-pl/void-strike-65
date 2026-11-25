@@ -455,8 +455,8 @@ _asm_director_can_allocate:
     rts
 
 ; Heavy formation lifecycle veneers (roadmap 4.5c). C selects the formation
-; and its hull colour; ASM writes GTIA. At recycle C restores the Raider
-; colour, which P1/P2 lend to the capital broadside missiles M1/M2 (PRIOR 0).
+; and its hull colour; ASM writes GTIA. At recycle the empty Heavy players
+; lend their palette registers to the capital broadside missiles M1/M2.
 enemy_recycle:
     jsr _enemy_c_recycle
     jmp heavy_publish_hull_colour

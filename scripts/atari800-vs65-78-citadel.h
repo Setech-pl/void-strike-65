@@ -38,7 +38,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a, unsigned x, unsigned y, uns
     static int initialized, mode, installed, first_tick, first_lit, stage, snap;
     static unsigned prep, compose, compose_end, backup, fail, wait, operand, arm, reason;
     static unsigned read_run, runs, wrong, death_timer, pause_loop, hit, hit_module, option_poll, blank_done;
-    static unsigned fail_host, failure_status, source_pc, previous_pc, install_host, last_raster = ~0u;
+    static unsigned fail_host, failure_status, failures, source_pc, previous_pc, install_host, last_raster = ~0u;
     static unsigned colour_stage, fixture_host, colour_mark, blink;
     static uint64_t compose_clock;
     static FILE *out;
@@ -87,24 +87,27 @@ static void DFTrace_Observe(unsigned pc, unsigned a, unsigned x, unsigned y, uns
             stage = 1;
         }
         if (stage == 1 && pc == wrong) fprintf(out, "{\"event\":\"wrong-disk-branch\",\"host\":%u}\n", host);
-        if (stage == 1 && pc == fail) {
+        if ((stage == 1 || stage == 4) && pc == fail) {
             failure_status = a; fail_host = host; source_pc = previous_pc;
+            failures++;
             stage = 2;
-            fprintf(out, "{\"event\":\"failure\",\"host\":%u,\"status\":%u,\"callerPc\":%u}\n",
-                host, failure_status, source_pc);
+            fprintf(out, "{\"event\":\"failure\",\"host\":%u,\"status\":%u,\"callerPc\":%u,\"sp\":%u}\n",
+                host, failure_status, source_pc, s);
         }
         if (stage == 2 && pc == blank_done)
             fprintf(out, "{\"event\":\"blank-complete\",\"dma\":%u,\"gractl\":%u,\"nmien\":%u,\"grafp0\":%u}\n",
                 ANTIC_DMACTL, GTIA_GRACTL, ANTIC_NMIEN, GTIA_GRAFP0);
         if (stage == 2 && pc == wait) stage = 3;
         if (stage == 3 && host == fail_host + 50u && ANTIC_ypos >= 250) {
-            vs78_picture(out, "failure-screen");
+            vs78_picture(out, failures == 1u ? "failure-screen" : "retry-screen");
             fprintf(out, "{\"event\":\"failure-reason\",\"text\":\"%.*s\"}\n", 10,
                 (const char *)&MEMORY_mem[reason]);
-            exit(0);
+            if (mode != 6 || failures == 2u) exit(0);
+            stage = 4;
         }
+        if (stage >= 2) GTIA_TRIG[0] = (UBYTE)(stage != 4 || host < fail_host + 53u);
         previous_pc = pc;
-        if (stage >= 2) return; /* leave FIRE released on the failure screen */
+        if (stage >= 2) return; /* keep the ordinary bot out of the FIRE retry */
     }
 
     if (pc == prep && !installed && host > 400u

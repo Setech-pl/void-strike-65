@@ -32,6 +32,9 @@ function assertFailureScreen(cpu, memory) {
   assert.ok(memory.subarray(0x3b00, 0x4000).every((byte) => byte === 0));
   runUntil(cpu, { waitForFire });
   assert.deepEqual([dma, gractl, nmien, grafp0].map((address) => memory[address]), [0x22, 0, 0, 0]);
+  const reason = reader("failure_reason_slot");
+  assert.equal(Buffer.from(memory.subarray(reason, reason + 10)).toString(),
+    { 1: "NO DRIVE  ", 4: "WRONG DISK" }[status]);
   return status;
 }
 
@@ -44,21 +47,22 @@ test("F1 START GAME with a silent drive blanks the graphics and leaves the failu
   assert.equal(assertFailureScreen(cpu, memory), 1);
 });
 
-function failFrontendReload() {
+test("F1 frontend menu reload preserves the silent drive status on initial load and FIRE retry", () => {
   const memory = bossGateMemory();
-  const cpu = cpuOver(new SilentDrive({}), memory);
-  cpu.pc = main("enter_frontend_state");
-  cpu.a = 1;
+  const drive = new SilentDrive({});
+  const cpu = cpuOver(drive, memory);
+  cpu.pc = main("enter_main_menu");
   cpu.sp = 0xf0;
-  return assertFailureScreen(cpu, memory);
-}
+  cpu.push(0x12);
+  cpu.push(0x34);
+  assert.equal(assertFailureScreen(cpu, memory), 1);
+  assert.equal(cpu.sp, 0xee); // only the failure screen's JSR to waitForFire
 
-test("F1 frontend menu reload blanks graphics on a silent drive", failFrontendReload);
-
-test("F1 frontend menu reload preserves the silent drive status",
-  { todo: "VS65-78: the stack discard clobbers A on the way to the failure screen" }, () => {
-    assert.equal(failFrontendReload(), 1);
-  });
+  const released = drive.frames;
+  drive.trig = (frame) => frame <= released + 1;
+  assert.equal(assertFailureScreen(cpu, memory), 1);
+  assert.equal(cpu.sp, 0xee);
+});
 
 test("F1 boss wrong-disk guard blanks graphics without waiting for a drive", () => {
   const { cpu, memory, end } = runBossEntry();

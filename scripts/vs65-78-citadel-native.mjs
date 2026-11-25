@@ -91,3 +91,19 @@ const expected = {
   colours: ["lance-ready", "damage-flash", "shield", "respawn-blink", "boss-hit-flash", "win-break-up"],
 }[mode] ?? ["failure", "blank-complete", "failure-screen", "failure-reason"];
 for (const name of expected) assert.ok(events.some(({ event }) => event === name), `${mode}: missing ${name}`);
+
+if (expected.includes("failure-reason")) {
+  const named = (name) => events.filter(({ event }) => event === name);
+  const wrongImage = mode.endsWith("-wrong-image");
+  const count = mode === "frontend-no-device" ? 2 : 1;
+  const failures = named("failure");
+  assert.deepEqual(failures.map(({ status }) => status), Array(count).fill(wrongImage ? 4 : 1));
+  if (count === 2) assert.equal(failures[0].sp, failures[1].sp, "frontend retry stack");
+  assert.deepEqual(named("failure-reason").map(({ text }) => text),
+    Array(count).fill(wrongImage ? "WRONG DISK" : "NO DRIVE  "));
+  assert.deepEqual(named("blank-complete").map(({ dma, gractl, nmien, grafp0 }) => [dma, gractl, nmien, grafp0]),
+    Array(count).fill([0, 0, 0, 0]));
+  for (const { dma, gractl, nmien } of [...named("failure-screen"), ...named("retry-screen")]) {
+    assert.deepEqual([dma, gractl, nmien], [0x22, 0, 0]);
+  }
+}

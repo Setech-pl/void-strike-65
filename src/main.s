@@ -2077,9 +2077,10 @@ enter_frontend_state:
     jsr wait_frame_start
     lda #$22                    ; normal playfield; frontend uses no PMG DMA
     ldx game_state
-    cpx #STATE_OPTIONS
+    .assert STATE_MAIN_MENU = 1 .and STATE_OPTIONS = 2, error, "frontend footer state order"
+    dex                         ; STATE_MAIN_MENU
     beq @footer_dli
-    cpx #STATE_MAIN_MENU
+    dex                         ; STATE_OPTIONS
     bne :+
 @footer_dli:
     lda #$80                    ; one DLI switches the ANTIC 2 hint palette
@@ -2091,8 +2092,10 @@ enter_frontend_state:
 @read_failed:
     ; The failure screen abandons this frontend call and retries via quit.
     ; Drop our caller's return address so each FIRE retry keeps the same SP.
+    tax
     pla
     pla
+    txa
     jmp SECTOR_READER_FAILURE_SCREEN
 frontend_menu_ready = @ready
 

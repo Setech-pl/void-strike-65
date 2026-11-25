@@ -4431,9 +4431,17 @@ gravity_render_prepare:
     lda #>boss_citadel_ring_violet
     sta boss_ring_colpf3_load + 1
     lda #0
-    .repeat 8, row
-        sta GRAVITY_GLYPH_ADDR + row
-    .endrepeat
+    ; The banner cleared the whole ring with DMA off. Discard pre-banner
+    ; backing records before claiming its cells. Live effects can republish
+    ; later, capturing the new beam as their backing.
+    sta EFFECT_RENDERED_MASK
+    sta ENTITY_SCREEN_HI
+    sta ENTITY_RENDERED_MASK
+    ldx #7
+@glyph:
+    sta GRAVITY_GLYPH_ADDR,x
+    dex
+    bpl @glyph
     ldx #GRAVITY_BAND_ROWS
     ldy #GRAVITY_COLUMN
 @row:
@@ -4441,11 +4449,8 @@ gravity_render_prepare:
     sta dst_ptr
     lda PLAYFIELD_ROW_HI,x
     sta dst_ptr+1
-    lda (dst_ptr),y
-    bne @next
     lda #GRAVITY_SCREEN_CODE
     sta (dst_ptr),y
-@next:
     inx
     cpx #RING_ROWS
     bcc @row
@@ -4457,6 +4462,7 @@ gravity_render_prepare:
     lda #$4C
     sta boss_m0_publish
     rts
+    .res 11,$EA                         ; keep the DLI publisher's placement
 
 ; Phase 0 is above the boss band, before ANTIC fetches any affected row.
 ; The previous visibility lives in the glyph itself. $D7 = violet / white /

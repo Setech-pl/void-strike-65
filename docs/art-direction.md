@@ -15,7 +15,9 @@ official affiliation or endorsement.
   survives where it is actually visible — the broadside missile `M3` and the
   player explosion inside a capital sector.
 - Hostile machinery uses dark metal and its **region's hue** (critic round 0
-  row 9, owner decision 2026-11-22, option (a); `OWNER-SMOKE CANDIDATE`): one
+  row 9, owner decision 2026-11-22, option (a); `OWNER-SMOKE CANDIDATE`; in the
+  Citadel fight the ring's `COLPF3` is forced to violet `$6A` by the owner's
+  decision of 2026-11-25, which overrides row 9 there): one
   hue per region - R1 Breaker (levels 1-3) rose-red `$3A`, R2 Citadel (4-6)
   violet `$6A`, R3 Spine (7-9) teal `$9A`, R4 Bastion (10-12) olive `$EA`. The
   level's heavy-look colour byte carries it; every non-Bomber Heavy (plain and

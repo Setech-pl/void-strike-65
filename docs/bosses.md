@@ -180,9 +180,14 @@ screen, the whole ship in view, with a black void core at its centre.
 | Core | 1 | 29 | 99 |
 | Armour plate | 4 | 11 | 20-30 |
 
-<img src="media/bosses/citadel-gravity.png" width="640" alt="The Void Citadel with the white gravity column hanging from its core down toward the fighter">
+> The gravity column is a still beam with a white core and violet edges
+> (owner decision 2026-11-25, beam variant A). The two images below were
+> captured before that change and show the earlier white S-wave; they are
+> regenerated with the next media refresh.
 
-<img src="media/bosses/citadel-gravity-well.gif" width="640" alt="Eight seconds of the fight: the gravity column waves under the core, the fighter is pulled toward it, the column flares and gives way to the core's beam">
+<img src="media/bosses/citadel-gravity.png" width="640" alt="The Void Citadel with the white gravity column hanging from its core down toward the fighter (earlier look)">
+
+<img src="media/bosses/citadel-gravity-well.gif" width="640" alt="Eight seconds of the fight (earlier look): the gravity column waves under the core, the fighter is pulled toward it, the column flares and gives way to the core's beam">
 
 *The destruction:*
 

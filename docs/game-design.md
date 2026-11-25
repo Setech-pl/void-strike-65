@@ -753,12 +753,15 @@ section "Decyzje literowe 2026-09-20".
   either spire stands the player's ship is pulled sideways - 2 colour clocks
   every 4 frames (G2), a quarter of its own speed, so it can always hold or
   move away - towards the well's **axis**, and the core pulses (it dims for 3
-  frames every 16). The axis is shown by a **gravity column**: a white S-wave
-  under the core, from the boss down the playfield (missile M0, the ship's
-  white, flashing with the ship - never a laser's colour; P1 / P2 stay free
-  for the M6 VOID LANCE reticle; back on M0 by the owner's decision of
-  2026-11-22, critic round 0 row 7, after M3 in the capsule gold from
-  2026-10-23). **The axis is danger, not a refuge** (owner answer 4): the
+  frames every 16). The axis is shown by a **gravity column**: a still
+  beam under the core, from the boss's band down the playfield, drawn on the
+  character layer - one ANTIC 4 glyph per row (a 4-pixel white core with 2-pixel
+  violet edges, `COLPF0` and `COLPF3`), not a missile, so it no longer
+  flashes with the ship and P0-P3 / M0-M3 all stay free (the M6 VOID LANCE reticle
+  keeps P1 / P2). The ship passes in front of it (`PRIOR` 1 while it is lit).
+  Owner decision of 2026-11-25 (Citadel beam variant A), which supersedes
+  the M0-in-the-ship's-white choice of 2026-11-22 (critic round 0 row 7) and
+  the M3 in the capsule gold of 2026-10-23. **The axis is danger, not a refuge** (owner answer 4): the
   core fires its own beam down the column from its lens - the column flares
   in the beam's warning and gives way to the beam - and the lens cannot be
   hurt while a spire stands; two narrow laser cannons hug the core on both

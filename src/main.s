@@ -2068,19 +2068,18 @@ enter_frontend_state:
     bne :+
     jsr music_start_menu
 :
+    .assert FRONTEND_DEFAULT_SELECTION = 0, error, "frontend reset shares the default and input latch value"
     lda #FRONTEND_DEFAULT_SELECTION
     sta frontend_selection
-    lda #$00
     sta frontend_input_armed
     jsr select_frontend_display
     jsr render_frontend_state
     jsr wait_frame_start
     lda #$22                    ; normal playfield; frontend uses no PMG DMA
     ldx game_state
-    .assert STATE_MAIN_MENU = 1 .and STATE_OPTIONS = 2, error, "frontend footer state order"
-    dex                         ; STATE_MAIN_MENU
+    cpx #STATE_OPTIONS
     beq @footer_dli
-    dex                         ; STATE_OPTIONS
+    cpx #STATE_MAIN_MENU
     bne :+
 @footer_dli:
     lda #$80                    ; one DLI switches the ANTIC 2 hint palette

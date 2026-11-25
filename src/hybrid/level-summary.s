@@ -3,10 +3,9 @@
 ; ============================================================================
 ;
 ; docs/plans/m5-loading-boss.md §4.8, owner decisions 26-28, answers Q13-Q17.
-; ITS OWN LINK, run at $0500-$06FF: the boot splash's RAM, free once the
-; splash hold ends, read from the disk once per session by the sector reader
-; (overlay directory entry 8) and resident from then on. RESET is a cold start,
-; so nothing here can outlive the session that read it.
+; ITS OWN LINK, run at $0500-$0BFF, overlapping the retired boot splash.
+; The sector reader loads it once per session (overlay directory entry 8).
+; RESET is a cold start, so nothing here outlives the session that read it.
 ;
 ; The screen replaces the level loading screen at both transitions:
 ;   START GAME (Q17): the title, the level's best and an empty panel, while the
@@ -49,6 +48,7 @@ BUDGET_COMPLETE = 200
 ; after the device's ACK. 188 PAL lines ~ 12.1 ms.
 WRITE_DATA_DELAY_LINES = 188
 
+VDSLST  = $0200
 COLPF0  = $D016
 COLPF1  = $D017
 COLPF2  = $D018
@@ -99,6 +99,12 @@ RECORD_LEVELS    = 64
 RECORD_LAST_LEVEL = 12
 
 VALUE_FIELD      = SUMMARY_VALUE_END - 4      ; a five-cell right-aligned field
+
+; Arithmetic runs between record rendering and reader activity. Neither
+; pointer has a live value across these calls.
+summary_number = frontend_data_ptr
+summary_digit  = sr_dst
+summary_seen   = sr_dst+1
 
 .segment "LEVEL_SUMMARY"
 
@@ -203,6 +209,8 @@ summary_level_end:
         jsr summary_bonus
         jsr summary_prepare
         jsr summary_draw_stats
+        lda #$02
+        sta summary_animation_mode
         lda #<summary_display_list
         ldx #>summary_display_list
         jsr summary_publish
@@ -211,7 +219,32 @@ summary_level_end:
         jsr summary_read_record
         jsr summary_update_record
         jsr summary_draw_best
-        ; fall through: the minimum, then FIRE
+        ; The reader is idle now. Keep this vector out of all SIO polling.
+        lda #<summary_dli
+        sta VDSLST
+        lda #>summary_dli
+        sta VDSLST+1
+        lda #$80
+        sta NMIEN
+@minimum:
+        lda SUMMARY_FRAMES
+        cmp #SUMMARY_MINIMUM_FRAMES
+        bcs @ready
+        jsr summary_frame
+        jmp @minimum
+@ready:
+        bit _campaign_next
+        bmi @fire
+        ; The ready prompt replaces the animation. Use ANTIC blank DMA
+        ; for its preceding row so its DLI needs no WSYNC.
+        lda #$F0
+        sta summary_animation_mode
+@fire:
+        jsr summary_ready
+        lda #0
+        sta NMIEN
+        sta COLPF2
+        rts
 
 ; ---------------------------------------------------------------------------
 ; Q15: up for at least SUMMARY_MINIMUM_FRAMES, and FIRE only once the reads are
@@ -221,10 +254,10 @@ summary_level_end:
 summary_wait:
         lda SUMMARY_FRAMES
         cmp #SUMMARY_MINIMUM_FRAMES
-        bcs @ready
+        bcs summary_ready
         jsr summary_frame
         jmp summary_wait
-@ready:
+summary_ready:
         ldx #39
         lda #$00
 @clear:
@@ -383,21 +416,19 @@ summary_draw_best:
 ; A = row: dst_ptr = the row's first cell.
 summary_row:
         tax
-        lda #<SUMMARY_SCREEN
-        sta dst_ptr
         lda #>SUMMARY_SCREEN
         sta dst_ptr+1
+        lda #<SUMMARY_SCREEN
 @row:
         dex
         bmi @done
-        lda dst_ptr
         clc
         adc #40
-        sta dst_ptr
         bcc @row
         inc dst_ptr+1
         bne @row
 @done:
+        sta dst_ptr
         rts
 
 ; A/X = lo/hi: five right-aligned digits from (dst_ptr),Y, leading zeros blank.
@@ -661,14 +692,8 @@ summary_write_save:
         lda #>SAVE_RECORD_SECTOR
         sta sr_sector_hi
         ; The frame's carry wrap-around checksum, after the 128 data bytes.
-        ldy #$00
-        tya
-        clc
-@sum:
-        adc RECORD,y
-        adc #$00
-        iny
-        bpl @sum
+        ldy #0
+        jsr summary_fold
         sta RECORD,y                    ; Y = 128
         jsr sector_reader_pokey_setup
         lda #SIO_CMD_PUT
@@ -769,6 +794,7 @@ summary_record_slot:
 ; A = the carry wrap-around sum of RECORD+4 .. RECORD+127.
 summary_checksum:
         ldy #4
+summary_fold:
         lda #$00
         clc
 @sum:
@@ -782,61 +808,57 @@ summary_checksum:
 ; The arithmetic (decision 28).
 ; ---------------------------------------------------------------------------
 ; summary_percent = hits * 100 / shots, whole, at most 100; 0 without a shot.
-; Bresenham: after k additions of the hits, acc = k*hits - n*shots in
-; [0, shots), so n is floor(k * hits / shots); hits <= shots keeps one
-; subtraction per step and the sum inside 17 bits.
+; Start at shots - 1 and subtract hits 100 times. Each borrow counts
+; one percent and wraps the distance by adding shots back.
 summary_accuracy:
         lda #$00
         sta summary_percent
+        lda STATS_SHOTS
+        sec
+        sbc #1
         sta summary_number
+        lda STATS_SHOTS+1
+        sbc #0
+        bcc @done                       ; no shots
         sta summary_number+1
-        lda STATS_SHOTS
-        ora STATS_SHOTS+1
-        beq @done
-        lda STATS_HITS
-        sta summary_hits
-        lda STATS_HITS+1
-        sta summary_hits+1
-        lda STATS_SHOTS
+        lda summary_number
         cmp STATS_HITS
-        lda STATS_SHOTS+1
+        lda summary_number+1
         sbc STATS_HITS+1
-        bcs :+                          ; shots >= hits
-        lda STATS_SHOTS
-        sta summary_hits
-        lda STATS_SHOTS+1
-        sta summary_hits+1
-:
+        bcc @perfect                    ; hits >= shots
         ldx #100
 @step:
         lda summary_number
-        clc
-        adc summary_hits
-        sta summary_number
-        lda summary_number+1
-        adc summary_hits+1
-        sta summary_number+1
-        bcs @take                       ; past 16 bits: certainly >= shots
-        lda summary_number
-        cmp STATS_SHOTS
-        lda summary_number+1
-        sbc STATS_SHOTS+1
-        bcc @next
-@take:
-        lda summary_number
         sec
-        sbc STATS_SHOTS
+        sbc STATS_HITS
         sta summary_number
         lda summary_number+1
-        sbc STATS_SHOTS+1
-        sta summary_number+1
+        sbc STATS_HITS+1
+        bcs @next
+        tay
+        lda summary_number
+        clc
+        adc STATS_SHOTS
+        sta summary_number
+        tya
+        adc STATS_SHOTS+1
         inc summary_percent
 @next:
+        sta summary_number+1
         dex
         bne @step
 @done:
         lda summary_percent
         rts
+@perfect:
+        lda #100
+        sta summary_percent
+        rts
+
+; Keep the boss restore routine and its indexed tables at their original
+; addresses. START GAME and attract also use this cold entry.
+summary_letters:
+        .byte 0, CH_FRONT_A + 2, CH_FRONT_A + 1, CH_FRONT_A, CH_FRONT_A + 18  ; -, C, B, A, S
 
 ; M5b-S3 (owner answer Q-S4, plan §5.11.7): every setting the boss install
 ; patched outside slot A - the world and hull scroll rates, the pause's DLI
@@ -865,79 +887,78 @@ summary_time:
         sta summary_number
         lda ACTIVE_GAMEPLAY_FRAME_LO+1
         sta summary_number+1
-        lda #$00
-        sta summary_seconds
-        sta summary_seconds+1
-        sta summary_minutes
-@fifty:
+        ldx #50
+        jsr summary_divmod
         lda summary_number
-        sec
-        sbc #50
-        tax
+        sta summary_seconds
         lda summary_number+1
-        sbc #$00
-        bcc @minutes
-        sta summary_number+1
-        stx summary_number
-        inc summary_seconds
-        bne @fifty
-        inc summary_seconds+1
-        bne @fifty
-@minutes:
-        lda summary_seconds
-        ldx summary_seconds+1
-@sixty:
-        cpx #$00
-        bne :+
-        cmp #60
-        bcc @done
-:
-        sec
-        sbc #60
-        bcs :+
-        dex
-:
-        inc summary_minutes
-        jmp @sixty
-@done:
+        sta summary_seconds+1
+        ldx #60
+        jsr summary_divmod
         sta summary_seconds_part
+        lda summary_number
+        sta summary_minutes
+        rts
+
+; Divide the 16-bit number in place by X (50 or 60), returning the
+; remainder in A. Each shift makes room for the next quotient bit.
+summary_divmod:
+        stx summary_digit
+        lda #0
+        ldx #16
+@bit:
+        asl summary_number
+        tay
+        lda summary_number+1
+        rol
+        sta summary_number+1
+        tya
+        rol
+        cmp summary_digit
+        bcc @next
+        sbc summary_digit
+        inc summary_number
+@next:
+        dex
+        bne @bit
         rts
 
 ; A = the grade, 1 C .. 4 S; X = the tier sum. Three tiers of 0-2 from the
 ; level's thresholds: accuracy (higher is better), time and lives lost (lower).
 summary_grade:
-        ldx #$00
+        ldy #0
         lda summary_percent
         cmp GRADE_ACCURACY_1
         bcc @time
-        inx
+        iny
         cmp GRADE_ACCURACY_2
         bcc @time
-        inx
+        iny
 @time:
-        lda GRADE_TIME_1
+        ldx #0
+@limit:
+        lda GRADE_TIME_1,x
         cmp summary_seconds
-        lda GRADE_TIME_1+1
+        lda GRADE_TIME_1+1,x
         sbc summary_seconds+1
-        bcc @lives                      ; seconds > limit 1
+        bcc @lives                      ; seconds > limit
+        iny
         inx
-        lda GRADE_TIME_2
-        cmp summary_seconds
-        lda GRADE_TIME_2+1
-        sbc summary_seconds+1
-        bcc @lives
         inx
+        cpx #GRADE_TIME_2 + 2 - GRADE_TIME_1
+        bcc @limit
 @lives:
         lda GRADE_LIVES_1
         cmp _campaign_deaths
         bcc @map
-        inx
+        iny
         lda GRADE_LIVES_2
         cmp _campaign_deaths
         bcc @map
-        inx
+        iny
 @map:
-        txa                             ; 6 S; 4-5 A; 2-3 B; 0-1 C
+        tya                             ; 6 S; 4-5 A; 2-3 B; 0-1 C
+        tax
         lsr
         clc
         adc #1
@@ -997,10 +1018,31 @@ summary_fire_records:
         .byte "PRESS FIRE", $00
         .byte $FF
 
-; 16 blank lines, the title, 8 blank lines (the AI line's until
-; fix/smoke-2026-10-07 P3), the 10-row ANTIC 4 picture, then the stats, the
-; animation row and the prompt: 204 lines, no DLI - the picture draws from the
-; frontend charset's codes 72-95, which the menu never uses.
+; ANTIC 2 takes its text hue from COLPF2 and its luminance from COLPF1.
+; The top, pre-GRADE and cleared-animation DLIs fire on ANTIC blank lines.
+; Only GRADE ends on a text scanline, so only that edge needs WSYNC.
+summary_dli:
+        pha
+        lda VCOUNT
+        cmp #$5D                        ; last scanline of GRADE (186)
+        beq @best
+        cmp #$59                        ; pre-GRADE blank ($59)
+        bcc @body                       ; top blank ($07)
+        cmp #$65                        ; animation blank ($65) before PRESS FIRE
+        lda #$20                        ; warm GRADE hue
+        bcc @store
+        lda #$A0                        ; cool PRESS FIRE hue
+        bne @store
+@best:
+        sta WSYNC
+@body:
+        lda #0
+@store:
+        sta COLPF2
+        pla
+        rti
+summary_dli_end:
+
 ; ---------------------------------------------------------------------------
 ; One animation step per completed sector (moved from the sector reader by
 ; the owner review, byte for byte; the reader calls it only once this module
@@ -1031,11 +1073,9 @@ summary_animate:
         rts
 
 ; Setech Arcade's record test reads the level-end list at $0B58 (journal §BC).
-summary_letters:
-        .byte 0, CH_FRONT_A + 2, CH_FRONT_A + 1, CH_FRONT_A, CH_FRONT_A + 18  ; -, C, B, A, S
         .res $0B58 - SUMMARY_MODULE - (* - summary_vectors), $00
 summary_display_list:
-        .byte $70, $70
+        .byte $F0, $70                  ; reset the hue in the top blank
         .byte $42, <SUMMARY_SCREEN, >SUMMARY_SCREEN
         .byte $20
         .byte $70                       ; P3: the AI line's row, blank
@@ -1048,10 +1088,11 @@ summary_display_list:
         .repeat SUMMARY_ROW_GRADE - SUMMARY_ROW_SCORE - 1
         .byte $02
         .endrepeat
-        .byte $30                       ; four lines before GRADE and BEST
-        .repeat SUMMARY_ROW_PROMPT - SUMMARY_ROW_GRADE + 1
-        .byte $02
-        .endrepeat
+        .byte $B0                       ; four lines before GRADE
+        .byte $82, $02                  ; GRADE, BEST
+summary_animation_mode:
+        .byte $02                       ; animation, later blank with DLI
+        .byte $42, <SUMMARY_PROMPT_ROW, >SUMMARY_PROMPT_ROW
         .byte $41, <summary_display_list, >summary_display_list
 
 ; Owner review (2026-10-03): START GAME's list. Its top line sits a row lower,
@@ -1091,13 +1132,9 @@ summary_powers_hi:
 summary_level:          .byte 0
 summary_anim:           .byte 0
 summary_tmp:            .byte 0
-summary_number:         .word 0
-summary_hits:           .word 0
-summary_score_lo = summary_hits            ; accuracy has finished before the score delta
-summary_score_hi = summary_hits+1
+summary_score_lo:       .byte 0
+summary_score_hi:       .byte 0
 summary_score_top = summary_seconds         ; time and grade have finished too
-summary_digit:          .byte 0
-summary_seen:           .byte 0
 summary_percent:        .byte 0
 summary_seconds:        .word 0
 summary_minutes:        .byte 0

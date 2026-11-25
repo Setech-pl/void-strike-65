@@ -3788,7 +3788,7 @@ ${proc}`);
     main: ["init_broadside", "PHYSICAL_PAL_FRAME_ID", "GAMEPLAY_PAL_FRAME_CONSUMED", "CHARSET",
       "GAMEPLAY_COLPF0", "GAMEPLAY_COLPF2", "GAMEPLAY_COLPF3", "gameplay_dli_allied_colpf1_load", "gameplay_dli_colpf3_load",
       "gameplay_dli_sync_hud", "gameplay_dli_hud", "PLAYFIELD_DLIST_A", "PLAYFIELD_DLIST_ENTRY", "PLAYFIELD_ROW_LO", "PLAYFIELD_ROW_HI",
-      "EFFECT_RENDERED_MASK", "ENTITY_SCREEN_HI", "ENTITY_RENDERED_MASK",
+      "erase_fighter_projectile_overlays", "entity_effects_erase", "erase_interactive_entity_overlays",
       "PLAYFIELD_ACTIVE_DLIST_LO", "PLAYFIELD_NEXT_DLIST_LO", "PLAYFIELD_PREBUILD_PENDING",
       "frame_counter", "FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_X",
       "FIGHTER_PROJECTILE_Y", "FIGHTER_PROJECTILE_FREE", "FIGHTER_EXPLOSION_TIMER",

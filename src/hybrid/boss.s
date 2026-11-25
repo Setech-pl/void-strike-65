@@ -4430,13 +4430,15 @@ gravity_render_prepare:
     sta boss_ring_colpf3_load
     lda #>boss_citadel_ring_violet
     sta boss_ring_colpf3_load + 1
+    ; Retire pre-banner owners from top to bottom before claiming the
+    ; column. The two effect parities have independent backing records.
+    jsr erase_fighter_projectile_overlays
+    jsr entity_effects_erase
+    inc frame_counter
+    jsr entity_effects_erase
+    dec frame_counter
+    jsr erase_interactive_entity_overlays
     lda #0
-    ; The banner cleared the whole ring with DMA off. Discard pre-banner
-    ; backing records before claiming its cells. Live effects can republish
-    ; later, capturing the new beam as their backing.
-    sta EFFECT_RENDERED_MASK
-    sta ENTITY_SCREEN_HI
-    sta ENTITY_RENDERED_MASK
     ldx #7
 @glyph:
     sta GRAVITY_GLYPH_ADDR,x
@@ -4462,7 +4464,7 @@ gravity_render_prepare:
     lda #$4C
     sta boss_m0_publish
     rts
-    .res 11,$EA                         ; keep the DLI publisher's placement
+    .res 4,$EA                          ; keep the DLI publisher's placement
 
 ; Phase 0 is above the boss band, before ANTIC fetches any affected row.
 ; The previous visibility lives in the glyph itself. $D7 = violet / white /

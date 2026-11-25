@@ -2053,9 +2053,9 @@ enter_frontend_state:
     sta GRACTL
     jsr L2_DISARM               ; GAME OVER/menu/quit: blank and invalidate L2
     ldx game_state
-    cpx #STATE_MAIN_MENU
-    beq @reload
     cpx #STATE_GAME_OVER
+    beq @reload
+    cpx #STATE_MAIN_MENU
     bne @ready
 @reload:
     ldx #OVERLAY_MENU_DATA

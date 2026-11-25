@@ -264,7 +264,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4D20-$4D36` | 23 B | segment | `DEATH_STATE` — boss breakup: C policy state over dead slot E | `boss` `death` | build/boss-death.map |
 | `$4DFF-$4E3E` | 64 B | segment | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk | `overlay` | build/boss.map |
 | `$4E40-$4E6F` | 48 B | state | broadside slot state | `resident` | src/main.s `BROAD_STATE_BASE` |
-| `$4E70-$4ED0` | 97 B | state | difficulty, hull scroll, final-raster bolt tops, flash backing, sector, player lifecycle, capital explosion, engine and Raider state | `resident` | src/main.s `DIFFICULTY_SETTING` |
+| `$4E70-$4ED0` | 97 B | state | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state | `resident` | src/main.s `DIFFICULTY_SETTING` |
 | `$4ED1-$4ED6` | 6 B | state | star RNG, near-star phase, PAL frame ids | `resident` | src/main.s `STAR_RNG_STATE` |
 | `$4ED7-$4ED8` | 2 B | state | muzzle row-domain state | `resident` | src/main.s `MUZZLE_ROW_DOMAIN` |
 | `$4ED9-$4EE9` | 17 B | state | music and tracked-muzzle state | `resident` | src/main.s `MUSIC_ACTIVE` |
@@ -605,7 +605,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4D20-$4D36` | `boss` `death` | `DEATH_STATE` — boss breakup: C policy state over dead slot E |
 | `$4DFF-$4E3E` | `overlay` | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk |
 | `$4E40-$4E6F` | `resident` | broadside slot state |
-| `$4E70-$4ED0` | `resident` | difficulty, hull scroll, final-raster bolt tops, flash backing, sector, player lifecycle, capital explosion, engine and Raider state |
+| `$4E70-$4ED0` | `resident` | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state |
 | `$4ED1-$4ED6` | `resident` | star RNG, near-star phase, PAL frame ids |
 | `$4ED7-$4ED8` | `resident` | muzzle row-domain state |
 | `$4ED9-$4EE9` | `resident` | music and tracked-muzzle state |
@@ -1248,7 +1248,7 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `draw_hull_row` | `$6730` | 191 B | 2.9% | capital ship |
 | `render_capital_explosion` | `$7372` | 165 B | 2.5% | capital ship |
 | `allied_hull_packed_map` | `$67FB` | 160 B | 2.4% | capital ship |
-| `init_broadside` | `$6BBA` | 156 B | 2.3% | capital ship |
+| `init_broadside` | `$6BBA` | 147 B | 2.2% | capital ship |
 | (after capital_slot_a_end) | `$75E8` | 127 B | 1.9% | capital ship |
 | `broadside_hits_opposite_hull` | `$74A5` | 126 B | 1.9% | capital ship |
 | `scroll_broadside_scene` | `$708B` | 121 B | 1.8% | capital ship |
@@ -1272,7 +1272,7 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `restore_capital_explosion` | `$7317` | 72 B | 1.1% | capital ship |
 | `draw_enemy_member` | `$6385` | 71 B | 1.1% | Heavy, Raider and Interceptor |
 | `pause_screen_data` | `$6B4C` | 68 B | 1.0% | frontend and HUD |
-| 175 smaller items | — | 3,273 B | 49.2% | — |
+| 176 smaller items | — | 3,282 B | 49.3% | — |
 
 By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 13%, Director, sectors and waves 4%, player, input and weapons 4%, unclassified 3%, music and audio 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, padding and slack 0%, pickups and boosters 0%.
 

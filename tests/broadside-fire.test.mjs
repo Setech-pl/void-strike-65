@@ -629,8 +629,24 @@ test("M0 remains isolated while M1-M3 masked writes and SIZEM updates preserve e
   assert.match(routine("render_fighter_projectile_overlays", "hostile_weapon_visual_slot"),
     /initialize_projectile_screen_pointer/,
     "the real overlay renderer remains the authoritative pointer owner");
-  assert.match(routine("init_broadside", "update_broadside"),
-    /lda SIZEM[\s\S]+and #\$03[\s\S]+ora #BROADSIDE_DOUBLE_SIZES/);
+  // VS65-85: $D00C reads P0PL. Emulate a clear collision latch before
+  // touching either slot, and check that its neighbour keeps its width.
+  const memory = createLinkedRuntimeMemory();
+  const sizem = 0xd00c;
+  runAssembledRoutine(memory, "init_broadside");
+  assert.equal(memory[sizem], 0x54);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_quad", { x: 0 });
+  assert.equal(memory[sizem], 0x5c);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_normal", { x: 1 });
+  assert.equal(memory[sizem], 0x4c);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_quad", { x: 1 });
+  assert.equal(memory[sizem], 0x7c);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_double", { x: 0 });
+  assert.equal(memory[sizem], 0x74);
 });
 
 test("warnings start at source-declared visible muzzles and enforce the vertical safety gap", () => {
@@ -710,6 +726,7 @@ test("all 25 warning frames visibly grow compact-medium-hot and launch without a
   assert.equal(alliedFrames[24].size, 1, "final warning uses the flying double width");
   assert.equal(alliedFrames[24].x, allied.x, "allied launch keeps the final warning HPOS");
   assert.equal(enemyFrames[24].x, enemy.x, "enemy launch keeps the final warning HPOS");
+  assert.equal(enemyFrames[0].x, enemy.x - 1, "compact hostile cue clears the hull");
   assert.ok(alliedFrames[17].x >= allied.x, "allied charge grows right into the corridor");
   assert.ok(enemyFrames[17].x < enemy.x, "enemy charge grows left into the corridor");
   assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 4);

@@ -120,8 +120,8 @@ test("selected Interceptor palette matches the Hostile hull hue with independent
   assert.match(source,
     /tick_shared_fighter_explosions:[\s\S]+cpx #FIGHTER_EXPLOSION_ENEMY_SLOT[\s\S]+beq @tick/);
   assert.match(source,
-    /start_gameplay:[\s\S]+lda #ENEMY_RUNTIME_BODY_COLOR[\s\S]+sta COLPM1[\s\S]+GAMEPLAY_MUSIC_START/,
-  "a new game must restore the Interceptor body even after an interrupted explosion");
+    /start_gameplay:[\s\S]+lda #BROADSIDE_WARNING_COLOUR[^\n]*\n\s+sta COLPM1\s+sta COLPM2[\s\S]+GAMEPLAY_MUSIC_START/,
+  "VS65-85: a new game publishes the idle warning colour before Heavy admission");
   assert.match(source, /ENEMY_EXPLOSION_CORE_COLOR = \$84/);
 });
 

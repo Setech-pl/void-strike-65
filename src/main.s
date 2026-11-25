@@ -263,6 +263,7 @@ BROAD_RASTER_TOP            = HULL_SCROLL_ACCUMULATOR+$01 ; 3 B, final capture r
 ; tracked-muzzle overlay it must return that cell's own prior content, not a
 ; per-turret constant, so each slot carries its own one-byte backing.
 BROAD_FLASH_BACKING         = BROAD_RASTER_TOP+$03    ; 3 B, pre-flash cell content
+BROAD_MISSILE_SIZES         = BROAD_FLASH_BACKING+$03 ; capital's write-only SIZEM shadow
 CORRIDOR_BOUNDARY_ROWS      = CAPITAL_HULL_VISIBLE_ROWS
 ; The original 23+23 bytes remain a compatibility hole so every following
 ; resident-state address stays fixed. Expanded boundary backing lives beside
@@ -520,6 +521,7 @@ CONSOL_OPTION_MASK = $04
 MISSILE_M0_MASK = $03
 MISSILE_M0_CLEAR_MASK = $FC
 BROADSIDE_DOUBLE_SIZES = $54
+BROADSIDE_WARNING_COLOUR = $1C
 BROADSIDE_WARNING_Y_MAX = GAMEPLAY_BOTTOM-9
 ; The display's first line (the HUD's until M6 stage 1b; the broadside's clip
 ; is the display's, not the HUD's).
@@ -957,7 +959,7 @@ PLAYER_FIGHTER_COMPOSITE_GLYPH_BASE = PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE+PLAYE
 
 .assert BROAD_STATE_END <= $4E80, error, "broadside resident state exceeds 64 bytes"
 .assert BROAD_RASTER_TOP+BROADSIDE_SLOT_COUNT <= BROAD_TURRET_FIRED, error, "capital-shell raster cache exceeds compatibility state hole"
-.assert BROAD_FLASH_BACKING+BROADSIDE_SLOT_COUNT <= BROAD_TURRET_FIRED, error, "launch-flash backing exceeds compatibility state hole"
+.assert BROAD_MISSILE_SIZES+1 <= BROAD_TURRET_FIRED, error, "missile state exceeds compatibility state hole"
 .assert CAPITAL_HULL_TURRET_COUNT = 2, error, "tracked muzzle records require exactly one turret per side"
 .assert GAMEPLAY_RESIDENT_END <= $4F00, error, "gameplay resident state exceeds reclaimed RAM"
 .assert STARFIELD_STATE_END <= $4F00, error, "starfield scalar state exceeds reclaimed RAM"
@@ -2833,7 +2835,7 @@ attract_init_call = *
     sta COLPF3
     lda #$00
     sta COLBK
-    lda #ENEMY_RUNTIME_BODY_COLOR ; both prototype Raiders use one solid faction colour
+    lda #BROADSIDE_WARNING_COLOUR ; Heavy admission installs its own palette
     sta COLPM1
     sta COLPM2
 
@@ -8376,11 +8378,13 @@ init_broadside:
     lda #$00
     sta ENGINE_ANIMATION_PHASE
     jsr copy_engine_animation_phase
-    lda SIZEM
-    and #$03                    ; preserve M0 size pair
-    ora #BROADSIDE_DOUBLE_SIZES
+    ; M0 is clear in capital; boss code publishes its own sizes on hand-over.
+    lda #BROADSIDE_DOUBLE_SIZES
+publish_broadside_missile_sizes:
+    sta BROAD_MISSILE_SIZES
     sta SIZEM
     rts
+    .res 2,$00                 ; preserve the following resident addresses
 
 .segment "BROADSIDE"
 update_player_death:
@@ -8778,6 +8782,7 @@ update_broadside:
 
 schedule_broadside:
     .assert BROADSIDE_ACTIVE_LIMIT <= BROADSIDE_SLOT_COUNT, error, "broadside active limit exceeds allocated slots"
+    ; Production's two active slots use M1/M2. The third palette belongs to P3.
     lda CAPITAL_SECTOR_STATE
     cmp #CAPITAL_HULL_STATE_DRAIN
     bcc :+
@@ -8962,8 +8967,8 @@ render_broadside_warning:
     lda BROAD_X,x
     ldy BROAD_OWNER,x
     beq @early_positioned
-    clc
-    adc #$01                    ; keep enemy charge's right edge on its path
+    sec
+    sbc #$01                    ; put the compact enemy cue clear of the hull
 @early_positioned:
     sta HPOSM1,x
     lda #BROADSIDE_WARNING_EARLY_HEIGHT
@@ -10245,26 +10250,26 @@ draw_broadside_span_at_hpos:
 
 .segment "ENTITY_CODE"
 set_broadside_slot_normal:
-    lda SIZEM
+    lda BROAD_MISSILE_SIZES     ; reading $D00C returns P0PL, not SIZEM
     and missile_clear_masks,x
-    sta SIZEM
-    rts
+    jmp publish_broadside_missile_sizes
+    nop
 
 .segment "ENTITY_CODE"
 set_broadside_slot_double:
-    lda SIZEM
+    lda BROAD_MISSILE_SIZES
     and missile_clear_masks,x
     ora missile_double_size_bits,x
-    sta SIZEM
-    rts
+    jmp publish_broadside_missile_sizes
+    nop
 
 .segment "PICKUP_CODE"
 set_broadside_slot_quad:
-    lda SIZEM
+    lda BROAD_MISSILE_SIZES
     and missile_clear_masks,x
     ora missile_quad_size_bits,x
-    sta SIZEM
-    rts
+    jmp publish_broadside_missile_sizes
+    nop
 ; The former two-byte unreachable accounting pad is reclaimed by the Light
 ; Wingman kernel; the label is kept for existing trace references.
 broadside_glue_accounting_pad:

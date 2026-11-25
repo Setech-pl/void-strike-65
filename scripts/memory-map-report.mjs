@@ -493,7 +493,7 @@ function collectRows(build) {
   add(sym("CAPITAL_HULL_RUNTIME_ALLIED"), sym("CAPITAL_HULL_RUNTIME_ENEMY") - 1, "state", "expanded Allied hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector", "resident", "src/main.s `CAPITAL_HULL_RUNTIME_ALLIED`");
   add(sym("CAPITAL_HULL_RUNTIME_ENEMY"), sym("CAPITAL_HULL_RUNTIME_END") - 1, "state", "expanded Hostile hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector", "resident", "src/main.s `CAPITAL_HULL_RUNTIME_ENEMY`");
   add(sym("BROAD_STATE_BASE"), sym("BROAD_STATE_END") - 1, "state", "broadside slot state", "resident", "src/main.s `BROAD_STATE_BASE`");
-  add(sym("DIFFICULTY_SETTING"), sym("GAMEPLAY_RESIDENT_END") - 1, "state", "difficulty, hull scroll, final-raster bolt tops, flash backing, sector, player lifecycle, capital explosion, engine and Raider state", "resident", "src/main.s `DIFFICULTY_SETTING`");
+  add(sym("DIFFICULTY_SETTING"), sym("GAMEPLAY_RESIDENT_END") - 1, "state", "difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state", "resident", "src/main.s `DIFFICULTY_SETTING`");
   add(sym("STAR_RNG_STATE"), sym("STARFIELD_STATE_END") - 1, "state", "star RNG, near-star phase, PAL frame ids", "resident", "src/main.s `STAR_RNG_STATE`");
   add(sym("MUZZLE_ROW_DOMAIN"), sym("SESSION_SCORE_COMPAT_END") - 1, "state", "muzzle row-domain state", "resident", "src/main.s `MUZZLE_ROW_DOMAIN`");
   add(sym("MUSIC_ACTIVE"), sym("MUZZLE_TRACKING_STATE_END") - 1, "state", "music and tracked-muzzle state", "resident", "src/main.s `MUSIC_ACTIVE`");

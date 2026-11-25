@@ -12,8 +12,8 @@ official affiliation or endorsement.
   `plans/pickup-colour.md` §7 item 6): the amber `P3` plume the phrase
   described never reached a pixel, because every plume bit lay under a hull
   bit, and `PLAYER3` belongs to the pickup capsule now. `COLPM3`'s warm `$28`
-  survives where it is actually visible — the broadside missile `M3` and the
-  player explosion inside a capital sector.
+  remains the idle `COLPM3` value in capital. The player explosion uses the
+  register for its warm outer mask.
 - Hostile machinery uses dark metal and its **region's hue** (critic round 0
   row 9, owner decision 2026-11-22, option (a); `OWNER-SMOKE CANDIDATE`): one
   hue per region - R1 Breaker (levels 1-3) rose-red `$3A`, R2 Citadel (4-6)
@@ -247,9 +247,12 @@ then — missiles `M0-M3` at `PRIOR=$10` — whose only possible colour register
 pods and the enemy capital mass already wear. **A pickup must never read as an
 enemy**, and no palette choice could fix that while the register was shared. A
 capsule appears only in open fighter space, never over a capital hull, so
-`COLPM3` reverts to `$28` in every capital state, where the broadside missile
-`M3` and the player explosion wear it. `PRIOR` is `$00` for the whole of
-gameplay.
+`COLPM3` defaults to `$28` throughout capital and follows the explosion's
+fire palette while the player is dying. `M3` is reserved in the three-slot
+broadside pool. Production admits two slots, `M1` and `M2`, which use bright
+gold `$1C` for the warning and the missile impact. Gameplay start and Heavy
+recycle publish gold while the player planes are empty. Heavy spawn and boss entry
+publish their respective palettes. `PRIOR` is `$00` for the whole of gameplay.
 
 Exactly one footprint may be visible for each active logical slot; the image
 must not hold for several frames and then jump by eight scanlines.

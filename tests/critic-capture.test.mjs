@@ -37,7 +37,9 @@ test("the pose plan: unique poses, every route a debug-route campaign start", ()
     assert.match(sessionId(name, route), route.session === "campaign-win" ? /^campaign-win-\d+$/ : /^critic-/);
   }
   for (const pose of plan.poses) {
-    if (pose.seq !== undefined) assert.ok(pose.seq.every >= 1 && pose.seq.count >= 2, `${pose.name}: seq`);
+    if (pose.seq !== undefined) {
+      assert.ok(pose.seq.every >= 1 && (pose.seq.count >= 2 || pose.through), `${pose.name}: seq`);
+    }
   }
 });
 
@@ -135,6 +137,22 @@ test("VS65-49: a through condition and the last PC hit", () => {
   assert.ok(names.broadside.through && names["boss-death"].through, "the two windows round 0 cut short");
 });
 
+test("VS65-84: pose 18 stops on the last break-up frame, even off the sampling grid", () => {
+  const pose = plan.poses.find(({ name }) => name === "boss-death");
+  const vbl = parseVbl("103,1\n104,1\n109,1\n110,0", ["death_frame_begin"], []);
+  const end = resolveReady(pose.through, [], vbl);
+  assert.deepEqual(shotHosts(pose, 100, end), [102, 106, 109]);
+  assert.deepEqual(shotHosts(pose, 100, 110), [102, 106, 110]);
+});
+
+test("VS65-84: pose 19 uses the first completed FIRE release frame after gameplay", () => {
+  const { ready } = plan.poses.find(({ name }) => name === "summary");
+  const vbl = parseVbl("98,1\n151,0\n159,0\n160,1\n161,0\n162,0", ["summary_fire_release"], []);
+  assert.equal(resolveReady(ready, [row(50)], vbl), 160,
+    "a replay can switch to next-level loading on the following frame");
+  assert.ok(resolveReady(ready, [row(50)], vbl.slice(0, 3)) instanceof Error);
+});
+
 test("VS65-49: Light looks on screen, one frame per look", () => {
   const record = (host, codes, his, keys) => {
     const r = { host, pcs: new Set() };
@@ -210,7 +228,7 @@ test("INDEX.md names every pose with its files and no code", () => {
   const records = Object.fromEntries(Object.keys(plan.routes).map((name) => [name, { shots: {} }]));
   const files = {};
   for (const pose of plan.poses) {
-    records[pose.route].shots[pose.name] = { ready: 1000, hosts: shotHosts(pose, 1000) };
+    records[pose.route].shots[pose.name] = { ready: 1000, hosts: shotHosts(pose, 1000, 1020) };
     files[pose.name] = [`stills/${pose.name}.png`];
   }
   const index = indexMarkdown(plan, records, files, "abc1234");

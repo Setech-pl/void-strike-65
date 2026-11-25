@@ -455,7 +455,6 @@
       },
       "seq": {
         "every": 4,
-        "count": 68,
         "start": 2
       },
       "through": {
@@ -473,8 +472,7 @@
         "source": "vbl",
         "pc": "summary_fire_release",
         "lbl": "level-summary.lbl",
-        "after": "gameplay-start",
-        "offset": 2
+        "after": "gameplay-end"
       }
     },
     {

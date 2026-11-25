@@ -12344,11 +12344,8 @@ interceptor_admission_retry_frames:
 ; No new art, no new object type, no new pool and no new renderer: the existing
 ; five-slot collisionless effect pool, the existing debris core glyph, the
 ; existing fragment glyphs 118-119, the existing stagger renderer and the
-; existing 30-frame fragment lifetime. The one thing that is new is that the
-; four fragments are placed from a per-archetype offset table across the hull
-; footprint instead of the +4/+4 point cluster spawn_breakup_effects_at
-; hard-codes for debris — which is the whole difference between "something
-; small broke" and "the ship came apart".
+; existing 45-frame Heavy fragment lifetime. The four fragments are placed
+; around the core from a per-archetype offset table.
 ;
 ; COLLISIONLESS (owner decision Q-2, plan §7.6). Contact damage lives in
 ; entity_collide_player, which runs over the INTERACTIVE entity pool
@@ -12459,20 +12456,13 @@ heavy_breakup_offset_index:
 ; EFFECT_X is HPOS and the renderer divides it by four, so the two X offsets
 ; of a row must differ by at least four to land in different character cells.
 ;
-; Raider: 16 HPOS by 14 scanlines, anchor Y = top+3. The spread is the smaller
-; of the two — four cells wide, so the corners sit at cells 0 and 2.
-; Bomber: 32 HPOS by 16 scanlines, anchor Y = top+4, eight cells of silhouette:
-; the corners sit at cells 0 and 6 and the core at cell 3, which is what makes
-; a quad-width hull read as coming apart rather than as a point breaking.
+; Each stagger group starts with a near and an outer fragment. The two groups
+; share launch points, then their existing velocities fan them out.
+; Both Heavy hulls use these launch points, with their own core centres.
 HEAVY_BREAKUP_TABLE_STRIDE = 10
-; Plasma FX decision 6 (the fallback, docs/plans/plasma-fx.md): the Heavy's
-; break-up is the medium variant - every fragment leaves from one point beside
-; the core at the hull's centre, as a Light's and a debris's do. The large one
-; spread the four from the hull's corners: Raider (1,-2) (11,-2) (1,8) (11,8),
-; Bomber (2,-3) (26,-3) (2,9) (26,9).
 heavy_breakup_offsets:
-    .byte 10,  7,  10,  7,  10,  7,  10,  7,   6,  3   ; Raider
-    .byte 18,  8,  18,  8,  18,  8,  18,  8,  14,  4   ; Bomber
+    .byte 18,  7,  10,  7,  18,  7,  10,  7,   8,  3   ; Raider
+    .byte 18,  7,  10,  7,  18,  7,  10,  7,  14,  4   ; Bomber
 .assert *-heavy_breakup_offsets = 2*HEAVY_BREAKUP_TABLE_STRIDE, error, "each Heavy breakup table is five (dx,dy) pairs"
 .assert HEAVY_BREAKUP_TABLE_STRIDE = 2*(EFFECT_DEBRIS_FRAGMENT_COUNT+1), error, "the Heavy breakup table must cover the whole five-slot pool"
 

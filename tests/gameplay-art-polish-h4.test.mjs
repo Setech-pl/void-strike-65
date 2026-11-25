@@ -42,8 +42,8 @@ const streams = Object.freeze({
   // smoke rejected the v1 look, so every hull surface glyph is redrawn as full
   // mass with the texture cut into it. Same 248 bytes, same codes, new pixels.
   capitalGlyphs: [capital.glyphBytes, "1e0ce67e98800b20df0c4fc112bb9ed1ba59504748ce9a329e663a4d5f85f3aa"], // VS65-58: enemy nozzle streaks stay white in both phases.
-  fighterExplosionOuter: [weapons.sharedFighterExplosion.outerBytes, "92d51c739606133505205a5f43f984a6d81f6af59c8eb37d48727ec413e18dc9"],
-  fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "61d520aa9d14c10342ec0c64c1066ea9f723ff07c3787130df59f3ccc7ecc888"],
+  fighterExplosionOuter: [weapons.sharedFighterExplosion.outerBytes, "c345fe95ffdb45c8f2d2bfc365695e08109a42a3211649ae785a8636c747f52e"], // VS65-83: broader first three P3 masks.
+  fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "e3d2848cd8c2a3b368244da6feb219d44db6730ab7ba52d2ced8cd668336819f"], // VS65-83: phase three uses the narrow P0 core.
 });
 
 test("production H4/H4.1/H4.2 graphic streams match the owner-approved raw bytes", () => {

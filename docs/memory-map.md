@@ -981,35 +981,37 @@ By topic: unclassified 100%.
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `summary_draw_stats` | `$0653` | 123 B | 6.9% | level summary |
-| `summary_write_save` | `$08A9` | 122 B | 6.8% | level summary |
+| `summary_draw_stats` | `$0689` | 123 B | 6.9% | level summary |
 | `summary_start_game` | `$0509` | 121 B | 6.8% | level summary |
-| `summary_art` | `$0783` | 120 B | 6.7% | level summary |
-| `summary_update_record` | `$083A` | 111 B | 6.2% | level summary |
-| `summary_accuracy` | `$096B` | 109 B | 6.1% | level summary |
-| `summary_time` | `$0A2E` | 83 B | 4.6% | level summary |
-| `summary_print` | `$0718` | 76 B | 4.2% | level summary |
-| `summary_bonus` | `$0AC8` | 72 B | 4.0% | level summary |
-| `summary_grade` | `$0A81` | 71 B | 4.0% | level summary |
-| `summary_publish` | `$061F` | 52 B | 2.9% | level summary |
-| `summary_read_record` | `$0805` | 50 B | 2.8% | level summary |
-| (after summary_level_end) | `$059B` | 48 B | 2.7% | level summary |
-| `summary_draw_best` | `$06CE` | 48 B | 2.7% | level summary |
-| `summary_start_display_list` | `$0B7C` | 39 B | 2.2% | level summary |
-| `summary_wait` | `$05CB` | 38 B | 2.1% | level summary |
-| `summary_own_disk` | `$0926` | 37 B | 2.1% | level summary |
-| `summary_display_list` | `$0B58` | 36 B | 2.0% | level summary |
-| `summary_animate` | `$0B31` | 29 B | 1.6% | level summary |
-| `summary_row` | `$06FE` | 26 B | 1.5% | level summary |
-| `summary_two_digits` | `$0764` | 24 B | 1.3% | level summary |
-| `summary_prepare` | `$0608` | 23 B | 1.3% | level summary |
+| `summary_art` | `$07A8` | 120 B | 6.7% | level summary |
+| `summary_write_save` | `$08CE` | 115 B | 6.4% | level summary |
+| `summary_update_record` | `$085F` | 111 B | 6.2% | level summary |
+| (after summary_level_end) | `$059B` | 102 B | 5.7% | level summary |
+| `summary_accuracy` | `$0989` | 74 B | 4.1% | level summary |
+| `summary_bonus` | `$0AB2` | 72 B | 4.0% | level summary |
+| `summary_grade` | `$0A71` | 65 B | 3.6% | level summary |
+| `summary_print` | `$074A` | 63 B | 3.5% | level summary |
+| `summary_publish` | `$0655` | 52 B | 2.9% | level summary |
+| `summary_read_record` | `$082A` | 50 B | 2.8% | level summary |
+| `summary_draw_best` | `$0704` | 48 B | 2.7% | level summary |
+| `summary_time` | `$0A2E` | 39 B | 2.2% | level summary |
+| `summary_start_display_list` | `$0B7E` | 39 B | 2.2% | level summary |
+| `summary_own_disk` | `$0944` | 37 B | 2.1% | level summary |
+| `summary_dli` | `$0B1B` | 32 B | 1.8% | level summary |
+| `summary_display_list` | `$0B58` | 31 B | 1.7% | level summary |
+| `summary_animate` | `$0B3B` | 29 B | 1.6% | level summary |
+| `summary_divmod` | `$0A55` | 28 B | 1.6% | level summary |
+| `summary_ready` | `$060D` | 26 B | 1.5% | level summary |
+| `summary_two_digits` | `$0789` | 24 B | 1.3% | level summary |
+| `summary_prepare` | `$063E` | 23 B | 1.3% | level summary |
 | `summary_boss_restore` | `$09D8` | 23 B | 1.3% | level summary |
+| `summary_row` | `$0734` | 22 B | 1.2% | level summary |
 | `boss_restore_lo` | `$09EF` | 21 B | 1.2% | unclassified |
 | `boss_restore_hi` | `$0A04` | 21 B | 1.2% | unclassified |
 | `boss_restore_value` | `$0A19` | 21 B | 1.2% | unclassified |
-| `summary_record_slot` | `$094B` | 18 B | 1.0% | level summary |
-| `summary_load_l2` | `$0BED` | 18 B | 1.0% | level summary |
-| 41 smaller items | — | 212 B | 11.8% | — |
+| `summary_record_slot` | `$0969` | 18 B | 1.0% | level summary |
+| `summary_load_l2` | `$0BEB` | 18 B | 1.0% | level summary |
+| 42 smaller items | — | 224 B | 12.5% | — |
 
 By topic: level summary 96%, unclassified 4%.
 

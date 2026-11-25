@@ -161,3 +161,30 @@ test("seeded motion reproduces a kill frame and varies with different kill timin
   assert.deepEqual(profiles[0],profiles[4]);
   assert(new Set(profiles.slice(0,4).map(p=>p.join(","))).size>1);
 });
+
+test("breakup publishes two fixed 8×10 spark masks from the checked bootstrap", () => {
+  const {m} = deathFixture(1);
+  const boot = readLabels("boss-death-boot.lbl");
+  const sides = [
+    {mask: boot.get("death_spark_left"), plane: M("PLAYER1") + 0x20},
+    {mask: boot.get("death_spark_right"), plane: M("PLAYER2") + 0x20},
+  ];
+  assert.notDeepEqual(m.slice(sides[0].mask, sides[0].mask + 10),
+    m.slice(sides[1].mask, sides[1].mask + 10));
+  m[D("_death_fx")] = 1;
+  for (const frame of [80, 112, 148]) {
+    m[D("_death_frame")] = frame;
+    call(m, D("death_sparks"));
+    for (const {mask, plane} of sides) {
+      const shape = m.slice(mask, mask + 10);
+      assert.ok(shape.every(row => row !== 0));
+      assert.deepEqual(m.slice(plane, plane + 10), shape);
+      assert.deepEqual(m.slice(plane + 10, plane + 24), new Uint8Array(14));
+    }
+  }
+  m[D("_death_fx")] = 0;
+  call(m, D("death_sparks"));
+  for (const {plane} of sides) {
+    assert.deepEqual(m.slice(plane, plane + 24), new Uint8Array(24));
+  }
+});

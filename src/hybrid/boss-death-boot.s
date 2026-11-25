@@ -80,3 +80,32 @@ death_load_end:
     jmp $1000
 death_load_failed:
     jmp sector_reader_failure_screen
+
+; The checked bootstrap stays resident through the breakup. Its sector
+; padding holds the two 8x10 masks without adding an engine sector.
+.segment "DEATH_SPARKS"
+death_spark_left:
+    .byte %00010000
+    .byte %00111010
+    .byte %00111100
+    .byte %11111110
+    .byte %01111111
+    .byte %01111110
+    .byte %00111111
+    .byte %00111100
+    .byte %01011000
+    .byte %00001000
+death_spark_right:
+    .byte %00000100
+    .byte %00101100
+    .byte %00011110
+    .byte %01111110
+    .byte %11111111
+    .byte %01111111
+    .byte %00111110
+    .byte %01111100
+    .byte %00111010
+    .byte %00010000
+.assert death_spark_left = DEATH_SPARK_LEFT, lderror, "left breakup spark address"
+.assert death_spark_right = DEATH_SPARK_RIGHT, lderror, "right breakup spark address"
+.assert * - death_spark_right = 10, error, "right breakup spark height"

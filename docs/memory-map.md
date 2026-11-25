@@ -3544,3 +3544,7 @@ Breakup disk 720–743 occupies 24 of 32 sectors; 744–751 are the eight left.
 Campaign total unplaced space is 558 of 1040. Install remains 383 B; entry
 runs, window end $B8FB, start, DIRECTOR_RAM/C_LOW, lance and page 4 unchanged.
 [Candidate proof](diagnostics/boss-death-shake-2026-10-23/README.md).
+
+The checked boss-death bootstrap's existing four-sector reservation
+(`$5200-$53FF`) holds the two 8×10 PMG spark masks at `$53E0-$53F3`.
+This range belongs to the death effect from bootstrap load through breakup.

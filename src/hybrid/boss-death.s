@@ -878,11 +878,12 @@ death_sparks:
     bcs @shape
     sta $D002
 @shape:
+    ; Two page-local indexed loads preserve the old eight cycles per row
+    ; for shape generation. P1/P2 still publish the same ten scanlines.
     ldx #9
-:   txa
-    eor _death_frame
-    and #$7E
+:   lda DEATH_SPARK_LEFT,x
     sta PLAYER1 + $20,x
+    lda DEATH_SPARK_RIGHT,x
     sta PLAYER2 + $20,x
     dex
     bpl :-

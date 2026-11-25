@@ -18,7 +18,8 @@
 // settled, the banner's bar full, PRESS FIRE drawn ...), never a fixed frame
 // number or a timeout. A condition that never holds fails the capture, and so
 // does a sequence whose last frame comes before its `through` condition (the
-// scene's end: the BROADSIDE's impact, the break-up's last frame).
+// scene's end: the BROADSIDE's impact, the break-up's last frame). A sequence
+// without a fixed count stops on the exact `through` frame.
 //
 // The route stage keeps only the chosen frames (build/critic/<route>/); the
 // assemble stage writes <out>/: stills/ and seq/ at x3 nearest neighbour
@@ -63,6 +64,11 @@ export function loadPoses(file = POSES_PATH) {
     invariant(typeof pose.look === "string" && pose.look.length > 0, `pose ${pose.name}: no look`);
     invariant(pose.ready?.source === "rows" || pose.ready?.source === "vbl", `pose ${pose.name}: ready.source`);
     invariant(pose.through === undefined || ["rows", "vbl"].includes(pose.through.source), `pose ${pose.name}: through.source`);
+    if (pose.seq !== undefined) {
+      invariant(Number.isInteger(pose.seq.every) && pose.seq.every >= 1, `pose ${pose.name}: seq.every`);
+      invariant(pose.seq.count === undefined ? pose.through !== undefined
+        : Number.isInteger(pose.seq.count) && pose.seq.count >= 2, `pose ${pose.name}: seq needs a count or a through condition`);
+    }
     invariant(pose.each === undefined || (pose.each === "light-look" && pose.ready.source === "vbl" && pose.seq === undefined),
       `pose ${pose.name}: each is "light-look", on a vbl READY, without seq`);
   }
@@ -260,10 +266,16 @@ export function resolveReady(ready, rows, vbl) {
   return column(rows[index], "next_start_host_frame") + offset;
 }
 
-export function shotHosts(pose, host) {
+export function shotHosts(pose, host, end) {
   const seq = pose.seq;
   if (seq === undefined) return [host];
-  return Array.from({ length: seq.count }, (_, i) => host + (seq.start ?? 0) + i * seq.every);
+  const start = host + (seq.start ?? 0);
+  if (seq.count !== undefined) return Array.from({ length: seq.count }, (_, i) => start + i * seq.every);
+  invariant(Number.isInteger(end) && end > start, `pose ${pose.name}: through must follow the sequence start`);
+  const frames = [];
+  for (let frame = start; frame < end; frame += seq.every) frames.push(frame);
+  frames.push(end);
+  return frames;
 }
 
 // each: "light-look" - one frame per Light look the route shows: for every
@@ -464,7 +476,9 @@ export function selectRoute(plan, routeName, directory, probes, rows, { keepRaw 
     const picked = pose.each === "light-look" ? lookHosts(pose.ready, rows, vbl) : resolveReady(pose.ready, rows, vbl);
     invariant(!(picked instanceof Error), `pose ${pose.name}: ${picked?.message}`);
     const host = Array.isArray(picked) ? picked[0] : picked;
-    const hosts = Array.isArray(picked) ? picked : shotHosts(pose, host);
+    const end = pose.through === undefined ? undefined : resolveReady(pose.through, rows, vbl);
+    invariant(!(end instanceof Error), `pose ${pose.name}: through: ${end?.message}`);
+    const hosts = Array.isArray(picked) ? picked : shotHosts(pose, host, end);
     for (const h of hosts) {
       invariant(h >= 0 && h <= lastHost && fs.existsSync(rawFile(directory, h)),
         `pose ${pose.name}: host frame ${h} was not captured (route ended at ${lastHost})`);
@@ -474,9 +488,7 @@ export function selectRoute(plan, routeName, directory, probes, rows, { keepRaw 
       invariant(hosts.at(-1) < limit, `pose ${pose.name}: frames run past ${pose.until} (${limit}); see poses.json`);
     }
     // The scene's end must be inside the window: a sequence never stops early.
-    if (pose.through !== undefined) {
-      const end = resolveReady(pose.through, rows, vbl);
-      invariant(!(end instanceof Error), `pose ${pose.name}: through: ${end?.message}`);
+    if (end !== undefined) {
       invariant(hosts.at(-1) >= end, `pose ${pose.name}: frames end at ${hosts.at(-1)}, before the scene ends (${end}); see poses.json`);
     }
     const record = vbl.find((r) => r.host === host);
@@ -574,6 +586,14 @@ async function runRoutes(plan, names, jobs, options) {
 
 const seconds = (host) => (host / 50).toFixed(2);
 
+export function poseFrameDescription(pose, shot) {
+  if (pose.each !== undefined) return `${shot.hosts.length} frames, one per look: ${shot.hosts.join(", ")}`;
+  if (pose.seq === undefined) return `frame ${shot.ready} (t ${seconds(shot.ready)} s)`;
+  const stride = `every ${pose.seq.every}${pose.seq.every === 1 ? "" : " frames"}`;
+  const end = pose.seq.count === undefined ? `, including final frame ${shot.hosts.at(-1)}` : "";
+  return `${shot.hosts.length} frames, ${stride}, from frame ${shot.hosts[0]}${end}`;
+}
+
 export function indexMarkdown(plan, records, files, commit) {
   const lines = [
     "# Void Strike 65 - critic image set", "",
@@ -594,9 +614,7 @@ export function indexMarkdown(plan, records, files, commit) {
   ];
   plan.poses.forEach((pose, i) => {
     const shot = records[pose.route].shots[pose.name];
-    const frames = pose.each !== undefined ? `${shot.hosts.length} frames, one per look: ${shot.hosts.join(", ")}`
-      : pose.seq === undefined ? `frame ${shot.ready} (t ${seconds(shot.ready)} s)`
-        : `${pose.seq.count} frames, every ${pose.seq.every}${pose.seq.every === 1 ? "" : " frames"}, from frame ${shot.hosts[0]}`;
+    const frames = poseFrameDescription(pose, shot);
     lines.push(`| ${i + 1} | ${pose.name} | ${pose.look} | ${frames} | ${files[pose.name].join(", ")} |`);
   });
   lines.push("");

@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-24 (VS65-73 loader failure screen blank on `fix/vs65-73-failure-screen-blank`)
+Last update: 2026-11-25 (VS65-90 beam A documentation pass on `docs/vs65-90-beam-a-docs`, over integration 6 `feat/m8-integration-6` at `affc22d`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,43 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Integration 6 and Citadel beam A (VS65-79, VS65-90) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration-6` at `affc22d` (base `feat/m8-integration-5`
+`7a077ef`); VS65-90 (`docs/vs65-90-beam-a-docs`) is the byte-neutral
+documentation pass on top of it. Owner decision 2026-11-25: Citadel gravity
+beam **variant A**. The integration is still not smoked: only the owner
+records smoke acceptance.
+
+- **Beam A.** The Citadel's gravity column is no longer missile M0 (white, in
+  `COLPM0`, a travelling S-wave) but one ANTIC 4 glyph (gameplay glyph 9, code
+  `$D7`: 4-pixel white core, 2-pixel violet edges - `COLPF0` and `COLPF3`) in
+  ring column 19, rows 5-26, drawn by `gravity_render_prepare` at the install
+  (DMA off, **22 of 22 cells**) and shown or hidden by the band DLI's phase 0
+  (`gravity_render`). `PRIOR` is 1 while the beam is lit, so the ship passes in
+  front of it. It **supersedes** the owner decisions of 2026-11-22 in the
+  section below: row 7 (beam in M0 white) and, for the Citadel fight, row 9
+  (the ring's `COLPF3` is forced to `$6A` there, whatever the level's region
+  hue; hostile shots and break-up pixels in that fight are violet too). Hit
+  boxes, the pull and the lasers are unchanged. The installer first retires
+  both effect parities, PairShots and guarded debris backing on the column.
+  `waveStep` is dead data (nothing reads it).
+- **Loader failure screens (F1).** `sector_reader_failure_screen` blanks
+  DMACTL, GRACTL, NMIEN, GRAF* and PMG memory; the menu keeps the reader's
+  reason (NO DRIVE / WRONG DISK) across the stack pops.
+- **L10 Lance trim.** All 18 L10 Lance states are at or under 8,500 (worst
+  `swap` 8,491), the collision-map rebuild trimmed (VS65-77).
+- **Gates (VS65-79).** 212 sectors, initial content 12,884 B, Citadel slot F
+  436/512, rails block 509/512, Lance slot G 768/768, reader record 1,384 of
+  1,387 B packed. Spread NORMAL 31,551, capital-960 brake 31,860, minimum
+  fence margin 4,666, boss entry 340 host frames.
+- **Open.** Pause-quit / game-over leave `PRIOR` 1 and the glyph's `$D7` bytes
+  until the next START GAME (harmless in the menu; cleanup deferred). The
+  beam docs' media (`docs/media/bosses/citadel-gravity*`) still show the old
+  white S-wave until the next media refresh. Play ATRs under
+  `~/Projects/cache/vs65/VS65-79/`. **NEXT TASK: owner smoke on the four ATRs
+  (beam A on L2, L6, L10; drive off on the menu and at a boss entry).**
 
 ### Loader failure screen blank (VS65-73, owner fix F1) — OWNER-SMOKE CANDIDATE
 
@@ -111,11 +148,15 @@ per-level values are in [bosses.md](bosses.md#every-levels-boss)
 
 ### Graphics critic round 0 rows 7 and 9 (VS65-53) — OWNER-SMOKE CANDIDATE
 
+> **Row 7 is SUPERSEDED and row 9 is overridden in the Citadel fight** by the
+> owner's decision of 2026-11-25 (beam variant A, checkpoint above). The text
+> below is the 2026-11-22 history.
+
 Branch `gfx/r0-code-rows` on `gfx/r0-owner-decisions` (VS65-51, below). The
 owner's decisions of 2026-11-22 (options (a) of the VS65-50 and VS65-51
 reports), recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7:
 
-- **Row 7, the Citadel's gravity column** is missile M0 in `COLPM0` again,
+- **Row 7 (superseded 2026-11-25), the Citadel's gravity column** was missile M0 in `COLPM0` again,
   the ship's white, flashing with the ship (damage flash, Shield, respawn
   blink, lance-ready green). It supersedes the 2026-10-14 / 10-23 smoke
   choice of M3 in the capsule gold; the one-shot entry trampoline

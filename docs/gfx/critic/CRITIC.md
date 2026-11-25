@@ -260,8 +260,15 @@ reports; the fixer is VS65-53, branch `gfx/r0-code-rows`):
 
 | round-0 # | decision | state |
 |---|---|---|
-| 7 Citadel beam is a gold checkerboard | **Option (a): back to missile M0 in the ship's white**; the column flashes with the ship (damage flash, Shield, respawn blink, lance-ready green). Supersedes the owner's 2026-10-14 / 2026-10-23 smoke choice of M3 in the capsule gold ([plans/citadel-gravity-color.md](../../plans/citadel-gravity-color.md)). | done: `gravity_late` M0 masks and `SIZEM` bits 0-1, the wave table, the Citadel entry trampoline removed (slot F block 2 -23 B) |
-| 9 regions look alike | **Option (a): the level colour for every non-Bomber Heavy and for `COLPF3`**; palette R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA`; the enemy capital hull and rotor pods take the region hue too; the brighter L1 Heavy follows from R1. | done: level `heavyLook` colours, the C look policy (shape test), `director_init` patches the gameplay DLI's `COLPF3` immediate, the boss and death DLIs restore it under the band |
+| 7 Citadel beam is a gold checkerboard | **SUPERSEDED 2026-11-25 by beam variant A (ANTIC 4 glyph, white core, violet edges; see the table below).** Option (a): back to missile M0 in the ship's white**; the column flashes with the ship (damage flash, Shield, respawn blink, lance-ready green). Supersedes the owner's 2026-10-14 / 2026-10-23 smoke choice of M3 in the capsule gold ([plans/citadel-gravity-color.md](../../plans/citadel-gravity-color.md)). | done: `gravity_late` M0 masks and `SIZEM` bits 0-1, the wave table, the Citadel entry trampoline removed (slot F block 2 -23 B) |
+| 9 regions look alike | **Still in force except in the Citadel fight, where the ring's `COLPF3` is forced to `$6A` (2026-11-25).** Option (a): the level colour for every non-Bomber Heavy and for `COLPF3`; palette R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA`; the enemy capital hull and rotor pods take the region hue too; the brighter L1 Heavy follows from R1. | done: level `heavyLook` colours, the C look policy (shape test), `director_init` patches the gameplay DLI's `COLPF3` immediate, the boss and death DLIs restore it under the band |
 | 2 boss death opening / final flash | **Stays** (part of the break-up). | listed (section 5) |
 | 10 menu active green `$DE`, OPTIONS half a cell off axis | **Accepted.** | listed (section 5) |
+
+Owner, 2026-11-25 (Citadel beam variant A of the VS65-72 / VS65-74 prototypes):
+
+| round-0 # | decision | state |
+|---|---|---|
+| 7 Citadel beam is a gold checkerboard | **Beam variant A: an ANTIC 4 glyph on the character layer, a 4-pixel white core (`COLPF0`) with 2-pixel violet edges (`COLPF3`).** Supersedes the 2026-11-22 option (a) (M0 in the ship's white): the beam no longer flashes with the ship. | done: `gravity_render_prepare` / `gravity_render` (`src/hybrid/boss.s`), integration 6 (VS65-79) |
+| 9 regions look alike | **In the Citadel fight the ring's `COLPF3` is `$6A` whatever the level's hue** (the beam's edges and the ring's `COLPF3` objects share it). Everywhere else the 2026-11-22 palette stands. | done: `boss_citadel_ring_violet`, patched into `boss_ring_colpf3_load` at the install |
 

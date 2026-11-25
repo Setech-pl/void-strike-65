@@ -1847,7 +1847,8 @@ boss_mbottom_y:     .res BOSS_MAX_MODULES   ; the line under each module's botto
 ; player bit the beam's band segment took COLPF3, the hull's $32, so the beam
 ; read as starting at the band's edge): each running laser - at most two
 ; (D3) - takes missile M1 or M2, in COLPM1 / COLPM2 = $46, set in the boss
-; sector only and restored on leaving; PRIOR is never written. M1's and M2's
+; sector only and restored on leaving; the lasers never write PRIOR (the Citadel's
+; gravity column does, while lit: gravity_render). M1's and M2's
 ; columns are written once at the install, from the lens core down to the
 ; ring's last line, and erased when the boss sector ends (Q2); a laser is then
 ; only its missile's HPOS and SIZEM pair, published by the band DLI's phase 0
@@ -2127,7 +2128,7 @@ laser_prepare:
 @shield_next:
     dex
     bpl @shield
-    jmp b2_prepare                      ; PRIOR untouched: M1 / M2 in COLPM1 / COLPM2
+    jmp b2_prepare                      ; PRIOR untouched here: M1 / M2 in COLPM1 / COLPM2
 
 ; S4b.1 (owner decision D3, 2026-10-06): an emitter fires on its own cadence,
 ; not in the controller's pulse rotation (D1: the converter gives it no pulse
@@ -2543,7 +2544,8 @@ laser_exposed_module:
     rts
 
 ; At the install, after the column: M1 / M2 nobody's and in the beam's colour,
-; M0 / M3 off screen. PRIOR is not written: it stays as gameplay has it.
+; M0 / M3 off screen. PRIOR is not written here: it stays as gameplay has it
+; (the Citadel's gravity_render sets it to 1 only while its beam is lit).
 b2_prepare:
     lda #$00
     sta b2_edge

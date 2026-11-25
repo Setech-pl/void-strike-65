@@ -182,9 +182,14 @@ cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
 | Rdzeń | 1 | 29 | 99 |
 | Płyta pancerna | 4 | 11 | 20-30 |
 
-<img src="media/bosses/citadel-gravity.png" width="640" alt="Void Citadel z białą kolumną grawitacji zwisającą z rdzenia w dół, ku myśliwcowi">
+> Kolumna grawitacji to nieruchomy promień z białym rdzeniem i fioletowymi
+> krawędziami (decyzja właściciela z 25.11.2026, wariant A promienia). Dwa
+> obrazy poniżej powstały przed tą zmianą i pokazują dawną białą falę S;
+> zostaną odświeżone przy następnym odświeżeniu mediów.
 
-<img src="media/bosses/citadel-gravity-well.gif" width="640" alt="Osiem sekund walki: kolumna grawitacji faluje pod rdzeniem, myśliwiec jest ku niej ściągany, kolumna rozbłyska i ustępuje promieniowi rdzenia">
+<img src="media/bosses/citadel-gravity.png" width="640" alt="Void Citadel z białą kolumną grawitacji zwisającą z rdzenia w dół, ku myśliwcowi (dawny wygląd)">
+
+<img src="media/bosses/citadel-gravity-well.gif" width="640" alt="Osiem sekund walki (dawny wygląd): kolumna grawitacji faluje pod rdzeniem, myśliwiec jest ku niej ściągany, kolumna rozbłyska i ustępuje promieniowi rdzenia">
 
 *Niszczenie:*
 

@@ -195,13 +195,8 @@ for (const [name, archetype] of [["Raider", RAIDER], ["Bomber", BOMBER]]) {
   });
 }
 
-// RE-POINTED 2026-10-05, plasma FX decision 6 (docs/plans/plasma-fx.md): the
-// owner's fallback, triggered by the measured fence margin, gives the Heavy the
-// medium break-up - the four fragments leave from one point beside the core,
-// as a Light's do - instead of the corner spread this test pinned. Still one
-// implementation and two tables; what tells the archetypes apart is where the
-// break-up sits: each core at its own hull's centre, the Bomber's further in.
-test("the two archetypes differ only by their tables: each core at its hull's centre, the medium spread", () => {
+// VS65-83: each stagger group launches near and outer fragments around a hull-centred core.
+test("both Heavy break-ups launch two separate fragments on each stagger phase", () => {
   const m = boot({ difficulty: DIFFICULTY });
   const table = (archetype) => {
     const pairs = expectedOffsets(m, archetype);
@@ -213,14 +208,12 @@ test("the two archetypes differ only by their tables: each core at its hull's ce
   const bomber = table(BOMBER);
   // The Raider is 16 HPOS by 14 scanlines, the Bomber 32 by 16
   // (build/enemy-roster.inc).
-  assert.deepEqual([raider.core.dx, raider.core.dy], [6, 3]);
+  assert.deepEqual([raider.core.dx, raider.core.dy], [8, 3]);
   assert.deepEqual([bomber.core.dx, bomber.core.dy], [14, 4]);
   assert.ok(bomber.core.dx > raider.core.dx, "the Bomber's centre is further in");
-  for (const { core, fragments } of [raider, bomber]) {
-    for (const fragment of fragments) {
-      assert.deepEqual([fragment.dx, fragment.dy], [core.dx + 4, core.dy + 4],
-        "every fragment leaves from one point beside the core (the medium variant)");
-    }
+  for (const { fragments } of [raider, bomber]) {
+    assert.deepEqual(fragments.map(({ dx, dy }) => [dx, dy]),
+      [[18, 7], [10, 7], [18, 7], [10, 7]]);
   }
 });
 

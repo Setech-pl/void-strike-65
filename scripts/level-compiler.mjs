@@ -1326,9 +1326,15 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
   for(const expansion of chainExpansions) for(const difficulty of timeline[expansion.sector-1].difficulties)
     if(difficulty.rows.some(row=>row.mayCutAtSectorEnd))
       warnings.push(`${file} sector ${expansion.sector} chain ${expansion.name}: ${difficulty.difficulty} no-fire model may cut a wave at the sector end`);
+  // VS65-107: per-level enemy surface glyphs, stamped over the region's hull
+  // block by the build (scripts/capital-hulls.mjs applyHullGreebles).
+  const hullGreebles = source.hullGreebles ?? null;
+  if (hullGreebles !== null && (typeof hullGreebles !== "object" || Array.isArray(hullGreebles))) {
+    fail(context, null, "hullGreebles must be an object of enemy surface glyph names");
+  }
   return {
     level, seed, hull, geometry, sectors, waves, warnings, core, payload,
-    chainExpansions, timeline,
+    chainExpansions, timeline, hullGreebles,
     looks: payloadPage.looks, weaponClasses: payloadPage.weaponClasses,
     pages: { core, payload, geometry: geometryPage, islands: islandPage },
   };

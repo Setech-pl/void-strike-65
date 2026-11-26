@@ -38,6 +38,11 @@
     "length": 3,
     "turrets": 3
   },
+  "hullGreebles": {
+    "_": "VS65-107: L3's own Breaker hull greebles (L1/L2 keep the region art): steel rungs in the slot grooves and a lit edge that widens two lines per plate.",
+    "enemy_hull_detail_a": ["3033", "3033", "3233", "3233", "3033", "3033", "3233", "3233"],
+    "enemy_hull_wall": ["3331", "3331", "3331", "3331", "3331", "3311", "3311", "3331"]
+  },
   "payload": {
     "heavyLook": {
       "colour": "$3A",

@@ -34,6 +34,11 @@
     "length": 3,
     "turrets": 3
   },
+  "hullGreebles": {
+    "_": "VS65-107: L6's own Citadel hull greebles (L4/L5 keep the region art): slot grooves bridged every plate, a steel rivet pair beside the lit edge.",
+    "enemy_hull_detail_a": ["3033", "3033", "3033", "3333", "3333", "3033", "3033", "3033"],
+    "enemy_hull_wall": ["3331", "3331", "3331", "3321", "3321", "3331", "3331", "3331"]
+  },
   "payload": {
     "heavyLook": {
       "colour": "$6A",

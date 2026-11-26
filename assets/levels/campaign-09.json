@@ -36,6 +36,11 @@
     "rows": 832,
     "turrets": 3
   },
+  "hullGreebles": {
+    "_": "VS65-107: L9's own Spine hull greebles (L7/L8 keep the region art): a white running light in every slot groove and a steel panel seam on the edge plates.",
+    "enemy_hull_detail_a": ["3033", "3033", "3133", "3133", "3033", "3033", "3033", "3033"],
+    "enemy_hull_wall": ["3331", "3331", "3331", "3331", "3331", "3331", "2221", "3331"]
+  },
   "payload": {
     "heavyLook": {
       "colour": "$9A",

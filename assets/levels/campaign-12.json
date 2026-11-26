@@ -36,6 +36,12 @@
     "rows": 960,
     "turrets": 3
   },
+  "hullGreebles": {
+    "_": "VS65-107: L12's own Bastion hull greebles (L10/L11 keep the region art): steel hazard steps on the cross bands, widened vents in the grooves and a damaged accent plate.",
+    "enemy_hull_detail_b": ["0000", "3333", "3322", "3322", "2233", "2233", "3333", "3333"],
+    "enemy_hull_detail_a": ["3033", "3033", "3033", "3033", "3003", "3003", "3033", "3033"],
+    "enemy_hull_accent": ["3331", "3331", "3301", "2001", "2331", "3331", "3331", "3331"]
+  },
   "payload": {
     "heavyLook": {
       "colour": "$EA",

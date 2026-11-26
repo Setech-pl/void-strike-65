@@ -276,6 +276,23 @@ and the replacement recipe at `$AD58–$AD7B`. A zero selector skips the
 slot-F read. The other levels and existing asteroid pickup layout retain
 their current format.
 
+### Hull greebles (VS65-107)
+
+Optional `"hullGreebles": { "_": "note", "enemy_hull_detail_a": ["3033", ...] }`
+redraws some of the level's region's seven enemy surface glyphs
+(`enemy_hull_mass`, `_wall`, `_accent`, `_chamfer_in`, `_chamfer_out`,
+`_detail_a`, `_detail_b`). Rows are authored like
+`assets/graphics/capital-hulls.json`: allied orientation, four ANTIC 4 pixels
+(0 black, 1 COLPF0 white, 2 COLPF1 steel, 3 the region hue), mirrored by the
+build. The build stamps the 56 glyph bytes over the region's 280-byte hull block
+in the level image; the packed map, codebook and collision boundaries stay the
+region's, so the image, sectors and every collision answer are unchanged and
+the runtime cost is zero (the block is copied once at gameplay start). The
+compiler refuses a row whose last non-zero pixel (the corridor-side extent)
+moves, a name outside the seven, and a glyph equal to the region's. Hostile
+capital islands draw with the same seven glyphs, so they carry the greebles
+too. Levels 3, 6, 9 and 12 use it; the allied hull is global (resident).
+
 ### Wave fields
 
 A level holds at most 20 waves in total, across all its sectors.

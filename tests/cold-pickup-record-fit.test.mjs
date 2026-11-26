@@ -119,7 +119,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // the pickup stream.
   // RE-PINNED M6 stage 1b: the initial block's packed content 1 B shorter: 162 -> 163.
   // RE-PINNED 2026-11-18, M4-B initials: STARFIELD packs 11 B shorter (zero pad), margin 692 -> 703.
-  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 735); // VS65-58: the solid shot phases save 32 B in the packed suffix.
+  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 740); // VS65-122: the title bitmap packs 49 B smaller, the initial block content 5 B. Margin +5 B.
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): 22 -> 17, the cold start's
   // 5-byte SKCTL write lengthens the ENTITY_CODE staging; the pickup margin
   // stays 162.
@@ -135,7 +135,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): 78 -> 73, the cold start's
   // 5-byte SKCTL write; 13,618 -> 13,623 B in the same 107 sectors.
   // M4 initials recover 11 packed bytes in the same 101 sectors.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 44); // VS65-58: 32 B recovered inside the same 101 sectors.
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 49); // VS65-122: the title bitmap returns 5 B to the envelope; 101 sectors.
   assert.equal(manifest.transportCapacity.manifest.parsed.records.length, 11);
   assert.equal(manifest.transportCapacity.format, "DFMC-v1 multi-chunk");
 });

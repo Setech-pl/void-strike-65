@@ -158,7 +158,7 @@ test("current documentation keeps implemented, planned and historical state dist
   assert.match(gameDesign, /Rapid Fire — implemented/);
   assert.match(gameDesign, /Spread Shot — implemented/);
   assert.match(gameDesign, /Shield Booster — implemented/);
-  assert.doesNotMatch(currentSources, /\$8100-\$99A3/);
+  assert.doesNotMatch([gameDesign, architecture, artDirection, roadmap, runtimeHeadroom].join("\n"), /\$8100-\$99A3/); // VS65-121: the generated memory map's staging is $8100-$99A3 again (+6 B packing); the ban keeps it out of hand-written docs only
   assert.doesNotMatch(currentSources, /\$8100-\$(?:9AA3|9A3D|9ACE)/);
   assert.doesNotMatch(currentSources, /\b2,?027[- ]bytes\b/i);
   assert.doesNotMatch(artDirection, /\bresidual\b/i);

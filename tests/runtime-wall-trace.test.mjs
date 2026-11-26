@@ -1326,3 +1326,27 @@ test("no replay enters the boss with debris live, and every boss entry is checke
   assert.deepEqual(clause.violations, [], "a boss entry with debris live");
   assert.equal(clause.held, true);
 });
+
+// VS65-126: the boss-entry HUD clause sets aside the host lives hold's artefact
+// (VS65-110): a life capsule raises the HUD to L4, the hold writes 3 back to RAM
+// without a redraw, the install redraws it - cell 1 '4' -> '3'. Narrow on purpose.
+test("boss-entry HUD clause sets aside only the lives-hold artefact on cell 1", async () => {
+  const { bossEntryHudCells } = await import("../scripts/runtime-wall-trace.mjs");
+  const row = (cells) => { const hud = Array(40).fill("00"); for (const [i, v] of Object.entries(cells)) hud[i] = v; return hud.join(""); };
+  const entry = (before, after, extra = {}) => ({ hud_before: row(before), hud_after: row(after), lives: 3, lives_raised: 4, ...extra });
+  const label = 15;
+  // (i) held session, top-up before the entry, cell 1 $14 -> $13: passes
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "14" }, { 1: "13" }), true, label), []);
+  // (ii) the same row without a hold: fails on cell 1
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "14" }, { 1: "13" }), false, label), [1]);
+  // the same row with a hold but no top-up before the entry: fails
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "14" }, { 1: "13" }, { lives_raised: 0 }), true, label), [1]);
+  // (iii) a hold, but another cell changed too, or the digit moved the wrong way: fails
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "14", 5: "2C" }, { 1: "13", 5: "2D" }), true, label), [5]);
+  assert.deepEqual(bossEntryHudCells(entry({ 5: "2C" }, { 5: "2D" }), true, label), [5]);
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "13" }, { 1: "14" }, { lives: 4, lives_raised: 3 }), true, label), [1]);
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "15" }, { 1: "13" }), true, label), [1]);
+  assert.deepEqual(bossEntryHudCells(entry({ 1: "14" }, { 1: "12" }), true, label), [1]);
+  // the lance meter's T on its blank cell stays exempt
+  assert.deepEqual(bossEntryHudCells(entry({ 15: "00" }, { 15: "34" }), false, label), []);
+});

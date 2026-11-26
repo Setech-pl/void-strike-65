@@ -1186,6 +1186,10 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["FIGHTER_PROJECTILE_INTERCEPTOR", "hostile owner bits"],
   ["FIGHTER_PROJECTILE_INTERCEPTOR_EMITTER_MASK", "leader-slot attribution mask"],
   ["FIGHTER_PROJECTILE_WEAPON_CLASS_SHIFT", "weapon_class shift above the owner bits"],
+  // VS65-106/125: the gameplay DLI's COLPF0 and COLPF3 loads, whose operands
+  // level_look_hook (hole B) patches at every gameplay start.
+  ["gameplay_dli_colpf0_load", "level look hook: COLPF0 immediate at +1"],
+  ["gameplay_dli_colpf3_load", "level look hook: COLPF3 immediate at +1"],
 ]);
 
 // The kernel's five entry points, in the frozen order of its vector table. Each
@@ -2007,11 +2011,11 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     // is its own label.
     ["LIGHT_PAIR_KEY", "light_pair_key"],
     ["NEAR_STAR_PIXEL_OPERAND", "near_star_pixel_operand_abi"],
-    // Level look startup ABI. The Director link exports the C target, and
-    // main and the Light kernel assert the two operands and the hook entry.
+    // Level look startup ABI (VS65-106/125): the hook's C target, and the
+    // hook's pinned entry, which the Light kernel asserts. The DLI operands
+    // it patches reach the kernel from main (LIGHT_KERNEL_MAIN_SYMBOLS).
     ["DIRECTOR_C_INIT", "_director_c_init"],
     ["LEVEL_LOOK_HOOK", "level_look_hook_abi"],
-    ["GAMEPLAY_DLI_COLPF0_OPERAND", "gameplay_dli_colpf0_operand_abi"],
     ["GAMEPLAY_DLI_COLPF3_OPERAND", "gameplay_dli_colpf3_operand_abi"],
     // The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9):
     // the routine the claim calls, which src/main.s asserts is its own label.

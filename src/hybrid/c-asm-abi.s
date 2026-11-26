@@ -150,7 +150,7 @@ level_core_magic = LEVEL_CORE_MAGIC
 .export heavy_member_colour, build_hostile_weapon_glyphs
 .export light_pair_key, _asm_publish_star_pixel, near_star_pixel_operand_abi
 .export _asm_world_rotate_due, world_rotate_due_abi, gameplay_dli_colpf3_operand_abi
-.export level_look_hook_abi, gameplay_dli_colpf0_operand_abi
+.export level_look_hook_abi
 .export light_state, light_hp, light_x, light_y, light_fire_timer
 .export light_screen_lo, light_screen_hi
 .export light_backing0, light_backing1, light_drawn, light_scratch, light_slot_save
@@ -382,13 +382,15 @@ light_flash = _light_flash
 NEAR_STAR_PIXEL_OPERAND = $57FA
 near_star_pixel_operand_abi = NEAR_STAR_PIXEL_OPERAND
 
-; The gameplay DLI immediates patched by level_look_hook. Main asserts its
-; operands and the Light kernel asserts the entry in the level image.
-GAMEPLAY_DLI_COLPF0_OPERAND = $622C
+; Critic round 0 row 9: the gameplay DLI's COLPF3 immediate; src/main.s
+; asserts it (gameplay_dli_colpf3_load+1). level_look_hook patches it, and
+; the COLPF0 immediate, through main's own labels (light-kernel-abi.inc).
 GAMEPLAY_DLI_COLPF3_OPERAND = $623B
-LEVEL_LOOK_HOOK = $A9DB
-gameplay_dli_colpf0_operand_abi = GAMEPLAY_DLI_COLPF0_OPERAND
 gameplay_dli_colpf3_operand_abi = GAMEPLAY_DLI_COLPF3_OPERAND
+; VS65-106: the level look hook's entry, pinned at the end of LIGHT_LEVEL_B
+; (hole B). The Director link precedes the kernel link, so the entry is a
+; pin; the kernel asserts it (src/hybrid/light-kernel.s).
+LEVEL_LOOK_HOOK = $A9DB
 level_look_hook_abi = LEVEL_LOOK_HOOK
 
 ; The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9): the

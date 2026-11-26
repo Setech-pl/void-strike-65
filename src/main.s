@@ -3850,7 +3850,6 @@ profile_gameplay_dli_hud_end = *
 
 .export profile_gameplay_dli_end, profile_gameplay_dli_hud_end
 .export gameplay_dli_allied_colpf1_load, gameplay_dli_colpf0_load, gameplay_dli_colpf3_load
-.assert gameplay_dli_colpf0_load+1 = GAMEPLAY_DLI_COLPF0_OPERAND, lderror, "the gameplay DLI's COLPF0 operand moved: update the Director ABI"
 .assert GAMEPLAY_COLPF0 = LEVEL_LOOK_DEFAULT_HIGHLIGHT, error, "the level look default must match the gameplay DLI's COLPF0"
 .assert gameplay_dli_colpf3_load+1 = GAMEPLAY_DLI_COLPF3_OPERAND, lderror, "the gameplay DLI's COLPF3 operand moved: set GAMEPLAY_DLI_COLPF3_OPERAND in src/hybrid/c-asm-abi.s to its new address"
 ; M5b-S3: the boss DLI's third phase continues into the HUD restore (M6

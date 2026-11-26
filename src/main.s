@@ -11594,9 +11594,8 @@ render_transient_effect_overlays:
     ; stage list per pool role read by the slot's own TTL: the core, then its
     ; sparks; the fragments in main's two shapes (the 25 Hz render-id toggle is
     ; the code's bit 0), then sparks. A stage is (TTL floor, render-id mask,
-    ; code); a look below 2 leaves the cell undrawn and costs no address or
-    ; backing work. Every code is inverse: an enemy's break-up wears COLPF3 and
-    ; the core's white centre COLPF0, never COLPF2, the player's colour.
+    ; code). Inverse codes give the cells the region's COLPF3 hue and the
+    ; hot glyph its COLPF0 centre.
     ldy #(effect_core_stage_ttl-effect_stage_ttl)
     txa
     beq @stage
@@ -11608,20 +11607,21 @@ render_transient_effect_overlays:
     iny
     bne @stage
 @look:
+    ; Only fresh Heavy fragments can reach this TTL. Borrow the core's hot
+    ; glyph for four game ticks, then use the shared fragment and spark stages.
+    cmp #EFFECT_HEAVY_BURST_FLOOR
+    bcc @publish
+    ldy #(effect_core_stage_ttl-effect_stage_ttl)
+@publish:
     lda EFFECT_RENDER_ID,x
     and effect_stage_mask,y
     ora effect_stage_code,y
-    cmp #$02
-    bcc @outside_y
     sta EFFECT_SCRATCH1         ; the code to publish; no resolver touches it
     lda EFFECT_Y,x
     cmp #ENTITY_GAMEPLAY_TOP
-    bcc @outside_y
+    bcc @next_saved
     cmp #ENTITY_GAMEPLAY_BOTTOM
-    bcc @inside_y
-@outside_y:
-    jmp @next_saved
-@inside_y:
+    bcs @next_saved
     sec
     sbc #ENTITY_GAMEPLAY_TOP
     lsr
@@ -11686,6 +11686,8 @@ render_transient_effect_overlays:
 ; reaches). The core's slot-zero render id is a debris left-cell code or the
 ; bank base, both even, so its stages are never shifted by the toggle bit.
 EFFECT_CORE_TTL0 = EFFECT_DEBRIS_CORE_TIMER_LOAD-1
+EFFECT_HEAVY_BURST_FLOOR = EFFECT_HEAVY_FRAGMENT_TIMER_LOAD-4
+.assert EFFECT_HEAVY_BURST_FLOOR > EFFECT_DEBRIS_FRAGMENT_TIMER_LOAD, error, "only Heavy fragments may show the opening burst"
 ; The codes (assets/graphics/entity-effects.json): 108 single sparks, 109 the
 ; core (a white centre in the enemy colour), 118-119 main's two fragment
 ; shapes, all published inverse. The core (main's 5 frames): itself for 3,
@@ -11703,6 +11705,7 @@ effect_stage_mask:
 effect_stage_code:
     .byte (EFFECT_GROWTH_GLYPH_BASE+1)|$80, EFFECT_GROWTH_GLYPH_BASE|$80
     .byte EFFECT_FRAGMENT_GLYPH_BASE|$80, EFFECT_GROWTH_GLYPH_BASE|$80
+    .res 1                      ; preserve the fixed MAIN landing addresses
 
 .segment "ENTITY_CODE"
 

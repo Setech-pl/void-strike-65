@@ -217,6 +217,22 @@ test("both Heavy break-ups launch two separate fragments on each stagger phase",
   }
 });
 
+test("Heavy fragments use the hot glyph for the opening four frame ticks", () => {
+  const { m } = killNow(RAIDER);
+  const peakTtl = byte(m, "EFFECT_TIMER", 4);
+  m.memory[L("frame_counter")] = 1;
+  for (let age = 1; age <= 5; age += 1) {
+    call(m, "erase_transient_effect_overlays");
+    m.memory[L("EFFECT_TIMER") + 3] = peakTtl - age;
+    m.memory[L("EFFECT_TIMER") + 4] = peakTtl - age;
+    call(m, "render_transient_effect_overlays");
+    for (const slot of [3, 4]) {
+      const address = (byte(m, "EFFECT_SCREEN_HI", slot) << 8) | byte(m, "EFFECT_SCREEN_LO", slot);
+      assert.equal(m.memory[address], age <= 4 ? 0xed : 0xf6, `fragment ${slot}, age ${age}`);
+    }
+  }
+});
+
 // This test exercises the TOKEN GATE's rotate denial (light_take_deferrable_
 // token) with a HAND-SET marker, calling resolve_enemy_damage outside a frame.
 // Production never reaches that state: the claim runs inside handle_collisions,

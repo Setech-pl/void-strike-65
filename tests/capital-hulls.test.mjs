@@ -232,7 +232,8 @@ test("assembled gameplay display list and DLI switch a dedicated ANTIC 2 HUD", (
     // RE-PINNED M6 stage 1b: the separator is the glyphs' first row.
     ["CH_HUD_HULL_FULL", [0x00, 0, 0, 0, 0x3c, 0x7e, 0xff, 0x7e]],
     ["CH_HUD_HULL_DAMAGED", [0, 0, 0, 0x3c, 0x42, 0x5a, 0x24, 0xff]],
-    ["CH_HUD_BOOSTER_FULL", [0xff, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30]],
+    // RE-PINNED VS65-124 (critic round 6 #8): a hollow 6x5 box, no longer a 2x7 bar.
+    ["CH_HUD_BOOSTER_FULL", [0xff, 0x00, 0x00, 0x7e, 0x42, 0x42, 0x42, 0x7e]],
   ]) {
     const code = graphics.constants.get(name);
     assert.deepEqual(

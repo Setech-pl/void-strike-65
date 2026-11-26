@@ -479,7 +479,7 @@ test("the rotate gate keeps its pin and M3-H preserves the initial block and are
   // 2026-10-30 phase resync: 23 code bytes reuse padding, adding
   // 22 packed bytes over B1 without changing segments or the sector count.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12884); // VS65-58: solid shot phases compress 32 B smaller.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12894); // VS65-124: +10 B packed, the redrawn ship and HUD glyphs (101 sectors kept).
   assert.equal(manifest.bootSectors, 101);
   // BROADSIDE (extension record 1): the routine replaces zero-pin bytes, so
   // the segment's size, the pin's address and every label after it hold.

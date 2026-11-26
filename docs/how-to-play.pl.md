@@ -102,7 +102,7 @@ w otwartej przestrzeni i podczas przelotu korytarzem.
 ## Myśliwiec
 
 Twój myśliwiec ma 100 punktów kadłuba. Wskaźnik HULL pokazuje 100%, 75%, 50% i
-25%.
+25%; ostatnia płytka zostaje, dopóki kadłub nie zniknie.
 
 Kadłub jest taki sam na każdym poziomie trudności, tak samo jak większość tego,
 co w niego trafia: wrogi strzał zabiera jedną dziesiątą kadłuba na każdym

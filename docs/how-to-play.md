@@ -98,7 +98,8 @@ fragments instead. Pickup capsules can appear in open space and capital runs.
 
 ## The ship
 
-Your fighter has 100 hull points. The HULL bar shows 100%, 75%, 50% and 25%.
+Your fighter has 100 hull points. The HULL bar shows 100%, 75%, 50% and 25%;
+its last plate stays until the hull is gone.
 
 Hull is the same on every difficulty, and so is most of what hits it: an
 enemy shot costs a tenth of your hull on every difficulty. What changes is what

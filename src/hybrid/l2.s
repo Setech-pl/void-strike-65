@@ -176,7 +176,7 @@ l2_island_contact:
     cmp l2_left
     bcc @next_row
     ldx l2_sprite_row
-    lda player_shape,x
+    lda player_island_mask,x            ; VS65-124: the pre-redraw rows (main RODATA)
     sta l2_sprite_bits
     lda player_x
     sta l2_pixel_x

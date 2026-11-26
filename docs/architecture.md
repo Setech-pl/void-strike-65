@@ -207,8 +207,12 @@ The production H3.1 frontend uses one 1 KiB charset at `$4800` and limits all
 ANTIC 6/7 screen codes to glyphs 0-63. Large headings use ANTIC 7, menu/data
 rows use ANTIC 6, structural rows use ANTIC 4, and the two small control hints
 use ANTIC 2. Main Menu and Options each have one DLI to select the monochrome
-hint palette; TOP SCORES and Game Over use no DLI. The menu Player Fighter is a 3x2
-ANTIC 4 character figure in glyphs 58-63, so frontend PMG remains disabled.
+hint palette; TOP SCORES and Game Over use no DLI. The menu Player Fighter is a 4x2
+ANTIC 4 character figure in glyphs 52-59 (its flame continues in glyphs 61-62
+of the bottom rule, 60-63; VS65-121), so frontend PMG remains disabled. Both
+menus write HSCROL 12 on entry: the main menu's OPTIONS row and the OPTIONS
+title row carry the HSCROL bit with an LMS one byte early, which centres the
+two seven-letter lines half a cell right.
 Frontend entry also clears the five GTIA graphics latches `GRAFP0-3/GRAFM`
 while DMA is blanked. Disabling PMG DMA alone does not clear the last fetched
 graphics byte, which would otherwise repeat vertically through the menu.

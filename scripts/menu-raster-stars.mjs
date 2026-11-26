@@ -117,7 +117,10 @@ export function menuStarCellRects(displayList, model,
     }
     if (mode === 1) break;
     const shape = MODE_LINE[mode];
-    if (shape === undefined || (op & 0x30) !== 0)
+    // VS65-121: the OPTIONS entry's ANTIC 6 row has the HSCROL bit (24 bytes
+    // fetched); no star is on it, so only its scan length is modelled.
+    const scrolled = (op & 0x10) !== 0 && (mode === 6 || mode === 7) && (op & 0x40) !== 0;
+    if (shape === undefined || (op & 0x20) !== 0 || ((op & 0x10) !== 0 && !scrolled))
       throw new Error(`menu display list byte ${index} ($${op.toString(16)}) is not modelled`);
     if ((op & 0x40) !== 0) {
       address = displayList[index + 1] | (displayList[index + 2] << 8);
@@ -126,9 +129,9 @@ export function menuStarCellRects(displayList, model,
       index += 1;
     }
     if (address === null) throw new Error("menu display list starts without LMS");
-    lines.push({ address, bytes: shape.bytes, scanline, scanlines: shape.scanlines,
-      pixelsPerByte: 320 / shape.bytes });
-    address += shape.bytes;
+    lines.push({ address, bytes: shape.bytes + (scrolled ? 4 : 0), scanline, scanlines: shape.scanlines,
+      pixelsPerByte: 320 / shape.bytes, scrolled });
+    address += shape.bytes + (scrolled ? 4 : 0);
     scanline += shape.scanlines;
   }
   return model.stars.map((star) => {

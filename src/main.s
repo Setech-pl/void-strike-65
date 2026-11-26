@@ -888,6 +888,7 @@ OPTIONS_LINE_BOTTOM_OFFSET = 140
 OPTIONS_DLI_OFFSET = 180
 OPTIONS_HINT_OFFSET = 220
 OPTIONS_SCREEN_BYTES = 260
+OPTIONS_TITLE_COLUMN = 7        ; VS65-121: on the HSCROL row, half a cell right
 
 TOP_TITLE_OFFSET = 0
 TOP_LINE_TOP_OFFSET = 20
@@ -909,7 +910,28 @@ GAME_OVER_SCORE_DIGITS = SCREEN+GAME_OVER_SCORE_ROW_OFFSET+13
 GAME_OVER_TOP_DIGITS   = SCREEN+GAME_OVER_TOP_ROW_OFFSET+13
 
 CH_FRONT_LINE = 48
-CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 58
+; VS65-121 (critic round 6, #3/#19/B1/B2): four-line rules and a four-cell
+; emblem. 49 = rule on lines 2-5 (the top rules of MAIN MENU and OPTIONS:
+; two blank lines to what follows), 50 = rule on lines 1-4 (OPTIONS' bottom
+; rule: with BACK's blank eighth line also two lines of air). The emblem is
+; the old 3x2 PlayerFighter two pixels right in 4x2 cells (x 156-179 in the
+; critic's capture, centre 167.5 like the rules): top row 52-55, bottom
+; 56-59; the main menu's bottom rule row under it is 60-63 (rule on lines
+; 4-7; 61/62 carry the two new flame lines, amber then a white tip) and 60
+; is the plain bottom rule, so the emblem loop ends with A = $3C - the
+; HSCROL value below (low four bits 12).
+CH_FRONT_RULE_TOP = 49
+CH_FRONT_RULE_OPTIONS_BOTTOM = 50
+CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 52
+CH_FRONT_RULE_BOTTOM = 60
+; One HSCROL for both menus: rows with the HSCROL bit show byte k at colour
+; clock 44 + 8k (wide fetch from 32, plus 12), so an LMS one byte before the
+; row start puts every cell half a cell (4 colour clocks, 8 critic px) right
+; of its unscrolled place. That centres the two seven-letter lines, the main
+; menu's OPTIONS entry and the OPTIONS title, on the rules' axis.
+HSCROL = $D404
+MENU_HSCROL = 12
+.assert (CH_FRONT_RULE_BOTTOM & $0F) = MENU_HSCROL, error, "the emblem loop's last code is the menu HSCROL"
 
 CORRIDOR_ALLIED_COLUMNS = 8
 CORRIDOR_CENTRAL_FIRST = 8
@@ -1831,7 +1853,7 @@ handle_main_menu_input:
 
     lda frontend_selection
     bne :+
-    jmp SECTOR_READER_ENTRY     ; 4.3: loader screen + level read, then start_gameplay
+    jmp menu_start_flash        ; 4.3: loader screen + level read, then start_gameplay
 :
     cmp #$01
     beq @options
@@ -2260,26 +2282,30 @@ render_frontend_state:
 ; Static H3.1 structure and six-glyph ANTIC 4 PlayerFighter. This runs once with DMA
 ; disabled and never enters the gameplay hot path.
 draw_main_menu_scene:
-    lda #CH_FRONT_LINE
     ldx #25
 @line:
+    lda #CH_FRONT_RULE_TOP
     sta SCREEN+MAIN_MENU_LINE_TOP_OFFSET+7,x
+    lda #CH_FRONT_RULE_BOTTOM
     sta SCREEN+MAIN_MENU_LINE_BOTTOM_OFFSET+7,x
     dex
     bpl @line
-    ldx #$00
+    ; VS65-121: four emblem columns, 18-21; the codes' bit patterns step
+    ; 52+x -> 56+x -> 60+x with one EOR and one ORA.
+    ldx #$03
 @player_fighter:
     txa
-    clc
-    adc #CH_FRONT_PLAYER_FIGHTER_TOP_LEFT
+    ora #CH_FRONT_PLAYER_FIGHTER_TOP_LEFT
     sta SCREEN+MAIN_MENU_PLAYER_FIGHTER_TOP_OFFSET+18,x
-    clc
-    adc #$03
+    eor #$0C
     sta SCREEN+MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET+18,x
-    inx
-    cpx #$03
-    bne @player_fighter
+    ora #$04
+    sta SCREEN+MAIN_MENU_LINE_BOTTOM_OFFSET+18,x
+    dex
+    bpl @player_fighter
+    jsr menu_hscrol_store       ; A = CH_FRONT_RULE_BOTTOM: HSCROL 12
     jmp build_menu_star_glyphs
+.assert CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = $34, error, "the emblem loop's ORA/EOR steps assume codes 52-63"
 
 .segment "ENTITY_CODE"
 
@@ -2295,31 +2321,43 @@ style_main_menu_title:
 
 .segment "ENTITY_CODE"
 
+; VS65-121 (critic round 6, #1/#3/#4): one axis, the rules' 167.5. The
+; rules span ANTIC 4 columns 2-37 (x 24-311); the rows hold the marker in
+; column 0, the labels from column 1 (the rules' left end) and the values
+; flush right in column 18 (the rules' right end): DIFFICULTY and ROOKIE keep
+; two empty cells between them. The side ticks are gone (column 0 is the
+; marker's). The title is drawn at column 7 on an HSCROL row (half a cell
+; right, centred).
 draw_options_structure:
     ldx #6
 @title:
-    lda SCREEN+OPTIONS_TITLE_OFFSET+6,x
+    lda SCREEN+OPTIONS_TITLE_OFFSET+OPTIONS_TITLE_COLUMN,x
     ora #ANTIC67_COLOR_PF1
-    sta SCREEN+OPTIONS_TITLE_OFFSET+6,x
+    sta SCREEN+OPTIONS_TITLE_OFFSET+OPTIONS_TITLE_COLUMN,x
     dex
     bpl @title
-    lda #CH_FRONT_LINE
-    ldx #31
+    ldx #35
 @line:
-    sta SCREEN+OPTIONS_LINE_TOP_OFFSET+4,x
-    sta SCREEN+OPTIONS_LINE_BOTTOM_OFFSET+4,x
+    lda #CH_FRONT_RULE_OPTIONS_BOTTOM
+    sta SCREEN+OPTIONS_LINE_BOTTOM_OFFSET+2,x
+    lda #CH_FRONT_RULE_TOP
+    sta SCREEN+OPTIONS_LINE_TOP_OFFSET+2,x
     dex
     bpl @line
-    lda #(CH_FRONT_PIPE|ANTIC67_COLOR_PF2)
-    sta SCREEN+OPTIONS_SOUND_OFFSET
-    sta SCREEN+OPTIONS_SOUND_OFFSET+19
-    sta SCREEN+OPTIONS_MUSIC_OFFSET
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+19
-    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET
-    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET+19
-    sta SCREEN+OPTIONS_BACK_OFFSET
-    sta SCREEN+OPTIONS_BACK_OFFSET+19
-    rts
+    lda #MENU_HSCROL
+    jmp menu_hscrol_store
+
+; VS65-121 (critic round 6, #26/B17): FIRE on START GAME shows the row in the
+; menu's white for two frames before the reader blanks the display (the lime
+; $DE is already at the top luminance; recolour only, no new hue).
+menu_start_flash:
+    lda #$0E
+    sta COLPF3
+    jsr wait_frame
+    jsr wait_frame
+    jmp SECTOR_READER_ENTRY
+    .res draw_main_menu_scene + 103 - *, $00   ; never executed
+    .assert * = draw_main_menu_scene + 103, error, "the menu structure block must keep its 103 bytes"
 
 draw_top_scores_structure:
     ldx #9
@@ -2576,11 +2614,9 @@ draw_options_labels:
     bne @plain
     ldy #$00
     lda #(CH_FRONT_MARKER|ANTIC67_COLOR_PF3)
-    sta (dst_ptr),y
-    ldy #$02
-    bne @copy
+    sta (dst_ptr),y             ; VS65-121: the marker in column 0 ...
 @plain:
-    ldy #$00
+    ldy #$01                    ; ... and every label from column 1
 @copy:
     sty loader_repeat_value
     ldx #$00
@@ -2614,27 +2650,32 @@ draw_options_labels:
     jsr draw_game_music_value
     jmp draw_difficulty_value
 
+; VS65-121: the four bytes the label column freed above.
+menu_hscrol_store:
+    sta HSCROL
+    rts
+
 .segment "CODE"
 
 .segment "CODE"
 draw_sound_value:
     lda #CH_FRONT_SPACE
-    sta SCREEN+OPTIONS_SOUND_OFFSET+15
     sta SCREEN+OPTIONS_SOUND_OFFSET+16
     sta SCREEN+OPTIONS_SOUND_OFFSET+17
+    sta SCREEN+OPTIONS_SOUND_OFFSET+18
     lda sound_enabled
     beq @off
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1) ; O
-    sta SCREEN+OPTIONS_SOUND_OFFSET+16
-    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1) ; N
     sta SCREEN+OPTIONS_SOUND_OFFSET+17
+    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1) ; N
+    sta SCREEN+OPTIONS_SOUND_OFFSET+18
     rts
 @off:
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1) ; O
-    sta SCREEN+OPTIONS_SOUND_OFFSET+15
-    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)  ; F
     sta SCREEN+OPTIONS_SOUND_OFFSET+16
+    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)  ; F
     sta SCREEN+OPTIONS_SOUND_OFFSET+17
+    sta SCREEN+OPTIONS_SOUND_OFFSET+18
     rts
 
 .segment "CODE"
@@ -2656,22 +2697,22 @@ draw_game_music_value:
     rts
 @options:
     lda #CH_FRONT_SPACE
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+15
     sta SCREEN+OPTIONS_MUSIC_OFFSET+16
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
+    sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     lda GAME_MUSIC_ENABLED
     beq @off
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1)
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+16
-    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1)
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
+    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1)
+    sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     rts
 @off:
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1)
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+15
-    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)
     sta SCREEN+OPTIONS_MUSIC_OFFSET+16
+    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
+    sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     rts
 
 .segment "BROADSIDE"
@@ -2686,7 +2727,7 @@ draw_difficulty_value:
     ldy #$00
 @copy:
     lda difficulty_value_table,x
-    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET+12,y
+    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET+13,y  ; VS65-121: flush right in column 18
     inx
     iny
     cpy #$06
@@ -6696,9 +6737,9 @@ menu_star_tick:
     lsr
     and #$03
     ora #>SCREEN
-    sta dst_ptr+1
-    lda menu_star_screen_low,x
-    sta dst_ptr
+    sta frontend_data_ptr+1     ; VS65-121: never dst_ptr, the menu cursor's
+    lda menu_star_screen_low,x  ; pointer (toggle_main_menu_highlight)
+    sta frontend_data_ptr
     lda menu_star_phase,x       ; the phase offset, already in divided frames
     clc
     adc menu_star_frame
@@ -6718,7 +6759,7 @@ menu_star_tick:
     lda #CH_FRONT_SPACE
 @store:
     ldy #$00
-    sta (dst_ptr),y
+    sta (frontend_data_ptr),y
     dex
     bpl @star
     rts
@@ -7661,7 +7702,7 @@ main_menu_display_list:
     .byte $44,<(SCREEN+100),>(SCREEN+100)
     .byte $44,<(SCREEN+140),>(SCREEN+140)
     .byte $70,$46,<(SCREEN+180),>(SCREEN+180),$70
-    .byte $46,<(SCREEN+200),>(SCREEN+200),$70
+    .byte $56,<(SCREEN+199),>(SCREEN+199),$70   ; VS65-121: OPTIONS, HSCROL half a cell
     .byte $46,<(SCREEN+220),>(SCREEN+220),$70
     .byte $46,<(SCREEN+240),>(SCREEN+240)
     .byte $70                    ; clearance row under EXIT
@@ -7832,12 +7873,15 @@ shift_top_score:
 
 .segment "MENU_OVERLAY"
 options_display_list:
-    .byte $70,$70,$70,$47,<SCREEN,>SCREEN,$70
+    ; VS65-121: the title row has the HSCROL bit (LMS SCREEN: column 7 shows
+    ; half a cell right of column 6); BACK continues DIFFICULTY's scan
+    ; without an LMS, the two bytes the main menu's longer hint needs.
+    .byte $70,$70,$70,$57,<SCREEN,>SCREEN,$70
     .byte $44,<(SCREEN+20),>(SCREEN+20)
     .byte $46,<(SCREEN+60),>(SCREEN+60),$70
     .byte $46,<(SCREEN+80),>(SCREEN+80),$70
     .byte $46,<(SCREEN+100),>(SCREEN+100),$70
-    .byte $46,<(SCREEN+120),>(SCREEN+120)
+    .byte $06
     .byte $44,<(SCREEN+140),>(SCREEN+140)
     .repeat 8
         .byte $70
@@ -8007,14 +8051,14 @@ main_menu_screen_data:
     .byte "TOP SCORES",0
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+8
     .byte "EXIT",0
-    .word SCREEN+MAIN_MENU_HINT_OFFSET+8
-    .byte "UP/DOWN MOVE FIRE SELECT",0
+    .word SCREEN+MAIN_MENU_HINT_OFFSET+7
+    .byte "UP/DOWN MOVE   FIRE SELECT",0
     .byte $FF
 
 options_screen_data:
-    .word SCREEN+OPTIONS_TITLE_OFFSET+6
+    .word SCREEN+OPTIONS_TITLE_OFFSET+OPTIONS_TITLE_COLUMN
     .byte "OPTIONS",0
-    .word SCREEN+OPTIONS_HINT_OFFSET+6
+    .word SCREEN+OPTIONS_HINT_OFFSET+8
     .byte "L/R CHANGE   FIRE SELECT",0
     .byte $FF
 
@@ -8064,8 +8108,8 @@ frontend_marker_positions:
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+5
     .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+7
-    .word SCREEN+OPTIONS_SOUND_OFFSET+1, SCREEN+OPTIONS_MUSIC_OFFSET+1
-    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET+1, SCREEN+OPTIONS_BACK_OFFSET+1
+    .word SCREEN+OPTIONS_SOUND_OFFSET, SCREEN+OPTIONS_MUSIC_OFFSET
+    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET, SCREEN+OPTIONS_BACK_OFFSET
 
 frontend_screen_records_end:
     .assert frontend_screen_records_end - frontend_screen_records < $0200, error, "frontend screen data exceeds compact budget"
@@ -8271,8 +8315,8 @@ debris_contact_damage_by_difficulty:
 .segment "BROADSIDE"
 
 options_label_destinations:
-    .word SCREEN+OPTIONS_SOUND_OFFSET+1,SCREEN+OPTIONS_MUSIC_OFFSET+1
-    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET+1,SCREEN+OPTIONS_BACK_OFFSET+1
+    .word SCREEN+OPTIONS_SOUND_OFFSET,SCREEN+OPTIONS_MUSIC_OFFSET
+    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET,SCREEN+OPTIONS_BACK_OFFSET
 
 .segment "BROADSIDE"
 

@@ -83,7 +83,7 @@ test("assembled Atari screen streams decode to the complete rebranded frontend",
   installRuntimeSegments(image, root);
   const expected = new Map([
     ["main_menu_screen_data", ["VOID STRIKE 65", "START GAME", "OPTIONS", "TOP SCORES",
-      "EXIT", "UP/DOWN MOVE FIRE SELECT"]],
+      "EXIT", "UP/DOWN MOVE   FIRE SELECT"]],
     ["options_screen_data", ["OPTIONS", "L/R CHANGE   FIRE SELECT"]],
     ["top_scores_screen_data", ["TOP SCORES", "RANK", "SCORE", "FIRE BACK"]],
     ["exit_screen_data", ["EXIT GAME?", "NO", "YES"]],

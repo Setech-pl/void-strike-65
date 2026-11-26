@@ -11,13 +11,13 @@
     "7cc6c6c6c6c67c", "fcc6c6fcc0c0c0", "7cc6c6c6d6cc7a", "fcc6c6fcd8ccc6",
     "7ec0c07c0606fc", "fe303030303030", "c6c6c6c6c6c67c", "c6c6c6c6c66c38",
     "c6c6c6d6feeec6", "c66c3838386cc6", "c6c66c38303030", "fe0c183060c0fe",
-    "000000fe000000", "00000000000030", "060c183060c080", "00303000303000",
+    "000000fe000000", "00000000000030", "060e1c3870e0c0", "00303000303000",
     "78cc0c18300030", "80c0603060c080", "30303030303030"
   ],
   "extendedGlyphBase": 48,
-  "extendedGlyphsHex": "fffffffffffffffffcc0c0c0c0c0c0fc0000000000000000000000000000000001010515165659594040505494956565565615050a12100095955450a084040000000000000000000000000000000000000000011454541414555555555555550000004014151514010000010505000055555541000028284000004050500000",
+  "extendedGlyphsHex": "ffffffffffffffff0000ffffffff000000ffffffff00000000000000000000000000000001050501010505154545454540505054515151510000000040505040000000000000000015050514505002025450501405058080000000000000000000000000ffffffff02010000ffffffff80400000ffffffff00000000ffffffff",
   "maximumAntic67Glyph": 63,
-  "player_fighterGlyphs": [58, 59, 60, 61, 62, 63],
+  "player_fighterGlyphs": [52, 53, 54, 55, 56, 57, 58, 59],
   "palette": {
     "background": 0,
     "white": 14,
@@ -27,7 +27,7 @@
     "activeGreen": 222
   },
   "menuStars": {
-    "comment": "Owner decision A' (2026-09-23), refining decision A (2026-09-22). Main-menu background stars, sixteen of them: the sky is paid for in packed bytes of the DFMC initial block and 16 is the largest one inside the 107-sector boot ceiling (docs/diagnostics/menu-stars-alternative-a-boot-sectors.md). Raising any rows[].stars costs a boot sector the tree has not got. scripts/frontend-h31-assets.mjs turns this into the runtime tables; the seed fixes the sky once at build time, so it is identical on every boot. displayRow is the eight-scanline band the row occupies in the menu display list, which is what clearance is measured in - screen RAM is not laid out in display order. spans are the ANTIC 4 columns a row may use: the five rows that already exist keep clear of the blue bars (columns 7-32), the fighter (18-20) and the hint (7-30).",
+    "comment": "Owner decision A' (2026-09-23), refining decision A (2026-09-22). Main-menu background stars, sixteen of them: the sky is paid for in packed bytes of the DFMC initial block and 16 is the largest one inside the 107-sector boot ceiling (docs/diagnostics/menu-stars-alternative-a-boot-sectors.md). Raising any rows[].stars costs a boot sector the tree has not got. scripts/frontend-h31-assets.mjs turns this into the runtime tables; the seed fixes the sky once at build time, so it is identical on every boot. displayRow is the eight-scanline band the row occupies in the menu display list, which is what clearance is measured in - screen RAM is not laid out in display order. spans are the ANTIC 4 columns a row may use: the five rows that already exist keep clear of the blue bars (columns 7-32), the emblem (18-21, VS65-121) and the hint (7-30).",
     "seed": 6531965,
     "toneWhiteShare": 0.6,
     "twinkleShare": 0.33,

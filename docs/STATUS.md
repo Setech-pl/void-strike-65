@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-25 (VS65-90 beam A documentation pass on `docs/vs65-90-beam-a-docs`, over integration 6 `feat/m8-integration-6` at `affc22d`)
+Last update: 2026-11-26 (VS65-121 main menu and OPTIONS polish on `gfx/vs65-121-menu-options`, over `feat/m8-integration-7` at `94086f0`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,40 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Main menu and OPTIONS polish (VS65-121, critic round 6) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-121-menu-options` on `feat/m8-integration-7` `94086f0`.
+Menu screens only (critic `VS65-119` #1, #3, #4, #19, #20, #26, #27, B1-B5,
+B17); the owner's request supersedes the 2026-11-22 "OPTIONS half a cell off
+axis" acceptance (CRITIC.md §5):
+
+- **OPTIONS rows:** the labels stay in column 1 (x 24, the rules' left end),
+  the lime `>` takes column 0, the values end flush in column 18 (x 311): no
+  row moves when the cursor arrives and DIFFICULTY keeps two empty cells
+  before ROOKIE. The blue side ticks are gone; the rules span x 24-311, four
+  lines each, with two blank lines above SOUND and below BACK.
+- **One axis (167.5):** rules, labels/values block, hint (`L/R CHANGE` at
+  column 8) and the OPTIONS title. The two seven-letter lines (the title and
+  the main menu's OPTIONS entry) sit on HSCROL rows (HSCROL 12, LMS one byte
+  early): half a cell right, centred.
+- **Main menu:** four-line rules (y 42-45, 68-71), the emblem redrawn as 4x2
+  cells two pixels right (x 156-179) with a two-line longer flame (amber, then
+  a white tip) and two lines of air to each rule; hint `UP/DOWN MOVE   FIRE
+  SELECT` (the OPTIONS hint's separator, x 64-271); the hint `/` is three
+  pixels thick.
+- **START GAME:** FIRE shows the row in the menu's white for two frames before
+  the reader blanks the display.
+- **Bug fixed:** moving the main-menu cursor left every previous row lime (the
+  star twinkle tick reused `dst_ptr`, the cursor's pointer; it now uses
+  `frontend_data_ptr`).
+
+Bytes: 101 + 111 = 212 sectors; every segment size unchanged (MENU_OVERLAY
+`$0C00-$1117`, ENTITY_CODE, CODE, PICKUP_CODE); the menu structure block keeps
+its 103 B, the OPTIONS display list gives up one LMS for the longer hint. CPU:
+menu only (+2 frames of white on START); no gameplay code or address moved.
+Quick check: Spread NORMAL 31,551, capital-960 brake 31,860 (as base), 0
+misses. **NEXT TASK: owner smoke.**
 
 ### Integration 6 and Citadel beam A (VS65-79, VS65-90) — OWNER-SMOKE CANDIDATE
 

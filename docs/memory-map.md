@@ -1129,7 +1129,7 @@ By topic: frontend and HUD 56%, music and audio 41%, starfield 4%.
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
 | `start_gameplay` | `$2664` | 193 B | 4.3% | unclassified |
-| `render_transient_effect_overlays` | `$305A` | 174 B | 3.9% | debris and effects |
+| `render_transient_effect_overlays` | `$305A` | 173 B | 3.9% | debris and effects |
 | `read_input` | `$29BA` | 161 B | 3.6% | player, input and weapons |
 | `update_sound` | `$2E87` | 152 B | 3.4% | music and audio |
 | `select_frontend_display` | `$238D` | 128 B | 2.9% | frontend and HUD |
@@ -1157,7 +1157,7 @@ By topic: frontend and HUD 56%, music and audio 41%, starfield 4%.
 | `unpack_loader_bitmap` | `$27B8` | 49 B | 1.1% | boot, loader and transport |
 | `allocate_player_fighter_projectile_at_slot` | `$2CFF` | 48 B | 1.1% | player, input and weapons |
 | `init_playfield_row_table` | `$2946` | 45 B | 1.0% | display, PMG and raster |
-| 144 smaller items | — | 1,923 B | 43.1% | — |
+| 144 smaller items | — | 1,924 B | 43.1% | — |
 
 By topic: frontend and HUD 25%, player, input and weapons 18%, unclassified 11%, debris and effects 11%, Heavy, Raider and Interceptor 10%, music and audio 8%, boot, loader and transport 6%, capital ship 6%, display, PMG and raster 2%, starfield 2%, Director, sectors and waves 2%, padding and slack 0%, pickups and boosters 0%.
 

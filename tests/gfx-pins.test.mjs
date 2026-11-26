@@ -47,7 +47,7 @@ const ART = Object.freeze({
   "fighter-weapons.inc": "23466d6eceeb3ae9af7b214db61f927f42c43d9a1a62f44e25818a944c050528", // VS65-83: three redrawn player death phases and a narrower white core.
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
-  "loader-screen.inc": "6b805299a55c7cbbd5733f534c80b922e827b9519b990188de7380386ff111c9", // VS65-58: two repaired title strokes.
+  "loader-screen.inc": "33d4b84377685b500bf3637fadcc592e20a7f867b21bf51c4bebaeab3f67e2ba", // VS65-122: menu-face logo, plated bow, shaded hull, star, footer glyphs and $DC.
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",
   "hull-style-R1.bin": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3",
@@ -57,7 +57,7 @@ const ART = Object.freeze({
   "level-hull-block.bin": "e9e39ec1e358a8b8841d7a700821a4dd4dad9d2ce1f550e8e697500dfd8e2674",
   "level-payload.bin": "935f0e78a14dd538cc7c88f0bfe0bc7dfdc1910105b2ac54e81f2d3e230b1f64", // Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
   "level-summary-art-1.bin": "b491ef676535e4f6159ef9de960f8388f05c155e8a945347258c9fec33304a03", // VS65-58: brighter text and redesigned percent sign.
-  "boot-splash.bin": "d0b287a7b11d3eb27841a4a0cc388f553d6dfc47876d2d6607f3e27f2a16ec83",
+  "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
 
 for (const [file, digest] of Object.entries(ART)) {

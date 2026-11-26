@@ -219,8 +219,9 @@ test("copyright footer has two bold centered ANTIC E lines with safe spacing", (
     assert.equal(element.x & 1, 0, "paired ANTIC E text must start on an even source pixel");
   }
   assert.deepEqual(compiled.landmarks.copyright, { x: 130, y: 160, width: 60, height: 14 }); // VS65-50: 3 lines lower, off the picture (was 157 / 173)
-  assert.deepEqual(compiled.landmarks.studio, { x: 90, y: 176, width: 140, height: 14 });
-  assert.deepEqual(compiled.landmarks.footer, { x: 90, y: 160, width: 140, height: 30 });
+  // VS65-122: M is 5 units (it read as H), the studio line is 4 px wider and recentred.
+  assert.deepEqual(compiled.landmarks.studio, { x: 88, y: 176, width: 144, height: 14 });
+  assert.deepEqual(compiled.landmarks.footer, { x: 88, y: 160, width: 144, height: 30 });
   for (const character of ["(", ")", "0", "2"]) {
     assert.ok(definition.fonts.anticE3x7Bold.glyphs[character], `missing ASCII ${character}`);
   }
@@ -242,7 +243,7 @@ test("copyright footer has two bold centered ANTIC E lines with safe spacing", (
   const copyrightPixels = occupiedInRows(157, 173);
   const studioPixels = occupiedInRows(176, 189);
   assert.deepEqual(bounds(copyrightPixels), [130, 189, 160, 173]);
-  assert.deepEqual(bounds(studioPixels), [90, 229, 176, 189]);
+  assert.deepEqual(bounds(studioPixels), [88, 231, 176, 189]);
   for (const occupied of [copyrightPixels, studioPixels]) {
     const xs = occupied.map(([x]) => x);
     assert.equal(Math.min(...xs), 319 - Math.max(...xs), "each footer line must be centered");
@@ -271,7 +272,7 @@ test("copyright footer has two bold centered ANTIC E lines with safe spacing", (
         previousCompiled.pixels[y * compiled.width + x];
       if (!differs) continue;
       changed += 1;
-      assert.ok(x >= 90 && x <= 229 && y >= 157 && y <= 189,
+      assert.ok(x >= 88 && x <= 231 && y >= 157 && y <= 189,
         `footer pixel escaped mask at ${x},${y}`);
     }
   }
@@ -281,8 +282,9 @@ test("copyright footer has two bold centered ANTIC E lines with safe spacing", (
 
 test("packed loader footer uses distinct bold glyphs made of full ANTIC E pixels", () => {
   const acceptedGlyphs = {
-    "(": ["010", "100", "100", "100", "100", "100", "010"],
-    ")": ["010", "001", "001", "001", "001", "001", "010"],
+    // VS65-122: curved parentheses and a five-unit M (it read as H).
+    "(": ["001", "010", "100", "100", "100", "010", "001"],
+    ")": ["100", "010", "001", "001", "001", "010", "100"],
     "0": ["111", "101", "101", "101", "101", "101", "111"],
     "2": ["110", "001", "001", "010", "100", "100", "111"],
     "6": ["011", "100", "100", "111", "101", "101", "111"],
@@ -293,7 +295,7 @@ test("packed loader footer uses distinct bold glyphs made of full ANTIC E pixels
     G: ["011", "100", "100", "101", "101", "101", "011"],
     H: ["101", "101", "101", "111", "101", "101", "101"],
     I: ["111", "010", "010", "010", "010", "010", "111"],
-    M: ["101", "111", "111", "101", "101", "101", "101"],
+    M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
     O: ["0110", "1001", "1001", "1001", "1001", "1001", "0110"],
     S: ["011", "100", "100", "010", "001", "001", "110"],
     T: ["111", "010", "010", "010", "010", "010", "010"],
@@ -301,7 +303,7 @@ test("packed loader footer uses distinct bold glyphs made of full ANTIC E pixels
   };
   const lines = [
     { text: "(C) 2026", x: 130, y: 160 },
-    { text: "SETECH GAME STUDIO", x: 90, y: 176 },
+    { text: "SETECH GAME STUDIO", x: 88, y: 176 },
   ];
   const sourcePixels = new Uint8Array(320 * 192);
   for (const line of lines) {
@@ -388,12 +390,14 @@ test("packed loader footer uses distinct bold glyphs made of full ANTIC E pixels
   }
   assert.equal(
     sha256(outsideMask),
-    "f56cdccd2ae368f424436cf3c8a4a28428d01cbe7d31a888199295e26b2119de",
-    "VS65-58: the bytes outside the footer mask include the repaired V and D strokes",
+    // VS65-122: rebaselined for the menu-face logo, the plated bow, the shaded
+    // hull planes and the star moved off the band edge.
+    "fea03e4c64803345f93564f36bc7b1b2c2fd23ccb14453b2d90a5534023c8747",
+    "VS65-58/VS65-122: the bytes outside the footer mask hold the accepted title and ship",
   );
 });
 
-test("title and ship remain ANTIC F while the $D8 studio uses ANTIC E", () => {
+test("title and ship remain ANTIC F while the $DC studio uses ANTIC E", () => {
   assert.deepEqual(
     compiled.paletteZones.map(({ displayMode, startLine, endLine, foregroundValue }) => [
       displayMode,
@@ -407,7 +411,7 @@ test("title and ship remain ANTIC F while the $D8 studio uses ANTIC E", () => {
       // hue of GAMEPLAY_COLPF1 = $84. ANTIC F takes the hue from COLPF2 and the
       // luminance from COLPF1, so the zone is $80 / $8A.
       ["ANTIC F", 40, 156, 0x8a],
-      ["ANTIC E", 157, 191, 0xd8],
+      ["ANTIC E", 157, 191, 0xdc], // VS65-122: $D8 -> $DC, contrast
     ],
   );
   assert.deepEqual(compiled.dliLines, [39, 156]);
@@ -425,14 +429,14 @@ test("title and ship remain ANTIC F while the $D8 studio uses ANTIC E", () => {
   assert.equal(anticFRegisterForBitmapBit(ship.values, 1), 0x8a);
   assert.equal(anticFRegisterForBitmapBit(ship.values, 0), 0x80);
   assert.equal(studio.modeNumber, 0x0e);
-  assert.equal(studio.values.get("COLPF1"), 0xd8);
+  assert.equal(studio.values.get("COLPF1"), 0xdc);
   assert.equal(studio.values.get("COLPF2"), 0xd0);
   assert.equal(studio.foregroundPixel, 2);
-  assert.equal(anticERegisterForBitmapPixel(studio.values, 2), 0xd8);
+  assert.equal(anticERegisterForBitmapPixel(studio.values, 2), 0xdc);
   assert.equal(anticERegisterForBitmapPixel(studio.values, 0), 0x00);
 });
 
-test("studio ANTIC E pixels use COLBK=$00 and a $D8 colour the DLI loads from the splash blob", () => {
+test("studio ANTIC E pixels use COLBK=$00 and a $DC colour the DLI loads from the splash blob", () => {
   // Rebaselined 2026-09-22. The splash fade means the DLI can no longer carry
   // its colours as immediates: it loads this frame's faded pair from the blob's
   // RAM. The initial values of that RAM are what the immediate bytes used to be,
@@ -441,7 +445,7 @@ test("studio ANTIC E pixels use COLBK=$00 and a $D8 colour the DLI loads from th
   const blob = fs.readFileSync(path.join(rootDirectory, "build", "boot-splash.bin"));
   assert.equal(blob.length, splash.bytes);
   // splash_colors: title, ship and studio COLPF1/COLPF2 pairs in display order.
-  assert.deepEqual([...blob.subarray(0, 6)], [0x1e, 0x10, 0x8a, 0x80, 0xd8, 0xd0]);
+  assert.deepEqual([...blob.subarray(0, 6)], [0x1e, 0x10, 0x8a, 0x80, 0xdc, 0xd0]);
 
   const studio = compiled.paletteZones[2];
   assert.deepEqual([studio.startLine, studio.endLine], [157, 191]);
@@ -452,11 +456,11 @@ test("studio ANTIC E pixels use COLBK=$00 and a $D8 colour the DLI loads from th
     }
   }
   assert.deepEqual([...footerPixelValues].sort(), [0, 2]);
-  assert.equal(loaderBitmapPixelValueAt(compiled, 132, 160), 2);  // VS65-50: footer at 160 / 176
+  assert.equal(loaderBitmapPixelValueAt(compiled, 134, 160), 2);  // VS65-122: curved (  // VS65-50: footer at 160 / 176
   assert.equal(loaderBitmapPixelValueAt(compiled, 128, 160), 0);
   assert.equal(loaderBitmapPixelValueAt(compiled, 190, 160), 0);
   assert.equal(loaderBitmapPixelValueAt(compiled, 92, 176), 2);
-  assert.equal(anticERegisterForBitmapPixel(studio.values, 2), 0xd8);
+  assert.equal(anticERegisterForBitmapPixel(studio.values, 2), 0xdc);
   assert.equal(anticERegisterForBitmapPixel(studio.values, 0), 0x00);
   assert.notEqual(anticERegisterForBitmapPixel(studio.values, 0), 0xd0);
 
@@ -616,10 +620,10 @@ test("capital-hull integration preserves gameplay preview dimensions", () => {
 test("loader preview follows ANTIC F title/ship and ANTIC E studio semantics", () => {
   const { loaderAsset, registerPixels } = readLoaderRuntimeState(definition);
   const studio = loaderAsset.paletteZones[2];
-  assert.equal(registerPixels[160 * loaderAsset.width + 132], 0xd8);  // VS65-50: footer at 160 / 176
+  assert.equal(registerPixels[160 * loaderAsset.width + 134], 0xdc);  // VS65-122: curved (, $DC  // VS65-50: footer at 160 / 176
   assert.equal(registerPixels[160 * loaderAsset.width + 128], 0x00);
   assert.equal(registerPixels[160 * loaderAsset.width + 190], 0x00);
-  assert.equal(registerPixels[176 * loaderAsset.width + 92], 0xd8);
+  assert.equal(registerPixels[176 * loaderAsset.width + 92], 0xdc);
   for (let y = studio.startLine; y <= studio.endLine; y += 1) {
     for (let x = 0; x < loaderAsset.width; x += 1) {
       if (loaderBitmapPixelValueAt(loaderAsset, x, y) === 0) {

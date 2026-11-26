@@ -153,7 +153,7 @@ const SEGMENTS = {
   HYBRID_C_WINDOW_FLOW: ["the Director's sector-flow verdicts (feat/sector-flow), placed after the boss entry so the Light C keeps its addresses", "resident"],
   LIGHT_KERNEL_TAIL: ["the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule", "resident"],
   LIGHT_LEVEL_A: ["light_hit_landed in every level image, behind LIFE in hole A (VS65-33)", "level"],
-  LIGHT_LEVEL_B: ["the boss entry's region read in every level image, behind LIFE in hole B; fighter play only, every boss's band A lands over it (VS65-33)", "level"],
+  LIGHT_LEVEL_B: ["the boss entry's region read and the startup level look hook in every level image, behind LIFE in hole B; boss band A overwrites both", "level"],
   LIFE_LEVEL_A: ["M6 stage 2 LIFE state, colour, collect and ordinary-rotation veneers in every level image, behind the boss theme's copy, reached in fighter and boss play (VS65-33); policy lives in DIRECTOR_C_LOW", "level"],
   LIFE_LEVEL_B: ["M6 stage 2 LIFE pick and sector-entry veneers in every level image, behind the hull block; fighter play only, every boss's band A lands over it (VS65-33)", "level"],
   PAUSE_FRONTEND: ["five pause and pause-quit marker positions, read while boss owns menu RAM", "resident"],

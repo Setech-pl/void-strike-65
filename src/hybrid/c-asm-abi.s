@@ -46,8 +46,6 @@ DIRECTOR_LOW_STAGING = $9B40
 DIRECTOR_LOW_RUNTIME = $8B88
 DIRECTOR_LOW_BYTES = 242
 
-.import _director_c_init
-
 .import _director_c_request
 .import _director_c_release
 .import _director_c_rng_advance
@@ -152,6 +150,7 @@ level_core_magic = LEVEL_CORE_MAGIC
 .export heavy_member_colour, build_hostile_weapon_glyphs
 .export light_pair_key, _asm_publish_star_pixel, near_star_pixel_operand_abi
 .export _asm_world_rotate_due, world_rotate_due_abi, gameplay_dli_colpf3_operand_abi
+.export level_look_hook_abi, gameplay_dli_colpf0_operand_abi
 .export light_state, light_hp, light_x, light_y, light_fire_timer
 .export light_screen_lo, light_screen_hi
 .export light_backing0, light_backing1, light_drawn, light_scratch, light_slot_save
@@ -166,7 +165,7 @@ level_core_magic = LEVEL_CORE_MAGIC
 ; Legacy ca65 ABI: seed in A.
 director_init:
     sta _director_argument_abi
-    jmp director_init_region_hue
+    jmp director_init_level_look
 
 ; Legacy ca65 ABI: no arguments.
 director_world_row_tick:
@@ -383,11 +382,14 @@ light_flash = _light_flash
 NEAR_STAR_PIXEL_OPERAND = $57FA
 near_star_pixel_operand_abi = NEAR_STAR_PIXEL_OPERAND
 
-; Critic round 0 row 9: the gameplay DLI's COLPF3 immediate, which
-; director_init_region_hue patches; declared and asserted the same way
-; (src/main.s, gameplay_dli_colpf3_load+1).
+; The gameplay DLI immediates patched by level_look_hook. Main asserts its
+; operands and the Light kernel asserts the entry in the level image.
+GAMEPLAY_DLI_COLPF0_OPERAND = $622C
 GAMEPLAY_DLI_COLPF3_OPERAND = $623B
+LEVEL_LOOK_HOOK = $A9DB
+gameplay_dli_colpf0_operand_abi = GAMEPLAY_DLI_COLPF0_OPERAND
 gameplay_dli_colpf3_operand_abi = GAMEPLAY_DLI_COLPF3_OPERAND
+level_look_hook_abi = LEVEL_LOOK_HOOK
 
 ; The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9): the
 ; claim asks world_rotate_due, at the head of the BROADSIDE zero pin
@@ -800,20 +802,13 @@ heavy_look_install:
 
 .include "heavy-damage.s"
 
-; Critic round 0 row 9 (owner decision 2026-11-22, option (a)): one hue per
-; region. At every gameplay start (start_gameplay -> DIRECTOR_INIT, after the
-; sector reader has filled the level buffer) the level's heavy-look colour -
-; its region's hue - becomes the immediate of the gameplay DLI's COLPF3 store,
-; which the Lights, the enemy capital hull and its rotor pods wear. Once per
-; gameplay start, 0 cycles a frame. Last in the window (its record's padding),
-; so only HYBRID_C_WINDOW_LOOK moves; not in publish_level_hull_style, which
-; is pinned at $3615 with no slack (scripts/build.mjs, "L1 MAIN landing"), nor
-; in DIRECTOR_ABI, whose one-sector record has 2 B to spare.
+; The hook tail-calls the C initializer with the seed saved. Keep the former
+; publisher's nine-byte footprint: the following Heavy look routines have
+; callers across the Director arena, boss install and Lance records.
 .segment "HYBRID_ASM_HEAVY_WINDOW"
-director_init_region_hue:
-    lda LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR
-    sta GAMEPLAY_DLI_COLPF3_OPERAND
-    jmp _director_c_init
+director_init_level_look:
+    jmp LEVEL_LOOK_HOOK
+    .res 6, $00
 
 .segment "PICKUP_MASKS"
 .export fighter_pickup_pmg_shape

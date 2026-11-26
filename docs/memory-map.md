@@ -396,7 +396,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$A86F-$A87D` | 15 B | segment | `LIGHT_LEVEL_A` — light_hit_landed in every level image, behind LIFE in hole A (VS65-33) | `level` | build/light-kernel.map |
 | `$A880-$A997` | 280 B | slot | level hull block (style, packed map, codebook, glyphs, collision boundaries) | `level` | manifest `capitalHulls.levelBlock` |
 | `$A998-$A9C4` | 45 B | segment | `LIFE_LEVEL_B` — M6 stage 2 LIFE pick and sector-entry veneers in every level image, behind the hull block; fighter play only, every boss's band A lands over it (VS65-33) | `level` | build/light-kernel.map |
-| `$A9C5-$A9DA` | 22 B | segment | `LIGHT_LEVEL_B` — the boss entry's region read in every level image, behind LIFE in hole B; fighter play only, every boss's band A lands over it (VS65-33) | `level` | build/light-kernel.map |
+| `$A9C5-$A9EB` | 39 B | segment | `LIGHT_LEVEL_B` — the boss entry's region read and the startup level look hook in every level image, behind LIFE in hole B; boss band A overwrites both | `level` | build/light-kernel.map |
 | `$AA00-$AAFF` | 256 B | segment | `LEVEL_CORE` — LevelDef core page (bss inside the level buffer) | `level` | build/encounter-director.map |
 | `$AB00-$ABFF` | 256 B | slot | LevelDef payload page | `level` | manifest `levelDef.payload` |
 | `$AB30-$AB8F` | 96 B | segment | `LEVEL_PATHS` — M3 path records: alias of the existing level payload path block | `level` | build/encounter-director.map |
@@ -742,7 +742,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$A86F-$A87D` | `level` | `LIGHT_LEVEL_A` — light_hit_landed in every level image, behind LIFE in hole A (VS65-33) |
 | `$A880-$A997` | `level` | level hull block (style, packed map, codebook, glyphs, collision boundaries) |
 | `$A998-$A9C4` | `level` | `LIFE_LEVEL_B` — M6 stage 2 LIFE pick and sector-entry veneers in every level image, behind the hull block; fighter play only, every boss's band A lands over it (VS65-33) |
-| `$A9C5-$A9DA` | `level` | `LIGHT_LEVEL_B` — the boss entry's region read in every level image, behind LIFE in hole B; fighter play only, every boss's band A lands over it (VS65-33) |
+| `$A9C5-$A9EB` | `level` | `LIGHT_LEVEL_B` — the boss entry's region read and the startup level look hook in every level image, behind LIFE in hole B; boss band A overwrites both |
 | `$AA00-$AAFF` | `level` | `LEVEL_CORE` — LevelDef core page (bss inside the level buffer) |
 | `$AB00-$ABFF` | `level` | LevelDef payload page |
 | `$AB30-$AB8F` | `level` | `LEVEL_PATHS` — M3 path records: alias of the existing level payload path block |
@@ -1274,7 +1274,7 @@ By topic: starfield 32%, music and audio 25%, Heavy, Raider and Interceptor 12%,
 | `restore_capital_explosion` | `$7317` | 72 B | 1.1% | capital ship |
 | `draw_enemy_member` | `$6385` | 71 B | 1.1% | Heavy, Raider and Interceptor |
 | `pause_screen_data` | `$6B4C` | 68 B | 1.0% | frontend and HUD |
-| 176 smaller items | — | 3,282 B | 49.3% | — |
+| 177 smaller items | — | 3,282 B | 49.3% | — |
 
 By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 13%, Director, sectors and waves 4%, player, input and weapons 4%, unclassified 3%, music and audio 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, padding and slack 0%, pickups and boosters 0%.
 

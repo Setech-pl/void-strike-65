@@ -8,8 +8,9 @@ bytes and the level image carries them. The runtime reads the core page since
 step 2, the hull geometry since step 4, and since step 5 the payload page's
 Light and weapon looks and each sector's sky (§8.3). Paths (step 6),
 the remaining `hull_params` (4.8a) bytes are still unread; M3-H reads its first
-17 bytes as the armoured Heavy look. `boss_def` is read by the boss (M5b, "The boss" below). The format was
-frozen at step 1 and no step since has changed it.
+17 bytes as the armoured Heavy look. The boss reads the first 19 bytes of
+`boss_def` (M5b, "The boss" below). VS65-106 uses its former 43-byte tail for
+the `look` block within the existing 256-byte payload page.
 
 ## The commands
 
@@ -50,7 +51,7 @@ The level image is 16 sectors at `LEVEL_BUFFER = $A600` (`docs/memory-map.md`).
 | 1-5 | `$A600-$A87F` | 640 | 8-byte header + the gameplay music player |
 | 6-8 | `$A880-$A9FF` | 384 | the region's hull block, 280 B + pad |
 | 9-10 | `$AA00-$AAFF` | 256 | **LevelDef core** — the page the Director reads |
-| 11-12 | `$AB00-$ABFF` | 256 | **LevelDef payload** — appearances, paths, glyphs, boss |
+| 11-12 | `$AB00-$ABFF` | 256 | **LevelDef payload** — appearances, paths, glyphs, boss, level look |
 | 13-14 | `$AC00-$ACFF` | 256 | **HullGeometry** — 16-bit length, phase starts, two 120-module sequences |
 | 15-16 | `$AD00-$ADFF` | 256 | Island descriptors and current-sector lookup workspace |
 
@@ -100,6 +101,7 @@ by other levels through `sectors`.
 | `seed` | 1-255 | 1 | the Director RNG's initial value |
 | `stars` | `white`, `steel`, `yellow` | `white` | the level's default sky: the near-star pixel value - white `COLPF0`, the allied steel `COLPF1`, yellow `COLPF2` (budget-1.0 M2 variant S2). A sector without `look.stars` takes it. `0` is accepted and means `white` |
 | `nebula` | 0 | 0 | the nebula (variant S3) is not built; any other value is refused |
+| `look.highlight` | 0-255 | 14 (`$0E`, white) | Gameplay DLI `COLPF0`, shared by stars that use `COLPF0`, Light highlights and capital hull highlights. The compiler stores the value XOR `$0E` at `$ABD5`. Bytes `$ABD6-$ABFF` are reserved and zero-filled. |
 | `payload.appearances` | 0-3 looks | `[]` | Light looks for appearance slots 1-3, in order. Each is `{ "name", "rows" }`: a lower-case name a wave can use, and eight rows of eight pixels, left cell then right cell, each pixel `.` black, `W` white, `S` steel or `R` hostile red (a Light's code carries the hostile bit, so `%11` is `COLPF3`). A look reuses its archetype (decision AD); `appearanceHp` may override HP at admission, while weapon and score remain unchanged |
 | `payload.weapons` | 0-2 looks | `[]` | hostile weapon looks laid over the defaults at level start. Each is `{ "class": "pulse" \| "laser", "rows" }`, `rows` the eight 8-bit masks of `assets/graphics/fighter-weapons.json` with its rules: pixels 0-1 only (the right phase is the glyph shifted two pixels) and never `%11`, so hostile fire stays white and steel. One look per class. `bomber` is refused: its second animation phase does not fit the 9-B record |
 | `payload.heavyLook` | one armoured Raider look | `enemy-roster.json`'s `heavyLooks.armouredRaider` | `{ "rows", "colour" }`: exactly 14 strings of eight binary PMG pixels; row 13 must be clear and the body nonempty. Colour hostile red `$44`, `$46` or `$48`, or armoured violet `$64`, `$66` or `$68` (or its integer value; `scripts/enemy-roster.mjs` `compileHeavyLook`). Stored at `$ABA2`: 14 rows, 2 zero storage rows, colour; 17 of the 22 hullParams bytes, leaving 5. Override pixels must contain every `heavyDamage.armouredRaider` clear-mask bit and preserve the authored hole rows. Read in place at Heavy admission; no new archetype, collision box or PMG slot. Applies only to the wave's `kind: "armoured"`; assault and Bomber art stay unchanged |

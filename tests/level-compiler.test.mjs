@@ -43,6 +43,7 @@ import {
   LevelValidationError,
   MAX_SECTORS,
   MAX_WAVES,
+  PAYLOAD_OFFSET,
   SECTOR_ARRAY_OFFSET,
   WAVE_ARRAY_OFFSET,
   applyCampaignLevel,
@@ -98,6 +99,25 @@ function rejection(source) {
   }
   assert.fail("the compiler accepted a level it must reject");
 }
+
+test("level look encodes COLPF0 in the former boss definition tail", () => {
+  const original = compile(baseSource()).payload;
+  const white = compile(baseSource({ look: { highlight: 14 } })).payload;
+  assert.deepEqual(white, original);
+
+  const tinted = compile(baseSource({ look: { highlight: 156 } })).payload;
+  const expected = Buffer.from(original);
+  expected[213] = 156 ^ 14;
+  assert.equal(PAYLOAD_OFFSET.look, 213);
+  assert.deepEqual(tinted, expected);
+
+  const black = compile(baseSource({ look: { highlight: 0 } })).payload;
+  assert.equal(black[213], 14);
+  for (const look of [null, [], { highlight: null }, { highlight: -1 },
+    { highlight: 256 }, { highlight: 14.5 }, { highlights: 156 }]) {
+    assert.match(rejection(baseSource({ look })), /look/);
+  }
+});
 
 test('M3-H encodes Raider kind in bit 5 and holds in existing motion bytes, without changing level-1 flags',()=>{
   const s=baseSource();const sector=s.sectors[0];

@@ -934,6 +934,18 @@ boss_enter_read:
     jmp BOSS_ENTRY_COLD
 @failed:
     jmp pin_sector_reader_failure_screen
+
+; VS65-106: start_gameplay enters after the level image has loaded, while
+; DMA is blanked. Boss band A overwrites this code after fighter play.
+.export level_look_hook
+level_look_hook:
+    lda LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR
+    sta GAMEPLAY_DLI_COLPF3_OPERAND
+    lda LEVEL_PAYLOAD_LOOK_HIGHLIGHT
+    eor #LEVEL_LOOK_DEFAULT_HIGHLIGHT
+    sta GAMEPLAY_DLI_COLPF0_OPERAND
+    jmp DIRECTOR_C_INIT
+.assert level_look_hook = LEVEL_LOOK_HOOK, lderror, "level look hook moved in hole B"
 light_level_b_end:
 .assert light_level_b_end <= LIFE_LEVEL_B_END, lderror, "LIGHT_LEVEL_B reaches the level image's core page"
 

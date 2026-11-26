@@ -125,7 +125,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20560,21272,23897,24080,712,183]); // VS65-58: solid shot phases move packed sources 32 B earlier.
+  ], [20587,21272,23918,24080,685,162]); // VS65-58: -32 B. VS65-121: the menu polish packs 27 B larger (sources end +27, staging end +21, margins 712 -> 685, 183 -> 162).
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.

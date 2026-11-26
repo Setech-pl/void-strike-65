@@ -46,7 +46,7 @@ const ART = Object.freeze({
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
   "fighter-weapons.inc": "23466d6eceeb3ae9af7b214db61f927f42c43d9a1a62f44e25818a944c050528", // VS65-83: three redrawn player death phases and a narrower white core.
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
-  "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
+  "frontend-h31.inc": "302722f628ac7c816d5263580fb7f4847e6e10313bf19d4c88c9b0c3e7cb4ae3", // VS65-121 (owner request, critic round 6): 4x2 menu emblem, four-line rules, thicker hint slash
   "loader-screen.inc": "6b805299a55c7cbbd5733f534c80b922e827b9519b990188de7380386ff111c9", // VS65-58: two repaired title strokes.
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",

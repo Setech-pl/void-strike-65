@@ -189,9 +189,9 @@ const SEGMENTS = {
   BOSS_INSTALL: ["boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers)", "boss-entry"],
   BOSS_ENTRY_COLD: ["the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry", "boss-entry"],
   // feat/boss-banners (decisions AL 2, AY): the banner run's code.
-  BOSS_BANNER: ["boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title, the empty bar, shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read", "boss-entry"],
+  BOSS_BANNER: ["boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read", "boss-entry"],
   BOSS_BANNER_HEAD: ["boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors", "boss-entry"],
-  BOSS_BANNER_LATE: ["boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the picture unpacked and mirrored into its lines under the shown screen", "boss-entry"],
+  BOSS_BANNER_LATE: ["boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen", "boss-entry"],
   BOSS_BANNER_KEEP: ["boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list", "boss-entry"],
   BOSS_BANNER_KEEP_BSS: ["boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk", "boss-entry"],
   // M5b-S4b (owner decision Q7): slot D in the claim grown to $1FFF.
@@ -581,7 +581,7 @@ function collectRows(build) {
     add(b.runAddress, b.runAddress + b.largestRunBytes - 1, "transient", "boss banner run (the largest region's), landed in slot C's area before slot C is read", "boss-entry", "manifest `boss.banner`");
     add(b.buffer, b.buffer + b.bufferBytes - 1, "transient", "boss banner picture's stored half, unpacked (12 B a line), mirrored into the screen", "boss-entry", "manifest `boss.banner`");
     add(b.picture[0], b.picture[1], "transient", "boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9)", "boss-entry", "manifest `boss.banner`");
-    add(b.rows[0], b.rows[1], "transient", "boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1)", "boss-entry", "manifest `boss.banner`");
+    add(b.rows[0], b.rows[1], "transient", "boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123)", "boss-entry", "manifest `boss.banner`");
     add(b.displayList, b.displayList + b.displayListBytes - 1, "transient", "boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar)", "boss-entry", "manifest `boss.banner`");
   }
   if (m.attract) {

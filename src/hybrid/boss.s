@@ -3724,18 +3724,13 @@ boss_banner:
     inx
     cpx #(BANNER_LINES * 3)
     bne @line
-    ; 3. WARNING, the name, INCOMING; the bar's 20 empty cells.
+    ; 3. WARNING, the name, INCOMING (the bar's gauge lands with the picture,
+    ;    VS65-123).
     lda #<(boss_banner_head + BANNER_HEAD_RECORDS)
     sta frontend_data_ptr
     lda #>(boss_banner_head + BANNER_HEAD_RECORDS)
     sta frontend_data_ptr+1
     jsr render_frontend_records
-    lda #BANNER_BAR_DASH
-    ldx #(BANNER_PICTURE_BYTES - 1)
-@dash:
-    sta BANNER_BAR_B + BANNER_MARGIN,x
-    dex
-    bpl @dash
     ; 4. Shown on a frame edge, white on black (COLBK black since the head;
     ;    CHBASE, HSCROL and COLPF2 the cold tail's).
     lda #BANNER_WHITE
@@ -3766,29 +3761,29 @@ banner_show:
     jmp sector_reader_failure_screen
 
 ; The list after the picture: 10 blank lines, WARNING (ANTIC 7, HSCROL: 7
-; glyphs), 4 blank, the name (ANTIC 6; the set-up puts the HSCROL bit in for
-; an odd count), 3 blank, INCOMING, 2 blank, the VOID LANCE's line (ANTIC 2,
-; M6 journal §BI 1: in INCOMING's 12 blank lines to the bar, so nothing
-; moves), 2 blank, the bar's 8 mode F lines (the dash glyph's line 3 is row
-; B), the jump.
+; glyphs), 4 blank, the name (ANTIC 7 since VS65-123; the set-up puts the
+; HSCROL bit in for an odd count), 4 blank, INCOMING (ANTIC 6), 5 blank, the
+; VOID LANCE's line (ANTIC 2, M6 journal §BI 1), 5 blank, the bar's 8 mode F
+; lines (the gauge: B, S, A x 4, S, B), the jump. VS65-123 (critic #7): six
+; empty lines between any two lines of text and above the bar.
 banner_dl_tail:
     .byte $70, $10
     .byte $57, <BANNER_WARNING_ROW, >BANNER_WARNING_ROW
     .byte $30
 banner_dl_name:
-    .byte $46, <BANNER_NAME_ROW, >BANNER_NAME_ROW
-    .byte $20
+    .byte $47, <BANNER_NAME_ROW, >BANNER_NAME_ROW
+    .byte $30
     .byte $46, <BANNER_INCOMING_ROW, >BANNER_INCOMING_ROW
-    .byte $10
+    .byte $40
     .byte $42, <BANNER_LANCE_ROW, >BANNER_LANCE_ROW
-    .byte $10
-    .repeat 3
-    .byte $4F, <BANNER_BAR_A, >BANNER_BAR_A
-    .endrepeat
+    .byte $40
     .byte $4F, <BANNER_BAR_B, >BANNER_BAR_B
+    .byte $4F, <BANNER_BAR_S, >BANNER_BAR_S
     .repeat 4
     .byte $4F, <BANNER_BAR_A, >BANNER_BAR_A
     .endrepeat
+    .byte $4F, <BANNER_BAR_S, >BANNER_BAR_S
+    .byte $4F, <BANNER_BAR_B, >BANNER_BAR_B
     .byte $41, <BANNER_DL, >BANNER_DL
 banner_dl_tail_end:
 .assert banner_dl_tail_end - banner_dl_tail <= 128, error, "the list's tail is copied by an 8-bit DEX loop"
@@ -3844,6 +3839,24 @@ banner_late:
     sta BANNER_FRONTEND_CHARSET + BANNER_PLUS_CODE * 8 + BANNER_PLUS_FIRST_ROW,x
     dex
     bpl @plus
+    ; 7b. VS65-123 (critic B10): the empty gauge - B's line over the fill's
+    ;     160 pixels and the frame two pixels outside them, the sides in A and S.
+    lda #$FF
+    ldx #(BANNER_PICTURE_BYTES - 1)
+@frame:
+    sta BANNER_BAR_B + BANNER_MARGIN,x
+    dex
+    bpl @frame
+    lda #BANNER_BAR_FRAME_LEFT
+    sta BANNER_BAR_B + BANNER_MARGIN - 1
+    lda #BANNER_BAR_FRAME_RIGHT
+    sta BANNER_BAR_B + BANNER_MARGIN + BANNER_PICTURE_BYTES
+    lda #BANNER_BAR_SIDE_LEFT
+    sta BANNER_BAR_A + BANNER_MARGIN - 1
+    sta BANNER_BAR_S + BANNER_MARGIN - 1
+    lda #BANNER_BAR_SIDE_RIGHT
+    sta BANNER_BAR_A + BANNER_MARGIN + BANNER_PICTURE_BYTES
+    sta BANNER_BAR_S + BANNER_MARGIN + BANNER_PICTURE_BYTES
     ; 8. The picture: its stored half unpacked by the resident decoder into
     ;    the buffer, then a line at a time from the line's LMS + 6: the 12
     ;    stored bytes, and bytes 7-0 bit-reversed into 12-19. It shows as it

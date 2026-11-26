@@ -600,30 +600,30 @@ test("accuracy is hits per shot as a whole per cent, clamped to 100, 0 without a
   }
 });
 
-// Decision O: a dotted row stepped once per sector, so a hesitating drive shows
-// as a hesitating row. Since 4.3 the step stored a dash in every cell (the space
-// branch was `lda #0 / bne`, never taken) and the row stood still (M5b-S3 brief).
-test("the dotted row is a dash every eighth cell and moves one cell per sector step", () => {
+// Decision O: a row stepped once per sector, so a hesitating drive shows as a
+// hesitating row. VS65-123 (critic #5): a solid 8-line bar - 20 inverse spaces,
+// x 88-247, centred - with at most one notch, walking right a cell per sector.
+test("the loading bar is 20 solid cells, centred, with one notch walking a cell per sector step", () => {
   const memory = summaryMemory();
   const row = SCREEN + 10 * 40;
   const rows = [];
-  for (let step = 0; step < 9; step += 1) {
+  for (let step = 0; step < 33; step += 1) {
     callRoutine(memory, summary("summary_animate"));
     rows.push(Array.from(memory.subarray(row, row + 40)));
   }
   for (const [step, cells] of rows.entries()) {
-    const dashes = cells.flatMap((code, column) => (code === 37 ? [column] : []));
-    assert.ok(cells.every((code) => code === 0 || code === 37), `step ${step}: only spaces and dashes`);
-    assert.equal(dashes.length, 5, `step ${step}: one dash in every eight of the 40 cells`);
-    assert.ok(dashes.every((column, index) => index === 0 || column - dashes[index - 1] === 8),
-      `step ${step}: dashes eight cells apart`);
+    assert.ok(cells.slice(0, 10).every((code) => code === 0) && cells.slice(30).every((code) => code === 0),
+      `step ${step}: the bar is not cells 10-29`);
+    const bar = cells.slice(10, 30);
+    assert.ok(bar.every((code) => code === 0x80 || code === 0), `step ${step}: only solid cells and notches`);
+    assert.ok(bar.filter((code) => code === 0).length <= 1, `step ${step}: more than one notch`);
   }
+  const notches = rows.map((cells) => cells.slice(10, 30).indexOf(0));
   for (let step = 1; step < rows.length; step += 1) {
-    const before = rows[step - 1].indexOf(37);
-    const after = rows[step].indexOf(37);
-    assert.equal((before + 8 - after) % 8, 1, `step ${step}: the row moves one cell per sector`);
+    if (notches[step] > 0) assert.equal(notches[step], notches[step - 1] + 1, `step ${step}: the notch walks right one cell`);
   }
-  assert.deepEqual(rows[8], rows[0], "the pattern repeats every eight sectors");
+  assert.ok(notches.some((at) => at < 0) && notches.some((at) => at >= 0), "the notch both shows and passes");
+  assert.deepEqual(rows[32], rows[0], "the pattern repeats every 32 sectors");
 });
 
 test("time is active gameplay frames as minutes and seconds", () => {
@@ -866,9 +866,9 @@ function displayLines(memory, start) {
     if (mode === 0) { scanline += ((op >> 4) & 7) + 1; pc += 1; continue; }
     if (mode === 1) break;                       // JVB / JMP: the frame ends here
     if (op & 0x40) { address = memory[pc + 1] | (memory[pc + 2] << 8); pc += 3; } else pc += 1;
-    lines.push({ mode, address, scanline });
-    scanline += 8;
-    address += 40;
+    lines.push({ mode, address, scanline, dli: (op & 0x80) !== 0 });
+    scanline += mode === 7 ? 16 : 8;            // VS65-123: GRADE is ANTIC 7
+    address += mode === 6 || mode === 7 ? 20 : 40;
   }
   return lines;
 }
@@ -889,10 +889,10 @@ function assertSummaryBody(lines, firstPictureLine, where) {
 }
 
 // RE-POINTED (fix/smoke-2026-10-07 P3): before a level was played the panel
-// shows only BEST (its seven statistics rows have no values: blank lines in
-// their place), and the AI line under it is gone - it ran into the
-// statistics; its row is blank. Every scanline is where it was.
-test("the START GAME summary: ENGAGING ENEMY SECTOR on top, BEST alone where the panel was, no AI line", () => {
+// shows only BEST, no AI line. RE-POINTED (VS65-123, critic #6, B9): BEST
+// moved up to 32 lines under the ships, its value beside its label, then a
+// blank row, the loading bar, 4 lines of air and the prompt.
+test("the START GAME summary: ENGAGING ENEMY SECTOR on top, BEST under the ships, the bar, air, the prompt", () => {
   const drive = new Drive({ trig: (frame) => (frame > 200 && frame % 8 < 4 ? 0 : 1) });
   const run = startGame(drive);
   assert.equal(run.end, "start_gameplay");
@@ -902,24 +902,26 @@ test("the START GAME summary: ENGAGING ENEMY SECTOR on top, BEST alone where the
   // START GAME already shows it (scanline 32, column 9), no level number.
   assert.deepEqual([first[0].mode, first[0].address, first[0].scanline], [2, SCREEN, 32]);
   assert.equal(decode(run.snapshot, first[0].address, 40), ENGAGING);
-  // The picture and BEST sit where the level-end summary has them.
+  // The picture where the level-end summary has it.
   const levelEnd = displayLines(run.snapshot, summary("summary_display_list"));
   assertSummaryBody(first, 1, "START GAME");
   assert.equal(first[1].scanline, levelEnd[1].scanline, "the picture moved");
   const best = first[11];
-  assert.deepEqual([best.mode, best.address], [2, SCREEN + 9 * 40], "BEST");
-  assert.equal(best.scanline, levelEnd.find((line) => line.address === SCREEN + 9 * 40).scanline, "BEST moved");
-  // Then, after a blank row (the AI line's), the dotted row and the prompt.
+  assert.deepEqual([best.mode, best.address, best.scanline], [2, SCREEN + 9 * 40, first[10].scanline + 8 + 32], "BEST");
   assert.deepEqual(first.slice(12).map((line) => [line.mode, line.address, line.scanline]),
-    [[2, SCREEN + 10 * 40, best.scanline + 16], [2, SCREEN + 11 * 40, best.scanline + 24]]);
+    [[2, SCREEN + 10 * 40, best.scanline + 16], [2, SCREEN + 11 * 40, best.scanline + 28]]);
   assert.equal(first.length, 14);
+  assert.ok(first.every((line) => !line.dli), "START GAME's list has no DLI");
   assert.ok(!first.some((line) => /LEVEL/.test(decode(run.memory, line.address, 40))),
     "START GAME shows no LEVEL line until M4");
 });
 
-// RE-POINTED (fix/smoke-2026-10-07 P3): row 1 (the AI line) is a blank row;
-// the picture and the panel keep their scanlines.
-test("the level-end summary keeps its layout: LEVEL nn on top, a blank row under it, no AI line", () => {
+// RE-POINTED (fix/smoke-2026-10-07 P3): row 1 (the AI line) is a blank row.
+// RE-POINTED (VS65-123, critic #13, B14, B15): the table 8 lines lower, GRADE
+// an ANTIC 7 row (the 16 x 14 face) on its band, a free line before BEST, the
+// bar, 4 lines of air, the prompt; the bands' DLIs on the lines before them
+// and on their last lines.
+test("the level-end summary's layout: LEVEL nn, the picture, the table, GRADE wide on its band, BEST, the prompt", () => {
   const drive = new Drive({ trig: fireLate });
   const run = levelEnd(drive);
   assert.equal(run.end, "records");
@@ -928,10 +930,19 @@ test("the level-end summary keeps its layout: LEVEL nn on top, a blank row under
   assert.match(decode(run.snapshot, SCREEN, 40), /LEVEL 01/);
   assertSummaryBody(lines, 1, "level end");
   assert.equal(lines[1].scanline, 47, "the picture moved");
-  assert.deepEqual(lines.slice(11).map((line) => line.address),
-    Array.from({ length: 10 }, (_, index) => SCREEN + (2 + index) * 40));
-  assert.equal(lines[11].scanline, 127, "the stats start immediately after the picture");
+  assert.deepEqual(lines.slice(11).map((line) => [line.mode, line.address]), [
+    ...Array.from({ length: 6 }, (_, index) => [2, SCREEN + (2 + index) * 40]),
+    [7, SCREEN + 8 * 40], [2, SCREEN + 9 * 40], [2, SCREEN + 10 * 40], [2, SCREEN + 11 * 40]]);
+  assert.equal(lines[11].scanline, 135, "the stats start 8 lines under the picture");
   assert.equal(lines[17].scanline - lines[16].scanline, 12, "GRADE starts after a four-line gap");
+  assert.equal(lines[18].scanline - lines[17].scanline, 17, "BEST starts a free line after GRADE's 16");
+  assert.equal(lines[20].scanline - lines[19].scanline, 12, "4 lines of air above the prompt");
+  // The grade in the wide row's last glyph, its label at wide column 4 (x 72).
+  assert.match(decode(run.memory, SCREEN + 8 * 40, 20), /^ {4}GRADE {6}[SABC] {4}$/);
+  // BEST beside its label: "BEST  <grade> <score>".
+  assert.match(decode(run.memory, SCREEN + 9 * 40, 40), /^ {8}BEST {2}[SABC] \d{5} *$/);
+  // The DLIs: GRADE's, the prompt's reset (the air's is set at PRESS FIRE).
+  assert.deepEqual(lines.filter((line) => line.dli).map((line) => line.mode), [7, 2]);
   assert.ok(!lines.some((line) => line.address === SCREEN + 40), "row 1 (the AI line's) is shown");
 });
 
@@ -967,16 +978,16 @@ test("before the summary module arrives the screen shows only the summary's top 
   assert.equal(shown[0].scanline, 32, "not at the summary's top-line scanline");
   assert.ok(lines.every((line) => line.mode === 2), "the interim screen draws only text");
   // The summary's colours: ANTIC 2 text takes COLPF2's hue and COLPF1's
-  // luminance; the loading text is $A until the region art raises it to $C.
+  // luminance; the loading text is $C, the region art's (VS65-123, critic #6).
   assert.equal(interim.memory[CHBASE], 0x48);
   assert.equal(interim.memory[COLPF2], 0x00);
   assert.equal(interim.memory[COLBK], 0x00);
-  assert.equal(interim.memory[COLPF1] & 0x0f, 0x0a);
+  assert.equal(interim.memory[COLPF1] & 0x0f, 0x0c);
   assert.ok(summaryOn, "the START GAME summary never came on");
   assert.equal(summaryOn[COLPF1] & 0x0f, interim.memory[COLPF1] & 0x0f);
   assert.equal(summaryOn[COLPF2], 0x00);
   assert.equal(summaryOn[COLBK], 0x00);
-  assert.equal(run.memory[COLPF1] & 0x0f, 0x0c, "the region palette brightens the stats");
+  assert.equal(run.memory[COLPF1] & 0x0f, 0x0c, "the region palette keeps the text's luminance");
 });
 
 // Owner review of M5a-S2, item 1: the minimum counts frame edges from the
@@ -1535,7 +1546,7 @@ test("M4 twelve checked boundaries run in order, award K, call the stub and rank
     assert.deepEqual([...record.subarray(66 + 4 * (id - 1), 68 + 4 * (id - 1))], [0x12, 0x44]);
     if (id === 12) {
       assert.equal(run.end, "records");
-      assert.match(rowText(run.memory, 11), /VICTORY\s+FIRE/);
+      assert.equal(rowText(run.memory, 11), " ".repeat(10) + "VICTORY - PRESS FIRE" + " ".repeat(10));
       assert.equal(memory[idAddr], id);
       assert.ok(!drive.readSectors.some(sector => sector >= 320 && sector < 512));
     } else {

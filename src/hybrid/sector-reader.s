@@ -378,7 +378,7 @@ sector_reader_publish_screen:
         sta DLISTL
         lda #>frontend_text_display_list
         sta DLISTH
-        lda #$0A                        ; the summary's text luminance (owner review)
+        lda #$0C                        ; the summary's text luminance (owner review; $xC, VS65-123)
         sta COLPF1
         lda #$00                        ; black hue/background
         sta COLPF2

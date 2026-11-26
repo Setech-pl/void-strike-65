@@ -204,11 +204,11 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1000-$19FF` | 2,560 B | slot | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage | `boss` `death` | manifest `boss.death`, cfg/boss-death.cfg |
 | `$1000-$17FF` | 2,048 B | slot | boss slot C: the C controller, run `boss-slot-c` (15 sectors) | `overlay` | manifest `boss.slotC` |
 | `$1000-$1524` | 1,317 B | segment | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) | `overlay` | build/boss.map |
-| `$1000-$14B7` | 1,208 B | transient | boss banner run (the largest region's), landed in slot C's area before slot C is read | `boss-entry` | manifest `boss.banner` |
+| `$1000-$14D2` | 1,235 B | transient | boss banner run (the largest region's), landed in slot C's area before slot C is read | `boss-entry` | manifest `boss.banner` |
 | `$1000-$11EB` | 492 B | segment | `DEATH_HEAD` — boss breakup: post-load setup and private animation loop | `boss` `death` | build/boss-death.map |
-| `$1000-$10BE` | 191 B | segment | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title, the empty bar, shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read | `boss-entry` | build/boss.map |
-| `$10BF-$10EE` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
-| `$10EF-$11DA` | 236 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
+| `$1000-$10B4` | 181 B | segment | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read | `boss-entry` | build/boss.map |
+| `$10B5-$10E4` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
+| `$10E5-$11F5` | 273 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
 | `$1118-$117E` | 103 B | segment | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint | `menu,` `attract` | build/attract-menu.map |
 | `$1180-$18FF` | 1,920 B | slot | checked content module; retained through pause/death, executable only in valid gameplay | `level` | manifest `contentModule` |
 | `$1180` | 1 B | segment | `CONTENT_HEADER` — checked content entry header | `level` | build/encounter-director.map |
@@ -249,7 +249,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4000-$43FF` | 1,024 B | state | screen: HUD prefix, divider, frontend screen RAM | `resident` | src/main.s `SCREEN` |
 | `$4005-$4373` | 879 B | transient | packed STARFIELD stream A | `boot` | manifest `starfieldRuntime.streams` |
 | `$4010-$4FFF` | 4,080 B | transient | loader bitmap lines 0-101 | `loader` | manifest `loaderScreen` |
-| `$41B8-$424F` | 152 B | transient | boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1) | `boss-entry` | manifest `boss.banner` |
+| `$41B8-$426F` | 184 B | transient | boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123) | `boss-entry` | manifest `boss.banner` |
 | `$4374-$4521` | 430 B | transient | packed STARFIELD stream B | `boot` | manifest `starfieldRuntime.streams` |
 | `$4400-$47FF` | 1,024 B | state | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) | `resident` | src/main.s `CHARSET` and src/hybrid/boss.s |
 | `$4522-$460E` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
@@ -524,11 +524,11 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$1000-$19FF` | `boss` `death` | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage |
 | `$1000-$17FF` | `overlay` | boss slot C: the C controller, run `boss-slot-c` (15 sectors) |
 | `$1000-$1524` | `overlay` | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) |
-| `$1000-$14B7` | `boss-entry` | boss banner run (the largest region's), landed in slot C's area before slot C is read |
+| `$1000-$14D2` | `boss-entry` | boss banner run (the largest region's), landed in slot C's area before slot C is read |
 | `$1000-$11EB` | `boss` `death` | `DEATH_HEAD` — boss breakup: post-load setup and private animation loop |
-| `$1000-$10BE` | `boss-entry` | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title, the empty bar, shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read |
-| `$10BF-$10EE` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
-| `$10EF-$11DA` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the picture unpacked and mirrored into its lines under the shown screen |
+| `$1000-$10B4` | `boss-entry` | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read |
+| `$10B5-$10E4` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
+| `$10E5-$11F5` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen |
 | `$1118-$117E` | `menu,` `attract` | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint |
 | `$1180-$18FF` | `level` | checked content module; retained through pause/death, executable only in valid gameplay |
 | `$1180` | `level` | `CONTENT_HEADER` — checked content entry header |
@@ -590,7 +590,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4010-$43FF` | `resident` | screen: HUD prefix, divider, frontend screen RAM |
 | `$4010-$4373` | `boot` | packed STARFIELD stream A |
 | `$4010-$4FFF` | `loader` | loader bitmap lines 0-101 |
-| `$41B8-$424F` | `boss-entry` | boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1) |
+| `$41B8-$426F` | `boss-entry` | boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123) |
 | `$4374-$4521` | `boot` | packed STARFIELD stream B |
 | `$4400-$47FF` | `resident` | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) |
 | `$4522-$460E` | `boot` | A2 kernel image in the initial block |
@@ -981,37 +981,37 @@ By topic: unclassified 100%.
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `summary_draw_stats` | `$0689` | 123 B | 6.9% | level summary |
+| `summary_draw_stats` | `$067B` | 123 B | 6.9% | level summary |
 | `summary_start_game` | `$0509` | 121 B | 6.8% | level summary |
-| `summary_art` | `$07A8` | 120 B | 6.7% | level summary |
-| `summary_write_save` | `$08CE` | 115 B | 6.4% | level summary |
-| `summary_update_record` | `$085F` | 111 B | 6.2% | level summary |
-| (after summary_level_end) | `$059B` | 102 B | 5.7% | level summary |
-| `summary_accuracy` | `$0989` | 74 B | 4.1% | level summary |
+| `summary_art` | `$079D` | 120 B | 6.7% | level summary |
+| `summary_write_save` | `$08C3` | 115 B | 6.4% | level summary |
+| `summary_update_record` | `$0854` | 111 B | 6.2% | level summary |
+| `summary_accuracy` | `$097E` | 85 B | 4.7% | level summary |
+| (after summary_level_end) | `$059B` | 83 B | 4.6% | level summary |
 | `summary_bonus` | `$0AB2` | 72 B | 4.0% | level summary |
 | `summary_grade` | `$0A71` | 65 B | 3.6% | level summary |
-| `summary_print` | `$074A` | 63 B | 3.5% | level summary |
-| `summary_publish` | `$0655` | 52 B | 2.9% | level summary |
-| `summary_read_record` | `$082A` | 50 B | 2.8% | level summary |
-| `summary_draw_best` | `$0704` | 48 B | 2.7% | level summary |
+| `summary_print` | `$073F` | 63 B | 3.5% | level summary |
+| `summary_publish` | `$0647` | 52 B | 2.9% | level summary |
+| `summary_draw_best` | `$06F6` | 51 B | 2.8% | level summary |
+| `summary_read_record` | `$081F` | 50 B | 2.8% | level summary |
 | `summary_time` | `$0A2E` | 39 B | 2.2% | level summary |
-| `summary_start_display_list` | `$0B7E` | 39 B | 2.2% | level summary |
-| `summary_own_disk` | `$0944` | 37 B | 2.1% | level summary |
-| `summary_dli` | `$0B1B` | 32 B | 1.8% | level summary |
-| `summary_display_list` | `$0B58` | 31 B | 1.7% | level summary |
-| `summary_animate` | `$0B3B` | 29 B | 1.6% | level summary |
+| `summary_own_disk` | `$0939` | 37 B | 2.1% | level summary |
+| `summary_display_list` | `$0B58` | 36 B | 2.0% | level summary |
+| `summary_dli` | `$0B1B` | 34 B | 1.9% | level summary |
+| `summary_start_display_list` | `$0B82` | 33 B | 1.8% | level summary |
+| `summary_ready` | `$05FA` | 31 B | 1.7% | level summary |
 | `summary_divmod` | `$0A55` | 28 B | 1.6% | level summary |
-| `summary_ready` | `$060D` | 26 B | 1.5% | level summary |
-| `summary_two_digits` | `$0789` | 24 B | 1.3% | level summary |
-| `summary_prepare` | `$063E` | 23 B | 1.3% | level summary |
+| `summary_animate` | `$0B3D` | 27 B | 1.5% | level summary |
+| `summary_two_digits` | `$077E` | 24 B | 1.3% | level summary |
+| `summary_prepare` | `$0630` | 23 B | 1.3% | level summary |
 | `summary_boss_restore` | `$09D8` | 23 B | 1.3% | level summary |
-| `summary_row` | `$0734` | 22 B | 1.2% | level summary |
+| `summary_row` | `$0729` | 22 B | 1.2% | level summary |
 | `boss_restore_lo` | `$09EF` | 21 B | 1.2% | unclassified |
 | `boss_restore_hi` | `$0A04` | 21 B | 1.2% | unclassified |
 | `boss_restore_value` | `$0A19` | 21 B | 1.2% | unclassified |
-| `summary_record_slot` | `$0969` | 18 B | 1.0% | level summary |
-| `summary_load_l2` | `$0BEB` | 18 B | 1.0% | level summary |
-| 42 smaller items | — | 224 B | 12.5% | — |
+| `summary_record_slot` | `$095E` | 18 B | 1.0% | level summary |
+| `summary_load_l2` | `$0BE9` | 18 B | 1.0% | level summary |
+| 42 smaller items | — | 225 B | 12.6% | — |
 
 By topic: level summary 96%, unclassified 4%.
 

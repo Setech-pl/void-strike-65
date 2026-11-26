@@ -75,7 +75,7 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
 - **The VOID LANCE.** 25 s into every fight your ship turns green: hold Fire and
   the joystick forward for 1.5 s and its beam destroys the module above you
   (never the core, nor what your shots cannot hurt); a miss keeps the lance.
-  The banner's last line says how: `VOID LANCE: HOLD FIRE+FORWARD`
+  The banner's last line says how: `VOID LANCE - HOLD FIRE+FORWARD`
   ([how to play](how-to-play.md#the-void-lance)).
 
 ### Every level's boss

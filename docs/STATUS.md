@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-25 (VS65-90 beam A documentation pass on `docs/vs65-90-beam-a-docs`, over integration 6 `feat/m8-integration-6` at `affc22d`)
+Last update: 2026-11-26 (VS65-123 sector screens, boss banners and summary polish on `gfx/vs65-123-sector-banner-summary`, over integration 7 at `94086f0`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,34 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Sector screens, boss banners and summary polish (VS65-123, critic round 6) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-123-sector-banner-summary` over integration 7 (`94086f0`).
+Every byte gate equals base (summary module 1,792/1,792, slots, Light, reader
+1,384/1,387, 212 sectors); the boss banner runs keep their sector counts
+(9/9/10/10).
+
+- **Sector screen (START GAME):** the loading row is a solid 8-line bar (20
+  inverse spaces, x 88-247) with one notch walking a cell per sector, 4 lines
+  above LOADING; BEST sits 32 lines under the ships with its value beside it
+  (`BEST  --` / `BEST  A 02575`); the text is luminance `$C` from the first
+  frame (interim screen too).
+- **Summary:** the table 8 lines lower; GRADE is an ANTIC 7 row (label and
+  letter in the 16 x 14 face) on a full-width `$24` band; one free line before
+  BEST; the PRESS FIRE band is full-width too (both bands are set and reset on
+  whole lines by WSYNC DLIs); the finale shows `VICTORY - PRESS FIRE` (20
+  glyphs, from the art run) on the green band. The summary pictures: the enemy
+  turret's blue pixels take the white rim colour; a vent grille (allied) and
+  ports (enemy) break the mirrored slabs.
+- **Boss banners:** the name in WARNING's ANTIC 7 face; 6 empty lines between
+  every two text lines and above the bar; the hint is `VOID LANCE - HOLD
+  FIRE+FORWARD` (30 glyphs, centred); the bar is a gauge - a 1-px frame two
+  pixels outside the 160-pixel fill - drawn with the picture.
+- **Not done:** `ENGAGING ENEMY SECTOR` and `LOADING` stay half a cell off the
+  axis (odd lengths in ANTIC 2; centring needs a wording choice); the title
+  colour role (ANTIC 2 text takes its hue from its own background).
+  **NEXT TASK: owner smoke** (ATRs under `~/Projects/cache/vs65/VS65-123/`).
 
 ### Integration 6 and Citadel beam A (VS65-79, VS65-90) — OWNER-SMOKE CANDIDATE
 

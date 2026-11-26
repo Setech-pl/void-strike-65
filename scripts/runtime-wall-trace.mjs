@@ -2127,7 +2127,7 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   let finale;
   if (end.target === 255) {
     invariant(end.level === 12 && starts.length === 1 &&
-      /VICTORY\s+FIRE/.test(summaryRowText(end.final_screen, 11)),
+      /VICTORY - PRESS FIRE/.test(summaryRowText(end.final_screen, 11)),
     `${session.id}: no finale after level 12`);
     finale = finaleClauses(session, records, end, lastRead(end));
     outcome = finale === undefined ? "success" : "campaign-complete";
@@ -2241,7 +2241,7 @@ function interimScreenHolds(record, { first = false } = {}) {
     summaryRowText(record.entry_screen, 0) === START_TOP_LINE &&
     Array.from({ length: 23 }, (_, row) => summaryRowText(record.entry_screen, row + 1))
       .every((text) => text.trim() === "") &&
-    (record.entry_colpf1 & 0x0f) === 0x0a && record.entry_colpf2 === 0 &&
+    (record.entry_colpf1 & 0x0f) === 0x0c && record.entry_colpf2 === 0 &&
     record.entry_colbk === 0 && record.entry_chbase === 0x48;
 }
 

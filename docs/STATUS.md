@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-27 (VS65-134 contact fairness on `play/vs65-134-contact-damage`, over integration 8 `f328f32`)
+Last update: 2026-11-27 (VS65-135 integration 9 on `feat/m8-integration-9`: VS65-132 + 133 + 134 over integration 8 `f328f32`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,26 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Integration 9 (VS65-135) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration-9` over integration 8 (`f328f32`): VS65-132
+(per-level palettes), VS65-133 (boss lasers, scoring, repair bays) and
+VS65-134 (Light contact 3/5/7, capital damage 1/2/2) merged in that order,
+all three whole. The level JSONs merged without conflict (different keys);
+level images are the exact union of the three branches. 101 + 111 = 212
+sectors, initial block 12,907 B (envelope 21), every slot, summary, Light,
+reader, install, death-engine, level-image and hole B (94/104) gate at
+VS65-134's value. PAL peaks equal base: L7 32,171, Spread 31,551,
+capital-960 31,860, Citadel L2 31,242, L10 30,684, L10 boss stress 8,071;
+36 natural routes 0 misses, every clause passed, worst 32,222 (L3 ACE).
+**Open:** the regenerated `docs/boss-curve.json` holds 34/36 cells: L3
+Spine ACE 103.6 s (+13.8 %, VS65-134 alone) and L11 Spine PILOT 115.6 s
+(-10.2 %, 133 + 134 together); L10 PILOT boss fire 5.3/min falls under L9's
+5.5 (133 + 134 together). `tests/boss-order-scale.test.mjs` fails those two
+assertions. Not smoked: **NEXT TASK: owner smoke of the VS65-135 ATRs and
+the owner's curve decision (retune the three cells as data, or accept).**
+The sections below describe the merged branches.
 
 ### Per-level palettes (VS65-132) — OWNER-SMOKE CANDIDATE
 

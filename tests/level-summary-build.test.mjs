@@ -464,5 +464,5 @@ test("ENGAGING ENEMY SECTOR is one record in the reader, reused by the module; n
   // RE-PINNED 2026-10-06, 13,621 -> 13,618: plasma FX B1.2 (docs/plans/plasma-fx.md §12): the break-up is main's again, its renderer one stage list with no per-fragment codes and no growth hold, so the initial block content is 13,618 B, 3 B under main's 13,621.
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12900, "the initial block moved"); // VS65-111: VS65-124 +10, VS65-121 +27 and VS65-122 together pack to 12,900 B (101 sectors, envelope 28).
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12907, "the initial block moved"); // VS65-111: VS65-124 +10, VS65-121 +27 and VS65-122 together pack to 12,900 B (101 sectors, envelope 28). VS65-134: apply_light_contact_damage (7 B, ENTITY_CODE) packs to 12,907 B, envelope 21, same 101 sectors.
 });

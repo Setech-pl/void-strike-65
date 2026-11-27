@@ -125,7 +125,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // 5-byte SKCTL write lengthens the ENTITY_CODE staging; the pickup margin
   // stays 162.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 162); // VS65-57: +48 B. VS65-121: menu polish packs 21 B larger, 183 -> 162 (VS65-111: unchanged by VS65-122/124)
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 155); // VS65-134: ENTITY_CODE +7 B, 162 -> 155. VS65-57: +48 B. VS65-121: menu polish packs 21 B larger, 183 -> 162 (VS65-111: unchanged by VS65-122/124)
   assert.ok(manifest.broadsideRuntime.bytes <= manifest.broadsideRuntime.reservedBytes);
   assert.equal(manifest.a2Kernel.runAddress, 0x9000);
   assert.equal(manifest.a2Kernel.bytes, 237);
@@ -137,7 +137,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // 5-byte SKCTL write; 13,618 -> 13,623 B in the same 107 sectors.
   // M4 initials recover 11 packed bytes in the same 101 sectors.
   // RE-PINNED VS65-111: VS65-124/121/122 together take 16 B of it, 44 -> 28 (12 B fixed footer), same 101 sectors.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 28); // VS65-58: 32 B recovered inside the same 101 sectors.
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 21); // VS65-58: 32 B recovered inside the same 101 sectors. VS65-134: 28 -> 21, apply_light_contact_damage.
   assert.equal(manifest.transportCapacity.manifest.parsed.records.length, 11);
   assert.equal(manifest.transportCapacity.format, "DFMC-v1 multi-chunk");
 });

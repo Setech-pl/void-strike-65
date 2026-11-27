@@ -541,8 +541,8 @@ test("placement contract: legal composite and packed size, state inside its rese
   // L1 moves cold frontend display lists, difficulty data and glyphs into
   // the checked menu run, leaving the ENTITY_CODE gameplay tail free.
   // VS65-57 shares the score adder and reclaims four bytes of the ENTITY_CODE tail.
-  assert.equal(manifest.entityEffects.codeBytes, 3157);
-  assert.equal(manifest.residentCapacity.tails.entityCode, 9);
+  assert.equal(manifest.entityEffects.codeBytes, 3164); // VS65-134: + apply_light_contact_damage, 7 B
+  assert.equal(manifest.residentCapacity.tails.entityCode, 2); // VS65-134: 9 -> 2
   // Step 1b: LIGHT_RESIDENT's 229 B left the pickup stream with the kernel.
   // Re-recorded 2026-09-22: the Heavy break-up (plan-4.6-placement.md §7.4
   // variant 2) spends 122 B of that fill and the debris reward's

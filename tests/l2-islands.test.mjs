@@ -43,23 +43,23 @@ test('L2 islands: real level lookup, all row publications, cache hit/miss and bo
  assert.equal(count,3*3*48);assert.deepEqual([...colours].sort((a,b)=>a-b),[59,198]);
 });
 
-test('L2 islands: visible-width clamp, two HULL units, cooldown and every fine alignment',()=>{
+test('L2 islands: visible-width clamp, 1/2/2 HULL units by difficulty (VS65-134), cooldown and every fine alignment',()=>{
  const m=memory(),protectedBefore=protectedSnapshot(m);let maxContactCpu=0;
  // Flat plate interiors isolate damage policy from the separately exhaustive
  // pixel oracle. Both no-contact lanes fit the full drawn 16-HPOS sprite.
  for(let d=0;d<3;d++)for(let fine=0;fine<8;fine++)for(const x of [92,124,148]){
-  const hit=x===124,right=140+4*d;
+  const hit=x===124,right=140+4*d,dmg=[1,2,2][d]; // VS65-134: capital damage 1/2/2
   set(m,'DIFFICULTY_SETTING',d);set(m,'CAPITAL_SECTOR_STATE',2);set(m,'PLAYER_LIFECYCLE',0);
   coord(m,611);set(m,'player_y',96+fine);set(m,'player_x',x);
   m[0x4e6f]=28;m[0x4e5d]=10;m[0x4e5e]=0;set(m,'BROAD_DAMAGE_APPLIED',0);set(m,'ENTITY_ACTIVE_MASK',0);
   maxContactCpu=Math.max(maxContactCpu,run(m,'handle_player_hull_contact').cycles);
   assert.equal(m[l.get('player_x')],hit?right:x);
-  assert.equal(m[0x4e5d],hit?8:10);
+  assert.equal(m[0x4e5d],hit?10-dmg:10);
   if(hit){
    assert.equal(m[0x4e5e],25);
-   set(m,'player_x',x);set(m,'BROAD_DAMAGE_APPLIED',0);run(m,'handle_player_hull_contact');assert.equal(m[0x4e5d],8);
-   m[0x4e5e]=0;set(m,'player_x',x);set(m,'BROAD_DAMAGE_APPLIED',1);run(m,'handle_player_hull_contact');assert.equal(m[0x4e5d],8,'one-event latch');
-   set(m,'player_x',x);set(m,'BROAD_DAMAGE_APPLIED',0);run(m,'handle_player_hull_contact');assert.equal(m[0x4e5d],6,'expired cooldown permits canonical damage');
+   set(m,'player_x',x);set(m,'BROAD_DAMAGE_APPLIED',0);run(m,'handle_player_hull_contact');assert.equal(m[0x4e5d],10-dmg);
+   m[0x4e5e]=0;set(m,'player_x',x);set(m,'BROAD_DAMAGE_APPLIED',1);run(m,'handle_player_hull_contact');assert.equal(m[0x4e5d],10-dmg,'one-event latch');
+   set(m,'player_x',x);set(m,'BROAD_DAMAGE_APPLIED',0);run(m,'handle_player_hull_contact');assert.equal(m[0x4e5d],10-2*dmg,'expired cooldown permits canonical damage');
   }
  }
  assert.deepEqual(protectedSnapshot(m),protectedBefore,'contact changed protected bytes');

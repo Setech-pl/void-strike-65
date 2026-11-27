@@ -20,6 +20,20 @@ the values below.
 
 ## Checkpoint
 
+### Integration 8 (VS65-111) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration-8` over integration 7 (`94086f0`): VS65-126, 100,
+105, 125, 107, 113, 117, 101, 124, 121, 122 and 123 merged in that order, all
+twelve kept whole (VS65-121's START flash and thick `/` included). The
+initial block packs to 12,900 B (envelope 44 -> 28, 16 B above the 12-B
+footer); 101 + 111 = 212 sectors; every slot, summary, Light, loader and
+image gate at base. PAL peaks equal base (L7 32,171; Spread 31,551;
+capital-960 31,860; Citadel L2 31,242; L10 30,684), HARD L6/L7/L3/L5
+32,339/32,207/32,202/32,158, L10 boss stress 8,071. `docs/boss-curve.json`
+regenerated: boss entry 2 host frames earlier (VS65-123 banners), fight
+lengths unchanged. Not smoked: **NEXT TASK: owner smoke of the VS65-111
+ATRs.** The sections below describe the merged branches.
+
 ### Per-level hull greebles (VS65-107) — OWNER-SMOKE CANDIDATE
 
 Branch `gfx/vs65-107-hull-greebles-per-level` over `94086f0`. A level JSON's

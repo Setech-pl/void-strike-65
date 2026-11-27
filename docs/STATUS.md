@@ -274,6 +274,21 @@ brake 31,860, natural heads L2 32,120 / L5 31,731 / L8 32,400 / L11 31,607 (the
 recorded full-route peaks), 0 misses. **NEXT TASK: owner smoke; owner decision
 on row 9.**
 
+### Title picture and fade (VS65-122) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-122-title-picture` on integration 7 `94086f0`; critic round 6
+#12, #16, #17, #21, #22. The title fade drops the hue below a quarter
+brightness, so the bands go black and the last frame is all `$00` (ADR-003
+amendment 2026-11-26). The logo uses the main menu's bold face (16 x 28 px
+glyphs, 4-px stems, 3-px gaps); no drop shadow (the ANTIC F band has no spare
+register; a dithered one costs +263 packed bytes). The ship's hull planes are
+shaded (lit tops solid, undersides dithered) and the bow is plated (three
+panel lines, a dithered top-edge sheen, a shaded keel instead of the dither
+teeth). Star moved off the band edge; footer `M` five units wide, curved
+parentheses, studio colour `$D8` -> `$DC`. Loader packed 1,960 -> 1,911 of
+1,997 B; splash blob 510 -> 512 of 512 B; 101 + 111 = 212 sectors; ATR
+loader/menu frames as base; gameplay code byte-identical.
+
 ### Graphics critic round 0 fixes (VS65-50) — OWNER-SMOKE CANDIDATE
 
 Branch `gfx/r0-colours` on main `a3bf2c6`. Rows 5, 6, 10 and 12 of the round-0

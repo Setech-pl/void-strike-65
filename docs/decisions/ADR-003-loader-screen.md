@@ -87,6 +87,22 @@ loader 339 -> 343 and menu 596 -> 600 frames, XEX unmoved at 135/392, inside the
 re-recorded. The opt-in initial-block ceiling in `scripts/chunk-loader.mjs` was
 raised 105 -> 107 sectors to admit them.
 
+## Amendment, 2026-11-26 (VS65-122): the fade ends black
+
+Critic round 6 #12: with hues kept, the two band backgrounds (`COLPF2 $10`
+maroon, `$80` navy, luminance 0 already) never faded and the studio line ended
+as a dim `$D0`. The fade now keeps the hue only while the fraction `q >= $40`
+and drops it below (`bit q` tests bits 7 and 6, no new variable): the bands go
+black about 19 frames before the end, the foregrounds go to a dark grey, and
+frame 250 is all `$00`. The blob stays exactly 512 B: seven bytes came from
+equivalent rewrites (`bne` for an always-taken `jmp`, `cmp #1` for
+`clc`/`adc #$FF`, `inx`/`bne` for `cpx #0`/`beq`, no `lda #0` before the WSYNC
+strobe, `dec` for the DLI phase reset). The DLI bound drops 164 -> 162 cycles.
+Same commit: the title is drawn in the main menu's bold face (16 x 28 px
+glyphs, 4-px stems, 3-px gaps), the ship's hull planes are shaded deliberately
+(lit tops solid, undersides dithered, a plated bow) and the studio line is
+`$DC`; the packed bitmap shrinks 1,960 -> 1,911 of 1,997 B.
+
 ## Consequences
 
 The loader gives the owner reference enough horizontal definition while keeping

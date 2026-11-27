@@ -1155,7 +1155,7 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["ENTITY_SCREEN_HI", "debris on screen: a space capture skips the chain only without it"],
   ["clear_transient_effects", "breakup precondition"],
   ["spawn_breakup_effects_at", "breakup feedback at the Light's cell"],
-  ["apply_player_damage", "the shared player damage gate"],
+  ["apply_light_contact_damage", "VS65-134: Light contact, 3/5/7 HULL units through the shared player damage gate"],
   ["light_add_score", "BROADSIDE pad, absolute,X by archetype offset"],
   ["update_score_display", "score publication"],
   ["play_hit_sound", "kill feedback"],

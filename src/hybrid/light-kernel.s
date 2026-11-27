@@ -514,10 +514,16 @@ light_update:
     cmp #(256-(PLAYER_VISIBLE_WIDTH_HPOS-1))
     bcc @next
 @touch:
-    ; Raider contact contract: full player damage through the shared gate and
-    ; one damage unit to the enemy regardless of the player outcome.
+    ; Light contact contract (VS65-134): 3/5/7 HULL units by difficulty through
+    ; the shared gate (main's LIGHT_CODE), and one damage unit to the enemy
+    ; regardless of the player outcome. Heavy contact stays lethal.
+    ; The load is layout filler, not an argument: apply_light_contact_damage
+    ; overwrites A. It keeps this call site at its former five bytes, so @next
+    ; and every branch to it keep their operands and the Light record still
+    ; packs to 1,003 B (a 2-B pad after jmp @slot packs to 1,006-1,008: one
+    ; more boot sector). 2 cycles, contact frames only.
     lda #PLAYER_HEALTH_UNITS
-    jsr apply_player_damage
+    jsr apply_light_contact_damage
     jsr ENEMY_LIGHT_HIT
     jsr light_hit_landed
 @next:

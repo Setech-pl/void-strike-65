@@ -573,6 +573,15 @@ ENEMY_PULSE_DAMAGE_UNITS = 1
 DEBRIS_DAMAGE_EASY = 2
 DEBRIS_DAMAGE_MEDIUM = 5
 DEBRIS_DAMAGE_HARD = 7
+; VS65-134: Light body contact and capital damage by difficulty. The values
+; are computed in apply_light_contact_damage / apply_broadside_player_damage
+; (LIGHT_CODE); the asserts below bind the arithmetic to these numbers.
+LIGHT_CONTACT_DAMAGE_EASY = 3
+LIGHT_CONTACT_DAMAGE_MEDIUM = 5
+LIGHT_CONTACT_DAMAGE_HARD = 7
+CAPITAL_DAMAGE_EASY = 1
+CAPITAL_DAMAGE_MEDIUM = 2
+CAPITAL_DAMAGE_HARD = 2
 ; Packed BCD, difficulty-independent. Debris is an obstacle, not an enemy:
 ; the value stays an order below the Bomber's $50 so clearing debris cannot
 ; compete with killing enemies.
@@ -1060,6 +1069,10 @@ PLAYER_FIGHTER_COMPOSITE_GLYPH_BASE = PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE+PLAYE
 .assert DEBRIS_DAMAGE_EASY = 2, error, "EASY debris contact must remove two HULL units"
 .assert DEBRIS_DAMAGE_MEDIUM = 5, error, "MEDIUM debris contact must remove five HULL units"
 .assert DEBRIS_DAMAGE_HARD = 7, error, "HARD debris contact must remove seven HULL units"
+.assert LIGHT_CONTACT_DAMAGE_MEDIUM = LIGHT_CONTACT_DAMAGE_EASY+2 && LIGHT_CONTACT_DAMAGE_HARD = LIGHT_CONTACT_DAMAGE_EASY+4, error, "Light contact damage is 3 + 2*difficulty (apply_light_contact_damage)"
+.assert LIGHT_CONTACT_DAMAGE_HARD < PLAYER_HEALTH_UNITS, error, "Light contact must not take a whole hull"
+.assert CAPITAL_DAMAGE_MEDIUM = CAPITAL_DAMAGE_EASY+1 && CAPITAL_DAMAGE_HARD = CAPITAL_DAMAGE_MEDIUM, error, "capital damage is 1 + (difficulty >= 1) (apply_broadside_player_damage)"
+.assert CAPITAL_DAMAGE_MEDIUM = CAPITAL_DAMAGE_UNITS, error, "PILOT/ACE capital damage stays the shared two units"
 .assert DEBRIS_SCORE = $25, error, "interactive debris must award exactly $25"
 .assert ENEMY_PULSE_POOL_SLOTS = INTERCEPTOR_PROJECTILE_SLOT_COUNT, error, "Interceptor pool definitions diverged"
 .assert PLAYER_FIGHTER_PROJECTILE_ACTIVE_LIMIT <= PLAYER_FIGHTER_PROJECTILE_SLOT_COUNT, error, "PlayerFighter active limit exceeds allocated slots"
@@ -8534,13 +8547,19 @@ clear_player_collision_latches:
     sta HITCLR
     rts
 
-apply_broadside_player_damage:
-    lda #CAPITAL_DAMAGE_UNITS
+; VS65-134: the former apply_broadside_player_damage entry (lda #2, falling
+; through) is now the last step of the difficulty-scaled damage in LIGHT_CODE,
+; in the same two bytes, so apply_player_damage and every later BROADSIDE
+; address (free_broadside_slot $76A7) stay in place. A = 2*difficulty with C=0
+; (Light contact) or $FE with C = difficulty >= 1 (capital damage).
+apply_scaled_player_damage:
+    adc #LIGHT_CONTACT_DAMAGE_EASY
 
-; A is damage in ten-point units. Direct Interceptor contact passes the full ten;
-; capital shells and hull contact pass two; the ordinary Interceptor pulse passes
-; one. Every damage source retains the same lifecycle, cooldown,
-; one-event-per-frame, death and respawn gate.
+; A is damage in ten-point units. Heavy contact passes the full ten; Light
+; contact 3/5/7 and capital shells, hull and island contact 1/2/2 by
+; difficulty (LIGHT_CODE); the ordinary hostile pulse passes one. Every damage
+; source retains the same lifecycle, cooldown, one-event-per-frame, death and
+; respawn gate.
 apply_player_damage:
     sta BROAD_WORK_VALUE
     lda PLAYER_LIFECYCLE
@@ -13626,6 +13645,27 @@ restore_recycled_row_near_and_debris:
 @done:
     rts
 
+; VS65-134 (owner package C, 2026-11-27): difficulty-scaled player damage for
+; Light body contact and capital damage, in HULL units, finished by
+; apply_scaled_player_damage (adc #3) in BROADSIDE. Arithmetic on
+; DIFFICULTY_SETTING (0-2) instead of two 3-byte tables: 16 B here + 2 B in
+; BROADSIDE, where tables cost 23, and only A and the flags change, so the
+; Light kernel's X/Y and the shell loop's X survive exactly as they did with
+; the former immediate damage. Heavy contact (handle_collisions) stays lethal.
+;   Light contact  = 2*difficulty + 3              -> 3 / 5 / 7
+;   capital damage = $FE + 3 + (difficulty >= 1)   -> 1 / 2 / 2 (shells, hull
+;                    and fragment contact, L2 island contact)
+apply_light_contact_damage:
+    lda DIFFICULTY_SETTING
+    asl                         ; 0/2/4, C=0
+    bcc apply_scaled_player_damage_far
+apply_broadside_player_damage:
+    lda DIFFICULTY_SETTING
+    cmp #$01                    ; C=1 on PILOT and ACE
+    lda #<(CAPITAL_DAMAGE_EASY-LIGHT_CONTACT_DAMAGE_EASY)
+apply_scaled_player_damage_far:
+    jmp apply_scaled_player_damage
+
 .ifndef ENEMY_LIGHT_TICK
 entity_debris_publish_after_pairshot_erase:
     jsr erase_fighter_projectile_overlays
@@ -13633,6 +13673,7 @@ entity_debris_publish_after_pairshot_erase:
 .endif
 .export entity_debris_publish, render_launch_flashes_with_capital_debris
 .export restore_recycled_row_near_and_debris
+.export apply_light_contact_damage
 
 ; -----------------------------------------------------------------------------
 ; The boss entry's head (M5b-S3; feat/interceptor-standoff, owner answers L1-L5

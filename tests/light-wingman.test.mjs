@@ -457,12 +457,14 @@ test("a player PairShot kills only the Light, scores its record and frees the sh
     [1, 1, 2], "both Heavies are untouched");
 });
 
-test("player contact follows the Raider contract and destroys the Light", () => {
+test("player contact costs 3/5/7 HULL units (VS65-134) and destroys the Light", () => {
+  for (const difficulty of [0, 1, 2]) {
   const image = game();
   run(image, "enemy_spawn_raiders");
   setLeader(image, 100, 108);
   image[L("light_fire_timer")] = 50;
   image[L("PLAYER_LIFECYCLE")] = 0;
+  image[L("DIFFICULTY_SETTING")] = difficulty;
   image[0x4e5d] = 10;                 // BROAD_PLAYER_HEALTH
   image[L("player_x")] = 100;           // Light x 104: overlaps the player
   image[L("player_y")] = 100;
@@ -473,10 +475,13 @@ test("player contact follows the Raider contract and destroys the Light", () => 
   // is erased, scored and sounded now and parks in BREAKUP_PENDING, which is
   // not live, not hittable and never redrawn.
   assert.equal(light(image).raw, LIGHT_BREAKUP_PENDING);
-  assert.equal(image[0x4e5d], 0, "full player damage through the shared gate");
+  assert.equal(image[0x4e5d], 10 - [3, 5, 7][difficulty],
+    `difficulty ${difficulty}: Light contact damage through the shared gate`);
+  assert.equal(image[L("PLAYER_LIFECYCLE")], 0, "a full-hull ship survives Light contact");
   // The next frame's token frees the slot and spawns the fragments.
   run(image, "light_update");
   assert.equal(light(image).raw, 0, "the deferred breakup spawns one frame later");
+  }
 });
 
 test("late publication erases PairShots first, then unwinds and republishes the Light", () => {

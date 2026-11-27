@@ -1218,13 +1218,13 @@ test("debris damage updates HULL plates in the contact frame and enters canonica
     "final-life debris death must reach the existing GAME OVER lifecycle");
 });
 
-test("Interceptor pulse and capital damage retain their one- and two-unit contracts", () => {
+test("Interceptor pulse keeps one unit; capital damage is 1/2/2 by difficulty (VS65-134)", () => {
   assert.match(source, /ENEMY_PULSE_DAMAGE_UNITS = 1/);
   assert.match(source, /CAPITAL_DAMAGE_UNITS = 2/);
   assert.match(source,
     /jsr interceptor_projectile_hits_player\s+bcc @interceptor_next[\s\S]+lda #ENEMY_PULSE_DAMAGE_UNITS\s+stx BROAD_WORK_SLOT\s+jsr apply_player_damage/);
   assert.match(source,
-    /apply_broadside_player_damage:\s*\n\s*lda #CAPITAL_DAMAGE_UNITS/);
+    /apply_broadside_player_damage = \$A9EC/); // VS65-134: hole B, light-kernel.s capital_player_damage
 
   for (const difficulty of [0, 1, 2]) {
     const memory = createRuntimeMemory();
@@ -1248,8 +1248,8 @@ test("Interceptor pulse and capital damage retain their one- and two-unit contra
     capital[addresses.boosterState] = 0;
     capital[addresses.difficulty] = difficulty;
     runRoutine(capital, "apply_broadside_player_damage");
-    assert.equal(capital[addresses.playerHealth], 8,
-      `capital two-unit damage changed at difficulty ${difficulty}`);
+    assert.equal(capital[addresses.playerHealth], 10 - [1, 2, 2][difficulty],
+      `capital damage must be 1/2/2 units, difficulty ${difficulty}`);
   }
 });
 

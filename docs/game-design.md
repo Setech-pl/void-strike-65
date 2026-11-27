@@ -44,13 +44,27 @@ five backing cells. Shield uses its distinct energy glyph.
   campaign carries less reserve, which the owner confirmed as intended
   (2026-09-23). Not implemented.
 - The hull has ten health units. An ordinary Raider PairShot removes one unit
-  (10%), while capital-ship fire removes two units (20%). Debris contact removes
+  (10%). Capital-ship fire, capital hull and fragment contact and L2 island
+  contact remove one unit on Easy and two on Medium and Hard (10%/20%/20%;
+  VS65-134, owner package C, 2026-11-27; two on every difficulty until then). Debris contact removes
   a fixed two, five, or seven units on Easy, Medium, or Hard (20%/50%/70% of
   maximum HULL); it never computes a percentage of remaining HULL. Debris
   contact tests the Player Fighter's complete double-width 16-HPOS visible envelope;
   its vertical contract and the debris 8x8 hitbox remain unchanged.
-- Contact with a Raider applies the full ten-unit hull damage through the shared
-  damage gate and deals one damage unit to the Raider.
+- Contact with a Heavy (Raider, Bomber) applies the full ten-unit hull damage
+  through the shared damage gate and deals one damage unit to the Heavy.
+- Contact with a Light (Wingman, Interceptor) removes a fixed three, five or
+  seven units on Easy, Medium or Hard through the same gate (VS65-134, owner
+  package C; the whole hull until then), and deals the Light one damage unit,
+  so a Wingman dies and an Interceptor loses one of its three hit points. The
+  post-hit cooldown, Shield, respawn invulnerability and death at zero hull
+  apply unchanged. Both scaled values are arithmetic on `DIFFICULTY_SETTING`,
+  asserted against the `LIGHT_CONTACT_DAMAGE_*` and
+  `CAPITAL_DAMAGE_EASY/MEDIUM/HARD` equates in `src/main.s`:
+  `apply_light_contact_damage` sits in ENTITY_CODE's tail (resident, because
+  boss escorts touch the ship too), the capital routine in the level image's
+  hole B (`$A9EC`, fighter play only), and both finish in
+  `apply_scaled_player_damage` (BROADSIDE, the former two-byte capital entry).
 - Losing a Player Fighter plays a 24-frame breakup that begins on the frame after the
   lethal hit (the fighter stays visible for that one frame), so the dying state lasts 25
   frames. If a life remains, the replacement
@@ -143,8 +157,8 @@ fighter that sits centred behind the first Raider, 12 scanlines above it,
 without switching sides; it moves on the character grid, so its vertical gap
 steps by up to seven lines, which is intentional. It has one hit point, fires one `PULSE` PairShot every
 96/80/64 frames on Easy/Medium/Hard when fully visible, and is worth 5 points.
-One Player PairShot or player contact destroys it (contact uses the Raider
-contract). If its leader is lost it flies straight down and leaves the screen.
+One Player PairShot or player contact destroys it (contact uses the Light
+contract: 3/5/7 hull units, one damage unit to the Wingman). If its leader is lost it flies straight down and leaves the screen.
 The capital encounter waits until it has gone.
 
 Each Raider is worth 10 points when destroyed by a Player Fighter projectile, player
@@ -187,7 +201,8 @@ Difficulty changes the measured vertical rates.
 > Difficulty is to scale the existing reload and spacing scaling **and
 > damage**: damage the player deals, damage the player takes, contact damage
 > and boss damage. Today only some of that exists: the vertical rates below,
-> the fire pauses 56/44/32, and debris contact damage at 2/5/7 HULL units.
+> the fire pauses 56/44/32, debris contact damage at 2/5/7 HULL units, and
+> since VS65-134 Light contact at 3/5/7 and capital damage at 1/2/2.
 > Player-dealt damage is a hardcoded `lda #$01` (`src/main.s:4105`) that no
 > difficulty or booster touches. Population **ceilings are never scaled**
 > (owner decision 23 §10.6).
@@ -245,8 +260,8 @@ gaps. The bolt owns eight HPOS and the six occupied scanlines of glyphs
 display list. Logical `player_y` and `BROAD_Y` are not compared directly.
 Exactly one HPOS or scanline beyond those final-raster envelopes is a miss. A
 real overlap consumes the shell into its normal impact lifecycle and
-applies the established capital damage of 20%, or two of ten HULL units,
-through the canonical player-damage pipeline.
+applies the capital damage — one of ten HULL units on Easy, two on Medium and
+Hard (VS65-134) — through the canonical player-damage pipeline.
 Shield, respawn invulnerability, the 25-frame post-hit cooldown, and the
 one-damage-event-per-frame latch retain their existing precedence.
 

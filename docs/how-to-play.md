@@ -66,7 +66,7 @@ purpose. Both hurt the same.
 Large detached ship fragments block the corridor in both faction colours. Fly
 around them, weaving between alternating left and right fragments. Short
 capital runs begin with a side fragment; longer runs begin with one in the
-centre. Contact removes 20% HULL and pushes you to the nearer side. Your
+centre. Contact removes 20% HULL (10% on ROOKIE) and pushes you to the nearer side. Your
 shots end when they enter a fragment or either capital hull. Turrets work from
 either hull.
 
@@ -103,12 +103,16 @@ its last plate stays until the hull is gone.
 
 Hull is the same on every difficulty, and so is most of what hits it: an
 enemy shot costs a tenth of your hull on every difficulty. What changes is what
-debris and a boss's laser cost — not how much you can take.
+debris, a light fighter, capital fire and a boss's laser cost — not how much
+you can take.
 
 You start with three lives, and earn one more after completing levels 3, 5, 7,
 9 and 11 — five extra, **eight in all** across the campaign.
 
-Colliding with an enemy kills you. Survival is about not being hit.
+Colliding with a heavy fighter (Raider, Bomber) kills you. Brushing a light
+fighter (Wingman, Interceptor) costs three, five or seven tenths of your hull
+on ROOKIE, PILOT or ACE and destroys a Wingman. Survival is about not being
+hit.
 
 ## Difficulty
 
@@ -119,7 +123,9 @@ Colliding with an enemy kills you. Survival is about not being hit.
 | ACE | People who know the patterns |
 
 Difficulty changes how often enemies fire, how fast the world scrolls, what a
-collision with debris costs (two, five or seven tenths of your hull), and the
+collision with debris costs (two, five or seven tenths of your hull), what a
+light fighter's touch costs (three, five or seven tenths), what capital-ship
+fire and fragments cost (one tenth on ROOKIE, two on PILOT and ACE), and the
 bosses: how many hits their modules take (0.75×, 1×, 1.25×) and how hard
 their lasers hit. It does not change the damage you do: every hit of yours
 counts the same. Armoured Raiders and Bombers take one extra hit on ACE;

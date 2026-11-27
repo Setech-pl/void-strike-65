@@ -159,10 +159,10 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623, the envelope 78 -> 73 B; the sector count holds.
   // L1 menu run removes boot content; compressed pads restore the ENTITY address profile.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12900); // VS65-111: VS65-124 +10, VS65-121 +27 and VS65-122 together pack to 12,900 B (101 sectors, envelope 28).
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12907); // VS65-111: VS65-124 +10, VS65-121 +27 and VS65-122 together pack to 12,900 B (101 sectors, envelope 28). VS65-134: apply_light_contact_damage (7 B, ENTITY_CODE) packs to 12,907 B, envelope 21, same 101 sectors.
   // The envelope 75 -> 78 B with the same 3 B, then 78 -> 73 with F2's 5 B;
   // the sector count holds.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 28); // VS65-111: 44 -> 28 after VS65-124/121/122 (12 B of it is the fixed footer: 16 B free), same 101 sectors.
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 21); // VS65-111: 44 -> 28 after VS65-124/121/122 (12 B of it is the fixed footer: 16 B free), same 101 sectors. VS65-134: 28 -> 21 (9 B free).
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   // RE-PINNED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): 208 -> 209. The
   // code window's C half took the one extension sector budget-1.0 M2 granted

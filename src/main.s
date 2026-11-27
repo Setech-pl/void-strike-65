@@ -573,6 +573,22 @@ ENEMY_PULSE_DAMAGE_UNITS = 1
 DEBRIS_DAMAGE_EASY = 2
 DEBRIS_DAMAGE_MEDIUM = 5
 DEBRIS_DAMAGE_HARD = 7
+; VS65-134: Light body contact and capital damage by difficulty. The values
+; are computed in apply_light_contact_damage (ENTITY_CODE) and
+; apply_broadside_player_damage (hole B); the asserts below bind the
+; arithmetic to these numbers.
+LIGHT_CONTACT_DAMAGE_EASY = 3
+LIGHT_CONTACT_DAMAGE_MEDIUM = 5
+LIGHT_CONTACT_DAMAGE_HARD = 7
+CAPITAL_DAMAGE_EASY = 1
+CAPITAL_DAMAGE_MEDIUM = 2
+CAPITAL_DAMAGE_HARD = 2
+; Capital damage runs only in fighter play, so it lives in the level image's
+; hole B behind level_look_hook (src/hybrid/light-kernel.s, which asserts this
+; pin). Every capital caller keeps the name: shells, hull and fragment contact
+; (BROADSIDE) and L2 island contact (src/hybrid/l2.s).
+apply_broadside_player_damage = $A9EC
+.export apply_broadside_player_damage, apply_scaled_player_damage
 ; Packed BCD, difficulty-independent. Debris is an obstacle, not an enemy:
 ; the value stays an order below the Bomber's $50 so clearing debris cannot
 ; compete with killing enemies.
@@ -1060,6 +1076,10 @@ PLAYER_FIGHTER_COMPOSITE_GLYPH_BASE = PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE+PLAYE
 .assert DEBRIS_DAMAGE_EASY = 2, error, "EASY debris contact must remove two HULL units"
 .assert DEBRIS_DAMAGE_MEDIUM = 5, error, "MEDIUM debris contact must remove five HULL units"
 .assert DEBRIS_DAMAGE_HARD = 7, error, "HARD debris contact must remove seven HULL units"
+.assert LIGHT_CONTACT_DAMAGE_MEDIUM = LIGHT_CONTACT_DAMAGE_EASY+2 && LIGHT_CONTACT_DAMAGE_HARD = LIGHT_CONTACT_DAMAGE_EASY+4, error, "Light contact damage is 3 + 2*difficulty (apply_light_contact_damage)"
+.assert LIGHT_CONTACT_DAMAGE_HARD < PLAYER_HEALTH_UNITS, error, "Light contact must not take a whole hull"
+.assert CAPITAL_DAMAGE_MEDIUM = CAPITAL_DAMAGE_EASY+1 && CAPITAL_DAMAGE_HARD = CAPITAL_DAMAGE_MEDIUM, error, "capital damage is 1 + (difficulty >= 1) (apply_broadside_player_damage)"
+.assert CAPITAL_DAMAGE_MEDIUM = CAPITAL_DAMAGE_UNITS, error, "PILOT/ACE capital damage stays the shared two units"
 .assert DEBRIS_SCORE = $25, error, "interactive debris must award exactly $25"
 .assert ENEMY_PULSE_POOL_SLOTS = INTERCEPTOR_PROJECTILE_SLOT_COUNT, error, "Interceptor pool definitions diverged"
 .assert PLAYER_FIGHTER_PROJECTILE_ACTIVE_LIMIT <= PLAYER_FIGHTER_PROJECTILE_SLOT_COUNT, error, "PlayerFighter active limit exceeds allocated slots"
@@ -8534,13 +8554,20 @@ clear_player_collision_latches:
     sta HITCLR
     rts
 
-apply_broadside_player_damage:
-    lda #CAPITAL_DAMAGE_UNITS
+; VS65-134: the former apply_broadside_player_damage entry (lda #2, falling
+; through) is now the last step of the difficulty-scaled damage, in the same
+; two bytes, so apply_player_damage and every later BROADSIDE address
+; (free_broadside_slot $76A7) stay in place. A = 2*difficulty with C=0 (Light
+; contact, ENTITY_CODE) or $FE with C = difficulty >= 1 (capital damage, the
+; level image's hole B).
+apply_scaled_player_damage:
+    adc #LIGHT_CONTACT_DAMAGE_EASY
 
-; A is damage in ten-point units. Direct Interceptor contact passes the full ten;
-; capital shells and hull contact pass two; the ordinary Interceptor pulse passes
-; one. Every damage source retains the same lifecycle, cooldown,
-; one-event-per-frame, death and respawn gate.
+; A is damage in ten-point units. Heavy contact passes the full ten; Light
+; contact 3/5/7 and capital shells, hull and island contact 1/2/2 by
+; difficulty (LIGHT_CODE); the ordinary hostile pulse passes one. Every damage
+; source retains the same lifecycle, cooldown, one-event-per-frame, death and
+; respawn gate.
 apply_player_damage:
     sta BROAD_WORK_VALUE
     lda PLAYER_LIFECYCLE
@@ -13537,6 +13564,20 @@ player_dying_tick:
     rts
 @finished:
     jmp update_player_death_finished
+
+; VS65-134 (owner package C, 2026-11-27): Light body contact (Wingman,
+; Interceptor) costs 2*difficulty + 3 = 3 / 5 / 7 HULL units instead of the
+; whole hull. Resident here, in ENTITY_CODE's tail, because Light contact also
+; happens in boss fights (the escort); apply_scaled_player_damage (BROADSIDE)
+; adds the 3 and falls into the shared gate. Only A and the flags change, so
+; the Light kernel's X/Y survive as they did with the former immediate load.
+; Capital damage is the same arithmetic in the level image's hole B
+; (apply_broadside_player_damage, src/hybrid/light-kernel.s). 7 B.
+apply_light_contact_damage:
+    lda DIFFICULTY_SETTING
+    asl                         ; 0/2/4, C=0
+    jmp apply_scaled_player_damage
+.export apply_light_contact_damage
 ; Light multiplicity step 1b (plan §3.1 [C1]): the Light ASM kernel is its own
 ; link, landing in the code window above the Director link's C half. main.s
 ; reaches it through the frozen five-entry vector table at its base, exactly

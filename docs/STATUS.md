@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-27 (VS65-133 gameplay data package on `play/vs65-133-data-balance`, over integration 8 `f328f32`)
+Last update: 2026-11-27 (VS65-134 contact fairness on `play/vs65-134-contact-damage`, over integration 8 `f328f32`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -35,6 +35,7 @@ bosses' own palettes. 0 runtime bytes, 0 cycles: 212 sectors and every slot
 at base, all gate replays identical to base except the `colpf0`/`colpf1`
 columns, boss curve identical (input hash only). **NEXT TASK: owner smoke of
 the VS65-132 ATRs.**
+
 ### Gameplay data package (VS65-133) — OWNER-SMOKE CANDIDATE
 
 Branch `play/vs65-133-data-balance` over integration 8 (`f328f32`). Data
@@ -58,6 +59,25 @@ only (level JSON, docs, tool constants; no C/asm). Owner approval
 
 Not smoked: **NEXT TASK: owner smoke of the VS65-133 ATRs, and the owner's
 level 9 laser decision.**
+
+### Contact fairness (VS65-134) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-134-contact-damage` over integration 8 (`f328f32`), owner
+package C (2026-11-27). Light body contact (Wingman, Interceptor: the 8-HPOS
+character enemies) costs 3 / 5 / 7 HULL units on ROOKIE /
+PILOT / ACE instead of the whole hull; Raider and Bomber contact stays lethal.
+Capital shells, hull and fragment contact and L2 island contact cost 1 / 2 / 2
+(2 on every difficulty before). Cooldown, Shield, respawn blink and death at 0
+are unchanged. 17 B: `apply_light_contact_damage` 7 B at ENTITY_CODE's tail
+(9 -> 2 B free), the capital routine 10 B in hole B (84 -> 94/104), the shared
+`adc #3` in the former two-byte BROADSIDE entry; `HYBRID_C_EXT` tail 18 B (owner
+floor 16) untouched. Initial block 12,900 -> 12,907 B (envelope 21), 101 + 111
+= 212 sectors, Light record 1,003/1,003, every other slot at base. Fixed PAL
+routes equal base (Spread 31,551, capital-960 31,860, Citadel L2 31,242, L10
+30,684, L10 boss stress 8,071); 36 natural routes 0 misses, worst 32,222 (L3
+ACE, a post-divergence boss frame). One-touch swarm deaths 21/20/23 -> 1/5/8
+per campaign (`docs/balance-backlog.md`). Not smoked: **NEXT TASK: owner
+smoke of the VS65-134 ATRs.**
 
 ### Integration 8 (VS65-111) — OWNER-SMOKE CANDIDATE
 

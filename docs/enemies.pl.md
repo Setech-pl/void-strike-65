@@ -31,9 +31,10 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
 
-Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w
-przeciwnika zabiera cały kadłub, chyba że działa tarcza (Shield) albo jeszcze
-migasz po odrodzeniu.
+Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
+przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
+ROOKIE / PILOT / ACE. Ani jedno, ani drugie nie szkodzi, gdy działa tarcza
+(Shield) albo jeszcze migasz po odrodzeniu.
 
 **Kolory regionów.** Każdy przeciwnik oprócz Bombera nosi kolor swojego
 regionu: różowoczerwony na poziomach 1–3 (region Breakera), fioletowy na 4–6
@@ -122,7 +123,7 @@ Mały myśliwiec eskorty.
 - **Ruch:** jako eskorta trzyma się na środku nad swoim Raiderem i podąża za
   nim. Jeśli jego Raider zostanie zniszczony albo gdy leci w kolumnie roju,
   opada prosto w dół i opuszcza ekran.
-- **Zderzenie:** zabiera cały kadłub.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT / ACE.
 - **Gdzie:** eskortuje pary Raiderów w pierwszym sektorze poziomu 1 i leci w
   dwóch kolumnach po trzy w roju po przelocie korytarzem.
 - **Co daje:** nic. Lekkie myśliwce nigdy nie liczą się do kapsuły.
@@ -152,7 +153,7 @@ taranuje Cię: zawisa nad Tobą i strzela w dół.
   - W niektórych falach wznosi się tylko pod górną krawędź ekranu, zawisa tam
     i nurkuje z powrotem na kolejne podejście. Na poziomie 1 robi to dwa razy,
     zanim odleci.
-- **Zderzenie:** zabiera cały kadłub.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT / ACE.
 - **Gdzie:** trzy w roju po przelocie korytarzem, ustawiające się jeden nad
   drugim co dwa rzędy. Jeden leci z następną parą Raiderów. Podczas walki z
   bossem są [eskortą bossa](#eskorta-bossa).

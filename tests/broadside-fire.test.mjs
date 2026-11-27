@@ -227,7 +227,7 @@ function prepareAssembledCapitalPlayerContact({
   playerY = 100,
   boltRasterTop = playerY - ATARI800_CAPTURE_FIRST_DMA_SCANLINE + 4,
   playerLifecycle = PLAYER_LIFECYCLE_STATES.ALIVE,
-  damageCooldown = 0,
+  damageCooldown = 0, difficulty = 1, // VS65-134: PILOT, where capital damage is two units
 } = {}) {
   const memory = createLinkedRuntimeMemory();
   const broadState = labels.get("BROAD_STATE");
@@ -243,7 +243,7 @@ function prepareAssembledCapitalPlayerContact({
   memory[labels.get("player_x")] = playerX;
   memory[labels.get("player_y")] = playerY;
   memory[labels.get("PLAYER_LIFECYCLE")] = playerLifecycle;
-  memory[constants.get("PLAYER_LIVES")] = 3;
+  memory[constants.get("PLAYER_LIVES")] = 3; memory[labels.get("DIFFICULTY_SETTING")] = difficulty;
   memory[constants.get("BROAD_PLAYER_HEALTH")] = 10;
   memory[constants.get("BROAD_DAMAGE_COOLDOWN")] = damageCooldown;
   memory[constants.get("BROAD_DAMAGE_APPLIED")] = 0;
@@ -2262,7 +2262,7 @@ test("impact and offscreen paths erase a slot, while zero health enters guarded 
   assert.equal(lethal.health, 0);
   assert.equal(lethal.lives, 2);
   assert.equal(lethal.playerLifecycle, PLAYER_LIFECYCLE_STATES.DYING);
-  assert.match(routine("apply_broadside_player_damage", "update_hud_status"),
+  assert.match(routine("apply_player_damage", "update_hud_status"),
     /PLAYER_DYING[\s\S]+jsr CAMPAIGN_DEATH[\s\S]+SHARED_FIGHTER_EXPLOSION_TOTAL[\s\S]+jsr erase_bullet/);
   assert.match(routine("main_loop", "wait_frame"),
     /jsr integration_update_player_death[\s\S]+jsr clear_pmg[\s\S]+jsr silence_audio[\s\S]+jsr enter_game_over[\s\S]+jmp frontend_loop/);
@@ -2366,7 +2366,7 @@ test("heavy, hull, and fighter damage share the lifecycle gate without pausing t
   const collisions = routine("handle_collisions", "update_score_display");
   assert.match(collisions,
     /jsr player_contacts_enemy[\s\S]+lda #PLAYER_HEALTH_UNITS\s+jsr apply_player_damage[\s\S]+jsr CAPITAL_VECTOR_UPDATE/);
-  const gate = routine("apply_broadside_player_damage", "update_hud_status");
+  const gate = routine("apply_player_damage", "update_hud_status");
   assert.match(gate, /PLAYER_LIFECYCLE[\s\S]+cmp #PLAYER_ALIVE[\s\S]+bne @done/);
   assert.doesNotMatch(routine("update_broadside", "schedule_broadside"),
     /BROAD_DEATH_TIMER|PLAYER_DYING|PLAYER_RESPAWN_INVULNERABLE/);

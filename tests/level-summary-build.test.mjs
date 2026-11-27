@@ -366,8 +366,8 @@ test("the grade thresholds are level data in the payload page", () => {
     livesLost[0], livesLost[1],
     Number.parseInt(String(bonusPerTier), 16), 0,
   ]);
-  const level = fs.readFileSync(build("level-1.bin"));
-  assert.ok(level.subarray(0x500 + 184, 0x500 + 194).equals(block),
+  const level = fs.readFileSync(build("level-1.bin")), own = JSON.parse(fs.readFileSync(path.join(root, "assets/levels/campaign-01.json"), "utf8")).summary; // RE-PINNED VS65-133: campaign L1's own thresholds
+  assert.ok(level.subarray(0x500 + 184, 0x500 + 194).equals(Buffer.from([...own.accuracyPercent, ...own.timeSeconds.flatMap((s) => [s & 0xff, s >> 8]), ...own.livesLost, Number.parseInt(String(own.bonusPerTier), 16), 0])),
     "the image START GAME loads does not carry the thresholds");
 });
 

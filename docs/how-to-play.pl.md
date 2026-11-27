@@ -72,7 +72,7 @@ Zderzenie zabiera 20% HULL i odpycha na bliższą stronę. Twoje pociski
 kończą lot po trafieniu we fragment lub kadłub któregoś z okrętów. Wieżyczki
 strzelają z obu kadłubów.
 
-Na poziomie 1 wypatruj wnęki naprawczej po lewej stronie, w kadłubie
+Na poziomach 1, 2, 5, 8 i 11 wypatruj wnęki naprawczej po lewej stronie, w kadłubie
 sojuszniczego okrętu. Wleć do niej całym myśliwcem i wróć do korytarza, zanim
 wnęka Cię minie. Pierwszy pełny przelot przywraca 20% HULL, maksymalnie do pełna.
 
@@ -144,6 +144,12 @@ HUD pokazuje pięciocyfrowy wynik kampanii, który zatrzymuje się na **99 999**
 Podsumowanie poziomu pokazuje punkty doliczone na tym poziomie, aż do limitu
 kampanii. Najlepszy wynik każdego poziomu zapisuje się na dysku.
 
+Podsumowanie daje też poziomowi ocenę S, A, B albo C. Każda z trzech miar daje
+do dwóch punktów progu: celność (25% i 50%), czas walki z bossem (każdy
+poziom ma własne dwa limity) i stracone życia (jedno, żadne). Sześć punktów to
+S, cztery lub pięć to A, dwa lub trzy to B. Każdy punkt progu dodaje 99 do
+premii.
+
 ## Przeciwnicy
 
 | Przeciwnik | Klasa | Zachowanie | Punkty |
@@ -153,7 +159,7 @@ kampanii. Najlepszy wynik każdego poziomu zapisuje się na dysku.
 | Bomber | Ciężki | Sylwetka katamaranu; przeczesuje swój pas, zatrzymuje się, celuje, wypuszcza torpedy; 4/4/5 trafień na ROOKIE/PILOT/ACE | 50 |
 | Wingman | Lekki | Lata w formacji | 5 |
 | Interceptor | Lekki | Nurkuje na pozycję strzelecką nad tobą, trzyma się twojej kolumny, strzela laserem prosto w dół, gdy jest nad tobą, cofa się, gdy podlecisz. W niektórych falach wznosi się potem pod górną krawędź ekranu, zawisa tam i nurkuje z powrotem na kolejne przejście (na poziomie 1 dwa razy), zanim odleci w górę. Wytrzymuje dwa trafienia, ginie od trzeciego | 15 |
-| Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 2000 za pokonanie |
+| Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 1000 / 2000 / 3000 za pokonanie (poziomy 1-4 / 5-8 / 9-12) |
 
 Raider śledzi Twoją kolumnę w każdej klatce, choć w pionie porusza się co
 drugą. Niektóre formacje korzystają z opancerzonej odmiany: zatrzymują się na
@@ -234,35 +240,39 @@ Boss to konstrukcja z powtarzalnych modułów. Działa ma pożyczone od zwykłyc
 przeciwników. Ma też laser.
 
 Lasera nie da się uniknąć, kiedy już padnie strzał — ale sam się zapowiada.
-Działo nagrzewa się z narastającym dźwiękiem przez 0,8 s na ROOKIE, 0,64 s na
-PILOT i 0,5 s na ACE. To jest czas na zejście z linii. Potem promień zapala się
+Działo nagrzewa się z narastającym dźwiękiem przez co najmniej 0,8 s na ROOKIE,
+0,64 s na PILOT i 0,5 s na ACE (Blockade Breaker ostrzega na PILOT przez
+1,7 s). To jest czas na zejście z linii. Potem promień zapala się
 na sekundę: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE.
 
-Boss poziomów 1-3 ma dwa działa laserowe, jedno na lewo, drugie na
+Bossowie zmieniają się co poziom: Blockade Breaker na poziomach 1, 5 i 9, Void
+Citadel na 2, 6 i 10, Siege Spine na 3, 7 i 11, a Bastion na 4, 8 i 12.
+
+Blockade Breaker ma dwa działa laserowe, jedno na lewo, drugie na
 prawo od środka. Strzelają na zmianę — nigdy oba naraz — a gdy jedno zostanie
 zniszczone, drugie strzela dalej samo. Jego działa wiszą pod opancerzonym
 grzbietem, którego żaden strzał nie przebije; pas płyt pancernych pod nimi
-musi paść, zanim da się trafić broń nad płytą. Siege Spine z poziomów 7-9
-strzela najwyżej dwoma laserami naraz.
+musi paść, zanim da się trafić broń nad płytą. Siege Spine strzela najwyżej
+dwoma laserami naraz.
 
-Boss poziomów 4-6, Void Citadel, nie dryfuje: wisi nieruchomo na środku
+Void Citadel nie dryfuje: wisi nieruchomo na środku
 ekranu, cały okręt widać naraz. Ma studnię grawitacyjną. Dopóki stoi choć
 jedna z dwóch iglic na jego końcach, Twój statek jest ściągany w bok, ku
 białej kolumnie pod jego czarnym rdzeniem — rdzeń pulsuje, kiedy ściąga.
 Zawsze jesteś szybszy od tego ciągu, ale musisz cały czas sterować przeciw
 niemu. W kolumnie nie da się przeczekać: rdzeń strzela własnym laserem prosto
 w dół, wzdłuż niej (kolumna migocze, kiedy strzał się nagrzewa), a od poziomu
-5 strzela też działo laserowe na lewo od rdzenia, tak blisko, że jego promień
+6 strzela też działo laserowe na lewo od rdzenia, tak blisko, że jego promień
 styka się z promieniem rdzenia: obok rdzenia nie ma luki, z której dałoby się
 go ostrzeliwać. Zniszcz obie iglice, a ciąg, pulsowanie i kolumna znikną od
 razu — dopiero wtedy da się trafić soczewkę rdzenia i sam rdzeń.
 
-Boss poziomów 7-9, Siege Spine, chowa się za polem siłowym — migoczącą linią
+Siege Spine chowa się za polem siłowym — migoczącą linią
 pod swoim kręgosłupem. Twoje strzały zatrzymują się na niej i nic nie robią.
 Każdą połowę pola zasila kula generatora na jej końcu okrętu: zniszcz generator,
 a jego połowa pola się zawali. Działa bossa przez cały czas strzelają przez pole.
 
-Ostatni boss, Bastion z poziomów 10-12, nie dryfuje. W jego środku jest okrągły
+Bastion nie dryfuje. W jego środku jest okrągły
 hangar z żółto-czerwonym rdzeniem reaktora w środku; z bramy u jego stóp startują
 myśliwce eskorty. Obok hangaru stoją dwa działa laserowe, każde w
 opancerzonej zatoce: szara stal za zakratowaną osłoną, która stoi między
@@ -341,7 +351,7 @@ pocisku.
 | Szczątki | 25 |
 | Bomber | 50 |
 | Moduł bossa | 20-99 |
-| Pokonanie bossa | 2000, doliczane na podsumowaniu poziomu |
+| Pokonanie bossa | 1000 na poziomach 1-4, 2000 na 5-8, 3000 na 9-12, doliczane na podsumowaniu poziomu |
 
 Szczątki dają punkty niezależnie od tego, czy je zestrzelisz, czy w nie
 wlecisz.

@@ -55,13 +55,14 @@ test("the score is the summary's, the sectors' points the BCD score's steps", ()
   assert.equal(bcd(0x99, 0x99), 9999);
 });
 
-test("the campaign sum reports where the four-digit score first wraps", () => {
+// RE-PINNED VS65-133: the score has five digits (VS65-57), so it wraps past 99,999.
+test("the campaign sum reports where the five-digit score first wraps", () => {
   const r = measureRoute(fixture);
-  const routes = [1, 2, 3, 4].map((level) => ({ ...r, level, score: 3000 }));
+  const routes = [1, 2, 3, 4].map((level) => ({ ...r, level, score: 30000 }));
   const [medium] = summarize(routes);
-  assert.equal(medium.score, 12000);
-  assert.equal(medium.scoreShown, 2000);
+  assert.equal(medium.score, 120000);
+  assert.equal(medium.scoreShown, 20000);
   assert.equal(medium.wraps, 1);
   assert.equal(medium.firstWrapLevel, 4);
-  assert.deepEqual(medium.cumulative.map((c) => c.total), [3000, 6000, 9000, 12000]);
+  assert.deepEqual(medium.cumulative.map((c) => c.total), [30000, 60000, 90000, 120000]);
 });

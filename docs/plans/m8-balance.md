@@ -277,6 +277,17 @@ length question. Tempo is tuned in the hardware task. Total bot campaign
   - **The summary time is the boss fight's clock** (`active_frames`), not
     the route. On L1 MEDIUM it is 0:18, against a 77-s route. Per-level
     time thresholds must come from the fight lengths, not the bot route.
+- **As built (VS65-133, owner approval 2026-11-27).** Boss bonus 1,000 /
+  2,000 / 3,000 by tier. Time tiers per level at 1.15× and 0.85× the
+  measured PILOT fight in `docs/boss-curve.json` (§AH seconds, the owner's
+  model of a player's fight; the aiming bot's raw clock is about half of
+  it, so the bot always takes both time points). Accuracy tiers 25 / 50 %
+  (the bot's measured route accuracy is 17-38 %). `bonusPerTier` is one
+  packed-BCD byte (0-99, `scripts/level-compiler.mjs`): 99, not the
+  proposed 150, without a summary-module change (the module is 1,792 /
+  1,792 B). The PILOT bot now grades B on all 12 levels (C on L7 and on
+  every HARD level from L6 up before). The score has five digits since
+  VS65-57; `scripts/measure-campaign-balance.mjs` wraps at 100,000.
 
 ## 5. Known debts to pay
 

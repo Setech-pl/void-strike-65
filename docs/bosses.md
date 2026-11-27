@@ -71,9 +71,10 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
   - **Third (levels 9-12):** its modules take the most hits.
   - Laser cannons join by appearance as each boss's section says.
 - **Points.** Every module scores when destroyed. Defeating the boss adds a
-  **2,000-point** bonus, paid on the level summary.
+  bonus of **1,000 points** on its first appearance, **2,000** on its second and
+  **3,000** on its third, paid on the level summary.
 - **The VOID LANCE.** 25 s into every fight your ship turns green: hold Fire and
-  the joystick forward for 1.5 s and its beam destroys the module above you
+  the joystick forward for 1 s and its beam destroys the module above you
   (never the core, nor what your shots cannot hurt); a miss keeps the lance.
   The banner's last line says how: `VOID LANCE - HOLD FIRE+FORWARD`
   ([how to play](how-to-play.md#the-void-lance)).
@@ -86,23 +87,23 @@ the table. Fights are the aiming test bot's.
 
 | Level | Boss | Appearance | Hits | Laser warning (PILOT) | Reload (PILOT) | Fight |
 | ---: | --- | --- | --- | ---: | ---: | --- |
-| 1 | Blockade Breaker | first | 0.75 / 1.25 / 1.25× | 1.7 s | 24 s | 52 / 61 / 74 s |
-| 2 | Void Citadel | first | 0.5 / 0.75 / 0.75× | 0.64 s | 1.8 s | 54 / 71 / 79 s |
-| 3 | Siege Spine | first | 0.75 / 0.75 / 1× | 0.64 s | 1.8 s | 57 / 73 / 89 s |
-| 4 | Bastion | first | 0.5 / 0.75 / 1× | 0.64 s | 6 s | 61 / 78 / 107 s |
-| 5 | Blockade Breaker | second | 0.75 / 1 / 1.25× | 0.64 s | 4.5 s | 75 / 92 / 121 s |
-| 6 | Void Citadel | second | 0.5 / 0.75 / 1× | 0.64 s | 3 s | 76 / 98 / 127 s |
-| 7 | Siege Spine | second | 0.5 / 1 / 1.25× | 0.64 s | 4.5 s | 91 / 118 / 147 s |
+| 1 | Blockade Breaker | first | 0.75 / 1.25 / 1.25× | 1.7 s | 7.2 s | 48 / 61 / 71 s |
+| 2 | Void Citadel | first | 0.5 / 0.75 / 0.75× | 0.64 s | 6 s | 53 / 73 / 76 s |
+| 3 | Siege Spine | first | 0.75 / 1 / 1.25× | 0.64 s | 1.2 s | 63 / 74 / 97 s |
+| 4 | Bastion | first | 0.5 / 0.75 / 1× | 0.64 s | 6 s | 66 / 79 / 107 s |
+| 5 | Blockade Breaker | second | 0.75 / 1 / 1.25× | 0.64 s | 4.5 s | 80 / 96 / 115 s |
+| 6 | Void Citadel | second | 0.5 / 0.75 / 1× | 0.64 s | 3 s | 76 / 97 / 125 s |
+| 7 | Siege Spine | second | 0.75 / 1 / 1× | 0.64 s | 3 s | 98 / 119 / 143 s |
 | 8 | Bastion | second | 0.75 / 1 / 1.25× | 0.64 s | 5.3 s | 97 / 123 / 164 s |
-| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 86 / 98 / 134 s |
-| 10 | Void Citadel | third | 0.5 / 0.75 / 1× | 0.4 s | 4.5 s | 88 / 111 / 149 s |
-| 11 | Siege Spine | third | 0.75 / 1 / 1.25× | 0.24 s | 4.5 s | 101 / 120 / 150 s |
+| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 90 / 99 / 144 s |
+| 10 | Void Citadel | third | 0.5 / 0.75 / 1× | 0.64 s | 4.5 s | 88 / 110 / 149 s |
+| 11 | Siege Spine | third | 0.75 / 1 / 1.25× | 0.64 s | 3 s | 101 / 124 / 150 s |
 | 12 | Bastion | third | 1 / 1.25 / 1.25× | 0.64 s | 4.5 s | 118 / 148 / 166 s |
 
-- **ROOKIE:** cannons reload in 4 s on level 3 and in 3 s on levels 4 and 6;
-  on level 7 they warn for 0.4 s and reload in 1.2 s.
+- **ROOKIE:** cannons warn for 1.7 s on level 1; they reload in 1.2 s on
+  level 4 and in 3 s on levels 6 and 7.
 - **PILOT:** a beam costs half your hull on level 10.
-- **ACE:** cannons reload in 2 s on level 1.
+- **ACE:** cannons reload in 3.6 s on level 1 and in 2.7 s on level 7.
 
 ---
 
@@ -123,8 +124,8 @@ drifts slowly across the screen and back.
   - Under them runs a belt of eight armour plates. A plate must fall before
     the weapon above it can be hit.
 - **No last stand:** when the armour is gone, the guns keep their pace.
-- **Fight:** on PILOT about 61 s on level 1, 92 s on level 5 and 98 s on
-  level 9 (52-86 s on ROOKIE, 74-134 s on ACE).
+- **Fight:** on PILOT about 61 s on level 1, 96 s on level 5 and 99 s on
+  level 9 (48-90 s on ROOKIE, 71-144 s on ACE).
 
 | Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
@@ -168,8 +169,8 @@ screen, the whole ship in view, with a black void core at its centre.
   - The right cannon joins on level 10.
 - **Last stand:** volleys from every surviving weapon once the last armour
   falls.
-- **Fight:** on PILOT about 71 s on level 2, 98 s on level 6 and 111 s on
-  level 10 (54-88 s on ROOKIE, 79-149 s on ACE).
+- **Fight:** on PILOT about 73 s on level 2, 97 s on level 6 and 110 s on
+  level 10 (53-88 s on ROOKIE, 76-149 s on ACE).
 
 | Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
@@ -216,8 +217,8 @@ domed siege cannon at its centre. It drifts across the screen and back.
   - At most two lasers warm up or fire at once.
 - **Last stand:** volleys from every surviving weapon once the last armour
   falls.
-- **Fight:** on PILOT about 73 s on level 3, 118 s on level 7 and 120 s on
-  level 11 (57-101 s on ROOKIE, 89-150 s on ACE).
+- **Fight:** on PILOT about 74 s on level 3, 119 s on level 7 and 124 s on
+  level 11 (63-101 s on ROOKIE, 97-150 s on ACE).
 
 | Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
@@ -267,8 +268,8 @@ gate at its foot.
   hangar.
 - **Lasers:** both cannons fire, each on its own.
 - **Last stand:** once the gate falls, the core fires volleys.
-- **Fight:** on PILOT about 78 s on level 4, 123 s on level 8 and 148 s on
-  level 12 (61-118 s on ROOKIE, 107-166 s on ACE).
+- **Fight:** on PILOT about 79 s on level 4, 123 s on level 8 and 148 s on
+  level 12 (66-118 s on ROOKIE, 107-166 s on ACE).
 
 | Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |

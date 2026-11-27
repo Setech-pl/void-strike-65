@@ -194,3 +194,37 @@ Blockade Breaker's boss-attributed damaging hits per minute (4.0 vs 4.1
 measured). The other danger comparisons still require a strict rise.
 VS65-64 observed beam starts in all three L1 PILOT aiming replays and found
 that the sampled L2 variants did not establish data-only impossibility.
+
+## Gameplay data package (VS65-133, 2026-11-27, agent measurement)
+
+Data-only package from the round-1 play reviews (VS65-127/128/129), owner
+approval 2026-11-27. Measured with the 216-replay curve and the 36 natural
+`campaign-win-N` routes; details in the VS65-133 report.
+
+- **Laser warnings.** ROOKIE >= PILOT >= ACE and >= 25 frames everywhere
+  except **level 9** (ROOKIE 40 < PILOT 85, open). L1 ROOKIE 40 -> 85, L4 and
+  L7 ROOKIE 20 -> 40, L10 PILOT 20 -> 32, L11 PILOT 12 -> 32 (reload 225 ->
+  150 restores its fight: 124.3 s).
+- **Level 9 has no data-only setting that is monotone and in band.** ROOKIE
+  at the monotone 85 frames: `hpScale` 0.75 gives 70.6-72.7 s (target 84.6
+  +-10 %, and the Breaker's t2 ROOKIE is 80.0 s), `hpScale` 1 gives 98.0-99.3
+  s at any reload 150-600 or damage 2. PILOT at 40 frames (so ROOKIE 40 is
+  monotone) gives 95.6 s, under L5's 95.9 s, with boss fire 6.1 over L10's
+  6.0. Owner decision: accept one out-of-band cell, relax the t3 Breaker
+  rules, or change a code lever (finer HP steps).
+- **L4 ROOKIE reload stays 60.** At 80-150 frames the fight is 55.5-58.0 s,
+  under the tier-1 ROOKIE order floor (0.95 x L3's 62.5 s); L3 ROOKIE does not
+  go under 61.8 s at effective HP 0.75. With the 40-frame warning and reload
+  60 the cell is 65.6 s.
+- **L7 ROOKIE** reload 60 -> 150 with `hpScale` 0.5 -> 0.75: 97.8 s (+9.2 %).
+- **L1 PILOT reload 1,200 -> 360.** Both cannons already fired once each on
+  PILOT (their shield-fall first shot, S4b.4); 360 adds a re-fire when a
+  cannon outlives 7.2 s (one of three curve replays). The bot's fight length
+  and boss fire are unchanged (61.2 s, 4.1). L1 ACE reload 100 -> 180.
+- **Repair bays** on levels 2, 5, 8 and 11. The sweep bot never reaches the
+  bay (HPOS 94-154), so the routes cannot show the hull gain; check on
+  hardware. The `DFTRACE_DOCK_TRAVERSAL` joystick replay grinds the hull at
+  HPOS 84-88 and dies before L1's bay too on the campaign-start builds.
+- **Scoring.** ACE still scores less than ROOKIE (42,656 vs 43,551 over the
+  12 routes): the tiered boss bonus keeps the 24,000 sum. A difficulty
+  multiplier is code (review P6).

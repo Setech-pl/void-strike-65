@@ -20,7 +20,7 @@ test("last weapon still freezes the fight clock and awards its summary bonus bef
   assert.equal(m[B("_boss_phase")],2);
   const clock=[m[B("_boss_clock_lo")],m[B("_boss_clock_hi")]];
   assert.deepEqual(clock,[100,0]);
-  assert.deepEqual([...m.slice(B("_boss_stats_bonus"),B("_boss_stats_bonus")+2)],[0,0x20]);
+  assert.deepEqual([...m.slice(B("_boss_stats_bonus"),B("_boss_stats_bonus")+2)],[0,0x10]); // RE-PINNED VS65-133: level 1's tier-1 bonus 1,000
   call(m,B("_boss_c_tick"));
   assert.equal(m[B("_boss_handoff")],1);
   assert.deepEqual([m[B("_boss_clock_lo")],m[B("_boss_clock_hi")]],clock);

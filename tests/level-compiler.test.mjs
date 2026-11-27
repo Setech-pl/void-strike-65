@@ -501,7 +501,7 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     const tier = campaignBossTier(campaign, campaign.levels[0], levelOneDef);
     assert.deepEqual([...payload.subarray(196, 199)], ["easy", "medium", "hard"].map((d) => BOSS_HP_SCALES[tier.hpScale[d]] & 0xff), "tier 1's composed scale");
     assert.notEqual(payload[211] | payload[212], 0, "tier 1's gun mask");
-    assert.deepEqual([...payload.subarray(194, 196)], [0x00, 0x20], "level 1's boss bonus, 2,000 BCD");
+    assert.deepEqual([...payload.subarray(194, 196)], [0x00, 0x10], "level 1's boss bonus, 1,000 BCD (RE-PINNED VS65-133: by tier)");
     assert.ok(payload.subarray(184, 194).some((byte) => byte !== 0), "level 1 grades");
   });
 

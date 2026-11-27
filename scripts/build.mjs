@@ -34,6 +34,7 @@ import {
   renderBootSplashCa65Include,
 } from "./boot-splash-assets.mjs";
 import {
+  applyHullGreebles,
   compileCapitalHulls,
   loadCapitalHullsDefinition,
   renderCapitalHullsCa65Include,
@@ -2964,11 +2965,22 @@ async function build() {
 
   // VS65-33: the kernel links BEFORE the level images - LIFE and the Light
   // kill routines are its LIFE_LEVEL_A/B segments, spliced into every image.
+  // VS65-107: a level's own enemy surface glyphs over its region's block (the
+  // map, codebook and boundaries stay the region's). A --hull-style=Rn review
+  // build shows that region's plain art, so it takes no level override.
+  const hullGreebleChanges = new Map();
+  const hullBlockForRun = (id, hullGreebles) => {
+    const styleId = hullStyleIdForRun(id);
+    const { block, changes } = applyHullGreebles(capitalHullsDefinition,
+      capitalHullsAsset.hullStyleBlocks[styleId - 1], styleId,
+      hullStyleValue === null ? hullGreebles : null);
+    if (changes.length > 0) hullGreebleChanges.set(id, changes);
+    return Buffer.from(block);
+  };
   const levelImages = new Map(levelRuns.map((run) =>
     [run.id, buildLevelImage({
       id: run.id, sectors: run.sectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: Buffer.from(
-        capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(run.id) - 1]),
+      hullBlock: hullBlockForRun(run.id, compiledLevels.get(run.id).hullGreebles),
       alliedColpf1: alliedColpf1ForRun(run.id),
       levelPages: compiledLevels.get(run.id).pages, levelTails,
     })]));
@@ -3007,7 +3019,7 @@ async function build() {
       m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
     return buildLevelImage({
       id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: Buffer.from(capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(1) - 1]),
+      hullBlock: hullBlockForRun(1, compiled.hullGreebles),
       alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages, levelTails,
     });
   })();
@@ -6717,6 +6729,13 @@ ${proc}`);
           styleId,
           styleName: `R${styleId}`,
           alliedColpf1: alliedColpf1ForRun(level),
+          // VS65-107: the level's own surface glyphs, mirrored bytes as shipped.
+          ...(hullGreebleChanges.has(level) ? {
+            hullGreebles: hullGreebleChanges.get(level).map(({ name, slot, before, after }) => ({
+              name, slot, before: Buffer.from(before).toString("hex"),
+              after: Buffer.from(after).toString("hex"),
+            })),
+          } : {}),
         };
       }),
       levelBlock: {

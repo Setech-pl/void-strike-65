@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-25 (VS65-90 beam A documentation pass on `docs/vs65-90-beam-a-docs`, over integration 6 `feat/m8-integration-6` at `affc22d`)
+Last update: 2026-11-26 (VS65-107 per-level hull greebles on `gfx/vs65-107-hull-greebles-per-level`, over `94086f0`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,19 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Per-level hull greebles (VS65-107) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-107-hull-greebles-per-level` over `94086f0`. A level JSON's
+optional `hullGreebles` redraws some of its region's seven enemy surface
+glyphs (`docs/level-authoring.md`, "Hull greebles"); the build stamps the
+56 glyph bytes over the region's hull block, the map, codebook and collision
+boundaries stay the region's. Levels 3, 6, 9 and 12 carry their own greebles
+(slot grooves, rivets, seams, hazard bands; no new colour), so L5/L6, L1/L3
+and L10/L12 no longer share a capital screen; hostile islands of those levels
+carry them too. 0 cycles, 0 bytes: images 2,048, 212 sectors, every slot
+unchanged; only integrity sums moved. The allied hull stays global. Not
+smoked: **NEXT TASK: owner smoke of L3, L6, L9, L12 capital runs.**
 
 ### Integration 6 and Citadel beam A (VS65-79, VS65-90) — OWNER-SMOKE CANDIDATE
 

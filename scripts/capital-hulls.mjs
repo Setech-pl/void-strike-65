@@ -1407,6 +1407,44 @@ export function renderHullStyleBlock(levelSet) {
   return block;
 }
 
+// VS65-107 (study VS65-104 T3): per-level hull greebles. A level may redraw
+// any of its region's seven enemy surface glyphs; the packed map, codebook and
+// collision boundaries stay the region's, so the block keeps its 280 B and
+// every collision answer. Overrides are authored like the asset (allied
+// orientation, mirrored here). Each row keeps the region glyph's corridor-side
+// extent (its last non-zero pixel), so the drawn silhouette cannot move away
+// from the boundary the map gives; only interior pixels change.
+export const HULL_GREEBLE_GLYPH_OFFSET = HULL_STYLE_BLOCK_OFFSETS.glyphs;
+
+export function applyHullGreebles(definition, styleBlock, styleId, overrides) {
+  const block = Uint8Array.from(styleBlock);
+  invariant(block.length === HULL_STYLE_BLOCK_BYTES, "A hull greeble base must be a 280-byte block");
+  if (overrides === undefined || overrides === null) return { block, changes: [] };
+  invariant(typeof overrides === "object" && !Array.isArray(overrides),
+    "hullGreebles must be an object of enemy surface glyph names");
+  const style = definition.enemyStyles?.[styleId - 1];
+  invariant(style, `hullGreebles: no enemy style ${styleId}`);
+  const changes = [];
+  for (const [name, pixels] of Object.entries(overrides)) {
+    if (name === "_") continue;
+    const slot = style.glyphs.findIndex((glyph) => glyph.name === name);
+    invariant(slot >= 0, `hullGreebles: ${name} is not one of style ${style.id}'s seven surface glyphs`);
+    const base = normalizeGlyphPixels(style.glyphs[slot]);
+    const rows = normalizeGlyphPixels({ name: `hullGreebles ${name}`, pixels });
+    const extent = (row) => row.reduce((last, value, index) => value === 0 ? last : index, -1);
+    rows.forEach((row, rowIndex) => invariant(extent(row) === extent(base[rowIndex]),
+      `hullGreebles ${name} row ${rowIndex} moves the hull's corridor-side extent`));
+    const offset = HULL_GREEBLE_GLYPH_OFFSET + slot * 8;
+    const before = Uint8Array.from(block.subarray(offset, offset + 8));
+    const after = packGlyphRows(mirrorGlyphPixels(rows).map((row) => [...row].map(Number)));
+    invariant(Buffer.compare(Buffer.from(before), Buffer.from(after)) !== 0,
+      `hullGreebles ${name} repeats the region glyph; drop the override`);
+    block.set(after, offset);
+    changes.push({ name, slot, offset, before, after });
+  }
+  return { block, changes };
+}
+
 export function compileCapitalHulls(definition, options = {}) {
   invariant(definition?.formatVersion === 2, "Unsupported capital-hulls formatVersion");
   invariant(definition.allied && Array.isArray(definition.allied.glyphs) &&

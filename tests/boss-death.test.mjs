@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readLabels, runBossEntry, Drive, cpuOver, runUntil, label, call, manifest, atrSector } from "./boss-harness.mjs";
+import { readLabels, runBossEntry, Drive, cpuOver, runUntil, label, call, nmi, manifest, atrSector } from "./boss-harness.mjs";
 import {makeAtr} from "../scripts/formats.mjs";
 const death = readLabels("boss-death.lbl");
 const D = n => { assert(death.has(n), n); return death.get(n); };
@@ -146,6 +146,33 @@ test("crown LMS follows its two buffers and colours; all 175 ticks finish with n
   }
 });
 
+
+test("death flash publishes the backdrop before display and clears it at the ring WSYNC", () => {
+  const {m} = deathFixture(1);
+  const colbk = 0xD01A, wsync = 0xD40A;
+  const writes = [];
+  const hooks = {write: (address, value) => {
+    if (address >= 0xD000 && address < 0xD800) writes.push([address, value]);
+  }};
+  for (const flash of [1, 0]) {
+    m[D("_death_flash")] = flash;
+    call(m, D("death_layout"));
+    call(m, D("death_publish"), {hooks});
+    // Publication covers the blank lines above the band before any DLI runs.
+    assert.deepEqual(writes.splice(0).filter(([address]) => address === colbk),
+      [[colbk, flash ? 0x0E : 0]]);
+
+    nmi(m, D("death_dli_top_entry"), {hooks});
+    // The top DLI keeps its palette timing and leaves the backdrop alone.
+    assert.deepEqual(writes.splice(0).filter(([address]) => address === colbk), []);
+
+    for (let row = 0; row < 8; row++) nmi(m, D("death_dli"), {hooks});
+    writes.length = 0;
+    nmi(m, D("death_dli"), {hooks});
+    // Clearing on the ring's first write after WSYNC avoids a mid-line edge.
+    assert.deepEqual(writes.splice(0).slice(0, 2), [[wsync, 9], [colbk, 0]]);
+  }
+});
 
 test("seeded motion reproduces a kill frame and varies with different kill timing", () => {
   const {m}=deathFixture(1);

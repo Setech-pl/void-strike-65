@@ -801,6 +801,8 @@ death_publish:
     lda SCROLL
     sta HSCROL
     jsr death_sparks
+    lda BACKDROP                ; publish before visible lines, including the top blank
+    sta $D01A
     jsr death_secondary
     lda sound_enabled
     beq :+
@@ -963,8 +965,6 @@ death_dli_top:
     sta COLPF1
     lda PAL2
     sta COLPF2
-    lda BACKDROP
-    sta $D01A
     lda #<death_dli
     sta VDSLST
     inc DLI_INDEX
@@ -972,6 +972,8 @@ death_dli_top:
     rti
 death_dli_ring:
     sta WSYNC
+    lda #0
+    sta $D01A
     lda #>CHARSET
     sta CHBASE
     lda #GAMEPLAY_COLPF2
@@ -982,8 +984,6 @@ death_dli_ring:
     sta COLPF1
     lda gameplay_dli_colpf3_load+1      ; the region's hue (critic round 0 row 9)
     sta COLPF3
-    lda #0
-    sta $D01A
     lda #$80
     sta DLI_INDEX
     pla

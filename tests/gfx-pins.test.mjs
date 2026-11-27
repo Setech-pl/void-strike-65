@@ -39,7 +39,7 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // Identical at main 343d55e (2026-10-09) and e660d0b (2026-10-16), MEASURED by
 // building both.
 const ART = Object.freeze({
-  "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
+  "enemy-roster.inc": "ab0c01e3b21489e807756ed23b7fe0cd117ec7d8445386031d61aab15d45c3fa", // VS65-113 (owner 2026-11-26, finer Heavy detail): the Bomber body row only (was 98feca26).
   "capital-hulls.inc": "a37fd98dc2c69fb6850275b133ab6d64739fac6a84fe6a51c3c397045a6b0ddb", // VS65-58: larger warning spans and closer engine phase luminances.
   "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the

@@ -574,14 +574,21 @@ DEBRIS_DAMAGE_EASY = 2
 DEBRIS_DAMAGE_MEDIUM = 5
 DEBRIS_DAMAGE_HARD = 7
 ; VS65-134: Light body contact and capital damage by difficulty. The values
-; are computed in apply_light_contact_damage / apply_broadside_player_damage
-; (LIGHT_CODE); the asserts below bind the arithmetic to these numbers.
+; are computed in apply_light_contact_damage (ENTITY_CODE) and
+; apply_broadside_player_damage (hole B); the asserts below bind the
+; arithmetic to these numbers.
 LIGHT_CONTACT_DAMAGE_EASY = 3
 LIGHT_CONTACT_DAMAGE_MEDIUM = 5
 LIGHT_CONTACT_DAMAGE_HARD = 7
 CAPITAL_DAMAGE_EASY = 1
 CAPITAL_DAMAGE_MEDIUM = 2
 CAPITAL_DAMAGE_HARD = 2
+; Capital damage runs only in fighter play, so it lives in the level image's
+; hole B behind level_look_hook (src/hybrid/light-kernel.s, which asserts this
+; pin). Every capital caller keeps the name: shells, hull and fragment contact
+; (BROADSIDE) and L2 island contact (src/hybrid/l2.s).
+apply_broadside_player_damage = $A9EC
+.export apply_broadside_player_damage, apply_scaled_player_damage
 ; Packed BCD, difficulty-independent. Debris is an obstacle, not an enemy:
 ; the value stays an order below the Bomber's $50 so clearing debris cannot
 ; compete with killing enemies.
@@ -8548,10 +8555,11 @@ clear_player_collision_latches:
     rts
 
 ; VS65-134: the former apply_broadside_player_damage entry (lda #2, falling
-; through) is now the last step of the difficulty-scaled damage in LIGHT_CODE,
-; in the same two bytes, so apply_player_damage and every later BROADSIDE
-; address (free_broadside_slot $76A7) stay in place. A = 2*difficulty with C=0
-; (Light contact) or $FE with C = difficulty >= 1 (capital damage).
+; through) is now the last step of the difficulty-scaled damage, in the same
+; two bytes, so apply_player_damage and every later BROADSIDE address
+; (free_broadside_slot $76A7) stay in place. A = 2*difficulty with C=0 (Light
+; contact, ENTITY_CODE) or $FE with C = difficulty >= 1 (capital damage, the
+; level image's hole B).
 apply_scaled_player_damage:
     adc #LIGHT_CONTACT_DAMAGE_EASY
 
@@ -13556,6 +13564,20 @@ player_dying_tick:
     rts
 @finished:
     jmp update_player_death_finished
+
+; VS65-134 (owner package C, 2026-11-27): Light body contact (Wingman,
+; Interceptor) costs 2*difficulty + 3 = 3 / 5 / 7 HULL units instead of the
+; whole hull. Resident here, in ENTITY_CODE's tail, because Light contact also
+; happens in boss fights (the escort); apply_scaled_player_damage (BROADSIDE)
+; adds the 3 and falls into the shared gate. Only A and the flags change, so
+; the Light kernel's X/Y survive as they did with the former immediate load.
+; Capital damage is the same arithmetic in the level image's hole B
+; (apply_broadside_player_damage, src/hybrid/light-kernel.s). 7 B.
+apply_light_contact_damage:
+    lda DIFFICULTY_SETTING
+    asl                         ; 0/2/4, C=0
+    jmp apply_scaled_player_damage
+.export apply_light_contact_damage
 ; Light multiplicity step 1b (plan §3.1 [C1]): the Light ASM kernel is its own
 ; link, landing in the code window above the Director link's C half. main.s
 ; reaches it through the frozen five-entry vector table at its base, exactly
@@ -13645,27 +13667,6 @@ restore_recycled_row_near_and_debris:
 @done:
     rts
 
-; VS65-134 (owner package C, 2026-11-27): difficulty-scaled player damage for
-; Light body contact and capital damage, in HULL units, finished by
-; apply_scaled_player_damage (adc #3) in BROADSIDE. Arithmetic on
-; DIFFICULTY_SETTING (0-2) instead of two 3-byte tables: 16 B here + 2 B in
-; BROADSIDE, where tables cost 23, and only A and the flags change, so the
-; Light kernel's X/Y and the shell loop's X survive exactly as they did with
-; the former immediate damage. Heavy contact (handle_collisions) stays lethal.
-;   Light contact  = 2*difficulty + 3              -> 3 / 5 / 7
-;   capital damage = $FE + 3 + (difficulty >= 1)   -> 1 / 2 / 2 (shells, hull
-;                    and fragment contact, L2 island contact)
-apply_light_contact_damage:
-    lda DIFFICULTY_SETTING
-    asl                         ; 0/2/4, C=0
-    bcc apply_scaled_player_damage_far
-apply_broadside_player_damage:
-    lda DIFFICULTY_SETTING
-    cmp #$01                    ; C=1 on PILOT and ACE
-    lda #<(CAPITAL_DAMAGE_EASY-LIGHT_CONTACT_DAMAGE_EASY)
-apply_scaled_player_damage_far:
-    jmp apply_scaled_player_damage
-
 .ifndef ENEMY_LIGHT_TICK
 entity_debris_publish_after_pairshot_erase:
     jsr erase_fighter_projectile_overlays
@@ -13673,7 +13674,6 @@ entity_debris_publish_after_pairshot_erase:
 .endif
 .export entity_debris_publish, render_launch_flashes_with_capital_debris
 .export restore_recycled_row_near_and_debris
-.export apply_light_contact_damage
 
 ; -----------------------------------------------------------------------------
 ; The boss entry's head (M5b-S3; feat/interceptor-standoff, owner answers L1-L5

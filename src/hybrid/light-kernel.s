@@ -956,6 +956,20 @@ level_look_hook:
     sta gameplay_dli_colpf0_load+1
     jmp DIRECTOR_C_INIT
 .assert level_look_hook = LEVEL_LOOK_HOOK, lderror, "level look hook moved in hole B"
+
+; VS65-134 (owner package C, 2026-11-27): capital damage - shells, hull and
+; fragment contact, L2 island contact - costs $FE + 3 + (difficulty >= 1) =
+; 1 / 2 / 2 HULL units (two on every difficulty until then). Fighter play
+; only, so hole B holds it (0 boot sectors); main calls it by its pin,
+; apply_broadside_player_damage, and apply_scaled_player_damage (BROADSIDE)
+; adds the 3 and falls into the shared gate. Only A and the flags change, so
+; the shell loop's X survives. 10 B.
+capital_player_damage:
+    lda DIFFICULTY_SETTING
+    cmp #$01                    ; C=1 on PILOT and ACE
+    lda #$FE                    ; CAPITAL_DAMAGE_EASY - LIGHT_CONTACT_DAMAGE_EASY
+    jmp apply_scaled_player_damage
+.assert capital_player_damage = apply_broadside_player_damage, lderror, "capital damage moved in hole B"
 light_level_b_end:
 .assert light_level_b_end <= LIFE_LEVEL_B_END, lderror, "LIGHT_LEVEL_B reaches the level image's core page"
 

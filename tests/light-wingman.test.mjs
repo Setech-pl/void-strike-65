@@ -248,7 +248,7 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   // L1-02 compressed address pads spend 32 B of ENTITY staging headroom.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
   // Five-digit score changes the relocated ENTITY stream from 2,577 to 2,625 B.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 162, // VS65-121: menu polish code packs 21 B larger (183 -> 162)
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 155, // VS65-121: 183 -> 162; VS65-134: apply_light_contact_damage packs 7 B (162 -> 155)
     "ENTITY_CODE staging margin tracks the Light art tables");
   assert.equal(manifest.capitalPlayerCollisionRuntime.runAddress, 0x8b67);
   // light_add_score exactly fills the retired 17-byte BROADSIDE entry pad.
@@ -427,7 +427,7 @@ test("light_update installs the selected archetype's art into glyphs 120/121", (
   // Death-frame deferral (2026-09-17): the 18-B player_dying_tick follows the
   // art tables, so they keep their addresses and the routine is the new tail.
   assert.equal(L("player_dying_tick"), L("light_glyph_end"));
-  assert.equal(L("player_dying_tick") + 18, L("__ENTITY_CODE_RUN__") + L("__ENTITY_CODE_SIZE__"));
+  assert.equal(L("player_dying_tick") + 18 + 7, L("__ENTITY_CODE_RUN__") + L("__ENTITY_CODE_SIZE__")); // VS65-134: + apply_light_contact_damage
 });
 
 test("a player PairShot kills only the Light, scores its record and frees the shot", () => {

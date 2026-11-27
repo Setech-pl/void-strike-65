@@ -44,6 +44,7 @@ import {
 import {
   compileLevel,
   loadLevelSource,
+  levelLookSteel,
   compileLevelFile,
   levelSourcePath,
   loadCampaign,
@@ -634,7 +635,11 @@ const bossRunIndexForLevel = level => campaignBossOf(level, campaignRegions.leng
 const regionIndexForLevel = level => Math.min(campaignRegions.length - 1,
   Math.floor((level - 1) / levelsPerRegion));
 const hullStyleIdForLevel = level => campaignRegions[regionIndexForLevel(level)].hullStyle;
-const alliedColpf1ForLevel = level => campaignRegions[regionIndexForLevel(level)].steel;
+// VS65-132: a level's look.steel (its campaign-NN.json) overrides the region's
+// steel; the level compiler validates the value when the level compiles.
+const alliedColpf1ForLevel = level => levelLookSteel(loadLevelSource(
+  path.join(rootDirectory, "assets/levels", campaignLevels[level - 1].source))) ??
+  campaignRegions[regionIndexForLevel(level)].steel;
 
 // The fixed base sector every level run is placed from. It is deliberately a
 // constant and not a function of the transport: the reader's directory holds

@@ -1051,6 +1051,7 @@ function decodeMainMenuDisplayList(
   expectedHeight = SOURCE_HEIGHT,
   countBlankRows = false,
   maximumScreenBytes = 1024,
+  hscrol = 0,
 ) {
   const rows = [];
   let offset = 0;
@@ -1078,6 +1079,14 @@ function decodeMainMenuDisplayList(
     }
     const columns = mode === 6 || mode === 7 ? 20 : 40;
     const height = mode === 7 ? 16 : 8;
+    // VS65-121: a normal-width ANTIC 6/7 row with the HSCROL bit fetches 24
+    // bytes and shows byte k at colour clock 32 + 8k + HSCROL, the window
+    // starting at 48: 2 * (HSCROL - 16) source pixels from its unscrolled
+    // place (src/main.s MENU_HSCROL).
+    const scrolled = (opcode & 0x10) !== 0;
+    if (scrolled && mode !== 6 && mode !== 7) {
+      throw new Error(`Unsupported main-menu HSCROL row in ANTIC mode ${mode}`);
+    }
     rows.push({
       index: rows.length,
       mode,
@@ -1085,9 +1094,11 @@ function decodeMainMenuDisplayList(
       height,
       y,
       screenOffset,
+      shift: scrolled ? 2 * (hscrol - 16) : 0,
+      fetched: scrolled ? columns + 4 : columns,
       dli: (opcode & 0x80) !== 0,
     });
-    screenOffset += columns;
+    screenOffset += scrolled ? columns + 4 : columns;
     y += height;
   }
 
@@ -1164,6 +1175,8 @@ export function readFrontendGraphicsSource(source) {
     screenAddress,
     216,
     true,
+    1024,
+    requireValue(graphics.constants, "MENU_HSCROL"),
   );
   const glyphRows = frontendH31Asset.fontRows;
   requireLength(
@@ -1443,15 +1456,20 @@ function createStartMenuScreen(graphics, selection) {
     }
   }
 
-  const line = requireValue(graphics.constants, "CH_FRONT_LINE");
-  for (const base of ["MAIN_MENU_LINE_TOP_OFFSET", "MAIN_MENU_LINE_BOTTOM_OFFSET"]) {
+  // VS65-121: the four-line rules (top 49, bottom 60) and the 4x2 emblem,
+  // codes 52-55 over 56-59, with 60-63 under it in the bottom rule (src/main.s
+  // draw_main_menu_scene).
+  for (const [base, code] of [["MAIN_MENU_LINE_TOP_OFFSET", "CH_FRONT_RULE_TOP"],
+    ["MAIN_MENU_LINE_BOTTOM_OFFSET", "CH_FRONT_RULE_BOTTOM"]]) {
     const offset = requireValue(graphics.constants, base);
-    screen.fill(line, offset + 7, offset + 33);
+    screen.fill(requireValue(graphics.constants, code), offset + 7, offset + 33);
   }
   const player_fighter = requireValue(graphics.constants, "CH_FRONT_PLAYER_FIGHTER_TOP_LEFT");
-  for (let x = 0; x < 3; x += 1) {
+  const ruleBottom = requireValue(graphics.constants, "CH_FRONT_RULE_BOTTOM");
+  for (let x = 0; x < 4; x += 1) {
     screen[requireValue(graphics.constants, "MAIN_MENU_PLAYER_FIGHTER_TOP_OFFSET") + 18 + x] = player_fighter + x;
-    screen[requireValue(graphics.constants, "MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET") + 18 + x] = player_fighter + 3 + x;
+    screen[requireValue(graphics.constants, "MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET") + 18 + x] = player_fighter + 4 + x;
+    screen[requireValue(graphics.constants, "MAIN_MENU_LINE_BOTTOM_OFFSET") + 18 + x] = ruleBottom + x;
   }
   // The run follows the title record. The runtime takes the same figure from
   // MAIN_MENU_TITLE_LENGTH; tests/frontend.test.mjs holds the two together.
@@ -1561,7 +1579,8 @@ function drawMixedMainMenuScreen(screen, graphics) {
 
   for (const row of graphics.mainMenuLayout.rows) {
     const background = requireValue(registers, "COLBK");
-    for (let character = 0; character < row.columns; character += 1) {
+    const shift = row.shift ?? 0;
+    for (let character = 0; character < (row.fetched ?? row.columns); character += 1) {
       const screenCode = screen[row.screenOffset + character];
       if (row.mode === 2) {
         const characterIndex = screenCode & 0x7f;
@@ -1610,7 +1629,8 @@ function drawMixedMainMenuScreen(screen, graphics) {
             const y = row.y + line * verticalScale + scaleY;
             for (let bit = 0; bit < 8; bit += 1) {
               const color = pattern & (0x80 >>> bit) ? foreground : background;
-              const x = character * 16 + bit * 2;
+              const x = character * 16 + bit * 2 + shift;
+              if (x < 0 || x + 1 >= SOURCE_WIDTH) continue;
               const output = y * SOURCE_WIDTH + x;
               pixels[output] = color;
               pixels[output + 1] = color;

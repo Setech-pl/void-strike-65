@@ -18,20 +18,20 @@
   "boss": 1,
   "pickupPolicy": 3,
   "summary": {
-    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, time tiers 1.15x / 0.85x the measured PILOT boss fight (docs/boss-curve.json, the section AH seconds), 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
     "accuracyPercent": [
-      40,
-      70
+      25,
+      50
     ],
     "timeSeconds": [
-      90,
-      60
+      143,
+      106
     ],
     "livesLost": [
       1,
       0
     ],
-    "bonusPerTier": 0
+    "bonusPerTier": 99
   },
   "hull": {
     "rows": 912,
@@ -668,8 +668,8 @@
     "template": "z-girder"
   },
   "bossDef": {
-    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
-    "bonus": 2000,
+    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. VS65-133 (owner 2026-11-27): 1,000 / 2,000 / 3,000 by boss tier (levels 1-4 / 5-8 / 9-12).",
+    "bonus": 3000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
       "easy": 0.75,
@@ -685,13 +685,13 @@
     "laserWarning": {
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
       "easy": 40,
-      "medium": 12,
+      "medium": 32,
       "hard": 25
     },
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 300,
-      "medium": 225,
+      "medium": 150,
       "hard": 150
     }
   }

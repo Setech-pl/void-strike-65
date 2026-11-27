@@ -30,8 +30,8 @@
 //                       peak, rows over the 31,500 target and the 32,568 gate,
 //                       worst line-238 fence margin, distinct misses.
 // The campaign totals add the levels' routes. Each route starts at score 0, so
-// the full-campaign score is their sum (the score is four BCD digits: a sum
-// past 9,999 wraps).
+// the full-campaign score is their sum (VS65-133: five digits since VS65-57 -
+// score_top above the packed BCD lo/hi - so a sum past 99,999 wraps).
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -43,7 +43,7 @@ import { PLAIN_MAIN, AIM_MAIN } from "./measure-boss-danger.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FRAMES_PER_SECOND = 50;
-const SCORE_WRAP = 10_000;
+const SCORE_WRAP = 100_000;
 const DIFFICULTIES = ["EASY", "MEDIUM", "HARD"];
 const round1 = (x) => Math.round(x * 10) / 10;
 
@@ -62,7 +62,7 @@ const readText = (file) => file.endsWith(".gz") ? zlib.gunzipSync(fs.readFileSyn
   : fs.readFileSync(file, "utf8");
 // Packed BCD, four digits.
 export const bcd = (lo, hi) => [hi >> 4, hi & 15, lo >> 4, lo & 15].reduce((n, d) => n * 10 + d, 0);
-const rowScore = (row) => bcd(row.score_lo, row.score_hi);
+const rowScore = (row) => bcd(row.score_lo, row.score_hi) + 10_000 * (row.score_top ?? 0);
 
 // The level's sectors as the build composes them (campaign.json's
 // openingSector in front, a template name resolved): S swarm, E elite,
@@ -233,7 +233,7 @@ if (isMain) {
     for (const c of campaign) {
       console.log(`${c.difficultyName} campaign (levels ${c.levels.join(",")}): ${c.seconds} s, fights ${c.fightRawSeconds} raw s, ` +
         `deaths ${c.deaths}, peak ${c.peak}, worst margin ${c.worstFenceMargin}, misses ${c.misses}, ` +
-        `score ${c.score} (shown ${String(c.scoreShown).padStart(4, "0")}, wraps ${c.wraps}, first past 9,999 at L${c.firstWrapLevel ?? "-"})`);
+        `score ${c.score} (shown ${String(c.scoreShown).padStart(5, "0")}, wraps ${c.wraps}, first past 99,999 at L${c.firstWrapLevel ?? "-"})`);
     }
   }
   if (write !== undefined) {

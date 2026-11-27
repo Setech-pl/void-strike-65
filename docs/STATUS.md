@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-27 (VS65-111 integration 8 on `feat/m8-integration-8`, over integration 7 `94086f0`)
+Last update: 2026-11-27 (VS65-133 gameplay data package on `play/vs65-133-data-balance`, over integration 8 `f328f32`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Gameplay data package (VS65-133) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-133-data-balance` over integration 8 (`f328f32`). Data
+only (level JSON, docs, tool constants; no C/asm). Owner approval
+2026-11-27 of packages A, A2 and B from the round-1 play reviews.
+
+- **Boss lasers.** Warnings ROOKIE >= PILOT >= ACE and >= 25 frames on 11
+  levels: L1 ROOKIE 40 -> 85, L4/L7 ROOKIE 20 -> 40, L10 PILOT 20 -> 32, L11
+  PILOT 12 -> 32. L1 PILOT reload 1,200 -> 360, ACE 100 -> 180; L7 ROOKIE
+  reload 60 -> 150 with HP 0.5 -> 0.75; L11 PILOT reload 225 -> 150. **Open:**
+  level 9 keeps ROOKIE 40 < PILOT 85 and HP 1 (no monotone data setting
+  holds its cell); L4 ROOKIE reload stays 60 (balance-backlog, VS65-133).
+- **Curve.** `docs/boss-curve.json` regenerated: 36/36 cells within
+  +-10 %, every order and danger rule holds.
+- **Scoring.** Boss bonus 1,000 / 2,000 / 3,000 by tier; summary accuracy
+  tiers 25 / 50 %, per-level time tiers 1.15x / 0.85x the PILOT fight,
+  99 per tier point (the field's maximum).
+- **Repair bays** on levels 2, 5 and 8 (row 144 / 608) and 11 (row 608).
+- **Gates.** 101 + 111 = 212 sectors and every slot at base; all PAL
+  peaks, the HARD routes and the L10 boss stress (8,071) equal base.
+
+Not smoked: **NEXT TASK: owner smoke of the VS65-133 ATRs, and the owner's
+level 9 laser decision.**
 
 ### Integration 8 (VS65-111) — OWNER-SMOKE CANDIDATE
 

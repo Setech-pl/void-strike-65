@@ -70,7 +70,7 @@ centre. Contact removes 20% HULL and pushes you to the nearer side. Your
 shots end when they enter a fragment or either capital hull. Turrets work from
 either hull.
 
-In level 1, look for the recessed repair bay on the allied hull at the left.
+In levels 1, 2, 5, 8 and 11, look for the recessed repair bay on the allied hull at the left.
 Fly your whole fighter into the recess and back out into the corridor while
 it is alongside you. The first complete pass restores 20% HULL, up to full.
 
@@ -138,6 +138,12 @@ The HUD shows your five-digit campaign score. It stops at **99,999**.
 The level summary shows the points credited on that level, up to the
 campaign limit. Your best credited score for each level is saved to disk.
 
+The summary also grades the level S, A, B or C. Each of three scores earns
+up to two tier points: accuracy (25% and 50%), the boss fight's time (each
+level has its own two limits) and lives lost (one, none). Six points make an
+S, four or five an A, two or three a B. Every tier point adds 99 to the
+bonus.
+
 ## Enemies
 
 | Enemy | Class | Behaviour | Score |
@@ -147,7 +153,7 @@ campaign limit. Your best credited score for each level is saved to disk.
 | Bomber | Heavy | Catamaran silhouette; sweeps its lane, stops, aims, looses torpedoes; 4/4/5 hits on ROOKIE/PILOT/ACE | 50 |
 | Wingman | Light | Flies in formation | 5 |
 | Interceptor | Light | Dives to a firing position above you, follows your column, fires its laser straight down when it is over you, backs off if you close in. In some waves it then climbs to the top of the screen, holds there and dives back for another pass (in level 1, twice) before it climbs away. Takes three hits | 15 |
-| Boss | — | End of every level | each module 20-99; 2,000 for defeating it |
+| Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
 runs on alternate frames. Some formations use the armoured profile: they
@@ -226,36 +232,41 @@ A boss is a structure of repeating modules. Its guns are borrowed from ordinary
 enemies. It also has a laser.
 
 The laser cannot be dodged once fired — but it announces itself. The gun heats
-with a rising tone for 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on ACE. That
-is the time to leave the line. Then the beam lights for one second: it costs
+with a rising tone for at least 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on
+ACE (the Blockade Breaker warns for 1.7 s on PILOT). That is the time to leave
+the line. Then the beam lights for one second: it costs
 half your hull on ROOKIE and all of it on PILOT and ACE.
 
-The boss of levels 1-3 carries two laser cannons, one left and one
+The bosses rotate level by level: the Blockade Breaker on levels 1, 5 and 9,
+the Void Citadel on 2, 6 and 10, the Siege Spine on 3, 7 and 11 and the
+Bastion on 4, 8 and 12.
+
+The Blockade Breaker carries two laser cannons, one left and one
 right of its centre. They take turns — never both at once — and when one is
 destroyed the other keeps firing alone. Its guns and cannons hang under an
 armoured spine that no shot breaks; the belt of armour plates below them must
-fall before the weapon above a plate can be hit. The Siege Spine of levels 7-9
-fires up to two lasers at once.
+fall before the weapon above a plate can be hit. The Siege Spine fires up to
+two lasers at once.
 
-The boss of levels 4-6, the Void Citadel, does not drift: it hangs still in
+The Void Citadel does not drift: it hangs still in
 the middle of the screen, the whole ship in view. It has a gravity well. While
 either of the two spires at its ends stands, your ship is pulled sideways
 towards the white column under its black core — the core pulses while it
 pulls. You are always faster than the pull, but you must keep steering
 against it. The column is no place to rest: the core fires its own laser
-straight down it (the column flickers as the shot warms up), and from level 5
+straight down it (the column flickers as the shot warms up), and from level 6
 the laser cannon left of the core fires too, so close that its beam meets the
 core's: there is no gap beside the core to shoot it from. Destroy both spires
 and the pull, the pulse and the column stop at once — then the core's lens and
 the core itself can be hit.
 
-The boss of levels 7-9, the Siege Spine, hides behind a force field — the
+The Siege Spine hides behind a force field — the
 shimmering line under its spine. Your shots stop there and do nothing. Each
 half of the field is fed by the generator sphere at its end of the ship: break
 a generator and its half of the field collapses. Its guns keep firing through
 the field the whole time.
 
-The last boss, the Bastion of levels 10-12, does not drift. At its centre is a
+The Bastion does not drift. At its centre is a
 round hangar with a yellow and red reactor core inside it; the escort fighters launch
 from the gate at its foot. Beside the hangar stand two laser cannons, each in
 an armoured bay: grey steel behind a barred shield that sits between the cannon
@@ -330,7 +341,7 @@ Remember which side you are on. And remember that the shell does not care.
 | Debris | 25 |
 | Bomber | 50 |
 | Boss module | 20-99 |
-| Boss defeated | 2,000, added on the level summary |
+| Boss defeated | 1,000 on levels 1-4, 2,000 on 5-8, 3,000 on 9-12, added on the level summary |
 
 Debris scores whether you shoot it or ram it.
 

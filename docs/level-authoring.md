@@ -259,6 +259,8 @@ sector index, and `row` is relative to the start of its hull. Use three
 consecutive plain combat modules at a multiple of eight. The compiler rejects
 turrets and islands that obstruct the mouth. The campaign can supply the
 property on its level entry when several levels reuse the same authored file.
+The campaign has one bay per region plus level 2's (VS65-133): levels 1, 2
+and 5 at row 144, levels 8 and 11 at row 608 (`assets/levels/campaign.json`).
 
 Optional `"islandRecipe": { "slot": 2, "parts": [...] }` substitutes one
 recipe for that level. Slots are one-based (1–3). Supply six arrays

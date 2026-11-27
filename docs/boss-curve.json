@@ -6,7 +6,7 @@
   3,
   2
  ],
- "inputsSha256": "5039da22f040bf606340905857faa9e45e258c94cd7b19e20ca280ffdc9acf85",
+ "inputsSha256": "000c27a3dde0e57ebfad47f805800dee8fc17310fb0d21d85d8fe848ff94a9e5",
  "bots": [
   "boss-aim",
   "boss-aim-careful-dodge"
@@ -23,21 +23,21 @@
     3
    ],
    "replays": 3,
-   "seconds": 51.9,
+   "seconds": 47.7,
    "secondsRange": [
-    48.4,
-    54.6
+    47,
+    48.5
    ],
-   "rawSeconds": 25,
+   "rawSeconds": 23,
    "rawSecondsRange": [
-    23.3,
-    26.3
+    22.6,
+    23.4
    ],
-   "aimHitsPerMinute": 6.4,
-   "aimDeaths": 0.3,
-   "aimBossFirePerMinute": 4.9,
-   "aimEscortLaserPerMinute": 1.5,
-   "dodgeHitsPerMinute": 8.5,
+   "aimHitsPerMinute": 6.1,
+   "aimDeaths": 0.7,
+   "aimBossFirePerMinute": 5.2,
+   "aimEscortLaserPerMinute": 0.9,
+   "dodgeHitsPerMinute": 4.2,
    "dodgeDeaths": 0,
    "finished": true,
    "entryHostFrames": 323,
@@ -85,22 +85,22 @@
     3
    ],
    "replays": 3,
-   "seconds": 74.2,
+   "seconds": 70.7,
    "secondsRange": [
-    66.3,
-    78.6
+    60.5,
+    76.4
    ],
-   "rawSeconds": 33.1,
+   "rawSeconds": 31.5,
    "rawSecondsRange": [
-    29.6,
-    35.1
+    27,
+    34.1
    ],
-   "aimHitsPerMinute": 12.1,
-   "aimDeaths": 2,
-   "aimBossFirePerMinute": 7.9,
-   "aimEscortLaserPerMinute": 4.2,
-   "dodgeHitsPerMinute": 7.6,
-   "dodgeDeaths": 0.7,
+   "aimHitsPerMinute": 11.5,
+   "aimDeaths": 1.7,
+   "aimBossFirePerMinute": 7,
+   "aimEscortLaserPerMinute": 4.6,
+   "dodgeHitsPerMinute": 3.3,
+   "dodgeDeaths": 0.3,
    "finished": true,
    "entryHostFrames": 323,
    "dodgeEntryHostFrames": 323
@@ -302,22 +302,22 @@
     5
    ],
    "replays": 3,
-   "seconds": 62.1,
+   "seconds": 65.6,
    "secondsRange": [
     57.3,
-    70.9
+    69.8
    ],
-   "rawSeconds": 29.9,
+   "rawSeconds": 31.6,
    "rawSecondsRange": [
     27.6,
-    34.2
+    33.6
    ],
-   "aimHitsPerMinute": 14.6,
+   "aimHitsPerMinute": 17,
    "aimDeaths": 1,
-   "aimBossFirePerMinute": 13.3,
-   "aimEscortLaserPerMinute": 1.3,
-   "dodgeHitsPerMinute": 17.4,
-   "dodgeDeaths": 0.3,
+   "aimBossFirePerMinute": 15.8,
+   "aimEscortLaserPerMinute": 1.2,
+   "dodgeHitsPerMinute": 16,
+   "dodgeDeaths": 0.7,
    "finished": true,
    "entryHostFrames": 342,
    "dodgeEntryHostFrames": 342
@@ -581,22 +581,22 @@
     5
    ],
    "replays": 3,
-   "seconds": 86.2,
+   "seconds": 97.8,
    "secondsRange": [
-    67.8,
-    100.7
+    91.1,
+    111
    ],
-   "rawSeconds": 41.5,
+   "rawSeconds": 47.1,
    "rawSecondsRange": [
-    32.7,
-    48.5
+    43.9,
+    53.5
    ],
-   "aimHitsPerMinute": 12.4,
-   "aimDeaths": 2,
-   "aimBossFirePerMinute": 11.3,
-   "aimEscortLaserPerMinute": 1.1,
-   "dodgeHitsPerMinute": 9.3,
-   "dodgeDeaths": 0.3,
+   "aimHitsPerMinute": 8.9,
+   "aimDeaths": 1,
+   "aimBossFirePerMinute": 7.6,
+   "aimEscortLaserPerMinute": 1.3,
+   "dodgeHitsPerMinute": 7.1,
+   "dodgeDeaths": 1,
    "finished": true,
    "entryHostFrames": 342,
    "dodgeEntryHostFrames": 342
@@ -891,21 +891,21 @@
     5
    ],
    "replays": 3,
-   "seconds": 111,
+   "seconds": 110.3,
    "secondsRange": [
-    110.3,
-    112
+    109.1,
+    111.5
    ],
-   "rawSeconds": 53.7,
+   "rawSeconds": 53.4,
    "rawSecondsRange": [
-    53.4,
-    54.2
+    52.8,
+    53.9
    ],
-   "aimHitsPerMinute": 13,
-   "aimDeaths": 1.7,
-   "aimBossFirePerMinute": 6.7,
+   "aimHitsPerMinute": 12.4,
+   "aimDeaths": 1.3,
+   "aimBossFirePerMinute": 6,
    "aimEscortLaserPerMinute": 5.2,
-   "dodgeHitsPerMinute": 11,
+   "dodgeHitsPerMinute": 11.5,
    "dodgeDeaths": 1,
    "finished": true,
    "entryHostFrames": 339,
@@ -984,22 +984,22 @@
     5
    ],
    "replays": 3,
-   "seconds": 123.5,
+   "seconds": 124.3,
    "secondsRange": [
-    107,
-    142.4
+    111,
+    142.9
    ],
-   "rawSeconds": 59.7,
+   "rawSeconds": 60.1,
    "rawSecondsRange": [
-    51.7,
-    68.9
+    53.7,
+    69.1
    ],
-   "aimHitsPerMinute": 10.7,
-   "aimDeaths": 3.7,
-   "aimBossFirePerMinute": 9.3,
-   "aimEscortLaserPerMinute": 1.4,
-   "dodgeHitsPerMinute": 9.2,
-   "dodgeDeaths": 0.3,
+   "aimHitsPerMinute": 10.6,
+   "aimDeaths": 2,
+   "aimBossFirePerMinute": 8.6,
+   "aimEscortLaserPerMinute": 2.1,
+   "dodgeHitsPerMinute": 12.2,
+   "dodgeDeaths": 1.3,
    "finished": true,
    "entryHostFrames": 342,
    "dodgeEntryHostFrames": 342

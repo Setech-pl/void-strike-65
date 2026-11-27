@@ -45,17 +45,20 @@
           {"row": 72, "hpos": 92, "type": "score"},
           {"row": 136, "hpos": 160, "type": "score"}
         ]
-      }
-    },
+      },
+      "repairDock": {"sector": 3, "row": 144}},
     {"id": 3, "region": "breaker", "boss": "spine", "tier": 1, "source": "campaign-03.json"},
     {"id": 4, "region": "citadel", "boss": "bastion", "tier": 1, "source": "campaign-04.json"},
-    {"id": 5, "region": "citadel", "boss": "breaker", "tier": 2, "source": "campaign-05.json"},
+    {"id": 5, "region": "citadel", "boss": "breaker", "tier": 2, "source": "campaign-05.json",
+      "repairDock": {"sector": 3, "row": 144}},
     {"id": 6, "region": "citadel", "boss": "citadel", "tier": 2, "source": "campaign-06.json"},
     {"id": 7, "region": "spine", "boss": "spine", "tier": 2, "source": "campaign-07.json"},
-    {"id": 8, "region": "spine", "boss": "bastion", "tier": 2, "source": "campaign-08.json"},
+    {"id": 8, "region": "spine", "boss": "bastion", "tier": 2, "source": "campaign-08.json",
+      "repairDock": {"sector": 3, "row": 608}},
     {"id": 9, "region": "spine", "boss": "breaker", "tier": 3, "source": "campaign-09.json"},
     {"id": 10, "region": "bastion", "boss": "citadel", "tier": 3, "source": "campaign-10.json"},
-    {"id": 11, "region": "bastion", "boss": "spine", "tier": 3, "source": "campaign-11.json"},
+    {"id": 11, "region": "bastion", "boss": "spine", "tier": 3, "source": "campaign-11.json",
+      "repairDock": {"sector": 3, "row": 608}},
     {"id": 12, "region": "bastion", "boss": "bastion", "tier": 3, "source": "campaign-12.json"}
   ]
 }

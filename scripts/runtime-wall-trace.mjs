@@ -25,7 +25,7 @@ import {
 import { atari800ArtifactLaunches, validateAtari800Launch } from "./artifact-launch.mjs";
 import { assertTraceEmulatorFresh } from "./atari800-trace-freshness.mjs";
 import { focusedPalAcceptance, focusedReplayAcceptance } from "./focused-pal-acceptance.mjs";
-import {HEAVY_LOOK_OFFSET} from './level-compiler.mjs';
+import {HEAVY_LOOK_OFFSET, LEVEL_PAYLOAD_OFFSET, PAYLOAD_OFFSET} from './level-compiler.mjs';
 import { assertDiagnosticRun, traceArtifactLayout } from "./trace-artifacts.mjs";
 import {capitalEntrySessions,spreadCapitalSessions,validateCapitalEntry,validateCapitalObservers,validateSpreadCapital} from './frame-peak-routes.mjs';
 import {
@@ -59,8 +59,8 @@ import { COMPATIBILITY_MACHINE, COMPATIBILITY_MACHINE_NAME, PINNED_CONFIG, SIO_M
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const rootDirectory = path.resolve(scriptDirectory, "..");
-// Reassigned once in main() for a debug-route run (scripts/trace-artifacts.mjs).
-let buildDirectory = path.join(rootDirectory, "build", "runtime-wall-trace");
+// Reassigned once in main() for a debug-route run (scripts/trace-artifacts.mjs); VS65-133: and the level images' directory.
+let buildDirectory = path.join(rootDirectory, "build", "runtime-wall-trace"), traceInputDirectory = path.join(rootDirectory, "build");
 const reportPath = path.join(rootDirectory, "docs", "runtime-wall-trace.json");
 const headerPath = path.join(scriptDirectory, "atari800-wall-trace.h");
 // The boss band's first line (src/hybrid/boss.s BAND_TOP_Y = GAMEPLAY_TOP + 8);
@@ -2084,10 +2084,10 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   const percent = shots === 0 ? 0 : Math.floor(100 * Math.min(hits, shots) / shots);
   // RE-POINTED M5b-S3 (plan §5.6, decision 30): the summary adds the boss
   // bonus (STATS_BONUS, stats 8-9, packed BCD) to the score before its first
-  // frame, as summary_bonus always did; level 1's bonus per tier point is 0
-  // until M8, so that term stays zero. Credit points up to the campaign cap.
-  const fromBcd = (value) => Number.parseInt(value.toString(16), 10);
-  const bonusTotal = fromBcd(end.stats[8] | (end.stats[9] << 8));
+  // frame, as summary_bonus always did; VS65-133: plus bonusPerTier per summary_grade tier point (the level image's grade block), grade letter held too. Credit points up to the campaign cap.
+  const fromBcd = (value) => Number.parseInt(value.toString(16), 10), grade = fs.readFileSync(path.join(traceInputDirectory, `level-${end.level}.bin`)).subarray(LEVEL_PAYLOAD_OFFSET + PAYLOAD_OFFSET.summary);
+  const tierSum = (percent >= grade[0]) + (percent >= grade[1]) + (seconds <= (grade[2] | grade[3] << 8)) + (seconds <= (grade[4] | grade[5] << 8)) + (end.deaths <= grade[6]) + (end.deaths <= grade[7]), gradeLetter = "CCBBAAS"[tierSum];
+  const bonusTotal = fromBcd(end.stats[8] | (end.stats[9] << 8)) + tierSum * fromBcd(grade[8]);
   const totalScore = Math.min(99999, fromBcd(end.stats[11]) + bonusTotal);
   const score = String(totalScore - fromBcd(end.entering_score)).padStart(5, "0");
   const row = (index) => summaryRowText(end.first_screen, index);
@@ -2095,10 +2095,10 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   const lives = end.deaths;
   invariant(row(2).includes(score) && row(3).trim().endsWith(String(kills)) &&
     row(4).includes(`${percent}%`) && row(5).trim().endsWith(time) &&
-    row(6).trim().endsWith(String(lives)) && /[SABC]$/.test(row(8).trim()),
+    row(6).trim().endsWith(String(lives)) && row(8).trim().endsWith(gradeLetter),
   `${session.id} level-end summary's first frame: ${[2, 3, 4, 5, 6, 8].map((index) =>
     `"${row(index).trim()}"`).join(" ")}; expected score ${score}, kills ${kills}, ` +
-    `${percent}%, ${time}, ${lives} lost`);
+    `${percent}%, ${time}, ${lives} lost, grade ${gradeLetter} (${tierSum} tier points)`);
   invariant(end.accept - end.display >= 150 && end.ready >= lastRead(end),
     `${session.id} level-end summary: displayed ${end.display}, ready ${end.ready}, ` +
       `FIRE accepted ${end.accept}`);
@@ -4506,6 +4506,7 @@ function main() {
     layout.outputDirectory = path.join(directory, "runtime-wall-trace");
   }
   buildDirectory = layout.outputDirectory;
+  traceInputDirectory = layout.inputDirectory;
   const labelPath = path.join(layout.inputDirectory, "void-strike-65.lbl");
   const manifestPath = path.join(layout.distDirectory, "void-strike-65-manifest.json");
   const bootPath = path.join(layout.distDirectory, "void-strike-65-boot.bin");

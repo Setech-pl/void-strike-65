@@ -31,9 +31,10 @@ The bosses have [a page of their own](bosses.md).
 | [Wingman](#wingman) | Light | 1 | 5 | single pulse | escorting Raiders, in the swarm |
 | [Interceptor](#interceptor) | Light | 3 | 15 | laser bolt | the swarm, with Raiders, the boss escort |
 
-Every enemy shot costs you one tenth of your hull. Flying into an enemy costs
-the whole hull, unless the Shield is up or you are still blinking after a
-respawn.
+Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
+costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
+PILOT / ACE. Neither hurts while the Shield is up or you are still blinking
+after a respawn.
 
 **Region colours.** Every enemy except the Bomber wears its region's colour:
 rose-red on levels 1–3 (the Breaker region), violet on 4–6 (the Citadel), teal
@@ -116,7 +117,7 @@ A small escort fighter.
 - **Movement:** as an escort it sits centred above its Raider and follows it.
   If its Raider is destroyed, or when it flies in a swarm column, it drifts
   straight down and leaves the screen.
-- **Contact:** costs your whole hull.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE.
 - **Where:** escorting the Raider pairs of level 1's first sector, and in two
   columns of three in the swarm after the capital run.
 - **Drops:** nothing. Light fighters never count toward a capsule.
@@ -145,7 +146,7 @@ not ram you: it holds above you and fires down.
   - In some waves it climbs only to the top of the screen, holds there and
     dives back for another pass. In level 1 that happens twice before it
     leaves.
-- **Contact:** costs your whole hull.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE.
 - **Where:** three in the swarm after the capital run, stacking above one
   another, two rows apart. One flies with the Raider pair that follows. During
   the boss fight they are the [boss escort](#the-boss-escort).

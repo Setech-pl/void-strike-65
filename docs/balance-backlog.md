@@ -194,3 +194,17 @@ Blockade Breaker's boss-attributed damaging hits per minute (4.0 vs 4.1
 measured). The other danger comparisons still require a strict rise.
 VS65-64 observed beam starts in all three L1 PILOT aiming replays and found
 that the sampled L2 variants did not establish data-only impossibility.
+
+## Contact fairness (VS65-134, 2026-11-27)
+
+MEASURED on the 36 natural `campaign-win-N` routes (sweep / boss-aim bot,
+lives held at 3), base `f328f32` -> VS65-134, ROOKIE / PILOT / ACE:
+
+- One-touch swarm deaths (the VS65-127 metric) 21 / 20 / 23 -> 1 / 5 / 8;
+  Light-contact deaths from a full hull 11 / 11 / 12 -> 0 / 0 / 0.
+- Capital deaths per minute 3.44 / 3.73 / 3.80 -> 1.92 / 3.86 / 3.95. PILOT
+  and ACE capital damage did not change: the bot now reaches more capitals
+  alive but worn by the swarms before them. Judge on hardware whether PILOT
+  needs more than Light contact relief.
+- All deaths per campaign 66 / 87 / 95 -> 48 / 74 / 83.
+

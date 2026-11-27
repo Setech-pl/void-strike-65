@@ -68,7 +68,7 @@ rani tak samo.
 Duże oderwane fragmenty okrętów blokują korytarz. Mają barwy obu stron. Omijaj
 je slalomem — kolejne fragmenty leżą po lewej i prawej stronie. Krótkie
 przeloty zaczynają się od fragmentu z boku, dłuższe od fragmentu na środku.
-Zderzenie zabiera 20% HULL i odpycha na bliższą stronę. Twoje pociski
+Zderzenie zabiera 20% HULL (10% na ROOKIE) i odpycha na bliższą stronę. Twoje pociski
 kończą lot po trafieniu we fragment lub kadłub któregoś z okrętów. Wieżyczki
 strzelają z obu kadłubów.
 
@@ -106,14 +106,16 @@ Twój myśliwiec ma 100 punktów kadłuba. Wskaźnik HULL pokazuje 100%, 75%, 50
 
 Kadłub jest taki sam na każdym poziomie trudności, tak samo jak większość tego,
 co w niego trafia: wrogi strzał zabiera jedną dziesiątą kadłuba na każdym
-poziomie trudności. Zmienia się to, ile kosztują szczątki i laser bossa — a nie
-to, ile zniesiesz.
+poziomie trudności. Zmienia się to, ile kosztują szczątki, lekki myśliwiec,
+ogień okrętów i laser bossa — a nie to, ile zniesiesz.
 
 Zaczynasz z trzema życiami i dostajesz po jednym za ukończenie poziomów 3, 5, 7,
 9 i 11 — pięć dodatkowych, **razem osiem** na całą kampanię.
 
-Zderzenie z przeciwnikiem zabija. Przetrwanie opiera się na unikaniu, nie na
-wytrzymałości.
+Zderzenie z ciężkim myśliwcem (Raider, Bomber) zabija. Otarcie o lekki
+myśliwiec (Wingman, Interceptor) zabiera trzy, pięć albo siedem dziesiątych
+kadłuba na ROOKIE, PILOT albo ACE i niszczy Wingmana. Przetrwanie opiera się
+na unikaniu, nie na wytrzymałości.
 
 ## Poziom trudności
 
@@ -125,7 +127,9 @@ wytrzymałości.
 
 Trudność zmienia to, jak często strzelają przeciwnicy, jak szybko przewija się
 świat, ile kosztuje zderzenie ze szczątkami (dwie, pięć albo siedem dziesiątych
-kadłuba) oraz bossów: ile trafień wytrzymują ich moduły (0,75×, 1×, 1,25×) i jak
+kadłuba), ile kosztuje dotknięcie lekkiego myśliwca (trzy, pięć albo siedem
+dziesiątych), ile kosztują ogień okrętów i ich fragmenty (jedna dziesiąta na
+ROOKIE, dwie na PILOT i ACE) oraz bossów: ile trafień wytrzymują ich moduły (0,75×, 1×, 1,25×) i jak
 mocno bije ich laser. Nie zmienia obrażeń zadawanych przez Ciebie: każde Twoje
 trafienie liczy się tak samo. Opancerzony Raider i Bomber wytrzymują na ACE
 o jedno trafienie więcej; szturmowy Raider nadal ginie od jednego, a

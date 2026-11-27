@@ -125,7 +125,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // 5-byte SKCTL write lengthens the ENTITY_CODE staging; the pickup margin
   // stays 162.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 183); // VS65-57: packed ENTITY_CODE grows by 48 B
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 162); // VS65-57: +48 B. VS65-121: menu polish packs 21 B larger, 183 -> 162 (VS65-111: unchanged by VS65-122/124)
   assert.ok(manifest.broadsideRuntime.bytes <= manifest.broadsideRuntime.reservedBytes);
   assert.equal(manifest.a2Kernel.runAddress, 0x9000);
   assert.equal(manifest.a2Kernel.bytes, 237);

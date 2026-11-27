@@ -28,7 +28,7 @@ import test from "node:test";
 
 import { label, manifest, readBuild, root, runBossEntry, atrRun, atrSector } from "./boss-harness.mjs";
 import {
-  BANNER_BAR_A, BANNER_BAR_B, BANNER_BAR_DASH, BANNER_BAR_PIXELS, BANNER_BASE_SECTOR, BANNER_DL,
+  BANNER_BAR_A, BANNER_BAR_B, BANNER_BAR_S, BANNER_BAR_PIXELS, BANNER_BASE_SECTOR, BANNER_DL,
   BANNER_DMACTL, BANNER_HEIGHT, BANNER_HSCROL, BANNER_INCOMING_ROW, BANNER_MARGIN_BYTES, BANNER_NAME_ROW,
   BANNER_REGION_SECTORS, BANNER_RUN_ADDRESS, BANNER_SCREEN_END, BANNER_WARNING_ROW, bannerBarPixels,
   BANNER_CHBASE, BANNER_HEAD_LATE_FOLD, BANNER_HEAD_LATE_SECTORS, BANNER_HEAD_REGION, BANNER_SCREEN_SECTORS,
@@ -36,6 +36,11 @@ import {
   bannerLancePlacement,
   bannerLineAddress, bannerTextPlacement, encodeBannerPicture, expandBannerPayload, readBannerPicture,
 } from "../scripts/boss-banner.mjs";
+
+// VS65-123 (critic B10): the empty gauge - row B the frame's line (pixels
+// -2..161), rows A and S its sides two pixels outside the fill's 160.
+const GAUGE_LINE = [0, 0, 0, 0, 0, 0x03, ...new Array(20).fill(0xff), 0xc0, 0, 0, 0, 0, 0];
+const GAUGE_SIDES = [0, 0, 0, 0, 0, 0x02, ...new Array(20).fill(0), 0x40, 0, 0, 0, 0, 0];
 import { BOSS_BANNER_SPEC_ADDRESS, BOSS_ENTRY_COLD_ADDRESS } from "../scripts/boss-assets.mjs";
 import { guardFold } from "../scripts/disk-guard.mjs";
 import crypto from "node:crypto";
@@ -252,8 +257,10 @@ for (const [index, region] of REGIONS.entries()) {
       const lms = bannerLineAddress(line);
       assert.ok(memory.subarray(lms, lms + 32).every((byte) => byte === 0), `picture line ${line} is not blank`);
     }
-    assert.deepEqual([...memory.subarray(BANNER_BAR_B, BANNER_BAR_B + 32)],
-      [...new Array(6).fill(0), ...new Array(20).fill(BANNER_BAR_DASH), ...new Array(6).fill(0)]);
+    // VS65-123: the gauge lands with the picture (BOSS_BANNER_LATE), so its rows are blank here.
+    for (const row of [BANNER_BAR_A, BANNER_BAR_B, BANNER_BAR_S]) {
+      assert.ok(memory.subarray(row, row + 32).every((byte) => byte === 0), `bar row ${row} is not blank`);
+    }
   });
 
   test(`${where}: the banner is on screen before the boss code's first sector is read`, () => {
@@ -292,11 +299,12 @@ for (const [index, region] of REGIONS.entries()) {
       assert.deepEqual([...memory.subarray(row + offset, row + offset + text.length)], [...text].map(GLYPH), text);
     }
     const nameMode = memory[BANNER_DL + 5 + 192 + 6];
-    assert.equal(nameMode, bannerTextPlacement(region.name).scrolled ? 0x56 : 0x46, "the name's line");
-    // The bar empty: row A blank, row B twenty dashes.
-    assert.deepEqual([...memory.subarray(BANNER_BAR_A, BANNER_BAR_A + 32)], new Array(32).fill(0));
-    assert.deepEqual([...memory.subarray(BANNER_BAR_B, BANNER_BAR_B + 32)],
-      [...new Array(6).fill(0), ...new Array(20).fill(BANNER_BAR_DASH), ...new Array(6).fill(0)]);
+    // VS65-123 (critic #7): the name in WARNING's ANTIC 7.
+    assert.equal(nameMode, bannerTextPlacement(region.name).scrolled ? 0x57 : 0x47, "the name's line");
+    // The bar empty: the gauge's frame, no fill.
+    assert.deepEqual([...memory.subarray(BANNER_BAR_A, BANNER_BAR_A + 32)], GAUGE_SIDES);
+    assert.deepEqual([...memory.subarray(BANNER_BAR_S, BANNER_BAR_S + 32)], GAUGE_SIDES);
+    assert.deepEqual([...memory.subarray(BANNER_BAR_B, BANNER_BAR_B + 32)], GAUGE_LINE);
   });
 
   // M6 journal §BI 1: one line under INCOMING - "VOID LANCE: HOLD
@@ -314,29 +322,30 @@ for (const [index, region] of REGIONS.entries()) {
     const incoming = [...memory.subarray(tail, tail + 40)].findIndex((b, k) =>
       b === 0x46 && memory[tail + k + 1] === (BANNER_INCOMING_ROW & 0xff) && memory[tail + k + 2] === BANNER_INCOMING_ROW >> 8);
     assert.ok(incoming > 0, "INCOMING's line not in the list");
+    // VS65-123 (critic #7): 5 blank, the line, 5 blank, then the gauge's top line (row B).
     assert.deepEqual([...memory.subarray(tail + incoming + 3, tail + incoming + 11)],
-      [0x10, 0x42, BANNER_LANCE_ROW & 0xff, BANNER_LANCE_ROW >> 8, 0x10, 0x4f, BANNER_BAR_A & 0xff, BANNER_BAR_A >> 8]);
-    // Scan lines from the list's top to the bar: 40 + 64 + 10 + 16 + 4 + 8 + 3 + 8 + 12.
+      [0x40, 0x42, BANNER_LANCE_ROW & 0xff, BANNER_LANCE_ROW >> 8, 0x40, 0x4f, BANNER_BAR_B & 0xff, BANNER_BAR_B >> 8]);
+    // Scan lines from the list's top to the bar: 40 + 64 + 10 + 16 + 4 + 16 (the
+    // name, ANTIC 7) + 4 + 8 + 18 - six empty lines between any two lines of text.
     let lines = 0;
     for (let at = BANNER_DL; ; ) {
       const op = memory[at];
-      if (op === 0x4f && memory[at + 1] === (BANNER_BAR_A & 0xff) && memory[at + 2] === BANNER_BAR_A >> 8) break;
+      if (op === 0x4f && memory[at + 1] === (BANNER_BAR_B & 0xff) && memory[at + 2] === BANNER_BAR_B >> 8) break;
       const mode = op & 0x0f;
       lines += mode === 0 ? ((op >> 4) & 7) + 1 : { 2: 8, 6: 8, 7: 16, 15: 1 }[mode];
       at += (op & 0x40) && mode !== 0 ? 3 : 1;
     }
-    assert.equal(lines, 40 + 64 + 10 + 16 + 4 + 8 + 3 + 8 + 12, "the bar moved");
+    assert.equal(lines, 40 + 64 + 10 + 16 + 4 + 16 + 4 + 8 + 18, "the bar moved");
     // The row: the line's codes at its column, blank around them.
     const column = bannerLancePlacement();
     const codes = bannerLanceCodes();
     assert.equal(codes.length, BANNER_TEXT_LANCE.length);
-    assert.equal(BANNER_TEXT_LANCE, "VOID LANCE: HOLD FIRE+FORWARD");
+    assert.equal(BANNER_TEXT_LANCE, "VOID LANCE - HOLD FIRE+FORWARD");
     assert.deepEqual([...memory.subarray(BANNER_LANCE_ROW, BANNER_LANCE_ROW + 32)],
       [...new Array(column).fill(0), ...codes, ...new Array(32 - column - codes.length).fill(0)], "the line's row");
     assert.deepEqual(codes.filter((c) => c === BANNER_PLUS_CODE).length, 1);
-    // Centred within half a glyph (2 colour clocks: an odd count of ANTIC 2
-    // glyphs on a 32-glyph row).
-    assert.ok(Math.abs(64 + 4 * column + 2 * codes.length - 128) <= 2, "not centred");
+    // Centred on the window (VS65-123: an even count of ANTIC 2 glyphs).
+    assert.equal(64 + 4 * column + 2 * codes.length, 128, "not centred");
     // The '+': code 45 of the frontend charset (CHBASE $48), its rows 1-5,
     // 0, 6 and 7 blank; codes 44 and 46-47 blank as the frontend leaves them;
     // its neighbours (the dash, the H3.1 glyphs) untouched.
@@ -345,8 +354,9 @@ for (const [index, region] of REGIONS.entries()) {
     for (const code of [44, 46, 47]) assert.deepEqual(glyph(code), new Array(8).fill(0), `code ${code}`);
     assert.deepEqual(glyph(37), glyph(37).map((_, k) => atShow.memory[0x4800 + 37 * 8 + k]), "the dash's glyph changed");
     // Its letters are the contract's (the title's own GLYPH map).
-    assert.deepEqual(codes.filter((c) => c !== BANNER_PLUS_CODE && c !== 40),
-      [...BANNER_TEXT_LANCE].filter((ch) => ch !== "+" && ch !== ":").map(GLYPH));
+    assert.deepEqual(codes.filter((c) => c !== BANNER_PLUS_CODE && c !== 37),
+      [...BANNER_TEXT_LANCE].filter((ch) => ch !== "+" && ch !== "-").map(GLYPH));
+    assert.equal(codes.filter((c) => c === 37).length, 1, "the dash");
     // As the screen comes on: the row blank (it lands with the picture).
     assert.ok(atShow.memory.subarray(BANNER_LANCE_ROW, BANNER_LANCE_ROW + 32).every((b) => b === 0));
   });
@@ -363,9 +373,9 @@ for (const [index, region] of REGIONS.entries()) {
     });
     assert.ok(data.at(-1).pixel < BANNER_BAR_PIXELS, "the bar was full before the last sector");
     assert.equal(handOver.pixel, BANNER_BAR_PIXELS, "the bar is not full after the last sector");
-    const full = [...new Array(6).fill(0), ...new Array(20).fill(0xff), ...new Array(6).fill(0)];
-    assert.deepEqual([...handOver.barA], full);
-    assert.deepEqual([...handOver.barB], full);
+    // VS65-123: the fill's 160 pixels inside the gauge's sides; row B its frame line.
+    assert.deepEqual([...handOver.barA], [0, 0, 0, 0, 0, 0x02, ...new Array(20).fill(0xff), 0x40, 0, 0, 0, 0, 0]);
+    assert.deepEqual([...handOver.barB], GAUGE_LINE);
   });
 
   test(`${where}: the hand-over leaves the PMG area and the text rows clear for the install`, () => {

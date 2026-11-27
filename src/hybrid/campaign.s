@@ -196,6 +196,9 @@ campaign_finale:
 @menu:
         jmp quit_gameplay_to_menu
 
+; VS65-123: no longer drawn - the finale's prompt (VICTORY - PRESS FIRE, 20
+; glyphs) travels in the summary's art run (SUMMARY_ART_FINALE), as this
+; module has one free byte. Kept so the module's state does not move.
 campaign_final_records:
         .byte <(SUMMARY_PROMPT_ROW + 13), >(SUMMARY_PROMPT_ROW + 13)
         .byte "VICTORY  FIRE", 0, $FF

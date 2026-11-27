@@ -286,7 +286,7 @@ nigdy nie zakrywają hangaru.
 ### VOID LANCE
 
 Każda walka z bossem daje Ci jeden ciężki strzał: VOID LANCE. Baner ładowania
-każdego bossa przypomina, jak go oddać: `VOID LANCE: HOLD FIRE+FORWARD`
+każdego bossa przypomina, jak go oddać: `VOID LANCE - HOLD FIRE+FORWARD`
 (trzymaj Fire i joystick do przodu).
 
 - **Gotowa.** Po 25 s walki (ok. 19 s na ROOKIE, 31 s na ACE) Twój myśliwiec

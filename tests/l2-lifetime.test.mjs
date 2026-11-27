@@ -57,7 +57,8 @@ test('L2 lifetime: complete boss main-loop bodies use installed images until rea
  const init=cpuOver(new Drive(),checked);init.push(0x7f);init.push(0xfe);init.pc=0x1900;
  runUntil(init,{returned:0x7fff});
  // Level 1 adds the three fighter and four dock sectors before L2 can arm.
- assert.equal(init.cycles,460206,'checked content, fighter and dock reads plus INIT/SPACE publication CPU');
+ // VS65-123: was 460206; the summary's per-sector bar step writes 20 cells, not 40.
+ assert.equal(init.cycles,446217,'checked content, fighter and dock reads plus INIT/SPACE publication CPU');
  let commands=0;
  const entered=runBossEntry({onCommand:(_sector,cpu)=>{commands++;
   assert.equal(word(cpu.memory,main('profile_after_player')+1),main('integration_update_enemy'));

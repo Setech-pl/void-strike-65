@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import { atariPalRegisterToRgb, encodePng, readFrontendGraphicsSource } from "./preview.mjs";
 import {
-  BANNER_BAR_DASH, BANNER_BAR_LINES, BANNER_BAR_PIXELS, BANNER_BYTES_PER_LINE, BANNER_HEIGHT, BANNER_HSCROL,
+  BANNER_BAR_FRAME_LEFT, BANNER_BAR_FRAME_RIGHT, BANNER_BAR_LINES, BANNER_BAR_SIDE_LEFT, BANNER_BAR_SIDE_RIGHT, BANNER_BAR_PIXELS, BANNER_BYTES_PER_LINE, BANNER_HEIGHT, BANNER_HSCROL,
   BANNER_WHITE, BANNER_WIDTH, BANNER_TEXT_INCOMING, BANNER_TEXT_WARNING, bannerTextPlacement,
   encodeBannerPicture, expandBannerPayload, loadBannerChoices, readBannerPicture,
 } from "./boss-banner.mjs";
@@ -65,16 +65,24 @@ export function bannerScreenLines({ picture, name, barPixels }) {
   const text = (mode, string, line) => ({ kind: "text", mode, line, string });
   for (let k = 0; k < 16; k += 1) lines.push(text(7, BANNER_TEXT_WARNING, k));
   blank(4);
-  for (let k = 0; k < 8; k += 1) lines.push(text(6, name.toUpperCase(), k));
-  blank(3);
+  for (let k = 0; k < 16; k += 1) lines.push(text(7, name.toUpperCase(), k));
+  blank(4);
   for (let k = 0; k < 8; k += 1) lines.push(text(6, BANNER_TEXT_INCOMING, k));
-  blank(12);
-  const bar = (dash) => Uint8Array.from({ length: 20 }, (_, byte) => {
-    let value = dash ? BANNER_BAR_DASH : 0;
-    for (let bit = 0; bit < 8; bit += 1) if (byte * 8 + bit < barPixels) value |= 0x80 >> bit;
-    return value;
-  });
-  for (const row of BANNER_BAR_LINES) lines.push(fLine(bar(row === "B")));
+  blank(18);                                      // 5, the VOID LANCE line (not drawn here), 5
+  // VS65-123: the gauge - B the frame's line, S its sides, A the sides and the fill.
+  const bar = (row) => {
+    const bytes = new Uint8Array(22);
+    if (row === "B") { bytes.fill(0xff); bytes[0] = BANNER_BAR_FRAME_LEFT; bytes[21] = BANNER_BAR_FRAME_RIGHT; return bytes; }
+    bytes[0] = BANNER_BAR_SIDE_LEFT;
+    bytes[21] = BANNER_BAR_SIDE_RIGHT;
+    if (row === "A") for (let p = 0; p < barPixels; p += 1) bytes[1 + (p >> 3)] |= 0x80 >> (p & 7);
+    return bytes;
+  };
+  for (const row of BANNER_BAR_LINES) {
+    const line = new Uint8Array(32);
+    line.set(bar(row), 5);
+    lines.push({ kind: "F", bytes: line });
+  }
   return lines;
 }
 

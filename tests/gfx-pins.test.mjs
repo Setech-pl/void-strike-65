@@ -56,7 +56,7 @@ const ART = Object.freeze({
   "hull-style-R4.bin": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1",
   "level-hull-block.bin": "e9e39ec1e358a8b8841d7a700821a4dd4dad9d2ce1f550e8e697500dfd8e2674",
   "level-payload.bin": "935f0e78a14dd538cc7c88f0bfe0bc7dfdc1910105b2ac54e81f2d3e230b1f64", // Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
-  "level-summary-art-1.bin": "b491ef676535e4f6159ef9de960f8388f05c155e8a945347258c9fec33304a03", // VS65-58: brighter text and redesigned percent sign.
+  "level-summary-art-1.bin": "238d7b9ae9cb97209c785e9583063a6b1706dd269a282eadc4b638fd937be859", // VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
   "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
 

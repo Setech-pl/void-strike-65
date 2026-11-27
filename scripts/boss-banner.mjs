@@ -47,10 +47,12 @@ export const BANNER_ROWS_ADDRESS = 0x41b8;                     // behind the dot
 export const BANNER_WARNING_ROW = BANNER_ROWS_ADDRESS;         // 20 B, HSCROL
 export const BANNER_NAME_ROW = BANNER_WARNING_ROW + 20;        // 20 B
 export const BANNER_INCOMING_ROW = BANNER_NAME_ROW + 20;       // 16 B
-// The bar: two mode F rows of 32 B - A, the bar's lines with no dash (0-2 and
-// 4-7 of the frontend charset's dash glyph), and B, the dash's line - 20 cells
-// of the dash ($F8) in the empty part, both filled from the left a pixel at a
-// time.
+// The bar (VS65-123, critic B10: a gauge): three mode F rows of 32 B - A, the
+// fill's lines (2-5), filled from the left a pixel at a time over pixels
+// 0-159 with the frame's sides two pixels outside them; B, the frame's top and
+// bottom line (pixels -2..161, the fill's writes into it change nothing); S
+// (behind the VOID LANCE's row), the frame's sides alone (lines 1 and 6): a
+// 1-pixel frame, a 1-pixel gap, the fill.
 export const BANNER_BAR_A = BANNER_INCOMING_ROW + 16;
 export const BANNER_BAR_B = BANNER_BAR_A + 32;
 // M6 (journal §BI 1): the VOID LANCE's onboarding line under INCOMING, one
@@ -62,10 +64,16 @@ export const BANNER_BAR_B = BANNER_BAR_A + 32;
 // the banner run at every entry. Drawn under the shown screen with the
 // picture (BOSS_BANNER_LATE): the screen's sectors have no room for it.
 export const BANNER_LANCE_ROW = BANNER_BAR_B + 32;
-export const BANNER_SCREEN_END = BANNER_LANCE_ROW + 32;        // $4250: cleared $4000 up to here
+export const BANNER_BAR_S = BANNER_LANCE_ROW + 32;
+export const BANNER_SCREEN_END = BANNER_BAR_S + 32;            // $4270: cleared $4000 up to here
 export const BANNER_BAR_PIXELS = BANNER_WIDTH;
-export const BANNER_BAR_DASH = 0xf8;
-export const BANNER_BAR_LINES = Object.freeze(["A", "A", "A", "B", "A", "A", "A", "A"]);
+export const BANNER_BAR_LINES = Object.freeze(["B", "S", "A", "A", "A", "A", "S", "B"]);
+// The frame's bytes either side of the fill's 20 (bytes 5 and 26 of a row):
+// B's corners and line, the sides of A and S.
+export const BANNER_BAR_FRAME_LEFT = 0x03;
+export const BANNER_BAR_FRAME_RIGHT = 0xc0;
+export const BANNER_BAR_SIDE_LEFT = 0x02;
+export const BANNER_BAR_SIDE_RIGHT = 0x40;
 export const BANNER_HSCROL = 4;
 export const BANNER_WHITE = 0x0e;
 export const BANNER_DMACTL = 0x21;                              // narrow playfield, list DMA, no PMG
@@ -122,7 +130,9 @@ export const BANNER_HEAD_BYTES = BANNER_HEAD_RECORDS + 41;
 
 export const BANNER_TEXT_WARNING = "WARNING";
 export const BANNER_TEXT_INCOMING = "INCOMING";
-export const BANNER_TEXT_LANCE = "VOID LANCE: HOLD FIRE+FORWARD";
+// VS65-123 (critic #7): 30 glyphs, so the line centres on the window (an odd
+// count sits half a glyph right).
+export const BANNER_TEXT_LANCE = "VOID LANCE - HOLD FIRE+FORWARD";
 export const BANNER_LANCE_GLYPHS = 32;                          // an ANTIC 2 row, the narrow playfield
 // The frontend charset's codes 45-47 are cleared at boot and drawn by no one
 // (src/main.s: the contract's 1-43, the gap 44, the H3.1 glyphs 48-63, the
@@ -182,7 +192,8 @@ export function bannerTitleRecords(name) {
     ...record(BANNER_INCOMING_ROW + incoming.offset, BANNER_TEXT_INCOMING),
     0xff,
   ]);
-  return { bytes, nameScrolled: nameAt.scrolled, nameMode: nameAt.scrolled ? 0x56 : 0x46 };
+  // VS65-123 (critic #7): the name in WARNING's 16 x 14 face (ANTIC 7).
+  return { bytes, nameScrolled: nameAt.scrolled, nameMode: nameAt.scrolled ? 0x57 : 0x47 };
 }
 
 export const reverseBits = (byte) => {
@@ -335,6 +346,11 @@ export function renderBossBannerInclude() {
     `BANNER_INCOMING_ROW      = ${hex(BANNER_INCOMING_ROW)}`,
     `BANNER_BAR_A             = ${hex(BANNER_BAR_A)}`,
     `BANNER_BAR_B             = ${hex(BANNER_BAR_B)}`,
+    `BANNER_BAR_S             = ${hex(BANNER_BAR_S)}`,
+    `BANNER_BAR_FRAME_LEFT    = ${hex(BANNER_BAR_FRAME_LEFT)}`,
+    `BANNER_BAR_FRAME_RIGHT   = ${hex(BANNER_BAR_FRAME_RIGHT)}`,
+    `BANNER_BAR_SIDE_LEFT     = ${hex(BANNER_BAR_SIDE_LEFT)}`,
+    `BANNER_BAR_SIDE_RIGHT    = ${hex(BANNER_BAR_SIDE_RIGHT)}`,
     `BANNER_LANCE_ROW         = ${hex(BANNER_LANCE_ROW)}`,
     `BANNER_LANCE_COLUMN      = ${bannerLancePlacement()}`,
     `BANNER_LANCE_LENGTH      = ${BANNER_TEXT_LANCE.length}`,
@@ -343,7 +359,6 @@ export function renderBossBannerInclude() {
     `BANNER_PLUS_LENGTH       = ${BANNER_PLUS_ROWS.length}`,
     `BANNER_SCREEN_END        = ${hex(BANNER_SCREEN_END)}`,
     `BANNER_BAR_PIXELS        = ${BANNER_BAR_PIXELS}`,
-    `BANNER_BAR_DASH          = ${hex(BANNER_BAR_DASH)}`,
     `BANNER_HSCROL            = ${BANNER_HSCROL}`,
     `BANNER_WHITE             = ${hex(BANNER_WHITE)}`,
     `BANNER_DMACTL            = ${hex(BANNER_DMACTL)}`,

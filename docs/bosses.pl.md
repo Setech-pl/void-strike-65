@@ -78,7 +78,7 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
 - **VOID LANCE.** Po 25 s każdej walki Twój myśliwiec robi się zielony: trzymaj
   Fire i joystick do przodu przez 1,5 s, a jej promień zniszczy moduł nad Tobą
   (nigdy rdzeń ani to, czego nie ranią Twoje strzały); pudło zostawia lancę.
-  Ostatnia linia banera mówi, jak: `VOID LANCE: HOLD FIRE+FORWARD`
+  Ostatnia linia banera mówi, jak: `VOID LANCE - HOLD FIRE+FORWARD`
   ([jak grać](how-to-play.pl.md#void-lance)).
 
 ### Boss każdego poziomu

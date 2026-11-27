@@ -858,7 +858,7 @@ sector's own weapon and never an ordinary drop. Plan:
   and a short tone on channel 3 when it becomes ready. A HUD text has no room
   (plan §6.3).
 - **Onboarding:** every boss's loading banner carries one line under
-  INCOMING, `VOID LANCE: HOLD FIRE+FORWARD`, in the game's lettering (ANTIC 2;
+  INCOMING, `VOID LANCE - HOLD FIRE+FORWARD`, in the game's lettering (ANTIC 2;
   journal §BI 1).
 - **The reticle:** only while a lance is ready, and then always (journal
   §BH 2), on P1 in the lasers' colour on the line under the band: the

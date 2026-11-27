@@ -68,6 +68,8 @@ CH_FRONT_ZERO    = 1
 CH_FRONT_A       = 11
 CH_FRONT_DASH    = 37
 CH_FRONT_COLON   = 40
+SUMMARY_BAR_COLUMN = 10                     ; x 88-247, the screen's centre
+SUMMARY_BAR_CELLS  = 20
 LEVEL_BUFFER     = $A600
 LEVEL_ID         = LEVEL_BUFFER + 3
 PLAYER_LIVES     = PLAYER_LIFECYCLE + 1
@@ -99,6 +101,16 @@ RECORD_LEVELS    = 64
 RECORD_LAST_LEVEL = 12
 
 VALUE_FIELD      = SUMMARY_VALUE_END - 4      ; a five-cell right-aligned field
+; VS65-123: BEST's grade lands two cells after the label (column 14).
+BEST_SHIFT       = VALUE_FIELD - 2 - (SUMMARY_LABEL_COLUMN + 6)
+SUMMARY_GRADE_WIDE_COLUMN = 15                ; the ANTIC 7 row's last glyph
+SUMMARY_AIR_LINES = $20                       ; 3 of the 4 lines above the prompt
+; The level-end list's DLI lines as VCOUNT (scan line / 2): the line before
+; GRADE's band (184), GRADE's last (202), the air's DLI (222), the prompt's last
+; (231). tests/level-summary.test.mjs walks the list against these.
+SUMMARY_VC_GRADE_END  = 202 / 2
+SUMMARY_VC_AIR        = 222 / 2
+SUMMARY_VC_PROMPT_END = 231 / 2
 
 ; Arithmetic runs between record rendering and reader activity. Neither
 ; pointer has a live value across these calls.
@@ -209,8 +221,8 @@ summary_level_end:
         jsr summary_bonus
         jsr summary_prepare
         jsr summary_draw_stats
-        lda #$02
-        sta summary_animation_mode
+        lda #SUMMARY_AIR_LINES
+        sta summary_animation_mode      ; no prompt band until PRESS FIRE
         lda #<summary_display_list
         ldx #>summary_display_list
         jsr summary_publish
@@ -226,24 +238,13 @@ summary_level_end:
         sta VDSLST+1
         lda #$80
         sta NMIEN
-@minimum:
-        lda SUMMARY_FRAMES
-        cmp #SUMMARY_MINIMUM_FRAMES
-        bcs @ready
-        jsr summary_frame
-        jmp @minimum
-@ready:
-        bit _campaign_next
-        bmi @fire
-        ; The ready prompt replaces the animation. Use ANTIC blank DMA
-        ; for its preceding row so its DLI needs no WSYNC.
-        lda #$F0
-        sta summary_animation_mode
-@fire:
-        jsr summary_ready
+        ; VS65-123: START GAME's wait - the minimum, then the prompt on its band
+        ; (the finale's VICTORY - PRESS FIRE too, critic #14).
+        jsr summary_wait
         lda #0
         sta NMIEN
         sta COLPF2
+        sta COLBK                       ; the bands' DLIs may stop between set and reset
         rts
 
 ; ---------------------------------------------------------------------------
@@ -258,6 +259,10 @@ summary_wait:
         jsr summary_frame
         jmp summary_wait
 summary_ready:
+        ; VS65-123: the prompt's band - a DLI on the air line above the prompt
+        ; (the level-end list's; START GAME's list has no DLI and NMIEN is 0).
+        lda #SUMMARY_AIR_LINES | $80
+        sta summary_animation_mode
         ldx #39
         lda #$00
 @clear:
@@ -268,8 +273,8 @@ summary_ready:
         ldx #>summary_fire_records
         bit _campaign_next
         bpl :+
-        lda #<campaign_final_records
-        ldx #>campaign_final_records
+        lda #<(SUMMARY_STAGING + SUMMARY_ART_FINALE)
+        ldx #>(SUMMARY_STAGING + SUMMARY_ART_FINALE)
 :
         jsr summary_records
 summary_release_loop:
@@ -316,7 +321,7 @@ summary_publish:
         stx DLISTH
         lda #>FRONTEND_CHARSET
         sta CHBASE
-        lda #$0A                        ; the text's luminance until the art lands
+        lda #$0C                        ; the art's text luminance (all regions $xC, VS65-123)
         sta COLPF1
         lda #$00
         sta COLPF0
@@ -382,14 +387,18 @@ summary_draw_stats:
         jsr summary_row
         ldx summary_grade_code
         lda summary_letters,x
-        ldy #SUMMARY_VALUE_END
+        ldy #SUMMARY_GRADE_WIDE_COLUMN  ; ANTIC 7: the 16x14 face (critic #13)
         sta (dst_ptr),y
         rts
 
 ; BEST: the level's best grade and score from the record, or -- for none.
+; VS65-123 (critic #6): the value next to its label, `BEST  A 02575` /
+; `BEST  --`: the fields drawn through a row pointer BEST_SHIFT cells left.
 summary_draw_best:
-        lda #SUMMARY_ROW_BEST
-        jsr summary_row
+        lda #<(SUMMARY_SCREEN + SUMMARY_ROW_BEST * 40 - BEST_SHIFT)
+        sta dst_ptr
+        lda #>(SUMMARY_SCREEN + SUMMARY_ROW_BEST * 40 - BEST_SHIFT)
+        sta dst_ptr+1
         jsr summary_record_slot
         bcs @none
         lda RECORD,x
@@ -407,7 +416,7 @@ summary_draw_best:
         jmp draw_summary_bcd_score
 @none:
         lda #CH_FRONT_DASH
-        ldy #SUMMARY_VALUE_END-1
+        ldy #VALUE_FIELD-2
         sta (dst_ptr),y
         iny
         sta (dst_ptr),y
@@ -856,7 +865,9 @@ summary_accuracy:
         rts
 
 ; Keep the boss restore routine and its indexed tables at their original
-; addresses. START GAME and attract also use this cold entry.
+; addresses. START GAME and attract also use this cold entry. VS65-123: the
+; bytes its rewrite of the level-end wait freed stay here as padding.
+        .res $09D3 - SUMMARY_MODULE - (* - summary_vectors), $00
 summary_letters:
         .byte 0, CH_FRONT_A + 2, CH_FRONT_A + 1, CH_FRONT_A, CH_FRONT_A + 18  ; -, C, B, A, S
 
@@ -1018,27 +1029,29 @@ summary_fire_records:
         .byte "PRESS FIRE", $00
         .byte $FF
 
-; ANTIC 2 takes its text hue from COLPF2 and its luminance from COLPF1.
-; The top, pre-GRADE and cleared-animation DLIs fire on ANTIC blank lines.
-; Only GRADE ends on a text scanline, so only that edge needs WSYNC.
+; ANTIC 2 takes its text hue from COLPF2 and its luminance from COLPF1;
+; ANTIC 7 (GRADE) shows COLBK behind its glyphs. VS65-123: each band is both
+; registers, set on a whole line (WSYNC) by the DLI above it and reset by the
+; DLI on its last line: GRADE's band starts two lines above the row, the
+; prompt's one line above it - both centred on their glyphs.
 summary_dli:
         pha
         lda VCOUNT
-        cmp #$5D                        ; last scanline of GRADE (186)
-        beq @best
-        cmp #$59                        ; pre-GRADE blank ($59)
-        bcc @body                       ; top blank ($07)
-        cmp #$65                        ; animation blank ($65) before PRESS FIRE
-        lda #$20                        ; warm GRADE hue
+        cmp #SUMMARY_VC_GRADE_END
+        beq @zero
+        cmp #SUMMARY_VC_PROMPT_END
+        bcs @zero
+        cmp #SUMMARY_VC_AIR
+        lda #$24                        ; warm GRADE band (critic B14: two steps up)
         bcc @store
-        lda #$A0                        ; cool PRESS FIRE hue
-        bne @store
-@best:
-        sta WSYNC
-@body:
+        lda #$A0                        ; cool PRESS FIRE band
+        .byte $2C                       ; BIT abs: skip the zero
+@zero:
         lda #0
 @store:
+        sta WSYNC
         sta COLPF2
+        sta COLBK
         pla
         rti
 summary_dli_end:
@@ -1052,47 +1065,49 @@ summary_dli_end:
 ; ---------------------------------------------------------------------------
 summary_animate:
         inc summary_anim
-        ldx #$00
+        ldx #SUMMARY_BAR_CELLS - 1
 @cell:
+        ; VS65-123 (critic #5): a solid 8-line bar (the inverse space) of
+        ; SUMMARY_BAR_CELLS cells, centred, with a notch where (cell - phase)
+        ; & 31 is 0: one notch at most, walking right one cell per sector.
         txa
-        clc
-        adc summary_anim
-        ; A dash where (cell + phase) & 7 is 0, a space elsewhere. CH_FRONT_SPACE
-        ; is 0, so the old `lda #CH_FRONT_SPACE / bne` never branched and every
-        ; cell got the dash (M5b-S3): the compare sets C for 1-7, same bytes.
-        and #$07
+        sec
+        sbc summary_anim
+        and #$1F
         cmp #$01
-        lda #CH_FRONT_DASH
-        bcc @store
         lda #CH_FRONT_SPACE
+        bcc @store
+        lda #CH_FRONT_SPACE | $80
 @store:
-        sta SUMMARY_ANIMATION_ROW,x
-        inx
-        cpx #40
-        bne @cell
+        sta SUMMARY_ANIMATION_ROW + SUMMARY_BAR_COLUMN,x
+        dex
+        bpl @cell
         rts
 
 ; Setech Arcade's record test reads the level-end list at $0B58 (journal §BC).
         .res $0B58 - SUMMARY_MODULE - (* - summary_vectors), $00
 summary_display_list:
-        .byte $F0, $70                  ; reset the hue in the top blank
+        .byte $70, $70
         .byte $42, <SUMMARY_SCREEN, >SUMMARY_SCREEN
-        .byte $20
-        .byte $70                       ; P3: the AI line's row, blank
-        .byte $30
+        .byte $70, $60                  ; P3: the AI line's row, blank (15 lines)
         .byte $44, <SUMMARY_PICTURE, >SUMMARY_PICTURE
         .repeat SUMMARY_PICTURE_ROWS - 1
         .byte $04
         .endrepeat
+        .byte $70                       ; VS65-123 (critic B15): the table 8 lines lower
         .byte $42, <(SUMMARY_SCREEN + 2 * 40), >(SUMMARY_SCREEN + 2 * 40)
         .repeat SUMMARY_ROW_GRADE - SUMMARY_ROW_SCORE - 1
         .byte $02
         .endrepeat
-        .byte $B0                       ; four lines before GRADE
-        .byte $82, $02                  ; GRADE, BEST
+        .byte $90, $10                  ; four lines before GRADE; the band from the third
+        .byte $87                       ; GRADE: ANTIC 7, the 16x14 face; the band's reset
+        .byte $00                       ; a free line between the band and BEST
+        .byte $42, <(SUMMARY_SCREEN + SUMMARY_ROW_BEST * 40), >(SUMMARY_SCREEN + SUMMARY_ROW_BEST * 40)
+        .byte $02                       ; the bar (cleared for the prompt)
 summary_animation_mode:
-        .byte $02                       ; animation, later blank with DLI
-        .byte $42, <SUMMARY_PROMPT_ROW, >SUMMARY_PROMPT_ROW
+        .byte SUMMARY_AIR_LINES         ; 4 lines of air; the prompt's band DLI once ready
+        .byte $00
+        .byte $82                       ; the prompt; the band's reset
         .byte $41, <summary_display_list, >summary_display_list
 
 ; Owner review (2026-10-03): START GAME's list. Its top line sits a row lower,
@@ -1106,20 +1121,17 @@ summary_animation_mode:
 summary_start_display_list:
         .byte $70, $70, $70
         .byte $42, <SUMMARY_SCREEN, >SUMMARY_SCREEN
-        .byte $20
-        .byte $30
+        .byte $60
         .byte $44, <SUMMARY_PICTURE, >SUMMARY_PICTURE
         .repeat SUMMARY_PICTURE_ROWS - 1
         .byte $04
         .endrepeat
-        .byte $30
-        .repeat SUMMARY_ROW_BEST - SUMMARY_ROW_SCORE
-        .byte $70                       ; P3: SCORE ... GRADE, no values yet
-        .endrepeat
+        .byte $70, $70, $70, $70        ; VS65-123 (B9): BEST 32 lines under the ships
         .byte $42, <(SUMMARY_SCREEN + SUMMARY_ROW_BEST * 40), >(SUMMARY_SCREEN + SUMMARY_ROW_BEST * 40)
-        .byte $70                       ; P3: the AI line's row, blank
-        .byte $42, <SUMMARY_ANIMATION_ROW, >SUMMARY_ANIMATION_ROW
-        .byte $02
+        .byte $70
+        .byte $02                       ; the bar
+        .byte $30                       ; 4 lines of air above LOADING
+        .byte $02                       ; LOADING / PRESS FIRE
         .byte $41, <summary_start_display_list, >summary_start_display_list
 summary_display_list_end:
 
@@ -1152,6 +1164,7 @@ summary_level_read:     .byte 0     ; audit-hardening: START GAME reads the leve
 
 .assert summary_vectors = SUMMARY_MODULE, error, "the summary module must start at $0500"
 .assert summary_display_list = $0B58, error, "the level-end display list moved from $0B58 (journal §BC: an outside record test reads it)"
+.assert summary_boss_restore = $09D8, error, "the boss restore's cold entry moved (attract links it)"
 .assert summary_vectors + 6 = SUMMARY_ANIMATE, error, "the animation vector must sit at $0506"
 .assert (summary_display_list & $FC00) = ((summary_display_list_end - 1) & $FC00), error, "the summary display list crosses an ANTIC 1 KiB boundary"
 .assert SUMMARY_PICTURE + 400 <= SUMMARY_SCREEN + $400, error, "the picture leaves the frontend screen RAM"

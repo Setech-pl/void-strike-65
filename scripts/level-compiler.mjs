@@ -95,11 +95,12 @@ export const WAVE_ARRAY_OFFSET = Object.freeze(Object.fromEntries(
 // none outside the reserved blocks, so the block was carved from the one whose
 // consumer is furthest off.
 export const PAYLOAD_OFFSET = Object.freeze({
-  appearance: 0, path: 48, weaponGlyph: 144, hullParams: 162, summary: 184, bossDef: 194,
+  appearance: 0, path: 48, weaponGlyph: 144, hullParams: 162, summary: 184, bossDef: 194, look: 213,
 });
 export const PAYLOAD_BLOCK_BYTES = Object.freeze({
-  appearance: 48, path: 96, weaponGlyph: 18, hullParams: 22, summary: 10, bossDef: 62,
+  appearance: 48, path: 96, weaponGlyph: 18, hullParams: 22, summary: 10, bossDef: 19, look: 43,
 });
+export const LEVEL_LOOK_DEFAULT_HIGHLIGHT = 0x0e;
 export const HEAVY_LOOK_BYTES = 17;
 export const HEAVY_LOOK_OFFSET = PAYLOAD_OFFSET.hullParams;
 export const LIGHT_HP_OFFSET = HEAVY_LOOK_OFFSET + HEAVY_LOOK_BYTES;
@@ -882,6 +883,24 @@ function compileBossDef(source, context, bossId) {
   return block;
 }
 
+// The look block takes the former boss_def tail. Byte zero encodes COLPF0
+// relative to the default so pre-existing level images still read as white.
+function compileLevelLook(look, context) {
+  const block = Buffer.alloc(PAYLOAD_BLOCK_BYTES.look);
+  if (look === undefined) return block;
+  if (typeof look !== "object" || look === null || Array.isArray(look)) {
+    fail(context, null, "look must be an object");
+  }
+  for (const field of Object.keys(look)) {
+    if (field !== "highlight") fail(context, null, `unknown look field ${field}`);
+  }
+  if (look.highlight !== undefined) {
+    block[0] = requireInteger(context, null, "look.highlight", look.highlight, 0, 255) ^
+      LEVEL_LOOK_DEFAULT_HIGHLIGHT;
+  }
+  return block;
+}
+
 // M5a-S2: the summary block. Every pair is ordered so each tier is reachable:
 // the second accuracy tier at or above the first, the second time limit and
 // lives bound at or below the first.
@@ -1316,11 +1335,10 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
     core[WAVE_ARRAY_OFFSET.memberOffset + index] = wave.escortOffset;
   }
 
-  // Step 5 fills the appearances and the weapon looks; the path and
-  // hull_params blocks stay zero until steps 6 and 4.8a. M5b-S3 fills boss_def.
   const payload = payloadPage.page;
   paths.copy(payload,PAYLOAD_OFFSET.path);
   compileBossDef(source, context, bossId).copy(payload, PAYLOAD_OFFSET.bossDef);
+  compileLevelLook(source.look, context).copy(payload, PAYLOAD_OFFSET.look);
 
   const timeline=waveTimeline(sectors,waves,payload.subarray(PAYLOAD_OFFSET.path,PAYLOAD_OFFSET.path+96),hullAsset);
   for(const expansion of chainExpansions) for(const difficulty of timeline[expansion.sector-1].difficulties)
@@ -1432,6 +1450,9 @@ export function renderLevelDefCa65Include() {
   lines.push(`LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR = $${(LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET + 16).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_PAYLOAD_BOSS_DEF = ` +
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.bossDef).toString(16).toUpperCase()}`);
+  lines.push(`LEVEL_PAYLOAD_LOOK_HIGHLIGHT = ` +
+    `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.look).toString(16).toUpperCase()}`);
+  lines.push(`LEVEL_LOOK_DEFAULT_HIGHLIGHT = $${LEVEL_LOOK_DEFAULT_HIGHLIGHT.toString(16).toUpperCase()}`);
   lines.push(`BOSS_DEF_LASER_DAMAGE = ${BOSS_DEF_LASER_DAMAGE_OFFSET}`);
   lines.push(`BOSS_DEF_LASER_WARNING = ${BOSS_DEF_LASER_WARNING_OFFSET}`);
   lines.push(`BOSS_DEF_LASER_RELOAD = ${BOSS_DEF_LASER_RELOAD_OFFSET}`);

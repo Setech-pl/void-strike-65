@@ -934,6 +934,22 @@ boss_enter_read:
     jmp BOSS_ENTRY_COLD
 @failed:
     jmp pin_sector_reader_failure_screen
+
+; VS65-106: start_gameplay -> director_init enters here once per gameplay
+; start, with DMA and NMIs off, after the level image has loaded. Boss band A
+; overwrites this code, but the boss entry clears the level buffer's magic
+; (BOSS_ENTRY_LEVEL_BUFFER_MAGIC), so the next start always reads a fresh
+; image. look[0] is stored XOR the default, so an all-zero block is white.
+; 17 B, 31 cycles (18 before: the region hue's lda/sta/jmp).
+.export level_look_hook
+level_look_hook:
+    lda LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR
+    sta gameplay_dli_colpf3_load+1
+    lda LEVEL_PAYLOAD_LOOK_HIGHLIGHT
+    eor #LEVEL_LOOK_DEFAULT_HIGHLIGHT
+    sta gameplay_dli_colpf0_load+1
+    jmp DIRECTOR_C_INIT
+.assert level_look_hook = LEVEL_LOOK_HOOK, lderror, "level look hook moved in hole B"
 light_level_b_end:
 .assert light_level_b_end <= LIFE_LEVEL_B_END, lderror, "LIGHT_LEVEL_B reaches the level image's core page"
 

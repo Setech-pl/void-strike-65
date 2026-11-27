@@ -3806,6 +3806,7 @@ gameplay_dli_sync_gameplay = *
 
     lda #>CHARSET
     sta CHBASE
+gameplay_dli_colpf0_load = *          ; operand patched by level_look_hook
     lda #GAMEPLAY_COLPF0
     sta COLPF0
 ; An equate, not a label: a column-zero label inside gameplay_dli would fence
@@ -3817,7 +3818,7 @@ gameplay_dli_allied_colpf1_load = *    ; operand patched per level by publish_le
     lda #GAMEPLAY_COLPF2
     sta COLPF2
 ; Critic round 0 row 9 (owner decision 2026-11-22): the region's hue, patched
-; once per gameplay start by director_init (DIRECTOR_ABI) from the level's
+; once per gameplay start by level_look_hook from the level's
 ; heavy-look colour byte. An equate, as above.
 gameplay_dli_colpf3_load = *
     lda #GAMEPLAY_COLPF3
@@ -3848,7 +3849,8 @@ profile_gameplay_dli_hud_end = *
     rti
 
 .export profile_gameplay_dli_end, profile_gameplay_dli_hud_end
-.export gameplay_dli_allied_colpf1_load, gameplay_dli_colpf3_load
+.export gameplay_dli_allied_colpf1_load, gameplay_dli_colpf0_load, gameplay_dli_colpf3_load
+.assert GAMEPLAY_COLPF0 = LEVEL_LOOK_DEFAULT_HIGHLIGHT, error, "the level look default must match the gameplay DLI's COLPF0"
 .assert gameplay_dli_colpf3_load+1 = GAMEPLAY_DLI_COLPF3_OPERAND, lderror, "the gameplay DLI's COLPF3 operand moved: set GAMEPLAY_DLI_COLPF3_OPERAND in src/hybrid/c-asm-abi.s to its new address"
 ; M5b-S3: the boss DLI's third phase continues into the HUD restore (M6
 ; stage 1b: after its own WSYNC, at gameplay_dli_hud).

@@ -128,7 +128,7 @@ test("the gameplay DLI's instructions are the pinned ones (comments aside)", () 
     // list's first byte (the lists' header is shared; it was byte three).
     "inc PHYSICAL_PAL_FRAME_ID", "lda PLAYFIELD_ACTIVE_DLIST_LO", "clc", "adc #$00", "sta DLISTL",
     "gameplay_dli_sync_gameplay = *", "sta WSYNC",
-    "lda #>CHARSET", "sta CHBASE", "lda #GAMEPLAY_COLPF0", "sta COLPF0",
+    "lda #>CHARSET", "sta CHBASE", "gameplay_dli_colpf0_load = *", "lda #GAMEPLAY_COLPF0", "sta COLPF0",
     "gameplay_dli_allied_colpf1_load = *", "lda #GAMEPLAY_COLPF1", "sta COLPF1",
     "lda #GAMEPLAY_COLPF2", "sta COLPF2", "gameplay_dli_colpf3_load = *", "lda #GAMEPLAY_COLPF3", "sta COLPF3", // VS65-53: critic row 9 (owner 2026-11-22), the region hue's operand label
     "inc gameplay_dli_phase", "pla", "profile_gameplay_dli_end = *", "rti", ".byte $EA",

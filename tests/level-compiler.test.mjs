@@ -40,9 +40,13 @@ import {
   LEVEL_PAYLOAD_ADDRESS,
   LEVEL_PAYLOAD_BYTES,
   LEVEL_PAYLOAD_OFFSET,
+  BOSS_DEF_GUN_MASK_OFFSET,
+  BOSS_DEF_LASER_RELOAD_OFFSET,
   LevelValidationError,
   MAX_SECTORS,
   MAX_WAVES,
+  PAYLOAD_BLOCK_BYTES,
+  PAYLOAD_OFFSET,
   SECTOR_ARRAY_OFFSET,
   WAVE_ARRAY_OFFSET,
   applyCampaignLevel,
@@ -98,6 +102,44 @@ function rejection(source) {
   }
   assert.fail("the compiler accepted a level it must reject");
 }
+
+test("level look encodes COLPF0 in the former boss definition tail", () => {
+  const original = compile(baseSource()).payload;
+  const white = compile(baseSource({ look: { highlight: 14 } })).payload;
+  assert.deepEqual(white, original);
+
+  const tinted = compile(baseSource({ look: { highlight: 156 } })).payload;
+  const expected = Buffer.from(original);
+  expected[213] = 156 ^ 14;
+  assert.equal(PAYLOAD_OFFSET.look, 213);
+  assert.deepEqual(tinted, expected);
+
+  const black = compile(baseSource({ look: { highlight: 0 } })).payload;
+  assert.equal(black[213], 14);
+  for (const look of [null, [], { highlight: null }, { highlight: -1 },
+    { highlight: 256 }, { highlight: 14.5 }, { highlights: 156 }]) {
+    assert.match(rejection(baseSource({ look })), /look/);
+  }
+});
+
+// VS65-125: the look block is boss_def's former tail. The boss reads only the
+// first 19 bytes (the last field is the gun mask's high byte), the look block
+// runs to the end of the payload page, and every campaign level ships an
+// all-zero look, so each level's look is today's (COLPF0 = $0E).
+test("level look block: boss_def keeps its 19 read bytes, every campaign look is zero", () => {
+  assert.equal(PAYLOAD_BLOCK_BYTES.bossDef, 19);
+  assert.equal(BOSS_DEF_GUN_MASK_OFFSET + 2, PAYLOAD_BLOCK_BYTES.bossDef);
+  assert.ok(BOSS_DEF_LASER_RELOAD_OFFSET + 6 <= BOSS_DEF_GUN_MASK_OFFSET);
+  assert.equal(PAYLOAD_OFFSET.bossDef + PAYLOAD_BLOCK_BYTES.bossDef, PAYLOAD_OFFSET.look);
+  assert.equal(PAYLOAD_OFFSET.look + PAYLOAD_BLOCK_BYTES.look, 256);
+  const payloadOffset = manifest.levelDef.payloadImageOffset;
+  for (let id = 1; id <= 12; id += 1) {
+    const image = read(`build/level-${id}.bin`);
+    const look = image.subarray(payloadOffset + PAYLOAD_OFFSET.look, payloadOffset + 256);
+    assert.equal(look.length, PAYLOAD_BLOCK_BYTES.look);
+    assert.ok(look.every((byte) => byte === 0), `level ${id}'s look block is not all zero`);
+  }
+});
 
 test('M3-H encodes Raider kind in bit 5 and holds in existing motion bytes, without changing level-1 flags',()=>{
   const s=baseSource();const sector=s.sectors[0];

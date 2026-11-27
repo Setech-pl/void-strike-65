@@ -1186,6 +1186,10 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["FIGHTER_PROJECTILE_INTERCEPTOR", "hostile owner bits"],
   ["FIGHTER_PROJECTILE_INTERCEPTOR_EMITTER_MASK", "leader-slot attribution mask"],
   ["FIGHTER_PROJECTILE_WEAPON_CLASS_SHIFT", "weapon_class shift above the owner bits"],
+  // VS65-106/125: the gameplay DLI's COLPF0 and COLPF3 loads, whose operands
+  // level_look_hook (hole B) patches at every gameplay start.
+  ["gameplay_dli_colpf0_load", "level look hook: COLPF0 immediate at +1"],
+  ["gameplay_dli_colpf3_load", "level look hook: COLPF3 immediate at +1"],
 ]);
 
 // The kernel's five entry points, in the frozen order of its vector table. Each
@@ -2007,8 +2011,11 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     // is its own label.
     ["LIGHT_PAIR_KEY", "light_pair_key"],
     ["NEAR_STAR_PIXEL_OPERAND", "near_star_pixel_operand_abi"],
-    // Critic round 0 row 9: the gameplay DLI's COLPF3 immediate, which
-    // director_init patches with the region's hue; src/main.s asserts it.
+    // Level look startup ABI (VS65-106/125): the hook's C target, and the
+    // hook's pinned entry, which the Light kernel asserts. The DLI operands
+    // it patches reach the kernel from main (LIGHT_KERNEL_MAIN_SYMBOLS).
+    ["DIRECTOR_C_INIT", "_director_c_init"],
+    ["LEVEL_LOOK_HOOK", "level_look_hook_abi"],
     ["GAMEPLAY_DLI_COLPF3_OPERAND", "gameplay_dli_colpf3_operand_abi"],
     // The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9):
     // the routine the claim calls, which src/main.s asserts is its own label.
@@ -2928,7 +2935,7 @@ async function build() {
     const tailLabels = parseViceLabels(module.labels.toString("utf8"));
     const areaStart = tailLabels.get("__LIFE_LEVEL_RAM_START__");
     // Hole A: LIFE, then the kernel's light_hit_landed; hole B: LIFE's
-    // fighter-only half, then the boss entry's region read.
+    // fighter-only half, then the boss entry's region read and level look hook.
     return [["A", 0xa817, 0xa880, ["LIFE_LEVEL_A", "LIGHT_LEVEL_A"]],
       ["B", 0xa998, 0xaa00, ["LIFE_LEVEL_B", "LIGHT_LEVEL_B"]]].map(([name, address, end, segments]) => {
       const first = tailLabels.get(`__${segments[0]}_RUN__`);
@@ -4609,9 +4616,9 @@ ${proc}`);
   }
   writeFile(path.join(buildDirectory, "boss.bin"), bossImage);
   writeFile(path.join(buildDirectory, "boss.lbl"), bossLinked.outputs[`${bossBase}.lbl`]);
-  // VS65-37 (VS65-33's placement rule): hole B holds fighter-only code (life_pick,
-  // life_enter, boss_enter_read) and every boss's band A lands over it, so no
-  // boss-side link may resolve a symbol into it.
+  // VS65-37 (VS65-33's placement rule): hole B holds fighter-only code
+  // (life_pick, life_enter, boss_enter_read, level_look_hook). Every boss's
+  // band A lands over it, so no boss-side link may resolve a symbol into it.
   const holeB = levelTails.find((tail) => tail.name === "B");
   for (const [file, text] of [["boss.lbl", Buffer.from(bossLinked.outputs[`${bossBase}.lbl`])],
     ...["boss-death.lbl", "boss-death-boot.lbl"].map((name) =>

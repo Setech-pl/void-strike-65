@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-26 (VS65-107 per-level hull greebles on `gfx/vs65-107-hull-greebles-per-level`, over `94086f0`)
+Last update: 2026-11-27 (VS65-111 integration 8 on `feat/m8-integration-8`, over integration 7 `94086f0`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -32,6 +32,28 @@ and L10/L12 no longer share a capital screen; hostile islands of those levels
 carry them too. 0 cycles, 0 bytes: images 2,048, 212 sectors, every slot
 unchanged; only integrity sums moved. The allied hull stays global. Not
 smoked: **NEXT TASK: owner smoke of L3, L6, L9, L12 capital runs.**
+
+### HUD, ship and capsule (VS65-124, critic round 6) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-124-hud-ship-shots` over `94086f0`. Not smoked; only the
+owner records smoke acceptance.
+
+- **HUD.** The weapon-booster cell (code 7) is a hollow 6x5 box on the
+  letters' baseline instead of a 2x7 bar ("BIIII"); the Shield link (code 8)
+  starts one pixel in, so `B` stands alone; the VOID LANCE diamonds end on
+  the baseline. HULL keeps its last plate while any hull is left (first
+  threshold 3 -> 1). The plate stays white: ANTIC 2 has one colour per line,
+  and a red plate needs PMG or DLI code (not built).
+- **Ship.** `player_shape` is a delta (needle nose, two nozzles, canopy glint
+  and right-wing panel cut). Hit box, collision rows and the PMG union are
+  unchanged; the L2 island test reads `player_island_mask` (the old rows, in
+  the dead P3 plume's bytes). No bank frames.
+- **Rapid Fire capsule.** A window with a 2x4 core instead of the O-like
+  slot; still gold, still the square silhouette.
+- **Gates.** 101 + 111 = 212 sectors and every slot unchanged; packed initial
+  content 12,884 -> 12,894 B, director record 351 -> 357 B (3 sectors). All
+  five PAL peaks and the L10 boss stress equal to base; replays identical in
+  every gameplay column. **NEXT TASK: owner smoke on the VS65-124 ATRs.**
 
 ### Integration 6 and Citadel beam A (VS65-79, VS65-90) — OWNER-SMOKE CANDIDATE
 

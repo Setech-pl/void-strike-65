@@ -654,10 +654,11 @@ lance_reticle:
     rts
 
 ; The meter's glyphs (codes 59 full, 60 hollow; the first row blank, as every
-; HUD glyph's since journal §BL 1).
+; HUD glyph's since journal §BL 1). VS65-124 (critic round 6 B11): rows 2-7,
+; so the diamonds end on the letters' baseline (row 7), as `T` does.
 lance_meter_glyphs:
-    .byte $00, $18, $3C, $7E, $7E, $3C, $18, $00
-    .byte $00, $18, $24, $42, $42, $24, $18, $00
+    .byte $00, $00, $18, $3C, $7E, $7E, $3C, $18
+    .byte $00, $00, $18, $24, $42, $42, $24, $18
 .assert LANCE_METER_HOLLOW = LANCE_METER_FULL + 1, error, "the meter's glyphs are one pair"
 ; The explosion: TORPEDO_BLAST_FRAMES frames at the impact - its first
 ; TORPEDO_BLAST_INTO rows the module's last lines (lance_top), the rest under

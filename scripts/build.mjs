@@ -3232,7 +3232,7 @@ ${proc}`);
     map:directorModule.map, listing:Buffer.concat([directorModule.abiListing,directorModule.listing,directorModule.lifecycleListing])};
   for (const [ext,data] of [["bin",contentModule.raw],["map",contentModule.map],["lbl",contentModule.labels],["lst",contentModule.listing]])
     writeFile(path.join(buildDirectory,`content-module.${ext}`),data);
-  const l2MainNames=["game_state","player_shape","CHARSET","PLAYER_VISIBLE_WIDTH_HPOS","profile_after_player","corridor_phase","HULL_DRAW_ROW_LO","CORRIDOR_PHASE_HI","draw_hull_row","DIFFICULTY_SETTING","CAPITAL_SECTOR_STATE","player_x","player_y","visible_hull_sector_row","apply_broadside_player_damage","dst_ptr","PREPARED_HULL_ROW","GAMEPLAY_DIVIDER_SCREEN","integration_update_enemy","allied_collision_boundaries",
+  const l2MainNames=["game_state","player_island_mask","CHARSET","PLAYER_VISIBLE_WIDTH_HPOS","profile_after_player","corridor_phase","HULL_DRAW_ROW_LO","CORRIDOR_PHASE_HI","draw_hull_row","DIFFICULTY_SETTING","CAPITAL_SECTOR_STATE","player_x","player_y","visible_hull_sector_row","apply_broadside_player_damage","dst_ptr","PREPARED_HULL_ROW","GAMEPLAY_DIVIDER_SCREEN","integration_update_enemy","allied_collision_boundaries",
     "BROADSIDE_SCREEN_TOP","PLAYER_COLLISION_LAST_ROW","PLAYER_COLLISION_WIDTH","CAPITAL_HULL_GLYPH_BASE",
     "CAPITAL_HULL_ENEMY_SURFACE_BASE","CAPITAL_HULL_SECTOR_MODULE_COUNT","CORRIDOR_LEFT_HPOS","CORRIDOR_RIGHT_HPOS"];
   const l2MainInclude=l2MainNames.map(name=>{

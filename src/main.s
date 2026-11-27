@@ -4410,7 +4410,7 @@ interceptor_projectile_hits_player:
     sbc player_x
     ; Every hostile shot meets the ship as it is drawn (feat/boss-order-scale,
     ; the owner's decision of 2026-10-16): P0 double-width, its hull's widest
-    ; rows (5-8 of player_shape) set all eight bits, so x .. x + 15. The legacy
+    ; rows (9-12 of player_shape since VS65-124) set all eight bits, so x .. x + 15. The legacy
     ; 8 left the right half of the ship untouchable.
     cmp #PLAYER_VISIBLE_WIDTH_HPOS
     bcc @hit
@@ -7510,8 +7510,11 @@ silence_audio:
 hud_ascii_former_place:
     .res 26                      ; M6 stage 1b: hud_ascii moved into CODE's inert tail; RODATA keeps its addresses
 
+; VS65-124 (critic round 6 B12): the Shield cell, code 8 - the two rails and
+; the cross-braces one pixel right of the cell's left edge, so `B` stands
+; alone and the four cells read as four ladder links.
 hud_shield_booster_glyph:
-    .byte $00,$C3,$DB,$FF,$DB,$DB,$FF,$C3     ; M6 stage 1b: the HUD's first row blank
+    .byte $00,$63,$6B,$7F,$6B,$6B,$7F,$63     ; M6 stage 1b: the HUD's first row blank
 hud_shield_booster_glyph_end:
 
 frontend_screen_data:
@@ -7530,7 +7533,37 @@ shared_fighter_explosion_core_masks:
 
 .segment "RODATA"
 
+; VS65-124 (critic round 6 #10): a delta - a needle nose four lines long,
+; the hull widening a column every two or three lines to the full eight at row
+; 9, the wingtips trailing to row 12 and two exhaust nozzles under the body in
+; place of the splayed legs; a canopy glint left of the spine and a panel cut
+; on the right wing break the symmetry. The drawn columns still span all eight
+; bits (rows 9-12), so the hit box x .. x + 15, rows 0-14, is unchanged; the
+; island test reads player_island_mask, the old rows.
 player_shape:
+    .byte %00011000
+    .byte %00011000
+    .byte %00011000
+    .byte %00011000
+    .byte %00111100
+    .byte %00101100
+    .byte %00111100
+    .byte %01111110
+    .byte %01111110
+    .byte %11111111
+    .byte %11011011
+    .byte %11111101
+    .byte %10111101
+    .byte %00100100
+    .byte %00100100
+    .byte %00000000
+
+; VS65-124 (critic round 6 #10): the L2 island test's mask - the ship's
+; collision rows 0-14 as drawn before the redraw - so the island contact, the
+; only per-pixel test of the ship, stays bit-exact. It takes the bytes of the
+; former player_engine_shape, a P3 plume no code drew since the ship
+; publishes PLAYER0 alone (docs/plans/pickup-colour.md §7 items 2-3).
+player_island_mask:
     .byte %00011000
     .byte %00011000
     .byte %00011000
@@ -7546,22 +7579,9 @@ player_shape:
     .byte %01100110
     .byte %01000010
     .byte %01000010
-    .byte %00000000
-
-player_engine_shape:
-    .byte $00,$00,$00,$00
-    .byte %00011000
-    .byte %00011000
-    .byte %00100100
-    .byte %00011000
-    .byte %00011000
-    .byte %00011000
-    .byte %00100100
-    .byte %00100100
-    .byte %00100100
-    .byte %01000010
-    .byte %01000010
     .byte $00
+player_island_mask_end:
+.assert player_island_mask_end - player_island_mask = PLAYER_H, error, "the island mask keeps the ship's sixteen rows"
 
 .segment "ENTITY_CODE"
 
@@ -7917,9 +7937,12 @@ charset_data:
     .byte $AA,$82,$92,$82,$82,$92,$82,$AA
     .byte $82,$28,$28,$82,$82,$28,$28,$82
     .byte $00,$00,$00,$00,$3C,$7E,$FF,$7E   ; M6 stage 1b: the HUD's first row blank
-    ; 6-8: structural tiles; glyph 7 becomes the tall narrow BOOST cell in HUD
+    ; 6-8: structural tiles; glyph 7 becomes the BOOST cell in HUD. VS65-124
+    ; (critic round 6 #8): a hollow 6x5 box on the letters' baseline (rows
+    ; 3-7) in place of the 2x7 bar, so `B` and its cells stop reading "BIIII".
+    ; Only the HUD shows code 7 (copy_hud_charset; no screen writes it).
     .byte $AA,$82,$82,$82,$82,$82,$82,$AA
-    .byte $30,$30,$30,$30,$30,$30,$30,$30
+    .byte $00,$00,$00,$7E,$42,$42,$42,$7E
     .byte $AA,$A8,$A8,$AA,$AA,$8A,$8A,$AA
     ; 9: HUD separator
     .byte $00,$00,$00,$00,$00,$00,$00,$AA
@@ -11880,7 +11903,7 @@ hud_booster_label:
     .byte CH_HUD_A+1                     ; M6 stage 1b: "B" (it was "BOOST ")
     .res 5                               ; unused since then; the following addresses kept
 hud_hull_segment_thresholds:
-    .byte 3,5,8,10
+    .byte 1,5,8,10                       ; VS65-124 (critic #9): the last plate stays while any hull is left
 layout_d_publish_glue:
     ldy #$00
 @copy:

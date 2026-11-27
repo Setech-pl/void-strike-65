@@ -991,7 +991,9 @@ export function readGameGraphicsSource(
     constants,
     hud: extractLabeledData(source, "hud_ascii", constants),
     playerShape: extractLabeledData(source, "player_shape", constants),
-    playerEngineShape: extractLabeledData(source, "player_engine_shape", constants),
+    // VS65-124: the ship publishes PLAYER0 alone; the former P3 plume's bytes
+    // are the L2 island mask now (player_island_mask), so P3 draws nothing.
+    playerEngineShape: new Uint8Array(16),
     enemyRoster,
     fighterWeapons,
     starfield,

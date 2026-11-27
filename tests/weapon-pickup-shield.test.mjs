@@ -167,7 +167,9 @@ test("Shield HUD uses exact 226 151 76 thresholds and a continuous distinct glyp
   assert.deepEqual(boundary(76).hudSegments, [8, 8, 0, 0]);
   assert.deepEqual(boundary(75).hudSegments, [8, 0, 0, 0]);
   // RE-PINNED M6 stage 1b (journal §BK 1): the HUD's separator is the glyph's first row.
-  assert.deepEqual(shield.shieldGlyph, [0x00, 0xc3, 0xdb, 0xff, 0xdb, 0xdb, 0xff, 0xc3]);
+  // RE-PINNED VS65-124 (critic round 6 B12): one pixel right, so `B` stands alone;
+  // the four cells are four ladder links with a 1-pixel gap between them.
+  assert.deepEqual(shield.shieldGlyph, [0x00, 0x63, 0x6b, 0x7f, 0x6b, 0x6b, 0x7f, 0x63]);
 });
 
 test("critical Shield segment has both 8-frame blink phases", () => {

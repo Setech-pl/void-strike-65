@@ -265,8 +265,9 @@ Exactly one footprint may be visible for each active logical slot; the image
 must not hold for several frames and then jump by eight scanlines.
 
 Because the mark is a single PMG colour, pickup **type** is communicated by
-**silhouette**, not by casing colour or a letter symbol: Rapid Fire is a capsule
-with a vertical slot, Spread Shot a boxier casing carrying a three-shot fan, and
+**silhouette**, not by casing colour or a letter symbol: Rapid Fire is a square
+capsule with a window and a 2x4-clock core in it (VS65-124: the plain vertical
+slot read as a letter O), Spread Shot a boxier casing carrying a three-shot fan, and
 Shield a crest tapering to a point. These are the original capsule shapes from
 `assets/graphics/entity-effects.json` reduced to one bit per colour clock; the
 original also distinguished types by colour, which a one-register mark cannot

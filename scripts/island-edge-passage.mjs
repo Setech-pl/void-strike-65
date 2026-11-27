@@ -10,7 +10,7 @@ export function passage(output='docs/diagnostics/island-edge/passage.json'){
  const set=(n,v)=>m[at(n)]=v;const coord=r=>{set('corridor_phase',r&255);set('CORRIDOR_PHASE_HI',r>>>8);};
  const run=n=>{const c=new Nmos6502(m);c.push(127);c.push(254);c.pc=at(n);for(let i=0;c.pc!==32767;i++){assert.ok(i<20000,n);c.step();}};
  run('copy_charset');run('publish_level_hull_style');
- const shape=[...m.slice(at('player_shape'),at('player_shape')+15)],records=[];
+ const shape=[...m.slice(at('player_island_mask'),at('player_island_mask')+15)],records=[];
  for(const length of [480,960]){
   const s=JSON.parse(fs.readFileSync(levelSourcePath(1)));s.hull={rows:length,turrets:3};const level=compileLevel(s,{hullAsset:defaultHullAsset()});
   m.set(level.pages.geometry,0xac00);m.set(level.pages.islands,0xad00);m[0x80f6]=1;run('l2_enter');

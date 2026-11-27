@@ -18,7 +18,7 @@ export function sweep({build='build',output='docs/diagnostics/capital-slalom/con
  const set=(n,v)=>m[at(n)]=v;
  const coord=r=>{set('corridor_phase',r&255);set('CORRIDOR_PHASE_HI',r>>8);};
  m[0x80f6]=1;run('l2_enter');run('copy_charset');run('publish_level_hull_style');
- const shape=[...m.slice(at('player_shape'),at('player_shape')+15)];
+ const shape=[...m.slice(at('player_island_mask'),at('player_island_mask')+15)];
  if(!shape.some(Boolean))throw Error('Missing sprite');
  const groups=new Map();let total=0,mismatches=0,falseNegative=0,falsePositive=0,maxCpu=0,minPositive=Infinity;
  const examples=[];

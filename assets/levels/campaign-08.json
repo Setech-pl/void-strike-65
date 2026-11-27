@@ -18,14 +18,14 @@
   "boss": 1,
   "pickupPolicy": 3,
   "summary": {
-    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, time tiers 1.15x / 0.85x the measured PILOT boss fight (docs/boss-curve.json, the section AH seconds), 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, VS65-143 time tiers on the native summary clock: median and fastest round-2 reference times, with the faster limit one second below the median if the two times tie, 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
     "accuracyPercent": [
       25,
       50
     ],
     "timeSeconds": [
-      141,
-      105
+      57,
+      45
     ],
     "livesLost": [
       1,

@@ -242,3 +242,13 @@ lives held at 3), base `f328f32` -> VS65-134, ROOKIE / PILOT / ACE:
   needs more than Light contact relief.
 - All deaths per campaign 66 / 87 / 95 -> 48 / 74 / 83.
 
+## Integration 9 boss curve retune (VS65-137, 2026-11-27)
+
+The fresh 216-replay curve places all 36 cells within their ±10% bands.
+L3 Siege Spine ACE reaches the lower bound at 81.9 s with the tier-1
+effective HP step 1.25 → 1. L10 Void Citadel PILOT reload 225 → 180
+raises its boss hits to 6.9/min against L9's 5.5/min. L11 Siege Spine
+PILOT reaches 141.6 s against a target of 128.8 s with HP 1 → 1.25,
+warning 32 → 40 and reload 150 → 225 frames. Its warning now equals
+ROOKIE's 40 frames. L1 and L10 ROOKIE remain at +9.7% and −9.8%
+respectively. Owner smoke is pending.

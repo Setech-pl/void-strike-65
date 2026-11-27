@@ -191,6 +191,11 @@ colour, and capital armour uses the fixed glyph range 59-89. H4.1 debris remains
 110-117, with four asymmetric white/steel silhouettes. Fighter and capital
 explosions retain exactly six phases and their existing timing.
 
+Heavy kills use the staggered character effect pool. The four fragments start
+with the hot core glyph for four gameplay ticks, then switch to their smaller
+fragment shapes and sparks. The hot glyph uses the active `COLPF3` accent and
+the `COLPF0` centre colour.
+
 The accepted H4.2 C INDUSTRIAL capital set keeps CLEAN's stable mass plates but
 adds bounded construction detail: horizontal allied ribs, service seams and
 hatches, plus deeper enemy channels and apertures. Detail must form connected

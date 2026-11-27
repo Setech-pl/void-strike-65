@@ -30,7 +30,7 @@ const interceptor = enemies.implemented.find(({ id }) => id === "INTERCEPTOR");
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const streams = Object.freeze({
-  debris: [entities.glyphs, "353e2250550066b1297067b9f31bdc4e40a9da247a7efca929c7aade932c9355"],
+  debris: [entities.glyphs, "c35c4dc827a2d78294bf35a3cb29b627d85c575a86adf39479419756caa6b9fc"], // VS65-105: both truss-fragment phases use the jagged wreckage silhouette.
   player_fighterBody: [graphics.playerShape, "37c71b5a9665c6903a340bcb4ad6311ccb67816042f6adb17301c7815d5a56cd"],
   player_fighterEngine: [graphics.playerEngineShape, "26a5d7d4ba9160cf990bb447624e967ffbc25d0886033975f7d8ee1f32b8ad2b"],
   interceptorBody: [interceptor.bodyRows, "4e279527cc4ced23b1448dfb113f519d104face22c32ceebc02065b13eb027b7"],

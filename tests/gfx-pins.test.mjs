@@ -41,7 +41,7 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 const ART = Object.freeze({
   "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
   "capital-hulls.inc": "a37fd98dc2c69fb6850275b133ab6d64739fac6a84fe6a51c3c397045a6b0ddb", // VS65-58: larger warning spans and closer engine phase luminances.
-  "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
+  "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
   "fighter-weapons.inc": "23466d6eceeb3ae9af7b214db61f927f42c43d9a1a62f44e25818a944c050528", // VS65-83: three redrawn player death phases and a narrower white core.

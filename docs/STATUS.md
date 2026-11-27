@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-27 (VS65-111 integration 8 on `feat/m8-integration-8`, over integration 7 `94086f0`)
+Last update: 2026-11-27 (VS65-132 per-level palettes on `gfx/vs65-132-level-palettes`, over integration 8 `f328f32`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,22 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Per-level palettes (VS65-132) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-132-level-palettes` over integration 8 (`f328f32`). The
+owner's palette table of 2026-11-26 as level data: every `campaign-NN.json`
+sets `look.highlight` (COLPF0, the VS65-125 hook) and the new `look.steel`
+(COLPF1, stamped into the hull block byte `publish_level_hull_style` already
+publishes); level 7's sky is steel (PF1). COLBK was already `$00`. Not set:
+the table's PF2 stars on L1/L4/L10 (identical to the player's mint `$AE`
+shots) and PF3 stars on L2/L6/L9/L12 (need the hostile bit on the star code:
+over hole B and the full Light record) - owner decisions, see
+`docs/level-authoring.md` "Per-level palettes". The boss bands keep their
+bosses' own palettes. 0 runtime bytes, 0 cycles: 212 sectors and every slot
+at base, all gate replays identical to base except the `colpf0`/`colpf1`
+columns, boss curve identical (input hash only). **NEXT TASK: owner smoke of
+the VS65-132 ATRs.**
 
 ### Integration 8 (VS65-111) — OWNER-SMOKE CANDIDATE
 

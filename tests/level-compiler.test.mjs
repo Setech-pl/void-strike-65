@@ -123,10 +123,11 @@ test("level look encodes COLPF0 in the former boss definition tail", () => {
 });
 
 // VS65-125: the look block is boss_def's former tail. The boss reads only the
-// first 19 bytes (the last field is the gun mask's high byte), the look block
-// runs to the end of the payload page, and every campaign level ships an
-// all-zero look, so each level's look is today's (COLPF0 = $0E).
-test("level look block: boss_def keeps its 19 read bytes, every campaign look is zero", () => {
+// first 19 bytes (the last field is the gun mask's high byte) and the look block
+// runs to the end of the payload page. VS65-132 (owner palette table of
+// 2026-11-26): each campaign level's look[0] is its look.highlight XOR $0E,
+// and the reserved bytes 1-42 stay zero.
+test("level look block: boss_def keeps its 19 read bytes, each campaign look is its highlight", () => {
   assert.equal(PAYLOAD_BLOCK_BYTES.bossDef, 19);
   assert.equal(BOSS_DEF_GUN_MASK_OFFSET + 2, PAYLOAD_BLOCK_BYTES.bossDef);
   assert.ok(BOSS_DEF_LASER_RELOAD_OFFSET + 6 <= BOSS_DEF_GUN_MASK_OFFSET);
@@ -137,8 +138,20 @@ test("level look block: boss_def keeps its 19 read bytes, every campaign look is
     const image = read(`build/level-${id}.bin`);
     const look = image.subarray(payloadOffset + PAYLOAD_OFFSET.look, payloadOffset + 256);
     assert.equal(look.length, PAYLOAD_BLOCK_BYTES.look);
-    assert.ok(look.every((byte) => byte === 0), `level ${id}'s look block is not all zero`);
+    const source = JSON.parse(readText(`assets/levels/campaign-${String(id).padStart(2, "0")}.json`));
+    assert.equal(look[0], (source.look?.highlight ?? 0x0e) ^ 0x0e, `level ${id}'s look[0] is not its highlight`);
+    assert.ok(look.subarray(1).every((byte) => byte === 0), `level ${id}'s reserved look bytes are not zero`);
   }
+});
+
+// VS65-132: look.steel is the level's allied steel; it is not stored in the
+// look block (the build stamps it into the hull block) and keeps hue 8.
+test("level look: steel is accepted at hue 8, leaves the look block alone and is refused at another hue", () => {
+  const plain = compile(baseSource()).payload;
+  const steeled = compile(baseSource({ look: { steel: 0x8a } })).payload;
+  assert.deepEqual(steeled, plain);
+  assert.match(rejection(baseSource({ look: { steel: 0x9a } })), /hue 8/);
+  assert.match(rejection(baseSource({ look: { steel: 256 } })), /look\.steel/);
 });
 
 test('M3-H encodes Raider kind in bit 5 and holds in existing motion bytes, without changing level-1 flags',()=>{
@@ -568,6 +581,10 @@ test("the pages the plan marks unchanged are byte-identical to the image that sh
       shipped[index] = ((index * 7) + (shipped[3] * 0x1d) + 0x5a) & 0xff;
     }
   }
+  // VS65-132: the hull block's byte 2 is the level's allied steel, level data
+  // since hull-set v1 §13 (owner table of 2026-11-26: level 1 $86); the image
+  // it shipped in carried $88, which is put back here the same way.
+  shipped[manifest.capitalHulls.levelBlock.imageOffset + 2] = 0x88;
   const unchanged = Buffer.concat([
     shipped.subarray(0, 4), shipped.subarray(7, 1024)]);
   assert.equal(crypto.createHash("sha256").update(unchanged).digest("hex"),

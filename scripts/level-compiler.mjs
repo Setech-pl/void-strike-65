@@ -892,13 +892,31 @@ function compileLevelLook(look, context) {
     fail(context, null, "look must be an object");
   }
   for (const field of Object.keys(look)) {
-    if (field !== "highlight") fail(context, null, `unknown look field ${field}`);
+    if (field !== "highlight" && field !== "steel") fail(context, null, `unknown look field ${field}`);
   }
   if (look.highlight !== undefined) {
     block[0] = requireInteger(context, null, "look.highlight", look.highlight, 0, 255) ^
       LEVEL_LOOK_DEFAULT_HIGHLIGHT;
   }
+  // VS65-132: look.steel is the level's allied steel (COLPF1). It is not part
+  // of this block: the build stamps it into the level image's hull block
+  // (scripts/build.mjs, alliedColpf1ForLevel), the byte publish_level_hull_style
+  // has always read. Hue 8 only: the boss colour rules measure every boss
+  // palette against the steel's hue (tests/boss-art.test.mjs).
+  if (look.steel !== undefined) {
+    const steel = requireInteger(context, null, "look.steel", look.steel, 0, 255);
+    if ((steel & 0xf0) !== ALLIED_STEEL_HUE) {
+      fail(context, null, `look.steel is $${steel.toString(16)}; the allied steel keeps hue 8 ($80-$8F)`);
+    }
+  }
   return block;
+}
+
+export const ALLIED_STEEL_HUE = 0x80;
+
+// VS65-132: the level's own allied steel, or null for the region's (campaign.json).
+export function levelLookSteel(source) {
+  return Number.isInteger(source?.look?.steel) ? source.look.steel : null;
 }
 
 // M5a-S2: the summary block. Every pair is ordered so each tier is reachable:

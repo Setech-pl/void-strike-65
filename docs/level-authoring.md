@@ -102,6 +102,7 @@ by other levels through `sectors`.
 | `stars` | `white`, `steel`, `yellow` | `white` | the level's default sky: the near-star pixel value - white `COLPF0`, the allied steel `COLPF1`, yellow `COLPF2` (budget-1.0 M2 variant S2). A sector without `look.stars` takes it. `0` is accepted and means `white` |
 | `nebula` | 0 | 0 | the nebula (variant S3) is not built; any other value is refused |
 | `look.highlight` | 0-255 | 14 (`$0E`, white) | Gameplay DLI `COLPF0`, shared by stars that use `COLPF0`, Light highlights and capital hull highlights. The compiler stores the value XOR `$0E` at `$ABD5`. Bytes `$ABD6-$ABFF` are reserved and zero-filled. |
+| `look.steel` | `$80-$8F` (hue 8 only) | the region's `steel` in `campaign.json` | VS65-132: the level's allied steel, gameplay DLI `COLPF1` (allied hull, Light `S` pixels, steel stars, hostile fire's steel half). Not stored in the look block: the build stamps it into the hull block's byte 2 (`$A882`), which `publish_level_hull_style` publishes at gameplay start. Hue 8 is required because the boss colour rules measure every boss palette against the steel's hue |
 | `payload.appearances` | 0-3 looks | `[]` | Light looks for appearance slots 1-3, in order. Each is `{ "name", "rows" }`: a lower-case name a wave can use, and eight rows of eight pixels, left cell then right cell, each pixel `.` black, `W` white, `S` steel or `R` hostile red (a Light's code carries the hostile bit, so `%11` is `COLPF3`). A look reuses its archetype (decision AD); `appearanceHp` may override HP at admission, while weapon and score remain unchanged |
 | `payload.weapons` | 0-2 looks | `[]` | hostile weapon looks laid over the defaults at level start. Each is `{ "class": "pulse" \| "laser", "rows" }`, `rows` the eight 8-bit masks of `assets/graphics/fighter-weapons.json` with its rules: pixels 0-1 only (the right phase is the glyph shifted two pixels) and never `%11`, so hostile fire stays white and steel. One look per class. `bomber` is refused: its second animation phase does not fit the 9-B record |
 | `payload.heavyLook` | one armoured Raider look | `enemy-roster.json`'s `heavyLooks.armouredRaider` | `{ "rows", "colour" }`: exactly 14 strings of eight binary PMG pixels; row 13 must be clear and the body nonempty. Colour hostile red `$44`, `$46` or `$48`, or armoured violet `$64`, `$66` or `$68` (or its integer value; `scripts/enemy-roster.mjs` `compileHeavyLook`). Stored at `$ABA2`: 14 rows, 2 zero storage rows, colour; 17 of the 22 hullParams bytes, leaving 5. Override pixels must contain every `heavyDamage.armouredRaider` clear-mask bit and preserve the authored hole rows. Read in place at Heavy admission; no new archetype, collision box or PMG slot. Applies only to the wave's `kind: "armoured"`; assault and Bomber art stay unchanged |
@@ -114,6 +115,15 @@ by other levels through `sectors`.
 | `hull.rows` | multiple of 8, 288-960 | — | right-aligned on the universal 960-row axis; prow at 928-959, drain at 968; combat modules repeat deterministically while the 224 end-section rows remain fixed |
 | `hull.turrets` | 3 | 3 | fixed density policy: E/M/H stations per side are 7/10/14 at 352 rows, 10/15/20 at 480, 22/33/44 at 960; nested subsets with bounded gaps, unchanged difficulty fire rates. Other selector values are rejected |
 
+**Per-level palettes (VS65-132, owner table of 2026-11-26).** Every campaign
+level sets `look.highlight` and `look.steel`; COLBK stays `$00`. The table's
+star register maps onto `stars`: `PF0` is `white` (the level's highlight
+colour) and `PF1` is `steel`. `PF2` (`yellow`) is the mint `$AE` of the
+player's shots, so levels 1, 4 and 10, which the table gives `PF2`, keep
+`white` until the owner decides. `PF3` cannot be expressed as data (the
+star's screen code carries no hostile bit, so its pixel `%11` is `COLPF2`),
+so levels 2, 6, 9 and 12 keep `white`. Capital and boss sectors keep their
+`steel` sky.
 
 Generate the source-derived assault/armoured PMG preview with
 `node scripts/heavy-look-preview.mjs`: PNG and labelled SVG go under

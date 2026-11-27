@@ -13,6 +13,7 @@
   "level": 8,
   "seed": 181,
   "stars": "white",
+  "look": {"highlight": 158, "steel": 136},
   "nebula": 0,
   "boss": 1,
   "pickupPolicy": 3,

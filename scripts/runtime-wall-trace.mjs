@@ -2543,6 +2543,25 @@ function hudRowWriterInventory(watches, nameOf) {
   };
 }
 
+// The HUD cells that differ across the boss entry (S5-1), minus two set-asides:
+// the lance meter's T on its blank cell (M6 stage 1b), and - VS65-126, the
+// VS65-42 artefact scripts/measure-boss-curve.mjs already sets aside - the
+// lives digit (cell HUD_LIFE_DIGIT_OFFSET = 1, src/main.s) of a session that
+// holds lives: the host hold writes the count back to RAM without a redraw, so
+// after a life capsule the HUD keeps the raised count until the install
+// redraws it from RAM. Only that change: cell 1 from the raised count to the
+// entry's count, under a hold, with a capsule top-up before the entry.
+export function bossEntryHudCells(bossEntry, holdsLives, lanceLabel) {
+  const { hud_before: before, hud_after: after } = bossEntry;
+  const at = (hud, cell) => hud.slice(cell * 2, cell * 2 + 2);
+  const digit = (hud) => Number.parseInt(at(hud, 1), 16) - 0x10; // CH_ZERO
+  const livesHoldArtifact = holdsLives && bossEntry.lives_raised > 0 &&
+    digit(before) === bossEntry.lives_raised && digit(after) === bossEntry.lives &&
+    bossEntry.lives < bossEntry.lives_raised; // the hold only ever lowers the count
+  return [...Array(40).keys()].filter((cell) => at(before, cell) !== at(after, cell) &&
+    !(cell === lanceLabel && at(before, cell) === "00") && !(cell === 1 && livesHoldArtifact));
+}
+
 export function bossEntryBlackFrames(raw, entry) {
   let armed = null;
   let observation = null;
@@ -2642,6 +2661,12 @@ function parseCsv(csvText, sessionDefinition) {
       // began and as the install first reached the main loop.
       hud_before: entry.hud_entry_before ?? "",
       hud_after: entry.hud_entry_after ?? "",
+      // VS65-126: the lives count at the entry and the highest count a life
+      // capsule raised it to before the entry (0: none) - the boss-entry HUD
+      // clause sets the host lives hold's artefact aside from these.
+      lives: entry.player_lives,
+      lives_raised: Math.max(0, ...rows.filter((row) => row.frame < entry.frame &&
+        row.player_lives_after > row.player_lives).map((row) => row.player_lives_after)),
     };
   }
   // M5b-S4b.5 (slot E's ways out): the frame that spans a RESET's reboot -
@@ -6557,10 +6582,8 @@ function main() {
       // M6 stage 1b (the owner's smoke of e76ddee): the install writes the
       // lance meter's T (the boss sector's own cell, blank before); every
       // other cell as it was.
-      const label = manifest.boss?.lance?.hudMeter?.label;
-      const cells = [...Array(40).keys()].filter((cell) => before.slice(cell * 2, cell * 2 + 2) !==
-        after.slice(cell * 2, cell * 2 + 2) &&
-        !(cell === label && before.slice(cell * 2, cell * 2 + 2) === "00"));
+      const cells = bossEntryHudCells(session.bossEntry, session.holdPlayerLives !== undefined,
+        manifest.boss?.lance?.hudMeter?.label);
       return cells.length === 0 ? [] : [{ session: session.id, frame: session.bossEntry.frame, cells,
         before, after }];
     }),

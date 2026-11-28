@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-27 (VS65-137 data-only boss curve retune over integration 9 `64166e8`)
+Last update: 2026-11-28 (VS65-145 round-7 graphics fixes over `44f431b`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Round-7 graphics fixes (VS65-145) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-145-round-7-fixes` over `play/vs65-143-playability-data`
+(`44f431b`). Each change is its own commit:
+- LIFE capsule is magenta `$4C`. It was mint `$AC`, which matches the player's shots.
+- Sector panels: L7-9 now mint vs violet, L10-12 mint vs gold. This is a change to the summary-art palette.
+- TOP SCORES has a blank cell after the rank.
+- The HUD lives label is a small-ship glyph in HUD code 9 instead of `L`.
+- The GAME OVER rules now span both side ticks.
+- The repair bay's back wall uses the amber allied service-stripe glyph.
+- The laser warning flickers white/gold and is never the beam's `$46`.
+
+Not taken:
+- Loading-bar notch: it is the deliberate per-sector walking notch.
+- BEST/ENGAGING recentring: +2 B in the full summary module; 21 cells is an odd width.
+- EXIT colour state: an ANTIC 2 screen, about 12 B in `CODE`.
+- Boss-phase shot pattern: those shots use each level's ordinary PULSE look.
+
+Sizes: 101 + 111 = 212 sectors, initial block 12,907 B (envelope 21), every
+slot unchanged. The packed resident suffix is +8 B (6,267 → 6,275, the ship
+glyph). Every PAL peak and all 36 campaign-win routes are identical to
+VS65-137 (worst 32,222, L3 ACE).
+**NEXT TASK:** owner smoke of the VS65-145 plain and god ATRs.
 
 ### Boss curve retune (VS65-137) — OWNER-SMOKE CANDIDATE
 

@@ -2415,10 +2415,10 @@ draw_game_over_structure:
     dex
     bpl @title
     lda #CH_FRONT_LINE
-    ldx #29
+    ldx #38                      ; VS65-145 (critic 144 M6): cells 0-38, x 8-319, under both ticks
 @line:
-    sta SCREEN+GAME_OVER_LINE_TOP_OFFSET+5,x
-    sta SCREEN+GAME_OVER_LINE_BOTTOM_OFFSET+5,x
+    sta SCREEN+GAME_OVER_LINE_TOP_OFFSET,x
+    sta SCREEN+GAME_OVER_LINE_BOTTOM_OFFSET,x
     dex
     bpl @line
     lda #(CH_FRONT_PIPE|ANTIC67_COLOR_PF2)

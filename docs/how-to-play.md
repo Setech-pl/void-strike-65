@@ -241,8 +241,9 @@ enemies. It also has a laser.
 
 The laser cannot be dodged once fired — but it announces itself. The gun heats
 with a rising tone for at least 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on
-ACE (the Blockade Breaker warns for 1.7 s on PILOT). That is the time to leave
-the line. Then the beam lights for one second: it costs
+ACE (the Blockade Breaker warns for 1.7 s on PILOT), its line flickering white
+and gold. That is the time to leave the line. Then the solid violet beam lights
+for one second: it costs
 half your hull on ROOKIE and all of it on PILOT and ACE.
 
 The bosses rotate level by level: the Blockade Breaker on levels 1, 5 and 9,

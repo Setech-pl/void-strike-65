@@ -64,12 +64,13 @@ function sequence() {
 // the state that pass left - the state recorded at the start of frame f.
 const published = (frames, state) => frames.slice(1).filter((x) => x.state === state);
 
-test("F1, the default: the warning line flickers white and $46 by 2-frame groups, widening 1 -> 2 -> 4 clocks; the beam $46, four clocks", () => {
+test("F1, the default: the warning line flickers white and gold $1C (VS65-145; was $46) by 2-frame groups, widening 1 -> 2 -> 4 clocks; the beam $46, four clocks", () => {
   const frames = sequence();
   const warning = published(frames, WARN);
   assert.ok(warning.length >= 30, `${warning.length} warning frames`);
-  assert.ok(warning.every(({ colour }) => colour === 0x0e || colour === 0x46),
-    `only white and $46: ${warning.map(({ colour }) => colour).join(" ")}`);
+  assert.ok(warning.every(({ colour }) => colour === 0x0e || colour === 0x1c),
+    `only white and gold $1C: ${warning.map(({ colour }) => colour).join(" ")}`);
+  assert.ok(warning.every(({ colour }) => colour !== 0x46), "VS65-145: a warning frame never wears the beam's $46");
   for (let i = 2; i < warning.length; i += 1) {
     if (i % 2 === 0) assert.notEqual(warning[i].colour, warning[i - 2].colour, `the colour holds at ${i}`);
   }

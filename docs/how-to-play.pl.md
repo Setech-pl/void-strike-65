@@ -247,8 +247,8 @@ przeciwników. Ma też laser.
 Lasera nie da się uniknąć, kiedy już padnie strzał — ale sam się zapowiada.
 Działo nagrzewa się z narastającym dźwiękiem przez co najmniej 0,8 s na ROOKIE,
 0,64 s na PILOT i 0,5 s na ACE (Blockade Breaker ostrzega na PILOT przez
-1,7 s). To jest czas na zejście z linii. Potem promień zapala się
-na sekundę: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE.
+1,7 s), a jego linia migocze bielą i złotem. To jest czas na zejście z linii.
+Potem na sekundę zapala się jednolity fioletowy promień: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE.
 
 Bossowie zmieniają się co poziom: Blockade Breaker na poziomach 1, 5 i 9, Void
 Citadel na 2, 6 i 10, Siege Spine na 3, 7 i 11, a Bastion na 4, 8 i 12.

@@ -1959,6 +1959,7 @@ HPOSM3              = $D007
 COLPM1              = $D013
 COLPM2              = $D014
 B2_COLOUR           = $46       ; the beam's colour (as below the band before)
+LASER_WARN_COLOUR   = $1C       ; VS65-145: the warning's flicker partner (gold), never the beam's
 B2_COLUMN_BITS      = $28       ; M1's and M2's left bits: quad width, four clocks
 B2_CORE_LINE        = 3         ; the beam leaves the lens core: its cell's line 3
 LASER_PLAYER_LIVES  = PLAYER_LIFECYCLE + 1
@@ -2874,15 +2875,17 @@ boss_mflash_toggle:
     jmp boss_draw_module
 ; X = a laser in its warning: this frame's colour for its missile (F1).
 laser_warn_colour:
-    ; Owner decision of 2026-10-07 (variant (a), flicker): white and the beam's
-    ; $46 by 2-frame groups.
+    ; Owner decision of 2026-10-07 (variant (a), flicker): white and a second
+    ; colour by 2-frame groups. VS65-145 (play review 141 #4): the second is
+    ; gold, no longer the beam's $46 - the last third is the beam's width, so a
+    ; violet phase read as a live beam. White/gold = warning, violet = beam.
     lda boss_laser_timer,x
     and #$02
     beq :+
     lda #$0E
     bne laser_colour
 :
-    lda #B2_COLOUR
+    lda #LASER_WARN_COLOUR
 ; A = a colour -> X's missile's, published by the band DLI. Keeps X.
 laser_colour:
     ldy b2_missile,x

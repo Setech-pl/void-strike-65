@@ -674,7 +674,9 @@ PLAYER_NORMAL_HULL_COLOR = $0E
 ; this byte is visible only on the broadside missile M3 and on the player
 ; explosion's outer mask inside a capital sector.
 PLAYER_NORMAL_ENGINE_COLOR = $28
-PLAYER_SHIELD_HULL_COLOR = $84
+; VS65-148 (critic 147 F1): the Shield pulse's half is light blue $8C
+; (134,178,234; 9.3:1 on black), not the dark steel $84 (1.8:1).
+PLAYER_SHIELD_HULL_COLOR = $8C
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 1-2): the
 ; pickup capsule is one P3 image and owns COLPM3 for the whole of OPEN, so a
 ; booster mark can never wear an enemy's colour again. The colour is GOLD $1C,

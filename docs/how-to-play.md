@@ -215,7 +215,7 @@ carries is in its shape, not its colour.
 
 - **Rapid Fire** fires faster and deals an extra point of damage per hit to armoured Raiders and Bombers. It lasts 12 seconds.
 - **Spread Shot** fires a wide fan against evasive Light fighters. Its shots deal up to two damage to Lights outside boss fights. It lasts 12 seconds.
-- **Shield** absorbs one hit per frame, including a collision with a Heavy fighter. It lasts 6 seconds.
+- **Shield** absorbs one hit per frame, including a collision with a Heavy fighter. It lasts 6 seconds. While it is active your ship pulses white and light blue.
 
 The four HUD cells show the remaining charge. Collecting the same type refills
 it, and a different type replaces it. The timer freezes during pause and

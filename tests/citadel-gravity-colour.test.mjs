@@ -38,7 +38,7 @@ test("Citadel gravity draws a white ANTIC core and violet edges with unblended s
   const hooks = {write(address, value) {
     if (address >= 0xd000) registers.push([address, value]);
   }};
-  for (const shipColour of [0x0e, 0xca, 0x84, 0x42]) {
+  for (const shipColour of [0x0e, 0xca, 0x8c, 0x42]) {
     memory[0xd012] = shipColour;
     memory[boss("boss_m0_hpos")] = 124;
     call(memory, boss("boss_m0_publish"), {hooks});

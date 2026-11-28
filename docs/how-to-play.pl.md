@@ -218,7 +218,7 @@ po jej kształcie, nie po kolorze.
 
 - **Rapid Fire** zwiększa szybkostrzelność i zadaje dodatkowy punkt obrażeń opancerzonym Raiderom i Bomberom. Działa przez 12 sekund.
 - **Spread Shot** strzela szerokim wachlarzem w zwrotne lekkie myśliwce. Trafienie lekkiego myśliwca poza walką z bossem zadaje do dwóch punktów obrażeń. Działa przez 12 sekund.
-- **Shield** pochłania jedno trafienie na klatkę, także zderzenie z ciężkim myśliwcem. Działa przez 6 sekund.
+- **Shield** pochłania jedno trafienie na klatkę, także zderzenie z ciężkim myśliwcem. Działa przez 6 sekund. Gdy działa, statek pulsuje bielą i jasnym błękitem.
 
 Cztery pola na HUD-zie pokazują pozostały ładunek. Kolejna kapsuła tego samego
 typu uzupełnia ładunek, a inny typ zastępuje dotychczasowy. Licznik zatrzymuje

@@ -218,7 +218,8 @@ test("Shield keeps the normal burst cadence while Rapid and Spread remain unchan
 // the ship's P3 image for the same reason; the ship is one PLAYER0 object, and
 // tests/pickup-boost-colour.test.mjs owns that fact.
 test("Shield pulse is solid at all positions and never aliases respawn disappearance", () => {
-  assert.equal(shield.activation.colpm0, 0x84);
+  // VS65-148 (critic 147 F1): the pulse half is light blue $8C, not steel $84.
+  assert.equal(shield.activation.colpm0, 0x8c);
   assert.equal(boundary(55).colpm0, 0x0e);
   const shieldColourRoutines = source.slice(
     source.indexOf("restore_player_fighter_normal_colors:"),

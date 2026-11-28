@@ -111,6 +111,7 @@ ogień okrętów i laser bossa — a nie to, ile zniesiesz.
 
 Zaczynasz z trzema życiami i dostajesz po jednym za ukończenie poziomów 3, 5, 7,
 9 i 11 — pięć dodatkowych, **razem osiem** na całą kampanię.
+Dolny HUD pokazuje je po lewej jako mały statek i cyfrę.
 
 Zderzenie z ciężkim myśliwcem (Raider, Bomber) zabija. Otarcie o lekki
 myśliwiec (Wingman, Interceptor) zabiera trzy, pięć albo siedem dziesiątych

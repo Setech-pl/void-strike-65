@@ -108,6 +108,7 @@ you can take.
 
 You start with three lives, and earn one more after completing levels 3, 5, 7,
 9 and 11 — five extra, **eight in all** across the campaign.
+The bottom HUD shows them at its left end as a small ship and a digit.
 
 Colliding with a heavy fighter (Raider, Bomber) kills you. Brushing a light
 fighter (Wingman, Interceptor) costs three, five or seven tenths of your hull

@@ -623,6 +623,7 @@ CH_PANEL_FRAME = 6
 CH_PANEL_STRIPE = 7
 CH_HUD_BOOSTER_SHIELD = 8
 CH_SEPARATOR = 9
+CH_HUD_LIVES_SHIP = CH_SEPARATOR      ; VS65-145: HUD charset only (hud_lives_ship_glyph)
 CH_STAR     = 10
 CH_DASH     = 13
 CH_DOT      = 14
@@ -6919,7 +6920,7 @@ update_sector_state:
 ; copy it to cells 0-33; the digits, the hull, the booster and the meter are
 ; their writers'.
 hud_ascii:
-    .byte "L  H                         SCORE"
+    .byte CH_HUD_LIVES_SHIP+$20, "  H                         SCORE" ; VS65-145: the lives ship, not "L"
     .byte $00
     .assert * - hud_ascii = 35, error, "hud_ascii: SCORE at cells 29-33"
 ; Hot cell collision, fed by the overlay's already-resolved backing byte.
@@ -7569,7 +7570,8 @@ silence_audio:
 .segment "RODATA"
 
 hud_ascii_former_place:
-    .res 26                      ; M6 stage 1b: hud_ascii moved into CODE's inert tail; RODATA keeps its addresses
+    .res 18                      ; M6 stage 1b: hud_ascii moved into CODE's inert tail; RODATA keeps its addresses
+                                 ; (VS65-145: the pad's last 8 B now hold the lives ship below)
 
 ; VS65-124 (critic round 6 B12): the Shield cell, code 8 - the two rails and
 ; the cross-braces one pixel right of the cell's left edge, so `B` stands
@@ -7577,6 +7579,12 @@ hud_ascii_former_place:
 hud_shield_booster_glyph:
     .byte $00,$63,$6B,$7F,$6B,$6B,$7F,$63     ; M6 stage 1b: the HUD's first row blank
 hud_shield_booster_glyph_end:
+; VS65-145 (critic 144 M3): the lives label, code 9 - a small ship, not "L"
+; (which read as a level number). install_shield_hud_glyph copies it with the
+; Shield cell; HUD code 9 (the separator's copy) has no other HUD writer.
+hud_lives_ship_glyph:
+    .byte $00,$10,$10,$38,$BA,$FE,$FE,$6C
+    .assert hud_lives_ship_glyph = hud_shield_booster_glyph_end, error, "the lives ship must follow the Shield cell (one 16-B copy)"
 
 frontend_screen_data:
     .word main_menu_screen_data, options_screen_data, top_scores_screen_data
@@ -11835,7 +11843,7 @@ install_entity_effects_glyph:
     rts
 
 install_shield_hud_glyph:
-    ldx #$07
+    ldx #$0F                     ; VS65-145: the Shield cell (code 8) and the lives ship (code 9)
 @copy:
     lda hud_shield_booster_glyph,x
     sta HUD_CHARSET+CH_HUD_BOOSTER_SHIELD*8,x

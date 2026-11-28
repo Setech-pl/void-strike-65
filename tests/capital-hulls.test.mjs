@@ -295,7 +295,7 @@ test("assembled ANTIC 2 HUD keeps independent live score, life, and hull fields"
     "HUD LIFE digit at screen offset 18 must remain live");
   assert.notEqual(statusBytes.indexOf(Buffer.from([0x9d, 0x04, 0x40])), -1,
     "HUD HULL plates must update only the indexed 25-28 field");
-  assert.match(source, /hud_ascii:\s*\.byte "L  H                         SCORE"/);
+  assert.match(source, /hud_ascii:\s*\.byte CH_HUD_LIVES_SHIP\+\$20, "  H                         SCORE"/);
   assert.doesNotMatch(source, /hud_ascii:[\s\S]*?\.byte [^\n]*\b(?:FUEL|ARM)\b/);
   assert.match(source,
     /update_hud_status:[\s\S]+lda PLAYER_LIVES[\s\S]+HUD_LIFE_DIGIT_OFFSET[\s\S]+lda BROAD_PLAYER_HEALTH/);

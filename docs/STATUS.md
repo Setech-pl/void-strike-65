@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-28 (VS65-145 round-7 graphics fixes over `44f431b`)
+Last update: 2026-11-28 (VS65-148 round-8 graphics fixes over `10146f7`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,31 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Round-8 graphics fixes (VS65-148) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-148-round-8-fixes` over `gfx/vs65-145-round-7-fixes`
+(`10146f7`). Each change is its own commit:
+- The Shield still pulses the ship white / blue in 8+8-frame halves, but the
+  blue half is light blue `$8C` (9.3:1 on black). It was steel `$84` (1.8:1).
+- Repair-bay mouth: the hull rows just above and below the bay are now lit.
+  Their plain allied surface cells take the service-stripe glyph that the
+  back wall uses, so the wall and both lips form one lit frame on L1, L2,
+  L5, L8 and L11. Turret, space and effect cells are left as drawn. The
+  collision boundary, the shot-solid range and the cut columns are
+  unchanged. Repair dock 438 → 469 of its 471-B budget, still 4 sectors.
+
+Not taken:
+- Summary `%`: the glyph already has both 2x2 pips. The frame decodes
+  exactly to `$C1,$C2,$04,$08,$10,$23,$43`.
+- TOP SCORES "FIRE: BACK": costs +1 B in the menu record, which is pinned
+  at 1,304 B (the build fails).
+
+Sizes: 101 + 111 = 212 sectors, initial block 12,907 B (envelope 21),
+packed resident suffix 6,275 B, every slot and level image unchanged. Every
+PAL peak and all 36 campaign-win routes are identical to VS65-145 (worst
+32,222, L3 ACE).
+**NEXT TASK:** owner smoke of the VS65-148 plain and god ATRs.
 
 ### Round-7 graphics fixes (VS65-145) — OWNER-SMOKE CANDIDATE
 

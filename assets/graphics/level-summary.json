@@ -23,7 +23,7 @@
       "enemyMarks": [[4, 3], [4, 8]],
       "hullStyle": "R3",
       "segmentRow": 4,
-      "palette": { "COLPF0": "$0C", "COLPF1": "$7C", "COLPF3": "$54" },
+      "palette": { "COLPF0": "$0C", "COLPF1": "$AC", "COLPF3": "$54" },
       "stars": [[15, 0], [25, 2], [12, 4], [21, 7], [28, 9]]
     },
     {
@@ -31,7 +31,7 @@
       "enemyMarks": [[4, 1], [5, 7]],
       "hullStyle": "R4",
       "segmentRow": 4,
-      "palette": { "COLPF0": "$0C", "COLPF1": "$AC", "COLPF3": "$B4" },
+      "palette": { "COLPF0": "$0C", "COLPF1": "$AC", "COLPF3": "$E6" },
       "stars": [[19, 1], [13, 3], [27, 4], [23, 8], [16, 9]]
     }
   ],

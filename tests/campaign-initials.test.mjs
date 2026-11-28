@@ -5,7 +5,7 @@
 // move together) and owns the letter editor; the name is typed in place on the
 // real TOP SCORES screen, opened by FIRE on GAME OVER or straight from the
 // victory results. Main keeps its entries: insert_top_score lands in the
-// overlay, and the resident Top Scores renderer draws row cells 4-6.
+// overlay, and the resident Top Scores renderer draws row cells 5-7.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -268,35 +268,35 @@ test("initials: FIRE on GAME OVER opens TOP SCORES, letters wrap, a fresh FIRE l
   dispatch(memory, FIRE);
   assert.equal(memory[main("game_state")], STATE_GAME_OVER, "input stays with the editor");
   const row = (index) => text(memory, TOP_ROW + index * 20, 20);
-  assert.equal(row(0), "  01A  ?    01234   ", "rank, score and the open letter");
-  assert.equal(row(1), "  02OLD?    00500   ");
-  assert.equal(memory[TOP_ROW + 7] & 0x3f, 43, "the TOP SCORES divider is drawn");
+  assert.equal(row(0), "  01 A  ?   01234   ", "rank, score and the open letter");
+  assert.equal(row(1), "  02 OLD?   00500   ");
+  assert.equal(memory[TOP_ROW + 8] & 0x3f, 43, "the TOP SCORES divider is drawn");
   dispatch(memory, DOWN);
-  assert.equal(row(0).slice(4, 7), "Z  ");
+  assert.equal(row(0).slice(5, 8), "Z  ");
   dispatch(memory, UP);
   dispatch(memory, UP);
-  assert.equal(row(0).slice(4, 7), "B  ");
+  assert.equal(row(0).slice(5, 8), "B  ");
   dispatch(memory, { stick: 0x0b });          // LEFT is not an edit
   dispatch(memory, FIRE);
-  assert.equal(row(0).slice(4, 7), "BA ");
+  assert.equal(row(0).slice(5, 8), "BA ");
   dispatch(memory, FIRE);
   for (let step = 0; step < 25; ++step) dispatch(memory, UP);
-  assert.equal(row(0).slice(4, 7), "BAZ");
+  assert.equal(row(0).slice(5, 8), "BAZ");
   dispatch(memory, UP);
-  assert.equal(row(0).slice(4, 7), "BAA", "Z wraps to A");
+  assert.equal(row(0).slice(5, 8), "BAA", "Z wraps to A");
   dispatch(memory, DOWN);
   dispatch(memory, FIRE);
   assert.equal(memory[main("game_state")], STATE_GAME_OVER, "the last letter does not leave");
   assert.deepEqual(readTable(memory).slice(0, 3), [[1234, "BAZ"], [500, "OLD"], [0, ""]]);
   dispatch(memory, UP);
-  assert.equal(row(0).slice(4, 7), "BAZ", "a named record is final");
+  assert.equal(row(0).slice(5, 8), "BAZ", "a named record is final");
   dispatch(memory, FIRE);
   assert.equal(memory[main("game_state")], STATE_MAIN_MENU);
   assert.deepEqual(readTable(memory).slice(0, 3), [[1234, "BAZ"], [500, "OLD"], [0, ""]],
     "one insert per run");
 });
 
-test("initials: TOP SCORES draws letters in row cells 4-6 and blanks empty rows", () => {
+test("initials: TOP SCORES draws letters in row cells 5-7 and blanks empty rows", () => {
   const memory = runtimeMemory();
   writeTable(memory, [[950, "ACE"], [700, "BOB"], [500, "CAT"]]);
   memory.fill(0x2a, NAMES + 3, NAMES + 10);   // stale letters behind empty rows
@@ -304,14 +304,14 @@ test("initials: TOP SCORES draws letters in row cells 4-6 and blanks empty rows"
   memory.fill(0x2a, NAMES + 23, NAMES + 30);
   call(memory, main("enter_top_scores"), { hooks: portHooks().hooks });
   const rows = Array.from({ length: 10 }, (_, row) => text(memory, TOP_ROW + row * 20, 20));
-  assert.equal(rows[0], "  01ACE?    00950   ");
-  assert.equal(rows[1].slice(4, 7), "BOB");
-  assert.equal(rows[2].slice(4, 7), "CAT");
-  for (const row of rows.slice(3)) assert.equal(row.slice(4, 7), "   ");
-  const colour = (row) => memory[TOP_ROW + row * 20 + 4] & 0xc0;
+  assert.equal(rows[0], "  01 ACE?   00950   "); // VS65-145: a blank cell after the rank
+  assert.equal(rows[1].slice(5, 8), "BOB");
+  assert.equal(rows[2].slice(5, 8), "CAT");
+  for (const row of rows.slice(3)) assert.equal(row.slice(5, 8), "   ");
+  const colour = (row) => memory[TOP_ROW + row * 20 + 5] & 0xc0;
   assert.deepEqual([colour(0), colour(1), colour(2)], [0x40, 0x00, 0x80],
     "letters share their row's rank colour");
-  assert.equal(memory[TOP_ROW + 7] & 0x3f, 43, "the divider stays at cell 7");
+  assert.equal(memory[TOP_ROW + 8] & 0x3f, 43, "the divider sits at cell 8 (VS65-145)");
   dispatch(memory, FIRE);                     // TOP SCORES keeps its resident input
   assert.equal(memory[main("game_state")], STATE_MAIN_MENU);
 });
@@ -355,7 +355,7 @@ test("initials: a placed victory goes to GAME OVER, names on its FIRE and never 
   for (const [stick, fire] of [[0x0f, true], [0x0d, false], [0x0f, true], [0x0f, true], [0x0f, true]]) {
     dispatch(memory, { stick, fire });
   }
-  assert.equal(text(memory, TOP_ROW, 20), "  01ZAA?    04321   ");
+  assert.equal(text(memory, TOP_ROW, 20), "  01 ZAA?   04321   ");
   assert.deepEqual(readTable(memory).slice(0, 2), [[4321, "ZAA"], [4000, "TOP"]]);
   dispatch(memory, FIRE);
   assert.equal(memory[main("game_state")], STATE_MAIN_MENU);

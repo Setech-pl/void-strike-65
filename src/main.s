@@ -2395,7 +2395,7 @@ draw_top_scores_structure:
     dex
     bpl @line
     lda #(CH_FRONT_PIPE|ANTIC67_COLOR_PF2)
-    sta SCREEN+TOP_HEADER_OFFSET+7
+    sta SCREEN+TOP_HEADER_OFFSET+8                ; VS65-145: the rows' divider cell
     ldx #8
 @footer:
     lda SCREEN+TOP_FOOTER_OFFSET+6,x
@@ -2785,7 +2785,7 @@ draw_top_score_rows:
     lda #CH_FRONT_ZERO+1
     sta (dst_ptr),y
 @next:
-    jsr draw_top_score_initials     ; M4-B: letters in cells 4-6, same width
+    jsr draw_top_score_initials     ; M4-B: letters in cells 5-7 (VS65-145), same width
     ldy #12
     jsr draw_ranked_score
     lda #ANTIC67_COLOR_PF0
@@ -5702,14 +5702,14 @@ INSERT_TOP_SCORE_BYTES = 48
 insert_top_score:
     jmp CAMPAIGN_RANK_ENTRY
 
-; TOP SCORES row X: the record's three letters into cells 4-6. An empty
+; TOP SCORES row X: the record's three letters into cells 5-7. An empty
 ; record keeps the template's blanks, even before the overlay is loaded.
 draw_top_score_initials:
     lda TOP_SCORE_TABLE_LO,x
     ora TOP_SCORE_TABLE_HI,x
     ora TOP_SCORE_TABLE_TOP,x
     beq @empty
-    ldy #4
+    ldy #5                          ; VS65-145: cells 5-7, one blank after the rank
     lda CAMPAIGN_NAMES,x
     sta (dst_ptr),y
     iny
@@ -8344,9 +8344,9 @@ turret_record_offsets:
 .segment "MENU_OVERLAY"
 top_score_row_template:
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_ZERO,CH_FRONT_ZERO
-    .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
-    .byte CH_FRONT_PIPE|ANTIC67_COLOR_PF2
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
+    .byte CH_FRONT_PIPE|ANTIC67_COLOR_PF2   ; VS65-145: cell 8, a space after the rank
+    .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
     .byte CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_ZERO,CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE

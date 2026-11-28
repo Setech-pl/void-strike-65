@@ -34,7 +34,7 @@ what follows is not in v0.3.0.
 - Press SPACE in the main menu for a short flight demo. Any key, joystick movement, or FIRE returns to the menu. Use a fresh FIRE press on START GAME to play.
 
 - The VOID LANCE, a heavy shot for boss fights ([below](#the-void-lance)).
-- The mint rescue-cross capsule, giving one extra life ([below](#upgrades)).
+- The magenta rescue-cross capsule, giving one extra life ([below](#upgrades)).
 
 **Coming with the campaign**
 
@@ -220,7 +220,7 @@ it, and a different type replaces it. The timer freezes during pause and
 between levels. Surviving the level carries the remaining charge forward.
 Losing a life clears the booster.
 
-A **mint rescue cross** gives one extra life, up to **eight**, without changing
+A **magenta rescue cross** gives one extra life, up to **eight**, without changing
 an active booster. It appears only in open space: each ordinary capsule spawn
 has a one-in-four chance of becoming LIFE until one has appeared that level.
 If none has appeared, one arrives at the start of the last space sector.

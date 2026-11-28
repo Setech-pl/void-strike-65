@@ -1715,7 +1715,7 @@ owner smoke PASS 2026-09-16); before that `41ace65` (XEX `900152fe…`).
 Session: Codex. Plan [m6-void-lance.md §8](plans/m6-void-lance.md#8-stage-2--the-1-life-capsule-as-built-2026-10-22), journal **§BN**, and the
 [build report](diagnostics/m6-life-capsule-2026-10-22/option-a-candidate.md).
 
-**Accepted behaviour.** A mint rescue cross gives +1 life, capped at 8,
+**Accepted behaviour.** A rescue cross (magenta `$4C` since VS65-145, was mint `$AC`) gives +1 life, capped at 8,
 without changing the active booster or consuming the ordinary capsule
 rotation. In SPACE, each ordinary spawn has a 1-in-4 chance until LIFE has
 appeared once that level. The flag records appearance, survives death and
@@ -9732,7 +9732,7 @@ it to size a budget, never to predict a frame. The committed baselines
 ## Backlog — deferred, not forgotten
 
 - **Distinct capsule colours — after the window levers** (owner 2026-10-23):
-  Rapid `$1C`, Spread `$2C`, Shield white `$0E`, LIFE `$AC` unchanged.
+  Rapid `$1C`, Spread `$2C`, Shield white `$0E`; LIFE is magenta `$4C` since VS65-145.
   Deferred, not implemented: **~22+ B incl. publication bypass**, before the
   remaining restore/init work. Costing: commit `a64229b`,
   [Citadel gravity colour plan](plans/citadel-gravity-color.md).

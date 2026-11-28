@@ -35,7 +35,7 @@ tak, jak została zaprojektowana, więc części tego, co niżej, nie ma w v0.3.
 - Naciśnij SPACJĘ w menu głównym, aby obejrzeć krótki pokaz lotu. Dowolny klawisz, ruch joysticka lub FIRE kończy pokaz i przywraca menu. Aby rozpocząć grę, naciśnij ponownie FIRE na START GAME.
 
 - VOID LANCE, ciężki strzał na walki z bossami ([niżej](#void-lance)).
-- Miętowy krzyż ratunkowy dający dodatkowe życie ([niżej](#ulepszenia)).
+- Purpurowy krzyż ratunkowy dający dodatkowe życie ([niżej](#ulepszenia)).
 
 **Przyjdzie z kampanią**
 
@@ -224,7 +224,7 @@ typu uzupełnia ładunek, a inny typ zastępuje dotychczasowy. Licznik zatrzymuj
 się podczas pauzy i między poziomami. Pozostały ładunek przechodzi na kolejny
 poziom, a utrata życia usuwa aktywny booster.
 
-**Miętowy krzyż ratunkowy** daje dodatkowe życie, maksymalnie do **ośmiu**,
+**Purpurowy krzyż ratunkowy** daje dodatkowe życie, maksymalnie do **ośmiu**,
 bez zmiany aktywnego boostera. Pojawia się tylko w otwartej przestrzeni:
 każda zwykła kapsuła ma jedną szansę na cztery, że będzie LIFE, dopóki jedna
 nie pojawi się na tym poziomie. Jeśli wcześniej jej nie było, pojawia się

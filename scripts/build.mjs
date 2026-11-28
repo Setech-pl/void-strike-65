@@ -3307,7 +3307,7 @@ ${proc}`);
         "CAPITAL_VECTOR_HULL_CONTACT", "handle_player_hull_contact", "player_y",
         "PLAYER_COLLISION_LAST_ROW", "update_hud_status", "BROADSIDE_SCREEN_TOP",
         "visible_hull_sector_row", "l2_original_row", "corridor_phase", "CORRIDOR_PHASE_HI",
-        "dst_ptr", "CH_SPACE", "CAPITAL_HULL_ALLIED_PROW_EDGE_CODE", "HULL_DRAW_ROW_LO",
+        "dst_ptr", "CH_SPACE", "CAPITAL_HULL_ALLIED_ENGINE_CODE", "HULL_DRAW_ROW_LO",
         "HULL_DRAW_ROW_HI", "PLAYER_X_MIN", "allied_collision_boundaries",
       ]),
     },

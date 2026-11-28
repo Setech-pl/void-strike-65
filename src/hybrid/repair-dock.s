@@ -149,7 +149,10 @@ dock_row:
     bcc @cut
     ldy DOCK_DATA+3
     dey
-    lda #CAPITAL_HULL_ALLIED_PROW_EDGE_CODE
+    ; VS65-145 (play review 141 #1): the bay's back wall is the allied engine
+    ; glyph - the hull's amber service stripe, static since its animation
+    ; is never called - so the mouth reads as a lit bay, not as plain hull.
+    lda #CAPITAL_HULL_ALLIED_ENGINE_CODE
     sta (dst_ptr),y
 @done:
     rts

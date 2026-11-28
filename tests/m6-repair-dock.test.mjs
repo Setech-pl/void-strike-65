@@ -187,7 +187,7 @@ test("linked dock: renderer and hull contact agree across seams on 288, 480 and 
         const original = m.slice(output, output + 40);
         call(m, main("draw_hull_row"));
         if (inside) {
-          assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+          assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_ENGINE_CODE") /* VS65-145: the lit bay wall */);
           assert.ok(m.slice(output + 3, output + 9).every(byte => byte === 0));
           assert.deepEqual(m.slice(output + 31, output + 40), original.slice(31), "hostile cells preserved");
         } else {
@@ -289,7 +289,7 @@ test("a cached dock row survives capsule publication and erase", async () => {
   call(m, main("prepare_next_hull_row"));
   const prepared = main("PREPARED_HULL_ROW");
   const divider = main("GAMEPLAY_DIVIDER_SCREEN");
-  assert.equal(m[prepared + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+  assert.equal(m[prepared + 2], main("CAPITAL_HULL_ALLIED_ENGINE_CODE") /* VS65-145: the lit bay wall */);
   m[main("PLAYFIELD_ROW_LO")] = m[prepared + 43];
   call(m, main("commit_prepared_hull_row"));
   const dockRow = m.slice(divider, divider + 40);

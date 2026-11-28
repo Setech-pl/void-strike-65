@@ -70,7 +70,8 @@ centre. Contact removes 20% HULL (10% on ROOKIE) and pushes you to the nearer si
 shots end when they enter a fragment or either capital hull. Turrets work from
 either hull.
 
-In levels 1, 2, 5, 8 and 11, look for the recessed repair bay on the allied hull at the left.
+In levels 1, 2, 5, 8 and 11, look for the recessed repair bay on the allied hull at the left:
+its back wall is lit with amber service stripes.
 Fly your whole fighter into the recess and back out into the corridor while
 it is alongside you. The first complete pass restores 20% HULL, up to full.
 

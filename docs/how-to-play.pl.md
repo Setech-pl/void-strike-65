@@ -73,7 +73,7 @@ kończą lot po trafieniu we fragment lub kadłub któregoś z okrętów. Wieży
 strzelają z obu kadłubów.
 
 Na poziomach 1, 2, 5, 8 i 11 wypatruj wnęki naprawczej po lewej stronie, w kadłubie
-sojuszniczego okrętu; jej tylną ścianę znaczą bursztynowe pasy serwisowe. Wleć do niej całym myśliwcem i wróć do korytarza, zanim
+sojuszniczego okrętu; podświetlone pasy serwisowe biegną wzdłuż jej tylnej ściany i obramowują wlot od góry i od dołu. Wleć do niej całym myśliwcem i wróć do korytarza, zanim
 wnęka Cię minie. Pierwszy pełny przelot przywraca 20% HULL, maksymalnie do pełna.
 
 Przy dolnej krawędzi przytrzymaj DÓŁ, aby zwolnić przelot korytarzem do połowy

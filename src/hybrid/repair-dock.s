@@ -65,6 +65,13 @@ dock_leave:
 
 dock_armed: .byte 0
 
+; VS65-148: dock_row's second lip probe (row - 1), kept in the pad before
+; the pinned contact entry. Entered with carry set by a failed bay test.
+dock_lip_below:
+    lda corridor_phase
+    sbc #1
+    jmp dock_in_bay
+
     .res (DOCK_CONTACT-DOCK_INSTALL)-(*-dock_install),0
 dock_contact:
     ; Hull, shells and ordinary fighter collisions have already had their
@@ -139,16 +146,43 @@ dock_row:
     lda corridor_phase
     ldx CORRIDOR_PHASE_HI
     jsr dock_in_bay
+    bcc @bay
+    ; VS65-148 (critic 147 F2): the hull row next to the bay (row + 1 or
+    ; row - 1 inside it) is the mouth's lintel or sill. Its plain allied
+    ; surface cells (codes 59-65) take the service-stripe glyph, so the
+    ; lips and the back wall form one lit frame. Space, turret and effect
+    ; cells stay as drawn; every repainted cell was already solid hull.
+    ; Bays never start or end on a 256-row page (scripts/l2-islands.mjs),
+    ; so neither probe crosses CORRIDOR_PHASE_HI.
+    lda corridor_phase
+    adc #0                      ; carry set by the failed bay test: row + 1
+    jsr dock_in_bay
+    bcc @lip
+    jsr dock_lip_below
     bcs @done
-    ldy DOCK_DATA+3
+@lip:
+    ldy #8
+@frame:
+    lda (dst_ptr),y
+    sec
+    sbc #CAPITAL_HULL_GLYPH_BASE
+    cmp #7
+    bcs @next
+    lda #CAPITAL_HULL_ALLIED_ENGINE_CODE
+    sta (dst_ptr),y
+@next:
+    dey
+    cpy #2
+    bcs @frame
+    rts
+@bay:
+    ldy #8
     lda #CH_SPACE
 @cut:
     sta (dst_ptr),y
-    iny
-    cpy #9
-    bcc @cut
-    ldy DOCK_DATA+3
     dey
+    cpy DOCK_DATA+3
+    bcs @cut
     ; VS65-145 (play review 141 #1): the bay's back wall is the allied engine
     ; glyph - the hull's amber service stripe, static since its animation
     ; is never called - so the mouth reads as a lit bay, not as plain hull.

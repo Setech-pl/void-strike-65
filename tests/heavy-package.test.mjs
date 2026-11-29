@@ -128,7 +128,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
   // M6 fills resident padding and adds the world-row veneer to L2.
  // The M4 initials drawer saves 11 packed bytes in the initial block.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12907); // VS65-111: VS65-124 +10, VS65-121 +27 and VS65-122 together pack to 12,900 B (101 sectors, envelope 28). VS65-134: apply_light_contact_damage (7 B, ENTITY_CODE) packs to 12,907 B, envelope 21, same 101 sectors.
+  assert.equal(m.transportCapacity.initialBootContentBytes,12908); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
   assert.equal(m.l2.usedBytes,1290+167+30+20+29); // Checked repair dock loader in the remaining L2 tail.
 });
 

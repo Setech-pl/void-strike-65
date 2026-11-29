@@ -163,30 +163,37 @@ test("all four coarse/ring combinations preserve exact physical addresses", () =
   }
 });
 
-test("1000-frame mixed cadence has no stale, clone, or lost white cells", () => {
-  const memory = createRuntime();
-  runRoutine(memory, "render_dynamic_near_star_overlays");
-  const events = new Set();
-  for (let frame = 0; frame < 1000; frame += 1) {
-    assert.equal(countWhiteCells(memory), 4, `ANTIC-visible count before frame ${frame}`);
-    runRoutine(memory, "update_white_starfield_phase");
-    const coarse = memory[labels.get("STAR_NEAR_RING_ADVANCED")] === 2;
-    const rotate = frame % 3 === 0 || frame % 17 === 5;
-    if (rotate) ringEvent(memory);
-    events.add(`${coarse ? 1 : 0}${rotate ? 1 : 0}`);
-    runRoutine(memory, "erase_dynamic_near_star_overlays");
-    assert.equal(countWhiteCells(memory), 0, `stale/clone at frame ${frame}`);
-    runRoutine(memory, "publish_dynamic_near_star_phase");
+test("1000-frame mixed cadence at each level speed has no stale, clone, or lost star cells", () => {
+  for (const step of [1, 2, 3]) {
+    const memory = createRuntime();
+    memory[labels.get("near_star_step_load") + 1] = step;
+    memory[labels.get("near_star_clear_step_load") + 1] = step;
+    memory[0x4400 + 8] = 16;
     runRoutine(memory, "render_dynamic_near_star_overlays");
-    assert.equal(countWhiteCells(memory), 4, `lost publish at frame ${frame}`);
-    assert.deepEqual(renderedWhiteAddresses(memory), [0, 1, 2, 3].map((slot) =>
-      memory[labels.get("STAR_NEAR_SCREEN_LO") + slot] |
-      memory[labels.get("STAR_NEAR_SCREEN_HI") + slot] << 8));
-    const phase = memory[labels.get("STAR_NEAR_FINE_PHASE")];
-    const glyph = memory.subarray(0x4400 + 8, 0x4400 + 16);
-    assert.deepEqual([...glyph], Array.from({ length: 8 }, (_, row) => row === phase ? 16 : 0));
+    const events = new Set();
+    for (let frame = 0; frame < 1000; frame += 1) {
+      assert.equal(countWhiteCells(memory), 4, `ANTIC-visible count before frame ${frame}`);
+      const before = memory[labels.get("STAR_NEAR_FINE_PHASE")];
+      runRoutine(memory, "update_white_starfield_phase");
+      assert.equal(memory[labels.get("STAR_NEAR_FINE_PHASE")], (before + step) & 7);
+      const coarse = memory[labels.get("STAR_NEAR_RING_ADVANCED")] === 2;
+      const rotate = frame % 3 === 0 || frame % 17 === 5;
+      if (rotate) ringEvent(memory);
+      events.add(`${coarse ? 1 : 0}${rotate ? 1 : 0}`);
+      runRoutine(memory, "erase_dynamic_near_star_overlays");
+      assert.equal(countWhiteCells(memory), 0, `stale/clone at frame ${frame}`);
+      runRoutine(memory, "publish_dynamic_near_star_phase");
+      runRoutine(memory, "render_dynamic_near_star_overlays");
+      assert.equal(countWhiteCells(memory), 4, `lost publish at frame ${frame}`);
+      assert.deepEqual(renderedWhiteAddresses(memory), [0, 1, 2, 3].map((slot) =>
+        memory[labels.get("STAR_NEAR_SCREEN_LO") + slot] |
+        memory[labels.get("STAR_NEAR_SCREEN_HI") + slot] << 8));
+      const phase = memory[labels.get("STAR_NEAR_FINE_PHASE")];
+      const glyph = memory.subarray(0x4400 + 8, 0x4400 + 16);
+      assert.deepEqual([...glyph], Array.from({ length: 8 }, (_, row) => row === phase ? 16 : 0));
+    }
+    assert.deepEqual([...events].sort(), ["00", "01", "10", "11"]);
   }
-  assert.deepEqual([...events].sort(), ["00", "01", "10", "11"]);
 });
 
 test("capital keeps white-star time continuous and CH_SPACE-only publication occludes hull", () => {

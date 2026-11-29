@@ -125,7 +125,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20583,21272,23925,24080,689,155]); // VS65-134: ENTITY_CODE +7 B packed (sources and staging end +7, margins -7). VS65-111: VS65-124/121/122 combined (sources end +16, staging end +21, margins 712 -> 696, 183 -> 162).
+  ], [20584,21272,23925,24080,688,155]); // VS65-149: packed STARFIELD moves the end of the initial sources.
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.
@@ -143,7 +143,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     lifecycle.starfieldDestinationOverlapStartAddress,
     lifecycle.starfieldDestinationOverlapEndExclusive,
     lifecycle.starfieldDestinationOverlapBytes,
-  ], [21732,23160,21732,23160,1428]);
+  ], [21732,23159,21732,23159,1427]); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
   assert.match(source,
     // The cold publication (publish_director_abi, 4.5M-M2) sits between the
     // resident and the entity unpack; the order under test is unchanged.

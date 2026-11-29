@@ -379,7 +379,7 @@ light_flash = _light_flash
 ; build/director-abi.inc, and src/main.s asserts at link time that its
 ; `near_star_pixel_load`+1 is exactly this address. A moved operand is a
 ; build error, never a store into the middle of an instruction.
-NEAR_STAR_PIXEL_OPERAND = $57FA
+NEAR_STAR_PIXEL_OPERAND = $57F9
 near_star_pixel_operand_abi = NEAR_STAR_PIXEL_OPERAND
 
 ; Critic round 0 row 9: the gameplay DLI's COLPF3 immediate; src/main.s

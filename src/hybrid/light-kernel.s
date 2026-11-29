@@ -946,7 +946,7 @@ boss_enter_read:
 ; overwrites this code, but the boss entry clears the level buffer's magic
 ; (BOSS_ENTRY_LEVEL_BUFFER_MAGIC), so the next start always reads a fresh
 ; image. look[0] is stored XOR the default, so an all-zero block is white.
-; 17 B, 31 cycles (18 before: the region hue's lda/sta/jmp).
+; VS65-149 also installs the level step in both halves of near-star publication.
 .export level_look_hook
 level_look_hook:
     lda LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR
@@ -954,6 +954,9 @@ level_look_hook:
     lda LEVEL_PAYLOAD_LOOK_HIGHLIGHT
     eor #LEVEL_LOOK_DEFAULT_HIGHLIGHT
     sta gameplay_dli_colpf0_load+1
+    lda LEVEL_PAYLOAD_LOOK_STAR_STEP
+    sta near_star_step_load+1
+    sta near_star_clear_step_load+1
     jmp DIRECTOR_C_INIT
 .assert level_look_hook = LEVEL_LOOK_HOOK, lderror, "level look hook moved in hole B"
 

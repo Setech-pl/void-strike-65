@@ -225,7 +225,7 @@ test("the window pays the entry's resident half inside the plan's S3 figure, and
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623. Still no byte of the boss.
   // L1: menu data leaves boot; compressed padding restores gameplay addresses.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12907); // VS65-111: VS65-124 +10, VS65-121 +27 and VS65-122 together pack to 12,900 B (101 sectors, envelope 28). VS65-134: apply_light_contact_damage (7 B, ENTITY_CODE) packs to 12,907 B, envelope 21, same 101 sectors.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12908); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
   assert.ok(manifest.boss.reservedSectors.code[0] > manifest.transportCapacity.initialBootSectors,
     "boss code starts after the initial block");
 });

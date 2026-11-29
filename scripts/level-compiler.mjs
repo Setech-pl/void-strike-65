@@ -100,6 +100,7 @@ export const PAYLOAD_OFFSET = Object.freeze({
 export const PAYLOAD_BLOCK_BYTES = Object.freeze({
   appearance: 48, path: 96, weaponGlyph: 18, hullParams: 22, summary: 10, bossDef: 19, look: 43,
 });
+export const LEVEL_LOOK_STAR_STEP_OFFSET = PAYLOAD_OFFSET.look + 1;
 export const LEVEL_LOOK_DEFAULT_HIGHLIGHT = 0x0e;
 export const HEAVY_LOOK_BYTES = 17;
 export const HEAVY_LOOK_OFFSET = PAYLOAD_OFFSET.hullParams;
@@ -1476,6 +1477,8 @@ export function renderLevelDefCa65Include() {
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.bossDef).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_PAYLOAD_LOOK_HIGHLIGHT = ` +
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.look).toString(16).toUpperCase()}`);
+  lines.push(`LEVEL_PAYLOAD_LOOK_STAR_STEP = ` +
+    `$${(LEVEL_PAYLOAD_ADDRESS + LEVEL_LOOK_STAR_STEP_OFFSET).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_LOOK_DEFAULT_HIGHLIGHT = $${LEVEL_LOOK_DEFAULT_HIGHLIGHT.toString(16).toUpperCase()}`);
   lines.push(`BOSS_DEF_LASER_DAMAGE = ${BOSS_DEF_LASER_DAMAGE_OFFSET}`);
   lines.push(`BOSS_DEF_LASER_WARNING = ${BOSS_DEF_LASER_WARNING_OFFSET}`);

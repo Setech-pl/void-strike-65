@@ -587,7 +587,7 @@ CAPITAL_DAMAGE_HARD = 2
 ; hole B behind level_look_hook (src/hybrid/light-kernel.s, which asserts this
 ; pin). Every capital caller keeps the name: shells, hull and fragment contact
 ; (BROADSIDE) and L2 island contact (src/hybrid/l2.s).
-apply_broadside_player_damage = $A9EC
+apply_broadside_player_damage = $A9F5
 .export apply_broadside_player_damage, apply_scaled_player_damage
 ; Packed BCD, difficulty-independent. Debris is an obstacle, not an enemy:
 ; the value stays an order below the Bomber's $50 so clearing debris cannot
@@ -6156,13 +6156,14 @@ entity_effects_erase_with_white_starfield:
 
 .segment "STARFIELD"
 update_white_starfield_phase:
-    ; Four small white points move exactly one scanline per PAL gameplay tick.
+    ; Four small points move at the installed level step per PAL gameplay tick.
     ; Their state is sector-independent: capital geometry only occludes visual
     ; publication, so entry/exit cannot freeze, reset, or delay the layer.
     lda #$00
     sta STAR_NEAR_RING_ADVANCED
     lda STAR_NEAR_FINE_PHASE
     clc
+near_star_step_load = *
     adc #STAR_NEAR_FINE_STEP
     cmp #STAR_FINE_SCANLINES
     bcc @fine_only
@@ -6221,13 +6222,15 @@ erase_dynamic_near_star_overlays:
 ; is constant and no screen-cell address is resolved here.
 publish_dynamic_near_star_phase:
     ldx STAR_NEAR_FINE_PHASE
-    dex
-    bpl :+
-    ldx #(STAR_FINE_SCANLINES-1)
-:
+    txa
+    sec
+near_star_clear_step_load = *
+    sbc #STAR_NEAR_FINE_STEP
+    and #(STAR_FINE_SCANLINES-1)
+    tay
     lda #$00
-    sta CHARSET+STAR_NEAR_POINT*8,x
-    ldx STAR_NEAR_FINE_PHASE
+    sta CHARSET+STAR_NEAR_POINT*8,y
+.export near_star_step_load, near_star_clear_step_load
 ; Roadmap 4.6 step 5 (docs/plans/director-4.6.md §8.3): the sky. The star's
 ; pixel value is this immediate, patched at sector entry by the Director's
 ; _asm_publish_star_pixel - $10 white, $20 allied steel, $30 yellow. A label

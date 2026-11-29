@@ -64,6 +64,7 @@ import {
   LEVEL_IMAGE_SECTORS,
   LEVEL_CORE_ADDRESS,
   LEVEL_PAYLOAD_ADDRESS,
+  LEVEL_LOOK_STAR_STEP_OFFSET,
   LEVEL_GEOMETRY_ADDRESS,
   GEOMETRY_OFFSET,
   LEVEL_CORE_MAGIC,
@@ -1199,6 +1200,8 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   // level_look_hook (hole B) patches at every gameplay start.
   ["gameplay_dli_colpf0_load", "level look hook: COLPF0 immediate at +1"],
   ["gameplay_dli_colpf3_load", "level look hook: COLPF3 immediate at +1"],
+  ["near_star_step_load", "level look hook: near-star phase step at +1"],
+  ["near_star_clear_step_load", "level look hook: matching erase step at +1"],
 ]);
 
 // The kernel's five entry points, in the frozen order of its vector table. Each
@@ -1433,6 +1436,8 @@ function buildLevelImage({ id, sectors, musicBytes, hullBlock, alliedColpf1, lev
       }
       page.copy(bytes, offset);
     }
+    // VS65-149: each successive level in a trio scrolls the stars faster.
+    bytes[LEVEL_PAYLOAD_OFFSET + LEVEL_LOOK_STAR_STEP_OFFSET] = [1, 2, 3][(id - 1) % 3];
   }
   return bytes;
 }

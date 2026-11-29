@@ -1224,7 +1224,7 @@ test("Interceptor pulse keeps one unit; capital damage is 1/2/2 by difficulty (V
   assert.match(source,
     /jsr interceptor_projectile_hits_player\s+bcc @interceptor_next[\s\S]+lda #ENEMY_PULSE_DAMAGE_UNITS\s+stx BROAD_WORK_SLOT\s+jsr apply_player_damage/);
   assert.match(source,
-    /apply_broadside_player_damage = \$A9EC/); // VS65-134: hole B, light-kernel.s capital_player_damage
+    /apply_broadside_player_damage = \$A9F5/); // VS65-134: hole B, light-kernel.s capital_player_damage
 
   for (const difficulty of [0, 1, 2]) {
     const memory = createRuntimeMemory();

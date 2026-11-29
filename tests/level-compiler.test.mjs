@@ -38,6 +38,7 @@ import {
   LEVEL_GEOMETRY_OFFSET,
   LEVEL_IMAGE_SECTORS,
   LEVEL_PAYLOAD_ADDRESS,
+  LEVEL_LOOK_STAR_STEP_OFFSET,
   LEVEL_PAYLOAD_BYTES,
   LEVEL_PAYLOAD_OFFSET,
   BOSS_DEF_GUN_MASK_OFFSET,
@@ -126,7 +127,7 @@ test("level look encodes COLPF0 in the former boss definition tail", () => {
 // first 19 bytes (the last field is the gun mask's high byte) and the look block
 // runs to the end of the payload page. VS65-132 (owner palette table of
 // 2026-11-26): each campaign level's look[0] is its look.highlight XOR $0E,
-// and the reserved bytes 1-42 stay zero.
+// with one former reserve byte used for the near-star parameter.
 test("level look block: boss_def keeps its 19 read bytes, each campaign look is its highlight", () => {
   assert.equal(PAYLOAD_BLOCK_BYTES.bossDef, 19);
   assert.equal(BOSS_DEF_GUN_MASK_OFFSET + 2, PAYLOAD_BLOCK_BYTES.bossDef);
@@ -140,7 +141,10 @@ test("level look block: boss_def keeps its 19 read bytes, each campaign look is 
     assert.equal(look.length, PAYLOAD_BLOCK_BYTES.look);
     const source = JSON.parse(readText(`assets/levels/campaign-${String(id).padStart(2, "0")}.json`));
     assert.equal(look[0], (source.look?.highlight ?? 0x0e) ^ 0x0e, `level ${id}'s look[0] is not its highlight`);
-    assert.ok(look.subarray(1).every((byte) => byte === 0), `level ${id}'s reserved look bytes are not zero`);
+    const starByte = LEVEL_LOOK_STAR_STEP_OFFSET - PAYLOAD_OFFSET.look;
+    assert.equal(look[starByte], 1 + (id - 1) % 3, `level ${id} near-star parameter`);
+    assert.ok(look.subarray(1).every((byte, index) => index + 1 === starByte || byte === 0),
+      `level ${id}'s other reserved look bytes are not zero`);
   }
 });
 
@@ -474,7 +478,9 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     // level 1 does not author are still zero.
     const payload = levelOneImage.subarray(LEVEL_PAYLOAD_OFFSET,
       LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES);
-    assert.equal(Buffer.compare(payload, compiled.pages.payload), 0);
+    const expectedPayload = Buffer.from(compiled.pages.payload);
+    expectedPayload[LEVEL_LOOK_STAR_STEP_OFFSET] = 1;
+    assert.deepEqual(payload, expectedPayload, "only the level's near-star parameter is stamped after compilation");
     // RE-POINTED 2026-10-03 (M5a-S2, decision 28): the grade's ten bytes at
     // payload offset 184 are level data now; everything else beyond the look
     // is still zero.
@@ -495,8 +501,10 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     const pathBytes = 12 * new Set(compiled.waves.filter((wave) => wave.path !== undefined)
       .map((wave) => wave.motion)).size;
     assert.equal(pathBytes, 36, "level 1 authors three distinct paths");
-    const outside = Buffer.concat([payload.subarray(16, 48), payload.subarray(48 + pathBytes, 162),
-      payload.subarray(179,184), payload.subarray(213)]);
+    const reserved = Buffer.from(payload);
+    reserved[LEVEL_LOOK_STAR_STEP_OFFSET] = 0;
+    const outside = Buffer.concat([reserved.subarray(16, 48), payload.subarray(48 + pathBytes, 162),
+      reserved.subarray(179,184), reserved.subarray(213)]);
     assert.equal(Buffer.compare(outside, Buffer.alloc(outside.length)), 0,
       "Light look, paths, 17-B Heavy look, grade, boss bonus/HP/laser data; other reserved bytes stay zero");
     // RE-POINTED VS65-52 (M8 T3, owner answers of 2026-11-21): level 1's

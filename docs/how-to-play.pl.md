@@ -82,6 +82,10 @@ wieżyczki ostrzegają dłużej. Utrata życia lub koniec przelotu korytarzem
 natychmiast przywraca pełną prędkość. Puszczenie DOŁU podczas lotu przywraca ją
 płynnie. Kapsuły z ulepszeniami zwalniają razem z przewijaniem.
 
+Podwójny wylot dysz pokazuje, co robi drążek: drobne migotanie, gdy lecisz
+bez wychylenia, szerszy płomień, gdy trzymasz GÓRĘ, i brak płomienia, gdy
+trzymasz DÓŁ.
+
 **Boss.** Na końcu każdego poziomu: konstrukcja z powtarzalnych modułów, z
 działami i punktami słabymi.
 
@@ -186,6 +190,8 @@ Niektóre fale wysyłają Wingmany albo Interceptory z innymi oznaczeniami lub w
 innym kształcie. Broń i punkty pozostają te same, ale niektóre warianty
 wytrzymują więcej trafień. W pilocie poziomu 2 hunter ginie od dwóch trafień,
 a lancer od czterech. Kolor gwiazd też zmienia się między sektorami; pokazuje tylko, gdzie jesteś.
+Bliskie gwiazdy przyspieszają też w każdej trójce poziomów: na pierwszym
+poziomie trójki płyną najwolniej, na trzecim najszybciej.
 
 **Ciężkie fale wstrzymują przejście do następnego sektora.** Sektor czeka,
 aż jego aktywna ciężka formacja zniknie z pola walki. Raidery i Bombery
@@ -248,7 +254,9 @@ Lasera nie da się uniknąć, kiedy już padnie strzał — ale sam się zapowia
 Działo nagrzewa się z narastającym dźwiękiem przez co najmniej 0,8 s na ROOKIE,
 0,64 s na PILOT i 0,5 s na ACE (Blockade Breaker ostrzega na PILOT przez
 1,7 s), a jego linia migocze bielą i złotem. To jest czas na zejście z linii.
-Potem na sekundę zapala się jednolity fioletowy promień: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE.
+Potem na sekundę zapala się jednolity fioletowy promień: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE. Trafia raz na strzał:
+w chwili zetknięcia, a jeśli przed chwilą trafiło Cię coś innego — zaraz po
+tym, jak minie pół sekundy ochrony po tamtym trafieniu.
 
 Bossowie zmieniają się co poziom: Blockade Breaker na poziomach 1, 5 i 9, Void
 Citadel na 2, 6 i 10, Siege Spine na 3, 7 i 11, a Bastion na 4, 8 i 12.

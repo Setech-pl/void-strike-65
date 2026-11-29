@@ -18,13 +18,21 @@ extension stream (`HYBRID_C_EXT` tail, owner floor 16 B) is unchanged at 18 B
 free; the Light record stays 1,003/1,003 B (its contact call site keeps five
 bytes); BROADSIDE packs to 5,603 B as before; level images stay 2,048 B.
 
-## VS65-149 B prototype
+## Laser fix, star speed and thrust — VS65-150 (2026-11-29)
 
-Hole B publishes the level's near-star step from `$ABD6` into the
-advancement and erase instructions while the checked fighter level is loaded.
-The 9-byte hook addition uses `$A9EC-$A9F4` including the relocated tail jump.
-The capital damage entry is pinned at `$A9F5`, leaving one byte in hole B.
-The initial STARFIELD stream still holds both patch operands.
+MEASURED from the build.
+
+| Range | Bytes | Owner | Phase |
+| --- | ---: | --- | --- |
+| boss slot D `$1900-$1FFF` | +3 | `laser_collide` ORs `BROAD_DAMAGE_COOLDOWN` into the fired test: slot D **1,792/1,792 B** (0 free), 14 sectors | `overlay` |
+| `$A9EC-$A9F4` | 9 | `level_look_hook` also installs the level's near-star step (look byte 1, `$ABD6`) into the advance and erase operands (prototype B) | `level` |
+| `$A9F5-$A9FE` | 10 | `capital_player_damage`, pinned `apply_broadside_player_damage = $A9F5`: hole B **103/104 B** | `level` |
+| STARFIELD | 1,418 B | `publish_player_thrust` (P0 row 15) and the indexed four-slot row loop (prototype C); packed 1,315 B, free tail 10 B | `resident` |
+
+Initial block content 12,907 -> **12,913 B** (envelope 21 -> 15, 3 B above
+the 12-B footer), still 101 boot sectors; 101 + 111 = 212 sectors.
+`NEAR_STAR_PIXEL_OPERAND` is `$57F0`. ENTITY_CODE tail 2 B and the
+`HYBRID_C_EXT` tail 18 B are unchanged; the repair dock stays 469/471 B.
 
 ## Light smoothing R1 columns — VS65-33 (2026-11-20)
 

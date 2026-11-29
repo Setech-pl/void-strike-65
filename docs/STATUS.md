@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-28 (VS65-148 round-8 graphics fixes over `10146f7`)
+Last update: 2026-11-29 (VS65-150 boss laser fix, star speed and thrust flame over `866a2a2`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,35 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Boss laser fix, star speed, thrust flame (VS65-150) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-150-laser-fix-identity` over `gfx/vs65-148-round-8-fixes`
+(`866a2a2`). Each change is its own commit:
+- Boss beams: a beam's one hit per firing now waits out the player's
+  25-frame post-hit cooldown. Before, the hit was spent on a call the
+  cooldown refused, so a pulse hit just before the beam left the whole beam
+  harmless (owner smoke 2026-11-29; MEASURED 8 of 229 crossing beams on the
+  12 boss routes, and 5 of the 36 campaign-win boss fights). Damage values,
+  the Shield and the warning are unchanged. Slot D 1,792/1,792 B.
+  `tests/boss-laser-damage.test.mjs` covers every level, laser and difficulty.
+- `laser-hold-0/1/2` debug-route sessions with `DFTRACE_LASER_HOLD_ANY`
+  (diagnostic; rerun `--prepare` once).
+- Near stars: 1 / 2 / 3 scanlines a frame on the first / second / third
+  level of each trio (VS65-149 prototype B).
+- Thrust flame: P0 row 15 shows a narrow idle flicker, a wider flame on UP
+  and none on DOWN (VS65-149 prototype C). The START flash and the thick `/`
+  stay.
+
+Sizes: 101 + 111 = 212 sectors, initial block 12,913 B (envelope 15), hole
+B 103/104, ENTITY_CODE tail 2 B, HYBRID_C_EXT tail 18 B, dock 469/471 B.
+PAL: worst 32,241 (L3 PILOT), L7 swarm 32,169, Spread 31,549, capital-960
+31,876, Citadel L2 31,299, L10 30,387, boss stress 8,071/8,305. 36/36
+campaign-win routes reach their summaries with 0 misses. Re-measured boss
+curve: L3 ACE 80.8 s and L7 PILOT 123.3 s are just outside ±10 %; neither
+replay has a firing the fix changed (Part 2 frame timing moves those bot
+replays). `docs/boss-curve.json` is not rewritten (no retune here).
+**NEXT TASK:** owner smoke of the VS65-150 plain and god ATRs.
 
 ### Round-8 graphics fixes (VS65-148) — OWNER-SMOKE CANDIDATE
 

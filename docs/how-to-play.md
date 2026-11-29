@@ -81,6 +81,9 @@ near the bottom. Losing a life or leaving the capital immediately restores
 full speed; releasing DOWN while alive ramps back smoothly. Pickup capsules
 slow with the braked world.
 
+The ship's twin exhaust shows what the stick does: a small flicker when you
+coast, a wider flame while you hold UP, and none while you hold DOWN.
+
 **Boss.** At the end of every level: a structure of repeating modules with guns
 and weak points.
 
@@ -183,6 +186,8 @@ Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
 The colour of the stars changes between sectors too; it only marks where you are.
+The near stars also speed up within each group of three levels: the first level
+of a group scrolls them slowest, the third fastest.
 
 **Heavy waves block the sector handoff.** A sector waits for its active Heavy
 formation to clear before moving on. Raiders and Bombers cross the playfield
@@ -244,7 +249,9 @@ with a rising tone for at least 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on
 ACE (the Blockade Breaker warns for 1.7 s on PILOT), its line flickering white
 and gold. That is the time to leave the line. Then the solid violet beam lights
 for one second: it costs
-half your hull on ROOKIE and all of it on PILOT and ACE.
+half your hull on ROOKIE and all of it on PILOT and ACE. It strikes once per
+firing: the moment it touches you, or, if another hit has just landed, as soon
+as that hit's half second of grace runs out.
 
 The bosses rotate level by level: the Blockade Breaker on levels 1, 5 and 9,
 the Void Citadel on 2, 6 and 10, the Siege Spine on 3, 7 and 11 and the

@@ -3010,7 +3010,14 @@ laser_collide:
     bne @next
     lda boss_laser_hpos,x
     beq @next
+    ; VS65-150 (owner smoke 2026-11-29: "the laser does not damage"): the
+    ; firing's one hit waits out the player's post-hit cooldown. The call
+    ; made during it was refused by apply_player_damage's gate, yet it spent
+    ; the firing: a pulse hit up to 25 frames before the beam met the ship
+    ; left the whole 50-frame beam harmless (MEASURED: 8 of 226 crossing
+    ; beams on the boss routes). A Shield still absorbs the firing.
     lda boss_laser_fired,x
+    ora BROAD_DAMAGE_COOLDOWN
     bne @shots
     lda boss_laser_hpos,x
     sec

@@ -495,7 +495,7 @@ test("the rotate gate keeps its pin and M3-H preserves the initial block and are
   // 2026-10-30 phase resync: 23 code bytes reuse padding, adding
   // 22 packed bytes over B1 without changing segments or the sector count.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12908); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12913); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
   assert.equal(manifest.bootSectors, 101);
   // BROADSIDE (extension record 1): the routine replaces zero-pin bytes, so
   // the segment's size, the pin's address and every label after it hold.

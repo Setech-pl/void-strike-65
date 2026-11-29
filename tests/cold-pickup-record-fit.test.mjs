@@ -120,7 +120,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // RE-PINNED M6 stage 1b: the initial block's packed content 1 B shorter: 162 -> 163.
   // RE-PINNED 2026-11-18, M4-B initials: STARFIELD packs 11 B shorter (zero pad), margin 692 -> 703.
   // RE-PINNED VS65-111: VS65-124 (-10), VS65-121 (-6) and VS65-122's title bitmap (+21 net) give 735 -> 740.
-  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 739); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
+  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 734); // VS65-150: B + C pack STARFIELD to 1,315 B; the margin to the pickup record 739 -> 734.
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): 22 -> 17, the cold start's
   // 5-byte SKCTL write lengthens the ENTITY_CODE staging; the pickup margin
   // stays 162.
@@ -137,7 +137,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // 5-byte SKCTL write; 13,618 -> 13,623 B in the same 107 sectors.
   // M4 initials recover 11 packed bytes in the same 101 sectors.
   // RE-PINNED VS65-111: VS65-124/121/122 together take 16 B of it, 44 -> 28 (12 B fixed footer), same 101 sectors.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 20); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 15); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
   assert.equal(manifest.transportCapacity.manifest.parsed.records.length, 11);
   assert.equal(manifest.transportCapacity.format, "DFMC-v1 multi-chunk");
 });

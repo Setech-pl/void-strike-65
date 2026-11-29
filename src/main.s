@@ -4121,7 +4121,7 @@ read_input:
     jsr draw_player_for_lifecycle
 @position:
     lda player_x
-    sta HPOSP0
+    jsr publish_player_thrust
 
     lda gameplay_fire_gate
     bne @fire_ready
@@ -6171,15 +6171,17 @@ near_star_step_load = *
     sta STAR_NEAR_FINE_PHASE
     lda #$02
     sta STAR_NEAR_RING_ADVANCED
-    .repeat STAR_NEAR_CAPACITY, I
-        inc STAR_NEAR_ROW+I
-        lda STAR_NEAR_ROW+I
-        cmp #GAMEPLAY_SCREEN_ROWS
-        bcc :+
-        lda #$00
-        sta STAR_NEAR_ROW+I
+    ldx #(STAR_NEAR_CAPACITY-1)
+@advance_row:
+    inc STAR_NEAR_ROW,x
+    lda STAR_NEAR_ROW,x
+    cmp #GAMEPLAY_SCREEN_ROWS
+    bcc :+
+    lda #$00
+    sta STAR_NEAR_ROW,x
 :
-    .endrepeat
+    dex
+    bpl @advance_row
     rts
 @fine_only:
     sta STAR_NEAR_FINE_PHASE
@@ -6195,6 +6197,25 @@ continuous_white_star_a2_layout_pad:
     .res 6, $EA
 
 .segment "STARFIELD"
+publish_player_thrust:
+    sta HPOSP0
+    ldx player_y
+    lda stick_value
+    lsr                         ; carry: UP released, bit 0: DOWN released
+    and #$01
+    beq @write                  ; braking cuts the exhaust
+    lda frame_counter
+    and #$02
+    beq @write
+    ; The prior row's twin nozzle bits are zero while the hull is hidden.
+    lda PLAYER0+PLAYER_H-2,x
+    beq @write
+    bcs @write                  ; idle: narrow exhaust
+    lda #%01100110              ; thrust: two wider tips
+@write:
+    sta PLAYER0+PLAYER_H-1,x
+    rts
+
 ; Reverse the four sparse white overlays before ring reuse. The cached address
 ; is the exact physical OLD cell from the prior render, independent of a later
 ; logical-ring rotation. Near was published only into CH_SPACE after every

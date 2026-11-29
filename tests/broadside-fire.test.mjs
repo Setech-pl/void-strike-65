@@ -1544,9 +1544,26 @@ test("optimized PlayerFighter PMG keeps horizontal pixels and clears only the de
   assert.deepEqual([...downward.subarray(player3 + 100, player3 + 116)], [...sentinel],
     "a downward move must leave the capsule's plane byte-for-byte alone");
 
+  // VS65-149: only P0 row 15 may change during thrust or the idle pulse.
+  const frame = labels.get("frame_counter");
+  for (const [stick, phase, y, exhaust] of [
+    [0x0f, 1, 100, 0], [0x0f, 2, 100, 0x24],
+    [0x0e, 2, 99, 0x66], [0x0e, 4, 99, 0], [0x0d, 2, 101, 0],
+  ]) {
+    const memory = prepared();
+    memory[stick0] = stick;
+    memory[frame] = phase;
+    runAssembledRoutine(memory, "read_input");
+    assert.equal(memory[playerY], y);
+    assert.deepEqual([...memory.subarray(player0 + y, player0 + y + 15)], [...shape.subarray(0, 15)]);
+    assert.equal(memory[player0 + y + 15], exhaust);
+    assert.deepEqual(memory.subarray(player3 + 100, player3 + 116), sentinel);
+  }
+
   const hiddenBlink = prepared();
   hiddenBlink[lifecycle] = 2;
   hiddenBlink[blinkFrame] = 8;
+  hiddenBlink[frame] = 2;
   hiddenBlink[stick0] = 0x0f;
   runAssembledRoutine(hiddenBlink, "read_input");
   assert.deepEqual([...hiddenBlink.subarray(player0 + 100, player0 + 116)],

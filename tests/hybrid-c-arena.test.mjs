@@ -159,10 +159,10 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623, the envelope 78 -> 73 B; the sector count holds.
   // L1 menu run removes boot content; compressed pads restore the ENTITY address profile.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12908); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12913); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
   // The envelope 75 -> 78 B with the same 3 B, then 78 -> 73 with F2's 5 B;
   // the sector count holds.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 20); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 15); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
   assert.equal(manifest.transportCapacity.initialBootSectors, 101);
   // RE-PINNED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): 208 -> 209. The
   // code window's C half took the one extension sector budget-1.0 M2 granted

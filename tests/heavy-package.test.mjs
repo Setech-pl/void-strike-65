@@ -128,7 +128,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
   // M6 fills resident padding and adds the world-row veneer to L2.
  // The M4 initials drawer saves 11 packed bytes in the initial block.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12908); // VS65-149: the prototype changes the STARFIELD stream and its initial-block packing.
+  assert.equal(m.transportCapacity.initialBootContentBytes,12913); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
   assert.equal(m.l2.usedBytes,1290+167+30+20+29); // Checked repair dock loader in the remaining L2 tail.
 });
 

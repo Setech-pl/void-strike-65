@@ -597,8 +597,24 @@ static unsigned dftrace_laser_contact_seen;
  * the far-end guns (feat/boss-r1-tuning), so the fight never ended and the
  * replay lost its post-boss summary and hull rebuild. */
 static unsigned dftrace_laser_contact_frame;
+/* VS65-150 (diagnostic, env-gated; 0/unset = off, every replay unchanged):
+ * DFTRACE_LASER_HOLD_ANY makes lower-contact-laser seek every warned beam at
+ * any hull and never hand over to the aiming bot; its value is the ship's
+ * offset left of the beam's edge (2 = the old park, 6 = the beam centred on
+ * the drawn ship). */
+static int dftrace_laser_hold_any = -1;
+static int dftrace_laser_hold_offset(void)
+{
+	if (dftrace_laser_hold_any < 0) {
+		const char *value = getenv("DFTRACE_LASER_HOLD_ANY");
+		dftrace_laser_hold_any = value == NULL ? 0 : atoi(value);
+	}
+	return dftrace_laser_hold_any;
+}
 static int dftrace_laser_after_contact(unsigned frame)
 {
+	if (dftrace_laser_hold_offset() != 0)
+		return 0;
 	if (dftrace_laser_contact_seen == 0u)
 		return 0;
 	if (dftrace_laser_contact_frame == 0u)
@@ -4197,16 +4213,17 @@ static void dftrace_set_gameplay_input(unsigned frame)
 		 * shielded first contact meets no ten units (MEASURED: a shield
 		 * picked up in the boss sector at 3,811, the beam's call at 3,952,
 		 * health 3 -> 3). */
-		unsigned whole = MEMORY_mem[dftrace_broad_state + 29u] == 10u &&
-			MEMORY_mem[dftrace_entity_state + 2u] != 5u;
+		int hold_any = dftrace_laser_hold_offset();
+		unsigned whole = hold_any != 0 || (MEMORY_mem[dftrace_broad_state + 29u] == 10u &&
+			MEMORY_mem[dftrace_entity_state + 2u] != 5u);
 		if (whole && dftrace_boss_active() && dftrace_laser_state != 0u && dftrace_laser_hpos != 0u &&
 			MEMORY_mem[dftrace_player_lifecycle] == 0u &&
-			MEMORY_mem[dftrace_broad_state + 30u] == 0u) {
+			(hold_any != 0 || MEMORY_mem[dftrace_broad_state + 30u] == 0u)) {
 			for (laser = 0u; laser < 4u; ++laser) {
 				unsigned state = MEMORY_mem[dftrace_laser_state + laser];
 				unsigned hpos = MEMORY_mem[dftrace_laser_hpos + laser];
 				if ((state == 1u || state == 2u) && hpos != 0u) {
-					target = (int) hpos - 2;
+					target = (int) hpos - (hold_any != 0 ? hold_any : 2);
 					break;
 				}
 			}

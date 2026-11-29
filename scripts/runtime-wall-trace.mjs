@@ -978,6 +978,18 @@ const laserFixtureSessions = [{
   frames: 4_000,
   kind: "baseline-9040",
   holdPlayerLives: 3,
+})), ...[0, 1, 2].map((difficulty) => ({
+  /* VS65-150 (owner smoke 2026-11-29: "the L1 laser does not damage"): the
+   * laser-contact bot on a debug route at each difficulty - it parks under
+   * the first warned beam whenever its hull is whole - lives held.
+   * Diagnostic only. */
+  id: `laser-hold-${difficulty}`,
+  difficulty,
+  policy: "lower-contact-laser",
+  fireDelay: 2,
+  frames: Number(process.env.VS65_LASER_HOLD_FRAMES ?? 3_000),
+  kind: "baseline-9040",
+  holdPlayerLives: 3,
 })), {
   /* AUD-04 (owner addendum 2026-10-06): the stress cases' boss frames on the
    * emulator. No fire (the player's slots are the pokes'); DFTRACE_POKES from

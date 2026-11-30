@@ -485,18 +485,6 @@
         },
         {
           "row": 0,
-          "archetype": "bomber",
-          "count": 2,
-          "spacing": 24,
-          "entry": 148,
-          "hold": {
-            "row": 56,
-            "frames": 48
-          },
-          "afterCleared": true
-        },
-        {
-          "row": 0,
           "members": [
             "raider",
             "interceptor"
@@ -511,6 +499,18 @@
             "frames": 48
           },
           "loops": 1,
+          "afterCleared": true
+        },
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 2,
+          "spacing": 24,
+          "entry": 148,
+          "hold": {
+            "row": 56,
+            "frames": 48
+          },
           "afterCleared": true
         }
       ]

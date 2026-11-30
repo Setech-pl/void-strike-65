@@ -252,3 +252,15 @@ PILOT reaches 141.6 s against a target of 128.8 s with HP 1 → 1.25,
 warning 32 → 40 and reload 150 → 225 frames. Its warning now equals
 ROOKIE's 40 frames. L1 and L10 ROOKIE remain at +9.7% and −9.8%
 respectively. Owner smoke is pending.
+
+## Boss curve band restore after VS65-150 (VS65-151, 2026-11-30)
+
+The fresh 216-replay curve over `d38af58` confirmed the two cells VS65-150
+saw drift out of the ±10% band: L3 Siege Spine ACE 80.8 s (target 91.0,
+floor 81.9) and L7 Siege Spine PILOT 123.3 s (target 112.0, ceiling
+123.2); the L7 cell also broke the tier-2 PILOT rise against L8's 123.0 s.
+Part 2 frame timing moved them, not the laser fix. Data only: L3 ACE
+laser reload 150 → 60 frames (87.7 s at −3.6%, the aim bot's deaths
+1.3 → 3) and L7 PILOT laser reload 150 → 300 frames (109.9 s at −1.9%).
+All 36 cells are back in band; L1 ROOKIE (+9.7%) and L10 ROOKIE (−9.8%)
+stay the nearest edges. Owner smoke is pending.

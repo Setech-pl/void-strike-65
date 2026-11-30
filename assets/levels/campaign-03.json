@@ -556,7 +556,7 @@
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 300,
       "medium": 60,
-      "hard": 150
+      "hard": 60
     }
   }
 }

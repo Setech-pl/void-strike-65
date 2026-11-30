@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-29 (VS65-150 boss laser fix, star speed and thrust flame over `866a2a2`)
+Last update: 2026-11-30 (VS65-151 boss curve band restore over `d38af58`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Boss curve band restore (VS65-151) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-151-boss-curve-retune-2` over `feat/vs65-150-laser-fix-identity`
+(`d38af58`). Data only, no code: L3 Siege Spine ACE `bossDef.laserReload.hard`
+150 → 60 frames and L7 Siege Spine PILOT `bossDef.laserReload.medium`
+150 → 300 (3 in-place image bytes; warnings, damage, HP, Shield, contact
+damage and the once-per-firing rule untouched). The fresh 216-replay curve
+puts all 36 cells back inside ±10 %: L3 ACE 80.8 → 87.7 s (target 91.0,
+−3.6 %) and L7 PILOT 123.3 → 109.9 s (target 112.0, −1.9 %); the retune also
+restores the tier-2 PILOT rise against L8 (123.0 s), which the drifted 123.3 s
+had broken. `docs/boss-curve.json` is rewritten from the new measurement;
+`boss-order-scale` passes 8/8 and `boss-laser-damage` 5/5.
+
+Sizes and PAL peaks equal the base: 101 + 111 = 212 sectors, initial block
+12,913 B (envelope 15), slot D 1,792/1,792 B; worst campaign-win frame 32,241
+(L3 PILOT), Spread 31,549, capital-960 31,876, Citadel L2 31,299, L10 30,387,
+L10 boss stress 8,071/8,305. 36/36 campaign-win routes reach their summaries
+with 0 misses; only L3 ACE (5,871 → 5,847 f) and L7 PILOT (9,291 → 9,071 f)
+moved. The full fifteen-route frame-peak matrix stops at `campaign-1-flight`
+(1 frame 31,632 > the 31,500 target, max well under the 32,568 hard gate) —
+identical on the base, pre-existing and report-only (§BM). The full suite
+keeps only the recorded `level-one-waves:223` failure.
+**NEXT TASK:** owner smoke of the VS65-151 plain and god ATRs.
 
 ### Boss laser fix, star speed, thrust flame (VS65-150) — OWNER-SMOKE CANDIDATE
 

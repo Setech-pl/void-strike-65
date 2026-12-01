@@ -124,6 +124,8 @@ function insertScore(memory, score, hooks = {}) {
 }
 
 function renderedTopScores(memory) {
+  // The formatter is used only after the checked menu image has arrived.
+  memory.set(fs.readFileSync(path.join(root, "build/menu-overlay.bin")), 0x0c00);
   runAssembledRoutine(memory, addresses.drawTop);
   return Array.from({ length: 10 }, (_, row) => {
     const digits = memory.subarray(addresses.screen + 80 + row * 20 + 12,
@@ -628,7 +630,7 @@ test("assembled TOP formatter renders every RAM record", () => {
   const expected = [950, 890, 750, 690, 500, 400, 300, 200, 100, 50];
   writeTopScores(memory, expected);
   assert.deepEqual(renderedTopScores(memory), expected);
-  assert.match(routine("render_frontend_state"),
+  assert.match(routine("render_menu_state"),
     /cmp #STATE_TOP_SCORES[\s\S]+jmp draw_top_score_rows/);
   // RE-POINTED 2026-11-18, M4-B: the HI load is inside draw_top_score_initials.
   assert.match(routine("draw_top_score_rows"),

@@ -153,7 +153,7 @@ test("Layout D.2 startup order and call bytes are frozen", () => {
 //     CHUNK_FOOTER_BYTES; the build's sectorsFor).
 // The second had no test on the built image before this one.
 // L1 moves menu data to its own run; compressed address pads keep 101 boot sectors.
-const BOOT_SECTORS_IN_FORCE = 101;
+const BOOT_SECTORS_IN_FORCE = 97; // C1 removes frontend code from boot.
 const INITIAL_BLOCK_STOP_BYTES = 13652;
 const SECTOR_BYTES = 128;
 const CHUNK_FOOTER_BYTES = 21;

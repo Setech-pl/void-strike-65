@@ -43,6 +43,9 @@ const POKEY_LAST = 0xd20f;
 
 function menuTrace() {
   const { memory, labels } = initialiseRuntime(rootDirectory, "atr", 0xa5);
+  // This fixture normally installs gameplay content over $1180. A menu
+  // session starts after the checked menu image has replaced that content.
+  memory.set(fs.readFileSync(path.join(rootDirectory, "build/menu-overlay.bin")), 0x0c00);
   memory[requiredLabel(labels, "sound_enabled")] = 1;
 
   let trap = null;

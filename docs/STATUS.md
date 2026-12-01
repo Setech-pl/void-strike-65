@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-01 (VS65-157 overlays v2 P1, the empty per-region behaviour run, over `ddaa99c`)
+Last update: 2026-12-01 (VS65-158 overlays v2 C1, menu/frontend code on disk, over `a4b0536`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,39 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Overlays v2 C1: executable menu/frontend run (VS65-158) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-158-menu-overlay-c1`, based on VS65-157 `a4b0536`.
+Owner instruction of 2026-11-30 15:59: do C1 now. See
+[overlays-v2 §11](plans/overlays-v2.md#11-c1-as-built-vs65-158--menufrontend-code).
+- Entry 10 reads a checked **23-sector** menu image (796–818) at cold menu,
+  GAME OVER and every menu return, including all attract exits. Menu-only
+  execution is at `$1180-$1751`; the data/attract prefix stays at `$0C00`.
+  Pause, pre-read GAME OVER handling and the error screen remain resident.
+- **1,454 B** become reusable zero reservations: CODE 540, RODATA 14,
+  STARFIELD 337, ENTITY_CODE 312, BROADSIDE 166, pickup 85. They are holes,
+  not segment-tail growth, and no new feature uses them. All gameplay
+  addresses, slot D, twelve level images and the P1 mechanism are unchanged.
+- Boot **97 + 110 = 207 sectors** (was 212). Initial content **12,354 B**
+  (−559), dynamic envelope **62 B** (was 15); **574 B** headroom against the
+  previous 101-sector allocation. Normal build and computed gates pass;
+  runtime release evidence remains pending.
+- **0 added gameplay cycles**; all 36 campaign-win routes have identical
+  frame counts/peaks, 0 misses, worst **32,241**. Spread **31,549** and
+  capital-960 **31,876** equal P1. Menu return: **88 PAL frames / 1.76 s**.
+- Direct-SIO cold boot reaches the interactive menu at **1,418/1,409** host
+  frames (BASIC off/on), +21 against freshly measured P1. The separate
+  milestone 1,402-frame gate therefore needs **16 frames recovered** before
+  release; it is not waived. Earlier `menu=1354` measurements marked the
+  entry before the read, not first interactive input. See §11 for bounded
+  transport recovery ingredients; no extra transport work is included.
+- The full final-HEAD test log, A/B/C comparison and smoke ATR hashes belong
+  to the canonical task report `~/Projects/cache/vs65/VS65-158.md`.
+**NEXT TASK:** owner smoke of both C1 ATRs: all menu screens and option
+values, Top Scores initials/ranking and the existing record save, GAME OVER
+→ menu → new game twice, attract return and EXIT; measure menu return on
+CA drive/SIO2SD. No owner acceptance, merge, tag or push is implied.
 
 ### Overlays v2 P1: the empty per-region behaviour run (VS65-157) — OWNER-SMOKE CANDIDATE
 

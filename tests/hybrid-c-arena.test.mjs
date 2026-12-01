@@ -159,11 +159,11 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623, the envelope 78 -> 73 B; the sector count holds.
   // L1 menu run removes boot content; compressed pads restore the ENTITY address profile.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12913); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12354); // VS65-158 C1: executable menu leaves boot; 12,354 B content, 62-B envelope, 97 sectors.
   // The envelope 75 -> 78 B with the same 3 B, then 78 -> 73 with F2's 5 B;
   // the sector count holds.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 15); // VS65-150: B (star speed) + C (thrust) together pack the initial block to 12,913 B (envelope 15), 101 sectors.
-  assert.equal(manifest.transportCapacity.initialBootSectors, 101);
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 62); // VS65-158 C1: executable menu leaves boot; 12,354 B content, 62-B envelope, 97 sectors.
+  assert.equal(manifest.transportCapacity.initialBootSectors, 97);
   // RE-PINNED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): 208 -> 209. The
   // code window's C half took the one extension sector budget-1.0 M2 granted
   // the payload (record 8, 8 -> 9 sectors); this record did not move, and the
@@ -179,9 +179,9 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED VS65-27 (light smoothing R1): 212 -> 213, the Light kernel's
   // record grew past its exactly full 8th sector (boot frontend 1,402).
   // RE-PINNED VS65-33: 213 -> 212, LIFE left that record for the level image.
-  assert.equal(manifest.transportCapacity.totalTransportSectors, 212);
+  assert.equal(manifest.transportCapacity.totalTransportSectors, 207);
   // v0.4.0: existing LZ decoding saves one reader transport sector.
-  assert.equal(parsed.totalOccupiedSectors, 212);
+  assert.equal(parsed.totalOccupiedSectors, 207);
 });
 
 test("the temporary Heavy window transport is retired without moving any address", () => {

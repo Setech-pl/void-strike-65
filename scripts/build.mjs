@@ -839,6 +839,7 @@ const diskLayout = Object.freeze({
   // VS65-157: the region behaviour runs' reservation.
   regionRunBaseSector: behaviourRunBaseSector, regionRunSectors: REGION_RUN_SECTORS,
   regionRunCount: behaviourRunCount,
+  menuCodeBaseSector: 796, menuCodeReservedSectors: 40,
 });
 const diskIdentity = identityBlock(diskLayout);
 // The window copies this many bytes of the region's staging run over the
@@ -2567,8 +2568,20 @@ async function build() {
       menuOverlayFileOffset + menuOverlayBytes > linkedPayload.length) {
     throw new Error("L1 menu data must link as 1304 bytes at $0C00");
   }
-  const menuOverlayRuntime = Buffer.from(linkedPayload.subarray(
-    menuOverlayFileOffset, menuOverlayFileOffset + menuOverlayBytes));
+  const menuCodeBytes = labels.get("__MENU_CODE_SIZE__");
+  const menuCodeOffset = labels.get("__MENU_CODE_RAM_FILEOFFS__");
+  if (labels.get("__MENU_CODE_RUN__") !== 0x1180 || !Number.isInteger(menuCodeBytes) ||
+      menuCodeBytes <= 0 || menuCodeBytes > 0x0e80 || !Number.isInteger(menuCodeOffset) ||
+      menuCodeOffset + menuCodeBytes > linkedPayload.length) {
+    throw new Error("C1 executable menu image must fit $1180-$1FFF");
+  }
+  const menuOverlayRuntime = Buffer.alloc(0x580 + menuCodeBytes);
+  linkedPayload.copy(menuOverlayRuntime, 0, menuOverlayFileOffset, menuOverlayFileOffset + menuOverlayBytes);
+  linkedPayload.copy(menuOverlayRuntime, 0x580, menuCodeOffset, menuCodeOffset + menuCodeBytes);
+  const menuSectors = Math.ceil(menuOverlayRuntime.length / 128);
+  if (menuSectors > diskLayout.menuCodeReservedSectors || menuOverlayRuntime[4] === 0xa5) {
+    throw new Error("C1 menu exceeds its disk reservation or arms the region veneer");
+  }
   if (labels.get("publish_level_hull_style") !== 0x3615 ||
       labels.get("missile_masks") !== 0x3634 ||
       labels.get("debris_contact_damage_by_difficulty") !== 0x3640 ||
@@ -3426,10 +3439,10 @@ ${proc}`);
   }, {
     index: OVERLAY_MENU,
     name: "menu-data",
-    startSector: 240,
-    sectors: 11,
+    startSector: 796,
+    sectors: menuSectors,
     destination: menuOverlayAddress,
-    data: Buffer.concat([menuOverlayRuntime, Buffer.alloc(11 * 128 - menuOverlayRuntime.length)]),
+    data: Buffer.concat([menuOverlayRuntime, Buffer.alloc(menuSectors * 128 - menuOverlayRuntime.length)]),
     file: "menu-overlay.bin",
   }, {
     index: OVERLAY_L2, name: "fighter-capital-l2", startSector: 251,
@@ -3438,7 +3451,7 @@ ${proc}`);
     sectors:15,destination:0x1180,data:contentModule.raw,file:"content-module.bin"}];
   for (const run of overlayRuns) {
     writeFile(path.join(buildDirectory, run.file), run.data);
-    if (run.startSector + run.sectors - 1 > chunkLoaderConstants.atrSectors) {
+    if (run.startSector + run.sectors - 1 > diskLayout.atrSectors) {
       throw new Error(`M5a-S1 overlay run ${run.name} runs past the disk`);
     }
     for (const level of levelRuns) {
@@ -4824,7 +4837,7 @@ ${proc}`);
     "game_state", "STATE_MAIN_MENU", "SKSTAT", "KBCODE", "STICK0",
     "sector_reader_blank", "music_stop", "guard_reset", "sr_sector_hi",
     "sr_sector_lo", "sr_sectors_left", "sr_dst", "sector_reader_read_sectors",
-    "guard_compare", "frontend_menu_ready", "frontend_loop",
+    "guard_compare", "frontend_menu_ready", "frontend_loop", "enter_main_menu",
   ];
   const attractSymbols = new Map([
     ...labels, ...sectorReaderLabels, ...lightKernelLabels, ...lifetimeLabels,
@@ -4873,6 +4886,9 @@ ${proc}`);
   };
   const attractFold = guardFold(attractDiskRun.data);
   const attractMenu = await linkAttractMenu((attractFold.hi << 8) | attractFold.lo);
+  if (parseViceLabels(attractMenu.labels.toString()).get("attract_menu_key") !== attractAbi.get("ATTRACT_MENU_KEY")) {
+    throw new Error("C1 attract key latch pin moved");
+  }
   if (attractMenu.raw.length > attractAbi.get("ATTRACT_MENU_BUDGET") ||
       menuOffset + attractMenu.raw.length > menuRun.data.length ||
       attractModule.raw.length > attractAbi.get("ATTRACT_BUDGET")) {
@@ -6082,6 +6098,20 @@ ${proc}`);
     // boot record; the run below is read only after another overlay used the slot.
     contentModule: {address:0x1180,endExclusive:0x1900,capacityBytes:1920,usedBytes:parseViceLabels(contentModule.labels.toString()).get("content_end")-0x1180,runIndex:OVERLAY_CONTENT,validAddress:0x86b3,phase:"checked fighter/capital content; disarmed before boss"},
     l2: { address: 0x1900, endExclusive: 0x2000, capacityBytes: 1792, usedBytes: l2Used, freeBytes: 1792-l2Used, postOneReserveBytes: 256, runIndex: OVERLAY_L2, phase: "fighter/capital; overwritten by boss" },
+    menuFrontend: {
+      codeAddress: labels.get("__MENU_CODE_RUN__"), codeBytes: menuCodeBytes,
+      dataBytes: menuOverlayBytes, imageBytes: menuRun.data.length,
+      reservationSectors: 40,
+      reclaimed: [...labels.entries()].filter(([name]) => /^c1_free_.*_end$/.test(name))
+        .map(([name, endExclusive]) => {
+          const base = name.slice(0, -4), address = labels.get(base);
+          const segment = address < 0x4000 ? (address < loadAddress + codeBytes ? "CODE" : "RODATA")
+            : address < 0x5e10 ? "STARFIELD" : address < 0x8000 ? "BROADSIDE"
+            : address < 0x9000 ? "PICKUP_CODE" : "ENTITY_CODE";
+          return { name: base, segment, address, endExclusive, bytes: endExclusive - address };
+        }),
+      policy: "vacated resident spans held empty to preserve every gameplay and level-image address; no new gameplay calls",
+    },
     overlays: {
       baseSector: overlayBaseSector,
       slotA: {

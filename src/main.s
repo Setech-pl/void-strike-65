@@ -1809,6 +1809,10 @@ publish_director_abi:
     .assert HYBRID_C_EXT_BYTES <= $383, error, "hybrid lifecycle extension exceeds $8C7D-$8FFF"
 .endif
 
+; C1: executable frontend code arrives with the checked menu image. The
+; c1_free_* reservations below retain all gameplay/level-image call addresses;
+; they contain no live code or data and are not spent by this task.
+.segment "MENU_CODE"
 frontend_loop:
     jsr wait_frame
     lda game_state
@@ -1848,13 +1852,21 @@ dispatch_frontend_input:
     cmp #STATE_MAIN_MENU
     beq handle_main_menu_input
     cmp #STATE_OPTIONS
-    beq handle_options_input
+    bne :+
+    jmp handle_options_input
+:
     cmp #STATE_TOP_SCORES
-    beq handle_top_scores_input
+    bne :+
+    jmp handle_top_scores_input
+:
     cmp #STATE_EXIT_CONFIRM
-    beq handle_exit_input
+    bne :+
+    jmp handle_exit_input
+:
     cmp #STATE_GAME_OVER
-    beq handle_game_over_input
+    bne :+
+    jmp handle_game_over_input
+:
     rts
 
 handle_main_menu_input:
@@ -1890,10 +1902,20 @@ handle_main_menu_input:
 @top_scores:
     jmp enter_top_scores
 
+.segment "CODE"
+c1_free_frontend_loop:
+    .res 141, $00
+c1_free_frontend_loop_end:
+.segment "MENU_CODE"
 handle_options_input:
     jmp handle_options_input_resident
 
+.segment "CODE"
+c1_free_handle_options_input:
+    .res 3, $00
+c1_free_handle_options_input_end:
 .segment "BROADSIDE"
+.segment "MENU_CODE"
 handle_options_input_resident:
     ldx #$03
     lda stick_value
@@ -1950,14 +1972,18 @@ handle_options_input_resident:
 @done:
     rts
 
-.segment "CODE"
-
 ; M4-B: GAME OVER is only reached after a game, so the checked overlay is
 ; resident and owns its input (initials, then FIRE to the menu). TOP SCORES can
 ; open before START and keeps the resident FIRE-back body.
+.segment "BROADSIDE"
+c1_free_handle_options_input_resident:
+    .res 93, $00
+c1_free_handle_options_input_resident_end:
+.segment "CODE"
 handle_game_over_input:
     jmp CAMPAIGN_GAME_OVER_INPUT
 
+.segment "MENU_CODE"
 handle_top_scores_input:
     lda TRIG0
     bne @done
@@ -1992,6 +2018,10 @@ set_exit_selection:
     sta frontend_selection
     jmp update_frontend_marker
 
+.segment "CODE"
+c1_free_handle_top_scores_input:
+    .res 52, $00
+c1_free_handle_top_scores_input_end:
 move_selection_up:
     lda frontend_selection
     bne :+
@@ -2013,6 +2043,7 @@ move_selection_down:
     jmp update_frontend_marker
 
 .segment "RODATA"
+.segment "MENU_CODE"
 toggle_sound:
     lda sound_enabled
     eor #$01
@@ -2022,11 +2053,20 @@ toggle_sound:
 :
     jmp draw_sound_value
 
+.segment "RODATA"
+c1_free_toggle_sound:
+    .res 14, $00
+c1_free_toggle_sound_end:
 .segment "CODE"
+.segment "MENU_CODE"
 toggle_game_music:
     jsr toggle_game_music_setting
     jmp draw_game_music_value
 
+.segment "CODE"
+c1_free_toggle_game_music:
+    .res 6, $00
+c1_free_toggle_game_music_end:
 toggle_game_music_setting:
     lda GAME_MUSIC_ENABLED
     eor #$01
@@ -2034,6 +2074,7 @@ toggle_game_music_setting:
     rts
 
 .segment "BROADSIDE"
+.segment "MENU_CODE"
 select_previous_difficulty:
     lda DIFFICULTY_SETTING
     bne :+
@@ -2057,8 +2098,11 @@ set_difficulty:
     sta DIFFICULTY_SETTING
     jmp draw_difficulty_value
 
+.segment "BROADSIDE"
+c1_free_select_previous_difficulty:
+    .res 34, $00
+c1_free_select_previous_difficulty_end:
 .segment "CODE"
-
 enter_main_menu:
     lda #STATE_MAIN_MENU
     bne enter_frontend_state
@@ -2145,6 +2189,7 @@ enter_frontend_state:
     jmp SECTOR_READER_FAILURE_SCREEN
 frontend_menu_ready = @ready
 
+.segment "MENU_CODE"
 enter_exited_state:
     lda #STATE_EXITED
     sta game_state
@@ -2162,49 +2207,22 @@ enter_exited_state:
     jsr wait_frame
     jmp @wait
 
+.segment "CODE"
+c1_free_enter_exited_state:
+    .res 38, $00
+c1_free_enter_exited_state_end:
+
 select_frontend_display:
     lda #>FRONTEND_CHARSET
     sta CHBASE
     lda game_state
-    cmp #STATE_MAIN_MENU
-    beq @main
-    cmp #STATE_OPTIONS
-    beq @options
-    cmp #STATE_TOP_SCORES
-    beq @top
     cmp #STATE_GAME_OVER
     beq @game_over
-    jmp @text
-
-@main:
-    lda #<main_menu_display_list
-    sta DLISTL
-    lda #>main_menu_display_list
-    sta DLISTH
-    lda #<frontend_hint_dli
-    sta VDSLST
-    lda #>frontend_hint_dli
-    sta VDSLST+1
-    jmp set_frontend_standard_palette
-
-@options:
-    lda #<options_display_list
-    sta DLISTL
-    lda #>options_display_list
-    sta DLISTH
-    lda #<frontend_hint_dli
-    sta VDSLST
-    lda #>frontend_hint_dli
-    sta VDSLST+1
-    jmp set_frontend_standard_palette
-
-@top:
-    lda #<top_scores_display_list
-    sta DLISTL
-    lda #>top_scores_display_list
-    sta DLISTH
-    jmp set_frontend_standard_palette
-
+    cmp #STATE_PAUSED
+    beq frontend_text_mode
+    cmp #STATE_PAUSE_QUIT_CONFIRM
+    beq frontend_text_mode
+    jmp select_menu_display
 @game_over:
     lda #<game_over_display_list
     sta DLISTL
@@ -2215,7 +2233,7 @@ select_frontend_display:
     sta COLPF2
     rts
 
-@text:
+frontend_text_mode:
     lda #<frontend_text_display_list
     sta DLISTL
     lda #>frontend_text_display_list
@@ -2226,6 +2244,49 @@ select_frontend_display:
     sta COLPF2
     sta COLBK
     rts
+
+c1_free_select_frontend_display:
+    .res 128 - (* - select_frontend_display), $00
+c1_free_select_frontend_display_end:
+.segment "MENU_CODE"
+select_menu_display:
+    cmp #STATE_MAIN_MENU
+    beq select_menu_main
+    cmp #STATE_OPTIONS
+    beq select_menu_options
+    cmp #STATE_TOP_SCORES
+    beq select_menu_top
+    jmp frontend_text_mode
+select_menu_main:
+    lda #<main_menu_display_list
+    sta DLISTL
+    lda #>main_menu_display_list
+    sta DLISTH
+    lda #<frontend_hint_dli
+    sta VDSLST
+    lda #>frontend_hint_dli
+    sta VDSLST+1
+    jmp set_frontend_standard_palette
+
+select_menu_options:
+    lda #<options_display_list
+    sta DLISTL
+    lda #>options_display_list
+    sta DLISTH
+    lda #<frontend_hint_dli
+    sta VDSLST
+    lda #>frontend_hint_dli
+    sta VDSLST+1
+    jmp set_frontend_standard_palette
+
+select_menu_top:
+    lda #<top_scores_display_list
+    sta DLISTL
+    lda #>top_scores_display_list
+    sta DLISTH
+    jmp set_frontend_standard_palette
+
+.segment "CODE"
 
 set_frontend_standard_palette:
     lda #$0E                    ; ANTIC 6/7 bank 0: cold white
@@ -2242,6 +2303,7 @@ set_frontend_standard_palette:
 
 ; The divider's DLI changes only the following ANTIC 2 hint row. The main
 ; frontend loop restores the scene palette after visible DMA on every frame.
+.segment "MENU_CODE"
 frontend_hint_dli:
     pha
     lda #$00
@@ -2253,6 +2315,11 @@ frontend_hint_dli:
     pla
     rti
 
+c1_frontend_hint_dli_end:
+.segment "CODE"
+c1_free_frontend_hint_dli:
+    .res c1_frontend_hint_dli_end - frontend_hint_dli, $00
+c1_free_frontend_hint_dli_end:
 render_frontend_state:
     lda game_state
     sec
@@ -2264,6 +2331,26 @@ render_frontend_state:
     lda frontend_screen_data+1,x
     sta frontend_data_ptr+1
     jsr render_frontend_data
+    lda game_state
+    cmp #STATE_GAME_OVER
+    bcs :+
+    jmp render_menu_state
+:
+    cmp #STATE_GAME_OVER
+    bne :+
+    jsr draw_game_over_structure
+    jmp draw_game_over_scores
+:
+    cmp #STATE_PAUSED
+    bne :+
+    jsr draw_game_music_value
+:
+    jmp update_frontend_marker
+c1_free_render_frontend_state:
+    .res 83 - (* - render_frontend_state), $00
+c1_free_render_frontend_state_end:
+.segment "MENU_CODE"
+render_menu_state:
     lda game_state
     cmp #STATE_MAIN_MENU
     bne :+
@@ -2281,21 +2368,9 @@ render_frontend_state:
     jsr draw_top_scores_structure
     jmp draw_top_score_rows
 :
-    cmp #STATE_GAME_OVER
-    bne :+
-    jsr draw_game_over_structure
-    jmp draw_game_over_scores
-:
-    cmp #STATE_PAUSED
-    bne :+
-    jsr draw_game_music_value
     jmp update_frontend_marker
-:
-    cmp #STATE_EXITED
-    beq @done
-    jmp update_frontend_marker
-@done:
-    rts
+
+.segment "CODE"
 
 .segment "ENTITY_RUN_PAD"
     .res 1
@@ -2304,6 +2379,7 @@ render_frontend_state:
 
 ; Static H3.1 structure and six-glyph ANTIC 4 PlayerFighter. This runs once with DMA
 ; disabled and never enters the gameplay hot path.
+.segment "MENU_CODE"
 draw_main_menu_scene:
     ldx #25
 @line:
@@ -2330,7 +2406,6 @@ draw_main_menu_scene:
     jmp build_menu_star_glyphs
 .assert CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = $34, error, "the emblem loop's ORA/EOR steps assume codes 52-63"
 
-.segment "ENTITY_CODE"
 
 style_main_menu_title:
     ldx #MAIN_MENU_TITLE_LENGTH-1
@@ -2342,7 +2417,6 @@ style_main_menu_title:
     bpl @title
     rts
 
-.segment "ENTITY_CODE"
 
 ; VS65-121 (critic round 6, #1/#3/#4): one axis, the rules' 167.5. The
 ; rules span ANTIC 4 columns 2-37 (x 24-311); the rows hold the marker in
@@ -2408,6 +2482,10 @@ draw_top_scores_structure:
     bpl @footer
     rts
 
+.segment "ENTITY_CODE"
+c1_free_menu_draws:
+    .res 148, $00
+c1_free_menu_draws_end:
 draw_game_over_structure:
     ldx #8
 @title:
@@ -2610,6 +2688,7 @@ toggle_main_menu_highlight:
 
 .segment "ENTITY_CODE"
 
+.segment "MENU_CODE"
 draw_options_labels:
     ldx #$00
 @row:
@@ -2678,9 +2757,12 @@ menu_hscrol_store:
     sta HSCROL
     rts
 
+.segment "ENTITY_CODE"
+c1_free_draw_options_labels:
+    .res 112, $00
+c1_free_draw_options_labels_end:
 .segment "CODE"
-
-.segment "CODE"
+.segment "MENU_CODE"
 draw_sound_value:
     lda #CH_FRONT_SPACE
     sta SCREEN+OPTIONS_SOUND_OFFSET+16
@@ -2702,6 +2784,9 @@ draw_sound_value:
     rts
 
 .segment "CODE"
+c1_free_draw_sound_value:
+    .res 40, $00
+c1_free_draw_sound_value_end:
 draw_game_music_value:
     lda game_state
     cmp #STATE_PAUSED
@@ -2719,6 +2804,12 @@ draw_game_music_value:
     sta SCREEN+12*40+26
     rts
 @options:
+    jmp draw_menu_game_music_value
+c1_free_game_music_value:
+    .res 72 - (* - draw_game_music_value), $00
+c1_free_game_music_value_end:
+.segment "MENU_CODE"
+draw_menu_game_music_value:
     lda #CH_FRONT_SPACE
     sta SCREEN+OPTIONS_MUSIC_OFFSET+16
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
@@ -2738,7 +2829,9 @@ draw_game_music_value:
     sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     rts
 
+.segment "CODE"
 .segment "BROADSIDE"
+.segment "MENU_CODE"
 draw_difficulty_value:
     lda DIFFICULTY_SETTING
     asl
@@ -2757,8 +2850,12 @@ draw_difficulty_value:
     bne @copy
     rts
 
+.segment "BROADSIDE"
+c1_free_draw_difficulty_value:
+    .res 26, $00
+c1_free_draw_difficulty_value_end:
 .segment "CODE"
-
+.segment "MENU_CODE"
 draw_top_score_rows:
     lda #<(SCREEN+TOP_ROW_0_OFFSET)
     sta dst_ptr
@@ -2832,6 +2929,11 @@ draw_top_score_rows:
     .res 6, $00                  ; shared score formatter keeps subsequent CODE pins
 
 ; One reset path owns all gameplay state, hardware latches, PMG and audio.
+.segment "CODE"
+c1_free_draw_top_score_rows:
+    .res 107, $00
+c1_free_draw_top_score_rows_end:
+    .res 6, $00                  ; pre-existing formatter pad; not a C1 saving
 start_gameplay:
     lda L2_VALID
     bne :+
@@ -3749,7 +3851,6 @@ copy_frontend_extended_glyphs:
     rts
 
 .segment "BROADSIDE"
-
 ; Builds a dedicated ANTIC 2 HUD charset at $5000 after the loader releases
 ; that RAM. Digits and letters use the compact 6x7 source shared with the
 ; frontend, but are expanded into Atari screen-code positions 16-25 and
@@ -6413,6 +6514,7 @@ music_player_start:
 music_init:
     jmp music_stop
 
+.segment "MENU_CODE"
 music_start_menu:
     jsr music_stop
     lda sound_enabled
@@ -6430,6 +6532,10 @@ music_start_menu:
 @done:
     rts
 
+.segment "STARFIELD"
+c1_free_music_start_menu:
+    .res 29, $00
+c1_free_music_start_menu_end:
 music_stop:
     lda #$00
     ldx #(MUSIC_TRANSIENT_STATE_END-MUSIC_ACTIVE)-1
@@ -6442,6 +6548,7 @@ music_stop:
 ; Called exactly once per frontend PAL frame while STATE_MAIN_MENU is active.
 ; Every frame publishes four voices; one frame in MUSIC_FRAMES_PER_ROW also
 ; applies a score row and, every MUSIC_PATTERN_ROWS rows, loads the next bar.
+.segment "MENU_CODE"
 music_tick:
     lda MUSIC_ACTIVE
     bne @live
@@ -6632,6 +6739,10 @@ music_voice_frame:
     sta MUSIC_VOICE_SCRATCH+1
     jmp music_voice_publish
 
+.segment "STARFIELD"
+c1_free_music_tick:
+    .res 308, $00
+c1_free_music_tick_end:
 music_player_end:
 
 ; The gameplay music player used to live here. Music v2 §1.4 placement G1
@@ -6749,11 +6860,10 @@ menu_star_shape_tables_end:
 ; and the cycle index is that counter >> 2 - so the whole change is two LSRs and
 ; two constants, and each star keeps its own phase offset, emitted in the same
 ; divided frames.
+.segment "MENU_CODE"
 menu_star_cycle:
     EMIT_MENU_STAR_CYCLE
 menu_star_cycle_end:
-menu_star_frame:
-    .byte $00
 
 .assert menu_star_cycle_end - menu_star_cycle = MENU_STAR_CYCLE_FRAMES, error, "the twinkle cycle must be twelve frames"
 .assert MENU_STAR_PHASE_FRAMES = MENU_STAR_CYCLE_FRAMES * MENU_STAR_FRAME_DIVIDER, error, "the star frame counter must span exactly one divided cycle"
@@ -6813,6 +6923,18 @@ menu_star_tick:
     bpl @star
     rts
 
+c1_menu_star_cycle_end:
+.segment "PICKUP_CODE"
+c1_free_menu_star_cycle:
+    .res MENU_STAR_CYCLE_FRAMES, $00
+c1_free_menu_star_cycle_end:
+; Persistent across menu generations, exactly as before C1. Reloading code
+; must not reset the 48-frame twinkle phase.
+menu_star_frame:
+    .byte $00
+c1_free_menu_star_tick:
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, $00
+c1_free_menu_star_tick_end:
 .segment "STARFIELD"
 
 .assert * <= HUD_BOOSTER_BACKING, error, "starfield runtime overlaps BOOST HUD backing"
@@ -7727,6 +7849,7 @@ commit_prepared_hull_row:
 ; itself grew fit inside the padding in front of options_display_list - so
 ; ENTITY_CODE does not grow, no address past $9500 moves, and MAIN is
 ; byte-identical. Both run with display DMA off, once per menu entry.
+.segment "MENU_CODE"
 build_menu_star_glyphs:
     ; Eight one-dot glyphs over the cleared frontend charset codes 64-71: four
     ; dot positions in bit pair 01 (COLPF0 $0E white) and the same four in bit
@@ -7763,6 +7886,11 @@ draw_menu_stars:
     bpl @star
     rts
 
+c1_build_menu_star_glyphs_end:
+.segment "ENTITY_CODE"
+c1_free_build_menu_star_glyphs:
+    .res c1_build_menu_star_glyphs_end - build_menu_star_glyphs, $00
+c1_free_build_menu_star_glyphs_end:
 ; L1-02: retain the original per-frame ENTITY_CODE addresses. Empty menu
 ; slots compress cheaply; no CPU executes these reserved bytes.
 .align $100
@@ -8393,17 +8521,23 @@ debris_contact_damage_by_difficulty:
 
 .segment "BROADSIDE"
 
+.segment "MENU_CODE"
 options_label_destinations:
     .word SCREEN+OPTIONS_SOUND_OFFSET,SCREEN+OPTIONS_MUSIC_OFFSET
     .word SCREEN+OPTIONS_DIFFICULTY_OFFSET,SCREEN+OPTIONS_BACK_OFFSET
 
-.segment "BROADSIDE"
+
 
 option_label_back:
     .byte CH_FRONT_A+1,CH_FRONT_A,CH_FRONT_A+2,CH_FRONT_A+10,0
 
-.segment "BROADSIDE"
 
+
+c1_options_data_end:
+.segment "BROADSIDE"
+c1_free_options_data:
+    .res c1_options_data_end - options_label_destinations, $00
+c1_free_options_data_end:
 ; Pause records stay in the relocated runtime block. They use the same compact
 ; ASCII stream and frontend charset as the existing text screens.
 pause_screen_data:
@@ -13809,3 +13943,7 @@ BOOST_TIMER_LO = ENTITY_TIMER+WEAPON_BOOSTER_SLOT
 BOOST_TIMER_HI = ENTITY_MOVE_ACCUMULATOR+WEAPON_BOOSTER_SLOT
 SHIELD_STATE = WEAPON_PICKUP_STATE_SHIELD
 .export BOOST_STATE, BOOST_TIMER_LO, BOOST_TIMER_HI, SHIELD_STATE
+
+.segment "MENU_CODE"
+menu_code_end:
+.assert menu_code_end <= $2000, lderror, "C1 menu code reaches resident MAIN"

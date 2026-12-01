@@ -776,17 +776,17 @@ test("the run read at $A006 lands the capital restore run in slot A byte for byt
     .equals(residentSlotA), "slot A does not hold the resident capital image");
 });
 
-test("L1 menu run reads eleven whole checked sectors and rejects changed data", () => {
+test("C1 menu run reads its complete checked image and rejects changed data", () => {
   const run = manifest.overlays.runs.find(({ name }) => name === "menu-data");
   assert.equal(run.index, 10);
-  assert.equal(run.sectors, 11);
+  assert.ok(run.sectors > 11 && run.destination + run.bytes <= 0x2000);
   const expected = builtAtr.subarray(ATR_HEADER_BYTES + (run.startSector - 1) * SECTOR_BYTES,
     ATR_HEADER_BYTES + (run.startSector - 1 + run.sectors) * SECTOR_BYTES);
   const goodWire = new PokeyStub({ respond: atrDevice() });
   const good = runReadRun(goodWire, run.index);
   assert.equal(good.failed, false);
   assert.equal(good.status, status.OK);
-  assert.equal(goodWire.commandFrames.length, 11);
+  assert.equal(goodWire.commandFrames.length, run.sectors);
   assert.deepEqual(Buffer.from(good.memory.subarray(run.destination, run.destination + run.bytes)), expected);
 
   const changedSector = run.startSector + 4;

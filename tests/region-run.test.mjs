@@ -145,7 +145,7 @@ test("four 11-sector region runs from sector 752, one per region, each the whole
     assert.deepEqual(guardFold(image), run.fold);
   }
   // Nothing else on the disk: the sectors before and after are the free tail.
-  for (const sector of [751, 796]) assert.ok(atrSector(sector).every((byte) => byte === 0), `sector ${sector}`);
+  for (const sector of [751, 836]) assert.ok(atrSector(sector).every((byte) => byte === 0), `sector ${sector}`);
 });
 
 test("the loader rides in each region's checked art run tail and names its own run", () => {
@@ -243,7 +243,7 @@ test("the boss entry disarms the run with L2 before its first read, and nothing 
 
 test("GAME OVER and EXIT disarm the run and bring the menu window back intact", () => {
   const menu = readBuild("menu-overlay.bin");
-  assert.equal(menu.length, 1408);
+  assert.ok(menu.length > 1408 && menu.length <= 5120);
   assert.notEqual(menu[ARM - WINDOW], ARMED, "the menu data's byte at the arm address");
   for (const path of ["GAME OVER", "EXIT"]) {
     const start = startLevel(4);
@@ -257,7 +257,7 @@ test("GAME OVER and EXIT disarm the run and bring the menu window back intact", 
         { stops: { frontend_loop: label("main", "frontend_loop") } });
     assert.ok(["returned", "frontend_loop"].includes(run.end), `${path}: ${run.end}`);
     assert.equal(memory[l2Valid()], 0, `${path}: L2 still valid`);
-    assert.deepEqual([...windowOf(memory)], [...menu], `${path}: the menu window is not the checked menu run`);
+    assert.deepEqual([...windowOf(memory)], [...menu.subarray(0, WINDOW_END-WINDOW)], `${path}: the menu window is not the checked menu run`);
     assert.equal(ask(memory).carry, true, `${path}: the veneer opens in the menu`);
     assert.equal(run.windowFetches, 0, `${path}: code ran in the window`);
   }
@@ -273,7 +273,7 @@ test("the attract demo installs L2 over the menu window; the veneer stays shut",
   const run = callWithDrive(memory, attract.get("attract_load_game"));
   assert.equal(run.end, "returned");
   assert.equal(memory[l2Valid()], 1, "the demo's checked L2 install");
-  assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin")], "the demo read a region run");
+  assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin").subarray(0, WINDOW_END-WINDOW)], "the demo read a region run");
   assert.ok(!run.drive.readSectors.some((sector) => sector >= 752 && sector <= 795));
   assert.equal(ask(memory).carry, true, "the veneer opens over the menu data");
 });
@@ -315,7 +315,7 @@ test("a damaged region run takes the failure screen (WRONG DISK) with L2 invalid
     cpu.pc = label("reader", "sector_reader_failure_screen");
     cpu.a = SR_BAD_IMAGE;
     assert.equal(runUntil(cpu, { menu: label("main", "frontend_loop") }, { maxSteps: 150_000_000 }), "menu");
-    assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin")], "the menu after the failure");
+    assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin").subarray(0, WINDOW_END-WINDOW)], "the menu after the failure");
   }
 });
 

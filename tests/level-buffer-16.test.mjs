@@ -146,7 +146,7 @@ test("Q-1: the window record lands at $AE00 and costs no extra transport", () =>
   // machinery and the 158 B of compiled-in level 1 outweigh the reader that
   // replaced them - so the total falls and the initial block falls with it.
   // L1 removes menu sources from the initial block; no window code is added.
-  assert.equal(manifest.transportCapacity.initialBootSectors, 101);
+  assert.equal(manifest.transportCapacity.initialBootSectors, 97);
   assert.ok(manifest.transportCapacity.initialBootContentBytes <= 13652,
     `initial block content is ${manifest.transportCapacity.initialBootContentBytes} B; ` +
     "the ceiling for the whole of 4.6 is 13,652");

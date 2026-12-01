@@ -194,7 +194,7 @@ test("held FIRE cannot skip GAME OVER; release then a fresh press returns to men
   assert.match(block("frontend_loop", "dispatch_frontend_input"),
     /cmp #\$0F[\s\S]+lda TRIG0\s+beq @active_input[\s\S]+sta frontend_input_armed[\s\S]+@active_input:[\s\S]+lda frontend_input_armed\s+beq frontend_loop[\s\S]+sta frontend_input_armed[\s\S]+jsr dispatch_frontend_input/);
   assert.match(block("dispatch_frontend_input", "handle_main_menu_input"),
-    /cmp #STATE_GAME_OVER\s+beq handle_game_over_input/);
+    /cmp #STATE_GAME_OVER\s+bne :\+\s+jmp handle_game_over_input/);
   assert.match(block("handle_game_over_input", "handle_exit_input"),
     /lda TRIG0\s+bne @done\s+jmp enter_main_menu/);
 

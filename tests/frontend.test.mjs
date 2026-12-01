@@ -231,7 +231,7 @@ test("OPTIONS persists GAME MUSIC and a MEDIUM-default difficulty", () => {
   assert.match(routine("select_next_difficulty"),
     /cmp #DIFFICULTY_HARD[\s\S]+lda #DIFFICULTY_EASY[\s\S]+adc #\$01/);
   assert.match(routine("set_difficulty"), /sta DIFFICULTY_SETTING[\s\S]+jmp draw_difficulty_value/);
-  assert.match(routine("render_frontend_state"),
+  assert.match(routine("render_menu_state"),
     /cmp #STATE_OPTIONS[\s\S]+jsr draw_options_structure[\s\S]+jmp update_frontend_marker/);
   assert.match(routine("draw_options_labels"),
     /cpx #\$04[\s\S]+jsr draw_sound_value[\s\S]+jsr draw_game_music_value[\s\S]+jmp draw_difficulty_value/);
@@ -404,7 +404,7 @@ test("frontend charset and transient loader tail stay in their bounded ranges", 
   assert.ok(zeroPage);
   assert.ok(Number.parseInt(rodata[2], 16) < 0x4000);
   assert.ok(Number.parseInt(zeroPage[2], 16) < 0x0100);
-  assert.ok(labels.get("draw_main_menu_scene") >= labels.get("__ENTITY_CODE_RUN__"));
+  assert.ok(labels.get("draw_main_menu_scene") >= labels.get("__MENU_CODE_RUN__"));
   assert.ok(labels.get("frontend_glyph_rows") >= frontendStart);
   assert.ok(labels.get("main_menu_display_list") >= 0x0c00 &&
     labels.get("game_over_display_list_end") <= 0x1180,
@@ -611,7 +611,7 @@ test("menu PlayerFighter is charset-only, frontend PMG stays disabled, and gamep
     /lda #>CHARSET[\s\S]+sta CHBASE[\s\S]+lda #>HUD_CHARSET[\s\S]+sta CHBASE/,
   );
   assert.match(
-    routine("select_frontend_display"),
+    routine("select_menu_display") + routine("select_menu_main") + routine("frontend_text_mode"),
     /cmp #STATE_MAIN_MENU[\s\S]+main_menu_display_list[\s\S]+frontend_text_display_list/,
   );
 });

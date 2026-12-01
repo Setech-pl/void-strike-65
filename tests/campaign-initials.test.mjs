@@ -52,6 +52,7 @@ function runtimeMemory() {
   const memory = new Uint8Array(0x10000);
   installRuntimeSegments(memory, root);
   publishEnemyProfileScore(memory, root);
+  memory.set(fs.readFileSync(build("menu-overlay.bin")), 0x0c00);
   memory[REG.STICK0] = 0xff;                 // the neutral port reads $FF
   return memory;
 }
@@ -378,7 +379,7 @@ test("initials: an unranked victory leaves for the menu on the results' press", 
 test("initials: hooks are same-width repoints and the overlay never writes disk", () => {
   for (const pattern of [
     /insert_top_score:\s+jmp CAMPAIGN_RANK_ENTRY/,
-    /handle_game_over_input:\s+jmp CAMPAIGN_GAME_OVER_INPUT\s+handle_top_scores_input:\s+lda TRIG0/,
+    /handle_game_over_input:\s+jmp CAMPAIGN_GAME_OVER_INPUT[\s\S]+handle_top_scores_input:\s+lda TRIG0/,
     /jsr draw_top_score_initials[^\n]*\n\s+ldy #12\s+jsr draw_ranked_score/,
     /cpy #\$07\s+bne @rank_color/,
     /INSERT_TOP_SCORE_BYTES = 48/,

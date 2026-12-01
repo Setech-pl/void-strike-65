@@ -200,6 +200,8 @@ export function summariseRun(parsed, labels) {
     reply === 0x41 && result === 0x43 && dataBytes < 129);
   const siovReads = parsed.siov.filter(({ dcomnd }) => dcomnd === 0x52);
   const name = new Map([...labels].map(([label, address]) => [address, label]));
+  // Free-span end labels can alias a milestone; report the observed milestone.
+  for (const milestone of MILESTONES) if (labels.has(milestone)) name.set(labels.get(milestone), milestone);
   const firstMark = {};
   for (const mark of parsed.marks) {
     const label = name.get(mark.pc) ?? `$${hex(mark.pc)}`;

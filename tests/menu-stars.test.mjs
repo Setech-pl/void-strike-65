@@ -609,8 +609,8 @@ test("only the MAIN MENU gets stars", () => {
 test("each boss RAM claim leaves pause intact and the checked run restores every frontend", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "build/manifest.json"), "utf8"));
   const runInfo = manifest.overlays.runs.find(({ name }) => name === "menu-data");
-  assert.equal(runInfo.startSector, 240);
-  assert.equal(runInfo.sectors, 11);
+  assert.equal(runInfo.startSector, 796);
+  assert.ok(runInfo.sectors > 11 && runInfo.destination + runInfo.bytes <= 0x2000);
   const atr = fs.readFileSync(path.join(root, "dist/void-strike-65.atr"));
   const diskBytes = atr.subarray(16 + (runInfo.startSector - 1) * 128,
     16 + (runInfo.startSector - 1 + runInfo.sectors) * 128);

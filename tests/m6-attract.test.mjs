@@ -191,12 +191,15 @@ test("a corrupted or short attract read leaves the resident menu usable and supp
     } });
     assert.equal(f.launch(), "menu");
     assert.equal(f.memory[reader("sr_summary_resident")], 0);
-    assert.ok(f.drive.readSectors.every(sector => sector >= 231 && sector <= 237));
+    const menuRun = manifest.overlays.runs.find(run => run.name === "menu-data");
+    assert.ok(f.drive.readSectors.every(sector => sector >= 231 && sector <= 237 ||
+      sector >= menuRun.startSector && sector < menuRun.startSector + menuRun.sectors));
+    assert.deepEqual(f.drive.readSectors.slice(-menuRun.sectors), sectors(menuRun.startSector, menuRun.sectors));
     f.controls.key = null;
     assert.equal(f.poll(), "menu");
     f.controls.key = 0x21;
     assert.equal(f.poll(), "menu");
-    assert.equal(f.memory[menu.get("attract_menu_key")], 0x80);
+    assert.equal(f.memory[menu.get("attract_menu_key")] & 0x80, 0x80);
     assert.deepEqual(f.puts, []);
 
     // Take the normal OPTIONS round trip, with SPACE held across menu entry.

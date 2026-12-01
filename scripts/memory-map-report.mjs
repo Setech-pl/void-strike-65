@@ -107,6 +107,7 @@ const SEGMENTS = {
   BOOT_STAGE2: ["stage-2 loader; the resident suffix is unpacked over it", "boot"],
   RODATA: ["main: resident read-only data (its tail is boot-only, see reuse)", "resident"],
   PROJECTILES: ["PairShot pool, burst controllers, fighter explosions, Raider records, menu music voice state, M3-H damaged-body reservation", "resident"],
+  MENU_CODE: ["checked C1 menu/frontend executable run; reread after attract and gameplay", "menu"],
   MENU_OVERLAY: ["checked L1 menu data run; refilled on every menu entry", "menu"],
   STARFIELD: ["relocated STARFIELD segment (see contents)", "resident"],
   BROADSIDE: ["relocated BROADSIDE segment (see contents); holds overlay slot A", "resident"],
@@ -558,7 +559,7 @@ function collectRows(build) {
     add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
   }
   // M5b-S4a-i (owner answer Q-B5): the boss's claim and its three homes.
-  add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked menu at $0C00-$117F in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");
+  add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");
   add(m.boss.charset.address, m.boss.charset.address + m.boss.charset.capacityBytes - 1, "slot", "boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install" +
     ((m.boss.regions ?? []).length === 0 ? "" : `; each region's run: ${m.boss.regions.map((region) =>
       `R${region.region} ${region.codes} codes / ${region.charsetSectors} sectors`).join(", ")}` +
@@ -701,6 +702,9 @@ function reservationTails(build, rows, reservations) {
 // lands on it. tests/cfg-overlaps.test.mjs fails on any overlap not named here
 // and on any entry here that no longer matches one.
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
+  ...["CONTENT_RAM", "M3_L2_RAM", "BOSS_SLOT_C_RAM", "BOSS_SCRATCH_RAM", "BOSS_SLOT_D_RAM", "BOSS_BANNER_RAM", "CODE", "BUFFER"].map(area => ({
+    areas: ["MENU_CODE_RAM", area], name: "C1 menu code over inactive level/boss images",
+    reason: "The checked menu image is installed only with L2 and the region run disarmed; gameplay and the demo overwrite it, and every return reloads it before entering menu code" })),
   ...["BOSS_INSTALL_RAM", "BOSS_ENTRY_COLD_RAM", "BOSS_BANNER_KEEP_RAM"].map(area => ({
     areas: ["ATTRACT_RAM", area], name: "SPACE demo over idle boss staging",
     reason: "The demo returns at the Director sector handoff and restores its operands before a real game can install a boss." })),

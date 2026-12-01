@@ -497,3 +497,115 @@ read whole even while it is nearly empty, so P2/P3 content does not change it.
    relink must keep `region_run_call` resident and outside any range C1 frees.
 8. **Disk.** Sectors 752-795 are the region runs' (in the disk identity's
    layout); C1's menu runs go elsewhere in the free tail (796-1040).
+
+## 11. C1 as built (VS65-158) — menu/frontend code
+
+Owner instruction, 2026-11-30 15:59: implement C1 now. This is an
+**OWNER-SMOKE CANDIDATE**, not owner acceptance.
+
+### Image and residency
+
+The existing directory entry 10 (`menu-data`, retained as an ABI name) now
+reads **23 sectors, 796–818**, to `$0C00-$177F`. It contains the unchanged
+1,304-B menu-data prefix, the 104-B attract tail, **1,490 B of executable
+menu code**, and 46 B of sector padding. The disk identity reserves 40
+sectors from 796; the P1 runs at 752–795, their art-tail loaders and the
+resident veneer are unchanged. The reader folds the **entire** image,
+including executable code and the attract tail, before any menu entry runs.
+
+`MENU_CODE` links at `$1180-$1751`; its reservation ends at `$2000`.
+Moved: frontend loop/dispatch, main/options/top-scores/EXIT handlers, sound
+and difficulty controls, menu display selection and rendering, structure
+and label draws, the Top Scores row renderer, the menu music player, and
+star drawing/ticking and menu-only option data. Shared text/palette/marker
+helpers, pause and its confirmation, music stop/init, GAME OVER's entry and
+input veneer, disk error rendering and all gameplay code stay resident.
+The menu star **counter** stays at its original resident address: its phase
+must survive menu reloads. The compact font source still serves the HUD.
+
+The M5 estimate predates L1: its screen/music data was already moved in P1's
+baseline. C1 therefore moves the **remaining** frontend code, not another
+copy of that data. It preserves every gameplay address and every level-image
+call operand. Vacated spans are explicit `c1_free_*` zero reservations:
+
+| Resident segment | Newly reusable bytes |
+| --- | ---: |
+| `CODE` | 540 |
+| `RODATA` | 14 |
+| `STARFIELD` | 337 |
+| `ENTITY_CODE` | 312 |
+| `BROADSIDE` | 166 |
+| `PICKUP_CODE` | 85 |
+| **Total** | **1,454** |
+
+These are holes within the existing segments, **not larger segment tails**.
+No feature spends them. The pre-existing six-byte formatter pad is excluded.
+The build publishes every range in `manifest.menuFrontend.reclaimed`; the
+focused tests require each range to remain empty. Keeping the addresses
+avoids changing slot D, any of the twelve level images, or gameplay timing.
+
+Boot transport falls **212 → 207 sectors (97 initial + 110 extension)**.
+Initial content **12,913 → 12,354 B**, a **559-B saving**. The dynamically
+sized initial block is 12,416 B: envelope **15 → 62 B**; relative to the old
+101-sector allocation, available headroom is **574 B**. BROADSIDE packs
+131 B smaller and loses one transport sector; the pickup record packs 79 B
+smaller. Resident segment tails do not grow. The preserved MAIN layout
+still requires stream A's source above `$3FFF`, so some MAIN compression
+savings become boot source padding rather than fewer initial bytes.
+
+### Load points and failure handling
+
+`enter_frontend_state` is resident. It stops music and blanks display/PMG,
+then calls `L2_DISARM` **before** the checked menu read. It loads the full
+image on cold MAIN MENU entry, GAME OVER entry, and every return to MAIN
+MENU: pause QUIT, GAME OVER FIRE after ranking/initials, the campaign finale,
+Options/Top Scores Back and EXIT NO. Options/Top Scores/EXIT navigation from
+an intact menu uses that image. EXIT YES keeps it through the terminal
+post-exit screen; RESET cold-boots again.
+
+The demo installs content over `$1180`, so **every** attract return now
+reloads the menu. The surviving low tail preserves its key latch on the
+stack across that read; its one-byte failure operation copies the failed
+check's carry to the suppression bit. The tail fills its existing 104-B
+reservation. The gameplay START GAME read order is unchanged: summary →
+art/loader → slot A → record → level → L2 → region → L2_INIT. No read is
+added after L2. The menu's `$0C04` is never `$A5`; its executable bytes are
+never called in the level or boss phase.
+
+A missing disk or failed wire read uses the **resident** NO DRIVE / READ
+ERROR screen. A changed image uses WRONG DISK. L2 stays invalid, no menu
+code runs from a partial image, and FIRE retries via the resident quit/menu
+entry. Repeated failures do not grow the stack. The existing ranking and
+save policy is unchanged: initials/Top Scores are session RAM; the best
+record is saved at the existing level-end record path (sector 599).
+
+### Measurements and the next milestone
+
+MEASURED Atari800 7.1.2 PAL, SIO patch disabled: return from the production
+quit path to the interactive menu is **88 frames, 1.76 s**, reading exactly
+23 sectors. P1 cold menu readiness is 1,397/1,388 host frames (BASIC off/on);
+C1 is **1,418/1,409**, +21 each. Earlier reports' `menu=1354/1345` numbers
+mark **entry before the read**, not the interactive menu. Both smoke ATRs
+cold-boot and start gameplay through the direct SIO reader.
+
+This exceeds the separate **1,402-frame milestone frontend gate by 16/7
+frames**. It is reported, not silently waived or claimed release-ready;
+the per-task gate policy does not run or enforce the full milestone pass.
+Before a release, a separate transport task must recover at least 16 host
+frames. Two measured ingredients for compliant recovery are the current
+**414-B boot source gap** and LZ packing the menu (**2,409 B, 19 sectors**
+instead of 23). ESTIMATE: staging the former before MAIN expansion recovers
+about three boot sectors (~11 frames); menu compression saves four reads
+(~15 frames) before its decoder/font-restore cost. Neither alone is a
+measured solution. Combining them is a candidate with no gameplay-frame
+cost; it needs a proved cold staging home, a checked compressed read and
+font restoration on the error path. No such transport change is made here.
+
+The final 36 campaign-win routes have identical gameplay frame counts and
+peaks to P1, 0 misses, worst **32,241**; Spread NORMAL **31,549** and
+capital-960 **31,876** are unchanged. The optional menu raster tool's old
+owner pin fails on unmodified P1 too; comparison against P1's measured
+raster passes all 40 checkpoints on both trees. That comparison does not
+promote a new owner pin. The canonical task report and final raw test audit
+are `/Users/marcinkrzetowski/Projects/cache/vs65/VS65-158.md` and its sibling
+`VS65-158/` evidence directory.

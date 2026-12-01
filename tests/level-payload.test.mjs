@@ -446,5 +446,5 @@ test("T13: the byte rules - light_pair_for_record size-neutral, decoded record 5
   assert.equal(extension.externalChunk.sectors, 7);
   assert.ok(manifest.transportCapacity.initialBootContentBytes <= 13652);
   // L1 moves menu sources out of the initial block into a checked disk run.
-  assert.equal(manifest.transportCapacity.initialBootSectors, 101);
+  assert.equal(manifest.transportCapacity.initialBootSectors, 97);
 });

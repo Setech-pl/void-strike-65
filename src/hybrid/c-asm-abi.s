@@ -44,7 +44,10 @@ CHARSET = $4400
 ; before ENTITY_CODE expands over it.
 DIRECTOR_LOW_STAGING = $9B40
 DIRECTOR_LOW_RUNTIME = $8B88
-DIRECTOR_LOW_BYTES = 242
+; VS65-157: the whole DIRECTOR_C_LOW_RAM area ($8B88-$8C7C, cfg), was 242: the
+; region veneer is its last segment, and a debug-route build's low C is 6 B
+; longer (LEVEL_DEBUG_START), so 220/226 B of C + 17 B of veneer need 243.
+DIRECTOR_LOW_BYTES = 245
 
 .import _director_c_request
 .import _director_c_release
@@ -420,6 +423,11 @@ world_rotate_due_abi = WORLD_ROTATE_DUE
 .import __DIRECTOR_ABI_RAM_LAST__, __DIRECTOR_C_LOW_RAM_LAST__
 .assert __DIRECTOR_ABI_RAM_LAST__ <= $8776, lderror, "DIRECTOR_ABI reaches the PICKUP_CODE window at $8776"
 .assert __DIRECTOR_C_LOW_RAM_LAST__ <= $8C7D, lderror, "DIRECTOR_C_LOW reaches the HYBRID_C_EXT window at $8C7D"
+; VS65-157: the region veneer is the area's last segment; the cold-start copy
+; (director_publish_low, DIRECTOR_LOW_BYTES) must still cover it.
+.assert __DIRECTOR_C_LOW_RAM_LAST__ <= DIRECTOR_LOW_RUNTIME + DIRECTOR_LOW_BYTES, lderror, "DIRECTOR_C_LOW outgrew its published copy"
+.import __DIRECTOR_C_LOW_RAM_START__, __DIRECTOR_C_LOW_RAM_SIZE__
+.assert __DIRECTOR_C_LOW_RAM_START__ = DIRECTOR_LOW_RUNTIME && __DIRECTOR_C_LOW_RAM_SIZE__ = DIRECTOR_LOW_BYTES, lderror, "the published copy is not the DIRECTOR_C_LOW_RAM area"
 
 .import __HYBRID_C_ARENA_RAM_START__, __HYBRID_C_ARENA_RAM_SIZE__
 .import __HYBRID_ASM_ARENA_SIZE__, __HYBRID_C_ARENA_SIZE__
@@ -817,3 +825,31 @@ director_init_level_look:
 fighter_pickup_pmg_shape:
 .include "life-capsule-shapes.inc"
 .assert >fighter_pickup_pmg_shape = >(*-1), lderror, "pickup masks must fit in one page"
+
+; VS65-157 (overlays v2 P1, docs/plans/overlays-v2.md §6.1): the one guarded
+; entry from resident code into the per-region behaviour run in the window at
+; $0C00-$117F. X = the run's function code (region-run-abi.inc).
+;   C=1                no run is armed: nothing happened (A is lost)
+;   otherwise          the run's dispatcher answered (P1: identity, C=0 A=region)
+; Two conditions, each sufficient on its own to keep the window shut:
+; L2 valid - cleared by L2_DISARM before every boss read, at the level's end,
+; on GAME OVER, menu, quit and attract exit, and by every L2 read - and the
+; run's own arm byte, which only the loader sets after the run has checked and
+; which any other image landing in the window (menu data, the boss charset)
+; replaces (the build checks none of them holds REGION_RUN_ARMED there). The
+; attract demo runs with L2 valid over the menu data: the arm byte refuses it.
+; No gameplay frame calls this in P1 (0 cycles); 22 cycles to refuse.
+.include "region-run-abi.inc"
+.import l2_valid
+.segment "REGION_VENEER"
+region_run_call:
+    lda l2_valid
+    beq @off
+    lda REGION_RUN_ARM
+    cmp #REGION_RUN_ARMED
+    bne @off
+    jmp REGION_RUN_DISPATCH
+@off:
+    sec
+    rts
+.export region_run_call

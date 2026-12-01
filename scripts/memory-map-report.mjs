@@ -56,7 +56,9 @@ const LISTING_MODULES = [
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
   "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "asteroid-bonus.cfg", "repair-dock.cfg",
-  "integration-glue.cfg", "capital-player-collision.cfg", "attract.cfg"];
+  "integration-glue.cfg", "capital-player-collision.cfg", "attract.cfg",
+  // VS65-157: the region behaviour run and its loader in the art run's tail.
+  "region-run.cfg", "summary-region.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
 // addresses are positions in the link image, not RAM.
@@ -134,6 +136,10 @@ const SEGMENTS = {
   DIRECTOR_C_BSS: ["cc65 Director mailbox and scratch", "resident"],
   DIRECTOR_ABI: ["C/ASM ABI veneer and startup publishers", "resident"],
   DIRECTOR_C_LOW: ["low cc65 Director code", "resident"],
+  REGION_VENEER: ["the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1", "resident"],
+  REGION_RUN: ["per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows", "level"],
+  REGION_RUN_TAIL: ["per-region behaviour run's entry JMP at the window's tail (VS65-157)", "level"],
+  SUMMARY_REGION: ["region run loader in the summary art run's tail (VS65-157), run once per START GAME", "summary"],
   ENEMY_ARCHETYPE_DATA: ["C EnemyArchetype table", "resident"],
   HYBRID_C_EXT: ["cc65 extension: sector, lifecycle, Light", "resident"],
   DIRECTOR_C_PRE: ["cc65 Director RNG", "resident"],
@@ -544,8 +550,15 @@ function collectRows(build) {
   add(m.overlays.capitalVectors.address, m.overlays.capitalVectors.address + m.overlays.capitalVectors.bytes - 1, "slot", `capital vector table, ${m.overlays.capitalVectors.entries} entries (inside \`LIGHT_KERNEL\`)`, "resident", "manifest `overlays.capitalVectors`");
   add(m.levelSummary.code.address, m.levelSummary.code.endExclusive - 1, "slot", "level-summary claim (owner decision 2026-10-03): no other link, cfg area or boot range may reach it", "session", "manifest `levelSummary.code`, tests/level-summary-build.test.mjs");
   if(m.contentModule) add(m.contentModule.address,m.contentModule.endExclusive-1,"slot","checked content module; retained through pause/death, executable only in valid gameplay", "level", "manifest `contentModule`");
+  // VS65-157 (overlays v2 P1): the region behaviour run, its loader and veneer.
+  if (m.regionRuns) {
+    const r = m.regionRuns;
+    const hex4 = (value) => `$${value.toString(16).toUpperCase().padStart(4, "0")}`;
+    add(r.window.address, r.window.endExclusive - 1, "slot", `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector}) and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; ${r.contentBytesPerRegion} B per region free for content`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
+    add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
+  }
   // M5b-S4a-i (owner answer Q-B5): the boss's claim and its three homes.
-  add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked menu at $0C00-$117F in menus; checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");
+  add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked menu at $0C00-$117F in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");
   add(m.boss.charset.address, m.boss.charset.address + m.boss.charset.capacityBytes - 1, "slot", "boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install" +
     ((m.boss.regions ?? []).length === 0 ? "" : `; each region's run: ${m.boss.regions.map((region) =>
       `R${region.region} ${region.codes} codes / ${region.charsetSectors} sectors`).join(", ")}` +
@@ -718,6 +731,16 @@ export const DECLARED_CFG_OVERLAPS = Object.freeze([
   ...["BOSS_SLOT_E_RAM", "CAPITAL_HULL_MAPS_RAM"].map(area => ({
     areas: ["STATE", area], name: "post-defeat C state over dead slot E",
     reason: "boss-death.cfg STATE holds only post-fight C decisions; pickups and capital hull rendering are stopped, and START GAME rebuilds the hull maps" })),
+  // VS65-157 (overlays v2 P1, owner decision 2026-11-30 item 1): the region
+  // behaviour run owns the menu window in the level phase.
+  { areas: ["MENU_OVERLAY_RAM", "REGION_RUN_RAM"], name: "region run over the menu window",
+    reason: "VS65-157: the checked region run is read at START GAME after the menu stops and is entered only while L2 is valid and its own arm byte is set; every MAIN MENU/GAME OVER entry disarms L2 and rereads the checked menu run over it" },
+  ...["BOSS_BANNER_RAM", "BOSS_SLOT_C_RAM", "CODE"].map(area => ({
+    areas: ["REGION_RUN_RAM", area], name: "region run over dead boss storage",
+    reason: "VS65-157: the region run is disarmed with L2 (L2_DISARM before the boss's first read) before the boss charset, banner, slot C or the death engine land over $0C00-$117F; every START GAME rereads and rechecks it" })),
+  ...["ATTRACT_RAM", "BOSS_BANNER_KEEP_RAM"].map(area => ({
+    areas: ["SUMMARY_REGION_RAM", area], name: "region loader in the art run's tail",
+    reason: "VS65-157: the loader travels in the summary art run's tail at $7AF8, read and checked at START GAME and run once inside it; the demo and the boss's banner keep use the same staging only in their own phases, never between the art read and the L2 step" })),
   { areas: ["LEVEL_SUMMARY_RAM", "SPLASH_RAM"], name: "summary over the splash",
     reason: "the level-summary module is read into the boot splash's RAM after the splash hold ends (owner decision 2026-10-03)" },
   { areas: ["MAIN", "BOOT2_RAM"], name: "stage 2 inside MAIN",

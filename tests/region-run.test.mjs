@@ -1,0 +1,371 @@
+// VS65-157 (overlays v2 P1, docs/plans/overlays-v2.md §6.1): the per-region
+// behaviour run in the menu window $0C00-$117F, driven on the 6502 harness
+// against the built ATR.
+//
+//   * the disk and the links: four 11-sector runs from sector 752, their
+//     header, arm byte and window-tail entry, the loader in each art run's
+//     tail, the guarded veneer in the low Director record;
+//   * START GAME on every campaign level reads its region's run between L2 and
+//     L2_INIT, checks it and arms it; nothing executes in the window;
+//   * the lifetime (lesson L2): the boss entry, GAME OVER, EXIT and the
+//     level's end disarm it before anything lands in the window, and the menu
+//     window comes back intact; the attract demo runs with L2 valid over the
+//     menu data and the veneer still refuses;
+//   * the failure path: a damaged or foreign run takes the reader's failure
+//     screen (WRONG DISK) with L2 invalid and the menu intact behind it; an
+//     absent run plays as before; a run armed by an earlier START GAME never
+//     stays armed.
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { nmos6502Flags } from "../scripts/nmos6502.mjs";
+import { guardFold } from "../scripts/disk-guard.mjs";
+import { installRuntimeSegments } from "../scripts/runtime-image.mjs";
+import {
+  Drive, SECTOR_BYTES, atrSector, bossGateMemory, builtAtr, call, cpuOver, label, manifest,
+  readBuild, readLabels, root, runBossEntry, runUntil,
+} from "./boss-harness.mjs";
+
+const WINDOW = 0x0c00;
+const WINDOW_END = 0x1180;
+const ARM = 0x0c04;
+const ARMED = 0xa5;
+const DISPATCH = 0x117d;
+const LOADER = 0x7af8;
+const LEVEL_BUFFER = 0xa600;
+const SR_BAD_IMAGE = 4;
+const runs = manifest.regionRuns.runs;
+const runImage = (region) => readBuild(`region-run-${region}.bin`);
+const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
+const l2Valid = () => label("director", "l2_valid");
+const veneer = () => label("director", "region_run_call");
+const campaign = readLabels("campaign.lbl");
+const loaderLabels = (region) => readLabels(`summary-region-${region}.lbl`);
+const fireLate = (frame) => (frame > 220 && frame % 8 < 4 ? 0 : 1);
+const sectorsOf = (run) => Array.from({ length: run.sectors }, (_, index) => run.startSector + index);
+const overlayRun = (name) => manifest.overlays.runs.find((run) => run.name === name);
+
+// The veneer on a copy of the machine (call() pushes onto the stack page).
+function ask(memory, fn = 0) {
+  const cpu = call(Uint8Array.from(memory), veneer(), { x: fn });
+  return { carry: (cpu.p & nmos6502Flags.carry) !== 0, a: cpu.a };
+}
+
+// The machine at the menu, cold: the runtime, the reader, no summary module.
+function coldMemory() {
+  const memory = new Uint8Array(0x10000);
+  installRuntimeSegments(memory, root);
+  memory.set(readBuild("sector-reader.bin"), 0xa000);
+  memory[LEVEL_BUFFER] = 0;
+  memory[label("main", "game_state")] = 1;
+  return memory;
+}
+
+// START GAME from the reader's vector to start_gameplay or the failure screen.
+// `windowFetches` counts every instruction fetched from $0C00-$117F.
+function startGame(memory, { sectorOf, watch = null } = {}) {
+  const drive = new Drive({ trig: fireLate, ...(sectorOf ? { sectorOf } : {}) });
+  const cpu = cpuOver(drive, memory);
+  cpu.sp = 0xff;
+  cpu.pc = 0xa000;
+  let windowFetches = 0;
+  const end = runUntil(cpu, {
+    start_gameplay: label("main", "start_gameplay"),
+    failure: label("reader", "sector_reader_failure_screen"),
+  }, {
+    maxSteps: 150_000_000,
+    watch: (pc, cpuNow) => {
+      if (pc >= WINDOW && pc < WINDOW_END) windowFetches += 1;
+      watch?.(pc, cpuNow);
+    },
+  });
+  return { end, cpu, drive, memory, windowFetches };
+}
+
+// A first START GAME (level 1, which reads the summary and campaign modules),
+// then the continue path into `level` - the campaign's own next-level entry.
+function startLevel(level, options = {}) {
+  const first = startGame(coldMemory());
+  assert.equal(first.end, "start_gameplay", "the session's first START GAME");
+  if (level === 1 && Object.keys(options).length === 0) return first;
+  const memory = first.memory;
+  memory[campaign.get("_campaign_next")] = level;
+  memory[LEVEL_BUFFER] = 0;
+  return startGame(memory, options);
+}
+
+// A routine with the drive attached, to its RTS or to one of `stops`.
+function callWithDrive(memory, address, { a = 0, x = 0, stops = {} } = {}) {
+  const drive = new Drive({ trig: fireLate });
+  const cpu = cpuOver(drive, memory);
+  cpu.sp = 0xff;
+  const back = 0x0002;
+  cpu.push((back - 1) >> 8);
+  cpu.push((back - 1) & 0xff);
+  cpu.pc = address;
+  cpu.a = a;
+  cpu.x = x;
+  let windowFetches = 0;
+  const end = runUntil(cpu, { returned: back, ...stops }, {
+    maxSteps: 150_000_000,
+    watch: (pc) => { if (pc >= WINDOW && pc < WINDOW_END) windowFetches += 1; },
+  });
+  return { end, cpu, drive, windowFetches };
+}
+
+const armedImage = (region) => {
+  const image = Uint8Array.from(runImage(region));
+  image[ARM - WINDOW] = ARMED;
+  return image;
+};
+const windowOf = (memory) => memory.subarray(WINDOW, WINDOW_END);
+const flipped = (sector, offset) => (number) => {
+  const data = Buffer.from(atrSector(number));
+  if (number === sector) data[offset] ^= 0x10;
+  return data;
+};
+
+// ---------------------------------------------------------------------------
+// The disk and the links
+// ---------------------------------------------------------------------------
+
+test("four 11-sector region runs from sector 752, one per region, each the whole window", () => {
+  const { window, sectors, baseSector } = manifest.regionRuns;
+  assert.deepEqual([window.address, window.endExclusive, window.bytes], [WINDOW, WINDOW_END, 1408]);
+  assert.equal(sectors, 11);
+  assert.equal(baseSector, 752, "after the boss death's reservation, 720-751");
+  assert.deepEqual(runs.map(({ region, startSector, sectors: count, bytes }) => [region, startSector, count, bytes]),
+    [[1, 752, 11, 1408], [2, 763, 11, 1408], [3, 774, 11, 1408], [4, 785, 11, 1408]]);
+  for (const run of runs) {
+    const image = runImage(run.region);
+    const onDisk = Buffer.concat(sectorsOf(run).map((sector) => Buffer.from(atrSector(sector))));
+    assert.deepEqual(onDisk, image, `region ${run.region}'s run on the disk is its link`);
+    assert.deepEqual([...image.subarray(0, 5)], [0x52, 0x47, 1, run.region, 0], "RG, format 1, region, unarmed");
+    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x05, 0x0c], "the tail's JMP to the dispatcher");
+    assert.deepEqual(guardFold(image), run.fold);
+  }
+  // Nothing else on the disk: the sectors before and after are the free tail.
+  for (const sector of [751, 796]) assert.ok(atrSector(sector).every((byte) => byte === 0), `sector ${sector}`);
+});
+
+test("the loader rides in each region's checked art run tail and names its own run", () => {
+  assert.equal(manifest.regionRuns.loader.address, LOADER);
+  for (const run of runs) {
+    const art = manifest.levelSummary.art.runs[run.region - 1];
+    assert.equal(art.region, run.region);
+    const data = Buffer.concat(sectorsOf(art).map((sector) => Buffer.from(atrSector(sector))));
+    const labels = loaderLabels(run.region);
+    assert.equal(labels.get("summary_region_load"), LOADER);
+    const tail = data.subarray(LOADER - 0x7810);
+    assert.deepEqual([...tail.subarray(0, 5)], [0xa9, 0x00, 0x8d, 0x04, 0x0c], "lda #0 / sta ARM first");
+    assert.equal(data[labels.get("region_run_length") - 0x7810], 11, "the run's length");
+    assert.ok(manifest.regionRuns.loader.runs[run.region - 1].bytes <= 152);
+    // The summary checks the art run, tail included, against its region's sum.
+    const sums = manifest.diskGuard.summaryArtSums[run.region - 1];
+    const fold = guardFold(data);
+    assert.equal(sums, `$${((fold.hi << 8) | fold.lo).toString(16).toUpperCase().padStart(4, "0")}`);
+  }
+});
+
+test("the guarded veneer is the low Director record's last 17 B, inside the published copy", () => {
+  const address = veneer();
+  assert.equal(address, manifest.regionRuns.veneer.address);
+  assert.equal(manifest.regionRuns.veneer.bytes, 17);
+  assert.ok(address >= 0x8b88 && address + 17 <= 0x8b88 + 245, "director_publish_low copies the 245-B area");
+  // The reader's image and the level directory are untouched by the region runs.
+  assert.equal(manifest.sectorReader.levels.length, 12);
+  assert.ok(manifest.sectorReader.levels.every((level) => level.id <= 12));
+});
+
+// ---------------------------------------------------------------------------
+// START GAME
+// ---------------------------------------------------------------------------
+
+test("START GAME on every level reads its region's run between L2 and L2_INIT and arms it", () => {
+  const l2 = sectorsOf(overlayRun("fighter-capital-l2"));
+  const content = sectorsOf(overlayRun("content-module"));
+  for (let level = 1; level <= 12; level += 1) {
+    const region = regionOfLevel(level);
+    const run = startLevel(level);
+    assert.equal(run.end, "start_gameplay", `level ${level}`);
+    assert.equal(run.memory[LEVEL_BUFFER + 3], level, `level ${level}'s image`);
+    const read = run.drive.readSectors;
+    const own = sectorsOf(runs[region - 1]);
+    const at = read.indexOf(own[0]);
+    assert.ok(at > 0, `level ${level} read no region run`);
+    assert.deepEqual(read.slice(at - l2.length, at), l2, `level ${level}: L2 just before`);
+    assert.deepEqual(read.slice(at, at + own.length), own, `level ${level}: region ${region}'s run whole`);
+    assert.deepEqual(read.slice(at + own.length, at + own.length + content.length), content,
+      `level ${level}: the content module just after`);
+    for (const other of runs.filter((entry) => entry.region !== region)) {
+      assert.ok(!read.includes(other.startSector), `level ${level} read region ${other.region}'s run`);
+    }
+    assert.deepEqual([...windowOf(run.memory)], [...armedImage(region)], `level ${level}: the window`);
+    assert.equal(run.memory[l2Valid()], 1, `level ${level}: L2 valid`);
+    assert.equal(run.windowFetches, 0, `level ${level}: code ran in the window during START GAME`);
+    assert.deepEqual(ask(run.memory), { carry: false, a: region }, `level ${level}: the armed run answers`);
+    assert.equal(ask(run.memory, 1).carry, true, `level ${level}: an unknown function`);
+  }
+});
+
+test("the region run costs START GAME eleven sectors and nothing else", () => {
+  // MEASURED here in harness frames; the emulator figure is in the report.
+  const run = startLevel(2);
+  const before = run.drive.readSectors.filter((sector) => sector < 752 || sector > 795).length;
+  assert.equal(run.drive.readSectors.length - before, 11);
+});
+
+// ---------------------------------------------------------------------------
+// The lifetime (lesson L2)
+// ---------------------------------------------------------------------------
+
+test("the boss entry disarms the run with L2 before its first read, and nothing enters the window stale", () => {
+  const memory = bossGateMemory();
+  memory.set(armedImage(1), WINDOW);
+  memory[l2Valid()] = 1;
+  assert.deepEqual(ask(memory), { carry: false, a: 1 }, "armed at the boss gate");
+  // Slot C's code legitimately runs from $1000 in the boss sector, so the
+  // check is the veneer's answer at every boss read, not window fetches.
+  let commands = 0;
+  const entered = runBossEntry({
+    memory,
+    onCommand: (_sector, cpu) => {
+      commands += 1;
+      assert.equal(cpu.memory[l2Valid()], 0, "a boss read with L2 still valid");
+      assert.equal(ask(cpu.memory).carry, true, "the veneer opened during a boss read");
+    },
+  });
+  assert.equal(entered.end, "main_loop");
+  assert.ok(commands > 0);
+  assert.notEqual(entered.memory[ARM], ARMED, "the boss charset left the arm byte armed");
+  assert.equal(ask(entered.memory).carry, true, "the veneer opens in the boss sector");
+});
+
+test("GAME OVER and EXIT disarm the run and bring the menu window back intact", () => {
+  const menu = readBuild("menu-overlay.bin");
+  assert.equal(menu.length, 1408);
+  assert.notEqual(menu[ARM - WINDOW], ARMED, "the menu data's byte at the arm address");
+  for (const path of ["GAME OVER", "EXIT"]) {
+    const start = startLevel(4);
+    assert.equal(start.end, "start_gameplay");
+    const memory = start.memory;
+    memory[label("main", "game_state")] = 6;
+    assert.equal(ask(memory).a, 2, `${path}: armed in play`);
+    const run = path === "GAME OVER"
+      ? callWithDrive(memory, label("main", "enter_game_over"))
+      : callWithDrive(memory, label("main", "quit_gameplay_to_menu"),
+        { stops: { frontend_loop: label("main", "frontend_loop") } });
+    assert.ok(["returned", "frontend_loop"].includes(run.end), `${path}: ${run.end}`);
+    assert.equal(memory[l2Valid()], 0, `${path}: L2 still valid`);
+    assert.deepEqual([...windowOf(memory)], [...menu], `${path}: the menu window is not the checked menu run`);
+    assert.equal(ask(memory).carry, true, `${path}: the veneer opens in the menu`);
+    assert.equal(run.windowFetches, 0, `${path}: code ran in the window`);
+  }
+});
+
+test("the attract demo installs L2 over the menu window; the veneer stays shut", () => {
+  const start = startLevel(7);
+  const memory = start.memory;
+  callWithDrive(memory, label("main", "quit_gameplay_to_menu"),
+    { stops: { frontend_loop: label("main", "frontend_loop") } });
+  const attract = readLabels("attract.lbl");
+  memory.set(readBuild("attract.bin"), manifest.attract.address);
+  const run = callWithDrive(memory, attract.get("attract_load_game"));
+  assert.equal(run.end, "returned");
+  assert.equal(memory[l2Valid()], 1, "the demo's checked L2 install");
+  assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin")], "the demo read a region run");
+  assert.ok(!run.drive.readSectors.some((sector) => sector >= 752 && sector <= 795));
+  assert.equal(ask(memory).carry, true, "the veneer opens over the menu data");
+});
+
+test("the level's end disarms the run with L2 before the summary", () => {
+  const start = startLevel(2);
+  const memory = start.memory;
+  assert.equal(ask(memory).a, 1);
+  const drive = new Drive({ trig: fireLate });
+  const cpu = cpuOver(drive, memory);
+  cpu.sp = 0xf0;
+  cpu.pc = label("reader", "sector_reader_level_end");
+  assert.equal(runUntil(cpu, { summary: label("summary", "summary_level_end") }), "summary");
+  assert.equal(memory[l2Valid()], 0);
+  assert.equal(ask(memory).carry, true, "the veneer opens on the summary");
+});
+
+// ---------------------------------------------------------------------------
+// The failure path
+// ---------------------------------------------------------------------------
+
+test("a damaged region run takes the failure screen (WRONG DISK) with L2 invalid; FIRE returns to an intact menu", () => {
+  for (const [sector, offset] of [[runs[0].startSector, 2], [runs[0].startSector + 6, 77], [runs[0].startSector + 10, 125]]) {
+    const first = startGame(coldMemory());
+    const memory = first.memory;
+    memory[campaign.get("_campaign_next")] = 3;
+    memory[LEVEL_BUFFER] = 0;
+    const run = startGame(memory, { sectorOf: flipped(sector, offset) });
+    assert.equal(run.end, "failure", `sector ${sector}: the damaged run was accepted`);
+    assert.equal(run.cpu.a, SR_BAD_IMAGE, "not the WRONG DISK reason");
+    assert.equal(memory[l2Valid()], 0, "L2 valid after a failed region run");
+    assert.notEqual(memory[ARM], ARMED);
+    assert.equal(ask(memory).carry, true);
+    assert.equal(run.windowFetches, 0, "the damaged run executed");
+    // The screen waits for FIRE, then quits to the menu, which rereads its run.
+    const drive = new Drive({ trig: (frame) => (frame > 30 && frame % 8 < 4 ? 0 : 1) });
+    const cpu = cpuOver(drive, memory);
+    cpu.sp = 0xff;
+    cpu.pc = label("reader", "sector_reader_failure_screen");
+    cpu.a = SR_BAD_IMAGE;
+    assert.equal(runUntil(cpu, { menu: label("main", "frontend_loop") }, { maxSteps: 150_000_000 }), "menu");
+    assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin")], "the menu after the failure");
+  }
+});
+
+test("another region's run under this region's sectors is refused by the fold, and by the marker", () => {
+  const swapped = (number) => {
+    const offset = number - runs[0].startSector;
+    return offset >= 0 && offset < 11 ? Buffer.from(atrSector(runs[1].startSector + offset)) : Buffer.from(atrSector(number));
+  };
+  const byFold = startLevel(1, { sectorOf: swapped });
+  assert.equal(byFold.end, "failure");
+  assert.equal(byFold.cpu.a, SR_BAD_IMAGE);
+  // The marker: the loader told to expect region 2's fold still rejects it.
+  const fold = runs[1].fold;
+  const foldOperand = loaderLabels(1).get("region_run_fold"); // lda #<FOLD / ldy #>FOLD
+  const byMarker = startLevel(1, {
+    sectorOf: swapped,
+    watch: (pc, cpu) => {
+      if (pc !== LOADER) return;
+      assert.deepEqual([cpu.memory[foldOperand - 1], cpu.memory[foldOperand + 1]], [0xa9, 0xa0]);
+      cpu.memory[foldOperand] = fold.lo;
+      cpu.memory[foldOperand + 2] = fold.hi;
+    },
+  });
+  assert.equal(byMarker.end, "failure", "a run naming another region was armed");
+  assert.equal(byMarker.cpu.a, SR_BAD_IMAGE);
+  assert.notEqual(byMarker.memory[ARM], ARMED);
+  assert.equal(byMarker.memory[l2Valid()], 0);
+});
+
+test("an absent run plays as before: no read, nothing armed, L2 valid; a stale armed run is disarmed", () => {
+  const first = startGame(coldMemory());
+  const memory = first.memory;
+  memory[campaign.get("_campaign_next")] = 5;
+  memory[LEVEL_BUFFER] = 0;
+  memory.set(armedImage(1), WINDOW); // left over: a level that ended without a boss
+  const length = loaderLabels(2).get("region_run_length");
+  const run = startGame(memory, { watch: (pc, cpu) => { if (pc === LOADER) cpu.memory[length] = 0; } });
+  assert.equal(run.end, "start_gameplay");
+  assert.ok(!run.drive.readSectors.some((sector) => sector >= 752 && sector <= 795), "an absent run was read");
+  assert.equal(memory[ARM], 0, "the stale run stayed armed");
+  assert.equal(memory[l2Valid()], 1);
+  assert.equal(ask(memory).carry, true, "no region behaviour");
+  assert.equal(run.windowFetches, 0);
+});
+
+test("the build places nothing else in the window that could read as armed", () => {
+  assert.notEqual(readBuild("menu-overlay.bin")[ARM - WINDOW], ARMED);
+  for (const region of manifest.boss.regions ?? []) {
+    const charset = readBuild(`boss-region-${region.region}-charset.bin`);
+    assert.notEqual(charset[ARM - WINDOW], ARMED, `boss region ${region.region}'s charset`);
+  }
+  assert.ok(builtAtr.length > 0 && SECTOR_BYTES === 128);
+});

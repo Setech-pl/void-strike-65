@@ -33,6 +33,8 @@
 .include "gameplay-music-abi.inc"
 .include "level-def.inc"
 .include "capital-hulls.inc"
+; VS65-157: the region run's loader in the art run's tail (SUMMARY_REGION_LOAD).
+.include "region-run-abi.inc"
 
 ; The SIO protocol bytes the write uses (HRM ch.9 pp.217-219); the reader's
 ; primitives do the wire work.
@@ -1181,11 +1183,14 @@ summary_level_read:     .byte 0     ; audit-hardening: START GAME reads the leve
 .export summary_boss_restore
 
 ; §BW: checked reload even on a level-buffer hit; the former 17-B tail.
+; VS65-157: the region run is read between L2 and its INIT, by the loader in
+; this region's art run (read and checked by summary_art above); it ends in
+; L2_INIT, so L2 is valid only once the region run is absent or armed.
 summary_load_l2:
         ldx #OVERLAY_L2
         jsr sector_reader_read_run
         bcs @failed
-        jsr L2_INIT                      ; checks content and the fighter extension
+        jsr SUMMARY_REGION_LOAD          ; region run, then L2_INIT (content, roles)
         bcc @ready
 @failed:
         jmp summary_failed

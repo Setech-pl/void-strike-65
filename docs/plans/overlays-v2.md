@@ -407,3 +407,93 @@ Ordered by risk; every step is one task branch with its own smoke pair
 `src/hybrid/level-summary.s`, `src/hybrid/l2.s`, `src/hybrid/l2-lifetime.s`,
 `src/main.s`; `tests/boss-claim.test.mjs`; `tools/vs65-153-disk-map.mjs`
 (measured sector map), `tools/vs65-153-symbol-sizes.mjs` (symbol spans).
+
+---
+
+## 10. P1 as built (VS65-157)
+
+Owner decisions of 2026-11-30: [decisions/2026-11-30-overlays-v2.md](../decisions/2026-11-30-overlays-v2.md).
+Every figure below is MEASURED on the normal build unless marked ESTIMATE.
+
+### 10.1 What exists
+
+| Part | Where | Size | Notes |
+| --- | --- | ---: | --- |
+| Region run (×4) | RAM `$0C00-$117F`; disk sectors 752-762, 763-773, 774-784, 785-795 | 1,408 B = 11 sectors each | `src/hybrid/region-run.s`, `cfg/region-run.cfg`, linked once per region |
+| Run header | `$0C00-$0C04` | 5 B | `"RG"`, format 1, region 1-4, **arm byte `$0C04`** (0 on the disk) |
+| Dispatcher | `$0C05-$0C0E` | 10 B | X = function; P1: function 0 answers C=0, A = region; others C=1 |
+| Window-tail entry | `$117D-$117F` | 3 B | `JMP dispatcher` — the run's only entry point |
+| Free for content | `$0C0F-$117C` | **1,390 B per region** | P2/P3 |
+| Loader (×4) | the tail of each region's summary art run, RAM `$7AF8-$7B43` | 76 of 152 B | `src/hybrid/summary-region.s`, `cfg/summary-region.cfg`; the region, its run's start, length and expected fold are immediates |
+| Guarded veneer | `region_run_call`, `$8C64-$8C74` (debug routes `$8C6A`) | 17 B | `src/hybrid/c-asm-abi.s` segment `REGION_VENEER`, last in `DIRECTOR_C_LOW_RAM`; 22 cycles to refuse |
+
+The reader, the level directory, the overlay directory, the initial block
+(12,913 B, envelope 15), every level image, slot D and the L2 pinned lifetime
+code are byte-identical to the base. Boot: 101 + 111 = **212 sectors**
+(unchanged); the low-C/GLUE cold record grows 447 -> 464 of 491 packed bytes
+(still 4 sectors); `director_publish_low` copies the whole 245-B area (was 242).
+
+### 10.2 Lifetime
+
+* **Read**: every START GAME, `summary_load_l2` reads L2 (directory entry 11,
+  which invalidates L2), then calls the loader in place of `L2_INIT`. The
+  loader clears the arm byte, reads the run whole into `$0C00` (the summary's
+  row animates per sector), folds it, compares the fold with its immediate,
+  checks the header (`"RG"`, format, region), sets the arm byte to `$A5`, and
+  jumps to `L2_INIT`. L2 becomes valid only after the region run is absent or
+  armed.
+* **Entry**: only `region_run_call`. It enters the window only when
+  `l2_valid` (`$86B3`) is non-zero **and** `$0C04` holds `$A5`; otherwise C=1.
+* **Disarm**: with L2. `L2_DISARM` runs before the boss's first read, at the
+  level's end, on GAME OVER/menu/quit (`enter_frontend_state`) and at the
+  attract exit; every L2 read invalidates it as well. Any image that lands in
+  the window replaces the arm byte (the menu run's and the four boss
+  charsets' byte at `$0C04` is not `$A5`, test-enforced). The attract demo
+  installs L2 (valid) over the menu data: the arm byte refuses it.
+* **Failure**: a run that does not read or check returns C=1 with the reader's
+  status; L2 stays invalid; the summary takes its failure path (the reader's
+  failure screen — WRONG DISK for a bad fold or marker — then FIRE, then the
+  menu, which rereads its run). A run absent from the disk (length 0) is no
+  behaviour: the game plays as before. A run armed by an earlier START GAME is
+  disarmed before the next read.
+* **PAL**: no gameplay frame calls the veneer in P1 — 0 added cycles. The
+  runtime timing table in the manifest is identical to the base.
+
+### 10.3 Loading
+
+The run is 11 sectors read at standard speed between L2 and the content
+module. MEASURED in Atari800 with the SIO patch off (`scripts/sio-boot-repro.mjs
+--only=nopatch --start-game`): the run's read takes **42 frames (0.84 s PAL)**;
+every read after it lands 41-42 frames later; the cold boot to the menu is
+unchanged (1,354 frames). ESTIMATE on real drives (the M5 plan's factors):
+~0.94 s on SIO2SD at standard speed, ~1.7 s on a 1050-class drive. The run is
+read whole even while it is nearly empty, so P2/P3 content does not change it.
+
+### 10.4 What C1 (VS65-158, the menu overlay) must respect
+
+1. **The window is shared by phase.** In the level phase `$0C00-$117F` holds
+   the region run, not the menu. Nothing that runs during gameplay — the pause
+   menu and its QUIT confirmation, the GAME OVER FIRE path before the menu
+   reload, the failure screen, the summary — may live in the menu run.
+2. **The arm byte.** Whatever C1 lands at `$0C04` must never be `$A5`
+   (`REGION_RUN_ARMED`). `tests/region-run.test.mjs` checks the menu run's
+   byte; keep that check pointing at C1's image(s).
+3. **Disarm before the menu read.** `enter_frontend_state` calls `L2_DISARM`
+   before it reads the menu run. Keep that order, and keep `L2_VALID` clear in
+   the menu phase except inside the attract demo.
+4. **Growth past `$117F`.** C1's code does not fit `$0C00-$117F` with the menu
+   data (1,304 B used). `$1180-$1FFF` is free in the menu phase, but the
+   attract demo reads L2 (`$1900`) and the content module (`$1180`) there, so
+   menu code above `$117F` needs a reread of its run when the demo returns.
+5. **START GAME order.** The transaction is summary -> art (with the loader) ->
+   slot A restore -> record -> level -> L2 -> region run -> L2_INIT (content,
+   roles, dock). C1 adds no read after L2 inside it.
+6. **The loader's home.** The art runs' layout ends at offset 744 and
+   `SUMMARY_STAGING` is `$7810`; the build refuses an art run whose data
+   reaches the tail. A C1 relink that moves `SUMMARY_STAGING` or grows the art
+   layout must move the loader with it.
+7. **The veneer's home.** `DIRECTOR_C_LOW_RAM` has 8 B left (2 B on debug
+   routes); `c-asm-abi.s` asserts the published copy covers the veneer. C1's
+   relink must keep `region_run_call` resident and outside any range C1 frees.
+8. **Disk.** Sectors 752-795 are the region runs' (in the disk identity's
+   layout); C1's menu runs go elsewhere in the free tail (796-1040).

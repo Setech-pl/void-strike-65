@@ -7,6 +7,10 @@
 // range may reach it, and nothing at all may reach $1900-$1FFF, which stays
 // unclaimed (~1.8 KB, Q-B5).
 //
+// VS65-157 (owner decision 2026-11-30, item 1): $0C00-$117F is also the level
+// phase's - the checked per-region behaviour run, read at every START GAME and
+// disarmed with L2 before any boss image lands there.
+//
 // RE-POINTED M5b-S4b (owner decision Q7, 2026-10-06): the claim grows to
 // $0C00-$1FFF with slot D at $1900 (the lasers, the boss's shots in the band),
 // the boss sector's only; every check that kept $1900-$1FFF empty now keeps it
@@ -91,6 +95,13 @@ test("only declared phase-exclusive segments reach the boss low-RAM claim", () =
       // L1's checked menu run is phase-exclusive with every boss image.
       const menuHome = file === "void-strike-65.map" && name === "MENU_OVERLAY";
       if (menuHome) assert.deepEqual([from, to], [0x0c00, 0x1118]);
+      // VS65-157 (owner decision 2026-11-30, item 1): the region behaviour run
+      // owns the menu window in the level phase - header/code from $0C00, its
+      // entry JMP at the window's tail - and nothing past $117F.
+      const regionHome = /^region-run-[1-4]\.map$/.test(file) &&
+        ["REGION_RUN", "REGION_RUN_TAIL"].includes(name) && inside(from, to, [0x0c00, 0x1180]);
+      if (regionHome && name === "REGION_RUN") assert.equal(from, 0x0c00);
+      if (regionHome && name === "REGION_RUN_TAIL") assert.deepEqual([from, to], [0x117d, 0x1180]);
       const attractMenuHome = file === "attract-menu.map" && name === "ATTRACT_MENU";
       if (attractMenuHome) {
         assert.equal(from, 0x1118);
@@ -104,7 +115,7 @@ test("only declared phase-exclusive segments reach the boss low-RAM claim", () =
       assert.ok(!overlaps(from, to, SLOT_D) || deathHome || l2Home || m3Home || (file === "boss.map" && BOSS_HOMES[name] === SLOT_D),
         `${file}: ${name} $${start}-$${end} reaches $1900-$1FFF`);
       if (!overlaps(from, to, [BOSS_CLAIM.start, BOSS_CLAIM.endExclusive])) continue;
-      assert.ok(contentHome || menuHome || attractMenuHome || deathHome || l2Home || m3Home || (file === "boss.map" && BOSS_HOMES[name] && inside(from, to, BOSS_HOMES[name])),
+      assert.ok(contentHome || menuHome || regionHome || attractMenuHome || deathHome || l2Home || m3Home || (file === "boss.map" && BOSS_HOMES[name] && inside(from, to, BOSS_HOMES[name])),
         `${file}: ${name} $${start}-$${end} reaches the boss's $0C00-$1FFF`);
       bossSegments += 1;
     }
@@ -123,6 +134,8 @@ test("only declared phase-exclusive cfg areas reach the boss low-RAM claim", () 
       const deathHomes = { CODE: [0x1000,0x1e00], BUFFER: [0x1e00,0x2000] };
       const menuHome = file === "atari-boot.cfg" && name === "MENU_OVERLAY_RAM";
       if (menuHome) assert.deepEqual([from, to], [0x0c00, 0x1180]);
+      const regionHome = file === "region-run.cfg" && name === "REGION_RUN_RAM";
+      if (regionHome) assert.deepEqual([from, to], [0x0c00, 0x1180]);
       const attractMenuHome = file === "attract-menu.cfg" && name === "MENU_TAIL";
       if (attractMenuHome) assert.deepEqual([from, to], [0x1118, 0x1180]);
       const contentHome = file === "encounter-director.cfg" && name === "CONTENT_RAM";
@@ -134,12 +147,12 @@ test("only declared phase-exclusive cfg areas reach the boss low-RAM claim", () 
       assert.ok(!overlaps(from, to, SLOT_D) || deathHome || l2Home || m3Home || (file === "boss.cfg" && name === "BOSS_SLOT_D_RAM"),
         `cfg/${file}: ${name} reaches $1900-$1FFF`);
       if (!overlaps(from, to, [BOSS_CLAIM.start, BOSS_CLAIM.endExclusive])) continue;
-      assert.ok(contentHome || menuHome || attractMenuHome || deathHome || l2Home || m3Home || (file === "boss.cfg" && CFG_HOMES[name] && inside(from, to, CFG_HOMES[name])),
+      assert.ok(contentHome || menuHome || regionHome || attractMenuHome || deathHome || l2Home || m3Home || (file === "boss.cfg" && CFG_HOMES[name] && inside(from, to, CFG_HOMES[name])),
         `cfg/${file}: ${name} reaches the boss's $0C00-$1FFF`);
       found.push(name);
     }
   }
-  assert.deepEqual(found.sort(), ["BOSS_BANNER_RAM", "BOSS_SCRATCH_RAM", "BOSS_SLOT_C_RAM", "BOSS_SLOT_D_RAM", "BUFFER", "CODE", "CONTENT_RAM", "L2_RAM", "M3_L2_RAM", "MENU_OVERLAY_RAM", "MENU_TAIL"]);
+  assert.deepEqual(found.sort(), ["BOSS_BANNER_RAM", "BOSS_SCRATCH_RAM", "BOSS_SLOT_C_RAM", "BOSS_SLOT_D_RAM", "BUFFER", "CODE", "CONTENT_RAM", "L2_RAM", "M3_L2_RAM", "MENU_OVERLAY_RAM", "MENU_TAIL", "REGION_RUN_RAM"]);
 });
 
 test("the boot path and the runtime ranges stay out of $0C00-$1FFF", () => {

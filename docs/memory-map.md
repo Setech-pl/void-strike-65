@@ -232,9 +232,14 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$0500-$0BFF` | 1,792 B | slot | level-summary claim (owner decision 2026-10-03): no other link, cfg area or boot range may reach it | `session` | manifest `levelSummary.code`, tests/level-summary-build.test.mjs |
 | `$0500-$0BFF` | 1,792 B | segment | `LEVEL_SUMMARY` — level-summary module (read at the first START GAME) | `session` | build/level-summary.map |
 | `$0500-$06FF` | 512 B | segment | `BOOT_SPLASH` — boot splash blob (ADR-003 hold, cassette sound, fade, loader_dli) | `splash` | build/void-strike-65.map |
-| `$0C00-$1FFF` | 5,120 B | slot | phase-exclusive low RAM: checked menu at $0C00-$117F in menus; checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation | `overlay` | manifest `boss.claim`, tests/boss-claim.test.mjs |
+| `$0C00-$1FFF` | 5,120 B | slot | phase-exclusive low RAM: checked menu at $0C00-$117F in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation | `overlay` | manifest `boss.claim`, tests/boss-claim.test.mjs |
+| `$0C00-$117F` | 1,408 B | slot | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; 1390 B per region free for content | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
 | `$0C00-$1117` | 1,304 B | segment | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry | `menu` | build/void-strike-65.map |
 | `$0C00-$0FFF` | 1,024 B | slot | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) | `overlay` | manifest `boss.charset` |
+| `$0C00-$0C0E` | 15 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows | `level` | build/region-run-1.map |
+| `$0C00-$0C0E` | 15 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows | `level` | build/region-run-2.map |
+| `$0C00-$0C0E` | 15 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows | `level` | build/region-run-3.map |
+| `$0C00-$0C0E` | 15 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows | `level` | build/region-run-4.map |
 | `$1000-$19FF` | 2,560 B | slot | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage | `boss` `death` | manifest `boss.death`, cfg/boss-death.cfg |
 | `$1000-$17FF` | 2,048 B | slot | boss slot C: the C controller, run `boss-slot-c` (15 sectors) | `overlay` | manifest `boss.slotC` |
 | `$1000-$1524` | 1,317 B | segment | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) | `overlay` | build/boss.map |
@@ -244,6 +249,10 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$10B5-$10E4` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
 | `$10E5-$11F5` | 273 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
 | `$1118-$117E` | 103 B | segment | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint | `menu,` `attract` | build/attract-menu.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-1.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-2.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-3.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-4.map |
 | `$1180-$18FF` | 1,920 B | slot | checked content module; retained through pause/death, executable only in valid gameplay | `level` | manifest `contentModule` |
 | `$1180` | 1 B | segment | `CONTENT_HEADER` — checked content entry header | `level` | build/encounter-director.map |
 | `$1181-$18B8` | 1,848 B | segment | `CONTENT_CODE` — phase-exclusive content C policy | `level` | build/encounter-director.map |
@@ -353,6 +362,11 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$7990-$7A81` | 242 B | transient | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) | `boss-entry` | manifest `boss.banner` |
 | `$7A48-$7A89` | 66 B | segment | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry | `boss-entry` | build/boss.map |
 | `$7A90-$7B89` | 250 B | segment | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list | `boss-entry` | build/boss.map |
+| `$7AF8-$7B8F` | 152 B | transient | region run loader (VS65-157): the summary art run's tail, 76 of 152 B, run once per START GAME between L2 and L2_INIT | `summary` | manifest `regionRuns.loader` |
+| `$7AF8-$7B43` | 76 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME | `summary` | build/summary-region-1.map |
+| `$7AF8-$7B43` | 76 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME | `summary` | build/summary-region-2.map |
+| `$7AF8-$7B43` | 76 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME | `summary` | build/summary-region-3.map |
+| `$7AF8-$7B43` | 76 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME | `summary` | build/summary-region-4.map |
 | `$7B8A-$7B99` | 16 B | segment | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk | `boss-entry` | build/boss.map |
 | `$7BD0-$7C71` | 162 B | segment | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers | `resident` | build/encounter-director.map |
 | `$7C72-$7EF5` | 644 B | segment | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) | `resident` | build/encounter-director.map |
@@ -397,7 +411,8 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$8B66` | 1 B | reserved | free tail of `PICKUP_CODE_RAM` | `resident` | cfg/atari-boot.cfg |
 | `$8B67-$8B87` | 33 B | segment | `COLLISION` — capital-bolt / Player Fighter collision module | `resident` | build/capital-player-collision.map |
 | `$8B88-$8C63` | 220 B | segment | `DIRECTOR_C_LOW` — low cc65 Director code | `resident` | build/encounter-director.map |
-| `$8C64-$8C7C` | 25 B | reserved | free tail of `DIRECTOR_C_LOW_RAM` | `resident` | cfg/encounter-director.cfg |
+| `$8C64-$8C74` | 17 B | segment | `REGION_VENEER` — the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1 | `resident` | build/encounter-director.map |
+| `$8C75-$8C7C` | 8 B | reserved | free tail of `DIRECTOR_C_LOW_RAM` | `resident` | cfg/encounter-director.cfg |
 | `$8C7D-$8CAC` | 48 B | segment | `ENEMY_ARCHETYPE_DATA` — C EnemyArchetype table | `resident` | build/encounter-director.map |
 | `$8C80-$913B` | 1,212 B | transient | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) | `boot` | manifest DFMC records |
 | `$8CAD-$8F6A` | 702 B | segment | `HYBRID_C_EXT` — cc65 extension: sector, lifecycle, Light | `resident` | build/encounter-director.map |
@@ -504,7 +519,7 @@ Bytes a cfg area reserves past its own segments, up to the next byte another row
 | `$86F6-$86F9` | 4 B | `HYBRID_C_SECTOR_RAM` (encounter-director.cfg) | `HYBRID_C_SECTOR` |
 | `$876B-$8775` | 11 B | `DIRECTOR_ABI_RAM` (encounter-director.cfg) | `DIRECTOR_ABI` |
 | `$8B66` | 1 B | `PICKUP_CODE_RAM` (atari-boot.cfg) | `PICKUP_CODE` |
-| `$8C64-$8C7C` | 25 B | `DIRECTOR_C_LOW_RAM` (encounter-director.cfg) | `DIRECTOR_C_LOW` |
+| `$8C75-$8C7C` | 8 B | `DIRECTOR_C_LOW_RAM` (encounter-director.cfg) | `DIRECTOR_C_LOW`, `REGION_VENEER` |
 | `$8FEE-$8FFF` | 18 B | `HYBRID_C_EXT_RAM` (encounter-director.cfg) | `ENEMY_ARCHETYPE_DATA`, `HYBRID_C_EXT`, `LIGHT_CODE`, `HEAVY_CODE` |
 | `$90ED-$90FF` | 19 B | `A2KERNEL_RAM` (atari-boot.cfg) | `A2_KERNEL` |
 | `$9D5C-$9D5D` | 2 B | `ENTITY_CODE_RAM` (atari-boot.cfg) | `ENTITY_RUN_PAD`, `ENTITY_CODE` |
@@ -522,11 +537,13 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | Range | Size | Area | Area | Declared as |
 | --- | ---: | --- | --- | --- |
 | `$0500-$06FF` | 512 B | `LEVEL_SUMMARY_RAM` `$0500-$0BFF` (level-summary.cfg) | `SPLASH_RAM` `$0500-$06FF` (atari-boot.cfg) | summary over the splash |
+| `$0C00-$117F` | 1,408 B | `MENU_OVERLAY_RAM` `$0C00-$117F` (atari-boot.cfg) | `REGION_RUN_RAM` `$0C00-$117F` (region-run.cfg) | region run over the menu window |
 | `$21C1-$29C0` | 2,048 B | `MAIN` `$2000-$3FFF` (atari-boot.cfg) | `BOOT2_RAM` `$21C1-$29C0` (atari-boot.cfg) | stage 2 inside MAIN |
 | `$5A78-$5B4F` | 216 B | `STARFIELD_RAM` `$54E4-$5E0F` (atari-boot.cfg) | `WEAPON_ROLES_RAM` `$5A78-$5B4F` (weapon-roles.cfg) | weapon roles in the STARFIELD tail |
 | `$5B50-$5BEB` | 156 B | `STARFIELD_RAM` `$54E4-$5E0F` (atari-boot.cfg) | `ASTEROID_BONUS_RAM` `$5B50-$5BEB` (asteroid-bonus.cfg) | asteroid bonus in the STARFIELD tail |
 | `$5C00-$5DE1` | 482 B | `STARFIELD_RAM` `$54E4-$5E0F` (atari-boot.cfg) | `CAMPAIGN_RAM` `$5C00-$5DE1` (campaign.cfg) | campaign in the STARFIELD tail |
 | `$5DE2-$5DFF` | 30 B | `STARFIELD_RAM` `$54E4-$5E0F` (atari-boot.cfg) | `CAMPAIGN_NAMES_RAM` `$5DE2-$5DFF` (campaign.cfg) | Top Scores initials in the STARFIELD tail |
+| `$7AF8-$7B8F` | 152 B | `ATTRACT_RAM` `$7810-$7B8F` (attract.cfg) | `SUMMARY_REGION_RAM` `$7AF8-$7B8F` (summary-region.cfg) | region loader in the art run's tail |
 | `$80F4-$80FF` | 12 B | `ENTITY_STATE_RAM` `$8000-$80FF` (atari-boot.cfg) | `DIRECTOR_BSS` `$80F4-$80FF` (encounter-director.cfg) | Director state in the entity page |
 | `$9000-$90FF` | 256 B | `A2KERNEL_RAM` `$9000-$90FF` (atari-boot.cfg) | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | A2 kernel page |
 | `$9D5E-$9D74` | 23 B | `ENTITY_CODE_RAM` `$9000-$9FFF` (atari-boot.cfg) | `DIRECTOR_C_PRE_RAM` `$9D5E-$9D74` (encounter-director.cfg) | Director RNG in the entity run |
@@ -554,9 +571,14 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 
 | Range | Phases | Occupant |
 | --- | --- | --- |
-| `$0C00-$1FFF` | `overlay` | phase-exclusive low RAM: checked menu at $0C00-$117F in menus; checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation |
+| `$0C00-$1FFF` | `overlay` | phase-exclusive low RAM: checked menu at $0C00-$117F in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation |
+| `$0C00-$117F` | `level` | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; 1390 B per region free for content |
 | `$0C00-$1117` | `menu` | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry |
 | `$0C00-$0FFF` | `overlay` | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) |
+| `$0C00-$0C0E` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows |
+| `$0C00-$0C0E` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows |
+| `$0C00-$0C0E` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows |
+| `$0C00-$0C0E` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows |
 | `$1000-$19FF` | `boss` `death` | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage |
 | `$1000-$17FF` | `overlay` | boss slot C: the C controller, run `boss-slot-c` (15 sectors) |
 | `$1000-$1524` | `overlay` | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) |
@@ -566,6 +588,10 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$10B5-$10E4` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
 | `$10E5-$11F5` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen |
 | `$1118-$117E` | `menu,` `attract` | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
 | `$1180-$18FF` | `level` | checked content module; retained through pause/death, executable only in valid gameplay |
 | `$1180` | `level` | `CONTENT_HEADER` — checked content entry header |
 | `$1181-$18B8` | `level` | `CONTENT_CODE` — phase-exclusive content C policy |
@@ -695,6 +721,11 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$7990-$7A81` | `boss-entry` | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) |
 | `$7A48-$7A89` | `boss-entry` | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry |
 | `$7A90-$7B89` | `boss-entry` | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list |
+| `$7AF8-$7B8F` | `summary` | region run loader (VS65-157): the summary art run's tail, 76 of 152 B, run once per START GAME between L2 and L2_INIT |
+| `$7AF8-$7B43` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME |
+| `$7AF8-$7B43` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME |
+| `$7AF8-$7B43` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME |
+| `$7AF8-$7B43` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME |
 | `$7B8A-$7B99` | `boss-entry` | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk |
 | `$7BD0-$7C71` | `resident` | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers |
 | `$7C72-$7EF5` | `resident` | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) |
@@ -744,7 +775,8 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$8B66` | `resident` | free tail of `PICKUP_CODE_RAM` |
 | `$8B67-$8B87` | `resident` | `COLLISION` — capital-bolt / Player Fighter collision module |
 | `$8B88-$8C63` | `resident` | `DIRECTOR_C_LOW` — low cc65 Director code |
-| `$8C64-$8C7C` | `resident` | free tail of `DIRECTOR_C_LOW_RAM` |
+| `$8C64-$8C74` | `resident` | `REGION_VENEER` — the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1 |
+| `$8C75-$8C7C` | `resident` | free tail of `DIRECTOR_C_LOW_RAM` |
 | `$8C7D-$8CAC` | `resident` | `ENEMY_ARCHETYPE_DATA` — C EnemyArchetype table |
 | `$8C80-$913B` | `boot` | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) |
 | `$8CAD-$8F6A` | `resident` | `HYBRID_C_EXT` — cc65 extension: sector, lifecycle, Light |
@@ -1488,6 +1520,18 @@ No linked range or reservation changes in Phase A. The
 at `$1900-$1FFF` against the existing boss/death ownership below and prices
 checked reloads, level-buffer use and resident hooks. Its addresses and byte
 budgets are ESTIMATE until Phase B links; the generated map remains current.
+
+### Region behaviour run in the menu window (VS65-157, 2026-12-01)
+
+Owner decision 2026-11-30 (item 1): `$0C00-$117F` is also the level phase's.
+At every START GAME the summary reads the region's checked 11-sector run
+there (sectors 752-795, one per region) between L2 and L2_INIT; it is entered
+only through `region_run_call` (`$8C64`, the last 17 B of
+`DIRECTOR_C_LOW_RAM`, which `director_publish_low` now copies whole, 245 B)
+while L2 is valid and its arm byte `$0C04` holds `$A5`. The loader is not
+resident: it is the tail (`$7AF8-$7B43`, 76 of 152 B) of each region's summary
+art run at `$7810`. Menu, attract and boss phases own the window as before;
+`L2_DISARM` disarms the run with L2. Details: `plans/overlays-v2.md` §10.
 
 ### L1 audit placement clarification (2026-10-24)
 

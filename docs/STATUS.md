@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-30 (VS65-154 boss fairness and pacing data over `76f1019`)
+Last update: 2026-12-01 (VS65-157 overlays v2 P1, the empty per-region behaviour run, over `ddaa99c`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,43 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Overlays v2 P1: the empty per-region behaviour run (VS65-157) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-157-region-run-p1` over `play/vs65-154-boss-fairness-data`
+(`ddaa99c`) with the VS65-153 design merged. Owner decisions of 2026-11-30
+([decisions/2026-11-30-overlays-v2.md](decisions/2026-11-30-overlays-v2.md)):
+`$0C00-$117F` is the level phase's too, one run per region, the load cost
+accepted, C1 next (VS65-158). Mechanism only, no gameplay content
+([overlays-v2 §10](plans/overlays-v2.md#10-p1-as-built-vs65-157)):
+- Four checked 11-sector runs (sectors 752-795), one per region, read whole
+  into `$0C00-$117F` at every START GAME between L2 and L2_INIT, behind the
+  summary; header `"RG"`, format, region, arm byte `$0C04`; entry `JMP` at
+  `$117D`. **1,390 B per region** free for content (the window is 1,408 B,
+  not the design's 2,048).
+- The loader (76 B) rides in each region's checked summary art run tail
+  (`$7AF8`); the guarded veneer `region_run_call` (17 B) is the low Director
+  record's last segment (`$8C64`). It enters the run only with L2 valid and
+  the arm byte set; `L2_DISARM` (boss, level end, GAME OVER/menu/quit,
+  attract exit) disarms it with L2.
+- A damaged or foreign run: the reader's failure screen (WRONG DISK), L2
+  invalid, FIRE back to an intact menu. An absent run: the game as before.
+- The level directory is untouched: the design's ids 13-16 cost the reader's
+  record a boot sector (MEASURED +9 packed B against 3 B of slack).
+
+Sizes: 101 + 111 = 212 sectors (unchanged); initial block 12,913 B
+(envelope 15, unchanged); low-C/GLUE record 447 -> 464 of 491 packed B
+(4 sectors); `DIRECTOR_C_LOW_RAM` free 25 -> 8 B (debug routes 2 B), the
+whole 245-B area now published; reader, level images, slot D, L2 and
+content byte-identical. The disk identity's layout id changes (the new
+reservation). START GAME: +11 sectors, MEASURED +42 frames (0.84 s PAL,
+SIO patch off); the summary's FIRE-ready moves +41 frames. 0 added cycles
+per gameplay frame (runtime timing table identical). 36/36 campaign-win
+routes frame- and peak-identical to the base, 0 misses, worst 32,241;
+Spread 31,549, capital-960 31,876, L10 boss stress 8,071/8,305 = base.
+**NEXT TASK:** owner smoke of the VS65-157 plain and god ATRs (START GAME
+on several levels, the load timed on the CA drive and SIO2SD, menu after
+GAME OVER and EXIT); then C1 (VS65-158) under overlays-v2 §10.4.
 
 ### Boss fairness and pacing data (VS65-154) — OWNER-SMOKE CANDIDATE
 

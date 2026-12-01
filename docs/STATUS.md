@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-30 (VS65-151 boss curve band restore over `d38af58`)
+Last update: 2026-11-30 (VS65-154 boss fairness and pacing data over `76f1019`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,51 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Boss fairness and pacing data (VS65-154) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-154-boss-fairness-data` over `play/vs65-151-boss-curve-retune-2`
+(`76f1019`). Data only, one commit per review item, 0 B code or data
+growth (31 ATR bytes vs the base: 12 in-place level-data bytes plus
+checksum/guard bytes):
+- **L3 ACE Siege Spine** (round-3 rank 1): `bossDef.laserReload.hard`
+  60 → 75. The controlled cell moves 87.7 → 89.1 s (target 91.0, −2.1 %,
+  in band since VS65-151) and the natural fight loses both full-hull beam
+  kills (2 lethal beams → 1, from hull 8 not 10; deaths 6 → 5). The other
+  end of the suggested range, 90, brings both kills back — measured and
+  rejected.
+- **L7 ROOKIE Siege Spine** (rank 4): `bossDef.laserWarning.easy`
+  40 → 56 (ordering ROOKIE 56 ≥ PILOT 32 ≥ ACE 25 holds). The natural
+  fight drops 99.8 → 90.3 §AH (+11.4 % → +0.8 % of the 89.6 target) with
+  one death fewer; the controlled cell stays in band at 95.1 s (+6.1 %,
+  ceiling 98.6). Reload 225 and warning 64 both push the cell out of band
+  (103.8 / 104.3 s) — measured and rejected.
+- **L9 repeated 720-row elite** (rank 3): the second elite section's wave
+  3/4 swap (existing records verbatim, order only). No new blank stretch
+  (longest quiet 257/142/180 unchanged); PILOT/ACE replays byte-identical;
+  the ROOKIE flight shifts (Heavy admissions 12 → 14, weapon drought
+  4,409 → 4,549 f, reported). **L11 unchanged**: the pacing-best
+  second-section Bomber swap (blanks 254/158/25 → 155/101/25, drought
+  5,222 → 2,552 f) misses one frame on ACE (capital-handoff load, margin
+  361 < 500) and every other compliant variation lengthens blank
+  stretches — five variants measured, none passes every gate.
+
+The fresh 216-replay curve rewrote `docs/boss-curve.json`: exactly two
+cells moved (L3 H 87.7 → 89.1, L7 E 94.4 → 95.1), all 36 in band (max
+L11 M +9.9 %), ordering and danger assertions hold; `boss-order-scale`
+8/8, `boss-laser-damage` 5/5. Sizes and PAL equal the base: 101 + 111 =
+212 sectors, initial block 12,913 B (envelope 15), slot D 1,792/1,792,
+level images 2,048 B each. 36/36 campaign-win routes reach summaries
+with 0 misses; worst frame 32,241 (L3 PILOT) = base, no route's peak
+worsened; only L3 ACE (5,847 → 5,817 f), L7 ROOKIE (9,504 → 9,275 f)
+and L9 ROOKIE (9,824 → 9,884 f) moved. Spread NORMAL 31,549,
+capital-960 31,876, Citadel L2 31,299, L10 30,387 fly untouched level
+data (L1/L2/L5/L8/L10) — identical by construction; L10 boss stress
+warn 8,071 / beam 7,306 ≤ 8,500 = base. The full suite keeps only the
+recorded `level-one-waves:223` failure.
+**NEXT TASK:** owner smoke of the VS65-154 plain and god ATRs — L3 ACE
+(beam cadence now reload 75 + warning 25 + beam 50 ≈ 3.0 s per emitter),
+L7 ROOKIE (1.12 s warnings) and L9's second elite (new wave order).
 
 ### Boss curve band restore (VS65-151) — OWNER-SMOKE CANDIDATE
 

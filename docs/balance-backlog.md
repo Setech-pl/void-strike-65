@@ -264,3 +264,33 @@ laser reload 150 → 60 frames (87.7 s at −3.6%, the aim bot's deaths
 1.3 → 3) and L7 PILOT laser reload 150 → 300 frames (109.9 s at −1.9%).
 All 36 cells are back in band; L1 ROOKIE (+9.7%) and L10 ROOKIE (−9.8%)
 stay the nearest edges. Owner smoke is pending.
+
+## Boss fairness and pacing data after review round 3 (VS65-154, 2026-11-30)
+
+Round 3 (VS65-152) named the L3 ACE beam lethality, the L7 ROOKIE
+overage and the repeated elite sections. Data only, measured one value
+at a time on the natural routes and the controlled cells:
+
+- L3 Siege Spine ACE reload 60 → 75 frames: cell 87.7 → 89.1 s (−2.1%),
+  natural fight 73.3 → 72.0 §AH, lethal beams 2 → 1 (the survivor kills
+  from hull 8, no full-hull kill), deaths 6 → 5. Reload 90 was measured
+  and rejected: both full-hull kills return (10 → 0 at f5402). The aim
+  bot's response is not monotonic in the reload — 75 is the measured
+  sweet spot of the suggested 75–90 range.
+- L7 Siege Spine ROOKIE warning 40 → 56 frames: natural fight
+  99.8 → 90.3 §AH (+11.4% → +0.8%), deaths 4 → 3, cell 94.4 → 95.1 s
+  (+6.1%, ceiling 98.6). Reload 225 and warning 64 were measured and
+  rejected: both push the cell out of band (103.8 s / 104.3 s). The
+  remaining beam death is the 2/10 hull arrival catching a 5-damage
+  beam — not warning-fixable, the route enters the fight nearly dead.
+- L9 second elite wave 3/4 swap: longest quiet unchanged on all three
+  difficulties; PILOT/ACE flights byte-identical; ROOKIE Heavy
+  admissions 12 → 14 and the weapon drought 4,409 → 4,549 frames
+  (88.2 → 91.0 s). L11 keeps its baseline schedule: the pacing-best
+  Bomber swap (drought 5,222 → 2,552 f) fails the 0-miss gate on ACE
+  (capital-handoff load, fence margin 361 < 500) and the four other
+  compliant variations lengthen blank stretches. A road-side data
+  change on L11 re-rolls the sector-load phase lottery on all three
+  difficulties at once — the reason the best-paced variant cannot ship.
+
+Owner smoke is pending.

@@ -1,0 +1,409 @@
+# Overlays v2 — memory audit and design for loading gameplay code from disk
+
+Task VS65-153, analysis only. Base: `feat/vs65-150-laser-fix-identity` `d38af58`
+(VS65-150 candidate). Every number below is **MEASURED** from the normal build
+(`npm run build`) at that HEAD — `build/manifest.json`, `build/*.map`,
+`docs/memory-map.md`'s generated block, and a raw scan of `dist/void-strike-65.atr`
+by `tools/vs65-153-disk-map.mjs` — unless it carries **ESTIMATE**. Two helper
+tools accompany this document: `tools/vs65-153-disk-map.mjs` (the measured sector
+map) and `tools/vs65-153-symbol-sizes.mjs` (symbol spans inside one link).
+
+Purpose: the owner wants more enemy types per region, and resident RAM is
+exhausted. The owner decided on 2026-10-02 ("decyzje przed M5", item 3, and the
+M5 plan §0/§4.3) that code overlays loaded from disk are a **MUST HAVE**, with a
+fast SIO loader optional and later (owner decision 31; Q-B8). Parts exist: slots
+C/D/E/F/H, the region blocks, the per-level images, the boss as a region overlay,
+the checked content module and L2. This document audits what is left and designs
+the next step.
+
+---
+
+## 1. Current memory map (MEASURED)
+
+Phases as the generated map defines them: `boot`, `splash`, `loader`,
+`resident`, `menu`, `session`, `level`, `overlay`, `pause`, `attract`,
+`summary`, `boss-entry`. "Resident all game" means phase `resident`/`session`.
+
+### 1.1 Resident all game (until RESET)
+
+| Range | Size | Free | Contents | Loaded |
+| --- | ---: | ---: | --- | --- |
+| `$0080-$00C3` | 68 B | 0 | ZP runtime (32), reader ptr (2), music/summary scratch (20), `LANCE_ZP` (14, boss); another 59 B at `$C4-$FF` is unclaimed, not measured | boot |
+| `$2000-$316F` | 4,464 B | 0 | `CODE` main resident code (incl. ~550 B boot-only, §5.3) | boot, unpacked over stage 2 |
+| `$3170-$3E0F` | 3,232 B | 0 | `RODATA` (tail boot-only, reused by Light kernel/DISK_GUARD) | boot |
+| `$3643-$3A90` | 1,102 B | 111 (to PMG base) | Light kernel 822 + disk guard 97 + capital vector image 36 + pause markers 10 + kernel tail 137 | boot (Light kernel record) |
+| `$3B00-$5FFF` | 11,776 B | 10 (`STARFIELD` tail) | PMG DMA, screen, charsets, HUD charset, state blocks, GLUE, `PROJECTILES`, `STARFIELD`, weapon roles, asteroid bonus, campaign module | boot / per START GAME (roles) |
+| `$5E10-$780E` | 6,655 B | 1 | `BROADSIDE` (incl. overlay slot A $6DE8-$75E7, capital run) | boot; slot A restored from disk after a boss |
+| `$7810-$7B99` | ~914 B | phase-shared | attract (627), boss install (383), banner keep (266), pause backup (960) — different phases, same base | per use |
+| `$7BD0-$812D` | 1,376 B | 2 (arena) | arena 830/832, A2 display lists, `HYBRID_LIGHT_*` state | boot |
+| `$8140-$8775` | 1,604 B | 4 (`HYBRID_C_SECTOR`) | ring, row tables, prepared hull, sector C window 244/248, ABI 106/117 | boot |
+| `$8776-$8FED` | 2,166 B | 2,147 | 18 (floor 16) | pickup stream, collision, Director low C, `ENEMY_ARCHETYPE_DATA` 48 B, `HYBRID_C_EXT`, Light/Heavy code | boot |
+| `$9000-$9D5D` | 3,166 B | full | 2 | A2 kernel (tail 19), `ENTITY_CODE` | boot |
+| `$9D5E-$9FF9` | 1,030 B | 889 | 141 | Director RNG/RODATA/high C, pickup masks, Light rows | boot |
+| `$A000-$A5FF` | 1,536 B | 1,528 | 8 | `SECTOR_READER` + overlay directory (14 × 5 B, ends exactly at `$A600`) | boot |
+| `$AE00-$B8FF` | 2,816 B | 2,472 | 344 | Director window half (`HYBRID_C_WINDOW*`, Heavy executor) | boot |
+
+### 1.2 Already overlaid (refilled from disk on a transition)
+
+| Range | Size | Phase | Run (sectors) | When read |
+| --- | ---: | --- | --- | --- |
+| `$0400-$04FA` | 251 B | boss | `boss-lance-page` (2) | every boss entry |
+| `$0500-$0BFF` | 1,792 B | session | `level-summary` (14) | once per session, first START GAME |
+| `$0C00-$1117` | 1,304 B | menu | `menu-data` (11) | every menu entry |
+| `$1118-$117E` | 103 B | menu/attract | `attract-menu` | attract entry |
+| **`$0C00-$117F`** | **2,048 B** | **idle in fighter/capital play** | — | **nothing: the window this plan proposes to use (§6)** |
+| `$1180-$18FF` | 1,920 B | level | `content-module` (15) + roles (3) + dock (4) | every START GAME, disarmed before boss |
+| `$1900-$1EFF` | 1,536 B (+256 protected) | level | `fighter-capital-l2` (14) | every START GAME, disarmed before boss |
+| `$0C00-$0FFF`, `$1000-$17FF`, `$1800-$18FF`, `$1900-$1FFF` | 5,120 B | boss | charset (6-8) + slot C (15) + scratch + slot D (14) | every boss entry |
+| `$4C00-$4E3F` | 576 B | boss | `boss-slot-e` (4) | every boss entry |
+| `$5200-$53FF` | 512 B | boss/level | region blocks (1-4) / repair dock (4) | boss entry / START GAME |
+| `$6DE8-$75E7` | 2,048 B | capital | `capital-slot-a` (16) | START GAME after a boss (restore) |
+| `$7810-$7B8F` | 896 B | summary | art run (7) | every transition |
+| `$A600-$ADFF` | 2,048 B | level | `level-N` (16) | every START GAME, tail-first |
+| `$B900-$BBFF` | 768 B | boss | `boss-lance` (6) | every boss entry |
+
+Everything else in `$0000-$FFFF` is machine (OS, hardware, stack) or the OS
+screen at `$BC20-$BFFF`.
+
+### 1.3 The binding tails (MEASURED, manifest `residentCapacity` + STATUS)
+
+| Segment | Tail free | Note |
+| --- | ---: | --- |
+| initial block content | **15 B envelope** (12,913 B / 101 sectors) | +1 B past this adds a boot sector; payload ceiling 16,384 B / 128 sectors leaves ~3.4 KB transport headroom |
+| `HYBRID_C_EXT` | 18 B | owner floor 16 B; archetype data + Light/Heavy code stream |
+| `ENTITY_CODE` | 2 B | Light art tables live at its tail |
+| arena `HYBRID_C_ARENA` | 2 B of 832 | Heavy formation C |
+| `HYBRID_C_SECTOR` | 4 B of 248 | sector C window |
+| `PICKUP_CODE` | 1 B | |
+| `STARFIELD` | 10 B | |
+| Director window (before lance) | **344 B** | the only sizeable resident C room |
+| `DIRECTOR_RAM` tail | 141 B | |
+| slot D | 0 of 1,792 | boss lasers |
+| summary module | 0 of 1,792 | |
+| content module | 14 of 1,920 | |
+| repair dock | 2 of 471 | |
+| hole A / hole B | 2 / 1 B | level image holes |
+| `SECTOR_READER` | 8 B (directory ends at `$A600`) | §6.4 |
+
+Conclusion: there is **no resident segment with room for a new enemy type's
+behaviour code** except the Director window's 344 B, and that is reserved for
+veneers/guards, not handlers.
+
+---
+
+## 2. Disk map (MEASURED by `tools/vs65-153-disk-map.mjs`)
+
+ATR: 1,040 sectors × 128 B = 133,120 B (+16 B header; file 133,136 B). SHA-256
+`04bf978a…` (manifest `artifacts`). The manifest's `remainingAtrSectors: 508`
+counts only the classic 720-sector span for boot chunks; the measured whole-image
+picture:
+
+| Sectors | Bytes | Content |
+| --- | ---: | --- |
+| 1-101 | 12,928 | boot initial block (12,913 B content, 15 B envelope) |
+| 102-212 | 14,208 | 11 DFMC extension records (BROADSIDE, pickup, glue, ABI, low C, extension, RNG, high C, arena, window, reader) |
+| 213-223 | 1,408 | **FREE (11 sectors)** |
+| 224-237 | 1,792 | weapon roles (3), repair dock (4), attract (7) |
+| 238-239 | 256 | **FREE (2)** |
+| 240-279 | 5,120 | menu-data (11), L2 (14), content module (15) |
+| 280-319 | 4,864 | boss banners R1-R4 (9/9/10/10; 289, 299 spare) |
+| 320-511 | 24,576 | 12 level images × 16 sectors (2,048 B each, full) |
+| 512-527 | 2,048 | capital slot A restore |
+| 528-580 | 6,784 | boss code (16), install (3), slot C (15), slot D (14), slot E (4); 562, 581-583 spare |
+| 584-599 | 2,048 | summary code (14), disk identity (1), save record (1, the one written sector) |
+| 600-631 | 4,096 | summary art R1-R4 (7 each), campaign module (4) |
+| 632-719 | 11,264 | boss region runs: theme/band A/band B/charset per region, slot F blocks, lance (6) + lance page (2); 646-647, 663, 695, 697-699, 707 spare |
+| 720-743 | 3,072 | boss death bootstrap (4) + engine (20) |
+| **744-1040** | **38,016** | **FREE tail (297 sectors)** |
+
+**Total free: 324 sectors = 41,472 B** (31 % of the image), of which the
+contiguous 744-1040 range is 297 sectors. Non-zero-but-unclaimed sectors: 0
+(measured). A per-region 16-sector code run × 12 levels fits six times over.
+
+---
+
+## 3. Loading today
+
+* **Reader.** `SECTOR_READER` (`$A000`, 1,528 B, own DFMC record): direct SIO
+  under owner decision W — polled POKEY/PIA, no OS, `sei` + `NMIEN=0`, standard
+  speed only (`AUDF3=$28` at 1.79 MHz, `src/hybrid/sector-reader.s:1077-1089`).
+  Reads whole 128-B sectors into the level buffer or an overlay run's
+  destination via `sector_reader_read_run` (vector `$A006`, overlay directory
+  index in X), each run folded and checked (`src/hybrid/disk-guard.s`).
+* **Call sites.** START GAME: `sector_reader_start_gameplay` →
+  `summary_start_game` (`src/hybrid/level-summary.s:131`): summary module (once
+  per session), region art, capital slot-A restore (after a boss), save record,
+  the level image **tail-first**, then `summary_load_l2` → L2 (entry 11) →
+  content module (12) + weapon roles + repair dock (`src/hybrid/l2.s:449`).
+  Boss entry: `_asm_boss_enter` → warning screen → boss code, install, slots
+  C/D/E, region theme/charset/band/block/banner runs (84-89 sectors per entry,
+  manifest `boss.regions[].entrySectors`). Level end: summary + save write
+  (sector 599). Attract: L2 + content re-read.
+* **Speed.** MEASURED (emulator, M5 plan "as built"): ~3.8 host frames per
+  sector (77 ms) — 28 sectors = 107-108 frames; today's 84-89-sector boss entry
+  rides the ≤ 350-host-frame gate. Per kB (8 sectors): ~0.62 s emulator;
+  ESTIMATE ~0.68 s SIO2SD standard, ~1.2 s 1050-class (the M5 plan's ×1.12/×2
+  factors, debt item 5). Mid-session START GAME today reads ~76 sectors
+  (art 7 + slot A 16 + record 1 + level 16 + L2 14 + content 15 + roles 3 +
+  dock 4) ≈ 290 frames ≈ 5.8 s emulator, inside the ~320-frame win→next-level
+  transition MEASURED in the M5 plan.
+* **Fast loader.** Does **not** exist. It is designed and deferred: M5 plan
+  §4.3, optional session S6 (owner decision 31; Q-B8: reconsider only if the
+  CA-drive boss entry clearly exceeds ~8 s). See §7.
+
+---
+
+## 4. What the owner needs, precisely
+
+New enemy types per region (owner wish, more variety): per the architecture
+invariants each new type is `EnemyArchetype data + small C behaviour handler +
+existing renderer class`. Per type that is roughly 12 B archetype record +
+~100-200 B behaviour handler + 16-32 B art tables (Light) + optional path
+records — call it **~150-250 B per Light-class type** (ESTIMATE from the
+Wingman/Interceptor/Bomber precedents in `hybrid-c-architecture.md`). The
+handlers run only in fighter/capital sectors: bosses admit only Light escorts
+from the resident set, capital drains Heavies before entry, and the Director's
+admission policy is C data. So the code's required lifetime is exactly the
+`level` phase — the same lifetime the content module and L2 already have.
+
+---
+
+## 5. Byte optimizations in resident code (no behaviour change)
+
+Ranked. Sizes are symbol-span MEASUREMENTS from `build/*.lbl` (upper bounds) or
+carried MEASURED figures from the owner-reviewed M5 plan §4.5; savings are
+ESTIMATES until a build measures them.
+
+### 5.1 C1 — menu/frontend code becomes a disk run (the deferred M5a S4 "L1")
+
+The M5 plan costed it and deferred it (Q7: "revisit only if the initial block
+binds before M6" — the envelope is now 15 B, i.e. it binds).
+
+* **Moves:** menu renderer/dispatch/options/top-scores/exit code 706 B,
+  frontend data 565 B, menu music 867 B, lists and draws 599 B, helpers 164 B;
+  keeps 179 B of GAME OVER resident (its FIRE path), shares 149 B with the
+  loader/pause. **Returns ~2,800 B raw ≈ 2,180 B packed** from `CODE`, `RODATA`,
+  `STARFIELD`, `ENTITY_CODE`, `BROADSIDE` (MEASURED basis: M5 plan §4.5).
+* **Cost:** the menu run grows to ~22 sectors read at **every menu entry**
+  (~83 frames emulator, ESTIMATE ×2 on a 1050); boot net ~0 (the read lands
+  before the first menu frame).
+* **Risk:** 4/5 — every pinned address in those segments slides; the two
+  deliberate pins (below) close with it; needs a full gate re-run.
+* **Frees:** the binding initial-block envelope (15 B → ~2.2 KB), plus
+  `ENTITY_CODE`/`STARFIELD`/`BROADSIDE` tails.
+
+### 5.2 C2 — the retired enemy-hull-map pins
+
+`publish_level_hull_style` slack and `enemy_hull_codebook_reserve` (16 B) are
+held so no later label moves (`src/main.s:8215-8224`). ~129-160 B. Reclaimable
+only inside C1's relink. Risk: none beyond C1's.
+
+### 5.3 C3 — boot-only code in the resident image
+
+MEASURED spans: the raw prefix `$2000-$21C0` (449 B: `boot_header`,
+`boot_entry`, `stage_boot_streams`, `stage_boot_stream_record` 51 B,
+`stage_a2_kernel`, `unpack_resident_runtime` 23 B, `unpack_entity_runtime`
+25 B, `stage_starfield_stream` 24 B, `unpack_starfield_runtime` 36 B) plus
+`show_loader` (52 B) and `unpack_loader_bitmap` (49 B) in the unpacked suffix —
+**~550 B dead in RAM after cold start** (verified: no runtime call site).
+Reclaim requires a post-boot publish into `$2000-$21BF` (the GLUE
+hold/publish pattern) of code that is currently squeezed elsewhere. **RAM only;
+no transport saving** (the bytes must still boot). Risk: medium — a new boot
+publish step, boot smoke re-baseline. Worth doing only if the window segments
+(§6) still overflow after Option A.
+
+### 5.4 C4 — GAME OVER block (179 B)
+
+Readable at death like menu data (a new transition read, ~2 sectors, ~1 s
+emulator). Only sensible bundled with C1's relink. Low standalone value.
+
+### 5.5 Smaller items (measured, low value or not RAM)
+
+* `PICKUP_MASKS` 80 B → level image: the level image is full (2,048/2,048);
+  needs a level-format change. Not recommended.
+* Charset glyphs 122-125 (4 glyph codes ≈ 32 B of charset space): art capacity,
+  not RAM; asserts pin them (`src/main.s` charset asserts).
+* `ENTITY_RUN_PAD` 1 B, A2 tail 19 B, `SECTOR_READER` tail 8 B: link glue and
+  the overlay directory; not recoverable without address slides.
+
+**Total realistic byte optimization: ~3.1 KB raw / ~2.5 KB packed (C1+C2+C4),
+plus ~550 B RAM-only (C3) — ESTIMATE.** None of it, by itself, creates room in
+the segments where enemy behaviour code lives (`HYBRID_C_EXT`, arena, window
+tails); C1 relieves the binding transport envelope. The overlay below is what
+creates behaviour-code room.
+
+---
+
+## 6. Overlay design for gameplay code
+
+### 6.0 The lesson from L2 (binding, from §BW and `l2-lifetime.s`)
+
+Every entry from resident code into an overlay must be **disabled before the
+overlay is overwritten**. The machinery exists and is pinned:
+`l2_load_guard` (`$866C`) invalidates on entry-11 reads, `l2_disarm` (`$8656`)
+patches the resident brake call, zeroes the cached rate and drops the dock
+before the boss's first disk read; `L2_VALID`/`cc2_valid` (`$86B3`) gate every
+resident entry into L2/content; `l2_checksum_dispatch` (`$867D`) routes fold
+checks per directory entry. Any new overlay must reuse exactly this pattern.
+
+### 6.1 Option A (recommended): a checked per-region behaviour run into `$0C00-$117F`
+
+* **Window:** `$0C00-$117F` (2,048 B) — the menu/attract claim, **idle during
+  fighter/capital play** (MEASURED: the boss claim test
+  `tests/boss-claim.test.mjs:91-107` admits only menu-phase `MENU_OVERLAY`/
+  `ATTRACT_MENU`, level-phase content/L2/M3_L2 and boss images there; no link,
+  cfg area or boot range reaches it; menu and attract re-read their runs on
+  every entry, so clobbering them in gameplay is safe).
+* **What moves first:** per-region enemy behaviour — C handlers, extended
+  archetype records, Light glyph tables (the 2×16 B per-type art), path
+  records, per-region balance tables. Later: per-region capital/island logic
+  if it grows. The resident side keeps only: the archetype table indirection
+  (~12-20 B in `HYBRID_C_EXT`/Director window), guarded veneers (~30-60 B,
+  Director window tail 344 B), the disarm/rearm hooks (~10-20 B, `l2_disarm`
+  call site), and the four resident archetypes the boss escorts use.
+* **Lifetime:** valid byte + phase guard (content-module pattern
+  `cc2_valid $86B3`); disarmed in `l2_disarm`'s call chain **before** the boss
+  charset run lands at `$0C00` and slot C at `$1000`; re-read and re-validated
+  at every START GAME after `summary_load_l2`. Menu/attract entries re-read
+  their own runs regardless. The boss entry overwrites the window exactly as
+  it overwrites L2 — no new conflict.
+* **Loading:** one more directory read in the START GAME sequence, 8-16
+  sectors. MEASURED ~3.8 frames/sector: a 16-sector run adds **~61 frames
+  (~1.2 s) emulator per START GAME**, ~+2.4 s on a 1050-class drive (ESTIMATE
+  ×2), behind the summary screen. Note per-level vs per-region granularity is
+  **free**: every level ends with a boss that overwrites the window, so the run
+  is re-read at every START GAME either way — a region can ship one run used by
+  its three levels (4 runs on disk, 12 reads per campaign) or per-level runs
+  (12 runs); disk has room for either (§2).
+* **PAL cycle impact: 0 per frame.** The run's code executes only from guarded
+  veneers in fighter play; the guard is the existing checked-home test
+  (~10-20 cycles on the idle path, the same class as `l2_content_brake`).
+  Active enemy handlers cost what any enemy costs and stay under the frame
+  gates. Verify with the two quick-check routes (capital Spread NORMAL,
+  capital-960) plus the 36-route campaign at implementation time.
+* **Test/gate impact:** the boss claim ledger and its `found` list grow one cfg
+  area (the test's own pattern for L2-in-slot-D); the disk guard's directory
+  sums grow one entry; boot sectors and the boot frontend (≤ 1,402 host frames)
+  unchanged; level images unchanged; route wall-clock grows (~+1.2 s per START
+  GAME emulator) with no frame-gate change; the ATR hash changes so runtime
+  evidence regenerates at the next release pass (expected, normal-build
+  WARNING).
+* **Bytes available: ~2,030 B per region run** (2,048 minus header/fold), i.e.
+  **~8-12 new Light-class enemy types per region** at ~150-250 B each
+  (ESTIMATE), or fewer including Heavy-behaviour variants (fighter-sector-only
+  by construction). Resident cost ~60-100 B from the window tail.
+
+### 6.2 Option B: grow the checked content module to `$0C00-$18FF`
+
+One contiguous 3,968-B checked home instead of a sibling run. Same window,
+loading and PAL profile. Higher regression risk: the content module's image is
+byte-checked, `M3_L2` is pinned at `$1E0A`, and every content address moves;
+all content-module tests re-bind. It also couples the region run's cycle to
+the content module's. Only worth it if a single region genuinely needs >2 KB
+of behaviour code in one checked image.
+
+### 6.3 Option C: move summary/menu screens instead
+
+The summary module (0/1,792 free) and menu data are already disk runs; moving
+more screen code (C1) frees resident transport, not behaviour-code room. It
+does **not** satisfy §4 and is recorded under byte optimizations.
+
+### 6.4 Option D: per-sector streamed code (rejected)
+
+Loading code at sector entry inside gameplay violates the "reads only at
+transitions, display off" rule and adds per-frame risk. Rejected.
+
+### 6.5 Directory mechanics (all options)
+
+The overlay directory is 14 × 5 B ending **exactly at `$A600`** (the level
+buffer) with the reader 8 B "free" being that same space — a 15th entry does
+not fit. Two compliant fixes: (a) hang the region run off the **level
+directory** (`sectorReader.levels`, fixed destination `$0C00`, fixed 8/16
+sectors — the reader's `sector_reader_lookup` path already exists), or (b)
+shrink directory entries to 4 B (destinations are per-entry constants). (a) is
+the smaller change; the `cpx #14` displaced bound in `l2_load_guard` and the
+`OVERLAY_DIRECTORY_ENTRIES = 14` asserts then stay untouched.
+
+### 6.6 Recommendation
+
+**Option A with fix (a)**: one checked run per region at `$0C00-$117F`, read at
+every START GAME behind the summary, disarmed with L2 before the boss. It uses
+RAM that is idle today, reuses every lifetime mechanism the project has already
+accepted, adds ~1.2 s (emulator) to a transition that already takes ~6 s, costs
+0 gameplay cycles, and yields ~2 KB of behaviour code per region — enough for
+the owner's variety goal several times over.
+
+---
+
+## 7. Fast SIO loader — worth it now?
+
+The design exists (M5 plan §4.3, session S6): one `$3F` probe at the first read,
+`sr_divisor` (1 B), `AUDF3 = sr_divisor`, automatic fallback to `$28` after two
+fast-rate wire failures. Costed at **84-100 reader bytes**; expected **÷3 on
+SIO2SD ultra** (ESTIMATE), stock drives take the fallback.
+
+* **Not now.** The reader has 8 B free; the S6 funding pool (the AI-text stub,
+  152 B) was spent when the texts moved to disk. S6 would first need ~100 B
+  found or the C1 relink. Its trigger is owner-measured, not emulator-measured:
+  Q-B8 — reconsider when the CA-drive boss entry clearly exceeds ~8 s, or when
+  Option A's +16 sectors per START GAME makes the real-drive transition
+  unacceptable (the owner should measure the VS65-153 candidate's START GAME
+  on the CA drive and SIO2SD before deciding).
+* Risk on hardware (65XE + SIO2SD + CA drive): the fallback covers a drive
+  without ultra speed; a marginal cable falls back mid-load by design; the
+  music tick must pause during data frames (music waits in the serial loop
+  today, ~340-cycle budget — the M5 plan's §"music during loads" note).
+* Verdict: keep S6 exactly as deferred — after Option A is in the owner's hands
+  and measured on real drives.
+
+---
+
+## 8. Phased plan (each step builds, tests, and smokes on plain + god ATRs)
+
+Ordered by risk; every step is one task branch with its own smoke pair
+(`npm run build` and `npm run build -- --god-mode`, both under `build/`).
+
+1. **P1 — the empty run (plumbing).** Add the region run to the disk layout
+   (4 runs × 8-16 sectors in the 744-1040 tail), the level-directory hook
+   (§6.5a), the read behind `summary_load_l2`, the fold check, the disarm call
+   in the L2 disarm chain, the claim-ledger row, memory-map rows. Content:
+   a header + fold only. Gates: full build, focused reader/guard tests, quick
+   frame check, boot smoke (reader changed), 36-route campaign unchanged
+   except wall-clock. Owner smokes: START GAME on both ATRs; boss entry; menu
+   return; attract. **First step that pays off** — it proves the window.
+2. **P2 — data first: the region's art tables.** Move one region's Light
+   glyph/path tables into the run behind guarded reads. No code executes from
+   the run yet. Owner smokes the region's look.
+3. **P3 — the first region enemy.** One new Light archetype per region run:
+   archetype record + handler + veneer in the window tail; Director admission
+   data. Focused tests + the two quick-check routes + 36 routes. Owner smokes
+   gameplay.
+4. **P4 — the roster.** Further archetypes/regions at the owner's content
+   pace; balance observations to `docs/balance-backlog.md` (M8).
+5. **P5 (optional, separate decision) — C1**: menu/frontend code to a disk run,
+   closing the envelope and the two pins. Big relink, full gate re-run.
+6. **P6 (optional, owner-gated) — S6** fast SIO after real-drive measurement
+   (§7).
+
+### What must be decided by the owner
+
+1. Confirm `$0C00-$117F` becomes a level-phase checked run (it is inside the
+   boss claim's phase-exclusive ledger — owner answers Q-B5/Q7 territory).
+2. One run per region (recommended) or per-level runs (same read count).
+3. Accept ~+1.2 s emulator (ESTIMATE ~+2.4 s on a 1050-class drive) per START
+   GAME, and measure the candidate on the CA drive / SIO2SD to set the S6
+   trigger (Q-B8).
+4. Whether P5 (menu overlay) is in scope now or stays deferred until the
+   initial block actually overflows again.
+5. The new-enemy roster per region (content, after P3).
+
+---
+
+## 9. Sources
+
+`build/manifest.json` and `build/*.map` at `d38af58` (normal build,
+2026-11-30); `docs/memory-map.md` generated block; `docs/plans/m5-loading-boss.md`
+§4.3, §4.5, "as built" tables; `src/hybrid/sector-reader.s`,
+`src/hybrid/level-summary.s`, `src/hybrid/l2.s`, `src/hybrid/l2-lifetime.s`,
+`src/main.s`; `tests/boss-claim.test.mjs`; `tools/vs65-153-disk-map.mjs`
+(measured sector map), `tools/vs65-153-symbol-sizes.mjs` (symbol spans).

@@ -8,8 +8,9 @@ bytes and the level image carries them. The runtime reads the core page since
 step 2, the hull geometry since step 4, and since step 5 the payload page's
 Light and weapon looks and each sector's sky (§8.3). Paths (step 6),
 the remaining `hull_params` (4.8a) bytes are still unread; M3-H reads its first
-17 bytes as the armoured Heavy look. `boss_def` is read by the boss (M5b, "The boss" below). The format was
-frozen at step 1 and no step since has changed it.
+17 bytes as the armoured Heavy look. The boss reads the first 19 bytes of
+`boss_def` (M5b, "The boss" below). VS65-106 uses its former 43-byte tail for
+the `look` block within the existing 256-byte payload page.
 
 ## The commands
 
@@ -50,7 +51,7 @@ The level image is 16 sectors at `LEVEL_BUFFER = $A600` (`docs/memory-map.md`).
 | 1-5 | `$A600-$A87F` | 640 | 8-byte header + the gameplay music player |
 | 6-8 | `$A880-$A9FF` | 384 | the region's hull block, 280 B + pad |
 | 9-10 | `$AA00-$AAFF` | 256 | **LevelDef core** — the page the Director reads |
-| 11-12 | `$AB00-$ABFF` | 256 | **LevelDef payload** — appearances, paths, glyphs, boss |
+| 11-12 | `$AB00-$ABFF` | 256 | **LevelDef payload** — appearances, paths, glyphs, boss, level look |
 | 13-14 | `$AC00-$ACFF` | 256 | **HullGeometry** — 16-bit length, phase starts, two 120-module sequences |
 | 15-16 | `$AD00-$ADFF` | 256 | Island descriptors and current-sector lookup workspace |
 
@@ -100,6 +101,8 @@ by other levels through `sectors`.
 | `seed` | 1-255 | 1 | the Director RNG's initial value |
 | `stars` | `white`, `steel`, `yellow` | `white` | the level's default sky: the near-star pixel value - white `COLPF0`, the allied steel `COLPF1`, yellow `COLPF2` (budget-1.0 M2 variant S2). A sector without `look.stars` takes it. `0` is accepted and means `white` |
 | `nebula` | 0 | 0 | the nebula (variant S3) is not built; any other value is refused |
+| `look.highlight` | 0-255 | 14 (`$0E`, white) | Gameplay DLI `COLPF0`, shared by stars that use `COLPF0`, Light highlights and capital hull highlights. The compiler stores the value XOR `$0E` at `$ABD5`. Bytes `$ABD6-$ABFF` are reserved and zero-filled. |
+| `look.steel` | `$80-$8F` (hue 8 only) | the region's `steel` in `campaign.json` | VS65-132: the level's allied steel, gameplay DLI `COLPF1` (allied hull, Light `S` pixels, steel stars, hostile fire's steel half). Not stored in the look block: the build stamps it into the hull block's byte 2 (`$A882`), which `publish_level_hull_style` publishes at gameplay start. Hue 8 is required because the boss colour rules measure every boss palette against the steel's hue |
 | `payload.appearances` | 0-3 looks | `[]` | Light looks for appearance slots 1-3, in order. Each is `{ "name", "rows" }`: a lower-case name a wave can use, and eight rows of eight pixels, left cell then right cell, each pixel `.` black, `W` white, `S` steel or `R` hostile red (a Light's code carries the hostile bit, so `%11` is `COLPF3`). A look reuses its archetype (decision AD); `appearanceHp` may override HP at admission, while weapon and score remain unchanged |
 | `payload.weapons` | 0-2 looks | `[]` | hostile weapon looks laid over the defaults at level start. Each is `{ "class": "pulse" \| "laser", "rows" }`, `rows` the eight 8-bit masks of `assets/graphics/fighter-weapons.json` with its rules: pixels 0-1 only (the right phase is the glyph shifted two pixels) and never `%11`, so hostile fire stays white and steel. One look per class. `bomber` is refused: its second animation phase does not fit the 9-B record |
 | `payload.heavyLook` | one armoured Raider look | `enemy-roster.json`'s `heavyLooks.armouredRaider` | `{ "rows", "colour" }`: exactly 14 strings of eight binary PMG pixels; row 13 must be clear and the body nonempty. Colour hostile red `$44`, `$46` or `$48`, or armoured violet `$64`, `$66` or `$68` (or its integer value; `scripts/enemy-roster.mjs` `compileHeavyLook`). Stored at `$ABA2`: 14 rows, 2 zero storage rows, colour; 17 of the 22 hullParams bytes, leaving 5. Override pixels must contain every `heavyDamage.armouredRaider` clear-mask bit and preserve the authored hole rows. Read in place at Heavy admission; no new archetype, collision box or PMG slot. Applies only to the wave's `kind: "armoured"`; assault and Bomber art stay unchanged |
@@ -112,6 +115,15 @@ by other levels through `sectors`.
 | `hull.rows` | multiple of 8, 288-960 | — | right-aligned on the universal 960-row axis; prow at 928-959, drain at 968; combat modules repeat deterministically while the 224 end-section rows remain fixed |
 | `hull.turrets` | 3 | 3 | fixed density policy: E/M/H stations per side are 7/10/14 at 352 rows, 10/15/20 at 480, 22/33/44 at 960; nested subsets with bounded gaps, unchanged difficulty fire rates. Other selector values are rejected |
 
+**Per-level palettes (VS65-132, owner table of 2026-11-26).** Every campaign
+level sets `look.highlight` and `look.steel`; COLBK stays `$00`. The table's
+star register maps onto `stars`: `PF0` is `white` (the level's highlight
+colour) and `PF1` is `steel`. `PF2` (`yellow`) is the mint `$AE` of the
+player's shots, so levels 1, 4 and 10, which the table gives `PF2`, keep
+`white` until the owner decides. `PF3` cannot be expressed as data (the
+star's screen code carries no hostile bit, so its pixel `%11` is `COLPF2`),
+so levels 2, 6, 9 and 12 keep `white`. Capital and boss sectors keep their
+`steel` sky.
 
 Generate the source-derived assault/armoured PMG preview with
 `node scripts/heavy-look-preview.mjs`: PNG and labelled SVG go under
@@ -257,6 +269,8 @@ sector index, and `row` is relative to the start of its hull. Use three
 consecutive plain combat modules at a multiple of eight. The compiler rejects
 turrets and islands that obstruct the mouth. The campaign can supply the
 property on its level entry when several levels reuse the same authored file.
+The campaign has one bay per region plus level 2's (VS65-133): levels 1, 2
+and 5 at row 144, levels 8 and 11 at row 608 (`assets/levels/campaign.json`).
 
 Optional `"islandRecipe": { "slot": 2, "parts": [...] }` substitutes one
 recipe for that level. Slots are one-based (1–3). Supply six arrays
@@ -275,6 +289,23 @@ The island page stores an optional six-byte dock descriptor at `$AD52`
 and the replacement recipe at `$AD58–$AD7B`. A zero selector skips the
 slot-F read. The other levels and existing asteroid pickup layout retain
 their current format.
+
+### Hull greebles (VS65-107)
+
+Optional `"hullGreebles": { "_": "note", "enemy_hull_detail_a": ["3033", ...] }`
+redraws some of the level's region's seven enemy surface glyphs
+(`enemy_hull_mass`, `_wall`, `_accent`, `_chamfer_in`, `_chamfer_out`,
+`_detail_a`, `_detail_b`). Rows are authored like
+`assets/graphics/capital-hulls.json`: allied orientation, four ANTIC 4 pixels
+(0 black, 1 COLPF0 white, 2 COLPF1 steel, 3 the region hue), mirrored by the
+build. The build stamps the 56 glyph bytes over the region's 280-byte hull block
+in the level image; the packed map, codebook and collision boundaries stay the
+region's, so the image, sectors and every collision answer are unchanged and
+the runtime cost is zero (the block is copied once at gameplay start). The
+compiler refuses a row whose last non-zero pixel (the corridor-side extent)
+moves, a name outside the seven, and a glyph equal to the region's. Hostile
+capital islands draw with the same seven glyphs, so they carry the greebles
+too. Levels 3, 6, 9 and 12 use it; the allied hull is global (resident).
 
 ### Wave fields
 
@@ -507,7 +538,7 @@ cell's intact, cracked and broken looks must agree on it.
 | `fire.finaleCooldown` | default 0 (no finale), at most `fire.cooldown`: the boss's second phase (S5-2, owner answers Q3, Q6). When the last armour module falls (a capped emitter counts as armour), every weapon still standing fires the salvo's three-shot volley, its reload halved, never under this many frames; the first volley on the frame after that kill, nothing after the last weapon. The tables' byte 4. Region 1: 0; regions 2-4 12 (their own `modules.json`; a region copied from region 1 would take `assets/graphics/boss-regions/placeholders.json`'s `fire` block) |
 | `escort` | default none (no escort): `{ afterWeapons, baseFrames, jitterMask }` (feat/boss-escort-flow, owner decision AI). The level's boss-sector escort wave is published at the `afterWeapons`-th weapon kill (1-16; a gun or an emitter, armour does not count), its first Interceptor on the next frame with no module kill and no exposure check, then one every `baseFrames` (128-255, longer than an Interceptor's life - at most 121 frames with the standoff, feat/interceptor-standoff) + (RNG & `jitterMask`) (0, 1, 3 … 63; the sum at most 255) frames, only on such frames, until the boss falls; at most one Light live, none after the defeat. The tables' bytes 17-19, read by `src/c/director.c`. Region 1: 1 / 150 / 63 (one every 3.0-4.3 s). Regions 2-4 carry the same (region 2's launch over its hangar's doors: `hangar`) |
 | `field` | default none (S5-3, region 3's Siege Spine; plan `s5-boss-regions` §6.3, the owner's answers of 2026-10-13): `{ row, framesPerPhase, halves: [{ from, to, generators }] }` - a force field in band row `row` from column `from` to `to` per half (two halves), each powered by its `generators` (1-2 armour modules, never inside their own half). While a half is powered every player shot in its columns stops on the field cell - the hull's deflection and tick, no damage, not a hit; the modules behind it still fire, and the boss's shots, the lasers and the player pass. When a half's generators have all fallen it collapses one column a frame from the generator's side. The field cells must be blank in `band.png` (the converter draws phase A of `field.png` there; the region block's code swaps the phases every `framesPerPhase` frames); they are left out of the hull stop and of decision O, so they may lie under a weapon. The field's code (`src/hybrid/boss.s`, `BOSS_FIELD`) rides in the region's block after the look tail's 110 B (slot F) |
-| `gravity` | default none (S5-4, the Void Citadel - region 4 then, region 2 since feat/boss-order-scale; plan `s5-boss-regions` §6.4, the owner's decisions of 2026-10-13 / 2026-10-14): `{ framesPerStep, pulseFrames, waveStep, spires: [two salvo modules], core, axis }` - the gravity well. While either `spire` stands, in the fight, the ship alive, the player's ship steps 2 colour clocks towards the axis every `framesPerStep` frames (region 4: 4, G2 since `fix/r4-immobile`) (x stays even, so the input's equality tests at the screen edges still hold); the `core` (kind `core`) asks its hit flash every `pulseFrames` frames; the gravity column (missile M0, white) shows the axis from the band's foot down, an S-wave moving `waveStep` lines every 8 frames. The `axis` is an emitter (its lens column's centre is the beam's): the pull's target is the x its beam's hit window centres on - **the well pulls into danger, never to a refuge** (owner answer 4); the column flares in the axis's warning and gives way to its beam. An axis covered by the spires (`cover`) is untouchable while the well is on and still fires (the well's code counts its reload). Both spires down: the pull, the pulse and the column stop at once. The well's code (`src/hybrid/boss.s`, `BOSS_GRAVITY`) rides in the region's block after the look tail's 110 B (slot F). Two design rules (the owner, 2026-10-14): a module gating the fight's end must not sit at the band's extreme ends; a signature mechanic must create danger, not a refuge |
+| `gravity` | default none (S5-4, the Void Citadel - region 4 then, region 2 since feat/boss-order-scale; plan `s5-boss-regions` §6.4, the owner's decisions of 2026-10-13 / 2026-10-14): `{ framesPerStep, pulseFrames, waveStep, spires: [two salvo modules], core, axis }` - the gravity well. While either `spire` stands, in the fight, the ship alive, the player's ship steps 2 colour clocks towards the axis every `framesPerStep` frames (region 4: 4, G2 since `fix/r4-immobile`) (x stays even, so the input's equality tests at the screen edges still hold); the `core` (kind `core`) asks its hit flash every `pulseFrames` frames; the gravity column (a still ANTIC 4 glyph on the character layer, white core and violet edges - owner decision 2026-11-25, beam variant A; no longer missile M0, no S-wave) shows the axis from the band's foot down. `waveStep` is still required and range-checked (1-15) and recorded in the manifest, but nothing reads it any more - the renderer has no wave; it is dead data kept so the asset files stay unchanged. The `axis` is an emitter (its lens column's centre is the beam's): the pull's target is the x its beam's hit window centres on - **the well pulls into danger, never to a refuge** (owner answer 4); the column flares in the axis's warning and gives way to its beam. An axis covered by the spires (`cover`) is untouchable while the well is on and still fires (the well's code counts its reload). Both spires down: the pull, the pulse and the column stop at once. The well's code (`src/hybrid/boss.s`, `BOSS_GRAVITY`) rides in the region's block after the look tail's 110 B (slot F). Two design rules (the owner, 2026-10-14): a module gating the fight's end must not sit at the band's extreme ends; a signature mechanic must create danger, not a refuge |
 | `rails` | default none (S5-5, the Bastion - region 2 then, region 4 since feat/boss-order-scale; plan `s5-boss-regions` §6.5, the owner's design of 2026-10-14 and choice of 2026-10-15): `{ framesPerStep, delayFrames, pulseFrames, pitch, positions, rows: [first, last], core, left: { guns, cannon, nose }, right: { … } }` - a sliding gun rail each side: hull art in three band rows (`rows`, the girder then its guns) from the band's edge to its front column `nose`, carrying `guns` (front first: pulse or salvo guns of one size, consecutive modules, each covered by the one in front of it; the converter adds the `core`'s bit to every gun behind the front one - the lock). Only the locked-in front gun can be hurt or fire. When it falls its socket stays solid (the converter gives the front-gun slot a hull stop under the rail's last row) and, unless the rail is at its last position, the rail slides `pitch` columns inward: `delayFrames` after the kill, one column every `framesPerStep` frames, only on a frame no shot met the band (never on a kill or an exposure check's frame), with a clank on channel 3 - its cells, its columns' shot stops and every gun's record x move with it (hit detection follows the rail); the next gun then locks into the front slot. After `positions` slides the rail stops over its `cannon` (an emitter): a cannon still standing is **covered** - shots deflect on the rail, it can never be destroyed, and it **keeps firing** (it stays exposed to the laser controller; its heat shows on the rail) - and the defeat and the doors' cover no longer wait for it. One slide from covering a standing cannon, the gun whose fall would cover it pulses (its b3 flash every `pulseFrames`, a power of two). The converter proves the geometry: every slide but the last leaves the cannon clear, the last covers all its columns, no slide reaches another module (never the hangar), `positions` < the guns on a side, the window a slide shifts (one count of columns for both rails: the wider side's) holds every gun and fills the screen's edge at the last position. **Bays ("B - the window", the owner's choice of 2026-10-15):** a cannon with `"bay": true` (an emitter whose `cover` names its rail's front gun) sits in an armoured bay - its module is the cannon over one **armour row** (`cavityRows` = `height` - 1; the lens, the warning's heat and a `"lens"` stage on the cannon's last row): `band.png` draws it locked (region 2: the unlit steel cannon over the doors' bars), `emitter.png` its open look (the lit cannon over an empty row). Locked, shots stop and deflect on the armour row and the cannon fires through under it (the block writes the missile plane's armour row: a locked bay's beam starts under its armour); the rail's first kill opens it (the cannon exposed, the open look, the unlock's flash and tone; the block moves its columns' stop to the muzzle row), the second covers it. **The L (`foot`, feat/boss-order-scale, the owner's decision AX 5 and choices of 2026-10-16):** `foot: { row, length }` - the rail's inner end carries a foot of `length` cells in band row `row` (the bays' armour row) in front of its bumper, so the rail's front (`nose`) is the foot's tip, the bumper `length` columns behind it; the converter refuses a foot outside the armour row, a bumper that reaches the cannon or a foot that meets another module. The foot moves with the rail (the slide's first `length` steps move only the foot's row, the map and the stops), and the last slide puts it in front of a standing cannon: the cannon shows the covered look (locked steel, one look shared by both sides when equal), shots on the foot deflect (or are absorbed by the cannon's own running beam - never damage), and its beam starts under the foot. Region 4's Bastion (boss directory `region-2/`): `pitch` 3, `positions` 2, three 3-cell guns a side 3 columns apart (x 17 / 14 / 11 and 43 / 46 / 49), the foot 2 cells in row 4, fronts 22 -> 25 -> 28 and 40 -> 37 -> 34 (bumpers 20 / 42), the cannons at 27-28 and 34-35 (rows 1-3, their armour row 4), 12 / 4 frames; it was `pitch` 4, fronts 20 -> 24 -> 28 and 42 -> 38 -> 34 before the L. The rails' code (`src/hybrid/boss.s`, `BOSS_RAIL`) rides in the region's block after the look tail's 110 B (slot F), its tables and state in the block's room before that |
 | `hangar` | with `rails` (S5-5): `{ doors, core, cueFrames, unlockFrames }` - `doors` an armour module covering the `core` (a weapon). The escort launches over the doors (the boss wave's `entry`, HPOS 124 = band column 31 at the still position 32): the doors flash (b3) `cueFrames` before each escort is armed, and once they fall no escort is armed again (an escort in flight flies on). The doors' cover is every cannon and each rail's last gun (a covered cannon leaves it). **Readability (the owner, 2026-10-15):** the doors must have an open look - `band.png` draws them locked (region 2: barred steel over the olive PF3 bank; a shot there shows the deflection glyph), `open.png` unlocked (region 2: amber hazard stripes, PF2, one plain gate glyph - `"stages": false`, the owner's look of 2026-10-15; they flash) - and the moment they open (the exposure check) the open look is drawn, they flash and the hit's high tone is held `unlockFrames` frames. The converter refuses a hangar whose doors have no open look |
 | `capped.hp` | a capped emitter's hit points |
@@ -684,6 +715,23 @@ Island recipe replacements use host templates from `l2-islands.json`:
 `asymmetric-wreck` (level 2, slot 1) and `wide-plate` (level 3, slot 3). A
 recipe makes the level install read the four slot-F sectors, as the dock does.
 
+Swarm rows and waves after the M8 pacing trim (T5a, VS65-54). Elites,
+capitals and level 1 are unchanged. No-kill time is the level-timeline probe
+on EASY: swarms and elites with Lights ticking and no kills, the capital under
+the kill policy. Reserve is the swarm's unused rows with no kills on the HARD
+row clock (2.0 frames a row). Before the trim, swarms ran 704 / 928 rows (L2)
+and 1,096 / 1,448 (L3), and no-kill time was 119 / 144 s.
+
+| Level | Swarm rows | Waves (Lights) per swarm | No-kill to boss | HARD reserve |
+| --: | --- | --- | --: | --- |
+| 1 | 896 | 4 (14) | 76.8 s | 17 % |
+| 2 | 392 / 304 | 2 (8) / 2 (7) | 88.0 s | 18 / 18 % |
+| 3 | 664 / 576 | 3 (12) / 3 (12) | 100.2 s | 18 / 17 % |
+
+Two waves keep a lower `row` gate, so that with no kills the gate does not
+leave the sky empty: L3's opening lancers at 248 and its post-capital lancers
+at 224. L2's post-capital lancers follow the high arc at row 0.
+
 ## Region 2 (M7, levels 4-6)
 
 `campaign-04..06.json` author every sector of levels 4-6 (the Citadel region:
@@ -727,17 +775,29 @@ Island templates in `l2-islands.json`: `jagged-wreck` (level 4, slot 1),
 inside -5..5 and reuse the replaced recipe's glyph roles. The E/M/H width caps
 bound them as they bound the originals.
 
+Swarm rows and waves after the M8 pacing trim (T5a, VS65-54). The method is as
+in §Region 1. Every look, both fire styles and the opening rampart sweep of
+each post-capital swarm stay. Before the trim, swarms ran 800 / 1,040 / 1,000
+(L4), 1,056 / 1,072 / 1,056 (L5) and 1,016 / 1,056 / 1,240 rows (L6), and
+no-kill time was 147 / 166 / 169 s.
+
+| Level | Swarm rows | Waves (Lights) per swarm | No-kill to boss | HARD reserve |
+| --: | --- | --- | --: | --- |
+| 4 | 648 / 496 / 552 | 3 (11) / 2 (8) / 3 (10) | 114.7 s | 30 / 30 / 30 % |
+| 5 | 536 / 712 / 696 | 2 (10) / 3 (12) / 3 (13) | 129.8 s | 30 / 30 / 30 % |
+| 6 | 672 / 808 / 824 | 3 (14) / 3 (13) / 3 (15) | 140.0 s | 30 / 30 / 30 % |
+
 ## Region 3 (M7, levels 7-9)
 
 `campaign-07..09.json` author every sector of levels 7-9 (the Spine region:
 Spine tier 2, Bastion tier 2, Breaker tier 3). The three SPACE sectors before
 the capital and the one after it are:
 
-| Level | Sequence | Capital | Waves / paths |
-| --: | --- | --- | --- |
-| 7 | swarm, swarm, elite, capital, swarm, asteroid, boss | 704, Offset Weave | 19 / 7 |
-| 8 | swarm, swarm, elite, capital, **elite**, asteroid, boss | 768, Offset Weave | 20 / 8 |
-| 9 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 832, Tight Weave | 20 / 8 |
+| Level | Sequence | Capital | M8 swarm rows in route order | M8 waves / authored paths |
+| --: | --- | --- | --- | --- |
+| 7 | swarm, swarm, elite, capital, swarm, asteroid, boss | 704, Offset Weave | 928 / 480 / 456 | 15 / 7 |
+| 8 | swarm, swarm, elite, capital, **elite**, asteroid, boss | 768, Offset Weave | 648 / 240 | 15 / 8 |
+| 9 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 832, Tight Weave | 744 / 456 | 15 / 8 |
 
 The W2 rule (no swarm directly after an elite) shapes the orders: level 8 puts
 its Heavy pressure after the capital, level 9 runs two Heavy sectors back to
@@ -793,11 +853,11 @@ host model with no kills; size the post-capital sector with
 region: Citadel, Spine and Bastion, all at tier 3). The number of Heavy
 sectors rises by one per level toward the finale:
 
-| Level | Sequence | Capital | Waves / paths |
-| --: | --- | --- | --- |
-| 10 | swarm, swarm, elite, capital, swarm, asteroid, boss | 864, Offset Weave | 19 / 8 |
-| 11 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 912, Tight Weave | 19 / 8 |
-| 12 | swarm, **elite, elite**, capital, **elite**, asteroid, boss | 960, Offset Weave | 20 / 7 |
+| Level | Sequence | Capital | M8 swarm rows in route order | M8 waves / authored paths |
+| --: | --- | --- | --- | --- |
+| 10 | swarm, swarm, elite, capital, swarm, asteroid, boss | 864, Offset Weave | 832 / 960 / 720 | 19 / 8 |
+| 11 | swarm, **elite, elite**, capital, swarm, asteroid, boss | 912, Tight Weave | 1,096 / 688 | 19 / 8 |
+| 12 | swarm, **elite, elite**, capital, **elite**, asteroid, boss | 960, Offset Weave | 736 (four opening waves, ending on piston) | 17 / 7 |
 
 All three orders keep the W2 rule. Level 12's single swarm is a seven-wave
 sector that flies the region's shapes in turn and ends on a quiet scatter.

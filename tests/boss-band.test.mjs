@@ -101,10 +101,9 @@ test("everything before the boss sector is the level that shipped (gameplay up t
   // 2026-10-12, plan interceptor-standoff §13.11): the swarm 384 -> 408, so
   // that with two loops every swarm wave still arms with no kills on HARD.
   assert.deepEqual(compiled.sectors.slice(0, 6).map((sector) => sector.rows), [272, 0, 408, 120, 224, 200]);
-  // The sky rule (budget-1.0 M2 variant S2): the last space sector - elite (b)
-  // now - flies under yellow (mint since plasma FX) and the boss sector too;
-  // every other space sector under white.
-  assert.deepEqual(compiled.sectors.map((sector) => sector.starColour), [1, 2, 1, 1, 1, 3, 3]);
+  // The last space sector keeps its mint stars. In the boss sector steel
+  // separates the stars from the mint player fire.
+  assert.deepEqual(compiled.sectors.map((sector) => sector.starColour), [1, 2, 1, 1, 1, 3, 2]);
 });
 
 test("the boss sector's ceiling is one Light in the runtime and the compiler alike", () => {

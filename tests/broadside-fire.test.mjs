@@ -227,7 +227,7 @@ function prepareAssembledCapitalPlayerContact({
   playerY = 100,
   boltRasterTop = playerY - ATARI800_CAPTURE_FIRST_DMA_SCANLINE + 4,
   playerLifecycle = PLAYER_LIFECYCLE_STATES.ALIVE,
-  damageCooldown = 0,
+  damageCooldown = 0, difficulty = 1, // VS65-134: PILOT, where capital damage is two units
 } = {}) {
   const memory = createLinkedRuntimeMemory();
   const broadState = labels.get("BROAD_STATE");
@@ -243,7 +243,7 @@ function prepareAssembledCapitalPlayerContact({
   memory[labels.get("player_x")] = playerX;
   memory[labels.get("player_y")] = playerY;
   memory[labels.get("PLAYER_LIFECYCLE")] = playerLifecycle;
-  memory[constants.get("PLAYER_LIVES")] = 3;
+  memory[constants.get("PLAYER_LIVES")] = 3; memory[labels.get("DIFFICULTY_SETTING")] = difficulty;
   memory[constants.get("BROAD_PLAYER_HEALTH")] = 10;
   memory[constants.get("BROAD_DAMAGE_COOLDOWN")] = damageCooldown;
   memory[constants.get("BROAD_DAMAGE_APPLIED")] = 0;
@@ -505,12 +505,12 @@ test("broadside source timing and schedule are deterministic and generated with 
     warningEarlyFrames: 8,
     warningMediumFrames: 9,
     warningPulsePeriodFrames: 2,
-    warningEarlyHeight: 2,
-    warningMediumHeight: 4,
+    warningEarlyHeight: 4,
+    warningMediumHeight: 6,
     worldScrollRateDenominator: 20,
     hullScrollRateDenominator: 40,
     projectileSpeed: 2,
-    warningHeight: 6,
+    warningHeight: 8,
     flyingHeight: 4,
     projectileVisuals: {
       player: { widthHpos: 1, height: 2, coreRegister: "COLPF2", coreValue: 0x1e },
@@ -629,8 +629,24 @@ test("M0 remains isolated while M1-M3 masked writes and SIZEM updates preserve e
   assert.match(routine("render_fighter_projectile_overlays", "hostile_weapon_visual_slot"),
     /initialize_projectile_screen_pointer/,
     "the real overlay renderer remains the authoritative pointer owner");
-  assert.match(routine("init_broadside", "update_broadside"),
-    /lda SIZEM[\s\S]+and #\$03[\s\S]+ora #BROADSIDE_DOUBLE_SIZES/);
+  // VS65-85: $D00C reads P0PL. Emulate a clear collision latch before
+  // touching either slot, and check that its neighbour keeps its width.
+  const memory = createLinkedRuntimeMemory();
+  const sizem = 0xd00c;
+  runAssembledRoutine(memory, "init_broadside");
+  assert.equal(memory[sizem], 0x54);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_quad", { x: 0 });
+  assert.equal(memory[sizem], 0x5c);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_normal", { x: 1 });
+  assert.equal(memory[sizem], 0x4c);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_quad", { x: 1 });
+  assert.equal(memory[sizem], 0x7c);
+  memory[sizem] = 0;
+  runAssembledRoutine(memory, "set_broadside_slot_double", { x: 0 });
+  assert.equal(memory[sizem], 0x74);
 });
 
 test("warnings start at source-declared visible muzzles and enforce the vertical safety gap", () => {
@@ -704,15 +720,16 @@ test("all 25 warning frames visibly grow compact-medium-hot and launch without a
   );
   assert.deepEqual(
     [alliedFrames[0].area, alliedFrames[8].area, alliedFrames[17].area],
-    [2, 8, 24],
+    [4, 12, 32],
   );
   assert.deepEqual(alliedFrames.slice(17).map(({ size }) => size), [3, 3, 1, 1, 3, 3, 1, 1]);
   assert.equal(alliedFrames[24].size, 1, "final warning uses the flying double width");
   assert.equal(alliedFrames[24].x, allied.x, "allied launch keeps the final warning HPOS");
   assert.equal(enemyFrames[24].x, enemy.x, "enemy launch keeps the final warning HPOS");
+  assert.equal(enemyFrames[0].x, enemy.x - 1, "compact hostile cue clears the hull");
   assert.ok(alliedFrames[17].x >= allied.x, "allied charge grows right into the corridor");
   assert.ok(enemyFrames[17].x < enemy.x, "enemy charge grows left into the corridor");
-  assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 3);
+  assert.equal(centeredSpanTop(allied.y, alliedFrames[24].height), allied.y - 4);
   assert.equal(missileWidth(alliedFrames[24].size), 2);
   assert.match(routine("render_broadside_warning", "scroll_broadside_scene"),
     /set_broadside_slot_normal[\s\S]+set_broadside_slot_double[\s\S]+set_broadside_slot_quad/);
@@ -748,8 +765,8 @@ test("assembled isolated BROADSIDE slot is one connected object across a 100-fra
   // (sanitize_dynamic_near_backing), so a row holding it can never be restored
   // byte-exactly.
   const base = Uint8Array.from({ length: 40 }, (_, index) => 2 + (index & 7));
-  const glyphBytes = [0x00, 0x3e, 0x3e, 0x7f, 0x7f, 0x3e, 0x3e, 0x00,
-    0x00, 0x7c, 0x7c, 0xfe, 0xfe, 0x7c, 0x7c, 0x00];
+  const glyphBytes = [0x00, 0x2a, 0xaa, 0xaa, 0xaa, 0xaa, 0x2a, 0x00, // VS65-50: white/steel, no %11 (was $3E/$7F)
+    0x00, 0x54, 0x54, 0x54, 0x54, 0x54, 0x54, 0x00];
 
   for (const owner of [0, 1]) {
     const memory = createLinkedRuntimeMemory();
@@ -1009,8 +1026,11 @@ test("capital cadence restores the legacy world rate without changing fighter ti
     labels.get("init_state"),
     labels.get("clear_pmg") - labels.get("init_state"),
   );
-  assert.notEqual(init.indexOf(Buffer.from([0xa9, 0x00, 0x85,
-    labels.get("scroll_accumulator")])), -1);
+  const memory = createLinkedRuntimeMemory();
+  const scrollAccumulator = labels.get("scroll_accumulator");
+  memory[scrollAccumulator] = 19;
+  runAssembledRoutine(memory, "init_state");
+  assert.equal(memory[scrollAccumulator], 0, "gameplay init clears the scroll remainder");
   assert.notEqual(init.indexOf(Buffer.from([0x8d,
     difficultyAddress + 1 & 0xff, difficultyAddress + 1 >> 8])), -1);
 });
@@ -1524,9 +1544,26 @@ test("optimized PlayerFighter PMG keeps horizontal pixels and clears only the de
   assert.deepEqual([...downward.subarray(player3 + 100, player3 + 116)], [...sentinel],
     "a downward move must leave the capsule's plane byte-for-byte alone");
 
+  // VS65-149: only P0 row 15 may change during thrust or the idle pulse.
+  const frame = labels.get("frame_counter");
+  for (const [stick, phase, y, exhaust] of [
+    [0x0f, 1, 100, 0], [0x0f, 2, 100, 0x24],
+    [0x0e, 2, 99, 0x66], [0x0e, 4, 99, 0], [0x0d, 2, 101, 0],
+  ]) {
+    const memory = prepared();
+    memory[stick0] = stick;
+    memory[frame] = phase;
+    runAssembledRoutine(memory, "read_input");
+    assert.equal(memory[playerY], y);
+    assert.deepEqual([...memory.subarray(player0 + y, player0 + y + 15)], [...shape.subarray(0, 15)]);
+    assert.equal(memory[player0 + y + 15], exhaust);
+    assert.deepEqual(memory.subarray(player3 + 100, player3 + 116), sentinel);
+  }
+
   const hiddenBlink = prepared();
   hiddenBlink[lifecycle] = 2;
   hiddenBlink[blinkFrame] = 8;
+  hiddenBlink[frame] = 2;
   hiddenBlink[stick0] = 0x0f;
   runAssembledRoutine(hiddenBlink, "read_input");
   assert.deepEqual([...hiddenBlink.subarray(player0 + 100, player0 + 116)],
@@ -2242,7 +2279,7 @@ test("impact and offscreen paths erase a slot, while zero health enters guarded 
   assert.equal(lethal.health, 0);
   assert.equal(lethal.lives, 2);
   assert.equal(lethal.playerLifecycle, PLAYER_LIFECYCLE_STATES.DYING);
-  assert.match(routine("apply_broadside_player_damage", "update_hud_status"),
+  assert.match(routine("apply_player_damage", "update_hud_status"),
     /PLAYER_DYING[\s\S]+jsr CAMPAIGN_DEATH[\s\S]+SHARED_FIGHTER_EXPLOSION_TOTAL[\s\S]+jsr erase_bullet/);
   assert.match(routine("main_loop", "wait_frame"),
     /jsr integration_update_player_death[\s\S]+jsr clear_pmg[\s\S]+jsr silence_audio[\s\S]+jsr enter_game_over[\s\S]+jmp frontend_loop/);
@@ -2346,7 +2383,7 @@ test("heavy, hull, and fighter damage share the lifecycle gate without pausing t
   const collisions = routine("handle_collisions", "update_score_display");
   assert.match(collisions,
     /jsr player_contacts_enemy[\s\S]+lda #PLAYER_HEALTH_UNITS\s+jsr apply_player_damage[\s\S]+jsr CAPITAL_VECTOR_UPDATE/);
-  const gate = routine("apply_broadside_player_damage", "update_hud_status");
+  const gate = routine("apply_player_damage", "update_hud_status");
   assert.match(gate, /PLAYER_LIFECYCLE[\s\S]+cmp #PLAYER_ALIVE[\s\S]+bne @done/);
   assert.doesNotMatch(routine("update_broadside", "schedule_broadside"),
     /BROAD_DEATH_TIMER|PLAYER_DYING|PLAYER_RESPAWN_INVULNERABLE/);
@@ -2424,7 +2461,7 @@ test("acceptance sequence is source-derived across warning, contact, damage, and
   ]);
   assert.deepEqual(
     state.panelDefinitions.slice(0, 3).map(({ spans }) => [spans[0].height, spans[0].size]),
-    [[2, 0], [4, 1], [6, 3]],
+    [[4, 0], [6, 1], [8, 3]], // VS65-58: two extra lines in each warning phase.
   );
   const alliedContact = state.panelDefinitions[6];
   const enemyContact = state.panelDefinitions[7];

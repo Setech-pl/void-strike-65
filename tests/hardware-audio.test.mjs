@@ -98,6 +98,7 @@ test("the boss entry's loads leave async receive off (debug route --level=1:sect
     const out = path.join("build", "hardware-audio-test");
     const result = spawnSync(process.execPath, [path.join(root, "scripts", "sio-boot-repro.mjs"),
       "--atr=build/level-1-s6/void-strike-65.atr", "--labels=build/level-1-s6", "--only=nopatch",
+      `--diag-build=${path.join(out, "atari800")}`,
       "--start-game", "--stop=frames", "--frames=3000", `--out=${out}`, `--json=${path.join(out, "report.json")}`],
     { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);

@@ -30,9 +30,11 @@ const interceptor = enemies.implemented.find(({ id }) => id === "INTERCEPTOR");
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const streams = Object.freeze({
-  debris: [entities.glyphs, "353e2250550066b1297067b9f31bdc4e40a9da247a7efca929c7aade932c9355"],
-  player_fighterBody: [graphics.playerShape, "37c71b5a9665c6903a340bcb4ad6311ccb67816042f6adb17301c7815d5a56cd"],
-  player_fighterEngine: [graphics.playerEngineShape, "26a5d7d4ba9160cf990bb447624e967ffbc25d0886033975f7d8ee1f32b8ad2b"],
+  debris: [entities.glyphs, "c35c4dc827a2d78294bf35a3cb29b627d85c575a86adf39479419756caa6b9fc"], // VS65-105: both truss-fragment phases use the jagged wreckage silhouette.
+  // RE-PINNED VS65-124 (critic round 6 #10): the redrawn ship; the engine plume is
+  // empty (the ship publishes PLAYER0 alone, its old bytes are the L2 island mask).
+  player_fighterBody: [graphics.playerShape, "df8077495b837e68063091b16bac716abf6bcf68c4d5c0127a039df7dac8f0ac"],
+  player_fighterEngine: [graphics.playerEngineShape, "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"],
   interceptorBody: [interceptor.bodyRows, "4e279527cc4ced23b1448dfb113f519d104face22c32ceebc02065b13eb027b7"],
   interceptorAccent: [interceptor.accentFrameBytes, "caa106f0badbe2daf954f467bf00ca4c293fb3a31da8a0b52dc80fba7be6d713"],
   // Re-pinned for hull set v1 (owner decision AA): H4.2's single allied/enemy
@@ -41,9 +43,9 @@ const streams = Object.freeze({
   // Re-pinned again for hull set v2 (owner, 2026-09-22): the step-1 hardware
   // smoke rejected the v1 look, so every hull surface glyph is redrawn as full
   // mass with the texture cut into it. Same 248 bytes, same codes, new pixels.
-  capitalGlyphs: [capital.glyphBytes, "73e03c0f2b4928780f1f412bd500584ac88d19debfb83900f95a84f007e14f6a"],
-  fighterExplosionOuter: [weapons.sharedFighterExplosion.outerBytes, "92d51c739606133505205a5f43f984a6d81f6af59c8eb37d48727ec413e18dc9"],
-  fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "61d520aa9d14c10342ec0c64c1066ea9f723ff07c3787130df59f3ccc7ecc888"],
+  capitalGlyphs: [capital.glyphBytes, "1e0ce67e98800b20df0c4fc112bb9ed1ba59504748ce9a329e663a4d5f85f3aa"], // VS65-58: enemy nozzle streaks stay white in both phases.
+  fighterExplosionOuter: [weapons.sharedFighterExplosion.outerBytes, "c345fe95ffdb45c8f2d2bfc365695e08109a42a3211649ae785a8636c747f52e"], // VS65-83: broader first three P3 masks.
+  fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "e3d2848cd8c2a3b368244da6feb219d44db6730ab7ba52d2ced8cd668336819f"], // VS65-83: phase three uses the narrow P0 core.
 });
 
 test("production H4/H4.1/H4.2 graphic streams match the owner-approved raw bytes", () => {

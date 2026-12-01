@@ -285,8 +285,9 @@ for (const region of [1, 2, 3, 4]) {
     nmi(m, lbl("boss_dli"), { hooks: { write: (address, value) => { writes.push([address, value]); m[address] = value; } } });
     const last = (register) => writes.filter(([address]) => address === register).at(-1)?.[1];
     assert.equal(last(0xd409), main("CHARSET") >> 8, "CHBASE");
+    const ringHue = regions[region - 1].gravity ? 0x6a : main("GAMEPLAY_COLPF3");
     assert.deepEqual([0xd016, 0xd017, 0xd018, 0xd019].map(last), [main("GAMEPLAY_COLPF0"),
-      m[main("gameplay_dli_allied_colpf1_load") + 1], main("GAMEPLAY_COLPF2"), main("GAMEPLAY_COLPF3")]);
+      m[main("gameplay_dli_allied_colpf1_load") + 1], main("GAMEPLAY_COLPF2"), ringHue]);
     if (shown === 8) return;   // region 3: the field's row 7 ends the band; nothing lies under it
     // A PairShot and a boss shot on the ring's first row under the band: no
     // band cell is drawn for either, and the boss shot does not ride the

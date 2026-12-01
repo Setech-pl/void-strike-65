@@ -44,9 +44,10 @@ CHARSET = $4400
 ; before ENTITY_CODE expands over it.
 DIRECTOR_LOW_STAGING = $9B40
 DIRECTOR_LOW_RUNTIME = $8B88
-DIRECTOR_LOW_BYTES = 242
-
-.import _director_c_init
+; VS65-157: the whole DIRECTOR_C_LOW_RAM area ($8B88-$8C7C, cfg), was 242: the
+; region veneer is its last segment, and a debug-route build's low C is 6 B
+; longer (LEVEL_DEBUG_START), so 220/226 B of C + 17 B of veneer need 243.
+DIRECTOR_LOW_BYTES = 245
 
 .import _director_c_request
 .import _director_c_release
@@ -151,7 +152,8 @@ level_core_magic = LEVEL_CORE_MAGIC
 .export enemy_heavy_breakup_claim, heavy_breakup_pending
 .export heavy_member_colour, build_hostile_weapon_glyphs
 .export light_pair_key, _asm_publish_star_pixel, near_star_pixel_operand_abi
-.export _asm_world_rotate_due, world_rotate_due_abi
+.export _asm_world_rotate_due, world_rotate_due_abi, gameplay_dli_colpf3_operand_abi
+.export level_look_hook_abi
 .export light_state, light_hp, light_x, light_y, light_fire_timer
 .export light_screen_lo, light_screen_hi
 .export light_backing0, light_backing1, light_drawn, light_scratch, light_slot_save
@@ -166,7 +168,7 @@ level_core_magic = LEVEL_CORE_MAGIC
 ; Legacy ca65 ABI: seed in A.
 director_init:
     sta _director_argument_abi
-    jmp _director_c_init
+    jmp director_init_level_look
 
 ; Legacy ca65 ABI: no arguments.
 director_world_row_tick:
@@ -380,8 +382,19 @@ light_flash = _light_flash
 ; build/director-abi.inc, and src/main.s asserts at link time that its
 ; `near_star_pixel_load`+1 is exactly this address. A moved operand is a
 ; build error, never a store into the middle of an instruction.
-NEAR_STAR_PIXEL_OPERAND = $57FA
+NEAR_STAR_PIXEL_OPERAND = $57F0
 near_star_pixel_operand_abi = NEAR_STAR_PIXEL_OPERAND
+
+; Critic round 0 row 9: the gameplay DLI's COLPF3 immediate; src/main.s
+; asserts it (gameplay_dli_colpf3_load+1). level_look_hook patches it, and
+; the COLPF0 immediate, through main's own labels (light-kernel-abi.inc).
+GAMEPLAY_DLI_COLPF3_OPERAND = $623B
+gameplay_dli_colpf3_operand_abi = GAMEPLAY_DLI_COLPF3_OPERAND
+; VS65-106: the level look hook's entry, pinned at the end of LIGHT_LEVEL_B
+; (hole B). The Director link precedes the kernel link, so the entry is a
+; pin; the kernel asserts it (src/hybrid/light-kernel.s).
+LEVEL_LOOK_HOOK = $A9DB
+level_look_hook_abi = LEVEL_LOOK_HOOK
 
 ; The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9): the
 ; claim asks world_rotate_due, at the head of the BROADSIDE zero pin
@@ -410,6 +423,11 @@ world_rotate_due_abi = WORLD_ROTATE_DUE
 .import __DIRECTOR_ABI_RAM_LAST__, __DIRECTOR_C_LOW_RAM_LAST__
 .assert __DIRECTOR_ABI_RAM_LAST__ <= $8776, lderror, "DIRECTOR_ABI reaches the PICKUP_CODE window at $8776"
 .assert __DIRECTOR_C_LOW_RAM_LAST__ <= $8C7D, lderror, "DIRECTOR_C_LOW reaches the HYBRID_C_EXT window at $8C7D"
+; VS65-157: the region veneer is the area's last segment; the cold-start copy
+; (director_publish_low, DIRECTOR_LOW_BYTES) must still cover it.
+.assert __DIRECTOR_C_LOW_RAM_LAST__ <= DIRECTOR_LOW_RUNTIME + DIRECTOR_LOW_BYTES, lderror, "DIRECTOR_C_LOW outgrew its published copy"
+.import __DIRECTOR_C_LOW_RAM_START__, __DIRECTOR_C_LOW_RAM_SIZE__
+.assert __DIRECTOR_C_LOW_RAM_START__ = DIRECTOR_LOW_RUNTIME && __DIRECTOR_C_LOW_RAM_SIZE__ = DIRECTOR_LOW_BYTES, lderror, "the published copy is not the DIRECTOR_C_LOW_RAM area"
 
 .import __HYBRID_C_ARENA_RAM_START__, __HYBRID_C_ARENA_RAM_SIZE__
 .import __HYBRID_ASM_ARENA_SIZE__, __HYBRID_C_ARENA_SIZE__
@@ -449,8 +467,8 @@ _asm_director_can_allocate:
     rts
 
 ; Heavy formation lifecycle veneers (roadmap 4.5c). C selects the formation
-; and its hull colour; ASM writes GTIA. At recycle C restores the Raider
-; colour, which P1/P2 lend to the capital broadside missiles M1/M2 (PRIOR 0).
+; and its hull colour; ASM writes GTIA. At recycle the empty Heavy players
+; lend their palette registers to the capital broadside missiles M1/M2.
 enemy_recycle:
     jsr _enemy_c_recycle
     jmp heavy_publish_hull_colour
@@ -794,8 +812,44 @@ heavy_look_install:
 
 .include "heavy-damage.s"
 
+; The hook tail-calls the C initializer with the seed saved. Keep the former
+; publisher's nine-byte footprint: the following Heavy look routines have
+; callers across the Director arena, boss install and Lance records.
+.segment "HYBRID_ASM_HEAVY_WINDOW"
+director_init_level_look:
+    jmp LEVEL_LOOK_HOOK
+    .res 6, $00
+
 .segment "PICKUP_MASKS"
 .export fighter_pickup_pmg_shape
 fighter_pickup_pmg_shape:
 .include "life-capsule-shapes.inc"
 .assert >fighter_pickup_pmg_shape = >(*-1), lderror, "pickup masks must fit in one page"
+
+; VS65-157 (overlays v2 P1, docs/plans/overlays-v2.md §6.1): the one guarded
+; entry from resident code into the per-region behaviour run in the window at
+; $0C00-$117F. X = the run's function code (region-run-abi.inc).
+;   C=1                no run is armed: nothing happened (A is lost)
+;   otherwise          the run's dispatcher answered (P1: identity, C=0 A=region)
+; Two conditions, each sufficient on its own to keep the window shut:
+; L2 valid - cleared by L2_DISARM before every boss read, at the level's end,
+; on GAME OVER, menu, quit and attract exit, and by every L2 read - and the
+; run's own arm byte, which only the loader sets after the run has checked and
+; which any other image landing in the window (menu data, the boss charset)
+; replaces (the build checks none of them holds REGION_RUN_ARMED there). The
+; attract demo runs with L2 valid over the menu data: the arm byte refuses it.
+; No gameplay frame calls this in P1 (0 cycles); 22 cycles to refuse.
+.include "region-run-abi.inc"
+.import l2_valid
+.segment "REGION_VENEER"
+region_run_call:
+    lda l2_valid
+    beq @off
+    lda REGION_RUN_ARM
+    cmp #REGION_RUN_ARMED
+    bne @off
+    jmp REGION_RUN_DISPATCH
+@off:
+    sec
+    rts
+.export region_run_call

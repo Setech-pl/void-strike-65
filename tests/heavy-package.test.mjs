@@ -113,7 +113,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   assert.ok(L('heavy_armoured_tick')>=0xae00&&L('heavy_armoured_tick')<0xb8fb);
   const m=JSON.parse(fs.readFileSync('build/manifest.json'));
   const r=m.transportCapacity.manifest.parsed.records;
-  assert.equal(r[0].sectorCount,44);assert.equal(r[6].sectorCount,6);
+  assert.equal(r[0].sectorCount,43);assert.equal(r[6].sectorCount,6);
   // H12's guarded entry grows record 8 past its three-byte packed tail.
   // Accepted content-home placement still keeps the publisher out of it.
   // M3's guarded path entries use the planned +1..3 sectors above the
@@ -128,7 +128,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
   // M6 fills resident padding and adds the world-row veneer to L2.
  // The M4 initials drawer saves 11 packed bytes in the initial block.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12868);
+  assert.equal(m.transportCapacity.initialBootContentBytes,12354); // VS65-158 C1: executable menu leaves boot; 12,354 B content, 62-B envelope, 97 sectors.
   assert.equal(m.l2.usedBytes,1290+167+30+20+29); // Checked repair dock loader in the remaining L2 tail.
 });
 

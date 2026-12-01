@@ -485,8 +485,10 @@ test("the per-frame tick writes only star cells and never touches POKEY or music
   // The harness pushes its own return address, so the stack page is not the tick.
   for (const address of [...writes]) if (address >= 0x0100 && address < 0x0200) writes.delete(address);
   for (const address of writes) {
+    // VS65-121: the tick's pointer is frontend_data_ptr; dst_ptr is the menu
+    // cursor's, and a tick that moved it left the old row lime on DOWN.
     const permitted = starAddresses.has(address) || address === frameCounter ||
-      address === at("dst_ptr") || address === at("dst_ptr") + 1;
+      address === at("frontend_data_ptr") || address === at("frontend_data_ptr") + 1;
     assert.ok(permitted, `the star tick wrote $${address.toString(16)}`);
   }
   // No POKEY register, so the menu music stream cannot move; and none of the
@@ -607,8 +609,8 @@ test("only the MAIN MENU gets stars", () => {
 test("each boss RAM claim leaves pause intact and the checked run restores every frontend", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "build/manifest.json"), "utf8"));
   const runInfo = manifest.overlays.runs.find(({ name }) => name === "menu-data");
-  assert.equal(runInfo.startSector, 240);
-  assert.equal(runInfo.sectors, 11);
+  assert.equal(runInfo.startSector, 796);
+  assert.ok(runInfo.sectors > 11 && runInfo.destination + runInfo.bytes <= 0x2000);
   const atr = fs.readFileSync(path.join(root, "dist/void-strike-65.atr"));
   const diskBytes = atr.subarray(16 + (runInfo.startSector - 1) * 128,
     16 + (runInfo.startSector - 1 + runInfo.sectors) * 128);

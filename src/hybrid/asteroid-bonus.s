@@ -24,10 +24,10 @@ asteroid_bonus_colour:
     cpx #3
     bcc @publish
     beq @life
-    lda #$28
+    lda #$1C                    ; VS65-51: the score diamond wears the pickup gold (was rust $28)
     bne @publish
 @life:
-    lda #$AC
+    lda #$4C                    ; VS65-145: magenta, off every shot, capsule and level hue (was mint $AC)
 @publish:
     sta $D015
     rts

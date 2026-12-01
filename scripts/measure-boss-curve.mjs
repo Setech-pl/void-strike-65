@@ -6,6 +6,7 @@
 // holds to the owner's targets.
 //
 //   node scripts/measure-boss-curve.mjs --run [--jobs=10] [--level=N[,M]] [--only=<route>[,<route>]] [--budget=S] [--reuse-builds]
+//                                       [--bot=boss-aim] [--difficulty=1[,2]]   (M8 T3 tuning: a subset of a route's sessions)
 //   node scripts/measure-boss-curve.mjs --report [--write]   the table (and docs/boss-curve.json)
 //
 // A cell is a campaign level (owner decision 2026-11-19: level N meets boss
@@ -23,9 +24,13 @@
 // The bots read the game's memory and press the joystick; they never write
 // memory. The cell's figures are the three replays' means (and their range).
 // The evidence names its inputs' SHA-256: the boss order, each boss's
-// modules, campaign.json's bossTiers and every level's bossDef - not the
-// levels' sectors, so a pacing change (M8 T5) does not stale the curve.
-// Comment keys ("_...") are not inputs.
+// modules, campaign.json's bossTiers, and the composed level inputs, including
+// the hull, bossDef and the sectors its replays fly (the earliest start to the
+// boss sector: their rows and composition set the arrival state at the fight).
+// VS65-62: M8 T2 left the sectors out so a pacing change would not stale the
+// curve; T5's trims then
+// moved six cells while VS65-52's curve still passed. A sector before the
+// earliest start is no input. Comment keys ("_...") are not inputs.
 // --run resumes: a session already measured on the same data (its route's
 // stamp, the shown boss's data) is kept; --fresh measures everything again.
 // --budget=S launches no session S seconds after the first (the batch's own
@@ -36,6 +41,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { applyCampaignLevel } from "./level-compiler.mjs";
 import { bossDanger } from "./measure-boss-danger.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -53,42 +59,56 @@ const data = (value) => Array.isArray(value) ? value.map(data)
     ? Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, data(v)]))
     : value;
 
-// The 12 cells' routes: the level's sectors as the build composes them
-// (campaign.json's openingSector in front - level 2's asteroid tutorial).
-export const CELLS = campaign().levels.map((entry) => {
-  const source = readJson(`assets/levels/${entry.source}`);
-  const sectors = [...(entry.openingSector === undefined ? [] : [entry.openingSector]), ...source.sectors];
+// Use the build's composition, including opening sectors, templates and hull overrides.
+function levelRoute(entry, campaignData, read) {
+  const file = `assets/levels/${entry.source}`;
+  const source = read(file);
+  const { sectors, ...level } = applyCampaignLevel(source, entry, file, { campaign: campaignData });
   const boss = sectors.length - 1;
   const capital = sectors.findIndex((s) => s.kind === "capital");
   if (sectors[boss].kind !== "boss" || capital < 1 || capital + 1 >= boss || sectors[capital + 1].kind !== "space") {
     throw new Error(`level ${entry.id}: no capital, SPACE ..., boss sequence to start the curve from`);
   }
   const starts = capital + 1 < boss - 1 ? [capital, capital + 1, boss - 1] : [capital - 1, capital, capital + 1];
-  return { level: entry.id, boss: entry.boss, tier: entry.tier, source: entry.source, starts };
-});
+  const cell = { level: entry.id, boss: entry.boss, tier: entry.tier, source: entry.source, starts };
+  const region = campaignData.regions.find((region) => region.key === entry.region);
+  // Level-wide inputs (hull, paths, seed, etc.) also feed the flown sectors.
+  const inputs = { ...level, bossDef: source.bossDef, region, starts, sectors: sectors.slice(starts[0]) };
+  return { cell, inputs };
+}
+const campaignData = campaign();
+export const CELLS = campaignData.levels.map((entry) => levelRoute(entry, campaignData, readJson).cell);
 const routeName = (cell, start) => `campaign-start-${cell.level}-s${start}`;
 const OUT = path.join(root, "build", "boss-curve");
 
-// The curve's inputs: the order, each boss's data, the tiers, every level's bossDef.
-export function curveInputsHash() {
+// The curve's inputs: the order, each boss's data, the tiers, every level's
+// composed level inputs for the flown route. A repository-relative JSON
+// reader lets tests change one input in memory.
+export function curveInputsHash(read = readJson) {
   const hash = crypto.createHash("sha256");
   const add = (name, value) => hash.update(name).update(JSON.stringify(data(value)));
-  add("order.json", readJson("assets/graphics/boss-regions/order.json"));
+  add("order.json", read("assets/graphics/boss-regions/order.json"));
   for (const n of [1, 2, 3, 4]) {
-    add(`region-${n}/modules.json`, readJson(`assets/graphics/boss-regions/region-${n}/modules.json`));
+    add(`region-${n}/modules.json`, read(`assets/graphics/boss-regions/region-${n}/modules.json`));
   }
-  add("bossTiers", campaign().bossTiers);
-  for (const cell of CELLS) add(`${cell.source} bossDef`, readJson(`assets/levels/${cell.source}`).bossDef);
+  const levels = read("assets/levels/campaign.json");
+  add("bossTiers", levels.bossTiers);
+  for (const entry of levels.levels) {
+    add(entry.source, levelRoute(entry, levels, read).inputs);
+  }
   return hash.digest("hex");
 }
 
 // A route's stamp: the data its boss fight reads (the order, the shown boss's
-// draft, the tiers, the level's bossDef).
-function routeStamp(cell, start) {
+// draft, the tiers and the composed level inputs for the flown route).
+export function routeStamp(cell, start, read = readJson) {
   const hash = crypto.createHash("sha256");
-  for (const value of [readJson("assets/graphics/boss-regions/order.json"),
-    readJson(`assets/graphics/boss-regions/region-${order()[BOSSES.indexOf(cell.boss)]}/modules.json`),
-    campaign().bossTiers, readJson(`assets/levels/${cell.source}`).bossDef]) {
+  const campaignData = read("assets/levels/campaign.json");
+  const entry = campaignData.levels.find((e) => e.id === cell.level);
+  const bossOrder = read("assets/graphics/boss-regions/order.json");
+  for (const value of [bossOrder,
+    read(`assets/graphics/boss-regions/region-${bossOrder.order[BOSSES.indexOf(entry.boss)]}/modules.json`),
+    campaignData.bossTiers, levelRoute(entry, campaignData, read).inputs]) {
     hash.update(JSON.stringify(data(value)));
   }
   return hash.update(`${cell.level}:${start}`).digest("hex");
@@ -148,7 +168,9 @@ async function runAll() {
       fs.rmSync(path.join(OUT, route), { recursive: true, force: true });
     }
   }
-  const pending = (route) => BOTS.flatMap((bot) => DIFFICULTIES.map((d) => `${bot}-${d}`)).filter((id) => !measured(route, id));
+  const bots = args.has("bot") ? String(args.get("bot")).split(",") : BOTS;
+  const difficulties = args.has("difficulty") ? String(args.get("difficulty")).split(",").map(Number) : DIFFICULTIES;
+  const pending = (route) => bots.flatMap((bot) => difficulties.map((d) => `${bot}-${d}`)).filter((id) => !measured(route, id));
   const builds = all.filter(({ route }) => pending(route).length > 0);
   const children = new Set();
   const stop = () => {

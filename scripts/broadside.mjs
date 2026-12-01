@@ -85,12 +85,13 @@ export function warningVisual(slot, asset) {
     size = pulseGroup & 1 ? 3 : 1;
   }
   const width = missileWidth(size);
+  const enemyOffset = phase === "early" ? -1 : 2 - width;
   return {
     phase,
     height,
     size,
     width,
-    x: slot.x + (slot.owner === "enemy" ? 2 - width : 0),
+    x: slot.x + (slot.owner === "enemy" ? enemyOffset : 0),
     y: slot.y,
     top: slot.y - Math.floor(height / 2),
     area: width * height,

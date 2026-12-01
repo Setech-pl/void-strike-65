@@ -75,7 +75,7 @@ test("Q-1: HYBRID_C_WINDOW is $AE00-$BBFF, 3,584 B, and still stops at the reade
   // one call to lifecycle's count (-26 B); the tick's top-hold phase and the
   // 4-B pad that keeps the kernel's branches on their pages (+41 B net).
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, +26 B.
-  assert.equal(window.directorHalfBytes, 2463, "the Light C, the cold Director half, step 5, the boss entry, sector flow, the escort clock");
+  assert.equal(window.directorHalfBytes, 2472, "the Light C, the cold Director half, step 5, the boss entry, sector flow, the escort clock");
   // RE-PINNED 2026-10-03, M5a-S1: the kernel 735 -> 771 B, the 36-B capital
   // vector table appended to its frozen vector block.
   // RE-PINNED 2026-10-07, audit-hardening (owner Q2): the kernel link 771 ->
@@ -114,9 +114,9 @@ test("Q-1: HYBRID_C_WINDOW is $AE00-$BBFF, 3,584 B, and still stops at the reade
   // RE-PINNED feat/boss-banners (the other side of the kernel's 957 -> 946):
   // used 2,613 -> 2,602, the tail 971 -> 982.
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, used +26 B.
-  assert.equal(window.usedBytes, 2463);
-  assert.equal(window.freeBytes, 1121);
-  assert.equal(window.freeBytes, 1121, "M3 consumes135 B; the Light kernel stays outside the window");
+  assert.equal(window.usedBytes, 2472); // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
+  assert.equal(window.freeBytes, 1112);
+  assert.equal(window.freeBytes, 1112, "M3 consumes135 B; the Light kernel stays outside the window");
   // Light now closes the MAIN reservation; the C link still closes its window.
   assert.equal(manifest.lightKernel.address, 0x3643);
   assert.equal(manifest.lightKernel.windowLimit, 0x3b00);
@@ -140,13 +140,13 @@ test("Q-1: the window record lands at $AE00 and costs no extra transport", () =>
   // 2026-10-12): 1,686 -> 1,656 raw B, still 11 sectors (1,322 packed of
   // 1,387: 65 B to the twelfth).
   // RE-PINNED VS65-38 (owner decision b): 2,463 raw B, 2,014 packed, still 16 sectors.
-  assert.equal(window.transport.rawBytes, 2463, "the window record carries steps 2-5, the boss entry, sector flow and the escort clock");
+  assert.equal(window.transport.rawBytes, 2472, "the window record carries steps 2-5, the boss entry, sector flow and the escort clock");
   // The transport rule of plan §3.3 and owner decision 6: this step may not
   // buy a sector. It SOLD one - the retired schedulers, the retired phase
   // machinery and the 158 B of compiled-in level 1 outweigh the reader that
   // replaced them - so the total falls and the initial block falls with it.
   // L1 removes menu sources from the initial block; no window code is added.
-  assert.equal(manifest.transportCapacity.initialBootSectors, 101);
+  assert.equal(manifest.transportCapacity.initialBootSectors, 97);
   assert.ok(manifest.transportCapacity.initialBootContentBytes <= 13652,
     `initial block content is ${manifest.transportCapacity.initialBootContentBytes} B; ` +
     "the ceiling for the whole of 4.6 is 13,652");

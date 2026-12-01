@@ -7,7 +7,7 @@ provenance belong under `docs/media/`.
 ## Current runtime sources
 
 - `loader-bitmap.json` describes the mixed ANTIC F/E loader. The converter
-  rasterizes exactly 7,680 bytes, packs the current bitmap to 1,929 LZ-10/5
+  rasterizes exactly 7,680 bytes, packs the current bitmap to 1,968 LZ-10/5
   bytes, and derives the preview from those same pixels.
 - `capital-hulls.json` defines both 32x9 expanded hull maps, modular 240-row
   sector sequences, source turrets, broadside timing, hull contact boundaries,

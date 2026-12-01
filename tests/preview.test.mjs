@@ -86,8 +86,9 @@ test("start-menu preview is deterministic, 640x384, and source-derived", () => {
   );
   // RE-PINNED 2026-10-01 (recorded failures review, A19): the hint has single spaces in
   // src/main.s since the rebrand (d72dd6a); the pin had three between MOVE and
-  // FIRE.
-  assert.equal(frontend.mainMenuRecords.at(-1).text, "UP/DOWN MOVE FIRE SELECT");
+  // FIRE. RE-PINNED VS65-121 (critic round 6, #27): three again, the OPTIONS
+  // hint's separator, so both menus group their hints the same way.
+  assert.equal(frontend.mainMenuRecords.at(-1).text, "UP/DOWN MOVE   FIRE SELECT");
   assert.equal(frontend.mainMenuRecords[0].text, "VOID STRIKE 65");
   assert.equal(frontend.mainMenuRecords[0].mode, 7);
   assert.equal(frontend.mainMenuRecords.at(-1).mode, 2);
@@ -113,8 +114,8 @@ test("start-menu preview is deterministic, 640x384, and source-derived", () => {
   assert.notDeepEqual(createStartMenuPreview(changedHangar), first);
   const changedCraft = replaceOnce(
     source,
-    "CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 58",
-    "CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 57",
+    "CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 52",   // VS65-121: the 4x2 emblem starts at 52
+    "CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 51",
   );
   assert.notDeepEqual(createStartMenuPreview(changedCraft), first);
 });
@@ -143,7 +144,7 @@ test("preview consumes the canonical charset, screen, PMG, and palette source", 
     // docs/plans/plasma-fx.md §14). It was decision U's yellow $1E.
     [0x00, 0x0e, 0x88, 0xae, 0x46, 0x0e, 0x44, 0x44, 0x28],
   );
-  assert.equal(graphics.frontendHardwareState.get("COLPF3"), 0xd8);
+  assert.equal(graphics.frontendHardwareState.get("COLPF3"), 0xde); // VS65-50: the active green at white's luminance
   assert.match(
     source.slice(source.indexOf("init_screen:"), source.indexOf("; -----------------------------------------------------------------------------\n; Player and input")),
     /sbc #\$20\s+sta SCREEN,x/,

@@ -284,7 +284,7 @@ serial_values:
 ; Snapshot only shared session values written by this run. The checked
 ; campaign, ranking and options writers remain outside the playback path.
 state_locations:
-    .word DIFFICULTY_SETTING, score_bcd_lo, score_bcd_hi, PLAYER_LIVES, BROAD_PLAYER_HEALTH
+    .word DIFFICULTY_SETTING, score_bcd_lo, score_bcd_hi, score_bcd_top, PLAYER_LIVES, BROAD_PLAYER_HEALTH
     .word BOOST_STATE, BOOST_TIMER_LO, BOOST_TIMER_HI
     .word rng_state, STAR_RNG_STATE, ENTITY_RNG_STATE, $80FB ; Director RNG
 state_count = (*-state_locations)/2

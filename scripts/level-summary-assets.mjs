@@ -33,6 +33,13 @@ export const SUMMARY_LAYOUT = Object.freeze({
   map: 4 + SUMMARY_GLYPH_COUNT * 8, mapRows: SUMMARY_PICTURE_ROWS,
   labels: 4 + SUMMARY_GLYPH_COUNT * 8 + SUMMARY_PICTURE_ROWS * 40,
 });
+// VS65-123 (critic #14, #20): the finale's prompt, 20 glyphs centred on the
+// screen, drawn from the staging at PRESS FIRE on the level-end path (nothing
+// is read over the labels' part of the staging after the art there: the save
+// record and its read-back land in its first 256 B). Behind the labels, at a
+// fixed offset.
+export const SUMMARY_FINALE_TEXT = "VICTORY - PRESS FIRE";
+export const SUMMARY_FINALE_OFFSET = 720;
 
 // The screen the $0500 module lays out (src/hybrid/level-summary-abi.inc):
 // 40-B rows from $4000, the title on row 0, row 1 blank (the AI line's until
@@ -44,6 +51,9 @@ export const SUMMARY_ROWS = Object.freeze({
   bonus: 7, grade: 8, best: 9, animation: 10, prompt: 11,
 });
 export const SUMMARY_LABEL_COLUMN = 8;
+// VS65-123 (critic #13): GRADE's row is ANTIC 7 (20 glyphs of 16 x 14), so its
+// label sits at wide column 4 - x 72, the other labels' left edge.
+export const SUMMARY_GRADE_LABEL_COLUMN = 4;
 export const SUMMARY_VALUE_END_COLUMN = 31;
 const LABELS = Object.freeze([
   ["score", "SCORE"], ["kills", "KILLS"], ["accuracy", "ACCURACY"], ["time", "TIME"],
@@ -90,7 +100,7 @@ export function buildSummaryArtRuns({ definition, hullAsset }) {
   if (percent.length !== 8) throw new Error("the per-cent glyph is not eight rows");
   const labelRecords = Buffer.concat([
     ...LABELS.map(([row, text]) => frontendRecord(
-      SCREEN + SUMMARY_ROWS[row] * 40 + SUMMARY_LABEL_COLUMN, text)),
+      SCREEN + SUMMARY_ROWS[row] * 40 + (row === "grade" ? SUMMARY_GRADE_LABEL_COLUMN : SUMMARY_LABEL_COLUMN), text)),
     Buffer.from([0xff]),
   ]);
   return definition.regions.map((region, index) => {
@@ -108,8 +118,12 @@ export function buildSummaryArtRuns({ definition, hullAsset }) {
     // Glyphs: the allied hull's seven and its turret's four (0-10), the
     // region's enemy hull's seven and turret's four mirrored for the right-hand
     // side (11-21), the star (22), the per-cent sign (23).
+    // VS65-123 (critic #23): the enemy turret's colour-1 pixels (COLPF1, the
+    // allied hull's blue on this screen) take colour 1 - the white rim
+    // (COLPF0) - so the barrel no longer reads as the player's beam.
+    const rim = (glyph) => ({ ...glyph, pixels: glyph.pixels.map((row) => row.replaceAll("2", "1")) });
     const alliedSet = [...allied.glyphs, ...hullAsset.core.alliedTurret];
-    const enemySet = [...style.glyphs, ...hullAsset.core.enemyTurret];
+    const enemySet = [...style.glyphs, ...hullAsset.core.enemyTurret.map(rim)];
     if (alliedSet.length !== 11 || enemySet.length !== 11) {
       throw new Error("the summary expects eleven allied and eleven enemy glyphs");
     }
@@ -119,6 +133,24 @@ export function buildSummaryArtRuns({ definition, hullAsset }) {
       star, percent,
     ];
     if (glyphs.length !== SUMMARY_GLYPH_COUNT) throw new Error("the glyph block is not 24 glyphs");
+    // VS65-123 (critic #23, B8): a few hand-placed pixels so the two hulls stop
+    // being near-mirrors of flat slabs. Each side's mark is drawn into a slot
+    // the picture does not use (assets/graphics/level-summary.json "marks") and
+    // put in the listed hull-mass cells.
+    const markSlots = {};
+    const usedNames = (set, map) => new Set(Array.from({ length: SUMMARY_PICTURE_ROWS }, (_, row) =>
+      map[(region.segmentRow + row) % map.length].split(/\s+/)).flat());
+    for (const [side, set, map, base, mark, flip] of [
+      ["allied", alliedSet, allied.map, 0, definition.marks?.allied, false],
+      ["enemy", enemySet, style.map, 11, definition.marks?.enemy, style.mirror === true],
+    ]) {
+      if (mark === undefined) continue;
+      const used = usedNames(set, map);
+      const slot = set.findIndex((glyph, index) => index < 7 && !used.has(glyph.name));
+      if (slot < 0) throw new Error(`region ${region.region}: no free ${side} glyph slot for the mark`);
+      glyphs[base + slot] = glyphBytes(mark.pixels, { flip });
+      markSlots[side] = { slot, base, cells: side === "allied" ? mark.cells : region.enemyMarks ?? [] };
+    }
     Buffer.from(glyphs.flat()).copy(run, SUMMARY_LAYOUT.glyphs);
 
     // The picture: rows segmentRow.. of each 32-row hull map. The allied half
@@ -141,6 +173,16 @@ export function buildSummaryArtRuns({ definition, hullAsset }) {
         run[out + 39 - column] = (SUMMARY_FIRST_GLYPH_CODE + 11 + enemyIndex.get(name)) | 0x80;
       });
     }
+    for (const { slot, base, cells: markCells } of Object.values(markSlots)) {
+      const massName = (base === 0 ? alliedSet : enemySet)[0].name;
+      for (const [column, row] of markCells) {
+        const source = (region.segmentRow + row) % (base === 0 ? allied.map : style.map).length;
+        const name = cells((base === 0 ? allied.map : style.map)[source])[column];
+        if (name !== massName) throw new Error(`region ${region.region}: a mark at ${column},${row} is not on the hull mass (${name})`);
+        const offset = SUMMARY_LAYOUT.map + row * 40 + (base === 0 ? column : 39 - column);
+        run[offset] = (SUMMARY_FIRST_GLYPH_CODE + base + slot) | (base === 0 ? 0 : 0x80);
+      }
+    }
     for (const [column, row] of region.stars) {
       const offset = SUMMARY_LAYOUT.map + row * 40 + column;
       if (row >= SUMMARY_PICTURE_ROWS || column < 9 || column > 30 || run[offset] !== 0) {
@@ -153,7 +195,11 @@ export function buildSummaryArtRuns({ definition, hullAsset }) {
       throw new Error("the summary art run outgrew its seven sectors");
     }
     labelRecords.copy(run, SUMMARY_LAYOUT.labels);
-    const used = SUMMARY_LAYOUT.labels + labelRecords.length;
+    if (SUMMARY_LAYOUT.labels + labelRecords.length > SUMMARY_FINALE_OFFSET) throw new Error("the labels run into the finale's record");
+    const finale = Buffer.concat([frontendRecord(SCREEN + SUMMARY_ROWS.prompt * 40 + (40 - SUMMARY_FINALE_TEXT.length) / 2,
+      SUMMARY_FINALE_TEXT), Buffer.from([0xff])]);
+    finale.copy(run, SUMMARY_FINALE_OFFSET);
+    const used = SUMMARY_FINALE_OFFSET + finale.length;
     return { region: region.region, hullStyle: region.hullStyle, data: run, usedBytes: used };
   });
 }
@@ -172,6 +218,7 @@ export function renderSummaryLayoutInclude() {
     `SUMMARY_ART_MAP         = ${SUMMARY_LAYOUT.map}`,
     `SUMMARY_PICTURE_ROWS    = ${SUMMARY_PICTURE_ROWS}`,
     `SUMMARY_ART_LABELS      = ${SUMMARY_LAYOUT.labels}`,
+    `SUMMARY_ART_FINALE      = ${SUMMARY_FINALE_OFFSET}`,
     `SUMMARY_LABEL_COLUMN    = ${SUMMARY_LABEL_COLUMN}`,
     `SUMMARY_VALUE_END       = ${SUMMARY_VALUE_END_COLUMN}`,
     ...Object.entries(SUMMARY_ROWS).map(([name, row]) =>

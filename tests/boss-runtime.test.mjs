@@ -603,7 +603,7 @@ test("the cover group: every gun down exposes the core; its death, the last weap
   const bossDef = 0xa600 + 0x500 + 194;
   assert.equal(memory[0xb4], memory[bossDef], "STATS_BONUS lo is boss_def's bonus");
   assert.equal(memory[0xb5], memory[bossDef + 1], "STATS_BONUS hi is boss_def's bonus");
-  assert.deepEqual([memory[bossDef], memory[bossDef + 1]], [0x00, 0x20], "level 1's 2,000 BCD");
+  assert.deepEqual([memory[bossDef], memory[bossDef + 1]], [0x00, 0x10], "level 1's 1,000 BCD (RE-PINNED VS65-133: by tier)");
   assert.equal(score(), 0x0259, "the core's 99 on top of the guns' 160");
   assert.equal(memory[kills], 4);
   for (const name of ["plate-left", "plate-right"]) {

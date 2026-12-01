@@ -95,11 +95,13 @@ export const WAVE_ARRAY_OFFSET = Object.freeze(Object.fromEntries(
 // none outside the reserved blocks, so the block was carved from the one whose
 // consumer is furthest off.
 export const PAYLOAD_OFFSET = Object.freeze({
-  appearance: 0, path: 48, weaponGlyph: 144, hullParams: 162, summary: 184, bossDef: 194,
+  appearance: 0, path: 48, weaponGlyph: 144, hullParams: 162, summary: 184, bossDef: 194, look: 213,
 });
 export const PAYLOAD_BLOCK_BYTES = Object.freeze({
-  appearance: 48, path: 96, weaponGlyph: 18, hullParams: 22, summary: 10, bossDef: 62,
+  appearance: 48, path: 96, weaponGlyph: 18, hullParams: 22, summary: 10, bossDef: 19, look: 43,
 });
+export const LEVEL_LOOK_STAR_STEP_OFFSET = PAYLOAD_OFFSET.look + 1;
+export const LEVEL_LOOK_DEFAULT_HIGHLIGHT = 0x0e;
 export const HEAVY_LOOK_BYTES = 17;
 export const HEAVY_LOOK_OFFSET = PAYLOAD_OFFSET.hullParams;
 export const LIGHT_HP_OFFSET = HEAVY_LOOK_OFFSET + HEAVY_LOOK_BYTES;
@@ -861,9 +863,11 @@ function compileBossDef(source, context, bossId) {
   });
   const laserWarning = { ...BOSS_LASER_WARNING_DEFAULTS, ...(def.laserWarning ?? {}) };
   const laserReload = { ...BOSS_LASER_RELOAD_DEFAULTS, ...(def.laserReload ?? {}) };
+  // At most 85 frames: laser_place (src/hybrid/boss.s) takes the frames left x 3
+  // in one byte for the warning line's thirds (VS65-52).
   ["easy", "medium", "hard"].forEach((difficulty, index) => {
     block[BOSS_DEF_LASER_WARNING_OFFSET + index] = requireInteger(context, "bossDef",
-      `laserWarning.${difficulty}`, laserWarning[difficulty], 4, 255);
+      `laserWarning.${difficulty}`, laserWarning[difficulty], 4, 85);
     const reload = requireInteger(context, "bossDef", `laserReload.${difficulty}`, laserReload[difficulty], 1, 0xffff);
     block[BOSS_DEF_LASER_RELOAD_OFFSET + index] = reload & 0xff;
     block[BOSS_DEF_LASER_RELOAD_OFFSET + 3 + index] = reload >> 8;
@@ -878,6 +882,42 @@ function compileBossDef(source, context, bossId) {
   block[BOSS_DEF_GUN_MASK_OFFSET] = gunMask & 0xff;
   block[BOSS_DEF_GUN_MASK_OFFSET + 1] = gunMask >> 8;
   return block;
+}
+
+// The look block takes the former boss_def tail. Byte zero encodes COLPF0
+// relative to the default so pre-existing level images still read as white.
+function compileLevelLook(look, context) {
+  const block = Buffer.alloc(PAYLOAD_BLOCK_BYTES.look);
+  if (look === undefined) return block;
+  if (typeof look !== "object" || look === null || Array.isArray(look)) {
+    fail(context, null, "look must be an object");
+  }
+  for (const field of Object.keys(look)) {
+    if (field !== "highlight" && field !== "steel") fail(context, null, `unknown look field ${field}`);
+  }
+  if (look.highlight !== undefined) {
+    block[0] = requireInteger(context, null, "look.highlight", look.highlight, 0, 255) ^
+      LEVEL_LOOK_DEFAULT_HIGHLIGHT;
+  }
+  // VS65-132: look.steel is the level's allied steel (COLPF1). It is not part
+  // of this block: the build stamps it into the level image's hull block
+  // (scripts/build.mjs, alliedColpf1ForLevel), the byte publish_level_hull_style
+  // has always read. Hue 8 only: the boss colour rules measure every boss
+  // palette against the steel's hue (tests/boss-art.test.mjs).
+  if (look.steel !== undefined) {
+    const steel = requireInteger(context, null, "look.steel", look.steel, 0, 255);
+    if ((steel & 0xf0) !== ALLIED_STEEL_HUE) {
+      fail(context, null, `look.steel is $${steel.toString(16)}; the allied steel keeps hue 8 ($80-$8F)`);
+    }
+  }
+  return block;
+}
+
+export const ALLIED_STEEL_HUE = 0x80;
+
+// VS65-132: the level's own allied steel, or null for the region's (campaign.json).
+export function levelLookSteel(source) {
+  return Number.isInteger(source?.look?.steel) ? source.look.steel : null;
 }
 
 // M5a-S2: the summary block. Every pair is ordered so each tier is reachable:
@@ -1314,19 +1354,24 @@ export function compileLevel(source, { hullAsset, file = "level.json" } = {}) {
     core[WAVE_ARRAY_OFFSET.memberOffset + index] = wave.escortOffset;
   }
 
-  // Step 5 fills the appearances and the weapon looks; the path and
-  // hull_params blocks stay zero until steps 6 and 4.8a. M5b-S3 fills boss_def.
   const payload = payloadPage.page;
   paths.copy(payload,PAYLOAD_OFFSET.path);
   compileBossDef(source, context, bossId).copy(payload, PAYLOAD_OFFSET.bossDef);
+  compileLevelLook(source.look, context).copy(payload, PAYLOAD_OFFSET.look);
 
   const timeline=waveTimeline(sectors,waves,payload.subarray(PAYLOAD_OFFSET.path,PAYLOAD_OFFSET.path+96),hullAsset);
   for(const expansion of chainExpansions) for(const difficulty of timeline[expansion.sector-1].difficulties)
     if(difficulty.rows.some(row=>row.mayCutAtSectorEnd))
       warnings.push(`${file} sector ${expansion.sector} chain ${expansion.name}: ${difficulty.difficulty} no-fire model may cut a wave at the sector end`);
+  // VS65-107: per-level enemy surface glyphs, stamped over the region's hull
+  // block by the build (scripts/capital-hulls.mjs applyHullGreebles).
+  const hullGreebles = source.hullGreebles ?? null;
+  if (hullGreebles !== null && (typeof hullGreebles !== "object" || Array.isArray(hullGreebles))) {
+    fail(context, null, "hullGreebles must be an object of enemy surface glyph names");
+  }
   return {
     level, seed, hull, geometry, sectors, waves, warnings, core, payload,
-    chainExpansions, timeline,
+    chainExpansions, timeline, hullGreebles,
     looks: payloadPage.looks, weaponClasses: payloadPage.weaponClasses,
     pages: { core, payload, geometry: geometryPage, islands: islandPage },
   };
@@ -1425,8 +1470,16 @@ export function renderLevelDefCa65Include() {
   lines.push(`LEVEL_PAYLOAD_SUMMARY = ` +
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.summary).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_PAYLOAD_HEAVY_LOOK = $${(LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET).toString(16).toUpperCase()}`);
+  // Critic round 0 row 9: the look's colour byte is the region's hue, which
+  // director_init also publishes as the gameplay DLI's COLPF3.
+  lines.push(`LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR = $${(LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET + 16).toString(16).toUpperCase()}`);
   lines.push(`LEVEL_PAYLOAD_BOSS_DEF = ` +
     `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.bossDef).toString(16).toUpperCase()}`);
+  lines.push(`LEVEL_PAYLOAD_LOOK_HIGHLIGHT = ` +
+    `$${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.look).toString(16).toUpperCase()}`);
+  lines.push(`LEVEL_PAYLOAD_LOOK_STAR_STEP = ` +
+    `$${(LEVEL_PAYLOAD_ADDRESS + LEVEL_LOOK_STAR_STEP_OFFSET).toString(16).toUpperCase()}`);
+  lines.push(`LEVEL_LOOK_DEFAULT_HIGHLIGHT = $${LEVEL_LOOK_DEFAULT_HIGHLIGHT.toString(16).toUpperCase()}`);
   lines.push(`BOSS_DEF_LASER_DAMAGE = ${BOSS_DEF_LASER_DAMAGE_OFFSET}`);
   lines.push(`BOSS_DEF_LASER_WARNING = ${BOSS_DEF_LASER_WARNING_OFFSET}`);
   lines.push(`BOSS_DEF_LASER_RELOAD = ${BOSS_DEF_LASER_RELOAD_OFFSET}`);

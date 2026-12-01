@@ -187,11 +187,17 @@ test("linked dock: renderer and hull contact agree across seams on 288, 480 and 
         const original = m.slice(output, output + 40);
         call(m, main("draw_hull_row"));
         if (inside) {
-          assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+          assert.equal(m[output + 2], main("CAPITAL_HULL_ALLIED_ENGINE_CODE") /* VS65-145: the lit bay wall */);
           assert.ok(m.slice(output + 3, output + 9).every(byte => byte === 0));
           assert.deepEqual(m.slice(output + 31, output + 40), original.slice(31), "hostile cells preserved");
         } else {
-          assert.deepEqual(m.slice(output, output + 9), original.slice(0, 9));
+          // VS65-148 (critic 147 F2): the rows just outside the bay are its
+          // lit lintel and sill. Plain allied surfaces (59-65) in cells 2-8
+          // take the service stripe; space, turret and effect cells do not.
+          const lip = coordinate === start - 1 || coordinate === end;
+          const engine = main("CAPITAL_HULL_ALLIED_ENGINE_CODE");
+          assert.deepEqual([...m.slice(output, output + 9)], [...original.slice(0, 9)].map((code, cell) =>
+            lip && cell >= 2 && code >= 59 && code <= 65 ? engine : code));
         }
         m[main("HULL_DRAW_ROW_LO")] = coordinate & 255;
         m[main("HULL_DRAW_ROW_HI")] = coordinate >> 8;
@@ -289,7 +295,7 @@ test("a cached dock row survives capsule publication and erase", async () => {
   call(m, main("prepare_next_hull_row"));
   const prepared = main("PREPARED_HULL_ROW");
   const divider = main("GAMEPLAY_DIVIDER_SCREEN");
-  assert.equal(m[prepared + 2], main("CAPITAL_HULL_ALLIED_PROW_EDGE_CODE"));
+  assert.equal(m[prepared + 2], main("CAPITAL_HULL_ALLIED_ENGINE_CODE") /* VS65-145: the lit bay wall */);
   m[main("PLAYFIELD_ROW_LO")] = m[prepared + 43];
   call(m, main("commit_prepared_hull_row"));
   const dockRow = m.slice(divider, divider + 40);

@@ -28,7 +28,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { label, nmi, readBuild, root, runBossEntry, word } from "./boss-harness.mjs";
+import { label, manifest, nmi, readBuild, root, runBossEntry, word } from "./boss-harness.mjs";
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const source = (file) => fs.readFileSync(path.join(root, "src", ...file.split("/")), "utf8");
@@ -39,25 +39,25 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // Identical at main 343d55e (2026-10-09) and e660d0b (2026-10-16), MEASURED by
 // building both.
 const ART = Object.freeze({
-  "enemy-roster.inc": "98feca26ed79abc7808423ef9ee555e69772e9d4a674a2dc341379a8da43fa40",
-  "capital-hulls.inc": "ccdea30b8561a3cc96eabbe7534f3d67eaccea9670720ba80a459b4b2c1a9b04",
-  "entity-effects.inc": "4b67a8524d304e93e92523a74b66e9f6493ed6dff16c94e762fc6fed5082b008",
+  "enemy-roster.inc": "ab0c01e3b21489e807756ed23b7fe0cd117ec7d8445386031d61aab15d45c3fa", // VS65-113 (owner 2026-11-26, finer Heavy detail): the Bomber body row only (was 98feca26).
+  "capital-hulls.inc": "a37fd98dc2c69fb6850275b133ab6d64739fac6a84fe6a51c3c397045a6b0ddb", // VS65-58: larger warning spans and closer engine phase luminances.
+  "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "51172664ef75813b5b9ac19b792c1405c12cae4d103db22f98155448eb839386",
+  "fighter-weapons.inc": "23466d6eceeb3ae9af7b214db61f927f42c43d9a1a62f44e25818a944c050528", // VS65-83: three redrawn player death phases and a narrower white core.
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
-  "frontend-h31.inc": "1d2af4e7c4be78da0e3abcb4ee3c2e26708e28f73d1589c5acf05769fa4d8870",
-  "loader-screen.inc": "718cd7bc49b6c21ad66e8d598e7a8d2eee6ba90d385476afd099d7dfc4e27f42",
+  "frontend-h31.inc": "302722f628ac7c816d5263580fb7f4847e6e10313bf19d4c88c9b0c3e7cb4ae3", // VS65-121 (owner request, critic round 6): 4x2 menu emblem, four-line rules, thicker hint slash
+  "loader-screen.inc": "33d4b84377685b500bf3637fadcc592e20a7f867b21bf51c4bebaeab3f67e2ba", // VS65-122: menu-face logo, plated bow, shaded hull, star, footer glyphs and $DC.
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",
   "hull-style-R1.bin": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3",
   "hull-style-R2.bin": "5d27060aa1fe04b4a844bad858957336dc48e152b52cc5d00693a8967b791f0e",
   "hull-style-R3.bin": "6ecd32d2e5812b8efd0235d3133dc261687a2c0b02535941f9359a808531408a",
   "hull-style-R4.bin": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1",
-  "level-hull-block.bin": "e9e39ec1e358a8b8841d7a700821a4dd4dad9d2ce1f550e8e697500dfd8e2674",
-  "level-payload.bin": "aa05fce12e6d89bd97ce021abd61820d0de0ffc4814b125d54acae30d1dea015", // Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625.
-  "level-summary-art-1.bin": "0367e8a39d120c8d3fff028b650568c01813c92a886445339aadc69523ce9c51",
-  "boot-splash.bin": "d0b287a7b11d3eb27841a4a0cc388f553d6dfc47876d2d6607f3e27f2a16ec83",
+  "level-hull-block.bin": "1980bf5f2476dc4994dfa03bd62da7fbd1b339ca2aa99d12d2ed68a1a804f3aa", // VS65-132 (owner palette table 2026-11-26): level 1's allied steel $88 -> $86, byte 2 only (was e9e39ec1).
+  "level-payload.bin": "0fe2396c535c69f4e8a6e075060215fc0def6a5c5e7ffe9e3ddf3d3b12205078", // VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
+  "level-summary-art-1.bin": "238d7b9ae9cb97209c785e9583063a6b1706dd269a282eadc4b638fd937be859", // VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
+  "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
 
 for (const [file, digest] of Object.entries(ART)) {
@@ -69,6 +69,17 @@ for (const [file, digest] of Object.entries(ART)) {
       assert.equal(bytes[0x2c], 0x20);
       assert.equal(bytes.readUInt16LE(0x2d), label("main", "wait_frame_start"));
       bytes.writeUInt16LE(0x2734, 0x2d); // frozen baseline's call target
+    }
+    if (file === "level-summary-art-1.bin") {
+      // VS65-157 (owner decision 2026-11-30): the region run's loader rides
+      // in the run's tail, past the art layout (offset 744 of 896). The art
+      // bytes are the pin; the tail must be the loader, then reads as the
+      // zeros the pinned run held there.
+      const tail = manifest.regionRuns.loader.artTailOffset;
+      assert.equal(tail, 744);
+      assert.deepEqual([...bytes.subarray(tail, tail + 5)], [0xa9, 0x00, 0x8d, 0x04, 0x0c],
+        "the art run's tail is not the region run's loader");
+      bytes.fill(0, tail);
     }
     assert.equal(sha256(bytes), digest, `build/${file} changed: ${REPIN}`);
   });
@@ -128,9 +139,9 @@ test("the gameplay DLI's instructions are the pinned ones (comments aside)", () 
     // list's first byte (the lists' header is shared; it was byte three).
     "inc PHYSICAL_PAL_FRAME_ID", "lda PLAYFIELD_ACTIVE_DLIST_LO", "clc", "adc #$00", "sta DLISTL",
     "gameplay_dli_sync_gameplay = *", "sta WSYNC",
-    "lda #>CHARSET", "sta CHBASE", "lda #GAMEPLAY_COLPF0", "sta COLPF0",
+    "lda #>CHARSET", "sta CHBASE", "gameplay_dli_colpf0_load = *", "lda #GAMEPLAY_COLPF0", "sta COLPF0",
     "gameplay_dli_allied_colpf1_load = *", "lda #GAMEPLAY_COLPF1", "sta COLPF1",
-    "lda #GAMEPLAY_COLPF2", "sta COLPF2", "lda #GAMEPLAY_COLPF3", "sta COLPF3",
+    "lda #GAMEPLAY_COLPF2", "sta COLPF2", "gameplay_dli_colpf3_load = *", "lda #GAMEPLAY_COLPF3", "sta COLPF3", // VS65-53: critic row 9 (owner 2026-11-22), the region hue's operand label
     "inc gameplay_dli_phase", "pla", "profile_gameplay_dli_end = *", "rti", ".byte $EA",
     "gameplay_dli_sync_hud = *", "lda #$00", "sta WSYNC",
     "gameplay_dli_hud = *", "lda #>HUD_CHARSET", "sta CHBASE", "lda #HUD_COLPF1", "sta COLPF1",
@@ -182,6 +193,7 @@ test("the boss link's colour, charset and DLI-vector stores: only the pinned rou
     "boss_install COLPF3": 1, "boss_install VDSLST": 1,
     "boss_pal_dli COLPF1": 1, "boss_pal_dli COLPF3": 1, "boss_pal_frame VDSLST": 1, "boss_pal_landed VDSLST": 1,
     "laser_publish COLPM1": 1, "laser_publish COLPM2": 1,
+    "gravity_render PRIOR": 1,
   }, "a new colour, charset or DLI-vector store in the boss link: show it stays in the band, then re-pin");
 });
 
@@ -191,7 +203,8 @@ const boss = (name) => label("boss", name);
 
 for (let r = 0; r < 4; r += 1) {
   test(`region ${r + 1}'s route: the band's end puts back the gameplay charset and palette, and hands VDSLST back to boss_dli`, () => {
-    const run = runBossEntry({ prepare: (m) => { m[0xa603] = ROUTE_LEVEL[r]; } });
+    const level = ROUTE_LEVEL[r];
+    const run = runBossEntry({ prepare: (m) => { m[0xa603] = level; } });
     assert.equal(run.end, "main_loop");
     const m = run.memory;
     const gameplay = {
@@ -199,7 +212,8 @@ for (let r = 0; r < 4; r += 1) {
       COLPF0: label("main", "GAMEPLAY_COLPF0"),
       COLPF1: m[label("main", "gameplay_dli_allied_colpf1_load") + 1], // the level's allied steel
       COLPF2: label("main", "GAMEPLAY_COLPF2"),
-      COLPF3: label("main", "GAMEPLAY_COLPF3"),
+      COLPF3: manifest.campaign.levels[level - 1].boss === "citadel"
+        ? 0x6a : label("main", "GAMEPLAY_COLPF3"), // VS65-72 ring palette
     };
     for (let frame = 0; frame < 2; frame += 1) {
       m[label("main", "loader_dli_phase")] = 0;

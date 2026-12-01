@@ -31,9 +31,18 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
 
-Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w
-przeciwnika zabiera cały kadłub, chyba że działa tarcza (Shield) albo jeszcze
-migasz po odrodzeniu.
+Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
+przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
+ROOKIE / PILOT / ACE. Ani jedno, ani drugie nie szkodzi, gdy działa tarcza
+(Shield) albo jeszcze migasz po odrodzeniu.
+
+**Kolory regionów.** Każdy przeciwnik oprócz Bombera nosi kolor swojego
+regionu: różowoczerwony na poziomach 1–3 (region Breakera), fioletowy na 4–6
+(Cytadela), morski na 7–9 (Kręgosłup) i oliwkowy na 10–12 (Bastion). Dotyczy
+to Raiderów, kolorowych części lekkich myśliwców i wrogiego kadłuba okrętu
+liniowego; kształty oraz białe i stalowe detale są takie, jak opisano niżej.
+Obrazy na tej stronie pochodzą sprzed kolorów regionów, w dawnej ciemnej
+czerwieni.
 
 ---
 
@@ -46,7 +55,7 @@ migasz po odrodzeniu.
 Podstawowy wrogi myśliwiec, latający parą.
 
 Na poziomie 2 pojawia się też opancerzona odmiana: szersze skrzydła osłonięte
-płytami, fioletowy kolor kadłuba, 2 /2 /3 trafienia do zniszczenia,
+płytami, kolor regionu, 2 /2 /3 trafienia do zniszczenia,
 zaplanowany postój strzelecki i unik w bok po trafieniu, które przeżyje.
 Szturmowe Raidery zachowują dawną sylwetkę i giną od jednego trafienia.
 Obie odmiany mają tę samą broń, punktację i sposób rysowania.
@@ -114,7 +123,7 @@ Mały myśliwiec eskorty.
 - **Ruch:** jako eskorta trzyma się na środku nad swoim Raiderem i podąża za
   nim. Jeśli jego Raider zostanie zniszczony albo gdy leci w kolumnie roju,
   opada prosto w dół i opuszcza ekran.
-- **Zderzenie:** zabiera cały kadłub.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT / ACE.
 - **Gdzie:** eskortuje pary Raiderów w pierwszym sektorze poziomu 1 i leci w
   dwóch kolumnach po trzy w roju po przelocie korytarzem.
 - **Co daje:** nic. Lekkie myśliwce nigdy nie liczą się do kapsuły.
@@ -126,8 +135,8 @@ Mały myśliwiec eskorty.
 Najszybsza rzecz na ekranie i jedyny przeciwnik, który lata w górę. Nie
 taranuje Cię: zawisa nad Tobą i strzela w dół.
 
-- **Trafień do zniszczenia:** 3. Gdy przeżyje trafienie, jego czerwone
-  gondole na chwilę błyskają.
+- **Trafień do zniszczenia:** 3. Gdy przeżyje trafienie, jego gondole
+  na chwilę błyskają.
 - **Punkty:** 15.
 - **Broń:** cienki strzał laserowy, prosto w dół i tylko wtedy, gdy jest w
   Twojej kolumnie. Między strzałami czeka 40 / 31 / 20 klatek, co daje jeden,
@@ -144,7 +153,7 @@ taranuje Cię: zawisa nad Tobą i strzela w dół.
   - W niektórych falach wznosi się tylko pod górną krawędź ekranu, zawisa tam
     i nurkuje z powrotem na kolejne podejście. Na poziomie 1 robi to dwa razy,
     zanim odleci.
-- **Zderzenie:** zabiera cały kadłub.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT / ACE.
 - **Gdzie:** trzy w roju po przelocie korytarzem, ustawiające się jeden nad
   drugim co dwa rzędy. Jeden leci z następną parą Raiderów. Podczas walki z
   bossem są [eskortą bossa](#eskorta-bossa).
@@ -166,7 +175,7 @@ broń i punktację archetypu.
 
 W kampanii poziom 2 wysyła huntery (dwa trafienia), escorty i lancery (trzy
 trafienia), a poziom 3 dodaje dwa nowe wyglądy: split-wing, czyli Wingman w
-kształcie czerwonego V rozciętego pośrodku, oraz needle, czyli Interceptor w
+kształcie litery V rozciętej pośrodku, oraz needle, czyli Interceptor w
 kształcie wąskiej strzałki ze stalowymi statecznikami (dwa trafienia); jego
 lancery wytrzymują cztery. Na obu poziomach fale rozchodzą się wachlarzem,
 przecinają i wznoszą, a na ekranie są najwyżej trzy lekkie maszyny naraz.
@@ -183,7 +192,7 @@ strzelają i odlatują w górę. Jeszcze inne schodzą kwadratowymi zakosami,
 robią boczne zrywy albo nurkują i odbijają w poprzek ekranu. Na ekranie nadal
 są najwyżej trzy lekkie maszyny naraz. Niektóre grupy strzelają razem, salwą.
 Pociski mają oznaczenia podwójnego bełtu i zygzaka. Na poziomach 5 i 6
-opancerzony Raider wygląda jak ciemnofioletowa twierdza.
+opancerzony Raider wygląda jak twierdza.
 
 Poziomy 7–9, czyli region Kręgosłupa, mają oznaczenia z kolcami i żebrami.
 Thorn to Wingman najeżony kolcami ze wszystkich stron. Rib to kolumna białych
@@ -195,7 +204,7 @@ zawisają i strzelają, a potem nurkują, robią płaski zryw w bok i nurkują
 z powrotem w poprzek ekranu albo odskakują w bok i strzelając, wracają powoli.
 Grupy wlatują z lewej, ze środka i z prawej. Na ekranie nadal są najwyżej trzy
 lekkie maszyny naraz. Pociski mają oznaczenia jodełki i kręgów. Opancerzony
-Raider ma szkarłatny, żebrowany grzbiet.
+Raider ma żebrowany grzbiet.
 
 Poziomy 10–12, czyli region Bastionu, mają ciężkie oznaczenia z szerokimi
 barkami. Trident ma trzy zęby z białymi końcami. Visor to blok z białą
@@ -207,34 +216,34 @@ strzelając, i rozwidlają się na boki, nurkują w poprzek i wracają w górę
 spinką, zawisają i strzelają jak tłoki albo zataczają łuk i wracają górą.
 Całe linie przemiatają pole od skrajnej lewej albo prawej strony. Na ekranie
 nadal są najwyżej trzy lekkie maszyny naraz. Pociski mają oznaczenia
-podwójnego pocisku i podwójnej szyny. Opancerzony Raider to jaskrawoczerwona
-wieża z blankami.
+podwójnego pocisku i podwójnej szyny. Opancerzony Raider to wieża z
+blankami.
 
 ### Wingman: flight-lead
 
 <img src="media/enemies/wingman-flight-lead.png" width="360" alt="Wingman flight-lead: czerwone V z białymi końcami skrzydeł i białym nosem">
 
-Czerwone V z białymi końcami skrzydeł i białym nosem. Prowadzi rój po
+V z białymi końcami skrzydeł i białym nosem. Prowadzi rój po
 przelocie korytarzem na poziomie 1: nosi je pierwsza kolumna trzech Wingmanów.
 
 ### Wingman: escort <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 <img src="media/enemies/wingman-escort.png" width="360" alt="Wingman escort: czerwone V ze stalową wewnętrzną krawędzią">
 
-Czerwone V ze stalową wewnętrzną krawędzią. Eskortuje Bombery na poziomie 2.
+V ze stalową wewnętrzną krawędzią. Eskortuje Bombery na poziomie 2.
 
 ### Interceptor: hunter <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 <img src="media/enemies/interceptor-hunter.png" width="360" alt="Interceptor hunter: czerwone ramiona, białe gondole wirników i stalowa piasta">
 
-Interceptor w innych barwach: czerwone ramiona, białe gondole wirników,
+Interceptor w innych barwach: ramiona w kolorze regionu, białe gondole wirników,
 stalowa piasta. Lata w rojach poziomu 2.
 
 ### Interceptor: lancer <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 <img src="media/enemies/interceptor-lancer.png" width="360" alt="Interceptor lancer: grot w kształcie latawca z czerwonym obrysem, stalowym kadłubem i białym rdzeniem">
 
-Inny kształt: grot w kształcie latawca, czerwony obrys, stalowy kadłub, biały
+Inny kształt: grot w kształcie latawca, obrys w kolorze regionu, stalowy kadłub, biały
 rdzeń. Lata w rojach poziomu 2.
 
 <img src="media/enemies/swarm.gif" width="640" alt="Siedem sekund roju na poziomie 1: kolumna Wingmanów flight-lead, potem trzy Interceptory ustawiające się nad myśliwcem i zawracające pod górną krawędź ekranu">
@@ -251,7 +260,8 @@ flight-lead, potem trzy Interceptory, które ustawiają się nad Tobą i zawraca
 <img src="media/enemies/capital.png" width="640" alt="Przelot korytarzem: niebieski sojuszniczy kadłub po lewej, fioletowy wrogi kadłub z wieżyczką po prawej, myśliwiec między nimi">
 
 Dwa okręty liniowe walczą ze sobą, a Ty lecisz korytarzem między nimi.
-Niebieski po lewej jest Twój, fioletowy po prawej należy do wroga.
+Niebieski po lewej jest Twój, ten po prawej, w kolorze regionu, należy do
+wroga.
 
 - **Żadnego nie da się zniszczyć**, ich wieżyczek też nie. Omijaj je.
 - **Oba strzelają salwami `BROADSIDE` i oba Cię trafiają.** Ogień Twojej

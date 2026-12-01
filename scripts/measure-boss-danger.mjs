@@ -36,8 +36,8 @@ import { fileURLToPath } from "node:url";
 import { readTraceCsv } from "./measure-boss-fight.mjs";
 import {bossDefeat, readBossTransitions} from "./boss-trace-completion.mjs";
 
-const PLAIN_MAIN = [3834, 4612, 5964];
-const AIM_MAIN = [1847, 2231, 2663];
+export const PLAIN_MAIN = [3834, 4612, 5964];
+export const AIM_MAIN = [1847, 2231, 2663];
 const INTERCEPTOR = 24;
 const LIGHT_WIDTH = 8;
 const LIGHT_HEIGHT = 8;

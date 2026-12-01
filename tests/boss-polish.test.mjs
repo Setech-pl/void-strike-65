@@ -37,7 +37,9 @@ const main = (name) => label("main", name);
 const HUD = 0x4000;
 // 35499ba / owner §BL: M6 HUD places HULL at columns 4–7.
 const HULL_CELLS = [4, 5, 6, 7];
-const HULL_THRESHOLDS = [3, 5, 8, 10];      // src/main.s hud_hull_segment_thresholds
+// VS65-124 (critic round 6 #9): the first quarter's threshold 3 -> 1, so the
+// last plate stays while any hull is left (1-2 units no longer read as empty).
+const HULL_THRESHOLDS = [1, 5, 8, 10];      // src/main.s hud_hull_segment_thresholds
 const CH_SPACE = 0, CH_HULL_FULL = 5;
 const hull = (memory) => HULL_CELLS.map((cell) => memory[HUD + cell]);
 const expectedHull = (units) => HULL_THRESHOLDS.map((threshold) => (units >= threshold ? CH_HULL_FULL : CH_SPACE));
@@ -56,7 +58,7 @@ test("HULL: the respawn's full hull shows four plates again", () => {
   const memory = bossGateMemory();
   memory[HEALTH] = 2;
   call(memory, main("update_hud_status"));
-  assert.deepEqual(hull(memory), [CH_SPACE, CH_SPACE, CH_SPACE, CH_SPACE]);
+  assert.deepEqual(hull(memory), [CH_HULL_FULL, CH_SPACE, CH_SPACE, CH_SPACE]); // VS65-124: the last plate stays
   call(memory, main("respawn_player"));
   assert.deepEqual(hull(memory), expectedHull(10), "the respawn's HUD");
 });

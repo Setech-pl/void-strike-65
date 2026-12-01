@@ -34,7 +34,7 @@ what follows is not in v0.3.0.
 - Press SPACE in the main menu for a short flight demo. Any key, joystick movement, or FIRE returns to the menu. Use a fresh FIRE press on START GAME to play.
 
 - The VOID LANCE, a heavy shot for boss fights ([below](#the-void-lance)).
-- The mint rescue-cross capsule, giving one extra life ([below](#upgrades)).
+- The magenta rescue-cross capsule, giving one extra life ([below](#upgrades)).
 
 **Coming with the campaign**
 
@@ -66,11 +66,12 @@ purpose. Both hurt the same.
 Large detached ship fragments block the corridor in both faction colours. Fly
 around them, weaving between alternating left and right fragments. Short
 capital runs begin with a side fragment; longer runs begin with one in the
-centre. Contact removes 20% HULL and pushes you to the nearer side. Your
+centre. Contact removes 20% HULL (10% on ROOKIE) and pushes you to the nearer side. Your
 shots end when they enter a fragment or either capital hull. Turrets work from
 either hull.
 
-In level 1, look for the recessed repair bay on the allied hull at the left.
+In levels 1, 2, 5, 8 and 11, look for the recessed repair bay on the allied hull at the left:
+lit service stripes run along its back wall and frame its mouth above and below.
 Fly your whole fighter into the recess and back out into the corridor while
 it is alongside you. The first complete pass restores 20% HULL, up to full.
 
@@ -79,6 +80,9 @@ to return smoothly to normal speed. Turrets give a longer warning while you are
 near the bottom. Losing a life or leaving the capital immediately restores
 full speed; releasing DOWN while alive ramps back smoothly. Pickup capsules
 slow with the braked world.
+
+The ship's twin exhaust shows what the stick does: a small flicker when you
+coast, a wider flame while you hold UP, and none while you hold DOWN.
 
 **Boss.** At the end of every level: a structure of repeating modules with guns
 and weak points.
@@ -98,16 +102,22 @@ fragments instead. Pickup capsules can appear in open space and capital runs.
 
 ## The ship
 
-Your fighter has 100 hull points. The HULL bar shows 100%, 75%, 50% and 25%.
+Your fighter has 100 hull points. The HULL bar shows 100%, 75%, 50% and 25%;
+its last plate stays until the hull is gone.
 
 Hull is the same on every difficulty, and so is most of what hits it: an
 enemy shot costs a tenth of your hull on every difficulty. What changes is what
-debris and a boss's laser cost — not how much you can take.
+debris, a light fighter, capital fire and a boss's laser cost — not how much
+you can take.
 
 You start with three lives, and earn one more after completing levels 3, 5, 7,
 9 and 11 — five extra, **eight in all** across the campaign.
+The bottom HUD shows them at its left end as a small ship and a digit.
 
-Colliding with an enemy kills you. Survival is about not being hit.
+Colliding with a heavy fighter (Raider, Bomber) kills you. Brushing a light
+fighter (Wingman, Interceptor) costs three, five or seven tenths of your hull
+on ROOKIE, PILOT or ACE and destroys a Wingman. Survival is about not being
+hit.
 
 ## Difficulty
 
@@ -118,7 +128,9 @@ Colliding with an enemy kills you. Survival is about not being hit.
 | ACE | People who know the patterns |
 
 Difficulty changes how often enemies fire, how fast the world scrolls, what a
-collision with debris costs (two, five or seven tenths of your hull), and the
+collision with debris costs (two, five or seven tenths of your hull), what a
+light fighter's touch costs (three, five or seven tenths), what capital-ship
+fire and fragments cost (one tenth on ROOKIE, two on PILOT and ACE), and the
 bosses: how many hits their modules take (0.75×, 1×, 1.25×) and how hard
 their lasers hit. It does not change the damage you do: every hit of yours
 counts the same. Armoured Raiders and Bombers take one extra hit on ACE;
@@ -133,6 +145,16 @@ The game remembers the furthest level you reached and lets you start there.
 This is held in memory until the machine is switched off. It is not written to
 disk. The same is true of the score table.
 
+The HUD shows your five-digit campaign score. It stops at **99,999**.
+The level summary shows the points credited on that level, up to the
+campaign limit. Your best credited score for each level is saved to disk.
+
+The summary also grades the level S, A, B or C. Each of three scores earns
+up to two tier points: accuracy (25% and 50%), the boss fight's time (each
+level has its own two limits) and lives lost (one, none). Six points make an
+S, four or five an A, two or three a B. Every tier point adds 99 to the
+bonus.
+
 ## Enemies
 
 | Enemy | Class | Behaviour | Score |
@@ -142,7 +164,7 @@ disk. The same is true of the score table.
 | Bomber | Heavy | Catamaran silhouette; sweeps its lane, stops, aims, looses torpedoes; 4/4/5 hits on ROOKIE/PILOT/ACE | 50 |
 | Wingman | Light | Flies in formation | 5 |
 | Interceptor | Light | Dives to a firing position above you, follows your column, fires its laser straight down when it is over you, backs off if you close in. In some waves it then climbs to the top of the screen, holds there and dives back for another pass (in level 1, twice) before it climbs away. Takes three hits | 15 |
-| Boss | — | End of every level | each module 20-99; 2,000 for defeating it |
+| Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
 runs on alternate frames. Some formations use the armoured profile: they
@@ -164,6 +186,8 @@ Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
 The colour of the stars changes between sectors too; it only marks where you are.
+The near stars also speed up within each group of three levels: the first level
+of a group scrolls them slowest, the third fastest.
 
 **Heavy waves block the sector handoff.** A sector waits for its active Heavy
 formation to clear before moving on. Raiders and Bombers cross the playfield
@@ -196,14 +220,14 @@ carries is in its shape, not its colour.
 
 - **Rapid Fire** fires faster and deals an extra point of damage per hit to armoured Raiders and Bombers. It lasts 12 seconds.
 - **Spread Shot** fires a wide fan against evasive Light fighters. Its shots deal up to two damage to Lights outside boss fights. It lasts 12 seconds.
-- **Shield** absorbs one hit per frame, including a collision with a Heavy fighter. It lasts 6 seconds.
+- **Shield** absorbs one hit per frame, including a collision with a Heavy fighter. It lasts 6 seconds. While it is active your ship pulses white and light blue.
 
 The four HUD cells show the remaining charge. Collecting the same type refills
 it, and a different type replaces it. The timer freezes during pause and
 between levels. Surviving the level carries the remaining charge forward.
 Losing a life clears the booster.
 
-A **mint rescue cross** gives one extra life, up to **eight**, without changing
+A **magenta rescue cross** gives one extra life, up to **eight**, without changing
 an active booster. It appears only in open space: each ordinary capsule spawn
 has a one-in-four chance of becoming LIFE until one has appeared that level.
 If none has appeared, one arrives at the start of the last space sector.
@@ -212,7 +236,7 @@ LIFE is suppressed and ordinary capsules continue. The life count changes
 immediately in the bottom HUD when you collect it.
 
 After the first boss, level 2 opens with an asteroid run. Fly through the
-amber capsules for **25 points each**. You can skip a capsule and keep flying.
+gold diamond capsules for **25 points each**. You can skip a capsule and keep flying.
 Any weapon charge you carried into the sector works as usual.
 
 ## The boss
@@ -221,36 +245,44 @@ A boss is a structure of repeating modules. Its guns are borrowed from ordinary
 enemies. It also has a laser.
 
 The laser cannot be dodged once fired — but it announces itself. The gun heats
-with a rising tone for 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on ACE. That
-is the time to leave the line. Then the beam lights for one second: it costs
-half your hull on ROOKIE and all of it on PILOT and ACE.
+with a rising tone for at least 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on
+ACE (the Blockade Breaker warns for 1.7 s on PILOT), its line flickering white
+and gold. That is the time to leave the line. Then the solid violet beam lights
+for one second: it costs
+half your hull on ROOKIE and all of it on PILOT and ACE. It strikes once per
+firing: the moment it touches you, or, if another hit has just landed, as soon
+as that hit's half second of grace runs out.
 
-The boss of levels 1-3 carries two laser cannons, one left and one
+The bosses rotate level by level: the Blockade Breaker on levels 1, 5 and 9,
+the Void Citadel on 2, 6 and 10, the Siege Spine on 3, 7 and 11 and the
+Bastion on 4, 8 and 12.
+
+The Blockade Breaker carries two laser cannons, one left and one
 right of its centre. They take turns — never both at once — and when one is
 destroyed the other keeps firing alone. Its guns and cannons hang under an
 armoured spine that no shot breaks; the belt of armour plates below them must
-fall before the weapon above a plate can be hit. The Siege Spine of levels 7-9
-fires up to two lasers at once.
+fall before the weapon above a plate can be hit. The Siege Spine fires up to
+two lasers at once.
 
-The boss of levels 4-6, the Void Citadel, does not drift: it hangs still in
+The Void Citadel does not drift: it hangs still in
 the middle of the screen, the whole ship in view. It has a gravity well. While
 either of the two spires at its ends stands, your ship is pulled sideways
 towards the white column under its black core — the core pulses while it
 pulls. You are always faster than the pull, but you must keep steering
 against it. The column is no place to rest: the core fires its own laser
-straight down it (the column flickers as the shot warms up), and from level 5
+straight down it (the column flickers as the shot warms up), and from level 6
 the laser cannon left of the core fires too, so close that its beam meets the
 core's: there is no gap beside the core to shoot it from. Destroy both spires
 and the pull, the pulse and the column stop at once — then the core's lens and
 the core itself can be hit.
 
-The boss of levels 7-9, the Siege Spine, hides behind a force field — the
+The Siege Spine hides behind a force field — the
 shimmering line under its spine. Your shots stop there and do nothing. Each
 half of the field is fed by the generator sphere at its end of the ship: break
 a generator and its half of the field collapses. Its guns keep firing through
 the field the whole time.
 
-The last boss, the Bastion of levels 10-12, does not drift. At its centre is a
+The Bastion does not drift. At its centre is a
 round hangar with a yellow and red reactor core inside it; the escort fighters launch
 from the gate at its foot. Beside the hangar stand two laser cannons, each in
 an armoured bay: grey steel behind a barred shield that sits between the cannon
@@ -273,7 +305,7 @@ escort, and the core behind it is yours. The rails never cover the hangar.
 ### The VOID LANCE
 
 Every boss fight gives you one heavy shot: the VOID LANCE. Every boss's loading
-banner reminds you how to fire it: `VOID LANCE: HOLD FIRE+FORWARD`.
+banner reminds you how to fire it: `VOID LANCE - HOLD FIRE+FORWARD`.
 
 - **Ready.** 25 s into the fight (about 19 s on ROOKIE, 31 s on ACE) your ship
   turns green and a tone sounds. A mark under the boss shows where the lance
@@ -325,7 +357,7 @@ Remember which side you are on. And remember that the shell does not care.
 | Debris | 25 |
 | Bomber | 50 |
 | Boss module | 20-99 |
-| Boss defeated | 2,000, added on the level summary |
+| Boss defeated | 1,000 on levels 1-4, 2,000 on 5-8, 3,000 on 9-12, added on the level summary |
 
 Debris scores whether you shoot it or ram it.
 

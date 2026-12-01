@@ -232,7 +232,8 @@ test("assembled gameplay display list and DLI switch a dedicated ANTIC 2 HUD", (
     // RE-PINNED M6 stage 1b: the separator is the glyphs' first row.
     ["CH_HUD_HULL_FULL", [0x00, 0, 0, 0, 0x3c, 0x7e, 0xff, 0x7e]],
     ["CH_HUD_HULL_DAMAGED", [0, 0, 0, 0x3c, 0x42, 0x5a, 0x24, 0xff]],
-    ["CH_HUD_BOOSTER_FULL", [0xff, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30]],
+    // RE-PINNED VS65-124 (critic round 6 #8): a hollow 6x5 box, no longer a 2x7 bar.
+    ["CH_HUD_BOOSTER_FULL", [0xff, 0x00, 0x00, 0x7e, 0x42, 0x42, 0x42, 0x7e]],
   ]) {
     const code = graphics.constants.get(name);
     assert.deepEqual(
@@ -294,7 +295,7 @@ test("assembled ANTIC 2 HUD keeps independent live score, life, and hull fields"
     "HUD LIFE digit at screen offset 18 must remain live");
   assert.notEqual(statusBytes.indexOf(Buffer.from([0x9d, 0x04, 0x40])), -1,
     "HUD HULL plates must update only the indexed 25-28 field");
-  assert.match(source, /hud_ascii:\s*\.byte "L  H                         SCORE"/);
+  assert.match(source, /hud_ascii:\s*\.byte CH_HUD_LIVES_SHIP\+\$20, "  H                         SCORE"/);
   assert.doesNotMatch(source, /hud_ascii:[\s\S]*?\.byte [^\n]*\b(?:FUEL|ARM)\b/);
   assert.match(source,
     /update_hud_status:[\s\S]+lda PLAYER_LIVES[\s\S]+HUD_LIFE_DIGIT_OFFSET[\s\S]+lda BROAD_PLAYER_HEALTH/);
@@ -723,7 +724,7 @@ test("joystick, FIRE, projectile, enemy, and scoring routines remain connected",
   // reader's stat vector, which counts the kill and continues into
   // update_score_display (tests/level-summary.test.mjs proves the continuation).
   assert.match(source,
-    /add_archetype_score_tail:[\s\S]+adc ENEMY_PROFILE_SCORE_BCD[\s\S]+cld[\s\S]+jmp SECTOR_READER_STATS_KILL/);
+    /add_archetype_score_tail:[\s\S]+lda ENEMY_PROFILE_SCORE_BCD\s+jsr score_add_bcd_low\s+jmp SECTOR_READER_STATS_KILL/);
   assert.match(source,
     /update_player_death:[\s\S]+@game_over:[\s\S]+jsr insert_top_score/);
   assert.match(source,

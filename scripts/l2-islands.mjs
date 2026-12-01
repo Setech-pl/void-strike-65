@@ -78,6 +78,9 @@ export function writeCapitalFeatures(bytes, source, geometry, alliedSequence) {
       alliedSequence.subarray(first, last).some(tag => tag > 3)) {
    failDock('three plain allied combat modules must be clear of turrets');
   }
+  // VS65-148: dock_row probes the rows either side of the bay with an
+  // 8-bit row step, so neither bay edge may sit on a 256-row page.
+  if (first % 32 === 0 || last % 32 === 0) failDock('the bay must not start or end on a 256-row page');
   for (const { start, end, shift } of islandSpans(bytes, sector)) {
    // Reserve for the widest legal substitute on HARD. A fighter clearing
    // the dock lip sweeps HPOS 84 through 99.

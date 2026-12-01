@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readLabels, runBossEntry, Drive, cpuOver, runUntil, label, call, manifest, atrSector } from "./boss-harness.mjs";
+import { readLabels, runBossEntry, Drive, cpuOver, runUntil, label, call, nmi, manifest, atrSector } from "./boss-harness.mjs";
 import {makeAtr} from "../scripts/formats.mjs";
 const death = readLabels("boss-death.lbl");
 const D = n => { assert(death.has(n), n); return death.get(n); };
@@ -20,7 +20,7 @@ test("last weapon still freezes the fight clock and awards its summary bonus bef
   assert.equal(m[B("_boss_phase")],2);
   const clock=[m[B("_boss_clock_lo")],m[B("_boss_clock_hi")]];
   assert.deepEqual(clock,[100,0]);
-  assert.deepEqual([...m.slice(B("_boss_stats_bonus"),B("_boss_stats_bonus")+2)],[0,0x20]);
+  assert.deepEqual([...m.slice(B("_boss_stats_bonus"),B("_boss_stats_bonus")+2)],[0,0x10]); // RE-PINNED VS65-133: level 1's tier-1 bonus 1,000
   call(m,B("_boss_c_tick"));
   assert.equal(m[B("_boss_handoff")],1);
   assert.deepEqual([m[B("_boss_clock_lo")],m[B("_boss_clock_hi")]],clock);
@@ -147,6 +147,33 @@ test("crown LMS follows its two buffers and colours; all 175 ticks finish with n
 });
 
 
+test("death flash publishes the backdrop before display and clears it at the ring WSYNC", () => {
+  const {m} = deathFixture(1);
+  const colbk = 0xD01A, wsync = 0xD40A;
+  const writes = [];
+  const hooks = {write: (address, value) => {
+    if (address >= 0xD000 && address < 0xD800) writes.push([address, value]);
+  }};
+  for (const flash of [1, 0]) {
+    m[D("_death_flash")] = flash;
+    call(m, D("death_layout"));
+    call(m, D("death_publish"), {hooks});
+    // Publication covers the blank lines above the band before any DLI runs.
+    assert.deepEqual(writes.splice(0).filter(([address]) => address === colbk),
+      [[colbk, flash ? 0x0E : 0]]);
+
+    nmi(m, D("death_dli_top_entry"), {hooks});
+    // The top DLI keeps its palette timing and leaves the backdrop alone.
+    assert.deepEqual(writes.splice(0).filter(([address]) => address === colbk), []);
+
+    for (let row = 0; row < 8; row++) nmi(m, D("death_dli"), {hooks});
+    writes.length = 0;
+    nmi(m, D("death_dli"), {hooks});
+    // Clearing on the ring's first write after WSYNC avoids a mid-line edge.
+    assert.deepEqual(writes.splice(0).slice(0, 2), [[wsync, 9], [colbk, 0]]);
+  }
+});
+
 test("seeded motion reproduces a kill frame and varies with different kill timing", () => {
   const {m}=deathFixture(1);
   const profiles=[];
@@ -160,4 +187,31 @@ test("seeded motion reproduces a kill frame and varies with different kill timin
   }
   assert.deepEqual(profiles[0],profiles[4]);
   assert(new Set(profiles.slice(0,4).map(p=>p.join(","))).size>1);
+});
+
+test("breakup publishes two fixed 8×10 spark masks from the checked bootstrap", () => {
+  const {m} = deathFixture(1);
+  const boot = readLabels("boss-death-boot.lbl");
+  const sides = [
+    {mask: boot.get("death_spark_left"), plane: M("PLAYER1") + 0x20},
+    {mask: boot.get("death_spark_right"), plane: M("PLAYER2") + 0x20},
+  ];
+  assert.notDeepEqual(m.slice(sides[0].mask, sides[0].mask + 10),
+    m.slice(sides[1].mask, sides[1].mask + 10));
+  m[D("_death_fx")] = 1;
+  for (const frame of [80, 112, 148]) {
+    m[D("_death_frame")] = frame;
+    call(m, D("death_sparks"));
+    for (const {mask, plane} of sides) {
+      const shape = m.slice(mask, mask + 10);
+      assert.ok(shape.every(row => row !== 0));
+      assert.deepEqual(m.slice(plane, plane + 10), shape);
+      assert.deepEqual(m.slice(plane + 10, plane + 24), new Uint8Array(14));
+    }
+  }
+  m[D("_death_fx")] = 0;
+  call(m, D("death_sparks"));
+  for (const {plane} of sides) {
+    assert.deepEqual(m.slice(plane, plane + 24), new Uint8Array(24));
+  }
 });

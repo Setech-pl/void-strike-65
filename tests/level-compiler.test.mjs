@@ -38,14 +38,21 @@ import {
   LEVEL_GEOMETRY_OFFSET,
   LEVEL_IMAGE_SECTORS,
   LEVEL_PAYLOAD_ADDRESS,
+  LEVEL_LOOK_STAR_STEP_OFFSET,
   LEVEL_PAYLOAD_BYTES,
   LEVEL_PAYLOAD_OFFSET,
+  BOSS_DEF_GUN_MASK_OFFSET,
+  BOSS_DEF_LASER_RELOAD_OFFSET,
   LevelValidationError,
   MAX_SECTORS,
   MAX_WAVES,
+  PAYLOAD_BLOCK_BYTES,
+  PAYLOAD_OFFSET,
   SECTOR_ARRAY_OFFSET,
   WAVE_ARRAY_OFFSET,
   applyCampaignLevel,
+  BOSS_HP_SCALES,
+  campaignBossTier,
   compileLevel,
   compileLevelFile,
   defaultHullAsset,
@@ -96,6 +103,60 @@ function rejection(source) {
   }
   assert.fail("the compiler accepted a level it must reject");
 }
+
+test("level look encodes COLPF0 in the former boss definition tail", () => {
+  const original = compile(baseSource()).payload;
+  const white = compile(baseSource({ look: { highlight: 14 } })).payload;
+  assert.deepEqual(white, original);
+
+  const tinted = compile(baseSource({ look: { highlight: 156 } })).payload;
+  const expected = Buffer.from(original);
+  expected[213] = 156 ^ 14;
+  assert.equal(PAYLOAD_OFFSET.look, 213);
+  assert.deepEqual(tinted, expected);
+
+  const black = compile(baseSource({ look: { highlight: 0 } })).payload;
+  assert.equal(black[213], 14);
+  for (const look of [null, [], { highlight: null }, { highlight: -1 },
+    { highlight: 256 }, { highlight: 14.5 }, { highlights: 156 }]) {
+    assert.match(rejection(baseSource({ look })), /look/);
+  }
+});
+
+// VS65-125: the look block is boss_def's former tail. The boss reads only the
+// first 19 bytes (the last field is the gun mask's high byte) and the look block
+// runs to the end of the payload page. VS65-132 (owner palette table of
+// 2026-11-26): each campaign level's look[0] is its look.highlight XOR $0E,
+// with one former reserve byte used for the near-star parameter.
+test("level look block: boss_def keeps its 19 read bytes, each campaign look is its highlight", () => {
+  assert.equal(PAYLOAD_BLOCK_BYTES.bossDef, 19);
+  assert.equal(BOSS_DEF_GUN_MASK_OFFSET + 2, PAYLOAD_BLOCK_BYTES.bossDef);
+  assert.ok(BOSS_DEF_LASER_RELOAD_OFFSET + 6 <= BOSS_DEF_GUN_MASK_OFFSET);
+  assert.equal(PAYLOAD_OFFSET.bossDef + PAYLOAD_BLOCK_BYTES.bossDef, PAYLOAD_OFFSET.look);
+  assert.equal(PAYLOAD_OFFSET.look + PAYLOAD_BLOCK_BYTES.look, 256);
+  const payloadOffset = manifest.levelDef.payloadImageOffset;
+  for (let id = 1; id <= 12; id += 1) {
+    const image = read(`build/level-${id}.bin`);
+    const look = image.subarray(payloadOffset + PAYLOAD_OFFSET.look, payloadOffset + 256);
+    assert.equal(look.length, PAYLOAD_BLOCK_BYTES.look);
+    const source = JSON.parse(readText(`assets/levels/campaign-${String(id).padStart(2, "0")}.json`));
+    assert.equal(look[0], (source.look?.highlight ?? 0x0e) ^ 0x0e, `level ${id}'s look[0] is not its highlight`);
+    const starByte = LEVEL_LOOK_STAR_STEP_OFFSET - PAYLOAD_OFFSET.look;
+    assert.equal(look[starByte], 1 + (id - 1) % 3, `level ${id} near-star parameter`);
+    assert.ok(look.subarray(1).every((byte, index) => index + 1 === starByte || byte === 0),
+      `level ${id}'s other reserved look bytes are not zero`);
+  }
+});
+
+// VS65-132: look.steel is the level's allied steel; it is not stored in the
+// look block (the build stamps it into the hull block) and keeps hue 8.
+test("level look: steel is accepted at hue 8, leaves the look block alone and is refused at another hue", () => {
+  const plain = compile(baseSource()).payload;
+  const steeled = compile(baseSource({ look: { steel: 0x8a } })).payload;
+  assert.deepEqual(steeled, plain);
+  assert.match(rejection(baseSource({ look: { steel: 0x9a } })), /hue 8/);
+  assert.match(rejection(baseSource({ look: { steel: 256 } })), /look\.steel/);
+});
 
 test('M3-H encodes Raider kind in bit 5 and holds in existing motion bytes, without changing level-1 flags',()=>{
   const s=baseSource();const sector=s.sectors[0];
@@ -417,7 +478,9 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     // level 1 does not author are still zero.
     const payload = levelOneImage.subarray(LEVEL_PAYLOAD_OFFSET,
       LEVEL_PAYLOAD_OFFSET + LEVEL_PAYLOAD_BYTES);
-    assert.equal(Buffer.compare(payload, compiled.pages.payload), 0);
+    const expectedPayload = Buffer.from(compiled.pages.payload);
+    expectedPayload[LEVEL_LOOK_STAR_STEP_OFFSET] = 1;
+    assert.deepEqual(payload, expectedPayload, "only the level's near-star parameter is stamped after compilation");
     // RE-POINTED 2026-10-03 (M5a-S2, decision 28): the grade's ten bytes at
     // payload offset 184 are level data now; everything else beyond the look
     // is still zero.
@@ -438,18 +501,28 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     const pathBytes = 12 * new Set(compiled.waves.filter((wave) => wave.path !== undefined)
       .map((wave) => wave.motion)).size;
     assert.equal(pathBytes, 36, "level 1 authors three distinct paths");
-    const outside = Buffer.concat([payload.subarray(16, 48), payload.subarray(48 + pathBytes, 162),
-      payload.subarray(179,184), payload.subarray(213)]);
+    const reserved = Buffer.from(payload);
+    reserved[LEVEL_LOOK_STAR_STEP_OFFSET] = 0;
+    const outside = Buffer.concat([reserved.subarray(16, 48), payload.subarray(48 + pathBytes, 162),
+      reserved.subarray(179,184), reserved.subarray(213)]);
     assert.equal(Buffer.compare(outside, Buffer.alloc(outside.length)), 0,
       "Light look, paths, 17-B Heavy look, grade, boss bonus/HP/laser data; other reserved bytes stay zero");
-    assert.deepEqual([...payload.subarray(202, 205)], [40, 32, 25], "the laser's warning, EASY / MEDIUM / HARD");
-    assert.deepEqual([...payload.subarray(205, 211)], [300 & 0xff, 225, 150, 300 >> 8, 0, 0], "the laser's reload, low then high");
-    assert.deepEqual([...payload.subarray(199, 202)], [5, 10, 10], "the laser's damage, EASY / MEDIUM / HARD");
-    // 2026-11-19: level 1 meets its boss at tier 1 - x 3/4, x 1, x 5/4 times
-    // 60 %, in quarters: x 1/2, x 1/2, x 3/4 - and its outermost gun pair down.
-    assert.deepEqual([...payload.subarray(196, 199)], [0xfe, 0xfe, 0xff], "tier 1: x 1/2, x 1/2, x 3/4");
+    // RE-POINTED VS65-52 (M8 T3, owner answers of 2026-11-21): level 1's
+    // bossDef carries its own HP and laser tuning (campaign-01.json); the
+    // bytes are that data, the defaults where it gives none.
+    const campaign = loadCampaign();
+    const levelOneDef = loadLevelSource(path.join(rootDirectory, "assets", "levels", campaign.levels[0].source)).bossDef;
+    const per = (field, defaults) => ["easy", "medium", "hard"].map((d) => ({ ...defaults, ...(levelOneDef[field] ?? {}) })[d]);
+    const reload = per("laserReload", { easy: 300, medium: 225, hard: 150 });
+    assert.deepEqual([...payload.subarray(202, 205)], per("laserWarning", { easy: 40, medium: 32, hard: 25 }), "the laser's warning, EASY / MEDIUM / HARD");
+    assert.deepEqual([...payload.subarray(205, 211)], [...reload.map((r) => r & 0xff), ...reload.map((r) => r >> 8)], "the laser's reload, low then high");
+    assert.deepEqual([...payload.subarray(199, 202)], per("laserDamage", { easy: 5, medium: 10, hard: 10 }), "the laser's damage, EASY / MEDIUM / HARD");
+    // 2026-11-19: level 1 meets its boss at tier 1 - its hpScale times the
+    // tier's percentage, in quarters - and its outermost gun pair down.
+    const tier = campaignBossTier(campaign, campaign.levels[0], levelOneDef);
+    assert.deepEqual([...payload.subarray(196, 199)], ["easy", "medium", "hard"].map((d) => BOSS_HP_SCALES[tier.hpScale[d]] & 0xff), "tier 1's composed scale");
     assert.notEqual(payload[211] | payload[212], 0, "tier 1's gun mask");
-    assert.deepEqual([...payload.subarray(194, 196)], [0x00, 0x20], "level 1's boss bonus, 2,000 BCD");
+    assert.deepEqual([...payload.subarray(194, 196)], [0x00, 0x10], "level 1's boss bonus, 1,000 BCD (RE-PINNED VS65-133: by tier)");
     assert.ok(payload.subarray(184, 194).some((byte) => byte !== 0), "level 1 grades");
   });
 
@@ -516,6 +589,10 @@ test("the pages the plan marks unchanged are byte-identical to the image that sh
       shipped[index] = ((index * 7) + (shipped[3] * 0x1d) + 0x5a) & 0xff;
     }
   }
+  // VS65-132: the hull block's byte 2 is the level's allied steel, level data
+  // since hull-set v1 §13 (owner table of 2026-11-26: level 1 $86); the image
+  // it shipped in carried $88, which is put back here the same way.
+  shipped[manifest.capitalHulls.levelBlock.imageOffset + 2] = 0x88;
   const unchanged = Buffer.concat([
     shipped.subarray(0, 4), shipped.subarray(7, 1024)]);
   assert.equal(crypto.createHash("sha256").update(unchanged).digest("hex"),

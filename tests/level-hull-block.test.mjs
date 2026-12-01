@@ -92,10 +92,15 @@ test("the region mapping divides the campaign into four equal quarters", () => {
     "the style selector is build-time data, not a runtime table");
 });
 
-test("the allied steel is one level byte: $88 in the first half, $84 in the second", () => {
+// VS65-132 (owner palette table of 2026-11-26): a level's look.steel replaces
+// the halves' $88 / $84; a level without one keeps its half's steel.
+test("the allied steel is one level byte: the level's look.steel, else $88 / $84 by half", () => {
   const levels = campaignLength();
   for (const entry of manifest.capitalHulls.levelStyles) {
-    const expected = entry.level * 2 <= levels ? FIRST_HALF_COLPF1 : SECOND_HALF_COLPF1;
+    const source = JSON.parse(fs.readFileSync(path.join(rootDirectory, "assets", "levels",
+      `campaign-${String(entry.level).padStart(2, "0")}.json`), "utf8"));
+    const expected = source.look?.steel ??
+      (entry.level * 2 <= levels ? FIRST_HALF_COLPF1 : SECOND_HALF_COLPF1);
     assert.equal(entry.alliedColpf1, expected,
       `level ${entry.level} carries the wrong allied steel`);
   }
@@ -103,7 +108,7 @@ test("the allied steel is one level byte: $88 in the first half, $84 in the seco
   // smoke; the assembled constant is only the pre-publication value now.
   assert.match(mainSource, /GAMEPLAY_COLPF1 = \$88/);
   const inImage = levelImage[block.imageOffset + 2];
-  assert.equal(inImage, FIRST_HALF_COLPF1, "level 1 is in the first half");
+  assert.equal(inImage, manifest.capitalHulls.levelStyles[0].alliedColpf1, "level 1's steel is in its image");
 });
 
 // A draft glyph is four pixels of two bits per row; the enemy side is the

@@ -193,9 +193,9 @@ test("shared fighter explosion has six distinct expanding and fading native phas
   assert.equal(new Set(frames.map((frame) => frame.join(","))).size, 6);
   const occupied = frames.map((frame) => frame.reduce((sum, byte) =>
     sum + byte.toString(2).replaceAll("0", "").length, 0));
-  assert.deepEqual(occupied, [4, 18, 44, 22, 14, 7]);
-  assert.ok(occupied[0] < occupied[1] && occupied[1] < occupied[2]);
-  assert.ok(occupied[3] < occupied[2]);
+  assert.deepEqual(occupied, [24, 36, 28, 22, 14, 7]); // VS65-83: silhouette-scale opening, broad pulse, then a scattering rim.
+  assert.ok(occupied[0] < occupied[1] && occupied[1] > occupied[2]);
+  assert.ok(occupied[2] > occupied[3]);
   assert.ok(occupied[4] < occupied[3] && occupied[5] < occupied[4]);
 });
 
@@ -314,7 +314,7 @@ test("PlayerFighter glyphs and the assembled Interceptor glyph builder match aut
   assert.deepEqual([...memory.subarray(bank, bank + bankBytes)], [...interceptorBytes],
     "assembled builder matches the authored model");
   assert.deepEqual(weapons.hostileWeaponVisuals.map((rows) => [...rows]), [
-    [0x00, 0xa0, 0x50, 0x00, 0x00, 0xa0, 0x50, 0x00],
+    [0xa0, 0x50, 0x50, 0x00, 0xa0, 0x50, 0x50, 0x00], // VS65-50: each pulse a steel row over two white rows
     [0x20, 0x20, 0x20, 0x10, 0x10, 0x10, 0x10, 0x00],
     [0x20, 0x80, 0xa0, 0x50, 0x50, 0x50, 0x50, 0x00],
     [0x80, 0x20, 0xa0, 0x50, 0x50, 0x50, 0x50, 0x00],
@@ -363,15 +363,13 @@ test("PlayerFighter glyphs and the assembled Interceptor glyph builder match aut
 test("Player PairShot publishes all eight logical vertical phases without changing its 36-glyph ABI", () => {
   assert.equal(weapons.player_fighter.verticalPhases, 8);
   assert.equal(weapons.glyphs.player_fighter.length, 36);
-  for (const bank of [0, 18]) {
-    for (let phase = 0; phase < 8; phase += 1) {
-      const glyph = weapons.glyphs.player_fighter[bank + phase];
-      const occupiedRows = glyph.flatMap((value, row) => value === 0 ? [] : [row]);
-      assert.deepEqual(occupiedRows,
-        [phase, phase + 1, phase + 4, phase + 5].map((row) => row & 7).sort((a, b) => a - b));
+  // VS65-58: all published and reserved phases draw the same solid bolt.
+  for (let horizontal = 0; horizontal < 4; horizontal += 1) {
+    const expected = Array(8).fill(0xc0 >> (horizontal * 2));
+    for (let phase = 0; phase < 9; phase += 1) {
+      const glyph = weapons.glyphs.player_fighter[horizontal * 9 + phase];
+      assert.deepEqual(glyph, expected);
     }
-    assert.deepEqual(weapons.glyphs.player_fighter[bank + 8],
-      weapons.glyphs.player_fighter[bank], "reserved ninth glyph remains phase-zero compatible");
   }
   const renderer = source.slice(source.indexOf("render_fighter_projectile_overlays:"),
     source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));

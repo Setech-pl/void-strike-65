@@ -12,37 +12,57 @@
   "level": 1,
   "seed": 109,
   "stars": "white",
+  "look": {"highlight": 14, "steel": 134},
   "nebula": 0,
   "boss": 1,
   "pickupPolicy": 3,
   "summary": {
-    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan \u00a75.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, VS65-143 time tiers on the native summary clock: median and fastest round-2 reference times, with the faster limit one second below the median if the two times tie, 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan \u00a75.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
     "accuracyPercent": [
-      40,
-      70
+      25,
+      50
     ],
     "timeSeconds": [
-      90,
-      60
+      32,
+      22
     ],
     "livesLost": [
       1,
       0
     ],
-    "bonusPerTier": 0
+    "bonusPerTier": 99
   },
   "hull": {
     "length": 3,
     "turrets": 3
   },
   "payload": {
+    "heavyLook": {
+      "colour": "$3A",
+      "rows": [
+        "01111110",
+        "11100111",
+        "11111111",
+        "11011011",
+        "11111111",
+        "01111110",
+        "01111100",
+        "00111100",
+        "00111100",
+        "00011000",
+        "00011000",
+        "00011000",
+        "00011000",
+        "00000000"
+      ]
+    },
     "appearances": [
       {
         "name": "flight-lead",
         "rows": [
           "WR....RW",
           "RRR..RRR",
-          ".RRRRRR.",
+          ".RRSSRR.",
           "..RRRR..",
           "..RRRR..",
           "...RR...",
@@ -270,7 +290,7 @@
       "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
       "kind": "boss",
       "look": {
-        "stars": "yellow"
+        "stars": "steel"
       },
       "archetypes": [
         "interceptor"
@@ -286,13 +306,13 @@
     }
   ],
   "bossDef": {
-    "_": "M5b-S3 (plan \u00a75.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
-    "bonus": 2000,
+    "_": "M5b-S3 (plan \u00a75.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. VS65-133 (owner 2026-11-27): 1,000 / 2,000 / 3,000 by boss tier (levels 1-4 / 5-8 / 9-12).",
+    "bonus": 1000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
-      "easy": 0.75,
-      "medium": 1,
-      "hard": 1.25
+      "easy": 1,
+      "medium": 1.5,
+      "hard": 1.5
     },
     "laserDamage": {
       "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
@@ -302,15 +322,15 @@
     },
     "laserWarning": {
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
-      "easy": 40,
-      "medium": 32,
+      "easy": 85,
+      "medium": 85,
       "hard": 25
     },
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 300,
-      "medium": 225,
-      "hard": 150
+      "medium": 360,
+      "hard": 180
     }
   }
 }

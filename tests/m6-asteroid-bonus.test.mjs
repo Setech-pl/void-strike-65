@@ -108,10 +108,10 @@ test("score and LIFE publish distinct P3 shapes and their gameplay colours", () 
   };
 
   const scoreMask = publish();
-  assert.equal(m[0xd015], 0x28);
+  assert.equal(m[0xd015], 0x1c); // VS65-51: the score diamond's pickup gold (was rust $28)
   m[main("ENTITY_TYPE") + 1] = 3;
   const lifeMask = publish();
-  assert.equal(m[0xd015], 0xac);
+  assert.equal(m[0xd015], 0x4c); // VS65-145: LIFE magenta (was mint $AC, the player-shot hue)
   assert.deepEqual(lifeMask, [24, 24, 24, 24, 24, 126, 255, 255, 255, 255, 126, 24, 24, 24, 24, 24]);
   assert.notDeepEqual(scoreMask, lifeMask, "the asteroid reward must have its own silhouette");
   assert.deepEqual(scoreMask, [0, 24, 24, 60, 60, 126, 126, 255, 255, 126, 126, 60, 60, 24, 24, 0]);
@@ -172,7 +172,7 @@ test("checked asteroid pickups score once, expire and clear on death and sector 
   call(m, main("resume_gameplay"), { hooks, stopAt: [main("main_loop")] });
   assert.deepEqual([m[slot], m[type], m[x], m[y], m[cursor], m[row]], [2, 0x84, 124, 96, 3, 8]);
   call(m, label("kernel", "life_colour_vector"));
-  assert.equal(m[0xd015], 0x28);
+  assert.equal(m[0xd015], 0x1c);
   m[main("player_x")] = m[x];
   m[main("player_y")] = m[y] + 5;
   updateCapsule();

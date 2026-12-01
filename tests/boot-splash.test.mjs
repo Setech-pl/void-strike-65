@@ -254,20 +254,34 @@ test("sound and every splash colour fade without ever brightening, and land on f
       const series = writes.filter((entry) => entry.address === register &&
         entry.dli === fromDli && !entry.exit);
       assert.ok(series.length > 0, `no ${fromDli ? "DLI" : "main-loop"} writes to ${register}`);
-      // Each zone keeps its hue and never brightens.
-      const byHue = new Map();
+      // Each zone never brightens: luminance falls within a hue, and the hue
+      // itself is dropped for the fade's tail (VS65-122).
+      // Keyed by zone (the write's order within its frame), so two zones
+      // whose hue has been dropped are not compared with each other.
+      const byZone = new Map();
+      let zoneFrame = -1;
+      let zone = 0;
       for (const entry of series) {
-        const hue = entry.value & 0xf0;
-        const previous = byHue.get(hue);
-        if (previous !== undefined) {
-          assert.ok((entry.value & 0x0f) <= previous,
-            `luminance rose to ${entry.value & 0x0f} on frame ${entry.frame}`);
+        if (entry.frame !== zoneFrame) {
+          zoneFrame = entry.frame;
+          zone = 0;
         }
-        byHue.set(hue, entry.value & 0x0f);
+        const previous = byZone.get(zone);
+        if (previous !== undefined) {
+          assert.ok((entry.value & 0x0f) <= (previous & 0x0f),
+            `luminance rose to ${entry.value & 0x0f} on frame ${entry.frame}`);
+          assert.ok((entry.value & 0xf0) === (previous & 0xf0) ||
+            (entry.value & 0xf0) === 0,
+          `hue changed to ${entry.value & 0xf0} on frame ${entry.frame}`);
+        }
+        byZone.set(zone, entry.value);
+        zone += 1;
       }
       for (const entry of series.filter(({ frame }) => frame === splash.holdFrames)) {
-        assert.equal(entry.value & 0x0f, 0,
-          `frame 250 still shows luminance ${entry.value & 0x0f}`);
+        // VS65-122: black, not a luminance-0 hue (the bands were left as
+        // maroon and navy slabs).
+        assert.equal(entry.value, 0,
+          `frame 250 still shows colour ${entry.value}`);
       }
     }
   }

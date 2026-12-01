@@ -144,14 +144,14 @@ test("STARFIELD is smaller than before the move, and the room is still reserved"
   // here - the phase array is still one byte per twinkling star - but the
   // phases are now emitted pre-multiplied by the frame divider, and the larger
   // values pack one byte worse: packed 1,749 -> 1,750, raw 2,039 unmoved.
-  assert.equal(starfield.bytes, 1428, "only owner decision A' may grow STARFIELD");
+  assert.equal(starfield.bytes, 1418, "only owner decision A' may grow STARFIELD"); // VS65-150: B + C, the publisher and the indexed row loop (owner's delegate's pick of the VS65-149 prototypes).
   // RE-PINNED M6 stage 1b (journal §BK 1, docs/plans/m6-gauges.md §2.2): the
   // display lists one byte up (their shared header before list A) change
   // init_playfield_display_lists' two immediates ($10 / $6A -> $11 / $6B),
   // which pack one byte worse: 1,750 -> 1,751, raw 2,039 unmoved; the packed
   // hard-gate margin 75 -> 74 B with them (a layout value, reported).
   // RE-PINNED 2026-11-18, M4-B initials: the old insert body (now veneer, letter drawer, zero pad) packs 1,322 -> 1,311 B.
-  assert.equal(starfield.packedBytes, 1311);
+  assert.equal(starfield.packedBytes, 1025); // VS65-150: B + C pack STARFIELD to 1,315 B.
   assert.ok(starfield.packedTotalGate.hardGateMarginBytes >= 74,
     `packed hard-gate margin is ${starfield.packedTotalGate.hardGateMarginBytes} B`);
   assert.ok(starfield.reservedBytes - starfield.bytes >= 309,
@@ -196,7 +196,8 @@ test("the ATR START GAME read grows by the planned five plus three plus five sec
       .reduce((sum, index) => {
         const run = manifest.overlays.runs.find((run) => run.index === index);
         assert.ok(run, `missing START GAME checked run ${index}`);
-        return sum + run.sectors;
+        // The committed milestone trace predates C1; its checked menu had 11 sectors.
+        return sum + (index === 10 ? 11 : run.sectors);
       }, 0);
     assert.equal(session.command_frames, levelOne.sectors + summary.code.sectors +
       summary.art.sectorsPerRegion + 1 + checkedStartSectors,

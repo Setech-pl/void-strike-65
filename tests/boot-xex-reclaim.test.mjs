@@ -67,8 +67,8 @@ test("the initial block returns the entry's 14 bytes", () => {
     `initial block content is ${content} B`);
   // The transport STOP rule (no new boot sector) holds with room to spare.
   // L1 removes menu sources from boot; the checked run is read at menu entry.
-  assert.equal(manifest.transportCapacity.initialBootSectors, 101);
-  assert.equal(manifest.bootSectors, 101);
+  assert.equal(manifest.transportCapacity.initialBootSectors, 97);
+  assert.equal(manifest.bootSectors, 97);
 });
 
 test("the ATR entry is the one stage-2 entry and the $02 token has one writer", () => {

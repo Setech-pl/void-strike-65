@@ -148,7 +148,11 @@ prow_edge_codes:
 ; BROADSIDE init derives the right half into the otherwise-free glyph 127.
 integration_capital_shell_overlap:
 capital_shell_glyph_source:
-    .byte $00,$3E,$3E,$7F,$7F,$3E,$3E,$00
+    ; VS65-50 (critic round 0): white/steel only, never pixel value %11, so
+    ; neither hull's shell wears the player's mint COLPF2 (or COLPF3 red): a
+    ; steel body and tail ($AA/$2A: .SSS / SSSS) and, in the derived right
+    ; half, a white head ($54: WWW.). Was $3E/$7F, a mint body.
+    .byte $00,$2A,$AA,$AA,$AA,$AA,$2A,$00
 
 render_capital_shell_overlay:
 capital_shell_draw_begin:

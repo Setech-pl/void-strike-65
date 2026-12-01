@@ -12,24 +12,25 @@
   "level": 5,
   "seed": 151,
   "stars": "white",
+  "look": {"highlight": 126, "steel": 136},
   "nebula": 0,
   "boss": 1,
   "pickupPolicy": 3,
   "summary": {
-    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, VS65-143 time tiers on the native summary clock: median and fastest round-2 reference times, with the faster limit one second below the median if the two times tie, 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
     "accuracyPercent": [
-      40,
-      70
+      25,
+      50
     ],
     "timeSeconds": [
-      90,
-      60
+      41,
+      31
     ],
     "livesLost": [
       1,
       0
     ],
-    "bonusPerTier": 0
+    "bonusPerTier": 99
   },
   "hull": {
     "length": 3,
@@ -37,21 +38,21 @@
   },
   "payload": {
     "heavyLook": {
-      "colour": "$68",
+      "colour": "$6A",
       "rows": [
-        "10111101",
-        "11111111",
+        "00111100",
+        "01111110",
         "11111111",
         "11011011",
         "11111111",
-        "10111101",
         "11111111",
-        "11000011",
-        "11011011",
+        "11111111",
+        "10111101",
+        "11111110",
         "01111110",
         "00111100",
-        "00011000",
-        "00011000",
+        "00111100",
+        "00100100",
         "00000000"
       ]
     },
@@ -289,8 +290,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1056,
-      "_": "Breach: picket jinks into guard breach recoils with a volley (back-to-back), then sentry rampart sweeps into sentry hook climbs.",
+      "rows": 536,
+      "_": "Breach: picket jinks into guard breach recoils with a volley (back-to-back). M8 T5a (VS65-54) pacing trim: the sentry rampart sweeps and hook climbs cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -325,34 +326,14 @@
           "path": "breach-recoil",
           "mirror": true,
           "fire": "volley"
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "rampart-sweep",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "hook-climb",
-          "mirror": true
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1072,
-      "_": "Picket switchbacks, guard yo-yos with column fire, sentry jinks and a short sentry hold before the capital.",
+      "rows": 712,
+      "_": "Picket switchbacks, guard yo-yos with column fire and a short sentry hold before the capital. M8 T5a (VS65-54) pacing trim: the sentry jinks cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -370,7 +351,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
@@ -387,16 +368,6 @@
           "path": "yo-yo",
           "mirror": true,
           "fire": "column"
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "jink",
-          "mirror": true
         },
         {
           "row": 0,
@@ -512,8 +483,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1056,
-      "_": "Post-capital swarm: picket rampart sweeps, guard breach recoils (back-to-back), sentry hook climbs with a volley and a sentry jink release.",
+      "rows": 696,
+      "_": "Post-capital swarm: picket rampart sweeps, guard breach recoils (back-to-back) and sentry hook climbs with a volley. M8 T5a (VS65-54) pacing trim: the sentry jink release cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -531,7 +502,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "picket",
@@ -558,16 +529,6 @@
           "path": "hook-climb",
           "mirror": true,
           "fire": "volley"
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 6,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "sentry",
-          "path": "jink",
-          "mirror": true
         }
       ]
     },
@@ -605,7 +566,7 @@
       "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
       "kind": "boss",
       "look": {
-        "stars": "yellow"
+        "stars": "steel"
       },
       "archetypes": [
         "interceptor"
@@ -625,7 +586,7 @@
     "template": "l-shape"
   },
   "bossDef": {
-    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
+    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. VS65-133 (owner 2026-11-27): 1,000 / 2,000 / 3,000 by boss tier (levels 1-4 / 5-8 / 9-12).",
     "bonus": 2000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",

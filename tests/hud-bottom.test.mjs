@@ -73,10 +73,10 @@ test("§BL 1: the HUD's first line is blank - no HUD glyph has a pixel on its fi
   assert.equal(manifest.boss.lance.hudMeter.label, 15);
 });
 
-test("§BL 2: the cells - L lives, H hull, the booster field, the meter's four, SCORE at the right end", () => {
+test("§BL 2: the cells - the lives ship, H hull, the booster field, the meter's four, SCORE at the right end", () => {
   const memory = fight();
   const row = [...memory.subarray(SCREEN, SCREEN + 40)];
-  assert.equal(row[0], letter("L"));
+  assert.equal(row[0], 9, "VS65-145: the lives ship (HUD code 9), not L");
   assert.ok(row[1] >= CH_ZERO && row[1] < CH_ZERO + 10, "the lives digit");
   assert.equal(row[2], 0);
   assert.equal(row[3], letter("H"));

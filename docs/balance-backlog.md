@@ -79,3 +79,218 @@ halberd 3 / tower 4 (level 12). The unmirrored flank sweeps cross the whole
 field along one line: check that they read as a flanking line rather than a
 conga. The hot frames are three Lights with the full shot load (31,300–31,400
 after the level 11 fix).
+
+M8 T5a level pacing, levels 1–6 (VS65-54, 2026-11-22, agent measurement).
+Owner decision (2026-11-22, this task): follow plan §4.3's absolute no-kill
+targets. Re-measured on the real-runtime probe, L2 and L3 were 119 and 144 s,
+not 94 and 111 s: VS65-28's probe ran `level-01.json`'s reference route. The
+probe is EASY, with swarms and elites ticking Lights without kills and the
+capital under the kill policy. Swarm content only changed (members and waves,
+three lancer gates, rows). Elites, capitals and level 1 are unchanged.
+
+| Level | No-kill to boss, before → after (s) | Step | Swarm Lights | Bot route MEDIUM, before → after (s) | Bot at boss (s) |
+| --: | --- | --: | --- | --- | --- |
+| 1 | 76.8 → 76.8 | — | 14 → 14 | 77.3 (unchanged) | 59.1 |
+| 2 | 119.4 → 88.0 | +14.6 % | 36 → 15 | 124.0 → 104.8 | 97.0 → 76.3 |
+| 3 | 143.7 → 100.2 | +13.9 % | 51 → 24 | 139.3 → 113.1 | 117.5 → 90.6 |
+| 4 | 147.1 → 114.7 | +14.5 % | 53 → 29 | 151.2 → 125.9 | 124.6 → 97.7 |
+| 5 | 165.7 → 129.8 | +13.2 % | 58 → 35 | 192.7 → 155.8 | 143.1 → 111.3 |
+| 6 | 169.2 → 140.0 | +7.9 % | 64 → 42 | 212.4 → 186.5 | 154.8 → 124.7 |
+
+Each step stays within +15 %, so L2 and L3 sit 2 % and 5 % under the table's
+90 / 105 s, and L4 4 % under 120 s. With no kills, each swarm still drains
+inside its rows: 17–18 % row reserve on the HARD clock for L2–L3 and 30 % for
+L4–L6, as before. Elite Heavy admissions are unchanged on E/M/H. The natural
+NORMAL routes and the densest swarms on EASY and HARD stay under 32,568 with no
+miss (worst 32,202, L3's opening swarm on HARD). For hardware: L2 now has two
+short swarms (8 and 7 Lights) around its elite. Judge whether region 1 still
+teaches the paths it dropped (snake-weave, scatter-dive, cross-weave,
+rise-release on L2; crossfire-hold and bracket on L3). L4 and L5 keep every
+path they flew. L6 drops the peel, and L4 drops its sentry switchbacks and
+warden yo-yos, though both paths still fly with other looks.
+
+## T5b late-campaign pacing (VS65-55)
+
+Measured with the level timeline on each campaign image. The NORMAL
+no-kill estimate joins the pre- and post-capital sections of the probe
+with its kill-policy capital traversal. Swarm reserve is measured on
+EASY, NORMAL and HARD after the last Light leaves. Each remaining swarm
+wave admits all its members.
+
+| Level | Swarm rows before → after | Waves before → after | No-kill seconds before → after | No-kill change | Swarm reserve after |
+| --: | --- | --- | --- | ---: | ---: |
+| 7 | 1,064 / 1,080 / 728 → 928 / 480 / 456 | 19 → 15 | 184.66 → 149.62 | −19.0% | 29.8–30.5% |
+| 8 | 1,088 / 864 → 648 / 240 | 20 → 15 | 196.96 → 159.66 | −18.9% | 29.9–31.3% |
+| 9 | 1,272 / 840 → 744 / 456 | 20 → 15 | 200.56 → 168.96 | −15.8% | 29.6–30.0% |
+| 10 | 832 / 960 / 720 | 19 | 179.96 → 179.96 | 0% | 30.2–30.7% |
+| 11 | 1,096 / 688 | 19 | 193.16 → 193.16 | 0% | 30.1–30.2% |
+| 12 | 1,288 → 736 | 20 → 17 | 219.36 → 200.02 | −8.8% | 30.2% |
+
+The no-kill route to L10's boss is 11.00 s longer than L9's. The largest
+step within L7–L12 is 7.3% at L10 → L11. L12's base on this probe is
+219.36 s, including 51.2 s for the 960-row capital and 41.06 s for the
+post-capital elite. On hardware, check whether the shorter swarm approach
+still gives the finale enough contrast with its three Heavy sectors.
+
+## M8 integration: the boss curve after pacing (VS65-59)
+
+Measured on `feat/m8-integration` (2026-11-22, agent measurement, 216
+replays per build). The T3 boss data (VS65-52) was tuned on levels before
+the T5a/T5b swarm trims. On the M8-only merge `0875292` (T3 + T5a + T5b, no
+graphics line) and on the integration `39f6fc5` the curve is the same, and
+six cells leave §4.1's ±10 %: L2 Citadel M 74.7 s (+12.7 %), L3 Spine E /
+M / H 64.6 / 65.2 / 81.4 s (+10.9 / −10.4 / −10.5 %), L4 Bastion E 56.2 s
+(−11.4 %), L7 Spine H 172.4 s (+23.1 %). Order breaks: t1 E Bastion < Spine,
+t1 M Spine < Citadel, t2 H Bastion < Spine, Spine H t3 < t2, and the t2
+MEDIUM danger order (Spine 6.8 < Citadel 7.7 boss fire a minute). L1, L8,
+L10 and L12 are unchanged; the graphics line moves only L11 M (120.4 →
+123.5 s). The cause is the arrival state: the curve starts from the
+capital, the SPACE sector after it and the sector before the boss, and on
+L2-L7 and L9 that SPACE sector is a trimmed swarm; on L8 and L12 it is an
+elite and on L10-L11 the swarm was not trimmed, and those cells hold. The curve's
+input hash leaves the sectors out, so `boss-order-scale` still reads
+VS65-52's committed curve and stays green. A T3 re-tune on the paced levels
+(or a re-key of the hash) is an owner decision.
+
+## The boss re-tune on the paced levels (VS65-62 / VS65-65)
+
+Measured on `feat/m8-boss-retune` (2026-11-23, agent measurement, 216
+replays). The curve's input hash now covers every sector a cell's replays
+fly, so a pacing change stales `docs/boss-curve.json`. Data-only re-tune
+(bossDef only; `bossTiers` and pacing untouched):
+
+| Level | Cell | Change | Before → after (§AH s) |
+| --- | --- | --- | --- |
+| L2 Citadel t1 | M | `laserReload` 90 → 300 | 74.7 → 72.5 |
+| L3 Spine t1 | E | `laserReload` 200 → 300 | 64.6 → 62.5 |
+| L3 Spine t1 | M | `hpScale` 1 → 1.25 (effective 0.75 → 1.0), `laserReload` 90 → 60 | 65.2 → 73.5 |
+| L3 Spine t1 | H | `hpScale` 1.25 → 1.5 (effective 1.0 → 1.25) | 81.4 → 97.2 |
+| L4 Bastion t1 | E | `laserReload` 150 → 60, `laserWarning` 40 → 20 | 56.2 → 62.1 |
+| L7 Spine t2 | M | `laserReload` 225 → 150 (danger: boss fire 6.8 → 8.3) | 104.7 → 119.0 |
+| L7 Spine t2 | H | `hpScale` 1.25 → 1, `laserReload` 150 → 135 | 172.4 → 143.3 |
+
+All 36 cells are within ±10 % (worst 9.4 %), and every length and order
+rule holds. The t2 and t3 MEDIUM danger orders hold. **One rule breaks:
+t1 MEDIUM danger, Citadel 4.0 against Breaker 4.1 boss fire a minute.**
+
+VS65-62 found no L2 MEDIUM data setting that met both its band and the
+strict danger rule in about 30 variants (hpScale, reload 30–600, warning
+4–85, damage 3–10). Its explanation at the time was:
+- The quarter HP steps give 58–59 s at effective 0.5, which is under the
+  band and under L1's 61.2 s, and 71.7–77 s at effective 0.75.
+- At 0.75 the outcome is discrete, set by whether the emitter's second
+  beam fires inside the fight:
+  - it fires: 74.0–74.6 s (+12 %), boss fire 5.0;
+  - it does not: 71.7–72.5 s, boss fire 3.4–4.0.
+- Damage does not decouple the two, because the beam itself lengthens the
+  fight.
+- L1's 4.1 is the Breaker's pulse guns alone (no L1 MEDIUM beam fires at
+  reload ≥ 1,200), and a shorter or longer L1 fight raises it (effective
+  1.0: 5.2; effective 1.5 via a tier-1 hpPercent ≥ 92: 5.1 at 73.1 s).
+
+**Owner decision (a), 2026-11-23 (VS65-65).** Keep the boss data from
+`9f53fdd`. On PILOT the tier-1 Void Citadel may deliver at least 0.95× the
+Blockade Breaker's boss-attributed damaging hits per minute (4.0 vs 4.1
+measured). The other danger comparisons still require a strict rise.
+VS65-64 observed beam starts in all three L1 PILOT aiming replays and found
+that the sampled L2 variants did not establish data-only impossibility.
+
+## Gameplay data package (VS65-133, 2026-11-27, agent measurement)
+
+Data-only package from the round-1 play reviews (VS65-127/128/129), owner
+approval 2026-11-27. Measured with the 216-replay curve and the 36 natural
+`campaign-win-N` routes; details in the VS65-133 report.
+
+- **Laser warnings.** ROOKIE >= PILOT >= ACE and >= 25 frames everywhere
+  except **level 9** (ROOKIE 40 < PILOT 85, open). L1 ROOKIE 40 -> 85, L4 and
+  L7 ROOKIE 20 -> 40, L10 PILOT 20 -> 32, L11 PILOT 12 -> 32 (reload 225 ->
+  150 restores its fight: 124.3 s).
+- **Level 9 has no data-only setting that is monotone and in band.** ROOKIE
+  at the monotone 85 frames: `hpScale` 0.75 gives 70.6-72.7 s (target 84.6
+  +-10 %, and the Breaker's t2 ROOKIE is 80.0 s), `hpScale` 1 gives 98.0-99.3
+  s at any reload 150-600 or damage 2. PILOT at 40 frames (so ROOKIE 40 is
+  monotone) gives 95.6 s, under L5's 95.9 s, with boss fire 6.1 over L10's
+  6.0. Owner decision: accept one out-of-band cell, relax the t3 Breaker
+  rules, or change a code lever (finer HP steps).
+- **L4 ROOKIE reload stays 60.** At 80-150 frames the fight is 55.5-58.0 s,
+  under the tier-1 ROOKIE order floor (0.95 x L3's 62.5 s); L3 ROOKIE does not
+  go under 61.8 s at effective HP 0.75. With the 40-frame warning and reload
+  60 the cell is 65.6 s.
+- **L7 ROOKIE** reload 60 -> 150 with `hpScale` 0.5 -> 0.75: 97.8 s (+9.2 %).
+- **L1 PILOT reload 1,200 -> 360.** Both cannons already fired once each on
+  PILOT (their shield-fall first shot, S4b.4); 360 adds a re-fire when a
+  cannon outlives 7.2 s (one of three curve replays). The bot's fight length
+  and boss fire are unchanged (61.2 s, 4.1). L1 ACE reload 100 -> 180.
+- **Repair bays** on levels 2, 5, 8 and 11. The sweep bot never reaches the
+  bay (HPOS 94-154), so the routes cannot show the hull gain; check on
+  hardware. The `DFTRACE_DOCK_TRAVERSAL` joystick replay grinds the hull at
+  HPOS 84-88 and dies before L1's bay too on the campaign-start builds.
+- **Scoring.** ACE still scores less than ROOKIE (42,656 vs 43,551 over the
+  12 routes): the tiered boss bonus keeps the 24,000 sum. A difficulty
+  multiplier is code (review P6).
+
+## Contact fairness (VS65-134, 2026-11-27)
+
+MEASURED on the 36 natural `campaign-win-N` routes (sweep / boss-aim bot,
+lives held at 3), base `f328f32` -> VS65-134, ROOKIE / PILOT / ACE:
+
+- One-touch swarm deaths (the VS65-127 metric) 21 / 20 / 23 -> 1 / 5 / 8;
+  Light-contact deaths from a full hull 11 / 11 / 12 -> 0 / 0 / 0.
+- Capital deaths per minute 3.44 / 3.73 / 3.80 -> 1.92 / 3.86 / 3.95. PILOT
+  and ACE capital damage did not change: the bot now reaches more capitals
+  alive but worn by the swarms before them. Judge on hardware whether PILOT
+  needs more than Light contact relief.
+- All deaths per campaign 66 / 87 / 95 -> 48 / 74 / 83.
+
+## Integration 9 boss curve retune (VS65-137, 2026-11-27)
+
+The fresh 216-replay curve places all 36 cells within their ±10% bands.
+L3 Siege Spine ACE reaches the lower bound at 81.9 s with the tier-1
+effective HP step 1.25 → 1. L10 Void Citadel PILOT reload 225 → 180
+raises its boss hits to 6.9/min against L9's 5.5/min. L11 Siege Spine
+PILOT reaches 141.6 s against a target of 128.8 s with HP 1 → 1.25,
+warning 32 → 40 and reload 150 → 225 frames. Its warning now equals
+ROOKIE's 40 frames. L1 and L10 ROOKIE remain at +9.7% and −9.8%
+respectively. Owner smoke is pending.
+
+## Boss curve band restore after VS65-150 (VS65-151, 2026-11-30)
+
+The fresh 216-replay curve over `d38af58` confirmed the two cells VS65-150
+saw drift out of the ±10% band: L3 Siege Spine ACE 80.8 s (target 91.0,
+floor 81.9) and L7 Siege Spine PILOT 123.3 s (target 112.0, ceiling
+123.2); the L7 cell also broke the tier-2 PILOT rise against L8's 123.0 s.
+Part 2 frame timing moved them, not the laser fix. Data only: L3 ACE
+laser reload 150 → 60 frames (87.7 s at −3.6%, the aim bot's deaths
+1.3 → 3) and L7 PILOT laser reload 150 → 300 frames (109.9 s at −1.9%).
+All 36 cells are back in band; L1 ROOKIE (+9.7%) and L10 ROOKIE (−9.8%)
+stay the nearest edges. Owner smoke is pending.
+
+## Boss fairness and pacing data after review round 3 (VS65-154, 2026-11-30)
+
+Round 3 (VS65-152) named the L3 ACE beam lethality, the L7 ROOKIE
+overage and the repeated elite sections. Data only, measured one value
+at a time on the natural routes and the controlled cells:
+
+- L3 Siege Spine ACE reload 60 → 75 frames: cell 87.7 → 89.1 s (−2.1%),
+  natural fight 73.3 → 72.0 §AH, lethal beams 2 → 1 (the survivor kills
+  from hull 8, no full-hull kill), deaths 6 → 5. Reload 90 was measured
+  and rejected: both full-hull kills return (10 → 0 at f5402). The aim
+  bot's response is not monotonic in the reload — 75 is the measured
+  sweet spot of the suggested 75–90 range.
+- L7 Siege Spine ROOKIE warning 40 → 56 frames: natural fight
+  99.8 → 90.3 §AH (+11.4% → +0.8%), deaths 4 → 3, cell 94.4 → 95.1 s
+  (+6.1%, ceiling 98.6). Reload 225 and warning 64 were measured and
+  rejected: both push the cell out of band (103.8 s / 104.3 s). The
+  remaining beam death is the 2/10 hull arrival catching a 5-damage
+  beam — not warning-fixable, the route enters the fight nearly dead.
+- L9 second elite wave 3/4 swap: longest quiet unchanged on all three
+  difficulties; PILOT/ACE flights byte-identical; ROOKIE Heavy
+  admissions 12 → 14 and the weapon drought 4,409 → 4,549 frames
+  (88.2 → 91.0 s). L11 keeps its baseline schedule: the pacing-best
+  Bomber swap (drought 5,222 → 2,552 f) fails the 0-miss gate on ACE
+  (capital-handoff load, fence margin 361 < 500) and the four other
+  compliant variations lengthen blank stretches. A road-side data
+  change on L11 re-rolls the sector-load phase lottery on all three
+  difficulties at once — the reason the best-paced variant cannot ship.
+
+Owner smoke is pending.

@@ -160,8 +160,9 @@ test("slot A is 16 whole sectors of BROADSIDE starting at update_broadside", () 
     "update_weapon_booster_hud", "show_weapon_booster_hud"]) {
     assert.ok(mainLabels.get(name) < slotA.address, `${name} is still inside slot A`);
   }
-  // BROADSIDE is byte-neutral and the integration pins hold.
-  assert.equal(mainLabels.get("__BROADSIDE_SIZE__"), 0x19fd);
+  // VS65-57 uses two bytes of the tail for score saturation. Slot A's
+  // integration pins still hold.
+  assert.equal(mainLabels.get("__BROADSIDE_SIZE__"), 0x19ff);
   assert.equal(mainLabels.get("free_broadside_slot"), 0x76a7);
 });
 

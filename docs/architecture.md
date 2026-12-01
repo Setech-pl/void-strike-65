@@ -155,7 +155,7 @@ to `$7BD0-$7CC9`, held at `$8600-$86F9`, and late-published to
 `$9FFA-$9FFF` is the untouched guard.
 
 The loader bitmap source is declarative. The build rasterizes 7,680 bytes for a
-mixed ANTIC F/E screen and packs them to **1,967 bytes**. It expands to
+mixed ANTIC F/E screen and packs them to **1,911 bytes**. It expands to
 `$4010-$5E0F`; a second LMS at `$5000` prevents a 4 KiB ANTIC boundary crossing.
 A separate 35-byte stream expands the 202-byte loader display list to
 `$3C00-$3CC9` only after the overlapping bitmap source has been consumed.
@@ -207,8 +207,12 @@ The production H3.1 frontend uses one 1 KiB charset at `$4800` and limits all
 ANTIC 6/7 screen codes to glyphs 0-63. Large headings use ANTIC 7, menu/data
 rows use ANTIC 6, structural rows use ANTIC 4, and the two small control hints
 use ANTIC 2. Main Menu and Options each have one DLI to select the monochrome
-hint palette; TOP SCORES and Game Over use no DLI. The menu Player Fighter is a 3x2
-ANTIC 4 character figure in glyphs 58-63, so frontend PMG remains disabled.
+hint palette; TOP SCORES and Game Over use no DLI. The menu Player Fighter is a 4x2
+ANTIC 4 character figure in glyphs 52-59 (its flame continues in glyphs 61-62
+of the bottom rule, 60-63; VS65-121), so frontend PMG remains disabled. Both
+menus write HSCROL 12 on entry: the main menu's OPTIONS row and the OPTIONS
+title row carry the HSCROL bit with an LMS one byte early, which centres the
+two seven-letter lines half a cell right.
 Frontend entry also clears the five GTIA graphics latches `GRAFP0-3/GRAFM`
 while DMA is blanked. Disabling PMG DMA alone does not clear the last fetched
 graphics byte, which would otherwise repeat vertically through the menu.
@@ -237,7 +241,7 @@ state, while a live sector transition preserves session-scoped score and
 booster state. Pause copies the visible screen to a reclaimed staging buffer
 and freezes gameplay timers before resuming the same state.
 
-TOP SCORES owns ten two-byte packed-BCD records in RAM, with three parallel
+TOP SCORES owns ten five-digit packed-BCD records in RAM, with three parallel
 ten-byte letter columns (initials) at `$5DE2` in the checked campaign overlay
 (M4-B). A final score, at the last death or a terminal campaign result, is
 placed exactly once by the overlay: a bottom-up scan moves every lower record
@@ -413,9 +417,9 @@ erase leaves any cell such a lower layer has overwritten. PairShots above it kee
 the Light glyph as their backing in true reverse order. The footprint stays above
 the ring row recycled by `rotate_playfield_rows`.
 
-Fighter weapons use a common one-cell PairShot record. Its fixed 8x8 glyph
-shows two separated impulses, while movement, lifetime and collision remain a
-single logical event. Spread uses the same path and composes one slot-owned
+Fighter weapons use a common one-cell PairShot record. Each player glyph draws
+one solid mint bolt two pixels wide and eight scanlines tall. Movement, lifetime
+and collision remain one logical event per record. Spread uses the same path and composes one slot-owned
 scratch glyph when it meets a lower character layer. The former TOP/BOTTOM
 spill, reverse two-cell unwind, and final split-glyph path are absent.
 
@@ -423,7 +427,7 @@ spill, reverse two-cell unwind, and final split-glyph path are absent.
 
 | Pool | Physical capacity | Release active limit | Purpose |
 | --- | ---: | ---: | --- |
-| Player Fighter PairShots | 5 | 5 | four Normal/Spread or five Rapid objects; 8/8/10 visible pulses |
+| Player Fighter PairShots | 5 | 5 | four Normal/Spread or five Rapid objects per burst |
 | Fighter-enemy PairShots | 5 | 5 | shared enemy controller and one-cell PairShot renderer |
 | Combined fighter PairShots | 10 | 10 | controlled maximum; one dynamic cell per object |
 | Broadside projectiles | 3 | 2 | capital fire; M1-M3 allocation remains unchanged |
@@ -540,7 +544,7 @@ writable backing bytes at `$5E06-$5E0F` preserve and restore the complete prior
 field across refresh, replacement, expiry, life loss, and teardown. No PMG,
 bitmap overlay, DLI, palette, or gameplay-charset allocation is involved.
 
-Rapid Fire uses the shared PairShot renderer and yellow colour bank. Spread
+Rapid Fire uses the shared PairShot renderer and mint colour bank. Spread
 Shot emits four one-cell PairShots in a centre/left/right/centre sequence. Side
 directions are encoded in the existing render/state byte, and the parity of the
 existing lifetime supplies their one-HPOS-per-two-updates fixed phase, avoiding

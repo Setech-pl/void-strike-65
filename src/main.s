@@ -8,6 +8,7 @@
 .export attract_begin_frame_call, attract_init_call, attract_fire_gate_read
 .export attract_weapon_fire_read, attract_death_call, frontend_menu_ready
 .include "campaign-layout.inc"
+.include "level-summary-layout.inc"
 .include "campaign-abi.inc"
 
 ; Void Strike 65 0.1 vertical slice
@@ -262,6 +263,7 @@ BROAD_RASTER_TOP            = HULL_SCROLL_ACCUMULATOR+$01 ; 3 B, final capture r
 ; tracked-muzzle overlay it must return that cell's own prior content, not a
 ; per-turret constant, so each slot carries its own one-byte backing.
 BROAD_FLASH_BACKING         = BROAD_RASTER_TOP+$03    ; 3 B, pre-flash cell content
+BROAD_MISSILE_SIZES         = BROAD_FLASH_BACKING+$03 ; capital's write-only SIZEM shadow
 CORRIDOR_BOUNDARY_ROWS      = CAPITAL_HULL_VISIBLE_ROWS
 ; The original 23+23 bytes remain a compatibility hole so every following
 ; resident-state address stays fixed. Expanded boundary backing lives beside
@@ -359,15 +361,17 @@ MUZZLE_SCREEN_LO             = MUZZLE_VISIBLE_ROW+$02       ; 2 B exact overlay 
 MUZZLE_SCREEN_HI             = MUZZLE_SCREEN_LO+$02         ; 2 B, zero means inactive
 MUZZLE_TRACKING_STATE_END    = MUZZLE_SCREEN_HI+$02
 TOP_SCORE_RECORD_COUNT       = 10
-TOP_SCORE_RECORD_BYTES       = 2
+TOP_SCORE_RECORD_BYTES       = 3
 TOP_SCORE_STORAGE_COUNT      = TOP_SCORE_RECORD_COUNT
 TOP_SCORE_TABLE_BYTES        = TOP_SCORE_STORAGE_COUNT*TOP_SCORE_RECORD_BYTES
 TOP_SCORE_TABLE              = MUZZLE_TRACKING_STATE_END
 TOP_SCORE_TABLE_LO           = TOP_SCORE_TABLE
 TOP_SCORE_TABLE_HI           = TOP_SCORE_TABLE_LO+TOP_SCORE_STORAGE_COUNT
-TOP_SCORE_BCD_LO             = TOP_SCORE_TABLE_LO
-TOP_SCORE_BCD_HI             = TOP_SCORE_TABLE_HI
-TOP_SCORE_TABLE_END          = TOP_SCORE_TABLE+TOP_SCORE_TABLE_BYTES
+; LO/HI abut integration glue. The third column lives between the checked
+; campaign overlay and the BOOST HUD backing.
+TOP_SCORE_TABLE_END          = TOP_SCORE_TABLE_HI+TOP_SCORE_STORAGE_COUNT
+TOP_SCORE_TABLE_TOP          = $5E00
+TOP_SCORE_TABLE_TOP_END      = TOP_SCORE_TABLE_TOP+TOP_SCORE_STORAGE_COUNT
 SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 
 .export MUZZLE_ROW_DOMAIN, MUZZLE_VISIBLE_ROW, MUZZLE_SCREEN_LO, MUZZLE_SCREEN_HI
@@ -380,7 +384,7 @@ SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 .export BROAD_RASTER_TOP, BROAD_FLASH_BACKING
 .export BROAD_DAMAGE_COOLDOWN, BROAD_DAMAGE_APPLIED
 .export BROAD_TIMER, BROAD_WORK_SLOT, BROADSIDE_SCREEN_TOP, PLAYER_COLLISION_WIDTH
-.export PLAYER_X_MIN, CAPITAL_HULL_ALLIED_PROW_EDGE_CODE, BROAD_VISIBLE_SCROLLS
+.export PLAYER_X_MIN, CAPITAL_HULL_ALLIED_PROW_EDGE_CODE, CAPITAL_HULL_ALLIED_ENGINE_CODE, BROAD_VISIBLE_SCROLLS
 .export CAPITAL_HULL_GLYPH_BASE, CAPITAL_HULL_ENEMY_SURFACE_BASE
 .export CAPITAL_HULL_SECTOR_MODULE_COUNT, CAPITAL_HULL_SECTOR_ROWS
 .export CORRIDOR_LEFT_HPOS, CORRIDOR_RIGHT_HPOS, PLAYER_Y_MAX
@@ -400,6 +404,7 @@ SESSION_SCORE_STATE_END      = TOP_SCORE_TABLE_END
 .export TOP_SCORE_TABLE, TOP_SCORE_TABLE_LO, TOP_SCORE_TABLE_HI, TOP_SCORE_TABLE_END
 .export TOP_SCORE_RECORD_COUNT, TOP_SCORE_RECORD_BYTES, TOP_SCORE_STORAGE_COUNT
 .export TOP_SCORE_TABLE_BYTES
+.export TOP_SCORE_TABLE_TOP, TOP_SCORE_TABLE_TOP_END
 
 .assert SESSION_SCORE_STATE_END <= $5000, error, "score table, music and muzzle state exceed reclaimed loader RAM"
 
@@ -516,6 +521,7 @@ CONSOL_OPTION_MASK = $04
 MISSILE_M0_MASK = $03
 MISSILE_M0_CLEAR_MASK = $FC
 BROADSIDE_DOUBLE_SIZES = $54
+BROADSIDE_WARNING_COLOUR = $1C
 BROADSIDE_WARNING_Y_MAX = GAMEPLAY_BOTTOM-9
 ; The display's first line (the HUD's until M6 stage 1b; the broadside's clip
 ; is the display's, not the HUD's).
@@ -567,6 +573,22 @@ ENEMY_PULSE_DAMAGE_UNITS = 1
 DEBRIS_DAMAGE_EASY = 2
 DEBRIS_DAMAGE_MEDIUM = 5
 DEBRIS_DAMAGE_HARD = 7
+; VS65-134: Light body contact and capital damage by difficulty. The values
+; are computed in apply_light_contact_damage (ENTITY_CODE) and
+; apply_broadside_player_damage (hole B); the asserts below bind the
+; arithmetic to these numbers.
+LIGHT_CONTACT_DAMAGE_EASY = 3
+LIGHT_CONTACT_DAMAGE_MEDIUM = 5
+LIGHT_CONTACT_DAMAGE_HARD = 7
+CAPITAL_DAMAGE_EASY = 1
+CAPITAL_DAMAGE_MEDIUM = 2
+CAPITAL_DAMAGE_HARD = 2
+; Capital damage runs only in fighter play, so it lives in the level image's
+; hole B behind level_look_hook (src/hybrid/light-kernel.s, which asserts this
+; pin). Every capital caller keeps the name: shells, hull and fragment contact
+; (BROADSIDE) and L2 island contact (src/hybrid/l2.s).
+apply_broadside_player_damage = $A9F5
+.export apply_broadside_player_damage, apply_scaled_player_damage
 ; Packed BCD, difficulty-independent. Debris is an obstacle, not an enemy:
 ; the value stays an order below the Bomber's $50 so clearing debris cannot
 ; compete with killing enemies.
@@ -601,6 +623,7 @@ CH_PANEL_FRAME = 6
 CH_PANEL_STRIPE = 7
 CH_HUD_BOOSTER_SHIELD = 8
 CH_SEPARATOR = 9
+CH_HUD_LIVES_SHIP = CH_SEPARATOR      ; VS65-145: HUD charset only (hud_lives_ship_glyph)
 CH_STAR     = 10
 CH_DASH     = 13
 CH_DOT      = 14
@@ -611,7 +634,10 @@ CH_COLON    = 26
 CH_QUESTION = 31
 
 
-KAWASAKI_GREEN = $D8
+; VS65-50 (critic round 0): the active option was $D8, Atari800 olive 687b06,
+; darker than the white entries round it, so the chosen entry read as disabled.
+; $DE keeps the hue at white's luminance (d3e672 against d3d3d3).
+KAWASAKI_GREEN = $DE
 GAMEPLAY_COLPF0 = $0E
 ; Owner decision 2 of 2026-09-23 (docs/plans/hull-set-v1.md §13): the allied
 ; steel is LEVEL data now. $88 — the brighter steel the owner chose at the
@@ -648,7 +674,9 @@ PLAYER_NORMAL_HULL_COLOR = $0E
 ; this byte is visible only on the broadside missile M3 and on the player
 ; explosion's outer mask inside a capital sector.
 PLAYER_NORMAL_ENGINE_COLOR = $28
-PLAYER_SHIELD_HULL_COLOR = $84
+; VS65-148 (critic 147 F1): the Shield pulse's half is light blue $8C
+; (134,178,234; 9.3:1 on black), not the dark steel $84 (1.8:1).
+PLAYER_SHIELD_HULL_COLOR = $8C
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 1-2): the
 ; pickup capsule is one P3 image and owns COLPM3 for the whole of OPEN, so a
 ; booster mark can never wear an enemy's colour again. The colour is GOLD $1C,
@@ -664,12 +692,12 @@ FLASH_YELLOW_BRIGHT = $1E
 FLASH_RED_BRIGHT = $3C
 FLASH_BLUE_DARK = $82
 FLASH_BLUE_NIGHT = $80
-; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of a Heavy
-; kill (and of a boss module, which shares it) and of the player's death lasts
-; 6 frames, stepped: two strong frames, a short dark-blue fade, then black -
-; the same in every colour build: an enemy's flash is not the player's colour.
-ENEMY_FLASH_1 = FLASH_YELLOW_BRIGHT
-ENEMY_FLASH_2 = FLASH_RED_BRIGHT
+; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of the
+; player's death lasts 6 frames, stepped: two strong frames, a short dark-blue
+; fade, then black. VS65-51 (critic round 0 row 3, owner decision 2026-11-21):
+; a Heavy kill (and a boss module, which shares it) no longer flashes the
+; background - its 6-frame profile is all black, so the ship and enemy fire
+; stay visible; the local hit flash and the break-up are the kill's feedback.
 ENEMY_FIGHTER_FLASH_FRAMES = 6
 PLAYER_DEATH_FLASH_FRAMES = 6
 ; Plasma FX decision 3: the player's death stays 24 frames (its respawn frame
@@ -815,6 +843,13 @@ MAIN_MENU_DMA = $22
 ; twelve cells; deriving the figure is what stops that recurring.
 .define MAIN_MENU_TITLE_TEXT "VOID STRIKE 65"
 MAIN_MENU_TITLE_LENGTH = .strlen(MAIN_MENU_TITLE_TEXT)
+; VS65-50 (critic round 0): one centre axis for the menu, the bars' (ANTIC 4
+; columns 7-32, x 64-271 in the critic's capture). In the 20-cell ANTIC 6/7 rows
+; an even-length entry centres exactly: the 14-cell title at column 3, START
+; GAME and TOP SCORES at 5, EXIT at 8. OPTIONS has seven letters and stays at
+; 6, half a cell left of the axis - a 16-pixel cell cannot split. Was 4 (the
+; title overhung the bars by 22 px), 4, 6, 4, 8.
+MAIN_MENU_TITLE_COLUMN = 3
 
 ; H3.1 mixed-mode screen bytes are sequential; blank display-list rows do not
 ; consume screen RAM. ANTIC 6/7 rows use 20 B and ANTIC 2/4 rows use 40 B.
@@ -872,6 +907,7 @@ OPTIONS_LINE_BOTTOM_OFFSET = 140
 OPTIONS_DLI_OFFSET = 180
 OPTIONS_HINT_OFFSET = 220
 OPTIONS_SCREEN_BYTES = 260
+OPTIONS_TITLE_COLUMN = 7        ; VS65-121: on the HSCROL row, half a cell right
 
 TOP_TITLE_OFFSET = 0
 TOP_LINE_TOP_OFFSET = 20
@@ -889,11 +925,32 @@ GAME_OVER_TOP_ROW_OFFSET = 100
 GAME_OVER_LINE_BOTTOM_OFFSET = 120
 GAME_OVER_FOOTER_OFFSET = 160
 GAME_OVER_SCREEN_BYTES = 180
-GAME_OVER_SCORE_DIGITS = SCREEN+GAME_OVER_SCORE_ROW_OFFSET+14
-GAME_OVER_TOP_DIGITS   = SCREEN+GAME_OVER_TOP_ROW_OFFSET+14
+GAME_OVER_SCORE_DIGITS = SCREEN+GAME_OVER_SCORE_ROW_OFFSET+13
+GAME_OVER_TOP_DIGITS   = SCREEN+GAME_OVER_TOP_ROW_OFFSET+13
 
 CH_FRONT_LINE = 48
-CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 58
+; VS65-121 (critic round 6, #3/#19/B1/B2): four-line rules and a four-cell
+; emblem. 49 = rule on lines 2-5 (the top rules of MAIN MENU and OPTIONS:
+; two blank lines to what follows), 50 = rule on lines 1-4 (OPTIONS' bottom
+; rule: with BACK's blank eighth line also two lines of air). The emblem is
+; the old 3x2 PlayerFighter two pixels right in 4x2 cells (x 156-179 in the
+; critic's capture, centre 167.5 like the rules): top row 52-55, bottom
+; 56-59; the main menu's bottom rule row under it is 60-63 (rule on lines
+; 4-7; 61/62 carry the two new flame lines, amber then a white tip) and 60
+; is the plain bottom rule, so the emblem loop ends with A = $3C - the
+; HSCROL value below (low four bits 12).
+CH_FRONT_RULE_TOP = 49
+CH_FRONT_RULE_OPTIONS_BOTTOM = 50
+CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = 52
+CH_FRONT_RULE_BOTTOM = 60
+; One HSCROL for both menus: rows with the HSCROL bit show byte k at colour
+; clock 44 + 8k (wide fetch from 32, plus 12), so an LMS one byte before the
+; row start puts every cell half a cell (4 colour clocks, 8 critic px) right
+; of its unscrolled place. That centres the two seven-letter lines, the main
+; menu's OPTIONS entry and the OPTIONS title, on the rules' axis.
+HSCROL = $D404
+MENU_HSCROL = 12
+.assert (CH_FRONT_RULE_BOTTOM & $0F) = MENU_HSCROL, error, "the emblem loop's last code is the menu HSCROL"
 
 CORRIDOR_ALLIED_COLUMNS = 8
 CORRIDOR_CENTRAL_FIRST = 8
@@ -943,7 +1000,7 @@ PLAYER_FIGHTER_COMPOSITE_GLYPH_BASE = PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE+PLAYE
 
 .assert BROAD_STATE_END <= $4E80, error, "broadside resident state exceeds 64 bytes"
 .assert BROAD_RASTER_TOP+BROADSIDE_SLOT_COUNT <= BROAD_TURRET_FIRED, error, "capital-shell raster cache exceeds compatibility state hole"
-.assert BROAD_FLASH_BACKING+BROADSIDE_SLOT_COUNT <= BROAD_TURRET_FIRED, error, "launch-flash backing exceeds compatibility state hole"
+.assert BROAD_MISSILE_SIZES+1 <= BROAD_TURRET_FIRED, error, "missile state exceeds compatibility state hole"
 .assert CAPITAL_HULL_TURRET_COUNT = 2, error, "tracked muzzle records require exactly one turret per side"
 .assert GAMEPLAY_RESIDENT_END <= $4F00, error, "gameplay resident state exceeds reclaimed RAM"
 .assert STARFIELD_STATE_END <= $4F00, error, "starfield scalar state exceeds reclaimed RAM"
@@ -1022,6 +1079,10 @@ PLAYER_FIGHTER_COMPOSITE_GLYPH_BASE = PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE+PLAYE
 .assert DEBRIS_DAMAGE_EASY = 2, error, "EASY debris contact must remove two HULL units"
 .assert DEBRIS_DAMAGE_MEDIUM = 5, error, "MEDIUM debris contact must remove five HULL units"
 .assert DEBRIS_DAMAGE_HARD = 7, error, "HARD debris contact must remove seven HULL units"
+.assert LIGHT_CONTACT_DAMAGE_MEDIUM = LIGHT_CONTACT_DAMAGE_EASY+2 && LIGHT_CONTACT_DAMAGE_HARD = LIGHT_CONTACT_DAMAGE_EASY+4, error, "Light contact damage is 3 + 2*difficulty (apply_light_contact_damage)"
+.assert LIGHT_CONTACT_DAMAGE_HARD < PLAYER_HEALTH_UNITS, error, "Light contact must not take a whole hull"
+.assert CAPITAL_DAMAGE_MEDIUM = CAPITAL_DAMAGE_EASY+1 && CAPITAL_DAMAGE_HARD = CAPITAL_DAMAGE_MEDIUM, error, "capital damage is 1 + (difficulty >= 1) (apply_broadside_player_damage)"
+.assert CAPITAL_DAMAGE_MEDIUM = CAPITAL_DAMAGE_UNITS, error, "PILOT/ACE capital damage stays the shared two units"
 .assert DEBRIS_SCORE = $25, error, "interactive debris must award exactly $25"
 .assert ENEMY_PULSE_POOL_SLOTS = INTERCEPTOR_PROJECTILE_SLOT_COUNT, error, "Interceptor pool definitions diverged"
 .assert PLAYER_FIGHTER_PROJECTILE_ACTIVE_LIMIT <= PLAYER_FIGHTER_PROJECTILE_SLOT_COUNT, error, "PlayerFighter active limit exceeds allocated slots"
@@ -1111,6 +1172,8 @@ gameplay_dli_phase = loader_dli_phase
 MUSIC_VOICE_COLUMN  = $A2       ; 4 pointer pairs, indexed by channel*2
 MUSIC_VOICE_SCRATCH = $AA       ; AUDC / AUDF held across the publication tail
 MUSIC_ZEROPAGE_END  = $AC
+score_bcd_top       = $C6       ; first byte after the reserved boss LANCE_ZP area
+.export score_bcd_top
 .import __ZP_LAST__
 .assert __ZP_LAST__ <= $A0, lderror, "main's zero page reaches READER_ZP and the menu music pointers"
 
@@ -1746,6 +1809,10 @@ publish_director_abi:
     .assert HYBRID_C_EXT_BYTES <= $383, error, "hybrid lifecycle extension exceeds $8C7D-$8FFF"
 .endif
 
+; C1: executable frontend code arrives with the checked menu image. The
+; c1_free_* reservations below retain all gameplay/level-image call addresses;
+; they contain no live code or data and are not spent by this task.
+.segment "MENU_CODE"
 frontend_loop:
     jsr wait_frame
     lda game_state
@@ -1785,13 +1852,21 @@ dispatch_frontend_input:
     cmp #STATE_MAIN_MENU
     beq handle_main_menu_input
     cmp #STATE_OPTIONS
-    beq handle_options_input
+    bne :+
+    jmp handle_options_input
+:
     cmp #STATE_TOP_SCORES
-    beq handle_top_scores_input
+    bne :+
+    jmp handle_top_scores_input
+:
     cmp #STATE_EXIT_CONFIRM
-    beq handle_exit_input
+    bne :+
+    jmp handle_exit_input
+:
     cmp #STATE_GAME_OVER
-    beq handle_game_over_input
+    bne :+
+    jmp handle_game_over_input
+:
     rts
 
 handle_main_menu_input:
@@ -1813,7 +1888,7 @@ handle_main_menu_input:
 
     lda frontend_selection
     bne :+
-    jmp SECTOR_READER_ENTRY     ; 4.3: loader screen + level read, then start_gameplay
+    jmp menu_start_flash        ; 4.3: loader screen + level read, then start_gameplay
 :
     cmp #$01
     beq @options
@@ -1827,10 +1902,20 @@ handle_main_menu_input:
 @top_scores:
     jmp enter_top_scores
 
+.segment "CODE"
+c1_free_frontend_loop:
+    .res 141, $00
+c1_free_frontend_loop_end:
+.segment "MENU_CODE"
 handle_options_input:
     jmp handle_options_input_resident
 
+.segment "CODE"
+c1_free_handle_options_input:
+    .res 3, $00
+c1_free_handle_options_input_end:
 .segment "BROADSIDE"
+.segment "MENU_CODE"
 handle_options_input_resident:
     ldx #$03
     lda stick_value
@@ -1887,14 +1972,18 @@ handle_options_input_resident:
 @done:
     rts
 
-.segment "CODE"
-
 ; M4-B: GAME OVER is only reached after a game, so the checked overlay is
 ; resident and owns its input (initials, then FIRE to the menu). TOP SCORES can
 ; open before START and keeps the resident FIRE-back body.
+.segment "BROADSIDE"
+c1_free_handle_options_input_resident:
+    .res 93, $00
+c1_free_handle_options_input_resident_end:
+.segment "CODE"
 handle_game_over_input:
     jmp CAMPAIGN_GAME_OVER_INPUT
 
+.segment "MENU_CODE"
 handle_top_scores_input:
     lda TRIG0
     bne @done
@@ -1929,6 +2018,10 @@ set_exit_selection:
     sta frontend_selection
     jmp update_frontend_marker
 
+.segment "CODE"
+c1_free_handle_top_scores_input:
+    .res 52, $00
+c1_free_handle_top_scores_input_end:
 move_selection_up:
     lda frontend_selection
     bne :+
@@ -1950,6 +2043,7 @@ move_selection_down:
     jmp update_frontend_marker
 
 .segment "RODATA"
+.segment "MENU_CODE"
 toggle_sound:
     lda sound_enabled
     eor #$01
@@ -1959,11 +2053,20 @@ toggle_sound:
 :
     jmp draw_sound_value
 
+.segment "RODATA"
+c1_free_toggle_sound:
+    .res 14, $00
+c1_free_toggle_sound_end:
 .segment "CODE"
+.segment "MENU_CODE"
 toggle_game_music:
     jsr toggle_game_music_setting
     jmp draw_game_music_value
 
+.segment "CODE"
+c1_free_toggle_game_music:
+    .res 6, $00
+c1_free_toggle_game_music_end:
 toggle_game_music_setting:
     lda GAME_MUSIC_ENABLED
     eor #$01
@@ -1971,6 +2074,7 @@ toggle_game_music_setting:
     rts
 
 .segment "BROADSIDE"
+.segment "MENU_CODE"
 select_previous_difficulty:
     lda DIFFICULTY_SETTING
     bne :+
@@ -1994,8 +2098,11 @@ set_difficulty:
     sta DIFFICULTY_SETTING
     jmp draw_difficulty_value
 
+.segment "BROADSIDE"
+c1_free_select_previous_difficulty:
+    .res 34, $00
+c1_free_select_previous_difficulty_end:
 .segment "CODE"
-
 enter_main_menu:
     lda #STATE_MAIN_MENU
     bne enter_frontend_state
@@ -2037,9 +2144,9 @@ enter_frontend_state:
     sta GRACTL
     jsr L2_DISARM               ; GAME OVER/menu/quit: blank and invalidate L2
     ldx game_state
-    cpx #STATE_MAIN_MENU
-    beq @reload
     cpx #STATE_GAME_OVER
+    beq @reload
+    cpx #STATE_MAIN_MENU
     bne @ready
 @reload:
     ldx #OVERLAY_MENU_DATA
@@ -2052,9 +2159,9 @@ enter_frontend_state:
     bne :+
     jsr music_start_menu
 :
+    .assert FRONTEND_DEFAULT_SELECTION = 0, error, "frontend reset shares the default and input latch value"
     lda #FRONTEND_DEFAULT_SELECTION
     sta frontend_selection
-    lda #$00
     sta frontend_input_armed
     jsr select_frontend_display
     jsr render_frontend_state
@@ -2075,11 +2182,14 @@ enter_frontend_state:
 @read_failed:
     ; The failure screen abandons this frontend call and retries via quit.
     ; Drop our caller's return address so each FIRE retry keeps the same SP.
+    tax
     pla
     pla
+    txa
     jmp SECTOR_READER_FAILURE_SCREEN
 frontend_menu_ready = @ready
 
+.segment "MENU_CODE"
 enter_exited_state:
     lda #STATE_EXITED
     sta game_state
@@ -2097,49 +2207,22 @@ enter_exited_state:
     jsr wait_frame
     jmp @wait
 
+.segment "CODE"
+c1_free_enter_exited_state:
+    .res 38, $00
+c1_free_enter_exited_state_end:
+
 select_frontend_display:
     lda #>FRONTEND_CHARSET
     sta CHBASE
     lda game_state
-    cmp #STATE_MAIN_MENU
-    beq @main
-    cmp #STATE_OPTIONS
-    beq @options
-    cmp #STATE_TOP_SCORES
-    beq @top
     cmp #STATE_GAME_OVER
     beq @game_over
-    jmp @text
-
-@main:
-    lda #<main_menu_display_list
-    sta DLISTL
-    lda #>main_menu_display_list
-    sta DLISTH
-    lda #<frontend_hint_dli
-    sta VDSLST
-    lda #>frontend_hint_dli
-    sta VDSLST+1
-    jmp set_frontend_standard_palette
-
-@options:
-    lda #<options_display_list
-    sta DLISTL
-    lda #>options_display_list
-    sta DLISTH
-    lda #<frontend_hint_dli
-    sta VDSLST
-    lda #>frontend_hint_dli
-    sta VDSLST+1
-    jmp set_frontend_standard_palette
-
-@top:
-    lda #<top_scores_display_list
-    sta DLISTL
-    lda #>top_scores_display_list
-    sta DLISTH
-    jmp set_frontend_standard_palette
-
+    cmp #STATE_PAUSED
+    beq frontend_text_mode
+    cmp #STATE_PAUSE_QUIT_CONFIRM
+    beq frontend_text_mode
+    jmp select_menu_display
 @game_over:
     lda #<game_over_display_list
     sta DLISTL
@@ -2150,7 +2233,7 @@ select_frontend_display:
     sta COLPF2
     rts
 
-@text:
+frontend_text_mode:
     lda #<frontend_text_display_list
     sta DLISTL
     lda #>frontend_text_display_list
@@ -2161,6 +2244,49 @@ select_frontend_display:
     sta COLPF2
     sta COLBK
     rts
+
+c1_free_select_frontend_display:
+    .res 128 - (* - select_frontend_display), $00
+c1_free_select_frontend_display_end:
+.segment "MENU_CODE"
+select_menu_display:
+    cmp #STATE_MAIN_MENU
+    beq select_menu_main
+    cmp #STATE_OPTIONS
+    beq select_menu_options
+    cmp #STATE_TOP_SCORES
+    beq select_menu_top
+    jmp frontend_text_mode
+select_menu_main:
+    lda #<main_menu_display_list
+    sta DLISTL
+    lda #>main_menu_display_list
+    sta DLISTH
+    lda #<frontend_hint_dli
+    sta VDSLST
+    lda #>frontend_hint_dli
+    sta VDSLST+1
+    jmp set_frontend_standard_palette
+
+select_menu_options:
+    lda #<options_display_list
+    sta DLISTL
+    lda #>options_display_list
+    sta DLISTH
+    lda #<frontend_hint_dli
+    sta VDSLST
+    lda #>frontend_hint_dli
+    sta VDSLST+1
+    jmp set_frontend_standard_palette
+
+select_menu_top:
+    lda #<top_scores_display_list
+    sta DLISTL
+    lda #>top_scores_display_list
+    sta DLISTH
+    jmp set_frontend_standard_palette
+
+.segment "CODE"
 
 set_frontend_standard_palette:
     lda #$0E                    ; ANTIC 6/7 bank 0: cold white
@@ -2177,6 +2303,7 @@ set_frontend_standard_palette:
 
 ; The divider's DLI changes only the following ANTIC 2 hint row. The main
 ; frontend loop restores the scene palette after visible DMA on every frame.
+.segment "MENU_CODE"
 frontend_hint_dli:
     pha
     lda #$00
@@ -2188,6 +2315,11 @@ frontend_hint_dli:
     pla
     rti
 
+c1_frontend_hint_dli_end:
+.segment "CODE"
+c1_free_frontend_hint_dli:
+    .res c1_frontend_hint_dli_end - frontend_hint_dli, $00
+c1_free_frontend_hint_dli_end:
 render_frontend_state:
     lda game_state
     sec
@@ -2199,6 +2331,26 @@ render_frontend_state:
     lda frontend_screen_data+1,x
     sta frontend_data_ptr+1
     jsr render_frontend_data
+    lda game_state
+    cmp #STATE_GAME_OVER
+    bcs :+
+    jmp render_menu_state
+:
+    cmp #STATE_GAME_OVER
+    bne :+
+    jsr draw_game_over_structure
+    jmp draw_game_over_scores
+:
+    cmp #STATE_PAUSED
+    bne :+
+    jsr draw_game_music_value
+:
+    jmp update_frontend_marker
+c1_free_render_frontend_state:
+    .res 83 - (* - render_frontend_state), $00
+c1_free_render_frontend_state_end:
+.segment "MENU_CODE"
+render_menu_state:
     lda game_state
     cmp #STATE_MAIN_MENU
     bne :+
@@ -2216,21 +2368,9 @@ render_frontend_state:
     jsr draw_top_scores_structure
     jmp draw_top_score_rows
 :
-    cmp #STATE_GAME_OVER
-    bne :+
-    jsr draw_game_over_structure
-    jmp draw_game_over_scores
-:
-    cmp #STATE_PAUSED
-    bne :+
-    jsr draw_game_music_value
     jmp update_frontend_marker
-:
-    cmp #STATE_EXITED
-    beq @done
-    jmp update_frontend_marker
-@done:
-    rts
+
+.segment "CODE"
 
 .segment "ENTITY_RUN_PAD"
     .res 1
@@ -2239,67 +2379,82 @@ render_frontend_state:
 
 ; Static H3.1 structure and six-glyph ANTIC 4 PlayerFighter. This runs once with DMA
 ; disabled and never enters the gameplay hot path.
+.segment "MENU_CODE"
 draw_main_menu_scene:
-    lda #CH_FRONT_LINE
     ldx #25
 @line:
+    lda #CH_FRONT_RULE_TOP
     sta SCREEN+MAIN_MENU_LINE_TOP_OFFSET+7,x
+    lda #CH_FRONT_RULE_BOTTOM
     sta SCREEN+MAIN_MENU_LINE_BOTTOM_OFFSET+7,x
     dex
     bpl @line
-    ldx #$00
+    ; VS65-121: four emblem columns, 18-21; the codes' bit patterns step
+    ; 52+x -> 56+x -> 60+x with one EOR and one ORA.
+    ldx #$03
 @player_fighter:
     txa
-    clc
-    adc #CH_FRONT_PLAYER_FIGHTER_TOP_LEFT
+    ora #CH_FRONT_PLAYER_FIGHTER_TOP_LEFT
     sta SCREEN+MAIN_MENU_PLAYER_FIGHTER_TOP_OFFSET+18,x
-    clc
-    adc #$03
+    eor #$0C
     sta SCREEN+MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET+18,x
-    inx
-    cpx #$03
-    bne @player_fighter
+    ora #$04
+    sta SCREEN+MAIN_MENU_LINE_BOTTOM_OFFSET+18,x
+    dex
+    bpl @player_fighter
+    jsr menu_hscrol_store       ; A = CH_FRONT_RULE_BOTTOM: HSCROL 12
     jmp build_menu_star_glyphs
+.assert CH_FRONT_PLAYER_FIGHTER_TOP_LEFT = $34, error, "the emblem loop's ORA/EOR steps assume codes 52-63"
 
-.segment "ENTITY_CODE"
 
 style_main_menu_title:
     ldx #MAIN_MENU_TITLE_LENGTH-1
 @title:
-    lda SCREEN+MAIN_MENU_TITLE_OFFSET+4,x
+    lda SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN,x
     ora #ANTIC67_COLOR_PF1
-    sta SCREEN+MAIN_MENU_TITLE_OFFSET+4,x
+    sta SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN,x
     dex
     bpl @title
     rts
 
-.segment "ENTITY_CODE"
 
+; VS65-121 (critic round 6, #1/#3/#4): one axis, the rules' 167.5. The
+; rules span ANTIC 4 columns 2-37 (x 24-311); the rows hold the marker in
+; column 0, the labels from column 1 (the rules' left end) and the values
+; flush right in column 18 (the rules' right end): DIFFICULTY and ROOKIE keep
+; two empty cells between them. The side ticks are gone (column 0 is the
+; marker's). The title is drawn at column 7 on an HSCROL row (half a cell
+; right, centred).
 draw_options_structure:
     ldx #6
 @title:
-    lda SCREEN+OPTIONS_TITLE_OFFSET+6,x
+    lda SCREEN+OPTIONS_TITLE_OFFSET+OPTIONS_TITLE_COLUMN,x
     ora #ANTIC67_COLOR_PF1
-    sta SCREEN+OPTIONS_TITLE_OFFSET+6,x
+    sta SCREEN+OPTIONS_TITLE_OFFSET+OPTIONS_TITLE_COLUMN,x
     dex
     bpl @title
-    lda #CH_FRONT_LINE
-    ldx #31
+    ldx #35
 @line:
-    sta SCREEN+OPTIONS_LINE_TOP_OFFSET+4,x
-    sta SCREEN+OPTIONS_LINE_BOTTOM_OFFSET+4,x
+    lda #CH_FRONT_RULE_OPTIONS_BOTTOM
+    sta SCREEN+OPTIONS_LINE_BOTTOM_OFFSET+2,x
+    lda #CH_FRONT_RULE_TOP
+    sta SCREEN+OPTIONS_LINE_TOP_OFFSET+2,x
     dex
     bpl @line
-    lda #(CH_FRONT_PIPE|ANTIC67_COLOR_PF2)
-    sta SCREEN+OPTIONS_SOUND_OFFSET
-    sta SCREEN+OPTIONS_SOUND_OFFSET+19
-    sta SCREEN+OPTIONS_MUSIC_OFFSET
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+19
-    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET
-    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET+19
-    sta SCREEN+OPTIONS_BACK_OFFSET
-    sta SCREEN+OPTIONS_BACK_OFFSET+19
-    rts
+    lda #MENU_HSCROL
+    jmp menu_hscrol_store
+
+; VS65-121 (critic round 6, #26/B17): FIRE on START GAME shows the row in the
+; menu's white for two frames before the reader blanks the display (the lime
+; $DE is already at the top luminance; recolour only, no new hue).
+menu_start_flash:
+    lda #$0E
+    sta COLPF3
+    jsr wait_frame
+    jsr wait_frame
+    jmp SECTOR_READER_ENTRY
+    .res draw_main_menu_scene + 103 - *, $00   ; never executed
+    .assert * = draw_main_menu_scene + 103, error, "the menu structure block must keep its 103 bytes"
 
 draw_top_scores_structure:
     ldx #9
@@ -2317,7 +2472,7 @@ draw_top_scores_structure:
     dex
     bpl @line
     lda #(CH_FRONT_PIPE|ANTIC67_COLOR_PF2)
-    sta SCREEN+TOP_HEADER_OFFSET+7
+    sta SCREEN+TOP_HEADER_OFFSET+8                ; VS65-145: the rows' divider cell
     ldx #8
 @footer:
     lda SCREEN+TOP_FOOTER_OFFSET+6,x
@@ -2327,6 +2482,10 @@ draw_top_scores_structure:
     bpl @footer
     rts
 
+.segment "ENTITY_CODE"
+c1_free_menu_draws:
+    .res 148, $00
+c1_free_menu_draws_end:
 draw_game_over_structure:
     ldx #8
 @title:
@@ -2336,10 +2495,10 @@ draw_game_over_structure:
     dex
     bpl @title
     lda #CH_FRONT_LINE
-    ldx #29
+    ldx #38                      ; VS65-145 (critic 144 M6): cells 0-38, x 8-319, under both ticks
 @line:
-    sta SCREEN+GAME_OVER_LINE_TOP_OFFSET+5,x
-    sta SCREEN+GAME_OVER_LINE_BOTTOM_OFFSET+5,x
+    sta SCREEN+GAME_OVER_LINE_TOP_OFFSET,x
+    sta SCREEN+GAME_OVER_LINE_BOTTOM_OFFSET,x
     dex
     bpl @line
     lda #(CH_FRONT_PIPE|ANTIC67_COLOR_PF2)
@@ -2529,6 +2688,7 @@ toggle_main_menu_highlight:
 
 .segment "ENTITY_CODE"
 
+.segment "MENU_CODE"
 draw_options_labels:
     ldx #$00
 @row:
@@ -2556,11 +2716,9 @@ draw_options_labels:
     bne @plain
     ldy #$00
     lda #(CH_FRONT_MARKER|ANTIC67_COLOR_PF3)
-    sta (dst_ptr),y
-    ldy #$02
-    bne @copy
+    sta (dst_ptr),y             ; VS65-121: the marker in column 0 ...
 @plain:
-    ldy #$00
+    ldy #$01                    ; ... and every label from column 1
 @copy:
     sty loader_repeat_value
     ldx #$00
@@ -2594,30 +2752,41 @@ draw_options_labels:
     jsr draw_game_music_value
     jmp draw_difficulty_value
 
-.segment "CODE"
+; VS65-121: the four bytes the label column freed above.
+menu_hscrol_store:
+    sta HSCROL
+    rts
 
+.segment "ENTITY_CODE"
+c1_free_draw_options_labels:
+    .res 112, $00
+c1_free_draw_options_labels_end:
 .segment "CODE"
+.segment "MENU_CODE"
 draw_sound_value:
     lda #CH_FRONT_SPACE
-    sta SCREEN+OPTIONS_SOUND_OFFSET+15
     sta SCREEN+OPTIONS_SOUND_OFFSET+16
     sta SCREEN+OPTIONS_SOUND_OFFSET+17
+    sta SCREEN+OPTIONS_SOUND_OFFSET+18
     lda sound_enabled
     beq @off
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1) ; O
-    sta SCREEN+OPTIONS_SOUND_OFFSET+16
-    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1) ; N
     sta SCREEN+OPTIONS_SOUND_OFFSET+17
+    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1) ; N
+    sta SCREEN+OPTIONS_SOUND_OFFSET+18
     rts
 @off:
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1) ; O
-    sta SCREEN+OPTIONS_SOUND_OFFSET+15
-    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)  ; F
     sta SCREEN+OPTIONS_SOUND_OFFSET+16
+    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)  ; F
     sta SCREEN+OPTIONS_SOUND_OFFSET+17
+    sta SCREEN+OPTIONS_SOUND_OFFSET+18
     rts
 
 .segment "CODE"
+c1_free_draw_sound_value:
+    .res 40, $00
+c1_free_draw_sound_value_end:
 draw_game_music_value:
     lda game_state
     cmp #STATE_PAUSED
@@ -2635,26 +2804,34 @@ draw_game_music_value:
     sta SCREEN+12*40+26
     rts
 @options:
+    jmp draw_menu_game_music_value
+c1_free_game_music_value:
+    .res 72 - (* - draw_game_music_value), $00
+c1_free_game_music_value_end:
+.segment "MENU_CODE"
+draw_menu_game_music_value:
     lda #CH_FRONT_SPACE
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+15
     sta SCREEN+OPTIONS_MUSIC_OFFSET+16
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
+    sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     lda GAME_MUSIC_ENABLED
     beq @off
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1)
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+16
-    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1)
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
+    lda #(CH_FRONT_A+13|ANTIC67_COLOR_PF1)
+    sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     rts
 @off:
     lda #(CH_FRONT_A+14|ANTIC67_COLOR_PF1)
-    sta SCREEN+OPTIONS_MUSIC_OFFSET+15
-    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)
     sta SCREEN+OPTIONS_MUSIC_OFFSET+16
+    lda #(CH_FRONT_A+5|ANTIC67_COLOR_PF1)
     sta SCREEN+OPTIONS_MUSIC_OFFSET+17
+    sta SCREEN+OPTIONS_MUSIC_OFFSET+18
     rts
 
+.segment "CODE"
 .segment "BROADSIDE"
+.segment "MENU_CODE"
 draw_difficulty_value:
     lda DIFFICULTY_SETTING
     asl
@@ -2666,15 +2843,19 @@ draw_difficulty_value:
     ldy #$00
 @copy:
     lda difficulty_value_table,x
-    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET+12,y
+    sta SCREEN+OPTIONS_DIFFICULTY_OFFSET+13,y  ; VS65-121: flush right in column 18
     inx
     iny
     cpy #$06
     bne @copy
     rts
 
+.segment "BROADSIDE"
+c1_free_draw_difficulty_value:
+    .res 26, $00
+c1_free_draw_difficulty_value_end:
 .segment "CODE"
-
+.segment "MENU_CODE"
 draw_top_score_rows:
     lda #<(SCREEN+TOP_ROW_0_OFFSET)
     sta dst_ptr
@@ -2704,11 +2885,9 @@ draw_top_score_rows:
     lda #CH_FRONT_ZERO+1
     sta (dst_ptr),y
 @next:
-    ldy #13
-    jsr draw_top_score_initials     ; M4-B: letters in cells 4-6, same width
-    jsr draw_top_score_bcd_byte
-    lda TOP_SCORE_TABLE_LO,x
-    jsr draw_top_score_bcd_byte
+    jsr draw_top_score_initials     ; M4-B: letters in cells 5-7 (VS65-145), same width
+    ldy #12
+    jsr draw_ranked_score
     lda #ANTIC67_COLOR_PF0
     cpx #$00
     bne :+
@@ -2728,7 +2907,7 @@ draw_top_score_rows:
     iny
     cpy #$07
     bne @rank_color
-    ldy #11
+    ldy #12
 @score_color:
     lda (dst_ptr),y
     ora loader_repeat_value
@@ -2747,8 +2926,14 @@ draw_top_score_rows:
     cpx #10
     bne @row
     rts
+    .res 6, $00                  ; shared score formatter keeps subsequent CODE pins
 
 ; One reset path owns all gameplay state, hardware latches, PMG and audio.
+.segment "CODE"
+c1_free_draw_top_score_rows:
+    .res 107, $00
+c1_free_draw_top_score_rows_end:
+    .res 6, $00                  ; pre-existing formatter pad; not a C1 saving
 start_gameplay:
     lda L2_VALID
     bne :+
@@ -2816,7 +3001,7 @@ attract_init_call = *
     sta COLPF3
     lda #$00
     sta COLBK
-    lda #ENEMY_RUNTIME_BODY_COLOR ; both prototype Raiders use one solid faction colour
+    lda #BROADSIDE_WARNING_COLOUR ; Heavy admission installs its own palette
     sta COLPM1
     sta COLPM2
 
@@ -3489,12 +3674,10 @@ init_state:
     sta damage_timer
     sta score_bcd_lo
     sta score_bcd_hi
+    sta score_bcd_top
     sta ENEMY_PENDING_DAMAGE
     sta ENEMY_PENDING_SOURCE
-    lda #$00                    ; finite flagship sector begins before its prows
-    sta corridor_phase
-
-    lda #$00
+    sta corridor_phase          ; finite flagship sector begins before its prows
     sta scroll_accumulator
     sta HULL_SCROLL_ACCUMULATOR
     jsr init_fighter_projectiles
@@ -3668,7 +3851,6 @@ copy_frontend_extended_glyphs:
     rts
 
 .segment "BROADSIDE"
-
 ; Builds a dedicated ANTIC 2 HUD charset at $5000 after the loader releases
 ; that RAM. Digits and letters use the compact 6x7 source shared with the
 ; frontend, but are expanded into Atari screen-code positions 16-25 and
@@ -3789,6 +3971,7 @@ gameplay_dli_sync_gameplay = *
 
     lda #>CHARSET
     sta CHBASE
+gameplay_dli_colpf0_load = *          ; operand patched by level_look_hook
     lda #GAMEPLAY_COLPF0
     sta COLPF0
 ; An equate, not a label: a column-zero label inside gameplay_dli would fence
@@ -3799,6 +3982,10 @@ gameplay_dli_allied_colpf1_load = *    ; operand patched per level by publish_le
     sta COLPF1
     lda #GAMEPLAY_COLPF2
     sta COLPF2
+; Critic round 0 row 9 (owner decision 2026-11-22): the region's hue, patched
+; once per gameplay start by level_look_hook from the level's
+; heavy-look colour byte. An equate, as above.
+gameplay_dli_colpf3_load = *
     lda #GAMEPLAY_COLPF3
     sta COLPF3
     inc gameplay_dli_phase
@@ -3827,7 +4014,9 @@ profile_gameplay_dli_hud_end = *
     rti
 
 .export profile_gameplay_dli_end, profile_gameplay_dli_hud_end
-.export gameplay_dli_allied_colpf1_load
+.export gameplay_dli_allied_colpf1_load, gameplay_dli_colpf0_load, gameplay_dli_colpf3_load
+.assert GAMEPLAY_COLPF0 = LEVEL_LOOK_DEFAULT_HIGHLIGHT, error, "the level look default must match the gameplay DLI's COLPF0"
+.assert gameplay_dli_colpf3_load+1 = GAMEPLAY_DLI_COLPF3_OPERAND, lderror, "the gameplay DLI's COLPF3 operand moved: set GAMEPLAY_DLI_COLPF3_OPERAND in src/hybrid/c-asm-abi.s to its new address"
 ; M5b-S3: the boss DLI's third phase continues into the HUD restore (M6
 ; stage 1b: after its own WSYNC, at gameplay_dli_hud).
 .export gameplay_dli_sync_hud, gameplay_dli_hud
@@ -4033,7 +4222,7 @@ read_input:
     jsr draw_player_for_lifecycle
 @position:
     lda player_x
-    sta HPOSP0
+    jsr publish_player_thrust
 
     lda gameplay_fire_gate
     bne @fire_ready
@@ -4140,7 +4329,7 @@ erase_bullet:
 ; Ten fixed PairShot slots provide five PlayerFighter and five fighter-enemy
 ; launch positions without consuming M0 or the three capital-warning missiles.
 ; Each logical object owns one screen cell and one exact backing byte while its
-; glyph depicts two visible impulses. Collision remains one bounded swept event.
+; glyph supplies its silhouette. Collision remains one bounded swept event.
 init_fighter_projectiles:
     ; All ten slot arrays, both burst controllers and both explosion records
     ; are one contiguous 112-byte owned block. A single cold/reset loop is
@@ -4386,7 +4575,7 @@ interceptor_projectile_hits_player:
     sbc player_x
     ; Every hostile shot meets the ship as it is drawn (feat/boss-order-scale,
     ; the owner's decision of 2026-10-16): P0 double-width, its hull's widest
-    ; rows (5-8 of player_shape) set all eight bits, so x .. x + 15. The legacy
+    ; rows (9-12 of player_shape since VS65-124) set all eight bits, so x .. x + 15. The legacy
     ; 8 left the right half of the ship untouchable.
     cmp #PLAYER_VISIBLE_WIDTH_HPOS
     bcc @hit
@@ -4520,7 +4709,7 @@ allocate_player_fighter_projectile_at_slot:
 ; and is one byte shorter; this byte keeps play_player_fighter_projectile_sound
 ; and every later CODE address, and RODATA at $317E, where they were.
 spread_volley_code_slack:
-    .res 3, $00
+    .res 5, $00                 ; init_state reuses A=0 for all its reset stores
 
 allocate_player_fighter_projectile:
     ldy ENTITY_STATE+WEAPON_BOOSTER_SLOT
@@ -5607,38 +5796,24 @@ resolve_enemy_damage:
 ; The score is descriptor data, not a Interceptor collision constant. A is the
 ; already-arbitrated lethal source; all score-awarding sources share this path.
 add_archetype_score = add_archetype_score_tail
-.if 0
-add_archetype_score_obsolete:
-    ldx ENEMY_ARCHETYPE
-    sed
-    clc
-    lda score_bcd_lo
-    adc enemy_scores,x
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
-    jmp update_score_display
-.endif
 
 .segment "STARFIELD"
 
 ; M4-B: placement and the initials editor moved to the checked campaign
 ; overlay, loaded before any game can end. The old entry places a final score
 ; there; the freed bytes draw the letters, so STARFIELD keeps its size.
-INSERT_TOP_SCORE_BYTES = 50
+INSERT_TOP_SCORE_BYTES = 48
 insert_top_score:
     jmp CAMPAIGN_RANK_ENTRY
 
-; TOP SCORES row X: the record's three letters into cells 4-6, then the
-; replaced HI load with Y=13 again. An empty record keeps the template's
-; blanks, so letters the overlay never wrote (cold menu) are never drawn.
+; TOP SCORES row X: the record's three letters into cells 5-7. An empty
+; record keeps the template's blanks, even before the overlay is loaded.
 draw_top_score_initials:
     lda TOP_SCORE_TABLE_LO,x
     ora TOP_SCORE_TABLE_HI,x
+    ora TOP_SCORE_TABLE_TOP,x
     beq @empty
-    ldy #4
+    ldy #5                          ; VS65-145: cells 5-7, one blank after the rank
     lda CAMPAIGN_NAMES,x
     sta (dst_ptr),y
     iny
@@ -5647,30 +5822,22 @@ draw_top_score_initials:
     iny
     lda CAMPAIGN_NAMES+2*TOP_SCORE_RECORD_COUNT,x
     sta (dst_ptr),y
-    ldy #13
 @empty:
-    lda TOP_SCORE_TABLE_HI,x
     rts
     .res INSERT_TOP_SCORE_BYTES - (* - insert_top_score), $00
 
 .segment "BROADSIDE"
 
-; The static Game Over records supply two leading zeroes. Reuse the table's
-; bounded pointer formatter for the remaining four live BCD digits.
+; Right-align the five live digits in each Game Over row.
 .assert >GAME_OVER_SCORE_DIGITS = >GAME_OVER_TOP_DIGITS, error, "Game Over score fields must share one page"
 draw_game_over_scores:
-    lda #(CH_FRONT_ZERO|ANTIC67_COLOR_PF1)
-    ldx #$05
-@zeroes:
-    sta SCREEN+GAME_OVER_SCORE_ROW_OFFSET+12,x
-    sta SCREEN+GAME_OVER_TOP_ROW_OFFSET+12,x
-    dex
-    bpl @zeroes
     lda #<GAME_OVER_SCORE_DIGITS
     sta dst_ptr
     lda #>GAME_OVER_SCORE_DIGITS
     sta dst_ptr+1
     ldy #$00
+    lda score_bcd_top
+    jsr draw_top_score_digit
     lda score_bcd_hi
     jsr draw_top_score_bcd_byte
     lda score_bcd_lo
@@ -5679,11 +5846,9 @@ draw_game_over_scores:
 
     lda #<GAME_OVER_TOP_DIGITS
     sta dst_ptr
+    ldx #0
     ldy #$00
-    lda TOP_SCORE_BCD_HI
-    jsr draw_top_score_bcd_byte
-    lda TOP_SCORE_BCD_LO
-    jsr draw_top_score_bcd_byte
+    jsr draw_ranked_score
 color_game_over_digits:
     ldy #$00
 @color:
@@ -5691,9 +5856,18 @@ color_game_over_digits:
     ora #ANTIC67_COLOR_PF1
     sta (dst_ptr),y
     iny
-    cpy #$04
+    cpy #$05
     bne @color
     rts
+
+; X = rank index, Y = output column. Used by TOP SCORES and Game Over.
+draw_ranked_score:
+    lda TOP_SCORE_TABLE_TOP,x
+    jsr draw_top_score_digit
+    lda TOP_SCORE_TABLE_HI,x
+    jsr draw_top_score_bcd_byte
+    lda TOP_SCORE_TABLE_LO,x
+    jmp draw_top_score_bcd_byte
 
 draw_top_score_bcd_byte:
     pha
@@ -5701,17 +5875,16 @@ draw_top_score_bcd_byte:
     lsr
     lsr
     lsr
-    clc
-    adc #CH_FRONT_ZERO
-    sta (dst_ptr),y
-    iny
+    jsr draw_top_score_digit
     pla
     and #$0F
+draw_top_score_digit:
     clc
     adc #CH_FRONT_ZERO
     sta (dst_ptr),y
     iny
     rts
+    .res 89 - (* - draw_game_over_scores), $EA ; retain subsequent BROADSIDE ABIs
 
 .segment "BROADSIDE"
 
@@ -5763,7 +5936,8 @@ player_contacts_enemy:
 
 ; M6 stage 1b (journal §BL 2): the score's five digits at the HUD's right end.
 update_score_display:
-    lda #CH_ZERO
+    lda score_bcd_top
+    ora #CH_ZERO
     sta SCREEN+35
 
     lda score_bcd_hi
@@ -6083,13 +6257,14 @@ entity_effects_erase_with_white_starfield:
 
 .segment "STARFIELD"
 update_white_starfield_phase:
-    ; Four small white points move exactly one scanline per PAL gameplay tick.
+    ; Four small points move at the installed level step per PAL gameplay tick.
     ; Their state is sector-independent: capital geometry only occludes visual
     ; publication, so entry/exit cannot freeze, reset, or delay the layer.
     lda #$00
     sta STAR_NEAR_RING_ADVANCED
     lda STAR_NEAR_FINE_PHASE
     clc
+near_star_step_load = *
     adc #STAR_NEAR_FINE_STEP
     cmp #STAR_FINE_SCANLINES
     bcc @fine_only
@@ -6097,15 +6272,17 @@ update_white_starfield_phase:
     sta STAR_NEAR_FINE_PHASE
     lda #$02
     sta STAR_NEAR_RING_ADVANCED
-    .repeat STAR_NEAR_CAPACITY, I
-        inc STAR_NEAR_ROW+I
-        lda STAR_NEAR_ROW+I
-        cmp #GAMEPLAY_SCREEN_ROWS
-        bcc :+
-        lda #$00
-        sta STAR_NEAR_ROW+I
+    ldx #(STAR_NEAR_CAPACITY-1)
+@advance_row:
+    inc STAR_NEAR_ROW,x
+    lda STAR_NEAR_ROW,x
+    cmp #GAMEPLAY_SCREEN_ROWS
+    bcc :+
+    lda #$00
+    sta STAR_NEAR_ROW,x
 :
-    .endrepeat
+    dex
+    bpl @advance_row
     rts
 @fine_only:
     sta STAR_NEAR_FINE_PHASE
@@ -6121,6 +6298,25 @@ continuous_white_star_a2_layout_pad:
     .res 6, $EA
 
 .segment "STARFIELD"
+publish_player_thrust:
+    sta HPOSP0
+    ldx player_y
+    lda stick_value
+    lsr                         ; carry: UP released, bit 0: DOWN released
+    and #$01
+    beq @write                  ; braking cuts the exhaust
+    lda frame_counter
+    and #$02
+    beq @write
+    ; The prior row's twin nozzle bits are zero while the hull is hidden.
+    lda PLAYER0+PLAYER_H-2,x
+    beq @write
+    bcs @write                  ; idle: narrow exhaust
+    lda #%01100110              ; thrust: two wider tips
+@write:
+    sta PLAYER0+PLAYER_H-1,x
+    rts
+
 ; Reverse the four sparse white overlays before ring reuse. The cached address
 ; is the exact physical OLD cell from the prior render, independent of a later
 ; logical-ring rotation. Near was published only into CH_SPACE after every
@@ -6148,13 +6344,15 @@ erase_dynamic_near_star_overlays:
 ; is constant and no screen-cell address is resolved here.
 publish_dynamic_near_star_phase:
     ldx STAR_NEAR_FINE_PHASE
-    dex
-    bpl :+
-    ldx #(STAR_FINE_SCANLINES-1)
-:
+    txa
+    sec
+near_star_clear_step_load = *
+    sbc #STAR_NEAR_FINE_STEP
+    and #(STAR_FINE_SCANLINES-1)
+    tay
     lda #$00
-    sta CHARSET+STAR_NEAR_POINT*8,x
-    ldx STAR_NEAR_FINE_PHASE
+    sta CHARSET+STAR_NEAR_POINT*8,y
+.export near_star_step_load, near_star_clear_step_load
 ; Roadmap 4.6 step 5 (docs/plans/director-4.6.md §8.3): the sky. The star's
 ; pixel value is this immediate, patched at sector entry by the Director's
 ; _asm_publish_star_pixel - $10 white, $20 allied steel, $30 yellow. A label
@@ -6316,6 +6514,7 @@ music_player_start:
 music_init:
     jmp music_stop
 
+.segment "MENU_CODE"
 music_start_menu:
     jsr music_stop
     lda sound_enabled
@@ -6333,6 +6532,10 @@ music_start_menu:
 @done:
     rts
 
+.segment "STARFIELD"
+c1_free_music_start_menu:
+    .res 29, $00
+c1_free_music_start_menu_end:
 music_stop:
     lda #$00
     ldx #(MUSIC_TRANSIENT_STATE_END-MUSIC_ACTIVE)-1
@@ -6345,6 +6548,7 @@ music_stop:
 ; Called exactly once per frontend PAL frame while STATE_MAIN_MENU is active.
 ; Every frame publishes four voices; one frame in MUSIC_FRAMES_PER_ROW also
 ; applies a score row and, every MUSIC_PATTERN_ROWS rows, loads the next bar.
+.segment "MENU_CODE"
 music_tick:
     lda MUSIC_ACTIVE
     bne @live
@@ -6535,6 +6739,10 @@ music_voice_frame:
     sta MUSIC_VOICE_SCRATCH+1
     jmp music_voice_publish
 
+.segment "STARFIELD"
+c1_free_music_tick:
+    .res 308, $00
+c1_free_music_tick_end:
 music_player_end:
 
 ; The gameplay music player used to live here. Music v2 §1.4 placement G1
@@ -6652,11 +6860,10 @@ menu_star_shape_tables_end:
 ; and the cycle index is that counter >> 2 - so the whole change is two LSRs and
 ; two constants, and each star keeps its own phase offset, emitted in the same
 ; divided frames.
+.segment "MENU_CODE"
 menu_star_cycle:
     EMIT_MENU_STAR_CYCLE
 menu_star_cycle_end:
-menu_star_frame:
-    .byte $00
 
 .assert menu_star_cycle_end - menu_star_cycle = MENU_STAR_CYCLE_FRAMES, error, "the twinkle cycle must be twelve frames"
 .assert MENU_STAR_PHASE_FRAMES = MENU_STAR_CYCLE_FRAMES * MENU_STAR_FRAME_DIVIDER, error, "the star frame counter must span exactly one divided cycle"
@@ -6689,9 +6896,9 @@ menu_star_tick:
     lsr
     and #$03
     ora #>SCREEN
-    sta dst_ptr+1
-    lda menu_star_screen_low,x
-    sta dst_ptr
+    sta frontend_data_ptr+1     ; VS65-121: never dst_ptr, the menu cursor's
+    lda menu_star_screen_low,x  ; pointer (toggle_main_menu_highlight)
+    sta frontend_data_ptr
     lda menu_star_phase,x       ; the phase offset, already in divided frames
     clc
     adc menu_star_frame
@@ -6711,11 +6918,23 @@ menu_star_tick:
     lda #CH_FRONT_SPACE
 @store:
     ldy #$00
-    sta (dst_ptr),y
+    sta (frontend_data_ptr),y
     dex
     bpl @star
     rts
 
+c1_menu_star_cycle_end:
+.segment "PICKUP_CODE"
+c1_free_menu_star_cycle:
+    .res MENU_STAR_CYCLE_FRAMES, $00
+c1_free_menu_star_cycle_end:
+; Persistent across menu generations, exactly as before C1. Reloading code
+; must not reset the 48-frame twinkle phase.
+menu_star_frame:
+    .byte $00
+c1_free_menu_star_tick:
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, $00
+c1_free_menu_star_tick_end:
 .segment "STARFIELD"
 
 .assert * <= HUD_BOOSTER_BACKING, error, "starfield runtime overlaps BOOST HUD backing"
@@ -6849,7 +7068,7 @@ update_sector_state:
 ; copy it to cells 0-33; the digits, the hull, the booster and the meter are
 ; their writers'.
 hud_ascii:
-    .byte "L  H                         SCORE"
+    .byte CH_HUD_LIVES_SHIP+$20, "  H                         SCORE" ; VS65-145: the lives ship, not "L"
     .byte $00
     .assert * - hud_ascii = 35, error, "hud_ascii: SCORE at cells 29-33"
 ; Hot cell collision, fed by the overlay's already-resolved backing byte.
@@ -7499,11 +7718,21 @@ silence_audio:
 .segment "RODATA"
 
 hud_ascii_former_place:
-    .res 26                      ; M6 stage 1b: hud_ascii moved into CODE's inert tail; RODATA keeps its addresses
+    .res 18                      ; M6 stage 1b: hud_ascii moved into CODE's inert tail; RODATA keeps its addresses
+                                 ; (VS65-145: the pad's last 8 B now hold the lives ship below)
 
+; VS65-124 (critic round 6 B12): the Shield cell, code 8 - the two rails and
+; the cross-braces one pixel right of the cell's left edge, so `B` stands
+; alone and the four cells read as four ladder links.
 hud_shield_booster_glyph:
-    .byte $00,$C3,$DB,$FF,$DB,$DB,$FF,$C3     ; M6 stage 1b: the HUD's first row blank
+    .byte $00,$63,$6B,$7F,$6B,$6B,$7F,$63     ; M6 stage 1b: the HUD's first row blank
 hud_shield_booster_glyph_end:
+; VS65-145 (critic 144 M3): the lives label, code 9 - a small ship, not "L"
+; (which read as a level number). install_shield_hud_glyph copies it with the
+; Shield cell; HUD code 9 (the separator's copy) has no other HUD writer.
+hud_lives_ship_glyph:
+    .byte $00,$10,$10,$38,$BA,$FE,$FE,$6C
+    .assert hud_lives_ship_glyph = hud_shield_booster_glyph_end, error, "the lives ship must follow the Shield cell (one 16-B copy)"
 
 frontend_screen_data:
     .word main_menu_screen_data, options_screen_data, top_scores_screen_data
@@ -7521,7 +7750,37 @@ shared_fighter_explosion_core_masks:
 
 .segment "RODATA"
 
+; VS65-124 (critic round 6 #10): a delta - a needle nose four lines long,
+; the hull widening a column every two or three lines to the full eight at row
+; 9, the wingtips trailing to row 12 and two exhaust nozzles under the body in
+; place of the splayed legs; a canopy glint left of the spine and a panel cut
+; on the right wing break the symmetry. The drawn columns still span all eight
+; bits (rows 9-12), so the hit box x .. x + 15, rows 0-14, is unchanged; the
+; island test reads player_island_mask, the old rows.
 player_shape:
+    .byte %00011000
+    .byte %00011000
+    .byte %00011000
+    .byte %00011000
+    .byte %00111100
+    .byte %00101100
+    .byte %00111100
+    .byte %01111110
+    .byte %01111110
+    .byte %11111111
+    .byte %11011011
+    .byte %11111101
+    .byte %10111101
+    .byte %00100100
+    .byte %00100100
+    .byte %00000000
+
+; VS65-124 (critic round 6 #10): the L2 island test's mask - the ship's
+; collision rows 0-14 as drawn before the redraw - so the island contact, the
+; only per-pixel test of the ship, stays bit-exact. It takes the bytes of the
+; former player_engine_shape, a P3 plume no code drew since the ship
+; publishes PLAYER0 alone (docs/plans/pickup-colour.md §7 items 2-3).
+player_island_mask:
     .byte %00011000
     .byte %00011000
     .byte %00011000
@@ -7537,22 +7796,9 @@ player_shape:
     .byte %01100110
     .byte %01000010
     .byte %01000010
-    .byte %00000000
-
-player_engine_shape:
-    .byte $00,$00,$00,$00
-    .byte %00011000
-    .byte %00011000
-    .byte %00100100
-    .byte %00011000
-    .byte %00011000
-    .byte %00011000
-    .byte %00100100
-    .byte %00100100
-    .byte %00100100
-    .byte %01000010
-    .byte %01000010
     .byte $00
+player_island_mask_end:
+.assert player_island_mask_end - player_island_mask = PLAYER_H, error, "the island mask keeps the ship's sixteen rows"
 
 .segment "ENTITY_CODE"
 
@@ -7603,6 +7849,7 @@ commit_prepared_hull_row:
 ; itself grew fit inside the padding in front of options_display_list - so
 ; ENTITY_CODE does not grow, no address past $9500 moves, and MAIN is
 ; byte-identical. Both run with display DMA off, once per menu entry.
+.segment "MENU_CODE"
 build_menu_star_glyphs:
     ; Eight one-dot glyphs over the cleared frontend charset codes 64-71: four
     ; dot positions in bit pair 01 (COLPF0 $0E white) and the same four in bit
@@ -7639,6 +7886,11 @@ draw_menu_stars:
     bpl @star
     rts
 
+c1_build_menu_star_glyphs_end:
+.segment "ENTITY_CODE"
+c1_free_build_menu_star_glyphs:
+    .res c1_build_menu_star_glyphs_end - build_menu_star_glyphs, $00
+c1_free_build_menu_star_glyphs_end:
 ; L1-02: retain the original per-frame ENTITY_CODE addresses. Empty menu
 ; slots compress cheaply; no CPU executes these reserved bytes.
 .align $100
@@ -7654,7 +7906,7 @@ main_menu_display_list:
     .byte $44,<(SCREEN+100),>(SCREEN+100)
     .byte $44,<(SCREEN+140),>(SCREEN+140)
     .byte $70,$46,<(SCREEN+180),>(SCREEN+180),$70
-    .byte $46,<(SCREEN+200),>(SCREEN+200),$70
+    .byte $56,<(SCREEN+199),>(SCREEN+199),$70   ; VS65-121: OPTIONS, HSCROL half a cell
     .byte $46,<(SCREEN+220),>(SCREEN+220),$70
     .byte $46,<(SCREEN+240),>(SCREEN+240)
     .byte $70                    ; clearance row under EXIT
@@ -7781,15 +8033,59 @@ prepare_hull_cells:
 
 .segment "ENTITY_CODE"
 .align $100
-    .res 151, $00                ; options/scores/GAME OVER lists moved to menu
+; A = low BCD award, Y = high BCD award for the summary's two-byte bonus.
+; Keep X intact and return with decimal mode clear. Saturate on the carry
+; out of a leading 9 so every consumer sees a valid five-digit score.
+score_add_bcd_low:
+    ldy #0
+score_add_bcd:
+    sed
+    clc
+    adc score_bcd_lo
+    sta score_bcd_lo
+    tya
+    adc score_bcd_hi
+    sta score_bcd_hi
+    bcs @carry
+    cld
+    rts
+@carry:
+    jmp score_add_carry
+
+; Y = leading digit, A = high BCD byte, X = low BCD byte.
+draw_summary_bcd_score:
+        pha
+        tya
+        ldy #(SUMMARY_VALUE_END - 4)
+        jsr draw_top_score_digit
+        pla
+        jsr draw_top_score_bcd_byte
+        txa
+        jmp draw_top_score_bcd_byte
+
+; Campaign rank insertion shifts the three score columns before its initials.
+shift_top_score:
+    lda TOP_SCORE_TABLE_LO - 1,x
+    sta TOP_SCORE_TABLE_LO,x
+    lda TOP_SCORE_TABLE_HI - 1,x
+    sta TOP_SCORE_TABLE_HI,x
+    lda TOP_SCORE_TABLE_TOP - 1,x
+    sta TOP_SCORE_TABLE_TOP,x
+    rts
+
+    .res 151 - (* - score_add_bcd_low), $00 ; the retired frontend lists
+
 .segment "MENU_OVERLAY"
 options_display_list:
-    .byte $70,$70,$70,$47,<SCREEN,>SCREEN,$70
+    ; VS65-121: the title row has the HSCROL bit (LMS SCREEN: column 7 shows
+    ; half a cell right of column 6); BACK continues DIFFICULTY's scan
+    ; without an LMS, the two bytes the main menu's longer hint needs.
+    .byte $70,$70,$70,$57,<SCREEN,>SCREEN,$70
     .byte $44,<(SCREEN+20),>(SCREEN+20)
     .byte $46,<(SCREEN+60),>(SCREEN+60),$70
     .byte $46,<(SCREEN+80),>(SCREEN+80),$70
     .byte $46,<(SCREEN+100),>(SCREEN+100),$70
-    .byte $46,<(SCREEN+120),>(SCREEN+120)
+    .byte $06
     .byte $44,<(SCREEN+140),>(SCREEN+140)
     .repeat 8
         .byte $70
@@ -7867,9 +8163,12 @@ charset_data:
     .byte $AA,$82,$92,$82,$82,$92,$82,$AA
     .byte $82,$28,$28,$82,$82,$28,$28,$82
     .byte $00,$00,$00,$00,$3C,$7E,$FF,$7E   ; M6 stage 1b: the HUD's first row blank
-    ; 6-8: structural tiles; glyph 7 becomes the tall narrow BOOST cell in HUD
+    ; 6-8: structural tiles; glyph 7 becomes the BOOST cell in HUD. VS65-124
+    ; (critic round 6 #8): a hollow 6x5 box on the letters' baseline (rows
+    ; 3-7) in place of the 2x7 bar, so `B` and its cells stop reading "BIIII".
+    ; Only the HUD shows code 7 (copy_hud_charset; no screen writes it).
     .byte $AA,$82,$82,$82,$82,$82,$82,$AA
-    .byte $30,$30,$30,$30,$30,$30,$30,$30
+    .byte $00,$00,$00,$7E,$42,$42,$42,$7E
     .byte $AA,$A8,$A8,$AA,$AA,$8A,$8A,$AA
     ; 9: HUD separator
     .byte $00,$00,$00,$00,$00,$00,$00,$AA
@@ -7902,8 +8201,8 @@ loader_display_list_lzss:
     ; Last frame first. A 0 (black) entry reaches the same black through
     ; update_sound's restore paths, after damage_timer has been cleared.
 enemy_fighter_flash_colors:
-    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
-    .byte FLASH_BLUE_DARK,ENEMY_FLASH_2,ENEMY_FLASH_1
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
 player_death_flash_colors:
     .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
     .byte FLASH_BLUE_DARK,FLASH_RED_BRIGHT,FLASH_YELLOW_BRIGHT
@@ -7949,24 +8248,24 @@ charset_data_end:
 .segment "MENU_OVERLAY"
 frontend_screen_records:
 main_menu_screen_data:
-    .word SCREEN+MAIN_MENU_TITLE_OFFSET+4
+    .word SCREEN+MAIN_MENU_TITLE_OFFSET+MAIN_MENU_TITLE_COLUMN
     .byte MAIN_MENU_TITLE_TEXT,0
-    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+4
+    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+5
     .byte "START GAME",0
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+6
     .byte "OPTIONS",0
-    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
+    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+5
     .byte "TOP SCORES",0
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+8
     .byte "EXIT",0
     .word SCREEN+MAIN_MENU_HINT_OFFSET+7
-    .byte "UP/DOWN MOVE FIRE SELECT",0
+    .byte "UP/DOWN MOVE   FIRE SELECT",0
     .byte $FF
 
 options_screen_data:
-    .word SCREEN+OPTIONS_TITLE_OFFSET+6
+    .word SCREEN+OPTIONS_TITLE_OFFSET+OPTIONS_TITLE_COLUMN
     .byte "OPTIONS",0
-    .word SCREEN+OPTIONS_HINT_OFFSET+6
+    .word SCREEN+OPTIONS_HINT_OFFSET+8
     .byte "L/R CHANGE   FIRE SELECT",0
     .byte $FF
 
@@ -8012,12 +8311,12 @@ game_over_screen_data:
 
 ; Main-menu ANTIC 6 rows, then ANTIC 2 options and exit choices.
 frontend_marker_positions:
-    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+3
+    .word SCREEN+MAIN_MENU_OPTION_0_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_1_OFFSET+5
-    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+3
+    .word SCREEN+MAIN_MENU_OPTION_2_OFFSET+4
     .word SCREEN+MAIN_MENU_OPTION_3_OFFSET+7
-    .word SCREEN+OPTIONS_SOUND_OFFSET+1, SCREEN+OPTIONS_MUSIC_OFFSET+1
-    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET+1, SCREEN+OPTIONS_BACK_OFFSET+1
+    .word SCREEN+OPTIONS_SOUND_OFFSET, SCREEN+OPTIONS_MUSIC_OFFSET
+    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET, SCREEN+OPTIONS_BACK_OFFSET
 
 frontend_screen_records_end:
     .assert frontend_screen_records_end - frontend_screen_records < $0200, error, "frontend screen data exceeds compact budget"
@@ -8207,10 +8506,10 @@ turret_record_offsets:
 .segment "MENU_OVERLAY"
 top_score_row_template:
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_ZERO,CH_FRONT_ZERO
+    .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
+    .byte CH_FRONT_PIPE|ANTIC67_COLOR_PF2   ; VS65-145: cell 8, a space after the rank
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
-    .byte CH_FRONT_PIPE|ANTIC67_COLOR_PF2
-    .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
-    .byte CH_FRONT_ZERO,CH_FRONT_ZERO,CH_FRONT_ZERO
+    .byte CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_ZERO,CH_FRONT_ZERO,CH_FRONT_ZERO
     .byte CH_FRONT_SPACE,CH_FRONT_SPACE,CH_FRONT_SPACE
 
@@ -8222,17 +8521,23 @@ debris_contact_damage_by_difficulty:
 
 .segment "BROADSIDE"
 
+.segment "MENU_CODE"
 options_label_destinations:
-    .word SCREEN+OPTIONS_SOUND_OFFSET+1,SCREEN+OPTIONS_MUSIC_OFFSET+1
-    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET+1,SCREEN+OPTIONS_BACK_OFFSET+1
+    .word SCREEN+OPTIONS_SOUND_OFFSET,SCREEN+OPTIONS_MUSIC_OFFSET
+    .word SCREEN+OPTIONS_DIFFICULTY_OFFSET,SCREEN+OPTIONS_BACK_OFFSET
 
-.segment "BROADSIDE"
+
 
 option_label_back:
     .byte CH_FRONT_A+1,CH_FRONT_A,CH_FRONT_A+2,CH_FRONT_A+10,0
 
-.segment "BROADSIDE"
 
+
+c1_options_data_end:
+.segment "BROADSIDE"
+c1_free_options_data:
+    .res c1_options_data_end - options_label_destinations, $00
+c1_free_options_data_end:
 ; Pause records stay in the relocated runtime block. They use the same compact
 ; ASCII stream and frontend charset as the existing text screens.
 pause_screen_data:
@@ -8330,11 +8635,13 @@ init_broadside:
     lda #$00
     sta ENGINE_ANIMATION_PHASE
     jsr copy_engine_animation_phase
-    lda SIZEM
-    and #$03                    ; preserve M0 size pair
-    ora #BROADSIDE_DOUBLE_SIZES
+    ; M0 is clear in capital; boss code publishes its own sizes on hand-over.
+    lda #BROADSIDE_DOUBLE_SIZES
+publish_broadside_missile_sizes:
+    sta BROAD_MISSILE_SIZES
     sta SIZEM
     rts
+    .res 2,$00                 ; preserve the following resident addresses
 
 .segment "BROADSIDE"
 update_player_death:
@@ -8415,13 +8722,20 @@ clear_player_collision_latches:
     sta HITCLR
     rts
 
-apply_broadside_player_damage:
-    lda #CAPITAL_DAMAGE_UNITS
+; VS65-134: the former apply_broadside_player_damage entry (lda #2, falling
+; through) is now the last step of the difficulty-scaled damage, in the same
+; two bytes, so apply_player_damage and every later BROADSIDE address
+; (free_broadside_slot $76A7) stay in place. A = 2*difficulty with C=0 (Light
+; contact, ENTITY_CODE) or $FE with C = difficulty >= 1 (capital damage, the
+; level image's hole B).
+apply_scaled_player_damage:
+    adc #LIGHT_CONTACT_DAMAGE_EASY
 
-; A is damage in ten-point units. Direct Interceptor contact passes the full ten;
-; capital shells and hull contact pass two; the ordinary Interceptor pulse passes
-; one. Every damage source retains the same lifecycle, cooldown,
-; one-event-per-frame, death and respawn gate.
+; A is damage in ten-point units. Heavy contact passes the full ten; Light
+; contact 3/5/7 and capital shells, hull and island contact 1/2/2 by
+; difficulty (LIGHT_CODE); the ordinary hostile pulse passes one. Every damage
+; source retains the same lifecycle, cooldown, one-event-per-frame, death and
+; respawn gate.
 apply_player_damage:
     sta BROAD_WORK_VALUE
     lda PLAYER_LIFECYCLE
@@ -8732,6 +9046,7 @@ update_broadside:
 
 schedule_broadside:
     .assert BROADSIDE_ACTIVE_LIMIT <= BROADSIDE_SLOT_COUNT, error, "broadside active limit exceeds allocated slots"
+    ; Production's two active slots use M1/M2. The third palette belongs to P3.
     lda CAPITAL_SECTOR_STATE
     cmp #CAPITAL_HULL_STATE_DRAIN
     bcc :+
@@ -8916,8 +9231,8 @@ render_broadside_warning:
     lda BROAD_X,x
     ldy BROAD_OWNER,x
     beq @early_positioned
-    clc
-    adc #$01                    ; keep enemy charge's right edge on its path
+    sec
+    sbc #$01                    ; put the compact enemy cue clear of the hull
 @early_positioned:
     sta HPOSM1,x
     lda #BROADSIDE_WARNING_EARLY_HEIGHT
@@ -9161,11 +9476,11 @@ update_engine_animation:
 copy_engine_animation_phase:
     lda ENGINE_ANIMATION_PHASE
     bne @bright
-    lda #$AA
-    ldy #$FF
+    lda #$BE                    ; allied steel|mint|mint|steel nozzle streaks
+    ldy #$96                    ; enemy steel|white|white|steel
     bne @values
 @bright:
-    lda #$55
+    lda #$D7                    ; both: hull side|white|white|hull side (allied %11 = mint)
     tay
 @values:
     sta BROAD_WORK_VALUE
@@ -10199,26 +10514,26 @@ draw_broadside_span_at_hpos:
 
 .segment "ENTITY_CODE"
 set_broadside_slot_normal:
-    lda SIZEM
+    lda BROAD_MISSILE_SIZES     ; reading $D00C returns P0PL, not SIZEM
     and missile_clear_masks,x
-    sta SIZEM
-    rts
+    jmp publish_broadside_missile_sizes
+    nop
 
 .segment "ENTITY_CODE"
 set_broadside_slot_double:
-    lda SIZEM
+    lda BROAD_MISSILE_SIZES
     and missile_clear_masks,x
     ora missile_double_size_bits,x
-    sta SIZEM
-    rts
+    jmp publish_broadside_missile_sizes
+    nop
 
 .segment "PICKUP_CODE"
 set_broadside_slot_quad:
-    lda SIZEM
+    lda BROAD_MISSILE_SIZES
     and missile_clear_masks,x
     ora missile_quad_size_bits,x
-    sta SIZEM
-    rts
+    jmp publish_broadside_missile_sizes
+    nop
 ; The former two-byte unreachable accounting pad is reclaimed by the Light
 ; Wingman kernel; the label is kept for existing trace references.
 broadside_glue_accounting_pad:
@@ -10851,27 +11166,22 @@ entity_begin_sector_complete:
 entity_complete_scroll_tick:
     jmp HYBRID_SECTOR_COMPLETE_SCROLL_TICK
 .ifdef ENEMY_LIGHT_TICK
-; The 17-byte entry-preservation pad holds the Light-class BCD score add. It
-; is an exact fit, so every following BROADSIDE entry address stays fixed.
-; X selects the Light archetype record; absolute,X keeps the pad exact.
-; Step 1b: the kernel that calls this moved to its own link, so the record
-; field it indexes is spelled here rather than in the kernel source.
+; X selects the Light archetype record. Keep the fixed BROADSIDE entry pad.
 LIGHT_SCORE_BCD = ENEMY_ARCHETYPE_TABLE+10
 light_add_score:
-    sed
-    clc
-    lda score_bcd_lo
-    adc LIGHT_SCORE_BCD,x
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
-    rts
-    .assert * - light_add_score = 17, error, "Light score add must exactly fill the retired pad"
+    lda LIGHT_SCORE_BCD,x
+    jmp score_add_bcd_low
 .else
-    .res 17,$EA                 ; preserve fixed BROADSIDE entry addresses
+    .res 6,$EA                  ; preserve fixed BROADSIDE entry addresses
 .endif
+; Reuse the rest of the 17-byte pad for the rare fifth-digit carry.
+score_add_carry:
+    inc score_bcd_top
+    lda score_bcd_top
+    cmp #10
+    bcc score_add_carry_done
+    jmp score_saturate
+    .assert * - entity_complete_scroll_tick = 20, error, "score carry exceeds the BROADSIDE pad"
 
 .segment "ENTITY_CODE"
 
@@ -10948,20 +11258,11 @@ entity_debris_shot = entity_player_fighter_projectile_debris_target
 ; awards. Debris released by the despawn path (entity_despawn_debris), by
 ; falling past ENTITY_GAMEPLAY_BOTTOM or by a sector DRAIN/COMPLETE boundary
 ; still never calls it. Same mechanism as light_add_score /
-; add_archetype_score_tail: one packed BCD add and the shared HUD refresh. No
-; per-object state, no new RAM.
-; MEASURED-ESTIMATE ~105 cycles, only on a debris-kill frame.
+; add_archetype_score_tail: one packed BCD add and the shared HUD refresh.
 add_debris_score:
     lda #DEBRIS_SCORE
 add_score_bcd_low = *
-    sed
-    clc
-    adc score_bcd_lo
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
+    jsr score_add_bcd_low
     jmp update_score_display
 
 ; The projectile is one HPOS unit wide. Its two-scanline previous/current
@@ -11334,7 +11635,6 @@ resolve_effect_backing_below_interactive_debris:
     rts
 
 .export resolve_effect_backing_below_interactive_debris
-
 .segment "PICKUP_CODE"
 ; Fighter-only pickup wrapper. PENDING is frozen outside OPEN; ACTIVE is
 ; updated and republished to PLAYER3 only in fighter OPEN. Movement, collection
@@ -11558,9 +11858,8 @@ render_transient_effect_overlays:
     ; stage list per pool role read by the slot's own TTL: the core, then its
     ; sparks; the fragments in main's two shapes (the 25 Hz render-id toggle is
     ; the code's bit 0), then sparks. A stage is (TTL floor, render-id mask,
-    ; code); a look below 2 leaves the cell undrawn and costs no address or
-    ; backing work. Every code is inverse: an enemy's break-up wears COLPF3 and
-    ; the core's white centre COLPF0, never COLPF2, the player's colour.
+    ; code). Inverse codes give the cells the region's COLPF3 hue and the
+    ; hot glyph its COLPF0 centre.
     ldy #(effect_core_stage_ttl-effect_stage_ttl)
     txa
     beq @stage
@@ -11572,20 +11871,21 @@ render_transient_effect_overlays:
     iny
     bne @stage
 @look:
+    ; Only fresh Heavy fragments can reach this TTL. Borrow the core's hot
+    ; glyph for four game ticks, then use the shared fragment and spark stages.
+    cmp #EFFECT_HEAVY_BURST_FLOOR
+    bcc @publish
+    ldy #(effect_core_stage_ttl-effect_stage_ttl)
+@publish:
     lda EFFECT_RENDER_ID,x
     and effect_stage_mask,y
     ora effect_stage_code,y
-    cmp #$02
-    bcc @outside_y
     sta EFFECT_SCRATCH1         ; the code to publish; no resolver touches it
     lda EFFECT_Y,x
     cmp #ENTITY_GAMEPLAY_TOP
-    bcc @outside_y
+    bcc @next_saved
     cmp #ENTITY_GAMEPLAY_BOTTOM
-    bcc @inside_y
-@outside_y:
-    jmp @next_saved
-@inside_y:
+    bcs @next_saved
     sec
     sbc #ENTITY_GAMEPLAY_TOP
     lsr
@@ -11650,6 +11950,8 @@ render_transient_effect_overlays:
 ; reaches). The core's slot-zero render id is a debris left-cell code or the
 ; bank base, both even, so its stages are never shifted by the toggle bit.
 EFFECT_CORE_TTL0 = EFFECT_DEBRIS_CORE_TIMER_LOAD-1
+EFFECT_HEAVY_BURST_FLOOR = EFFECT_HEAVY_FRAGMENT_TIMER_LOAD-4
+.assert EFFECT_HEAVY_BURST_FLOOR > EFFECT_DEBRIS_FRAGMENT_TIMER_LOAD, error, "only Heavy fragments may show the opening burst"
 ; The codes (assets/graphics/entity-effects.json): 108 single sparks, 109 the
 ; core (a white centre in the enemy colour), 118-119 main's two fragment
 ; shapes, all published inverse. The core (main's 5 frames): itself for 3,
@@ -11667,6 +11969,7 @@ effect_stage_mask:
 effect_stage_code:
     .byte (EFFECT_GROWTH_GLYPH_BASE+1)|$80, EFFECT_GROWTH_GLYPH_BASE|$80
     .byte EFFECT_FRAGMENT_GLYPH_BASE|$80, EFFECT_GROWTH_GLYPH_BASE|$80
+    .res 1                      ; preserve the fixed MAIN landing addresses
 
 .segment "ENTITY_CODE"
 
@@ -11700,7 +12003,7 @@ install_entity_effects_glyph:
     rts
 
 install_shield_hud_glyph:
-    ldx #$07
+    ldx #$0F                     ; VS65-145: the Shield cell (code 8) and the lives ship (code 9)
 @copy:
     lda hud_shield_booster_glyph,x
     sta HUD_CHARSET+CH_HUD_BOOSTER_SHIELD*8,x
@@ -11839,7 +12142,7 @@ hud_booster_label:
     .byte CH_HUD_A+1                     ; M6 stage 1b: "B" (it was "BOOST ")
     .res 5                               ; unused since then; the following addresses kept
 hud_hull_segment_thresholds:
-    .byte 3,5,8,10
+    .byte 1,5,8,10                       ; VS65-124 (critic #9): the last plate stays while any hull is left
 layout_d_publish_glue:
     ldy #$00
 @copy:
@@ -11861,9 +12164,11 @@ finish_startup_after_loader:
     jsr clear_screen
 
     ; clear_screen returns A=CH_SPACE ($00), so reuse it for the cold table.
-    ldx #(TOP_SCORE_TABLE_BYTES-1)
+    ldx #(TOP_SCORE_STORAGE_COUNT-1)
 @clear_top_scores:
-    sta TOP_SCORE_TABLE,x
+    sta TOP_SCORE_TABLE_LO,x
+    sta TOP_SCORE_TABLE_HI,x
+    sta TOP_SCORE_TABLE_TOP,x
     dex
     bpl @clear_top_scores
 
@@ -11921,7 +12226,7 @@ finish_startup_after_loader:
 .endif
 
 ; If a PlayerFighter Spread PairShot meets a lower character layer, build one
-; slot-owned glyph from that backing and merge both two-row impulses into it.
+; slot-owned glyph from that backing and merge the projectile phase into it.
 ; The pair is always contained in the same character cell.
 compose_player_fighter_projectile_glyph:
     and #$7F
@@ -12279,16 +12584,19 @@ provisional_capital_budgets:
     .byte $03,$04,$05
 
 add_archetype_score_tail:
-    sed
-    clc
-    lda score_bcd_lo
-    adc ENEMY_PROFILE_SCORE_BCD
-    sta score_bcd_lo
-    lda score_bcd_hi
-    adc #$00
-    sta score_bcd_hi
-    cld
+    lda ENEMY_PROFILE_SCORE_BCD
+    jsr score_add_bcd_low
     jmp SECTOR_READER_STATS_KILL ; M5a-S2: one kill, then update_score_display
+
+score_saturate:
+    lda #9
+    sta score_bcd_top
+    lda #$99
+    sta score_bcd_lo
+    sta score_bcd_hi
+score_add_carry_done:
+    cld
+    rts
 
 .segment "PICKUP_CODE"
 ; Roadmap 4.6 step 2 retired the provisional Interceptor request wrapper here.
@@ -12308,11 +12616,8 @@ interceptor_admission_retry_frames:
 ; No new art, no new object type, no new pool and no new renderer: the existing
 ; five-slot collisionless effect pool, the existing debris core glyph, the
 ; existing fragment glyphs 118-119, the existing stagger renderer and the
-; existing 30-frame fragment lifetime. The one thing that is new is that the
-; four fragments are placed from a per-archetype offset table across the hull
-; footprint instead of the +4/+4 point cluster spawn_breakup_effects_at
-; hard-codes for debris — which is the whole difference between "something
-; small broke" and "the ship came apart".
+; existing 45-frame Heavy fragment lifetime. The four fragments are placed
+; around the core from a per-archetype offset table.
 ;
 ; COLLISIONLESS (owner decision Q-2, plan §7.6). Contact damage lives in
 ; entity_collide_player, which runs over the INTERACTIVE entity pool
@@ -12423,20 +12728,13 @@ heavy_breakup_offset_index:
 ; EFFECT_X is HPOS and the renderer divides it by four, so the two X offsets
 ; of a row must differ by at least four to land in different character cells.
 ;
-; Raider: 16 HPOS by 14 scanlines, anchor Y = top+3. The spread is the smaller
-; of the two — four cells wide, so the corners sit at cells 0 and 2.
-; Bomber: 32 HPOS by 16 scanlines, anchor Y = top+4, eight cells of silhouette:
-; the corners sit at cells 0 and 6 and the core at cell 3, which is what makes
-; a quad-width hull read as coming apart rather than as a point breaking.
+; Each stagger group starts with a near and an outer fragment. The two groups
+; share launch points, then their existing velocities fan them out.
+; Both Heavy hulls use these launch points, with their own core centres.
 HEAVY_BREAKUP_TABLE_STRIDE = 10
-; Plasma FX decision 6 (the fallback, docs/plans/plasma-fx.md): the Heavy's
-; break-up is the medium variant - every fragment leaves from one point beside
-; the core at the hull's centre, as a Light's and a debris's do. The large one
-; spread the four from the hull's corners: Raider (1,-2) (11,-2) (1,8) (11,8),
-; Bomber (2,-3) (26,-3) (2,9) (26,9).
 heavy_breakup_offsets:
-    .byte 10,  7,  10,  7,  10,  7,  10,  7,   6,  3   ; Raider
-    .byte 18,  8,  18,  8,  18,  8,  18,  8,  14,  4   ; Bomber
+    .byte 18,  7,  10,  7,  18,  7,  10,  7,   8,  3   ; Raider
+    .byte 18,  7,  10,  7,  18,  7,  10,  7,  14,  4   ; Bomber
 .assert *-heavy_breakup_offsets = 2*HEAVY_BREAKUP_TABLE_STRIDE, error, "each Heavy breakup table is five (dx,dy) pairs"
 .assert HEAVY_BREAKUP_TABLE_STRIDE = 2*(EFFECT_DEBRIS_FRAGMENT_COUNT+1), error, "the Heavy breakup table must cover the whole five-slot pool"
 
@@ -13434,6 +13732,20 @@ player_dying_tick:
     rts
 @finished:
     jmp update_player_death_finished
+
+; VS65-134 (owner package C, 2026-11-27): Light body contact (Wingman,
+; Interceptor) costs 2*difficulty + 3 = 3 / 5 / 7 HULL units instead of the
+; whole hull. Resident here, in ENTITY_CODE's tail, because Light contact also
+; happens in boss fights (the escort); apply_scaled_player_damage (BROADSIDE)
+; adds the 3 and falls into the shared gate. Only A and the flags change, so
+; the Light kernel's X/Y survive as they did with the former immediate load.
+; Capital damage is the same arithmetic in the level image's hole B
+; (apply_broadside_player_damage, src/hybrid/light-kernel.s). 7 B.
+apply_light_contact_damage:
+    lda DIFFICULTY_SETTING
+    asl                         ; 0/2/4, C=0
+    jmp apply_scaled_player_damage
+.export apply_light_contact_damage
 ; Light multiplicity step 1b (plan §3.1 [C1]): the Light ASM kernel is its own
 ; link, landing in the code window above the Director link's C half. main.s
 ; reaches it through the frozen five-entry vector table at its base, exactly
@@ -13631,3 +13943,7 @@ BOOST_TIMER_LO = ENTITY_TIMER+WEAPON_BOOSTER_SLOT
 BOOST_TIMER_HI = ENTITY_MOVE_ACCUMULATOR+WEAPON_BOOSTER_SLOT
 SHIELD_STATE = WEAPON_PICKUP_STATE_SHIELD
 .export BOOST_STATE, BOOST_TIMER_LO, BOOST_TIMER_HI, SHIELD_STATE
+
+.segment "MENU_CODE"
+menu_code_end:
+.assert menu_code_end <= $2000, lderror, "C1 menu code reaches resident MAIN"

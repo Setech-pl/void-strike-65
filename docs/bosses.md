@@ -14,17 +14,16 @@ each of them three times, tougher every time (see *Three appearances* below).
 > <img src="media/badges/coming-soon.svg" height="16" alt="COMING SOON">.
 
 Difficulty is **ROOKIE / PILOT / ACE**, in that order wherever three numbers
-are given. Fight lengths were measured with the game's aiming test bot before
-the bosses took turns, with the hit points of a boss's second appearance; the
-first appearance is shorter, the third longer. The [enemies](enemies.md) have
-a page of their own.
+are given. Fight lengths were measured with the game's aiming test bot on
+every campaign level (see *Every level's boss* below). The
+[enemies](enemies.md) have a page of their own.
 
-| Boss | Levels | Signature | Fight on PILOT |
+| Boss | Levels | Signature | Fight on PILOT, by level |
 | --- | ---: | --- | ---: |
-| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | twin laser cannons that take turns | 93 s |
-| [Void Citadel](#void-citadel-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 2, 6, 10 | a gravity well | 99 s |
-| [Siege Spine](#siege-spine-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 3, 7, 11 | a force field | 106 s |
-| [Bastion](#bastion-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 4, 8, 12 | sliding gun rails and armoured bays | 122 s |
+| [Blockade Breaker](#blockade-breaker) | 1, 5, 9 | twin laser cannons that take turns | 61 / 92 / 98 s |
+| [Void Citadel](#void-citadel-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 2, 6, 10 | a gravity well | 71 / 98 / 111 s |
+| [Siege Spine](#siege-spine-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 3, 7, 11 | a force field | 73 / 118 / 120 s |
+| [Bastion](#bastion-) <img src="media/badges/coming-soon.svg" height="14" alt="COMING SOON"> | 4, 8, 12 | sliding gun rails and armoured bays | 78 / 123 / 148 s |
 
 ---
 
@@ -50,33 +49,61 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
   - A module flashes on a hit it survives. A destroyed module leaves a wreck.
 - **Guns** fire pulse shots straight down. Each costs a tenth of your hull.
 - **Laser cannons warn before they fire.** The cannon's muzzle heats and a
-  rising tone plays for 0.8 / 0.64 / 0.5 s. Then the beam burns straight down
-  for one second. A beam costs half your hull on ROOKIE and the whole hull on
-  PILOT and ACE. A cannon reloads for 6 / 4.5 / 3 s. Leave the column while
-  it warns.
+  rising tone plays, by default for 0.8 / 0.64 / 0.5 s. Then the beam burns
+  straight down for one second. A beam costs half your hull on ROOKIE and the
+  whole hull on PILOT and ACE. A cannon reloads, by default, for 6 / 4.5 / 3 s.
+  Some levels change these (see *Every level's boss* below). Leave the column
+  while it warns.
 - **The escort.** From the first gun or cannon you destroy, an Interceptor
   arrives every three to four seconds, one at a time, until the boss falls
   ([the boss escort](enemies.md#the-boss-escort)).
 - **The last stand.** On the Void Citadel, the Siege Spine and the Bastion,
   each surviving weapon fires three-shot volleys at half its reload once the
   last armour falls. The Blockade Breaker has no last stand.
-- **Difficulty** scales the bosses' modules: they take 0.75× as many hits on
-  ROOKIE and 1.25× as many on ACE. The numbers below are PILOT's.
+- **Difficulty and level** scale the bosses' modules: each level sets how
+  many hits they take on ROOKIE, PILOT and ACE, as a multiple of the counts in
+  each boss's table (see *Every level's boss* below).
 - **Three appearances.** Each boss comes back every fourth level, tougher
   each time:
   - **First (levels 1-4):** its outermost pair of guns is already wrecked when
-    it arrives, and its modules take half as many hits (0.5× on ROOKIE and
-    PILOT, 0.75× on ACE).
+    it arrives.
   - **Second (levels 5-8):** as described below.
-  - **Third (levels 9-12):** its modules take more hits (1× / 1.25× / 1.5×).
+  - **Third (levels 9-12):** its modules take the most hits.
   - Laser cannons join by appearance as each boss's section says.
 - **Points.** Every module scores when destroyed. Defeating the boss adds a
-  **2,000-point** bonus, paid on the level summary.
+  bonus of **1,000 points** on its first appearance, **2,000** on its second and
+  **3,000** on its third, paid on the level summary.
 - **The VOID LANCE.** 25 s into every fight your ship turns green: hold Fire and
-  the joystick forward for 1.5 s and its beam destroys the module above you
+  the joystick forward for 1 s and its beam destroys the module above you
   (never the core, nor what your shots cannot hurt); a miss keeps the lance.
-  The banner's last line says how: `VOID LANCE: HOLD FIRE+FORWARD`
+  The banner's last line says how: `VOID LANCE - HOLD FIRE+FORWARD`
   ([how to play](how-to-play.md#the-void-lance)).
+
+### Every level's boss
+
+Hits are a multiple of the counts in each boss's table, ROOKIE / PILOT / ACE.
+The laser columns are PILOT's; the ROOKIE and ACE changes are listed under
+the table. Fights are the aiming test bot's.
+
+| Level | Boss | Appearance | Hits | Laser warning (PILOT) | Reload (PILOT) | Fight |
+| ---: | --- | --- | --- | ---: | ---: | --- |
+| 1 | Blockade Breaker | first | 0.75 / 1.25 / 1.25× | 1.7 s | 7.2 s | 48 / 61 / 71 s |
+| 2 | Void Citadel | first | 0.5 / 0.75 / 0.75× | 0.64 s | 6 s | 53 / 73 / 76 s |
+| 3 | Siege Spine | first | 0.75 / 1 / 1.25× | 0.64 s | 1.2 s | 63 / 74 / 97 s |
+| 4 | Bastion | first | 0.5 / 0.75 / 1× | 0.64 s | 6 s | 66 / 79 / 107 s |
+| 5 | Blockade Breaker | second | 0.75 / 1 / 1.25× | 0.64 s | 4.5 s | 80 / 96 / 115 s |
+| 6 | Void Citadel | second | 0.5 / 0.75 / 1× | 0.64 s | 3 s | 76 / 97 / 125 s |
+| 7 | Siege Spine | second | 0.75 / 1 / 1× | 0.64 s | 3 s | 98 / 119 / 143 s |
+| 8 | Bastion | second | 0.75 / 1 / 1.25× | 0.64 s | 5.3 s | 97 / 123 / 164 s |
+| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 90 / 99 / 144 s |
+| 10 | Void Citadel | third | 0.5 / 0.75 / 1× | 0.64 s | 4.5 s | 88 / 110 / 149 s |
+| 11 | Siege Spine | third | 0.75 / 1 / 1.25× | 0.64 s | 3 s | 101 / 124 / 150 s |
+| 12 | Bastion | third | 1 / 1.25 / 1.25× | 0.64 s | 4.5 s | 118 / 148 / 166 s |
+
+- **ROOKIE:** cannons warn for 1.7 s on level 1; they reload in 1.2 s on
+  level 4 and in 3 s on levels 6 and 7.
+- **PILOT:** a beam costs half your hull on level 10.
+- **ACE:** cannons reload in 3.6 s on level 1 and in 2.7 s on level 7.
 
 ---
 
@@ -97,9 +124,10 @@ drifts slowly across the screen and back.
   - Under them runs a belt of eight armour plates. A plate must fall before
     the weapon above it can be hit.
 - **No last stand:** when the armour is gone, the guns keep their pace.
-- **Fight:** about 93 s on PILOT (78 s on ROOKIE, 125 s on ACE).
+- **Fight:** on PILOT about 61 s on level 1, 96 s on level 5 and 99 s on
+  level 9 (48-90 s on ROOKIE, 71-144 s on ACE).
 
-| Module | Count | Hits (PILOT) | Points |
+| Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
 | Gun | 6 | 9 | 50 |
 | Laser cannon | 2 | 14 | 60 |
@@ -141,10 +169,10 @@ screen, the whole ship in view, with a black void core at its centre.
   - The right cannon joins on level 10.
 - **Last stand:** volleys from every surviving weapon once the last armour
   falls.
-- **Fight:** about 99 s on PILOT with the lens alone (84 s on ROOKIE, 126 s
-  on ACE); 120 s on PILOT with the left cannon firing.
+- **Fight:** on PILOT about 73 s on level 2, 97 s on level 6 and 110 s on
+  level 10 (53-88 s on ROOKIE, 76-149 s on ACE).
 
-| Module | Count | Hits (PILOT) | Points |
+| Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
 | Spire (volleys) | 2 | 12 | 80 |
 | Gun | 6 | 11 | 50 |
@@ -153,9 +181,14 @@ screen, the whole ship in view, with a black void core at its centre.
 | Core | 1 | 29 | 99 |
 | Armour plate | 4 | 11 | 20-30 |
 
-<img src="media/bosses/citadel-gravity.png" width="640" alt="The Void Citadel with the white gravity column hanging from its core down toward the fighter">
+> The gravity column is a still beam with a white core and violet edges
+> (owner decision 2026-11-25, beam variant A). The two images below were
+> captured before that change and show the earlier white S-wave; they are
+> regenerated with the next media refresh.
 
-<img src="media/bosses/citadel-gravity-well.gif" width="640" alt="Eight seconds of the fight: the gravity column waves under the core, the fighter is pulled toward it, the column flares and gives way to the core's beam">
+<img src="media/bosses/citadel-gravity.png" width="640" alt="The Void Citadel with the white gravity column hanging from its core down toward the fighter (earlier look)">
+
+<img src="media/bosses/citadel-gravity-well.gif" width="640" alt="Eight seconds of the fight (earlier look): the gravity column waves under the core, the fighter is pulled toward it, the column flares and gives way to the core's beam">
 
 *The destruction:*
 
@@ -184,10 +217,10 @@ domed siege cannon at its centre. It drifts across the screen and back.
   - At most two lasers warm up or fire at once.
 - **Last stand:** volleys from every surviving weapon once the last armour
   falls.
-- **Fight:** about 106 s on PILOT with two lasers (97 s on ROOKIE, 139 s on
-  ACE); 112 s on PILOT with all three.
+- **Fight:** on PILOT about 74 s on level 3, 119 s on level 7 and 124 s on
+  level 11 (63-101 s on ROOKIE, 97-150 s on ACE).
 
-| Module | Count | Hits (PILOT) | Points |
+| Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
 | Generator sphere | 2 | 13 | 50 |
 | Gun | 4 | 9 | 50 |
@@ -235,9 +268,10 @@ gate at its foot.
   hangar.
 - **Lasers:** both cannons fire, each on its own.
 - **Last stand:** once the gate falls, the core fires volleys.
-- **Fight:** about 122 s on PILOT (96 s on ROOKIE, 161 s on ACE).
+- **Fight:** on PILOT about 79 s on level 4, 123 s on level 8 and 148 s on
+  level 12 (66-118 s on ROOKIE, 107-166 s on ACE).
 
-| Module | Count | Hits (PILOT) | Points |
+| Module | Count | Hits (1×) | Points |
 | --- | ---: | ---: | ---: |
 | Rail gun | 6 | 16 | 40 |
 | Laser cannon (in a bay) | 2 | 8 | 80 |

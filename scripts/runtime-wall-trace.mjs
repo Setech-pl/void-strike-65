@@ -10,6 +10,7 @@ import { LOADER_DISPLAY_LIST_ADDRESS, loadLoaderBitmapDefinition } from "./loade
 import { runtimeArtifactSet, runtimeArtifactNames } from "./runtime-evidence.mjs";
 import { canonicalPlayfield } from "./playfield.mjs";
 import {bossDefeat} from "./boss-trace-completion.mjs";
+import { BANNER_DL, BANNER_DMACTL } from "./boss-banner.mjs";
 import { readStartMenuRuntimeState } from "./preview.mjs";
 import { compileMenuStars, loadFrontendH31Definition } from "./frontend-h31-assets.mjs";
 import {
@@ -24,7 +25,7 @@ import {
 import { atari800ArtifactLaunches, validateAtari800Launch } from "./artifact-launch.mjs";
 import { assertTraceEmulatorFresh } from "./atari800-trace-freshness.mjs";
 import { focusedPalAcceptance, focusedReplayAcceptance } from "./focused-pal-acceptance.mjs";
-import {HEAVY_LOOK_OFFSET} from './level-compiler.mjs';
+import {HEAVY_LOOK_OFFSET, LEVEL_PAYLOAD_OFFSET, PAYLOAD_OFFSET} from './level-compiler.mjs';
 import { assertDiagnosticRun, traceArtifactLayout } from "./trace-artifacts.mjs";
 import {capitalEntrySessions,spreadCapitalSessions,validateCapitalEntry,validateCapitalObservers,validateSpreadCapital} from './frame-peak-routes.mjs';
 import {
@@ -58,8 +59,8 @@ import { COMPATIBILITY_MACHINE, COMPATIBILITY_MACHINE_NAME, PINNED_CONFIG, SIO_M
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const rootDirectory = path.resolve(scriptDirectory, "..");
-// Reassigned once in main() for a debug-route run (scripts/trace-artifacts.mjs).
-let buildDirectory = path.join(rootDirectory, "build", "runtime-wall-trace");
+// Reassigned once in main() for a debug-route run (scripts/trace-artifacts.mjs); VS65-133: and the level images' directory.
+let buildDirectory = path.join(rootDirectory, "build", "runtime-wall-trace"), traceInputDirectory = path.join(rootDirectory, "build");
 const reportPath = path.join(rootDirectory, "docs", "runtime-wall-trace.json");
 const headerPath = path.join(scriptDirectory, "atari800-wall-trace.h");
 // The boss band's first line (src/hybrid/boss.s BAND_TOP_Y = GAMEPLAY_TOP + 8);
@@ -977,6 +978,18 @@ const laserFixtureSessions = [{
   frames: 4_000,
   kind: "baseline-9040",
   holdPlayerLives: 3,
+})), ...[0, 1, 2].map((difficulty) => ({
+  /* VS65-150 (owner smoke 2026-11-29: "the L1 laser does not damage"): the
+   * laser-contact bot on a debug route at each difficulty - it parks under
+   * the first warned beam whenever its hull is whole - lives held.
+   * Diagnostic only. */
+  id: `laser-hold-${difficulty}`,
+  difficulty,
+  policy: "lower-contact-laser",
+  fireDelay: 2,
+  frames: Number(process.env.VS65_LASER_HOLD_FRAMES ?? 3_000),
+  kind: "baseline-9040",
+  holdPlayerLives: 3,
 })), {
   /* AUD-04 (owner addendum 2026-10-06): the stress cases' boss frames on the
    * emulator. No fire (the player's slots are the pokes'); DFTRACE_POKES from
@@ -1327,6 +1340,7 @@ const traceLabels = {
   DFTRACE_PLAYFIELD_ROW_HI: "PLAYFIELD_ROW_HI",
   DFTRACE_SCORE_LO: "score_bcd_lo",
   DFTRACE_SCORE_HI: "score_bcd_hi",
+  DFTRACE_SCORE_TOP: "score_bcd_top",
   DFTRACE_EFFECT_ACTIVE_MASK: "EFFECT_ACTIVE_MASK",
   DFTRACE_EFFECT_ACTIVE_COUNT: "EFFECT_ACTIVE_COUNT",
   DFTRACE_EFFECT_RENDERED_MASK: "EFFECT_RENDERED_MASK",
@@ -1448,7 +1462,7 @@ const numericCsvFields = new Set([
   "emitter_owned_physical_slot0_at_kill", "enemy_projectile_stale_cells",
   "entity_active_mask", "pickup_state", "pickup_booster_state", "pickup_counter", "pickup_x", "pickup_y",
   "pickup_timer_lo", "pickup_timer_hi", "pickup_animation", "pickup_render_id",
-  "pickup_drawn_mask", "score_lo", "score_hi", "rapid_projectiles",
+  "pickup_drawn_mask", "score_lo", "score_hi", "score_top", "rapid_projectiles",
   "player_fighter_projectiles",
   "player_x", "player_y", "prior", "player_erase_calls", "player_draw_calls",
   "player_erase_scanline", "player_draw_scanline",
@@ -1968,6 +1982,7 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_DEATH_COUNTER: address(campaign, "_campaign_deaths"),
     DFSUMMARY_ENTERING_SCORE_LO: address(campaign, "_campaign_score_lo"),
     DFSUMMARY_ENTERING_SCORE_HI: address(campaign, "_campaign_score_hi"),
+    DFSUMMARY_ENTERING_SCORE_TOP: address(campaign, "_campaign_score_top"),
     DFSUMMARY_TX_DONE: address(reader, "sector_reader_tx_loop_end"),
     DFSUMMARY_FRAME_BYTES: address(reader, "sr_frame"),
     DFSUMMARY_TICK: `0x${(music.get("gameplay_music_vectors") + 3).toString(16)}`,
@@ -1989,6 +2004,7 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_CAMPAIGN_CELL: address(campaign, "_campaign_cell"),
     DFSUMMARY_TOP_SCORE_LO: address(labels, "TOP_SCORE_TABLE_LO"),
     DFSUMMARY_TOP_SCORE_HI: address(labels, "TOP_SCORE_TABLE_HI"),
+    DFSUMMARY_TOP_SCORE_TOP: address(labels, "TOP_SCORE_TABLE_TOP"),
     DFSUMMARY_CAMPAIGN_NAMES: address(campaign, "__CAMPAIGN_NAMES_RUN__"),
     DFSUMMARY_SCORE_BCD_LO: address(labels, "score_bcd_lo"),
   };
@@ -2080,21 +2096,21 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
   const percent = shots === 0 ? 0 : Math.floor(100 * Math.min(hits, shots) / shots);
   // RE-POINTED M5b-S3 (plan §5.6, decision 30): the summary adds the boss
   // bonus (STATS_BONUS, stats 8-9, packed BCD) to the score before its first
-  // frame, as summary_bonus always did; level 1's bonus per tier point is 0
-  // until M8, so that term stays zero. Use the modular delta from entry.
-  const fromBcd = (value) => Number.parseInt(value.toString(16).padStart(4, "0"), 10);
-  const bonusTotal = fromBcd(end.stats[8] | (end.stats[9] << 8));
-  const shownScore = (10000 + fromBcd(end.stats[11]) + bonusTotal - fromBcd(end.entering_score)) % 10000;
-  const score = `0${String(shownScore).padStart(4, "0")}`;
+  // frame, as summary_bonus always did; VS65-133: plus bonusPerTier per summary_grade tier point (the level image's grade block), grade letter held too. Credit points up to the campaign cap.
+  const fromBcd = (value) => Number.parseInt(value.toString(16), 10), grade = fs.readFileSync(path.join(traceInputDirectory, `level-${end.level}.bin`)).subarray(LEVEL_PAYLOAD_OFFSET + PAYLOAD_OFFSET.summary);
+  const tierSum = (percent >= grade[0]) + (percent >= grade[1]) + (seconds <= (grade[2] | grade[3] << 8)) + (seconds <= (grade[4] | grade[5] << 8)) + (end.deaths <= grade[6]) + (end.deaths <= grade[7]), gradeLetter = "CCBBAAS"[tierSum];
+  const bonusTotal = fromBcd(end.stats[8] | (end.stats[9] << 8)) + tierSum * fromBcd(grade[8]);
+  const totalScore = Math.min(99999, fromBcd(end.stats[11]) + bonusTotal);
+  const score = String(totalScore - fromBcd(end.entering_score)).padStart(5, "0");
   const row = (index) => summaryRowText(end.first_screen, index);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   const lives = end.deaths;
   invariant(row(2).includes(score) && row(3).trim().endsWith(String(kills)) &&
     row(4).includes(`${percent}%`) && row(5).trim().endsWith(time) &&
-    row(6).trim().endsWith(String(lives)) && /[SABC]$/.test(row(8).trim()),
+    row(6).trim().endsWith(String(lives)) && row(8).trim().endsWith(gradeLetter),
   `${session.id} level-end summary's first frame: ${[2, 3, 4, 5, 6, 8].map((index) =>
     `"${row(index).trim()}"`).join(" ")}; expected score ${score}, kills ${kills}, ` +
-    `${percent}%, ${time}, ${lives} lost`);
+    `${percent}%, ${time}, ${lives} lost, grade ${gradeLetter} (${tierSum} tier points)`);
   invariant(end.accept - end.display >= 150 && end.ready >= lastRead(end),
     `${session.id} level-end summary: displayed ${end.display}, ready ${end.ready}, ` +
       `FIRE accepted ${end.accept}`);
@@ -2116,14 +2132,14 @@ function levelSummaryClauses(session, records, rows, publishedAtrPath) {
     `${session.id}: the record was not verified by a read-back, or the disk does not hold it`);
   }
   const best = summaryRowText(end.final_screen, 9).trim();
-  invariant(/[SABC]\s+0\d{4}/.test(best),
+  invariant(/[SABC]\s+\d{5}$/.test(best),
     `${session.id}: BEST reads "${best}" after the level-end summary`);
   let outcome = "menu";
   let firstFrame;
   let finale;
   if (end.target === 255) {
     invariant(end.level === 12 && starts.length === 1 &&
-      /VICTORY\s+FIRE/.test(summaryRowText(end.final_screen, 11)),
+      /VICTORY - PRESS FIRE/.test(summaryRowText(end.final_screen, 11)),
     `${session.id}: no finale after level 12`);
     finale = finaleClauses(session, records, end, lastRead(end));
     outcome = finale === undefined ? "success" : "campaign-complete";
@@ -2194,18 +2210,19 @@ function finaleClauses(session, records, end, summaryLastRead) {
   invariant(finale.menu > finale.entry && finale.game_state === 1 && finale.close >= finale.menu,
     `${session.id} finale: the main menu was not reached (menu ${finale.menu}, state ${finale.game_state})`);
   const hex = (text, index) => Number.parseInt(text.slice(index * 2, index * 2 + 2), 16);
-  const bcd = (value) => value.toString(16).padStart(4, "0");
+  const bcd = (value) => value.toString(16).padStart(5, "0");
   const score = bcd(finale.score);
   const evidence = { entry: finale.entry, close: finale.close, ranked, game_over: null, top_scores: null,
     menu: finale.menu, menu_data_runs: runs, writes: writes.length, summary_last_read: summaryLastRead,
-    score: `0${score}` };
+    score };
   if (!ranked) {
     invariant(finale.game_over === -1 && finale.top_scores === -1,
       `${session.id} finale: an unranked score opened GAME OVER (${finale.game_over}) or TOP SCORES (${finale.top_scores})`);
     return evidence;
   }
   const cell = finale.cell;
-  const tableScore = bcd(hex(finale.table, cell) | (hex(finale.table, 10 + cell) << 8));
+  const tableScore = bcd(hex(finale.table, cell) | (hex(finale.table, 10 + cell) << 8) |
+    (hex(finale.table, 20 + cell) << 16));
   const letter = (code) => (code === 0 ? " " : String.fromCharCode(code - 11 + 65));
   const name = [0, 10, 20].map((offset) => letter(hex(finale.names, offset + cell))).join("");
   invariant(cell >= 0 && cell < 10 && finale.entry <= finale.game_over &&
@@ -2214,7 +2231,7 @@ function finaleClauses(session, records, end, summaryLastRead) {
   `${session.id} finale: placed at row ${cell + 1}, GAME OVER ${finale.game_over}, TOP SCORES ` +
     `${finale.top_scores}, menu ${finale.menu}; the row holds ${tableScore} "${name}", the run scored ${score}`);
   return { ...evidence, game_over: finale.game_over, top_scores: finale.top_scores,
-    rank: cell + 1, name, table_score: `0${tableScore}` };
+    rank: cell + 1, name, table_score: tableScore };
 }
 
 // Owner review of M5a-S2 (2026-10-03): START GAME keeps the old loader's top
@@ -2236,7 +2253,7 @@ function interimScreenHolds(record, { first = false } = {}) {
     summaryRowText(record.entry_screen, 0) === START_TOP_LINE &&
     Array.from({ length: 23 }, (_, row) => summaryRowText(record.entry_screen, row + 1))
       .every((text) => text.trim() === "") &&
-    (record.entry_colpf1 & 0x0f) === 0x0a && record.entry_colpf2 === 0 &&
+    (record.entry_colpf1 & 0x0f) === 0x0c && record.entry_colpf2 === 0 &&
     record.entry_colbk === 0 && record.entry_chbase === 0x48;
 }
 
@@ -2538,6 +2555,61 @@ function hudRowWriterInventory(watches, nameOf) {
   };
 }
 
+// The HUD cells that differ across the boss entry (S5-1), minus two set-asides:
+// the lance meter's T on its blank cell (M6 stage 1b), and - VS65-126, the
+// VS65-42 artefact scripts/measure-boss-curve.mjs already sets aside - the
+// lives digit (cell HUD_LIFE_DIGIT_OFFSET = 1, src/main.s) of a session that
+// holds lives: the host hold writes the count back to RAM without a redraw, so
+// after a life capsule the HUD keeps the raised count until the install
+// redraws it from RAM. Only that change: cell 1 from the raised count to the
+// entry's count, under a hold, with a capsule top-up before the entry.
+export function bossEntryHudCells(bossEntry, holdsLives, lanceLabel) {
+  const { hud_before: before, hud_after: after } = bossEntry;
+  const at = (hud, cell) => hud.slice(cell * 2, cell * 2 + 2);
+  const digit = (hud) => Number.parseInt(at(hud, 1), 16) - 0x10; // CH_ZERO
+  const livesHoldArtifact = holdsLives && bossEntry.lives_raised > 0 &&
+    digit(before) === bossEntry.lives_raised && digit(after) === bossEntry.lives &&
+    bossEntry.lives < bossEntry.lives_raised; // the hold only ever lowers the count
+  return [...Array(40).keys()].filter((cell) => at(before, cell) !== at(after, cell) &&
+    !(cell === lanceLabel && at(before, cell) === "00") && !(cell === 1 && livesHoldArtifact));
+}
+
+export function bossEntryBlackFrames(raw, entry) {
+  let armed = null;
+  let observation = null;
+  const fail = (violation) => ({ armed, observation, violation });
+  if (!raw?.trim()) return fail("missing DFTITLE observation");
+  let records;
+  try {
+    records = raw.trim().split(/\r?\n/).map((line) => JSON.parse(line));
+  } catch {
+    return fail("malformed DFTITLE JSONL");
+  }
+  if (records[0]?.event !== "armed" || records[0].armed !== true) {
+    armed = false;
+    return fail("DFTITLE observer was not armed");
+  }
+  armed = true;
+  if (records.length === 1) return fail("missing DFTITLE display-on observation");
+  if (records.length !== 2 || records[1]?.event !== "display_on")
+    return fail("expected exactly one DFTITLE display-on observation");
+  observation = records[1];
+  const { from_host: from, to_host: to, host_frames: interval,
+    a, dmactl_before: before, dmactl: after, dlist, colbk } = observation;
+  if (![from, to, interval, a, before, after, dlist, colbk].every(Number.isInteger) ||
+      from < 0 || to < from || interval !== to - from)
+    return fail("malformed DFTITLE display-on observation");
+  if (from < entry.start_host_frame || to > entry.next_start_host_frame)
+    return fail("DFTITLE observation is outside the boss-entry transition");
+  if (before !== 0) return fail(`DMACTL was ${before} before the banner store; expected 0`);
+  if (after !== BANNER_DMACTL)
+    return fail(`DMACTL was ${after} after the banner store; expected ${BANNER_DMACTL}`);
+  if (a !== BANNER_DMACTL) return fail(`the banner store's accumulator was ${a}; expected ${BANNER_DMACTL}`);
+  if (dlist !== BANNER_DL) return fail(`the display list was ${dlist}; expected the banner's ${BANNER_DL}`);
+  if (colbk !== 0) return fail(`the banner background was ${colbk}; expected black`);
+  return { armed, observation, violation: null };
+}
+
 function parseCsv(csvText, sessionDefinition) {
   const lines = csvText.trim().split(/\r?\n/);
   // A focused handoff capture may end after an exact number of boss frames.
@@ -2601,6 +2673,12 @@ function parseCsv(csvText, sessionDefinition) {
       // began and as the install first reached the main loop.
       hud_before: entry.hud_entry_before ?? "",
       hud_after: entry.hud_entry_after ?? "",
+      // VS65-126: the lives count at the entry and the highest count a life
+      // capsule raised it to before the entry (0: none) - the boss-entry HUD
+      // clause sets the host lives hold's artefact aside from these.
+      lives: entry.player_lives,
+      lives_raised: Math.max(0, ...rows.filter((row) => row.frame < entry.frame &&
+        row.player_lives_after > row.player_lives).map((row) => row.player_lives_after)),
     };
   }
   // M5b-S4b.5 (slot E's ways out): the frame that spans a RESET's reboot -
@@ -2799,7 +2877,7 @@ function frameState(row, includeCpuReference = false) {
       },
       player_fighter_projectiles: row.player_fighter_projectiles,
       rapid_player_fighter_projectiles: row.rapid_projectiles,
-      score_bcd: [row.score_hi, row.score_lo],
+      score_bcd: [row.score_top, row.score_hi, row.score_lo],
       effect_active_mask: row.effect_active_mask,
       effect_active_count: row.effect_active_count,
       effect_rendered_mask: row.effect_rendered_mask,
@@ -4440,6 +4518,7 @@ function main() {
     layout.outputDirectory = path.join(directory, "runtime-wall-trace");
   }
   buildDirectory = layout.outputDirectory;
+  traceInputDirectory = layout.inputDirectory;
   const labelPath = path.join(layout.inputDirectory, "void-strike-65.lbl");
   const manifestPath = path.join(layout.distDirectory, "void-strike-65-manifest.json");
   const bootPath = path.join(layout.distDirectory, "void-strike-65-boot.bin");
@@ -4610,6 +4689,8 @@ function main() {
       addressEnvironment.DFTRACE_PC_BOSS_PAL_DLI = hex(bossLabels, "boss_pal_dli");
       addressEnvironment.DFTRACE_PC_BOSS_PAL_LANDED = hex(bossLabels, "boss_pal_landed");
       addressEnvironment.DFTRACE_PC_BOSS_ENTER = hex(directorLabels, "_asm_boss_enter");
+      addressEnvironment.DFTITLE_FROM = hex(labels, "boss_enter_head");
+      addressEnvironment.DFTITLE_STORE = hex(bossLabels, "banner_display_on");
       // S5-1: the install's arrival in the main loop (the HUD row's second look).
       addressEnvironment.DFTRACE_PC_MAIN_LOOP = hex(labels, "main_loop");
       addressEnvironment.DFSUMMARY_SCORE_BOSS = hex(bossLabels, "boss_module_scored");
@@ -4883,8 +4964,13 @@ function main() {
     // Owner decision 2026-11-19: the level's own boss (a different one every
     // level), not its region's.
     const level = manifest.campaign.levels[manifest.campaign.startId - 1];
+    // VS65-47 (M8 T1, scripts/measure-campaign-balance.mjs): the balance
+    // baseline flies the same route on EASY and HARD too. MEDIUM stays the
+    // default; the session's id does not change.
+    const difficulty = Number(process.env.VS65_CAMPAIGN_WIN_DIFFICULTY ?? 1);
+    invariant([0, 1, 2].includes(difficulty), `VS65_CAMPAIGN_WIN_DIFFICULTY must be 0, 1 or 2`);
     sessionsToRun = [{
-      id: onlySession, difficulty: 1, kind: "campaign-win", holdPlayerLives: 3,
+      id: onlySession, difficulty, kind: "campaign-win", holdPlayerLives: 3,
       policy: level.bossAsset === 2 ? "boss-aim-careful" : "boss-aim",
       fireDelay: 0, frames: CAMPAIGN_WIN_FRAMES, endAtSummary: true,
       // VS65-39: the finale's clause checks the frontend's reads against it.
@@ -5007,9 +5093,13 @@ function main() {
     // play a level to its end stop at that level's summary (class (a): they
     // used to keep flying in the terminal COMPLETE until the frame budget).
     const summaryOutput = path.join(buildDirectory, `${session.id}-summary.jsonl`);
+    const titleOutput = path.join(buildDirectory, `${session.id}-title.jsonl`);
     // S5-1: the writers of slot F and the HUD row over the whole replay.
     const watchOutput = path.join(buildDirectory, `${session.id}-watch.json`);
-    if (!reuseExistingTraces) fs.rmSync(watchOutput, { force: true });
+    if (!reuseExistingTraces) {
+      fs.rmSync(watchOutput, { force: true });
+      fs.rmSync(titleOutput, { force: true });
+    }
     const environment = {
       ...process.env,
       ...(session.kind==='natural-capital-entry'?{
@@ -5024,6 +5114,7 @@ function main() {
       SDL_VIDEODRIVER: process.env.SDL_VIDEODRIVER ?? "dummy",
       ...addressEnvironment,
       ...summaryEnvironment,
+      ...(addressEnvironment.DFTITLE_STORE === undefined ? {} : { DFTITLE_OUTPUT: titleOutput }),
       DFSUMMARY_OUTPUT: summaryOutput,
       ...(session.endAtSummary ? { DFSUMMARY_END_SESSION: "1" } : {}),
       DFTRACE_FRAMES: String(activeFrames === 0 ? session.frames : activeFrames + 256),
@@ -5178,6 +5269,12 @@ function main() {
     }
     const summaryRecords = readSummaryRecords(summaryOutput);
     const rows = parseCsv(fs.readFileSync(outputPath, "utf8"), session);
+    if (session.bossEntry !== undefined) {
+      const raw = fs.existsSync(titleOutput) ? fs.readFileSync(titleOutput, "utf8") : undefined;
+      session.bossEntryBlackFrames = bossEntryBlackFrames(raw, session.bossEntry);
+      const { violation } = session.bossEntryBlackFrames;
+      recordClauseFailure(session.id, violation === null, `boss-entry black frames: ${violation}`);
+    }
     session.bossTransitions = summaryRecords.filter((record) => record.kind === "boss-transition");
     session.bossDefeat = bossDefeat(rows, summaryRecords);
     // (after parseCsv, which records the session's boss entry)
@@ -6438,13 +6535,26 @@ function main() {
     if (missEvents !== 0) process.exitCode = 1;
     if (!palTimingAuditsPassed(palTimingAudits)) process.exitCode = 1;
   }
+  const bossEntrySessions = sessionsToRun.filter((session) => session.bossEntry !== undefined);
+  const requiresBossEntry = sessionsToRun.some((session) => session.kind === "director-level-complete");
+  const bossEntryBlackFramesCoverage = {
+    clause: "at the banner's display-on store DMACTL changes from 0 to the banner mode, " +
+      "with the banner display list and black background",
+    subject: bossEntrySessions.length,
+    observations: bossEntrySessions.map((session) => ({
+      session: session.id, ...session.bossEntryBlackFrames,
+    })),
+    held: (!requiresBossEntry || bossEntrySessions.length > 0) &&
+      bossEntrySessions.every((session) => session.bossEntryBlackFrames.violation === null),
+  };
+  recordClauseFailure("boss-entry-black-frames", !requiresBossEntry || bossEntrySessions.length > 0,
+    "boss-entry black frames: no replay entered the boss");
   // feat/sector-flow (owner smoke of 2026-10-09, docs/plans/sector-flow.md
   // §4): no debris may be live on the boss entry frame. The world stops
   // there, so a live debris cell would stay frozen where it was, shootable,
   // for the whole fight. Subject: every boss entry of the run (ENTITY slot 0,
   // bit 0 of ENTITY_ACTIVE_MASK, on the entry row); it must be non-empty
   // whenever the run carries the director-complete replays.
-  const bossEntrySessions = sessionsToRun.filter((session) => session.bossEntry !== undefined);
   const bossEntryDebris = {
     clause: "no debris live on the boss entry frame (ENTITY_ACTIVE_MASK bit 0 clear on the entry row), " +
       "over every boss entry of the run",
@@ -6485,10 +6595,8 @@ function main() {
       // M6 stage 1b (the owner's smoke of e76ddee): the install writes the
       // lance meter's T (the boss sector's own cell, blank before); every
       // other cell as it was.
-      const label = manifest.boss?.lance?.hudMeter?.label;
-      const cells = [...Array(40).keys()].filter((cell) => before.slice(cell * 2, cell * 2 + 2) !==
-        after.slice(cell * 2, cell * 2 + 2) &&
-        !(cell === label && before.slice(cell * 2, cell * 2 + 2) === "00"));
+      const cells = bossEntryHudCells(session.bossEntry, session.holdPlayerLives !== undefined,
+        manifest.boss?.lance?.hudMeter?.label);
       return cells.length === 0 ? [] : [{ session: session.id, frame: session.bossEntry.frame, cells,
         before, after }];
     }),
@@ -6554,6 +6662,8 @@ function main() {
   const windowTailWrites = manifest.boss?.lance === undefined ? null : (() => {
     const bossLabelPath = path.join(layout.inputDirectory, "boss.lbl");
     const boss = fs.existsSync(bossLabelPath) ? parseViceLabels(fs.readFileSync(bossLabelPath, "utf8")) : new Map();
+    const campaign = parseViceLabels(fs.readFileSync(path.join(layout.inputDirectory, "campaign.lbl"), "utf8"));
+    const attract = parseViceLabels(fs.readFileSync(path.join(layout.inputDirectory, "attract.lbl"), "utf8"));
     return windowTailWriteClause(sessionWatches, {
       labels, readerAddress: manifest.sectorReader.address,
       readerEnd: manifest.sectorReader.address + manifest.sectorReader.bytes,
@@ -6567,6 +6677,16 @@ function main() {
         end: manifest.boss.lance.zeroPage.address + manifest.boss.lance.zeroPage.bytes,
         installStart: boss.get("__BOSS_INSTALL_RUN__") ?? boss.get("__BOSS_INSTALL_LOAD__"),
         installEnd: (boss.get("__BOSS_INSTALL_RUN__") ?? boss.get("__BOSS_INSTALL_LOAD__")) + (boss.get("__BOSS_INSTALL_SIZE__") ?? 0) },
+      scoreState: {
+        address: labels.get("score_bcd_top"),
+        writers: [
+          [labels.get("init_state"), labels.get("clear_pmg")],
+          [labels.get("score_add_carry"), labels.get("score_add_carry") + 2],
+          [labels.get("score_saturate"), labels.get("score_add_carry_done")],
+          [campaign.get("_campaign_install"), campaign.get("__CAMPAIGN_STATE_RUN__")],
+          [attract.get("attract_restore_state"), attract.get("attract_patch_game")],
+        ],
+      },
     });
   })();
   if (windowTailWrites !== null) {
@@ -7883,6 +8003,7 @@ function main() {
       ...(layout.variant === null ? {} : { variant: layout.variant, diagnostic_only: true }),
       sessions: summaries,
       acceptance,
+      boss_entry_black_frames: bossEntryBlackFramesCoverage,
       ...(entryFailures.length?{natural_capital_entry_failures:entryFailures}:{}),
       behavioural_clause_failures: sessionFailures,
       passed,
@@ -9437,7 +9558,7 @@ function main() {
   // Was: the enemy's 4 frames $1E $3C $1C $34, the player's $1E $3C $1C $3C
   // $38 $34. The scenario is rewritten, the clauses are the same: every timer
   // value observed, every row on its profile, black after the player's.
-  const enemyFlashSequence = [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00];
+  const enemyFlashSequence = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]; // VS65-51 (owner 2026-11-21): a kill stays black
   const playerFlashSequence = [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00];
   const enemyFlashRows = fighterFlashRows.filter((row) =>
     row.player_lifecycle === 0 && row.player_fighter_explosion_timer < 19 &&
@@ -9931,6 +10052,7 @@ function main() {
         global_heaviest_has_director_event: (heaviest.events & ((1 << 20) | (1 << 21) | (1 << 22))) !== 0,
       },
       boss_entry_debris: bossEntryDebris,
+      boss_entry_black_frames: bossEntryBlackFramesCoverage,
       boss_entry_hud: bossEntryHud,
       slot_f_writes: slotFWrites,
       ...(windowTailWrites === null ? {} : { window_tail_writes: windowTailWrites }),
@@ -10146,4 +10268,4 @@ function main() {
   if (!report.gate.passed) process.exitCode = 1;
 }
 
-main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();

@@ -227,8 +227,8 @@ splash_next_byte:
     lda splash_sync_left
     beq @random
     dec splash_sync_left
-    lda #SPLASH_SYNC_BYTE
-    jmp @store
+    lda #SPLASH_SYNC_BYTE       ; non-zero, so the branch is always taken
+    bne @store
 @random:
     lda RANDOM
 @store:
@@ -269,14 +269,16 @@ splash_frame_tail:
     ldx #SPLASH_VOLUME_SPAN
     jsr splash_scale
     lda splash_product
-    clc
-    adc #$FF
+    cmp #$01                    ; carry = low byte non-zero: the ceil
     lda splash_product+1
     adc #SPLASH_END_VOLUME
     sta splash_volume
-    ; Every splash colour, the DLI zones included: hue kept, luminance scaled to
-    ; 0 on frame 250. A 4-bit luminance times an 8-bit q cannot carry into the
-    ; hue nibble, so the result is monotone non-increasing by construction.
+    ; Every splash colour, the DLI zones included: luminance scaled to 0 on
+    ; frame 250. A 4-bit luminance times an 8-bit q cannot carry into the hue
+    ; nibble, so the luminance is monotone non-increasing by construction. The
+    ; hue is kept while q >= $40 and dropped below it (VS65-122): the band
+    ; backgrounds have luminance 0 already, so only the hue cut takes them, and
+    ; the studio line's COLPF1, to black; the last frame is all $00.
     ldy #$05
 @colour:
     lda splash_colour_base,y
@@ -285,6 +287,11 @@ splash_frame_tail:
     jsr splash_scale
     lda splash_colour_base,y
     and #$F0
+    bit splash_q16+1            ; N = q bit 7, V = q bit 6
+    bmi @hue
+    bvs @hue
+    lda #$00                    ; q < $40: no hue
+@hue:
     ora splash_product+1
     sta splash_colors,y
     dey
@@ -297,8 +304,8 @@ splash_scale:
     lda #$00
     sta splash_product
     sta splash_product+1
-    cpx #$00
-    beq @done
+    inx                         ; X <= 15, so X+1 is never 0: always taken,
+    bne @next                   ; and X = 0 leaves the product at 0
 @add:
     lda splash_product
     clc
@@ -382,13 +389,13 @@ splash_poll_skip:
 ; -----------------------------------------------------------------------------
 ; The loader DLI moves here with the colours it loads. WSYNC aligns each switch
 ; to the first colour clock of the following zone. Two `lda abs` replace two
-; `lda #imm`, so the 160-cycle bound of the MAIN version becomes 164.
+; `lda #imm`, so the 160-cycle bound of the MAIN version became 164; VS65-122
+; dropped the `lda #$00` before WSYNC (any value strobes it): 162.
 ; Only A is used and preserved; X and Y are untouched.
 
 loader_dli:
     pha
-    lda #$00
-    sta WSYNC
+    sta WSYNC                   ; any value; the write is the strobe
     lda loader_dli_phase
     bne @studio
     lda splash_colors+2
@@ -403,8 +410,7 @@ loader_dli:
     sta COLPF1
     lda splash_colors+5
     sta COLPF2
-    lda #$00                    ; restore title phase for the next frame
-    sta loader_dli_phase
+    dec loader_dli_phase        ; 1 -> 0: title phase for the next frame
     pla
     rti
 

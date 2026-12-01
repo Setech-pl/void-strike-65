@@ -309,7 +309,7 @@ function drawBlockadeBreaker() {
 // ring) with its lens under it; two narrow laser cannons hugging the core,
 // a dark wall beside each; three pulse guns a side; the salvo spires against
 // the hull's ends (twin needles); a one-row armour belt; the gravity column
-// (missile M0, a white S-wave under the core) as an option.
+// (missile M0, a white core under the lens) as an option.
 function drawVoidCitadel({ column = false } = {}) {
   const c = new Canvas();
   // The deck: a riveted beam with cut corners, the side walls under it.
@@ -354,13 +354,7 @@ function drawVoidCitadel({ column = false } = {}) {
   // Phase B polish: a glint on the void's rim, upper left (the centre's 32
   // pixels need not mirror).
   c.set(75, 20, 0).set(76, 19, 0);
-  if (column) {
-    // The gravity column: a faint S-wave down from the lens.
-    for (let y = 47; y < 64; y += 1) {
-      const x = Math.round(79.5 + 3 * Math.sin((y - 47) * Math.PI / 8));
-      if ((y & 1) === 0) c.set(x, y, 1).set(x + 1, y, 1);
-    }
-  }
+  if (column) c.rect(79, 52, 2, 8, 1);
   return c;
 }
 

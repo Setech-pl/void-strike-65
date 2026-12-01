@@ -21,7 +21,7 @@ export function compileFrontendH31(definition) {
     throw new Error("Frontend H3.1 extended glyph range must be 48-63");
   }
   if (definition.maximumAntic67Glyph !== 63 ||
-      definition.player_fighterGlyphs.join(",") !== "58,59,60,61,62,63") {
+      definition.player_fighterGlyphs.join(",") !== "52,53,54,55,56,57,58,59") {
     throw new Error("Frontend H3.1 glyph ownership contract changed");
   }
   return { fontRows, extendedGlyphs, definition };

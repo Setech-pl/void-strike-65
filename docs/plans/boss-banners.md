@@ -467,6 +467,20 @@ at 1060, black at the hand-over (1069). The picture's code and its 7 sectors
 under the screen take ~141,000 cycles (139,844-142,728) with the narrow
 playfield's DMA on.
 
+**Native clause (M8 T8).** Rebuild the instrumented Atari800 with
+`scripts/runtime-wall-trace.mjs --prepare` before using this observer. The
+harness arms DFTITLE separately for each gameplay replay. Its
+`<session>-title.jsonl` records arming and the PAL host-frame difference
+from `boss_enter_head` to the instruction after `banner_display_on`.
+At that store it records A and the prior DMACTL, then reads the live
+DMACTL, display-list pointer and COLBK after the write. Each recorded boss
+entry requires one armed observation within its transition, with DMACTL
+changing from `$00` to `$21`, DLIST at `$7990` and COLBK at `$00`.
+The interval is reported in `boss_entry_black_frames` in focused and full
+trace output. The 6502-core tests check the write sequence through the
+interval. Manual two-PC timing with `DFTITLE_FROM` and `DFTITLE_TO`
+continues to emit the three-column CSV.
+
 **Not taken: the banner at once.** The screen's code and the region's title
 must be in RAM when the level part ends; in 0 resident bytes the only home
 is the level image's padding (Phase A's option L), which §AY 1 keeps for

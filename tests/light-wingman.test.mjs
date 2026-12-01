@@ -247,7 +247,8 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   // start's 5-byte SKCTL write lengthens the ENTITY_CODE staging.
   // L1-02 compressed address pads spend 32 B of ENTITY staging headroom.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 231,
+  // Five-digit score changes the relocated ENTITY stream from 2,577 to 2,625 B.
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 424, // VS65-121: 183 -> 162; VS65-134: apply_light_contact_damage packs 7 B (162 -> 155)
     "ENTITY_CODE staging margin tracks the Light art tables");
   assert.equal(manifest.capitalPlayerCollisionRuntime.runAddress, 0x8b67);
   // light_add_score exactly fills the retired 17-byte BROADSIDE entry pad.
@@ -418,15 +419,15 @@ test("light_update installs the selected archetype's art into glyphs 120/121", (
   }
   // Both 16-byte tables sit contiguously at the ENTITY_CODE tail, one page.
   const wingman = L("light_glyph");
-  // L1-02 restores the original ENTITY_CODE table addresses.
-  assert.equal(L("light_interceptor_glyph"), 0x9d37);
+  // VS65-57 reclaims four bytes ahead of the contiguous glyph tables.
+  assert.equal(L("light_interceptor_glyph"), 0x9d33);
   assert.equal(L("light_interceptor_glyph"), wingman + 16);
   assert.equal(L("light_glyph_end"), wingman + 32);
   assert.equal(wingman >> 8, (wingman + 31) >> 8, "no page crossing");
   // Death-frame deferral (2026-09-17): the 18-B player_dying_tick follows the
   // art tables, so they keep their addresses and the routine is the new tail.
   assert.equal(L("player_dying_tick"), L("light_glyph_end"));
-  assert.equal(L("player_dying_tick") + 18, L("__ENTITY_CODE_RUN__") + L("__ENTITY_CODE_SIZE__"));
+  assert.equal(L("player_dying_tick") + 18 + 7, L("__ENTITY_CODE_RUN__") + L("__ENTITY_CODE_SIZE__")); // VS65-134: + apply_light_contact_damage
 });
 
 test("a player PairShot kills only the Light, scores its record and frees the shot", () => {
@@ -456,12 +457,14 @@ test("a player PairShot kills only the Light, scores its record and frees the sh
     [1, 1, 2], "both Heavies are untouched");
 });
 
-test("player contact follows the Raider contract and destroys the Light", () => {
+test("player contact costs 3/5/7 HULL units (VS65-134) and destroys the Light", () => {
+  for (const difficulty of [0, 1, 2]) {
   const image = game();
   run(image, "enemy_spawn_raiders");
   setLeader(image, 100, 108);
   image[L("light_fire_timer")] = 50;
   image[L("PLAYER_LIFECYCLE")] = 0;
+  image[L("DIFFICULTY_SETTING")] = difficulty;
   image[0x4e5d] = 10;                 // BROAD_PLAYER_HEALTH
   image[L("player_x")] = 100;           // Light x 104: overlaps the player
   image[L("player_y")] = 100;
@@ -472,10 +475,13 @@ test("player contact follows the Raider contract and destroys the Light", () => 
   // is erased, scored and sounded now and parks in BREAKUP_PENDING, which is
   // not live, not hittable and never redrawn.
   assert.equal(light(image).raw, LIGHT_BREAKUP_PENDING);
-  assert.equal(image[0x4e5d], 0, "full player damage through the shared gate");
+  assert.equal(image[0x4e5d], 10 - [3, 5, 7][difficulty],
+    `difficulty ${difficulty}: Light contact damage through the shared gate`);
+  assert.equal(image[L("PLAYER_LIFECYCLE")], 0, "a full-hull ship survives Light contact");
   // The next frame's token frees the slot and spawns the fragments.
   run(image, "light_update");
   assert.equal(light(image).raw, 0, "the deferred breakup spawns one frame later");
+  }
 });
 
 test("late publication erases PairShots first, then unwinds and republishes the Light", () => {

@@ -23,8 +23,10 @@ const addresses = {
   screen: 0x4000,
   scoreLow: labels.get("score_bcd_lo"),
   scoreHigh: labels.get("score_bcd_hi"),
+  scoreTop: labels.get("score_bcd_top"),
   topLow: labels.get("TOP_SCORE_TABLE_LO"),
   topHigh: labels.get("TOP_SCORE_TABLE_HI"),
+  topDigit: labels.get("TOP_SCORE_TABLE_TOP"),
   topEnd: labels.get("TOP_SCORE_TABLE_END"),
   playerLifecycle: 0x4eaa,
   playerLives: 0x4eab,
@@ -85,19 +87,21 @@ function runAssembledRoutine(memory, startAddress, { hooks = {} } = {}) {
 
 function scoreToBcd(score) {
   return {
-    high: Math.floor(score / 1000) << 4 | Math.floor(score / 100) % 10,
+    top: Math.floor(score / 10000),
+    high: (Math.floor(score / 1000) % 10) << 4 | Math.floor(score / 100) % 10,
     low: Math.floor(score / 10) % 10 << 4 | score % 10,
   };
 }
 
-function bcdToScore(high, low) {
-  return (high >> 4) * 1000 + (high & 0x0f) * 100 +
+function bcdToScore(top, high, low) {
+  return top * 10000 + (high >> 4) * 1000 + (high & 0x0f) * 100 +
     (low >> 4) * 10 + (low & 0x0f);
 }
 
 function writeTopScores(memory, scores) {
   for (let index = 0; index < 10; index += 1) {
-    const { high, low } = scoreToBcd(scores[index] ?? 0);
+    const { top, high, low } = scoreToBcd(scores[index] ?? 0);
+    memory[addresses.topDigit + index] = top;
     memory[addresses.topLow + index] = low;
     memory[addresses.topHigh + index] = high;
   }
@@ -105,22 +109,26 @@ function writeTopScores(memory, scores) {
 
 function readTopScores(memory) {
   return Array.from({ length: 10 }, (_, index) => bcdToScore(
+    memory[addresses.topDigit + index],
     memory[addresses.topHigh + index],
     memory[addresses.topLow + index],
   ));
 }
 
 function insertScore(memory, score, hooks = {}) {
-  const { high, low } = scoreToBcd(score);
+  const { top, high, low } = scoreToBcd(score);
+  memory[addresses.scoreTop] = top;
   memory[addresses.scoreHigh] = high;
   memory[addresses.scoreLow] = low;
   return runAssembledRoutine(memory, addresses.insertTop, { hooks });
 }
 
 function renderedTopScores(memory) {
+  // The formatter is used only after the checked menu image has arrived.
+  memory.set(fs.readFileSync(path.join(root, "build/menu-overlay.bin")), 0x0c00);
   runAssembledRoutine(memory, addresses.drawTop);
   return Array.from({ length: 10 }, (_, row) => {
-    const digits = memory.subarray(addresses.screen + 80 + row * 20 + 11,
+    const digits = memory.subarray(addresses.screen + 80 + row * 20 + 12,
       addresses.screen + 80 + row * 20 + 17);
     return Number.parseInt([...digits].map((code) => (code & 0x3f) - 1).join(""), 10);
   });
@@ -365,51 +373,39 @@ function awardOnePoint({ scoreLow, scoreHigh, topLow, topHigh }) {
   memory[addresses.scoreHigh] = scoreHigh;
   memory[addresses.topLow] = topLow;
   memory[addresses.topHigh] = topHigh;
-  const instructions = executeScoreRoutine(memory, addresses.addScore);
+  const { steps: instructions } = runAssembledRoutine(memory, addresses.addScore);
   return { memory, instructions };
 }
 
-// REWRITTEN 2026-10-01 (recorded failures review, B18; owner-approved). This
-// was "all score writes use one BCD award path while source ownership stays
-// unchanged" and counted two `sta score_bcd_lo` in the source. There are three
-// award paths now, each accepted on its own: the enemy profile award, the Light
-// award (Light Wingman M1) and the debris award (2026-09-18, STATUS "Debris
-// reward"). The rule the test keeps: SCORE is written by new-game and by those
-// three BCD awards only, and no award inserts a TOP score.
-test("score is written by new-game and the three BCD award paths, and no award inserts a TOP score", () => {
+test("the live score carries into digit five and saturates at 99,999", () => {
+  for (const [initial, expected] of [[9999, "10000"], [99998, "99999"], [99999, "99999"]]) {
+    const memory = createRuntimeMemory();
+    const packed = Number.parseInt(String(initial), 16);
+    memory[addresses.scoreLow] = packed & 0xff;
+    memory[addresses.scoreHigh] = (packed >> 8) & 0xff;
+    memory[addresses.scoreTop] = packed >> 16;
+    memory[addresses.enemyScores] = 0x01;
+    runAssembledRoutine(memory, addresses.addScore);
+    const digits = memory.subarray(addresses.screen + 35, addresses.screen + 40);
+    assert.equal([...digits].map((glyph) => glyph - 16).join(""), expected, `${initial} + 1`);
+  }
+});
+
+test("score awards share the packed-BCD adder without inserting partial results", () => {
   assert.ok(Object.values(addresses).every(Number.isInteger));
-  assert.match(source,
-    /TOP_SCORE_RECORD_COUNT\s*=\s*10[\s\S]+TOP_SCORE_TABLE_LO\s*=\s*TOP_SCORE_TABLE[\s\S]+TOP_SCORE_TABLE_HI\s*=\s*TOP_SCORE_TABLE_LO\+TOP_SCORE_STORAGE_COUNT/);
-  // RE-POINTED 2026-10-03 (M5a-S2): the HUD refresh is reached through the
-  // reader's kill-count vector; the award itself is unchanged.
   assert.match(routine("add_archetype_score_tail"),
-    /adc ENEMY_PROFILE_SCORE_BCD[\s\S]+sta score_bcd_hi[\s\S]+cld\s+jmp SECTOR_READER_STATS_KILL/);
-  assert.doesNotMatch(routine("add_archetype_score_tail"), /insert_top_score/);
+    /lda ENEMY_PROFILE_SCORE_BCD\s+jsr score_add_bcd_low\s+jmp SECTOR_READER_STATS_KILL/);
+  assert.match(routine("light_add_score"), /lda LIGHT_SCORE_BCD,x\s+jmp score_add_bcd_low/);
+  assert.match(routine("add_debris_score"),
+    /lda #DEBRIS_SCORE\s+add_score_bcd_low = \*\s+jsr score_add_bcd_low\s+jmp update_score_display/);
   assert.match(routine("update_player_death_finished"),
     /@game_over:[\s\S]+sta PLAYER_LIFECYCLE\s+jsr insert_top_score/);
   assert.match(routine("resolve_enemy_damage"),
     /cmp #\(DAMAGE_CAPITAL_HOSTILE\+1\)\s+bcs @no_score\s+pha\s+jsr add_archetype_score\s+pla\s+cmp #DAMAGE_PLAYER_PROJECTILE\s+bne @no_score\s+lda ENTITY_STATE\+WEAPON_PICKUP_SLOT\s+bne @no_score\s+jsr weapon_pickup_record_qualified_kill/);
-  assert.match(routine("init_state"), /sta score_bcd_lo\s+sta score_bcd_hi/);
+  assert.match(routine("init_state"), /sta score_bcd_lo\s+sta score_bcd_hi\s+sta score_bcd_top/);
   assert.doesNotMatch(routine("init_state"), /TOP_SCORE_TABLE/);
   assert.match(routine("finish_startup_after_loader"),
-    /ldx #\(TOP_SCORE_TABLE_BYTES-1\)[\s\S]+sta TOP_SCORE_TABLE,x[\s\S]+bpl @clear_top_scores/);
-  for (const award of ["add_archetype_score_tail", "light_add_score"]) {
-    assert.match(routine(award),
-      /sed\s+clc\s+lda score_bcd_lo\s+adc [^\n]+\s+sta score_bcd_lo\s+lda score_bcd_hi\s+adc #\$00\s+sta score_bcd_hi\s+cld/,
-      `${award} must be one packed-BCD add`);
-    assert.doesNotMatch(routine(award), /insert_top_score/, award);
-  }
-  // Load the addend first so the score capsule can share the exact BCD tail
-  // without taking the debris award's kill-observer entry.
-  const debrisAward = routine("add_debris_score");
-  assert.match(debrisAward,
-    /lda #DEBRIS_SCORE\s+add_score_bcd_low = \*\s+sed\s+clc\s+adc score_bcd_lo\s+sta score_bcd_lo\s+lda score_bcd_hi\s+adc #\$00\s+sta score_bcd_hi\s+cld/);
-  assert.doesNotMatch(debrisAward, /insert_top_score/);
-  // Assembled source only: the `.if 0` block keeps the retired table-indexed add.
-  const assembled = source.replace(/^\.if 0\n[\s\S]*?^\.endif\n/gm, "");
-  assert.equal((assembled.match(/sta score_bcd_lo/g) ?? []).length, 4,
-    "new-game plus the three award paths");
-  assert.equal((assembled.match(/sta score_bcd_hi/g) ?? []).length, 4);
+    /sta TOP_SCORE_TABLE_LO,x\s+sta TOP_SCORE_TABLE_HI,x\s+sta TOP_SCORE_TABLE_TOP,x\s+dex\s+bpl @clear_top_scores/);
 });
 
 test("assembled decimal score code carries without inserting partial-game scores", () => {
@@ -449,13 +445,14 @@ test("assembled decimal score code carries without inserting partial-game scores
   }
 });
 
-test("TOP SCORES owns exactly ten two-byte packed-BCD records", () => {
+test("TOP SCORES owns exactly ten five-digit packed-BCD records", () => {
   assert.equal(labels.get("TOP_SCORE_RECORD_COUNT"), 10);
-  assert.equal(labels.get("TOP_SCORE_RECORD_BYTES"), 2);
+  assert.equal(labels.get("TOP_SCORE_RECORD_BYTES"), 3);
   assert.equal(labels.get("TOP_SCORE_STORAGE_COUNT"), 10);
   assert.equal(addresses.topHigh, addresses.topLow + 10);
   assert.equal(addresses.topEnd, addresses.topLow + 20);
   assert.equal(addresses.topEnd, 0x4efe);
+  assert.equal(labels.get("TOP_SCORE_TABLE_TOP_END") - addresses.topDigit, 10);
 });
 
 test("assembled ranking covers empty, regression, middle and new-record insertion", () => {
@@ -474,10 +471,8 @@ test("assembled ranking covers empty, regression, middle and new-record insertio
     writeTopScores(memory, scenario.before);
     const { cycles } = insertScore(memory, scenario.score);
     assert.deepEqual(readTopScores(memory), scenario.after, scenario.name);
-    // RE-BOUNDED 2026-11-18, M4-B: the overlay places from the bottom and moves
-    // three letter columns with the two score columns: worst 683 cycles with
-    // JSR/RTS (was 516), once, on the GAME OVER transition.
-    assert.ok(cycles < 700, `${scenario.name} remains bounded`);
+    // One comparison per row and at most nine moves of all six columns.
+    assert.ok(cycles <= 1024, `${scenario.name} takes ${cycles} cycles`);
   }
 });
 
@@ -489,14 +484,15 @@ test("ranking fills every empty slot and remains descending", () => {
   assert.deepEqual(readTopScores(memory), [950, 890, 750, 690, 500, 400, 300, 200, 100, 50]);
 });
 
-test("equal scores insert after existing equals and move both BCD fields together", () => {
+test("equal scores insert after existing equals and move all three BCD fields together", () => {
   const memory = createRuntimeMemory();
   writeTopScores(memory, [890, 750, 750, 690]);
   const writes = [];
   insertScore(memory, 750, {
     write(address, value) {
       if ((address >= addresses.topLow && address < addresses.topLow + 10) ||
-        (address >= addresses.topHigh && address < addresses.topHigh + 10)) {
+        (address >= addresses.topHigh && address < addresses.topHigh + 10) ||
+        (address >= addresses.topDigit && address < addresses.topDigit + 10)) {
         writes.push([address, value]);
       }
     },
@@ -504,12 +500,13 @@ test("equal scores insert after existing equals and move both BCD fields togethe
   assert.deepEqual(readTopScores(memory), [890, 750, 750, 750, 690, 0, 0, 0, 0, 0]);
   // RE-POINTED 2026-11-18, M4-B: the overlay's placement shifts from the
   // bottom up and stores the candidate last, with its letters.
-  assert.deepEqual(writes.slice(-2).map(([address]) => address),
-    [addresses.topLow + 3, addresses.topHigh + 3],
+  assert.deepEqual(writes.slice(-3).map(([address]) => address),
+    [addresses.topLow + 3, addresses.topHigh + 3, addresses.topDigit + 3],
   "candidate must be stored after both existing equal records");
-  for (let index = 0; index < writes.length; index += 2) {
-    assert.equal(writes[index + 1][0] - writes[index][0], 10,
-      "every shifted low-byte field must be followed by its matching high byte");
+  for (let index = 0; index < writes.length; index += 3) {
+    const slot = writes[index][0] - addresses.topLow;
+    assert.deepEqual(writes.slice(index, index + 3).map(([address]) => address),
+      [addresses.topLow + slot, addresses.topHigh + slot, addresses.topDigit + slot]);
   }
 });
 
@@ -539,7 +536,7 @@ test("ordinary awards update only current BCD score until Game Over", () => {
   actualAward[addresses.scoreHigh] = 0;
   actualAward[addresses.topLow] = 0;
   actualAward[addresses.topHigh] = 0;
-  executeScoreRoutine(actualAward, addresses.addScore);
+  runAssembledRoutine(actualAward, addresses.addScore);
   assert.deepEqual([actualAward[addresses.scoreLow], actualAward[addresses.scoreHigh]],
     [0x10, 0x00]);
   assert.deepEqual(readTopScores(actualAward), Array(10).fill(0));
@@ -593,7 +590,7 @@ test("assembled death and respawn preserve whole-game SCORE before the next awar
 
   memory[addresses.enemyArchetype] = 0;
   assert.equal(memory[addresses.enemyScores], 0x10);
-  executeScoreRoutine(memory, addresses.addScore);
+  runAssembledRoutine(memory, addresses.addScore);
   assert.deepEqual([memory[addresses.scoreLow], memory[addresses.scoreHigh]], [0x33, 0x01]);
   assert.deepEqual([memory[addresses.topLow], memory[addresses.topHigh]], [0x23, 0x01]);
 
@@ -633,11 +630,11 @@ test("assembled TOP formatter renders every RAM record", () => {
   const expected = [950, 890, 750, 690, 500, 400, 300, 200, 100, 50];
   writeTopScores(memory, expected);
   assert.deepEqual(renderedTopScores(memory), expected);
-  assert.match(routine("render_frontend_state"),
+  assert.match(routine("render_menu_state"),
     /cmp #STATE_TOP_SCORES[\s\S]+jmp draw_top_score_rows/);
   // RE-POINTED 2026-11-18, M4-B: the HI load is inside draw_top_score_initials.
   assert.match(routine("draw_top_score_rows"),
-    /jsr draw_top_score_initials[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
+    /jsr draw_top_score_initials[^\n]*\n\s+ldy #12\s+jsr draw_ranked_score[\s\S]+cpx #10/);
 });
 
 test("three consecutive games survive SCORE resets and render immediately", () => {
@@ -651,7 +648,8 @@ test("three consecutive games survive SCORE resets and render immediately", () =
     [750, [890, 750, 690, 0, 0, 0, 0, 0, 0, 0]],
   ];
   for (const [score, expected] of expectations) {
-    const { high, low } = scoreToBcd(score);
+    const { top, high, low } = scoreToBcd(score);
+    memory[addresses.scoreTop] = top;
     memory[addresses.scoreHigh] = high;
     memory[addresses.scoreLow] = low;
     memory[addresses.playerLifecycle] = 1;

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   applyCampaignLevel, campaignBossOf, compileLevel, defaultHullAsset, lateAsteroidStart, levelSourcePath,
-  loadCampaign, loadCampaignBossOrder, loadLevelSource, requireCampaignBoss,
+  loadCampaign, loadCampaignBossOrder, loadLevelSource, levelLookSteel, requireCampaignBoss,
   CORE_HEADER_BYTES, MAX_SECTORS, MAX_WAVES, PAYLOAD_OFFSET, LIGHT_HP_OFFSET,
   LIGHT_LOOK_BYTES, WEAPON_LOOK_BYTES, HEAVY_LOOK_BYTES, BONUS_PICKUP_OFFSET, BONUS_PICKUP_BYTES,
 } from "./level-compiler.mjs";
@@ -244,7 +244,8 @@ function main() {
   const bossAsset = loadCampaignBossOrder()[bossRun];
   const { name: boss } = loadLevelSource(path.join(bossRegionDirectory(root, bossAsset), "modules.json"));
   const art = { region: region.key, enemyHullStyle: `R${region.hullStyle}`,
-    alliedSteel: `$${region.steel.toString(16).toUpperCase()}`, bossAsset, boss, bossTier: tier };
+    alliedSteel: `$${(levelLookSteel(loadLevelSource(retailLevels[levelId - 1].file)) ??
+      region.steel).toString(16).toUpperCase()}`, bossAsset, boss, bossTier: tier };
   const title = `Level ${levelId} · ${retail ? fixture ? "late asteroid fixture" : region.key : "debug source"}`;
   const route = { id: levelId, source: relative(file), sourceLevel, encodedLevel: compiled.level,
     retailSource: relative(retailLevels[levelId - 1].file), debugSource, art, ...routeRows(compiled) };

@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-11-21 (final M7 integration: R1 budget fix, finale-aware campaign harness and the M8 plan; no missed frame on full natural L1-L12 including the L12 finale)
+Last update: 2026-12-01 (VS65-158 overlays v2 C1, menu/frontend code on disk, over `a4b0536`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,655 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Overlays v2 C1: executable menu/frontend run (VS65-158) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-158-menu-overlay-c1`, based on VS65-157 `a4b0536`.
+Owner instruction of 2026-11-30 15:59: do C1 now. See
+[overlays-v2 §11](plans/overlays-v2.md#11-c1-as-built-vs65-158--menufrontend-code).
+- Entry 10 reads a checked **23-sector** menu image (796–818) at cold menu,
+  GAME OVER and every menu return, including all attract exits. Menu-only
+  execution is at `$1180-$1751`; the data/attract prefix stays at `$0C00`.
+  Pause, pre-read GAME OVER handling and the error screen remain resident.
+- **1,454 B** become reusable zero reservations: CODE 540, RODATA 14,
+  STARFIELD 337, ENTITY_CODE 312, BROADSIDE 166, pickup 85. They are holes,
+  not segment-tail growth, and no new feature uses them. All gameplay
+  addresses, slot D, twelve level images and the P1 mechanism are unchanged.
+- Boot **97 + 110 = 207 sectors** (was 212). Initial content **12,354 B**
+  (−559), dynamic envelope **62 B** (was 15); **574 B** headroom against the
+  previous 101-sector allocation. Normal build and computed gates pass;
+  runtime release evidence remains pending.
+- **0 added gameplay cycles**; all 36 campaign-win routes have identical
+  frame counts/peaks, 0 misses, worst **32,241**. Spread **31,549** and
+  capital-960 **31,876** equal P1. Menu return: **88 PAL frames / 1.76 s**.
+- Direct-SIO cold boot reaches the interactive menu at **1,418/1,409** host
+  frames (BASIC off/on), +21 against freshly measured P1. The separate
+  milestone 1,402-frame gate therefore needs **16 frames recovered** before
+  release; it is not waived. Earlier `menu=1354` measurements marked the
+  entry before the read, not first interactive input. See §11 for bounded
+  transport recovery ingredients; no extra transport work is included.
+- The full final-HEAD test log, A/B/C comparison and smoke ATR hashes belong
+  to the canonical task report `~/Projects/cache/vs65/VS65-158.md`.
+**NEXT TASK:** owner smoke of both C1 ATRs: all menu screens and option
+values, Top Scores initials/ranking and the existing record save, GAME OVER
+→ menu → new game twice, attract return and EXIT; measure menu return on
+CA drive/SIO2SD. No owner acceptance, merge, tag or push is implied.
+
+### Overlays v2 P1: the empty per-region behaviour run (VS65-157) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-157-region-run-p1` over `play/vs65-154-boss-fairness-data`
+(`ddaa99c`) with the VS65-153 design merged. Owner decisions of 2026-11-30
+([decisions/2026-11-30-overlays-v2.md](decisions/2026-11-30-overlays-v2.md)):
+`$0C00-$117F` is the level phase's too, one run per region, the load cost
+accepted, C1 next (VS65-158). Mechanism only, no gameplay content
+([overlays-v2 §10](plans/overlays-v2.md#10-p1-as-built-vs65-157)):
+- Four checked 11-sector runs (sectors 752-795), one per region, read whole
+  into `$0C00-$117F` at every START GAME between L2 and L2_INIT, behind the
+  summary; header `"RG"`, format, region, arm byte `$0C04`; entry `JMP` at
+  `$117D`. **1,390 B per region** free for content (the window is 1,408 B,
+  not the design's 2,048).
+- The loader (76 B) rides in each region's checked summary art run tail
+  (`$7AF8`); the guarded veneer `region_run_call` (17 B) is the low Director
+  record's last segment (`$8C64`). It enters the run only with L2 valid and
+  the arm byte set; `L2_DISARM` (boss, level end, GAME OVER/menu/quit,
+  attract exit) disarms it with L2.
+- A damaged or foreign run: the reader's failure screen (WRONG DISK), L2
+  invalid, FIRE back to an intact menu. An absent run: the game as before.
+- The level directory is untouched: the design's ids 13-16 cost the reader's
+  record a boot sector (MEASURED +9 packed B against 3 B of slack).
+
+Sizes: 101 + 111 = 212 sectors (unchanged); initial block 12,913 B
+(envelope 15, unchanged); low-C/GLUE record 447 -> 464 of 491 packed B
+(4 sectors); `DIRECTOR_C_LOW_RAM` free 25 -> 8 B (debug routes 2 B), the
+whole 245-B area now published; reader, level images, slot D, L2 and
+content byte-identical. The disk identity's layout id changes (the new
+reservation). START GAME: +11 sectors, MEASURED +42 frames (0.84 s PAL,
+SIO patch off); the summary's FIRE-ready moves +41 frames. 0 added cycles
+per gameplay frame (runtime timing table identical). 36/36 campaign-win
+routes frame- and peak-identical to the base, 0 misses, worst 32,241;
+Spread 31,549, capital-960 31,876, L10 boss stress 8,071/8,305 = base.
+**NEXT TASK:** owner smoke of the VS65-157 plain and god ATRs (START GAME
+on several levels, the load timed on the CA drive and SIO2SD, menu after
+GAME OVER and EXIT); then C1 (VS65-158) under overlays-v2 §10.4.
+
+### Boss fairness and pacing data (VS65-154) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-154-boss-fairness-data` over `play/vs65-151-boss-curve-retune-2`
+(`76f1019`). Data only, one commit per review item, 0 B code or data
+growth (31 ATR bytes vs the base: 12 in-place level-data bytes plus
+checksum/guard bytes):
+- **L3 ACE Siege Spine** (round-3 rank 1): `bossDef.laserReload.hard`
+  60 → 75. The controlled cell moves 87.7 → 89.1 s (target 91.0, −2.1 %,
+  in band since VS65-151) and the natural fight loses both full-hull beam
+  kills (2 lethal beams → 1, from hull 8 not 10; deaths 6 → 5). The other
+  end of the suggested range, 90, brings both kills back — measured and
+  rejected.
+- **L7 ROOKIE Siege Spine** (rank 4): `bossDef.laserWarning.easy`
+  40 → 56 (ordering ROOKIE 56 ≥ PILOT 32 ≥ ACE 25 holds). The natural
+  fight drops 99.8 → 90.3 §AH (+11.4 % → +0.8 % of the 89.6 target) with
+  one death fewer; the controlled cell stays in band at 95.1 s (+6.1 %,
+  ceiling 98.6). Reload 225 and warning 64 both push the cell out of band
+  (103.8 / 104.3 s) — measured and rejected.
+- **L9 repeated 720-row elite** (rank 3): the second elite section's wave
+  3/4 swap (existing records verbatim, order only). No new blank stretch
+  (longest quiet 257/142/180 unchanged); PILOT/ACE replays byte-identical;
+  the ROOKIE flight shifts (Heavy admissions 12 → 14, weapon drought
+  4,409 → 4,549 f, reported). **L11 unchanged**: the pacing-best
+  second-section Bomber swap (blanks 254/158/25 → 155/101/25, drought
+  5,222 → 2,552 f) misses one frame on ACE (capital-handoff load, margin
+  361 < 500) and every other compliant variation lengthens blank
+  stretches — five variants measured, none passes every gate.
+
+The fresh 216-replay curve rewrote `docs/boss-curve.json`: exactly two
+cells moved (L3 H 87.7 → 89.1, L7 E 94.4 → 95.1), all 36 in band (max
+L11 M +9.9 %), ordering and danger assertions hold; `boss-order-scale`
+8/8, `boss-laser-damage` 5/5. Sizes and PAL equal the base: 101 + 111 =
+212 sectors, initial block 12,913 B (envelope 15), slot D 1,792/1,792,
+level images 2,048 B each. 36/36 campaign-win routes reach summaries
+with 0 misses; worst frame 32,241 (L3 PILOT) = base, no route's peak
+worsened; only L3 ACE (5,847 → 5,817 f), L7 ROOKIE (9,504 → 9,275 f)
+and L9 ROOKIE (9,824 → 9,884 f) moved. Spread NORMAL 31,549,
+capital-960 31,876, Citadel L2 31,299, L10 30,387 fly untouched level
+data (L1/L2/L5/L8/L10) — identical by construction; L10 boss stress
+warn 8,071 / beam 7,306 ≤ 8,500 = base. The full suite keeps only the
+recorded `level-one-waves:223` failure.
+**NEXT TASK:** owner smoke of the VS65-154 plain and god ATRs — L3 ACE
+(beam cadence now reload 75 + warning 25 + beam 50 ≈ 3.0 s per emitter),
+L7 ROOKIE (1.12 s warnings) and L9's second elite (new wave order).
+
+### Boss curve band restore (VS65-151) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-151-boss-curve-retune-2` over `feat/vs65-150-laser-fix-identity`
+(`d38af58`). Data only, no code: L3 Siege Spine ACE `bossDef.laserReload.hard`
+150 → 60 frames and L7 Siege Spine PILOT `bossDef.laserReload.medium`
+150 → 300 (3 in-place image bytes; warnings, damage, HP, Shield, contact
+damage and the once-per-firing rule untouched). The fresh 216-replay curve
+puts all 36 cells back inside ±10 %: L3 ACE 80.8 → 87.7 s (target 91.0,
+−3.6 %) and L7 PILOT 123.3 → 109.9 s (target 112.0, −1.9 %); the retune also
+restores the tier-2 PILOT rise against L8 (123.0 s), which the drifted 123.3 s
+had broken. `docs/boss-curve.json` is rewritten from the new measurement;
+`boss-order-scale` passes 8/8 and `boss-laser-damage` 5/5.
+
+Sizes and PAL peaks equal the base: 101 + 111 = 212 sectors, initial block
+12,913 B (envelope 15), slot D 1,792/1,792 B; worst campaign-win frame 32,241
+(L3 PILOT), Spread 31,549, capital-960 31,876, Citadel L2 31,299, L10 30,387,
+L10 boss stress 8,071/8,305. 36/36 campaign-win routes reach their summaries
+with 0 misses; only L3 ACE (5,871 → 5,847 f) and L7 PILOT (9,291 → 9,071 f)
+moved. The full fifteen-route frame-peak matrix stops at `campaign-1-flight`
+(1 frame 31,632 > the 31,500 target, max well under the 32,568 hard gate) —
+identical on the base, pre-existing and report-only (§BM). The full suite
+keeps only the recorded `level-one-waves:223` failure.
+**NEXT TASK:** owner smoke of the VS65-151 plain and god ATRs.
+
+### Boss laser fix, star speed, thrust flame (VS65-150) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-150-laser-fix-identity` over `gfx/vs65-148-round-8-fixes`
+(`866a2a2`). Each change is its own commit:
+- Boss beams: a beam's one hit per firing now waits out the player's
+  25-frame post-hit cooldown. Before, the hit was spent on a call the
+  cooldown refused, so a pulse hit just before the beam left the whole beam
+  harmless (owner smoke 2026-11-29; MEASURED 8 of 229 crossing beams on the
+  12 boss routes, and 5 of the 36 campaign-win boss fights). Damage values,
+  the Shield and the warning are unchanged. Slot D 1,792/1,792 B.
+  `tests/boss-laser-damage.test.mjs` covers every level, laser and difficulty.
+- `laser-hold-0/1/2` debug-route sessions with `DFTRACE_LASER_HOLD_ANY`
+  (diagnostic; rerun `--prepare` once).
+- Near stars: 1 / 2 / 3 scanlines a frame on the first / second / third
+  level of each trio (VS65-149 prototype B).
+- Thrust flame: P0 row 15 shows a narrow idle flicker, a wider flame on UP
+  and none on DOWN (VS65-149 prototype C). The START flash and the thick `/`
+  stay.
+
+Sizes: 101 + 111 = 212 sectors, initial block 12,913 B (envelope 15), hole
+B 103/104, ENTITY_CODE tail 2 B, HYBRID_C_EXT tail 18 B, dock 469/471 B.
+PAL: worst 32,241 (L3 PILOT), L7 swarm 32,169, Spread 31,549, capital-960
+31,876, Citadel L2 31,299, L10 30,387, boss stress 8,071/8,305. 36/36
+campaign-win routes reach their summaries with 0 misses. Re-measured boss
+curve: L3 ACE 80.8 s and L7 PILOT 123.3 s are just outside ±10 %; neither
+replay has a firing the fix changed (Part 2 frame timing moves those bot
+replays). `docs/boss-curve.json` is not rewritten (no retune here).
+**NEXT TASK:** owner smoke of the VS65-150 plain and god ATRs.
+
+### Round-8 graphics fixes (VS65-148) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-148-round-8-fixes` over `gfx/vs65-145-round-7-fixes`
+(`10146f7`). Each change is its own commit:
+- The Shield still pulses the ship white / blue in 8+8-frame halves, but the
+  blue half is light blue `$8C` (9.3:1 on black). It was steel `$84` (1.8:1).
+- Repair-bay mouth: the hull rows just above and below the bay are now lit.
+  Their plain allied surface cells take the service-stripe glyph that the
+  back wall uses, so the wall and both lips form one lit frame on L1, L2,
+  L5, L8 and L11. Turret, space and effect cells are left as drawn. The
+  collision boundary, the shot-solid range and the cut columns are
+  unchanged. Repair dock 438 → 469 of its 471-B budget, still 4 sectors.
+
+Not taken:
+- Summary `%`: the glyph already has both 2x2 pips. The frame decodes
+  exactly to `$C1,$C2,$04,$08,$10,$23,$43`.
+- TOP SCORES "FIRE: BACK": costs +1 B in the menu record, which is pinned
+  at 1,304 B (the build fails).
+
+Sizes: 101 + 111 = 212 sectors, initial block 12,907 B (envelope 21),
+packed resident suffix 6,275 B, every slot and level image unchanged. Every
+PAL peak and all 36 campaign-win routes are identical to VS65-145 (worst
+32,222, L3 ACE).
+**NEXT TASK:** owner smoke of the VS65-148 plain and god ATRs.
+
+### Round-7 graphics fixes (VS65-145) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-145-round-7-fixes` over `play/vs65-143-playability-data`
+(`44f431b`). Each change is its own commit:
+- LIFE capsule is magenta `$4C`. It was mint `$AC`, which matches the player's shots.
+- Sector panels: L7-9 now mint vs violet, L10-12 mint vs gold. This is a change to the summary-art palette.
+- TOP SCORES has a blank cell after the rank.
+- The HUD lives label is a small-ship glyph in HUD code 9 instead of `L`.
+- The GAME OVER rules now span both side ticks.
+- The repair bay's back wall uses the amber allied service-stripe glyph.
+- The laser warning flickers white/gold and is never the beam's `$46`.
+
+Not taken:
+- Loading-bar notch: it is the deliberate per-sector walking notch.
+- BEST/ENGAGING recentring: +2 B in the full summary module; 21 cells is an odd width.
+- EXIT colour state: an ANTIC 2 screen, about 12 B in `CODE`.
+- Boss-phase shot pattern: those shots use each level's ordinary PULSE look.
+
+Sizes: 101 + 111 = 212 sectors, initial block 12,907 B (envelope 21), every
+slot unchanged. The packed resident suffix is +8 B (6,267 → 6,275, the ship
+glyph). Every PAL peak and all 36 campaign-win routes are identical to
+VS65-137 (worst 32,222, L3 ACE).
+**NEXT TASK:** owner smoke of the VS65-145 plain and god ATRs.
+
+### Boss curve retune (VS65-137) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-137-boss-curve-retune` over integration 9 (`64166e8`).
+L3 ACE authored HP 1.5 → 1.25 (effective 1.25 → 1), L10 PILOT laser reload
+225 → 180 frames, L11 PILOT HP 1 → 1.25, warning 32 → 40 and reload
+150 → 225 frames. The VS65-133 warning order and minimum still hold.
+The fresh 216-replay curve has 36/36 cells in band and `boss-order-scale`
+passes 8/8. L3 ACE 103.6 → 81.9 s, L11 PILOT 115.6 → 141.6 s,
+L10 PILOT boss hits 5.3 → 6.9/min (L9 5.5/min).
+Build 101 + 111 = 212 sectors, level images 2,048 B each, no residency
+delta. All 36 campaign-win routes pass with zero misses and a worst frame
+of 32,222 cycles (L3 ACE).
+**NEXT TASK:** owner smoke of the VS65-137 plain and god ATRs.
+
+### Integration 9 (VS65-135) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration-9` over integration 8 (`f328f32`): VS65-132
+(per-level palettes), VS65-133 (boss lasers, scoring, repair bays) and
+VS65-134 (Light contact 3/5/7, capital damage 1/2/2) merged in that order,
+all three whole. The level JSONs merged without conflict (different keys);
+level images are the exact union of the three branches. 101 + 111 = 212
+sectors, initial block 12,907 B (envelope 21), every slot, summary, Light,
+reader, install, death-engine, level-image and hole B (94/104) gate at
+VS65-134's value. PAL peaks equal base: L7 32,171, Spread 31,551,
+capital-960 31,860, Citadel L2 31,242, L10 30,684, L10 boss stress 8,071;
+36 natural routes 0 misses, every clause passed, worst 32,222 (L3 ACE).
+The integration-9 curve measured 34/36 cells in band and failed the two
+boss-order assertions. The VS65-137 candidate above addresses those results.
+The sections below describe the merged branches.
+
+### Per-level palettes (VS65-132) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-132-level-palettes` over integration 8 (`f328f32`). The
+owner's palette table of 2026-11-26 as level data: every `campaign-NN.json`
+sets `look.highlight` (COLPF0, the VS65-125 hook) and the new `look.steel`
+(COLPF1, stamped into the hull block byte `publish_level_hull_style` already
+publishes); level 7's sky is steel (PF1). COLBK was already `$00`. Not set:
+the table's PF2 stars on L1/L4/L10 (identical to the player's mint `$AE`
+shots) and PF3 stars on L2/L6/L9/L12 (need the hostile bit on the star code:
+over hole B and the full Light record) - owner decisions, see
+`docs/level-authoring.md` "Per-level palettes". The boss bands keep their
+bosses' own palettes. 0 runtime bytes, 0 cycles: 212 sectors and every slot
+at base, all gate replays identical to base except the `colpf0`/`colpf1`
+columns, boss curve identical (input hash only). **NEXT TASK: owner smoke of
+the VS65-132 ATRs.**
+
+### Gameplay data package (VS65-133) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-133-data-balance` over integration 8 (`f328f32`). Data
+only (level JSON, docs, tool constants; no C/asm). Owner approval
+2026-11-27 of packages A, A2 and B from the round-1 play reviews.
+
+- **Boss lasers.** Warnings ROOKIE >= PILOT >= ACE and >= 25 frames on 11
+  levels: L1 ROOKIE 40 -> 85, L4/L7 ROOKIE 20 -> 40, L10 PILOT 20 -> 32, L11
+  PILOT 12 -> 32. L1 PILOT reload 1,200 -> 360, ACE 100 -> 180; L7 ROOKIE
+  reload 60 -> 150 with HP 0.5 -> 0.75; L11 PILOT reload 225 -> 150. **Open:**
+  level 9 keeps ROOKIE 40 < PILOT 85 and HP 1 (no monotone data setting
+  holds its cell); L4 ROOKIE reload stays 60 (balance-backlog, VS65-133).
+- **Curve.** `docs/boss-curve.json` regenerated: 36/36 cells within
+  +-10 %, every order and danger rule holds.
+- **Scoring.** Boss bonus 1,000 / 2,000 / 3,000 by tier; summary accuracy
+  tiers 25 / 50 %, per-level time tiers 1.15x / 0.85x the PILOT fight,
+  99 per tier point (the field's maximum).
+- **Repair bays** on levels 2, 5 and 8 (row 144 / 608) and 11 (row 608).
+- **Gates.** 101 + 111 = 212 sectors and every slot at base; all PAL
+  peaks, the HARD routes and the L10 boss stress (8,071) equal base.
+
+Not smoked: **NEXT TASK: owner smoke of the VS65-133 ATRs, and the owner's
+level 9 laser decision.**
+
+### Contact fairness (VS65-134) — OWNER-SMOKE CANDIDATE
+
+Branch `play/vs65-134-contact-damage` over integration 8 (`f328f32`), owner
+package C (2026-11-27). Light body contact (Wingman, Interceptor: the 8-HPOS
+character enemies) costs 3 / 5 / 7 HULL units on ROOKIE /
+PILOT / ACE instead of the whole hull; Raider and Bomber contact stays lethal.
+Capital shells, hull and fragment contact and L2 island contact cost 1 / 2 / 2
+(2 on every difficulty before). Cooldown, Shield, respawn blink and death at 0
+are unchanged. 17 B: `apply_light_contact_damage` 7 B at ENTITY_CODE's tail
+(9 -> 2 B free), the capital routine 10 B in hole B (84 -> 94/104), the shared
+`adc #3` in the former two-byte BROADSIDE entry; `HYBRID_C_EXT` tail 18 B (owner
+floor 16) untouched. Initial block 12,900 -> 12,907 B (envelope 21), 101 + 111
+= 212 sectors, Light record 1,003/1,003, every other slot at base. Fixed PAL
+routes equal base (Spread 31,551, capital-960 31,860, Citadel L2 31,242, L10
+30,684, L10 boss stress 8,071); 36 natural routes 0 misses, worst 32,222 (L3
+ACE, a post-divergence boss frame). One-touch swarm deaths 21/20/23 -> 1/5/8
+per campaign (`docs/balance-backlog.md`). Not smoked: **NEXT TASK: owner
+smoke of the VS65-134 ATRs.**
+
+### Integration 8 (VS65-111) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration-8` over integration 7 (`94086f0`): VS65-126, 100,
+105, 125, 107, 113, 117, 101, 124, 121, 122 and 123 merged in that order, all
+twelve kept whole (VS65-121's START flash and thick `/` included). The
+initial block packs to 12,900 B (envelope 44 -> 28, 16 B above the 12-B
+footer); 101 + 111 = 212 sectors; every slot, summary, Light, loader and
+image gate at base. PAL peaks equal base (L7 32,171; Spread 31,551;
+capital-960 31,860; Citadel L2 31,242; L10 30,684), HARD L6/L7/L3/L5
+32,339/32,207/32,202/32,158, L10 boss stress 8,071. `docs/boss-curve.json`
+regenerated: boss entry 2 host frames earlier (VS65-123 banners), fight
+lengths unchanged. Not smoked: **NEXT TASK: owner smoke of the VS65-111
+ATRs.** The sections below describe the merged branches.
+
+### Per-level hull greebles (VS65-107) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-107-hull-greebles-per-level` over `94086f0`. A level JSON's
+optional `hullGreebles` redraws some of its region's seven enemy surface
+glyphs (`docs/level-authoring.md`, "Hull greebles"); the build stamps the
+56 glyph bytes over the region's hull block, the map, codebook and collision
+boundaries stay the region's. Levels 3, 6, 9 and 12 carry their own greebles
+(slot grooves, rivets, seams, hazard bands; no new colour), so L5/L6, L1/L3
+and L10/L12 no longer share a capital screen; hostile islands of those levels
+carry them too. 0 cycles, 0 bytes: images 2,048, 212 sectors, every slot
+unchanged; only integrity sums moved. The allied hull stays global. Not
+smoked: **NEXT TASK: owner smoke of L3, L6, L9, L12 capital runs.**
+
+### HUD, ship and capsule (VS65-124, critic round 6) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-124-hud-ship-shots` over `94086f0`. Not smoked; only the
+owner records smoke acceptance.
+
+- **HUD.** The weapon-booster cell (code 7) is a hollow 6x5 box on the
+  letters' baseline instead of a 2x7 bar ("BIIII"); the Shield link (code 8)
+  starts one pixel in, so `B` stands alone; the VOID LANCE diamonds end on
+  the baseline. HULL keeps its last plate while any hull is left (first
+  threshold 3 -> 1). The plate stays white: ANTIC 2 has one colour per line,
+  and a red plate needs PMG or DLI code (not built).
+- **Ship.** `player_shape` is a delta (needle nose, two nozzles, canopy glint
+  and right-wing panel cut). Hit box, collision rows and the PMG union are
+  unchanged; the L2 island test reads `player_island_mask` (the old rows, in
+  the dead P3 plume's bytes). No bank frames.
+- **Rapid Fire capsule.** A window with a 2x4 core instead of the O-like
+  slot; still gold, still the square silhouette.
+- **Gates.** 101 + 111 = 212 sectors and every slot unchanged; packed initial
+  content 12,884 -> 12,894 B, director record 351 -> 357 B (3 sectors). All
+  five PAL peaks and the L10 boss stress equal to base; replays identical in
+  every gameplay column. **NEXT TASK: owner smoke on the VS65-124 ATRs.**
+
+### Main menu and OPTIONS polish (VS65-121, critic round 6) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-121-menu-options` on `feat/m8-integration-7` `94086f0`.
+Menu screens only (critic `VS65-119` #1, #3, #4, #19, #20, #26, #27, B1-B5,
+B17); the owner's request supersedes the 2026-11-22 "OPTIONS half a cell off
+axis" acceptance (CRITIC.md §5):
+
+- **OPTIONS rows:** the labels stay in column 1 (x 24, the rules' left end),
+  the lime `>` takes column 0, the values end flush in column 18 (x 311): no
+  row moves when the cursor arrives and DIFFICULTY keeps two empty cells
+  before ROOKIE. The blue side ticks are gone; the rules span x 24-311, four
+  lines each, with two blank lines above SOUND and below BACK.
+- **One axis (167.5):** rules, labels/values block, hint (`L/R CHANGE` at
+  column 8) and the OPTIONS title. The two seven-letter lines (the title and
+  the main menu's OPTIONS entry) sit on HSCROL rows (HSCROL 12, LMS one byte
+  early): half a cell right, centred.
+- **Main menu:** four-line rules (y 42-45, 68-71), the emblem redrawn as 4x2
+  cells two pixels right (x 156-179) with a two-line longer flame (amber, then
+  a white tip) and two lines of air to each rule; hint `UP/DOWN MOVE   FIRE
+  SELECT` (the OPTIONS hint's separator, x 64-271); the hint `/` is three
+  pixels thick.
+- **START GAME:** FIRE shows the row in the menu's white for two frames before
+  the reader blanks the display.
+- **Bug fixed:** moving the main-menu cursor left every previous row lime (the
+  star twinkle tick reused `dst_ptr`, the cursor's pointer; it now uses
+  `frontend_data_ptr`).
+
+Bytes: 101 + 111 = 212 sectors; every segment size unchanged (MENU_OVERLAY
+`$0C00-$1117`, ENTITY_CODE, CODE, PICKUP_CODE); the menu structure block keeps
+its 103 B, the OPTIONS display list gives up one LMS for the longer hint. CPU:
+menu only (+2 frames of white on START); no gameplay code or address moved.
+Quick check: Spread NORMAL 31,551, capital-960 brake 31,860 (as base), 0
+misses. **NEXT TASK: owner smoke.**
+
+### Sector screens, boss banners and summary polish (VS65-123, critic round 6) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-123-sector-banner-summary` over integration 7 (`94086f0`).
+Every byte gate equals base (summary module 1,792/1,792, slots, Light, reader
+1,384/1,387, 212 sectors); the boss banner runs keep their sector counts
+(9/9/10/10).
+
+- **Sector screen (START GAME):** the loading row is a solid 8-line bar (20
+  inverse spaces, x 88-247) with one notch walking a cell per sector, 4 lines
+  above LOADING; BEST sits 32 lines under the ships with its value beside it
+  (`BEST  --` / `BEST  A 02575`); the text is luminance `$C` from the first
+  frame (interim screen too).
+- **Summary:** the table 8 lines lower; GRADE is an ANTIC 7 row (label and
+  letter in the 16 x 14 face) on a full-width `$24` band; one free line before
+  BEST; the PRESS FIRE band is full-width too (both bands are set and reset on
+  whole lines by WSYNC DLIs); the finale shows `VICTORY - PRESS FIRE` (20
+  glyphs, from the art run) on the green band. The summary pictures: the enemy
+  turret's blue pixels take the white rim colour; a vent grille (allied) and
+  ports (enemy) break the mirrored slabs.
+- **Boss banners:** the name in WARNING's ANTIC 7 face; 6 empty lines between
+  every two text lines and above the bar; the hint is `VOID LANCE - HOLD
+  FIRE+FORWARD` (30 glyphs, centred); the bar is a gauge - a 1-px frame two
+  pixels outside the 160-pixel fill - drawn with the picture.
+- **Not done:** `ENGAGING ENEMY SECTOR` and `LOADING` stay half a cell off the
+  axis (odd lengths in ANTIC 2; centring needs a wording choice); the title
+  colour role (ANTIC 2 text takes its hue from its own background).
+  **NEXT TASK: owner smoke** (ATRs under `~/Projects/cache/vs65/VS65-123/`).
+
+### Integration 6 and Citadel beam A (VS65-79, VS65-90) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration-6` at `affc22d` (base `feat/m8-integration-5`
+`7a077ef`); VS65-90 (`docs/vs65-90-beam-a-docs`) is the byte-neutral
+documentation pass on top of it. Owner decision 2026-11-25: Citadel gravity
+beam **variant A**. The integration is still not smoked: only the owner
+records smoke acceptance.
+
+- **Beam A.** The Citadel's gravity column is no longer missile M0 (white, in
+  `COLPM0`, a travelling S-wave) but one ANTIC 4 glyph (gameplay glyph 9, code
+  `$D7`: 4-pixel white core, 2-pixel violet edges - `COLPF0` and `COLPF3`) in
+  ring column 19, rows 5-26, drawn by `gravity_render_prepare` at the install
+  (DMA off, **22 of 22 cells**) and shown or hidden by the band DLI's phase 0
+  (`gravity_render`). `PRIOR` is 1 while the beam is lit, so the ship passes in
+  front of it. It **supersedes** the owner decisions of 2026-11-22 in the
+  section below: row 7 (beam in M0 white) and, for the Citadel fight, row 9
+  (the ring's `COLPF3` is forced to `$6A` there, whatever the level's region
+  hue; hostile shots and break-up pixels in that fight are violet too). Hit
+  boxes, the pull and the lasers are unchanged. The installer first retires
+  both effect parities, PairShots and guarded debris backing on the column.
+  `waveStep` is dead data (nothing reads it).
+- **Loader failure screens (F1).** `sector_reader_failure_screen` blanks
+  DMACTL, GRACTL, NMIEN, GRAF* and PMG memory; the menu keeps the reader's
+  reason (NO DRIVE / WRONG DISK) across the stack pops.
+- **L10 Lance trim.** All 18 L10 Lance states are at or under 8,500 (worst
+  `swap` 8,491), the collision-map rebuild trimmed (VS65-77).
+- **Gates (VS65-79).** 212 sectors, initial content 12,884 B, Citadel slot F
+  436/512, rails block 509/512, Lance slot G 768/768, reader record 1,384 of
+  1,387 B packed. Spread NORMAL 31,551, capital-960 brake 31,860, minimum
+  fence margin 4,666, boss entry 340 host frames.
+- **Open.** Pause-quit / game-over leave `PRIOR` 1 and the glyph's `$D7` bytes
+  until the next START GAME (harmless in the menu; cleanup deferred). The
+  beam docs' media (`docs/media/bosses/citadel-gravity*`) still show the old
+  white S-wave until the next media refresh. Play ATRs under
+  `~/Projects/cache/vs65/VS65-79/`. **NEXT TASK: owner smoke on the four ATRs
+  (beam A on L2, L6, L10; drive off on the menu and at a boss entry).**
+
+### Loader failure screen blank (VS65-73, owner fix F1) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-73-failure-screen-blank`. `sector_reader_failure_screen` now
+calls `sector_reader_blank` (DMACTL, GRACTL, NMIEN, GRAF* and PMG memory to 0)
+in place of its redundant `sector_reader_quiesce`, so a failed post-kill boss
+read (720-, 724-) no longer shows the ship's P0 as a full-height column beside
+`DISK READ FAILED`. Same 3 bytes: reader 1,528 raw, packed 1,379 -> 1,384 of
+the 11-sector record's 1,387; 212 sectors; no address moves; no gameplay
+cycle. Reads, retries and NMIEN during the reads are unchanged (F2 not
+approved). Play ATRs under `~/Projects/cache/vs65/VS65-73/`. **NEXT TASK:
+owner smoke (drive off -> START GAME -> clean NO DRIVE; three boss kills per
+ATR).**
+
+### M8 boss re-tune (VS65-66) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-boss-retune-final-2` carries the re-tuned data from `9f53fdd`.
+The owner approved a 0.95× floor for the tier-1 PILOT Void Citadel's
+boss-attributed damaging hits per minute relative to the Blockade Breaker
+(4.0 vs 4.1 measured). The other eight steps still require a strict rise.
+See the [balance backlog](balance-backlog.md#the-boss-re-tune-on-the-paced-levels-vs65-62--vs65-65)
+and [M8 plan §8](plans/m8-balance.md#8-as-built-decisions).
+
+- The curve hash and replay stamps use composed sectors and the level's hull.
+  The 216 replays in VS65-65 reproduced all 36 length values exactly, all
+  within ±10 %. The VS65-66 validation ATR is byte-identical to that build
+  (`4264ea14…`). Runtime delta from `9f53fdd` is 0 cycles and 0 resident bytes.
+- Byte gates pass at 212 transport sectors and 12,884 B initial content.
+  The bound curve's worst frame is 32,177 / 32,568 cycles with a minimum
+  fence margin of 3,186 / 500. Quick PAL routes are 31,551 cycles (Spread
+  NORMAL) and 31,860 (capital-960 brake), with zero misses on both.
+- The parallel audio and boot tests use private SIO diagnostic emulator
+  builds, with the same hardware assertions.
+- **VS65-70 INTEGRATION CANDIDATE** on `feat/m8-integration-4` combines M8 re-tune candidate `444eeb9` with the T8 cherry-picks (RED `791b24a`, GREEN `282161c`).
+
+Play ATRs under `build/play/vs65-66/`. **NEXT TASK: owner smoke on PILOT
+with the plain and god-mode full-game disks.**
+
+### M8 integration (VS65-59) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-integration` on `chore/m8-baseline` (`0daf36c`). Real merge
+commits, in order: `feat/m8-boss-tiers` (VS65-52, T3), `feat/m8-pacing-l1-6`
+(VS65-54, T5a), `feat/m8-pacing-l7-12` (VS65-55, T5b) - the M8-only
+checkpoint `0875292` - then `gfx/r1-fixes` (VS65-58), which carries
+VS65-50/51/53, the 5-digit score (VS65-57) and main `a3bf2c6`'s review and
+critic merges. Conflicts were adjacent-line only (`balance-backlog.md`,
+`STATUS.md`, `tests/gfx-pins.test.mjs`); no test pin needed re-pinning. The
+sections below describe each branch.
+
+- Bytes: equal to VS65-58 (M8 is data only): 101 + 111 = 212 sectors,
+  initial content 12,884 B, window 2,472 / 3,584 B, slots A/C/D/E
+  2,039 / 2,045 / 1,781 / 575 B, Light record 1,003 / 1,003 B, summary
+  1,792 / 1,792 B, images 2,048 / 2,048 B.
+- Natural NORMAL `campaign-win-1..12`: every boss defeated, L12 to the menu,
+  0 misses; worst peak 32,171 (L7), worst fence margin 3,227 (L1), boss-phase
+  peaks 29,488-30,837, boss loads 325-344. Spread 31,551, capital-960 brake
+  31,860. Boss stress worst 8,174 (Citadel L10) of 8,500. Real-SIO frontend
+  1,396 / 1,402.
+- **Boss curve (216 replays):** six cells leave §4.1's ±10 % and five order
+  rules break - the same on the M8-only checkpoint, so T3 + T5 cause it, not
+  the graphics line ([balance backlog](balance-backlog.md#m8-integration-the-boss-curve-after-pacing-vs65-59)).
+  `boss-order-scale` reads VS65-52's committed curve and stays green.
+- Full `npm test` twice: 1,854 tests, 1 failure (recorded
+  `level-one-waves:223`), reconcile PASS.
+
+Play ATRs under `build/play/vs65-59/` (normal `7ca66006…`). The owner's
+re-tune decision and the current smoke candidate are recorded above.
+
+### M8 T3 boss tuning (VS65-52) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-boss-tiers` on `chore/m8-baseline` (VS65-47). Data only, no
+code: `campaign.json` `bossTiers.hpPercent` tier 1 60 → 80, tier 3 130 →
+100 (the tier-3 toughness moved into each level's bossDef `hpScale`), and
+per-level bossDef `hpScale` and laser data on levels 1-4 and 6-11. The
+per-level values are in [bosses.md](bosses.md#every-levels-boss)
+([PL](bosses.pl.md#boss-każdego-poziomu)); the reasoning is in
+[plans/m8-balance.md](plans/m8-balance.md) §4.2.
+
+- `docs/boss-curve.json`: 216 replays, 0 cells outside ±10 % (VS65-42: 20
+  of 36). Boss fire a minute on MEDIUM rises in boss order in every tier
+  (t1 4.1 / 6.4 / 9.3 / 14.8, t2 3.1 / 5.5 / 7.3 / 10.8, t3 5.9 / 6.7 /
+  9.2 / 13.9); the tier-2 Bastion takes 17.8 hits a minute.
+  `boss-order-scale` 5/5; both recorded M8 debts for it are removed.
+- Natural MEDIUM `campaign-win-1..12`: every boss defeated, 0 misses,
+  nothing over 32,568; boss-phase peaks 29,362-31,003 (L7), all under
+  31,500; whole-route peaks as VS65-40. Boss loads 325-344 host frames.
+  Spread NORMAL 31,551, capital-960 brake 31,860.
+- Play ATRs under `build/play/vs65-52/`. **NEXT TASK: owner smoke, then
+  merge; then the next M8 task per the plan.**
+
+### Graphics critic round 0 rows 7 and 9 (VS65-53) — OWNER-SMOKE CANDIDATE
+
+> **Row 7 is SUPERSEDED and row 9 is overridden in the Citadel fight** by the
+> owner's decision of 2026-11-25 (beam variant A, checkpoint above). The text
+> below is the 2026-11-22 history.
+
+Branch `gfx/r0-code-rows` on `gfx/r0-owner-decisions` (VS65-51, below). The
+owner's decisions of 2026-11-22 (options (a) of the VS65-50 and VS65-51
+reports), recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7:
+
+- **Row 7 (superseded 2026-11-25), the Citadel's gravity column** was missile M0 in `COLPM0` again,
+  the ship's white, flashing with the ship (damage flash, Shield, respawn
+  blink, lance-ready green). It supersedes the 2026-10-14 / 10-23 smoke
+  choice of M3 in the capsule gold; the one-shot entry trampoline
+  (`gravity_init`) is gone. Citadel slot F block 429 -> 406 B.
+- **Row 9, one hue per region**: R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA` in
+  every level's heavy-look colour. Every Heavy drawn with the Raider art
+  (plain and armoured Raider, the Heavy Interceptor) wears it; the Bomber keeps
+  hue C. `director_init` patches the gameplay DLI's `COLPF3` immediate from
+  it once per gameplay start, so the Lights, the enemy capital hull and its
+  rotor pods wear it too; the boss and death DLIs restore it under the band.
+- Confirmed as is: the boss death's opening/final flash, the menu's `$DE`
+  and OPTIONS half a cell off axis (CRITIC.md §5).
+
+Bytes: 212 sectors; initial content 12,874 B and Light record 1,003 B
+unchanged; `DIRECTOR_ABI` 106 B unchanged (its record has 2 B of sector
+slack, so the 9-B publisher sits last in the window: 2,463 -> 2,472 B, record
+padding 13 -> 5 B); slot A 2,038 -> 2,039 B (9 free); slots C/D/E unchanged;
+boss death engine +1 B (1,024 free); images 2,048/2,048 B. CPU: 0 cycles a
+frame in the gameplay DLI (immediate kept); +2 cycles in the boss DLI under
+the band and in the death ring DLI; +7 cycles on a plain Raider's admission
+frame only (the store the armoured Raider always paid). Quick check: Spread
+31,551, capital-960 brake 31,860, natural heads L2 32,120 / L5 31,731 / L8
+32,400 / L11 31,607 - all as VS65-51, 0 misses. **NEXT TASK: owner smoke.**
+
+### Graphics critic round 0 owner decisions (VS65-51) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-owner-decisions` on `gfx/r0-colours` (VS65-50, below). The
+owner's decisions of 2026-11-21 on rows 3, 8, 9 and 11 and the boss death
+hold, recorded in [gfx/critic/CRITIC.md](gfx/critic/CRITIC.md) §7. Colour and
+art data plus three byte-neutral fill operands; no code path changed:
+
+- **No kill flash.** A Heavy or boss-module kill leaves the background black
+  (`enemy_fighter_flash_colors` all black); the player's death keeps its flash.
+- **Score diamond** in the pickup gold `$1C` (was rust `$28`).
+- **Engine banks**: still two 8-frame phases, now two vertical nozzle streaks
+  per cell in both (allied steel/mint -> mint/white, enemy hull/steel ->
+  hull/white) instead of a flat hull/white block.
+- **Boss death hold** (1.9 s read strobe) is on the leave-as-is lists.
+
+Row 9 (one hue per region for Heavies and Lights) is not changed: Lights wear
+the shared `COLPF3` and the plain Raider a C constant, so it needs code -
+OWNER_DECISION_REQUIRED, palette and options in the task report. Bytes: 212
+sectors; initial content 12,871 -> 12,874 B (envelope 57 -> 54); images
+2,048/2,048 B; Light record 1,003 B. Quick check: Spread 31,551, capital-960
+brake 31,860, natural heads L2 32,120 / L5 31,731 / L8 32,400 / L11 31,607 (the
+recorded full-route peaks), 0 misses. **NEXT TASK: owner smoke; owner decision
+on row 9.**
+
+### Title picture and fade (VS65-122) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/vs65-122-title-picture` on integration 7 `94086f0`; critic round 6
+#12, #16, #17, #21, #22. The title fade drops the hue below a quarter
+brightness, so the bands go black and the last frame is all `$00` (ADR-003
+amendment 2026-11-26). The logo uses the main menu's bold face (16 x 28 px
+glyphs, 4-px stems, 3-px gaps); no drop shadow (the ANTIC F band has no spare
+register; a dithered one costs +263 packed bytes). The ship's hull planes are
+shaded (lit tops solid, undersides dithered) and the bow is plated (three
+panel lines, a dithered top-edge sheen, a shaded keel instead of the dither
+teeth). Star moved off the band edge; footer `M` five units wide, curved
+parentheses, studio colour `$D8` -> `$DC`. Loader packed 1,960 -> 1,911 of
+1,997 B; splash blob 510 -> 512 of 512 B; 101 + 111 = 212 sectors; ATR
+loader/menu frames as base; gameplay code byte-identical.
+
+### Graphics critic round 0 fixes (VS65-50) — OWNER-SMOKE CANDIDATE
+
+Branch `gfx/r0-colours` on main `a3bf2c6`. Rows 5, 6, 10 and 12 of the round-0
+critic table ([gfx/critic/](gfx/critic/CRITIC.md)); art, layout and colour
+bytes only - no code path changed (the menu title's styling loop takes its new
+column through a constant):
+
+- **Enemy fire.** The default PULSE (level 1 and every boss fight's shot) is
+  a steel row over two white rows a pulse (was one white row). The shot marks
+  of levels 2-3 and 7-12 are redrawn two pixels wide with white the larger
+  share; levels 7-12 drew mostly in the `$84` steel, a navy that vanished on
+  black. Levels 4-6 keep theirs. A boss fight's shot stays the boss
+  palette's `COLPF0` (grey `$0A` on the Breaker): brighter means recolouring
+  the boss plates.
+- **BROADSIDE shell.** White/steel only, never `%11`: the allied hull's
+  shell no longer wears the player's mint (nor the enemy's the hull red).
+- **Main menu.** The active green `$D8` -> `$DE` (white's luminance); one
+  centre axis: title column 3, START GAME and TOP SCORES 5; OPTIONS (seven
+  letters) stays half a cell off at 6.
+- **Title picture.** The title 20 px right (margins 56 / 55), the footer
+  three lines lower, off the picture.
+
+Row 7 (the Citadel's gold gravity column, missile M3 in the capsule's
+`COLPM3`) needs code and reopens the owner's 2026-10-14 smoke choice:
+OWNER_DECISION_REQUIRED, options in the task report. Bytes: 101 + 111 = 212
+sectors; initial content 12,868 -> 12,871 B (envelope 60 -> 57); loader
+packed 1,967 -> 1,968 B; images 2,048/2,048 B; Light record 1,003 B; slots
+C/D/E unchanged. Quick check: Spread NORMAL 31,551, capital-960 brake 31,860
+(both as main), 0 misses. Critic set `round-1-VS65-50`: only the fixed poses
+and the level-1 shots in 04/18 differ from main. Play ATRs under
+`build/play/VS65-50/`. **NEXT TASK: owner smoke; owner decision on row 7.**
 
 ### Final M7 integration (VS65-40) — OWNER-SMOKE CANDIDATE
 
@@ -142,6 +791,20 @@ images. Every image is 2,048/2,048 B, and boot stays at 101 + 111 = 212
 sectors. A transition into levels 7-9 reads the four slot-F sectors. Play
 ATRs are under `build/play/vs65-32/`. **NEXT TASK: owner smoke of levels 7-9.**
 
+### M8 T5b late-campaign pacing (VS65-55)
+
+On the M8 baseline `0daf36c`, the L7, L8, L9 and L12 swarms end earlier
+after wave-tail and row-budget trims. The NORMAL no-kill probe reaches the
+boss in 149.62 / 159.66 / 168.96 / 179.96 / 193.16 / 200.02 s on L7–L12.
+The largest step is 7.3%, and L10 follows L9 by 11.00 s. Swarm row reserve
+is 29.6–31.3% across EASY, NORMAL and HARD. See the [T5b before/after
+table](balance-backlog.md#t5b-late-campaign-pacing-vs65-55).
+
+The authoring changes are confined to four levels' swarm sectors.
+Candidate play ATRs are in `~/Projects/cache/vs65/m8-pacing-l7-12/`.
+**NEXT TASK: owner smoke of the shorter swarms, including L12's approach
+to the finale.**
+
 ### M7 review tooling (VS65-36) — OWNER-SMOKE CANDIDATE
 
 Branch `fix/m7-review-tooling` on `feat/m7-region3`, with Codex review
@@ -186,6 +849,25 @@ frames. Real-SIO cold frontend is 1,397/1,402. Every image is 2,048/2,048 B,
 and boot stays at 101 + 111 = 212 sectors. A transition into levels 4-6 now
 reads the four slot-F sectors, as levels 2-3 do. Play ATRs are under
 `build/play/vs65-30/`. **NEXT TASK: owner smoke of levels 4-6.**
+
+### M8 T5a level pacing, levels 1-6 (VS65-54) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/m8-pacing-l1-6` on the M8 baseline `0daf36c`. Only the swarm
+sectors of `campaign-02..06.json` change: member counts, trailing waves,
+three lancer gates and rows. Elites, capitals, level 1 and the reference
+route (`level-1-reference.bin`, byte-identical) do not. The owner decided on
+2026-11-22 to follow plan §4.3's absolute targets after the re-measure showed
+L2/L3 at 119 / 144 s, not 94 / 111. EASY no-kill time to the boss on the
+real-runtime probe is 76.8 / 88.0 / 100.2 / 114.7 / 129.8 / 140.0 s on
+L1-L6, each step at most +15 %. With no kills, every swarm drains inside its
+rows (HARD reserve 17-18 % on L2-L3, 30 % on L4-L6). Natural NORMAL routes
+L2-L6 have 0 misses: peaks 31,950 / 32,061 / 31,659 / 31,822 / 31,924, worst
+margin 3,542. The densest swarm of each level on EASY and HARD peaks at
+32,202 at worst (L3 s0 HARD). The quick check is Spread 31,551 and
+capital-960 31,860. See [balance-backlog.md](balance-backlog.md) and the
+row tables in [level-authoring.md](level-authoring.md#region-1-m7-levels-1-3).
+Play ATRs are under `build/play/vs65-54/`. **NEXT TASK: owner smoke of the
+shorter L2-L6 swarms.**
 
 ### M7 region 1 (levels 1-3) — OWNER-SMOKE CANDIDATE
 
@@ -956,20 +1638,13 @@ the shipped game reaches - level 1 and region 1's boss (the owner's run,
 [hardware-testing.md](hardware-testing.md) §36) - and the rest are accepted
 on emulator smoke.
 
-**Backlog for M8 (owner decision 2026-10-19, journal §BB 2): the boss entry's
-black-frames trace clause** (the m5 audit's addendum M2), about 2-3 h
-(ESTIMATE):
-- the title-timing observer (DFTITLE) armed per session and parsed by
-  `scripts/runtime-wall-trace.mjs`;
-- a stable label at the banner's display-on (DMACTL) store;
-- register logging in the trace header (`--prepare`);
-- negative fixtures that fail on empty input;
-- a trace rerun.
-
-Until then `tests/boss-banners.test.mjs` guards the order on the 6502 core:
-black from the level's end, no old WARNING screen, the banner's screen first.
-The length of the black (16 host frames) is a one-off native measurement
-(plan `boss-banners` §9.6), not a gate.
+**M8 T8 (owner decision 2026-10-19, journal §BB 2): the boss-entry black-frames
+trace clause.** The wall-trace harness arms DFTITLE for each gameplay replay.
+For every boss entry, it requires an armed observation at the linked
+`banner_display_on` store. DMACTL must change from zero to the banner's
+mode, with its display list selected and a black background. The historical
+16 PAL host frames remain a measurement (plan `boss-banners` §9.6).
+`tests/boss-banners.test.mjs` checks the sequence of writes on the 6502 core.
 
 **Recorded test failure accepted (owner decision 2026-10-19, journal §BB 3):**
 `tests/preview.test.mjs:164` stays recorded
@@ -1257,7 +1932,7 @@ owner smoke PASS 2026-09-16); before that `41ace65` (XEX `900152fe…`).
 Session: Codex. Plan [m6-void-lance.md §8](plans/m6-void-lance.md#8-stage-2--the-1-life-capsule-as-built-2026-10-22), journal **§BN**, and the
 [build report](diagnostics/m6-life-capsule-2026-10-22/option-a-candidate.md).
 
-**Accepted behaviour.** A mint rescue cross gives +1 life, capped at 8,
+**Accepted behaviour.** A rescue cross (magenta `$4C` since VS65-145, was mint `$AC`) gives +1 life, capped at 8,
 without changing the active booster or consuming the ordinary capsule
 rotation. In SPACE, each ordinary spawn has a 1-in-4 chance until LIFE has
 appeared once that level. The flag records appearance, survives death and
@@ -1433,13 +2108,8 @@ Audit [audits/2026-10-19-m5.md](audits/2026-10-19-m5.md) (Codex, `main` `2e93173
 - **M3:** the 5,000 / 4,999 comment in `tests/runtime-wall-trace.test.mjs` now says what it counts: CSV rows minus the one boss-entry row (entry at frame 2,808, MEASURED).
 - **M6:** closed (the "until M5" line above corrected).
 - **M12:** the inventory note above.
-- **M2 (a boss-entry black-frames clause in the trace): STOP, not built; deferred to the M8 backlog (§BB 2, above).** It needs:
-  - the opt-in DFTITLE observer armed per session, plus parsing in `scripts/runtime-wall-trace.mjs`;
-  - a stable label at the banner's DMACTL store;
-  - header-side register logging (`--prepare`);
-  - negative fixtures;
-  - a trace rerun.
-  That is about 2-3 h (ESTIMATE), over the 1-h limit. `tests/boss-banners.test.mjs` covers the black-then-banner order on the 6502 core, not the 16-frame length.
+- **M2 (a boss-entry black-frames clause in the trace): implemented in M8 T8
+  (§BB 2, above).**
 - **Optional `chore/preview-29-rows`: not started, then dropped (§BB 3; the recorded failure accepted, above).** `SOURCE_HEIGHT` (24) is shared by every preview: PMG and shot clipping, plus the panel, comparison and grid layouts across ~10 functions. Drawing 29 rows also needs regenerated preview media: ~100-200 lines (ESTIMATE), over the ~50-line limit.
 
 **Resident bytes: 0.**
@@ -9279,7 +9949,7 @@ it to size a budget, never to predict a frame. The committed baselines
 ## Backlog — deferred, not forgotten
 
 - **Distinct capsule colours — after the window levers** (owner 2026-10-23):
-  Rapid `$1C`, Spread `$2C`, Shield white `$0E`, LIFE `$AC` unchanged.
+  Rapid `$1C`, Spread `$2C`, Shield white `$0E`; LIFE is magenta `$4C` since VS65-145.
   Deferred, not implemented: **~22+ B incl. publication bypass**, before the
   remaining restore/init work. Costing: commit `a64229b`,
   [Citadel gravity colour plan](plans/citadel-gravity-color.md).

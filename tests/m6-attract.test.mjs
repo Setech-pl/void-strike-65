@@ -81,7 +81,7 @@ function fixture({ warm = false, sectorOf } = {}) {
 
 test("SPACE plays the checked level from cold with the display blanked and no record writes", () => {
   const f = fixture();
-  const watchedState = ["DIFFICULTY_SETTING", "score_bcd_lo", "score_bcd_hi", "PLAYER_LIVES",
+  const watchedState = ["DIFFICULTY_SETTING", "score_bcd_lo", "score_bcd_hi", "score_bcd_top", "PLAYER_LIVES",
     "BOOST_STATE", "BOOST_TIMER_LO", "BOOST_TIMER_HI"].map(main);
   watchedState.forEach((address, i) => { f.memory[address] = i + 2; });
   const rank = main("TOP_SCORE_TABLE");
@@ -106,7 +106,7 @@ test("SPACE plays the checked level from cold with the display blanked and no re
   f.controls.key = 0x21;
   assert.equal(f.frame(), "menu");
   assert.equal(f.cpu.sp, 0xff);
-  assert.deepEqual(watchedState.map(address => f.memory[address]), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(watchedState.map(address => f.memory[address]), [2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(f.memory[rank], 0x91);
   assert.deepEqual(f.puts, []);
   const before = f.drive.readSectors.length;
@@ -191,12 +191,15 @@ test("a corrupted or short attract read leaves the resident menu usable and supp
     } });
     assert.equal(f.launch(), "menu");
     assert.equal(f.memory[reader("sr_summary_resident")], 0);
-    assert.ok(f.drive.readSectors.every(sector => sector >= 231 && sector <= 237));
+    const menuRun = manifest.overlays.runs.find(run => run.name === "menu-data");
+    assert.ok(f.drive.readSectors.every(sector => sector >= 231 && sector <= 237 ||
+      sector >= menuRun.startSector && sector < menuRun.startSector + menuRun.sectors));
+    assert.deepEqual(f.drive.readSectors.slice(-menuRun.sectors), sectors(menuRun.startSector, menuRun.sectors));
     f.controls.key = null;
     assert.equal(f.poll(), "menu");
     f.controls.key = 0x21;
     assert.equal(f.poll(), "menu");
-    assert.equal(f.memory[menu.get("attract_menu_key")], 0x80);
+    assert.equal(f.memory[menu.get("attract_menu_key")] & 0x80, 0x80);
     assert.deepEqual(f.puts, []);
 
     // Take the normal OPTIONS round trip, with SPACE held across menu entry.

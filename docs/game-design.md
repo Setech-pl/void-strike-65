@@ -44,13 +44,27 @@ five backing cells. Shield uses its distinct energy glyph.
   campaign carries less reserve, which the owner confirmed as intended
   (2026-09-23). Not implemented.
 - The hull has ten health units. An ordinary Raider PairShot removes one unit
-  (10%), while capital-ship fire removes two units (20%). Debris contact removes
+  (10%). Capital-ship fire, capital hull and fragment contact and L2 island
+  contact remove one unit on Easy and two on Medium and Hard (10%/20%/20%;
+  VS65-134, owner package C, 2026-11-27; two on every difficulty until then). Debris contact removes
   a fixed two, five, or seven units on Easy, Medium, or Hard (20%/50%/70% of
   maximum HULL); it never computes a percentage of remaining HULL. Debris
   contact tests the Player Fighter's complete double-width 16-HPOS visible envelope;
   its vertical contract and the debris 8x8 hitbox remain unchanged.
-- Contact with a Raider applies the full ten-unit hull damage through the shared
-  damage gate and deals one damage unit to the Raider.
+- Contact with a Heavy (Raider, Bomber) applies the full ten-unit hull damage
+  through the shared damage gate and deals one damage unit to the Heavy.
+- Contact with a Light (Wingman, Interceptor) removes a fixed three, five or
+  seven units on Easy, Medium or Hard through the same gate (VS65-134, owner
+  package C; the whole hull until then), and deals the Light one damage unit,
+  so a Wingman dies and an Interceptor loses one of its three hit points. The
+  post-hit cooldown, Shield, respawn invulnerability and death at zero hull
+  apply unchanged. Both scaled values are arithmetic on `DIFFICULTY_SETTING`,
+  asserted against the `LIGHT_CONTACT_DAMAGE_*` and
+  `CAPITAL_DAMAGE_EASY/MEDIUM/HARD` equates in `src/main.s`:
+  `apply_light_contact_damage` sits in ENTITY_CODE's tail (resident, because
+  boss escorts touch the ship too), the capital routine in the level image's
+  hole B (`$A9EC`, fighter play only), and both finish in
+  `apply_scaled_player_damage` (BROADSIDE, the former two-byte capital entry).
 - Losing a Player Fighter plays a 24-frame breakup that begins on the frame after the
   lethal hit (the fighter stays visible for that one frame), so the dying state lasts 25
   frames. If a life remains, the replacement
@@ -71,13 +85,11 @@ five backing cells. Shield uses its distinct energy glyph.
 
 ### Combat and scoring
 
-The normal Player Fighter weapon fires four logical PairShots at one PairShot
-every nine active frames, followed by a 12-frame pause. Each one-cell PairShot
-glyph contains two separated pulses, preserving eight visible impulses. Shots
-travel upward by six scanlines per active frame. Rapid uses five PairShots for
-ten visible impulses; Spread uses four PairShots for eight. One PairShot is one
-movement/lifecycle object and produces one collision event, so the visual pair
-does not double damage.
+The normal Player Fighter weapon fires four PairShots, one every nine active
+frames, followed by a 12-frame pause. Each appears as a solid mint bolt, two
+pixels wide and eight scanlines tall, and travels upward by six scanlines per
+active frame. Rapid uses five PairShots and Spread uses four. Each PairShot
+moves as one object and produces one collision event.
 
 Player shots end on the next hull or island character cell, including a solid
 spawn cell. Existing turret, debris and enemy hit handling runs first, retaining
@@ -117,6 +129,13 @@ an authored stop at row 24 or 40, and a surviving-hit dodge 12 HPOS away from
 the player over six frames with Y held. Its stop clock continues through a
 hit. Assault HP remains 1/1/1 and assault Raiders do not dodge.
 
+**One hue per region** (critic round 0 row 9, owner decision 2026-11-22,
+option (a); `OWNER-SMOKE CANDIDATE`). The level's heavy-look colour is its
+region's hue - R1 `$3A`, R2 `$6A`, R3 `$9A`, R4 `$EA` - and every Heavy drawn
+with the Raider art (assault and armoured Raider, Heavy Interceptor) wears it;
+`director_init` also publishes it as the playfield's `COLPF3`, so the Lights,
+the enemy capital hull and its rotor pods share it. The Bomber keeps hue C.
+
 Bomber HP is 4/4/5 and its flash adds four luminance units, keeping the full
 ramp inside hue C. A surviving hit triggers a six-frame sideways dodge with
 Y held; an authored stop continues to its original expiry. Without authored
@@ -138,8 +157,8 @@ fighter that sits centred behind the first Raider, 12 scanlines above it,
 without switching sides; it moves on the character grid, so its vertical gap
 steps by up to seven lines, which is intentional. It has one hit point, fires one `PULSE` PairShot every
 96/80/64 frames on Easy/Medium/Hard when fully visible, and is worth 5 points.
-One Player PairShot or player contact destroys it (contact uses the Raider
-contract). If its leader is lost it flies straight down and leaves the screen.
+One Player PairShot or player contact destroys it (contact uses the Light
+contract: 3/5/7 hull units, one damage unit to the Wingman). If its leader is lost it flies straight down and leaves the screen.
 The capital encounter waits until it has gone.
 
 Each Raider is worth 10 points when destroyed by a Player Fighter projectile, player
@@ -155,8 +174,10 @@ shot or the player's own contact destroys it (`DEBRIS_SCORE = $25`,
 release awards anything: not a non-lethal hit, not the despawn path, not falling
 past the bottom of the gameplay area, and not a sector drain or completion.
 
-Raider destruction retains its 24-frame full-screen background flash and sound,
-but creates no character-cell core or flying breakup fragments. Debris destruction
+Raider destruction keeps its sound but no longer flashes the background (owner
+decision 2026-11-21, critic round 0 row 3: the background stays black on every
+kill; the local hit flash and the break-up are the feedback). It creates no
+character-cell core or flying breakup fragments. Debris destruction
 still has one core plus four
 fragments. These are transient effects, not interactive enemies.
 
@@ -171,7 +192,8 @@ The world alternates between open space and a broadside corridor formed by a
 Allied capital ship and a Hostile capital ship. The corridor scrolls through
 engines, aft, combat, forward, and prow sections, followed by drain, complete,
 and open-space transition states. Capital-ship engines alternate between dim
-and bright phases, each lasting eight active frames.
+and bright phases, each lasting eight active frames; both phases draw two
+vertical nozzle streaks per engine (VS65-51), never a flat block.
 
 Difficulty changes the measured vertical rates.
 
@@ -179,7 +201,8 @@ Difficulty changes the measured vertical rates.
 > Difficulty is to scale the existing reload and spacing scaling **and
 > damage**: damage the player deals, damage the player takes, contact damage
 > and boss damage. Today only some of that exists: the vertical rates below,
-> the fire pauses 56/44/32, and debris contact damage at 2/5/7 HULL units.
+> the fire pauses 56/44/32, debris contact damage at 2/5/7 HULL units, and
+> since VS65-134 Light contact at 3/5/7 and capital damage at 1/2/2.
 > Player-dealt damage is a hardcoded `lda #$01` (`src/main.s:4105`) that no
 > difficulty or booster touches. Population **ceilings are never scaled**
 > (owner decision 23 §10.6).
@@ -237,8 +260,8 @@ gaps. The bolt owns eight HPOS and the six occupied scanlines of glyphs
 display list. Logical `player_y` and `BROAD_Y` are not compared directly.
 Exactly one HPOS or scanline beyond those final-raster envelopes is a miss. A
 real overlap consumes the shell into its normal impact lifecycle and
-applies the established capital damage of 20%, or two of ten HULL units,
-through the canonical player-damage pipeline.
+applies the capital damage — one of ten HULL units on Easy, two on Medium and
+Hard (VS65-134) — through the canonical player-damage pipeline.
 Shield, respawn invulnerability, the 25-frame post-hit cooldown, and the
 one-damage-event-per-frame latch retain their existing precedence.
 
@@ -337,7 +360,7 @@ phase.
 ### Rapid Fire — implemented
 
 Rapid Fire lasts exactly 600 active PAL frames (12 seconds). It expands the
-burst to five PairShots / ten visible impulses, keeps the 12-frame post-burst
+burst to five PairShots, keeps the 12-frame post-burst
 pause, and reduces the in-burst interval from nine frames to six. At most five
 PairShots remain active, and they retain the Player Fighter's established
 colour, mint `$AE` (plasma FX, owner 2026-10-06; it was yellow/gold `$1E`).
@@ -347,7 +370,7 @@ damage units to an armoured Raider or a Bomber. Other targets use their ordinary
 ### Spread Shot — implemented
 
 Spread Shot lasts exactly 600 active PAL frames (12 seconds), uses four
-PairShots / eight visible impulses and retains the 12-frame post-burst pause.
+PairShots and retains the 12-frame post-burst pause.
 The burst is two fire events at the 28-active-frame interval: it opens with a
 simultaneous left/centre/right volley and then fires a single centre follow-up,
 so the fan is readable in one glance. It never combines with Rapid Fire. A
@@ -745,10 +768,15 @@ section "Decyzje literowe 2026-09-20".
   either spire stands the player's ship is pulled sideways - 2 colour clocks
   every 4 frames (G2), a quarter of its own speed, so it can always hold or
   move away - towards the well's **axis**, and the core pulses (it dims for 3
-  frames every 16). The axis is shown by a **gravity column**: a white S-wave
-  under the core, from the boss down the playfield (missile M0, the ship's
-  white - never a laser's colour; P1 / P2 stay free for the M6 VOID LANCE
-  reticle). **The axis is danger, not a refuge** (owner answer 4): the
+  frames every 16). The axis is shown by a **gravity column**: a still
+  beam under the core, from the boss's band down the playfield, drawn on the
+  character layer - one ANTIC 4 glyph per row (a 4-pixel white core with 2-pixel
+  violet edges, `COLPF0` and `COLPF3`), not a missile, so it no longer
+  flashes with the ship and P0-P3 / M0-M3 all stay free (the M6 VOID LANCE reticle
+  keeps P1 / P2). The ship passes in front of it (`PRIOR` 1 while it is lit).
+  Owner decision of 2026-11-25 (Citadel beam variant A), which supersedes
+  the M0-in-the-ship's-white choice of 2026-11-22 (critic round 0 row 7) and
+  the M3 in the capsule gold of 2026-10-23. **The axis is danger, not a refuge** (owner answer 4): the
   core fires its own beam down the column from its lens - the column flares
   in the beam's warning and gives way to the beam - and the lens cannot be
   hurt while a spire stands; two narrow laser cannons hug the core on both
@@ -845,7 +873,7 @@ sector's own weapon and never an ordinary drop. Plan:
   and a short tone on channel 3 when it becomes ready. A HUD text has no room
   (plan §6.3).
 - **Onboarding:** every boss's loading banner carries one line under
-  INCOMING, `VOID LANCE: HOLD FIRE+FORWARD`, in the game's lettering (ANTIC 2;
+  INCOMING, `VOID LANCE - HOLD FIRE+FORWARD`, in the game's lettering (ANTIC 2;
   journal §BI 1).
 - **The reticle:** only while a lance is ready, and then always (journal
   §BH 2), on P1 in the lasers' colour on the line under the band: the

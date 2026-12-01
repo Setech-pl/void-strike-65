@@ -349,7 +349,7 @@ test("the stat hooks are operand-only in every full segment", () => {
   // Not a stat hook.
   // L1 adds a 29-B placement pad; executable Light instructions stay the same.
   assert.equal(Number.parseInt(kernelSegment[1], 16), 822, "the Light kernel grew");
-  assert.equal(manifest.broadsideRuntime.bytes, 6653, "BROADSIDE grew");
+  assert.equal(manifest.broadsideRuntime.bytes, 6655, "BROADSIDE grew");
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: the bound 13,621 -> 13,626; the stat hooks still add none.
   assert.ok(manifest.transportCapacity.initialBootContentBytes <= 13621 + 5,
     "a byte landed in the initial block (target 0 for this session)");
@@ -366,8 +366,8 @@ test("the grade thresholds are level data in the payload page", () => {
     livesLost[0], livesLost[1],
     Number.parseInt(String(bonusPerTier), 16), 0,
   ]);
-  const level = fs.readFileSync(build("level-1.bin"));
-  assert.ok(level.subarray(0x500 + 184, 0x500 + 194).equals(block),
+  const level = fs.readFileSync(build("level-1.bin")), own = JSON.parse(fs.readFileSync(path.join(root, "assets/levels/campaign-01.json"), "utf8")).summary; // RE-PINNED VS65-133: campaign L1's own thresholds
+  assert.ok(level.subarray(0x500 + 184, 0x500 + 194).equals(Buffer.from([...own.accuracyPercent, ...own.timeSeconds.flatMap((s) => [s & 0xff, s >> 8]), ...own.livesLost, Number.parseInt(String(own.bonusPerTier), 16), 0])),
     "the image START GAME loads does not carry the thresholds");
 });
 
@@ -460,9 +460,9 @@ test("ENGAGING ENEMY SECTOR is one record in the reader, reused by the module; n
   // text screen at the boss entry): the screen's 11-B record (WARNING) out of
   // the kernel's last segment; the kernel link 957 -> 946 B, the tail 971 -> 982.
   // RE-PINNED VS65-38 (owner decision b): the deferred escort's 26 B in window C.
-  assert.equal(manifest.residentCapacity.basicWindow.freeBytes, 1121, "the window moved");
+  assert.equal(manifest.residentCapacity.basicWindow.freeBytes, 1112, "the window moved"); // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
   // RE-PINNED 2026-10-06, 13,621 -> 13,618: plasma FX B1.2 (docs/plans/plasma-fx.md §12): the break-up is main's again, its renderer one stage list with no per-fragment codes and no growth hold, so the initial block content is 13,618 B, 3 B under main's 13,621.
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12868, "the initial block moved");
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12354, "the initial block moved"); // VS65-158 C1: executable menu leaves boot; 12,354 B content, 62-B envelope, 97 sectors.
 });

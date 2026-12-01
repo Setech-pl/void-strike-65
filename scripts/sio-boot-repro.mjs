@@ -16,9 +16,12 @@
 //
 //   node scripts/sio-boot-repro.mjs [--atr=dist/void-strike-65.atr]
 //     [--atari800-source=build/atari800-trace] [--frames=N] [--only=nopatch]
+//     [--diag-build=build/atari800-sio-diag]
 //     [--labels=build] [--json=build/sio-boot-repro.json] [--start-game]
 //     [--stop=frames] [--out=build/sio-boot-repro]
 //
+// Concurrent callers use distinct --diag-build directories because preparation
+// patches and cleans that tree in place.
 // --labels=build resolves the milestone PCs from build/void-strike-65.lbl and
 // build/sector-reader.lbl (they must belong to the ATR); --labels=<directory>
 // reads the same two files from a variant's build directory (for example
@@ -197,6 +200,8 @@ export function summariseRun(parsed, labels) {
     reply === 0x41 && result === 0x43 && dataBytes < 129);
   const siovReads = parsed.siov.filter(({ dcomnd }) => dcomnd === 0x52);
   const name = new Map([...labels].map(([label, address]) => [address, label]));
+  // Free-span end labels can alias a milestone; report the observed milestone.
+  for (const milestone of MILESTONES) if (labels.has(milestone)) name.set(labels.get(milestone), milestone);
   const firstMark = {};
   for (const mark of parsed.marks) {
     const label = name.get(mark.pc) ?? `$${hex(mark.pc)}`;
@@ -318,7 +323,7 @@ export function runScenario({ emulator, atr, patch, basic, frames, labels, start
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let atr = path.resolve(rootDirectory, option("atr", "dist/void-strike-65.atr"));
   const source = path.resolve(rootDirectory, option("atari800-source", "build/atari800-trace"));
-  const diag = path.resolve(rootDirectory, "build", "atari800-sio-diag");
+  const diag = path.resolve(rootDirectory, option("diag-build", "build/atari800-sio-diag"));
   const frames = Number(option("frames", "6000"));
   const only = option("only", "");
   const startGame = process.argv.includes("--start-game");

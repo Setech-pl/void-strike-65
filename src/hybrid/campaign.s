@@ -48,19 +48,17 @@ campaign_init_screen:
 campaign_rank_entry:
         ldx #TOP_COUNT
 @up:
-        lda TOP_SCORE_TABLE_HI - 1,x
-        cmp score_bcd_hi
-        bne @compared
+        ; Binary borrow compares all three packed BCD bytes in score order.
         lda TOP_SCORE_TABLE_LO - 1,x
         cmp score_bcd_lo
-@compared:
+        lda TOP_SCORE_TABLE_HI - 1,x
+        sbc score_bcd_hi
+        lda TOP_SCORE_TABLE_TOP - 1,x
+        sbc score_bcd_top
         bcs @stop
         cpx #TOP_COUNT
         beq @next
-        lda TOP_SCORE_TABLE_LO - 1,x
-        sta TOP_SCORE_TABLE_LO,x
-        lda TOP_SCORE_TABLE_HI - 1,x
-        sta TOP_SCORE_TABLE_HI,x
+        jsr shift_top_score
         lda CAMPAIGN_NAMES - 1,x
         sta CAMPAIGN_NAMES,x
         lda CAMPAIGN_NAMES + TOP_COUNT - 1,x
@@ -79,6 +77,8 @@ campaign_rank_entry:
         sta TOP_SCORE_TABLE_LO,x
         lda score_bcd_hi
         sta TOP_SCORE_TABLE_HI,x
+        lda score_bcd_top
+        sta TOP_SCORE_TABLE_TOP,x
         lda #CH_FRONT_A
         sta CAMPAIGN_NAMES,x
         lda #0
@@ -88,6 +88,7 @@ campaign_rank_entry:
 @open:
         sta _campaign_cursor
         rts
+        .res CAMPAIGN_GAME_OVER_INPUT - CAMPAIGN_RANK_ENTRY - (* - campaign_rank_entry), $EA
 
 ; GAME OVER input, one call per armed frontend event (a full release first).
 ; FIRE on GAME OVER opens a placed score's name; UP/DOWN step its open letter
@@ -149,6 +150,7 @@ campaign_start:
         bne @continue
         stx _campaign_score_lo
         stx _campaign_score_hi
+        stx _campaign_score_top
         beq @start
 @continue:
         txa
@@ -194,6 +196,9 @@ campaign_finale:
 @menu:
         jmp quit_gameplay_to_menu
 
+; VS65-123: no longer drawn - the finale's prompt (VICTORY - PRESS FIRE, 20
+; glyphs) travels in the summary's art run (SUMMARY_ART_FINALE), as this
+; module has one free byte. Kept so the module's state does not move.
 campaign_final_records:
         .byte <(SUMMARY_PROMPT_ROW + 13), >(SUMMARY_PROMPT_ROW + 13)
         .byte "VICTORY  FIRE", 0, $FF

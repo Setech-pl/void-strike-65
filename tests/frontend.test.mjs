@@ -79,7 +79,7 @@ test("main menu labels are exact, ordered, and default to START GAME", () => {
   const title = frontend.mainMenuRecords.find(({ mode }) => mode === 7);
   assert.deepEqual(
     [title.text, title.column, title.y],
-    ["VOID STRIKE 65", 4, 24],
+    ["VOID STRIKE 65", 3, 24],          // VS65-50: centred on the bars (was 4)
   );
   assert.equal(frontend.defaultSelection, 0);
   assert.equal(frontend.markerAddresses.length, 13);
@@ -125,10 +125,14 @@ test("manual START GAME requires a gated FIRE event", () => {
   // Roadmap 4.3: the gated FIRE now enters the sector reader, which tears the
   // frontend down, shows the loader screen, reads the level and only then
   // reaches start_gameplay. The gate itself is unchanged.
+  // VS65-121 (critic round 6, #26): the gated FIRE goes through the two-frame
+  // white flash of the START GAME row, which then enters the reader.
   assert.match(
     routine("handle_main_menu_input"),
-    /lda TRIG0\s+bne @done[\s\S]+lda frontend_selection\s+bne[\s\S]+jmp SECTOR_READER_ENTRY/,
+    /lda TRIG0\s+bne @done[\s\S]+lda frontend_selection\s+bne[\s\S]+jmp menu_start_flash/,
   );
+  assert.match(routine("menu_start_flash"),
+    /lda #\$0E\s+sta COLPF3\s+jsr wait_frame\s+jsr wait_frame\s+jmp SECTOR_READER_ENTRY/);
   assert.doesNotMatch(routine("render_frontend_state"),
     /SECTOR_READER_ENTRY|start_gameplay|main_loop/);
 });
@@ -158,7 +162,9 @@ test("menu actions use explicit transitions and one gameplay reset path", () => 
   const mainInput = routine("handle_main_menu_input");
   // 4.3: START GAME dispatches to the reader's fixed entry vector at $A000,
   // an operand-only change - both forms are three bytes, so MAIN pays nothing.
-  assert.match(mainInput, /jmp SECTOR_READER_ENTRY/);
+  // VS65-121: through the START GAME flash, which jumps to the same vector.
+  assert.match(mainInput, /jmp menu_start_flash/);
+  assert.match(routine("menu_start_flash"), /jmp SECTOR_READER_ENTRY/);
   assert.doesNotMatch(mainInput, /jmp start_gameplay/,
     "START GAME must go through the reader, not straight into gameplay");
   assert.match(mainInput, /jmp enter_options/);
@@ -225,7 +231,7 @@ test("OPTIONS persists GAME MUSIC and a MEDIUM-default difficulty", () => {
   assert.match(routine("select_next_difficulty"),
     /cmp #DIFFICULTY_HARD[\s\S]+lda #DIFFICULTY_EASY[\s\S]+adc #\$01/);
   assert.match(routine("set_difficulty"), /sta DIFFICULTY_SETTING[\s\S]+jmp draw_difficulty_value/);
-  assert.match(routine("render_frontend_state"),
+  assert.match(routine("render_menu_state"),
     /cmp #STATE_OPTIONS[\s\S]+jsr draw_options_structure[\s\S]+jmp update_frontend_marker/);
   assert.match(routine("draw_options_labels"),
     /cpx #\$04[\s\S]+jsr draw_sound_value[\s\S]+jsr draw_game_music_value[\s\S]+jmp draw_difficulty_value/);
@@ -242,8 +248,12 @@ test("OPTIONS persists GAME MUSIC and a MEDIUM-default difficulty", () => {
   ]);
   assert.doesNotMatch(routine("enter_frontend_state"), /DIFFICULTY_SETTING/);
   assert.doesNotMatch(routine("init_state"), /DIFFICULTY_SETTING/);
+  // VS65-121 (critic round 6, #3): the dashed side ticks are gone - column 0
+  // is the marker's - and the rules run from the labels' column to the
+  // values' (ANTIC 4 columns 2-37), four lines each.
+  assert.doesNotMatch(routine("draw_options_structure"), /CH_FRONT_PIPE/);
   assert.match(routine("draw_options_structure"),
-    /CH_FRONT_PIPE\|ANTIC67_COLOR_PF2[\s\S]+OPTIONS_SOUND_OFFSET\+19[\s\S]+OPTIONS_MUSIC_OFFSET\+19[\s\S]+OPTIONS_DIFFICULTY_OFFSET\+19[\s\S]+OPTIONS_BACK_OFFSET\+19/);
+    /ldx #35[\s\S]+CH_FRONT_RULE_OPTIONS_BOTTOM[\s\S]+OPTIONS_LINE_BOTTOM_OFFSET\+2,x[\s\S]+CH_FRONT_RULE_TOP[\s\S]+OPTIONS_LINE_TOP_OFFSET\+2,x/);
 });
 
 test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
@@ -253,8 +263,8 @@ test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
   // RE-POINTED 2026-11-18, M4-B: the HI load moved into draw_top_score_initials
   // (letters in cells 4-6, then the same HI load), a same-width JSR.
   assert.match(routine("draw_top_score_rows"),
-    /jsr draw_top_score_initials[\s\S]+TOP_SCORE_TABLE_LO,x[\s\S]+cpx #10/);
-  assert.match(routine("draw_top_score_initials"), /CAMPAIGN_NAMES[\s\S]+lda TOP_SCORE_TABLE_HI,x\s+rts/);
+    /jsr draw_top_score_initials[^\n]*\n\s+ldy #12\s+jsr draw_ranked_score[\s\S]+cpx #10/);
+  assert.match(routine("draw_top_score_initials"), /ora TOP_SCORE_TABLE_TOP,x\s+beq @empty[\s\S]+CAMPAIGN_NAMES/);
   assert.match(source,
     /TOP_SCORE_RECORD_COUNT\s*=\s*10[\s\S]+draw_top_score_bcd_byte:[\s\S]+CH_FRONT_ZERO/);
   // RE-POINTED 2026-11-18, M4-B: GAME OVER's input is the checked overlay's
@@ -264,14 +274,14 @@ test("TOP SCORES renders all ten RAM records and returns only on FIRE", () => {
   assert.doesNotMatch(residentSource, /jsr SIOV|initials_entry|save_high_scores/i);
 });
 
-test("ANTIC 6 attributes route the selected marker and full label to $D8", () => {
+test("ANTIC 6 attributes route the selected marker and full label to $DE", () => {
   const defaultState = readStartMenuRuntimeState(source, 0);
   const movedState = readStartMenuRuntimeState(source, 1);
   const { constants, mainMenuHardwareState } = defaultState.graphics;
   const screenAddress = constants.get("SCREEN");
   const highlight = constants.get("KAWASAKI_GREEN");
 
-  assert.equal(highlight, 0xd8);
+  assert.equal(highlight, 0xde);   // VS65-50: $D8 olive read as disabled
   assert.equal(mainMenuHardwareState.get("COLPF3"), highlight);
   assert.equal(defaultState.selection, 0);
 
@@ -304,10 +314,10 @@ test("ANTIC 6 attributes route the selected marker and full label to $D8", () =>
   const menuRecords = defaultState.graphics.mainMenuRecords.filter(
     ({ mode }) => mode === 6,
   );
-  assert.deepEqual(recordColors(defaultState, menuRecords[0]), new Set([0x00, 0xd8]));
+  assert.deepEqual(recordColors(defaultState, menuRecords[0]), new Set([0x00, 0xde]));
   assert.deepEqual(recordColors(defaultState, menuRecords[1]), new Set([0x00, 0x0e]));
   assert.deepEqual(recordColors(movedState, menuRecords[0]), new Set([0x00, 0x0e]));
-  assert.deepEqual(recordColors(movedState, menuRecords[1]), new Set([0x00, 0xd8]));
+  assert.deepEqual(recordColors(movedState, menuRecords[1]), new Set([0x00, 0xde]));
 
   const defaultMarker = defaultState.graphics.markerAddresses[0] - screenAddress;
   assert.equal(
@@ -394,7 +404,7 @@ test("frontend charset and transient loader tail stay in their bounded ranges", 
   assert.ok(zeroPage);
   assert.ok(Number.parseInt(rodata[2], 16) < 0x4000);
   assert.ok(Number.parseInt(zeroPage[2], 16) < 0x0100);
-  assert.ok(labels.get("draw_main_menu_scene") >= labels.get("__ENTITY_CODE_RUN__"));
+  assert.ok(labels.get("draw_main_menu_scene") >= labels.get("__MENU_CODE_RUN__"));
   assert.ok(labels.get("frontend_glyph_rows") >= frontendStart);
   assert.ok(labels.get("main_menu_display_list") >= 0x0c00 &&
     labels.get("game_over_display_list_end") <= 0x1180,
@@ -505,15 +515,18 @@ test("mixed display list, screen offsets, title, menu, and hint are bounded", ()
   );
 
   const title = state.graphics.mainMenuRecords.find(({ text }) => text === "VOID STRIKE 65");
-  assert.deepEqual([title.mode, title.column, title.text.length, title.y], [7, 4, 14, 24]);
+  assert.deepEqual([title.mode, title.column, title.text.length, title.y], [7, 3, 14, 24]); // VS65-50: one centre axis (title was 4)
   const menuRecords = state.graphics.mainMenuRecords.filter(({ mode }) => mode === 6);
   assert.equal(menuRecords.length, 4);
-  assert.deepEqual(menuRecords.map(({ column }) => column), [4,6,4,8]);
+  // VS65-50: START GAME / TOP SCORES were 4. VS65-121: OPTIONS is column 7 of
+  // its HSCROL row, whose LMS is one byte early: half a cell right of 6.
+  assert.deepEqual(menuRecords.map(({ column }) => column), [5,7,5,8]);
+  assert.deepEqual(state.graphics.mainMenuLayout.rows.filter(({ shift }) => shift).map(({ mode, shift }) => [mode, shift]), [[6, -8]]);
   assert.ok(menuRecords.every((record) => record.column + record.text.length <= 20));
   const hint = state.graphics.mainMenuRecords.find(({ mode }) => mode === 2);
   assert.deepEqual(
     [hint.text, hint.column, hint.text.length],
-    ["UP/DOWN MOVE FIRE SELECT", 7, 24],
+    ["UP/DOWN MOVE   FIRE SELECT", 7, 26],   // VS65-121: the OPTIONS hint's separator
   );
   const visibleColors = (record, cellWidth, height) => {
     const colors = new Set();
@@ -532,13 +545,18 @@ test("mixed display list, screen offsets, title, menu, and hint are bounded", ()
   assert.deepEqual(visibleColors(hint, 8, 8), new Set([0x00, 0x0e]));
   assert.deepEqual(
     [...state.screen.subarray(constants.get("MAIN_MENU_PLAYER_FIGHTER_TOP_OFFSET") + 18,
-      constants.get("MAIN_MENU_PLAYER_FIGHTER_TOP_OFFSET") + 21)],
-    [58,59,60],
+      constants.get("MAIN_MENU_PLAYER_FIGHTER_TOP_OFFSET") + 22)],
+    [52,53,54,55],   // VS65-121: the emblem is 4x2 cells, two pixels right
   );
   assert.deepEqual(
     [...state.screen.subarray(constants.get("MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET") + 18,
-      constants.get("MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET") + 21)],
-    [61,62,63],
+      constants.get("MAIN_MENU_PLAYER_FIGHTER_BOTTOM_OFFSET") + 22)],
+    [56,57,58,59],
+  );
+  assert.deepEqual(
+    [...state.screen.subarray(constants.get("MAIN_MENU_LINE_BOTTOM_OFFSET") + 18,
+      constants.get("MAIN_MENU_LINE_BOTTOM_OFFSET") + 22)],
+    [60,61,62,63],   // the bottom rule under it carries the longer flame
   );
 
   const assembledDisplayList = readImageBytes(
@@ -564,7 +582,7 @@ test("mixed display list, screen offsets, title, menu, and hint are bounded", ()
 test("menu PlayerFighter is charset-only, frontend PMG stays disabled, and gameplay setup is restored", () => {
   const state = readStartMenuRuntimeState(source);
   const { constants, hardwareState } = state.graphics;
-  assert.equal(constants.get("CH_FRONT_PLAYER_FIGHTER_TOP_LEFT"), 58);
+  assert.equal(constants.get("CH_FRONT_PLAYER_FIGHTER_TOP_LEFT"), 52); // VS65-121: 4x2 emblem, 52-59
   assert.equal(constants.get("FRONTEND_GLYPH_COUNT"), 43);
   assert.doesNotMatch(routine("draw_main_menu_scene"), /PLAYER[0-3]|HPOSP|SIZEP/);
 
@@ -593,7 +611,7 @@ test("menu PlayerFighter is charset-only, frontend PMG stays disabled, and gamep
     /lda #>CHARSET[\s\S]+sta CHBASE[\s\S]+lda #>HUD_CHARSET[\s\S]+sta CHBASE/,
   );
   assert.match(
-    routine("select_frontend_display"),
+    routine("select_menu_display") + routine("select_menu_main") + routine("frontend_text_mode"),
     /cmp #STATE_MAIN_MENU[\s\S]+main_menu_display_list[\s\S]+frontend_text_display_list/,
   );
 });

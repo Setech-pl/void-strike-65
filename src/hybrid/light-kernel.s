@@ -514,10 +514,16 @@ light_update:
     cmp #(256-(PLAYER_VISIBLE_WIDTH_HPOS-1))
     bcc @next
 @touch:
-    ; Raider contact contract: full player damage through the shared gate and
-    ; one damage unit to the enemy regardless of the player outcome.
+    ; Light contact contract (VS65-134): 3/5/7 HULL units by difficulty through
+    ; the shared gate (main's LIGHT_CODE), and one damage unit to the enemy
+    ; regardless of the player outcome. Heavy contact stays lethal.
+    ; The load is layout filler, not an argument: apply_light_contact_damage
+    ; overwrites A. It keeps this call site at its former five bytes, so @next
+    ; and every branch to it keep their operands and the Light record still
+    ; packs to 1,003 B (a 2-B pad after jmp @slot packs to 1,006-1,008: one
+    ; more boot sector). 2 cycles, contact frames only.
     lda #PLAYER_HEALTH_UNITS
-    jsr apply_player_damage
+    jsr apply_light_contact_damage
     jsr ENEMY_LIGHT_HIT
     jsr light_hit_landed
 @next:
@@ -934,6 +940,39 @@ boss_enter_read:
     jmp BOSS_ENTRY_COLD
 @failed:
     jmp pin_sector_reader_failure_screen
+
+; VS65-106: start_gameplay -> director_init enters here once per gameplay
+; start, with DMA and NMIs off, after the level image has loaded. Boss band A
+; overwrites this code, but the boss entry clears the level buffer's magic
+; (BOSS_ENTRY_LEVEL_BUFFER_MAGIC), so the next start always reads a fresh
+; image. look[0] is stored XOR the default, so an all-zero block is white.
+; VS65-149 also installs the level step in both halves of near-star publication.
+.export level_look_hook
+level_look_hook:
+    lda LEVEL_PAYLOAD_HEAVY_LOOK_COLOUR
+    sta gameplay_dli_colpf3_load+1
+    lda LEVEL_PAYLOAD_LOOK_HIGHLIGHT
+    eor #LEVEL_LOOK_DEFAULT_HIGHLIGHT
+    sta gameplay_dli_colpf0_load+1
+    lda LEVEL_PAYLOAD_LOOK_STAR_STEP
+    sta near_star_step_load+1
+    sta near_star_clear_step_load+1
+    jmp DIRECTOR_C_INIT
+.assert level_look_hook = LEVEL_LOOK_HOOK, lderror, "level look hook moved in hole B"
+
+; VS65-134 (owner package C, 2026-11-27): capital damage - shells, hull and
+; fragment contact, L2 island contact - costs $FE + 3 + (difficulty >= 1) =
+; 1 / 2 / 2 HULL units (two on every difficulty until then). Fighter play
+; only, so hole B holds it (0 boot sectors); main calls it by its pin,
+; apply_broadside_player_damage, and apply_scaled_player_damage (BROADSIDE)
+; adds the 3 and falls into the shared gate. Only A and the flags change, so
+; the shell loop's X survives. 10 B.
+capital_player_damage:
+    lda DIFFICULTY_SETTING
+    cmp #$01                    ; C=1 on PILOT and ACE
+    lda #$FE                    ; CAPITAL_DAMAGE_EASY - LIGHT_CONTACT_DAMAGE_EASY
+    jmp apply_scaled_player_damage
+.assert capital_player_damage = apply_broadside_player_damage, lderror, "capital damage moved in hole B"
 light_level_b_end:
 .assert light_level_b_end <= LIFE_LEVEL_B_END, lderror, "LIGHT_LEVEL_B reaches the level image's core page"
 

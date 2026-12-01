@@ -468,14 +468,20 @@ torpedo_clear_p1:
 ; rows, the ready cue; the owner's pick after the smoke of e8d9488: the
 ; spindle's 24 rows and the reticle's 8 on one frame went over 8,500).
 torpedo_arrive:
-    lda lance_head
-    ldx #(TORPEDO_HULL - 1)
-    jsr torpedo_clear_p1
-    lda lance_head
-    clc
-    adc #TORPEDO_HULL
-    ldx #(TORPEDO_FLAME_LONG - 1)
-    jsr torpedo_clear_p2                ; X = 0
+    ldy lance_head
+    lda #$00
+    ; Clear the exhaust rows beyond the paired span, then clear one row
+    ; in each plane per iteration. Y is the hull's current PMG line.
+    .repeat TORPEDO_FLAME_LONG - TORPEDO_HULL, R
+        sta LANCE_P2 + 2 * TORPEDO_HULL + R,y
+    .endrepeat
+    ldx #TORPEDO_HULL
+@clear:
+    sta LANCE_P1,y
+    sta LANCE_P2 + TORPEDO_HULL,y
+    iny
+    dex
+    bne @clear                          ; X = 0 on a miss
     ldy _lance_module
     cpy #BOSS_MAX_MODULES
     bcs @missed
@@ -648,10 +654,11 @@ lance_reticle:
     rts
 
 ; The meter's glyphs (codes 59 full, 60 hollow; the first row blank, as every
-; HUD glyph's since journal §BL 1).
+; HUD glyph's since journal §BL 1). VS65-124 (critic round 6 B11): rows 2-7,
+; so the diamonds end on the letters' baseline (row 7), as `T` does.
 lance_meter_glyphs:
-    .byte $00, $18, $3C, $7E, $7E, $3C, $18, $00
-    .byte $00, $18, $24, $42, $42, $24, $18, $00
+    .byte $00, $00, $18, $3C, $7E, $7E, $3C, $18
+    .byte $00, $00, $18, $24, $42, $42, $24, $18
 .assert LANCE_METER_HOLLOW = LANCE_METER_FULL + 1, error, "the meter's glyphs are one pair"
 ; The explosion: TORPEDO_BLAST_FRAMES frames at the impact - its first
 ; TORPEDO_BLAST_INTO rows the module's last lines (lance_top), the rest under

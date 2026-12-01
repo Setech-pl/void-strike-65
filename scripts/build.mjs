@@ -34,6 +34,7 @@ import {
   renderBootSplashCa65Include,
 } from "./boot-splash-assets.mjs";
 import {
+  applyHullGreebles,
   compileCapitalHulls,
   loadCapitalHullsDefinition,
   renderCapitalHullsCa65Include,
@@ -43,6 +44,7 @@ import {
 import {
   compileLevel,
   loadLevelSource,
+  levelLookSteel,
   compileLevelFile,
   levelSourcePath,
   loadCampaign,
@@ -62,6 +64,7 @@ import {
   LEVEL_IMAGE_SECTORS,
   LEVEL_CORE_ADDRESS,
   LEVEL_PAYLOAD_ADDRESS,
+  LEVEL_LOOK_STAR_STEP_OFFSET,
   LEVEL_GEOMETRY_ADDRESS,
   GEOMETRY_OFFSET,
   LEVEL_CORE_MAGIC,
@@ -633,7 +636,11 @@ const bossRunIndexForLevel = level => campaignBossOf(level, campaignRegions.leng
 const regionIndexForLevel = level => Math.min(campaignRegions.length - 1,
   Math.floor((level - 1) / levelsPerRegion));
 const hullStyleIdForLevel = level => campaignRegions[regionIndexForLevel(level)].hullStyle;
-const alliedColpf1ForLevel = level => campaignRegions[regionIndexForLevel(level)].steel;
+// VS65-132: a level's look.steel (its campaign-NN.json) overrides the region's
+// steel; the level compiler validates the value when the level compiles.
+const alliedColpf1ForLevel = level => levelLookSteel(loadLevelSource(
+  path.join(rootDirectory, "assets/levels", campaignLevels[level - 1].source))) ??
+  campaignRegions[regionIndexForLevel(level)].steel;
 
 // The fixed base sector every level run is placed from. It is deliberately a
 // constant and not a function of the transport: the reader's directory holds
@@ -723,6 +730,30 @@ const summaryModuleCapacityBytes = 0x0c00 - 0x0500;
 const summaryCodeMaxSectors = summaryModuleCapacityBytes / 128;
 const saveRecordSector = 599;
 const summaryArtBaseSector = 600;
+// VS65-157 (overlays v2 P1, docs/plans/overlays-v2.md §6.1): the per-region
+// behaviour runs, one per region, in the free tail after the boss death's
+// 32-sector reservation (720-751). Each is the whole window $0C00-$117F, 11
+// sectors. The loader in the region's art run names its run's sectors itself:
+// four entries in the reader's level directory (ids 13-16, the design's
+// fix (a)) cost 9 packed bytes in a reader record with 3 B of slack - one boot
+// sector more (MEASURED, VS65-157) - so the reader stays byte-identical.
+const behaviourRunBaseSector = 752;
+const behaviourRunCount = 4;
+const behaviourRunAddress = 0x0c00;
+const behaviourRunBytes = 0x0580;
+const REGION_RUN_SECTORS = behaviourRunBytes / 128;
+const regionRunAbiSource = fs.readFileSync(path.join(rootDirectory, "src", "hybrid", "region-run-abi.inc"));
+{
+  const abi = regionRunAbiSource.toString("utf8");
+  const constant = (name) => {
+    const match = new RegExp(`^${name}\\s*=\\s*(\\$[0-9A-Fa-f]+|\\d+)`, "m").exec(abi);
+    return match === null ? null : match[1].startsWith("$") ? Number.parseInt(match[1].slice(1), 16) : Number(match[1]);
+  };
+  if (constant("REGION_RUN_ADDRESS") !== behaviourRunAddress || constant("REGION_RUN_BYTES") !== behaviourRunBytes ||
+    constant("REGION_RUN_COUNT") !== behaviourRunCount) {
+    throw new Error("VS65-157: src/hybrid/region-run-abi.inc and scripts/build.mjs disagree on the region run");
+  }
+}
 const summaryStagingAddress = 0x7810;
 const summaryModuleAddress = 0x0500;
 // M5b-S3 / S4a-i (docs/plans/m5-loading-boss.md §5.11, §5.13.4; owner answers
@@ -805,6 +836,10 @@ const diskLayout = Object.freeze({
   // M6 (journal §BG): the lance run's reservation.
   bossLanceBaseSector: BOSS_LANCE_BASE_SECTOR, bossLanceSectors: BOSS_LANCE_RUNS_SECTORS,
   bossDeathBaseSector: 720, bossDeathSectors: 32, atrSectors: 1040,
+  // VS65-157: the region behaviour runs' reservation.
+  regionRunBaseSector: behaviourRunBaseSector, regionRunSectors: REGION_RUN_SECTORS,
+  regionRunCount: behaviourRunCount,
+  menuCodeBaseSector: 796, menuCodeReservedSectors: 40,
 });
 const diskIdentity = identityBlock(diskLayout);
 // The window copies this many bytes of the region's staging run over the
@@ -1103,11 +1138,13 @@ const SUMMARY_MAIN_SYMBOLS = Object.freeze([
   ["render_frontend_data", "jsr clear_screen, then the record loop (the summary enters at +3)"],
   ["clear_screen", "clears SCREEN"],
   ["wait_frame_start", "returns just after VCOUNT leaves zero"],
-  ["draw_top_score_bcd_byte", "two BCD digits at (dst_ptr),y"],
+  ["draw_summary_bcd_score", "five BCD digits in the summary score field"],
   ["dst_ptr", "zero-page destination pointer"],
   ["frontend_data_ptr", "zero-page source pointer read by render_frontend_data"],
   ["score_bcd_lo", "the score, packed BCD"],
   ["score_bcd_hi", "the score, packed BCD"],
+  ["score_bcd_top", "the fifth score digit"],
+  ["score_add_bcd", "add a two-byte BCD bonus to the live score"],
   ["MUSIC_ACTIVE", "the music player's live flag"],
   ["PLAYER_LIFECYCLE", "PLAYER_LIVES is the byte after it"],
   ["ACTIVE_GAMEPLAY_FRAME_LO", "the active gameplay clock, 16-bit"],
@@ -1152,7 +1189,10 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["ENTITY_SCREEN_HI", "debris on screen: a space capture skips the chain only without it"],
   ["clear_transient_effects", "breakup precondition"],
   ["spawn_breakup_effects_at", "breakup feedback at the Light's cell"],
-  ["apply_player_damage", "the shared player damage gate"],
+  ["apply_light_contact_damage", "VS65-134: Light contact, 3/5/7 HULL units through the shared player damage gate"],
+  ["apply_broadside_player_damage", "VS65-134: the hole-B capital damage pin, asserted"],
+  ["apply_scaled_player_damage", "VS65-134: the shared adc #3 in front of the player damage gate"],
+  ["DIFFICULTY_SETTING", "VS65-134: capital damage by difficulty"],
   ["light_add_score", "BROADSIDE pad, absolute,X by archetype offset"],
   ["update_score_display", "score publication"],
   ["play_hit_sound", "kill feedback"],
@@ -1184,6 +1224,12 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["FIGHTER_PROJECTILE_INTERCEPTOR", "hostile owner bits"],
   ["FIGHTER_PROJECTILE_INTERCEPTOR_EMITTER_MASK", "leader-slot attribution mask"],
   ["FIGHTER_PROJECTILE_WEAPON_CLASS_SHIFT", "weapon_class shift above the owner bits"],
+  // VS65-106/125: the gameplay DLI's COLPF0 and COLPF3 loads, whose operands
+  // level_look_hook (hole B) patches at every gameplay start.
+  ["gameplay_dli_colpf0_load", "level look hook: COLPF0 immediate at +1"],
+  ["gameplay_dli_colpf3_load", "level look hook: COLPF3 immediate at +1"],
+  ["near_star_step_load", "level look hook: near-star phase step at +1"],
+  ["near_star_clear_step_load", "level look hook: matching erase step at +1"],
 ]);
 
 // The kernel's five entry points, in the frozen order of its vector table. Each
@@ -1418,6 +1464,8 @@ function buildLevelImage({ id, sectors, musicBytes, hullBlock, alliedColpf1, lev
       }
       page.copy(bytes, offset);
     }
+    // VS65-149: each successive level in a trio scrolls the stars faster.
+    bytes[LEVEL_PAYLOAD_OFFSET + LEVEL_LOOK_STAR_STEP_OFFSET] = [1, 2, 3][(id - 1) % 3];
   }
   return bytes;
 }
@@ -1673,7 +1721,10 @@ async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
       // M5b-S3: the boss entry's resident half and the addresses it pins.
       "/project/build/boss-layout.inc": bossLayoutInclude,
       "/project/build/boss-entry-pins.inc": fs.readFileSync(
-        path.join(rootDirectory, "src", "hybrid", "boss-entry-pins.inc")) },
+        path.join(rootDirectory, "src", "hybrid", "boss-entry-pins.inc")),
+      // VS65-157: the region run's window ABI, for the guarded veneer.
+      "/project/build/region-run-abi.inc": fs.readFileSync(
+        path.join(rootDirectory, "src", "hybrid", "region-run-abi.inc")) },
     ["--cpu", "6502", "-g", "-l", `${base}-abi.lst`, "-o", `${base}-abi.o`,
       `${base}-abi.s`],
     [`${base}-abi.o`, `${base}-abi.lst`],
@@ -1706,7 +1757,10 @@ async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
   const labels = linked.outputs[`${base}.lbl`];
   const parsedLabels = parseViceLabels(labels.toString("utf8"));
   const abiBytes = parsedLabels.get("__DIRECTOR_ABI_SIZE__");
-  const lowCodeBytes = parsedLabels.get("__DIRECTOR_C_LOW_SIZE__");
+  // VS65-157: the region run's guarded veneer is the low record's last segment
+  // (REGION_VENEER, same memory area, contiguous in the link's output).
+  const regionVeneerBytes = parsedLabels.get("__REGION_VENEER_SIZE__") ?? 0;
+  const lowCodeBytes = parsedLabels.get("__DIRECTOR_C_LOW_SIZE__") + regionVeneerBytes;
   const extensionCodeBytes = parsedLabels.get("__HYBRID_C_EXT_SIZE__");
   const archetypeBytes = parsedLabels.get("__ENEMY_ARCHETYPE_DATA_SIZE__");
   const extensionBytes = extensionCodeBytes + archetypeBytes;
@@ -2005,6 +2059,12 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
     // is its own label.
     ["LIGHT_PAIR_KEY", "light_pair_key"],
     ["NEAR_STAR_PIXEL_OPERAND", "near_star_pixel_operand_abi"],
+    // Level look startup ABI (VS65-106/125): the hook's C target, and the
+    // hook's pinned entry, which the Light kernel asserts. The DLI operands
+    // it patches reach the kernel from main (LIGHT_KERNEL_MAIN_SYMBOLS).
+    ["DIRECTOR_C_INIT", "_director_c_init"],
+    ["LEVEL_LOOK_HOOK", "level_look_hook_abi"],
+    ["GAMEPLAY_DLI_COLPF3_OPERAND", "gameplay_dli_colpf3_operand_abi"],
     // The rotate gate for Heavy break-ups (docs/plans/m3-waves-heavy.md §9):
     // the routine the claim calls, which src/main.s asserts is its own label.
     ["WORLD_ROTATE_DUE", "world_rotate_due_abi"],
@@ -2053,7 +2113,7 @@ function renderDirectorAbiInclude(labelBytes, lightKernelAddress, pauseFrontendM
 
 // Roadmap 4.5M-M1: cut the STARFIELD runtime into two independently packed
 // LZ streams. The largest raw prefix that packs into stream A's window is found
-// first; the cut is then moved down in 16-byte raw steps (up to 192 B) and the
+// first; the cut is then moved down in four-byte raw steps (up to 192 B) and the
 // candidate with the smallest packed total that fits both windows wins, so the
 // split overhead stays small and deterministic for a given runtime image.
 function splitStarfieldStreams(raw, stagingStreams) {
@@ -2067,7 +2127,7 @@ function splitStarfieldStreams(raw, stagingStreams) {
     if (fitsFirst(middle)) low = middle; else high = middle - 1;
   }
   let best = null;
-  for (let cut = low; cut >= Math.max(1, low - 192); cut -= 16) {
+  for (let cut = low; cut >= Math.max(1, low - 192); cut -= 4) {
     const packedA = packBroadsideLzss(raw.subarray(0, cut));
     const packedB = packBroadsideLzss(raw.subarray(cut));
     if (packedA.length > first.capacityBytes || packedB.length > second.capacityBytes) continue;
@@ -2382,6 +2442,8 @@ async function build() {
   // labels, is generated after it links.
   const gameplayMusicAbiInclude = renderGameplayMusicAbiInclude();
   writeFile(path.join(buildDirectory, "gameplay-music-abi.inc"), gameplayMusicAbiInclude);
+  const summaryLayoutInclude = renderSummaryLayoutInclude();
+  writeFile(path.join(buildDirectory, "level-summary-layout.inc"), summaryLayoutInclude);
   const levelHullBlockInclude = renderLevelHullBlockInclude();
   writeFile(path.join(buildDirectory, "level-hull-block.inc"), levelHullBlockInclude);
 
@@ -2389,6 +2451,7 @@ async function build() {
     "ca65",
     {
       "/project/src/main.s": source,
+      "/project/build/level-summary-layout.inc": Buffer.from(summaryLayoutInclude),
       "/project/build/campaign-layout.inc": campaignLayoutInclude,
       "/project/build/campaign-abi.inc": campaignAbiInclude,
       "/project/build/l2-abi.inc": fs.readFileSync(path.join(rootDirectory,"src/hybrid/l2-abi.inc")),
@@ -2505,8 +2568,20 @@ async function build() {
       menuOverlayFileOffset + menuOverlayBytes > linkedPayload.length) {
     throw new Error("L1 menu data must link as 1304 bytes at $0C00");
   }
-  const menuOverlayRuntime = Buffer.from(linkedPayload.subarray(
-    menuOverlayFileOffset, menuOverlayFileOffset + menuOverlayBytes));
+  const menuCodeBytes = labels.get("__MENU_CODE_SIZE__");
+  const menuCodeOffset = labels.get("__MENU_CODE_RAM_FILEOFFS__");
+  if (labels.get("__MENU_CODE_RUN__") !== 0x1180 || !Number.isInteger(menuCodeBytes) ||
+      menuCodeBytes <= 0 || menuCodeBytes > 0x0e80 || !Number.isInteger(menuCodeOffset) ||
+      menuCodeOffset + menuCodeBytes > linkedPayload.length) {
+    throw new Error("C1 executable menu image must fit $1180-$1FFF");
+  }
+  const menuOverlayRuntime = Buffer.alloc(0x580 + menuCodeBytes);
+  linkedPayload.copy(menuOverlayRuntime, 0, menuOverlayFileOffset, menuOverlayFileOffset + menuOverlayBytes);
+  linkedPayload.copy(menuOverlayRuntime, 0x580, menuCodeOffset, menuCodeOffset + menuCodeBytes);
+  const menuSectors = Math.ceil(menuOverlayRuntime.length / 128);
+  if (menuSectors > diskLayout.menuCodeReservedSectors || menuOverlayRuntime[4] === 0xa5) {
+    throw new Error("C1 menu exceeds its disk reservation or arms the region veneer");
+  }
   if (labels.get("publish_level_hull_style") !== 0x3615 ||
       labels.get("missile_masks") !== 0x3634 ||
       labels.get("debris_contact_damage_by_difficulty") !== 0x3640 ||
@@ -2920,7 +2995,7 @@ async function build() {
     const tailLabels = parseViceLabels(module.labels.toString("utf8"));
     const areaStart = tailLabels.get("__LIFE_LEVEL_RAM_START__");
     // Hole A: LIFE, then the kernel's light_hit_landed; hole B: LIFE's
-    // fighter-only half, then the boss entry's region read.
+    // fighter-only half, then the boss entry's region read and level look hook.
     return [["A", 0xa817, 0xa880, ["LIFE_LEVEL_A", "LIGHT_LEVEL_A"]],
       ["B", 0xa998, 0xaa00, ["LIFE_LEVEL_B", "LIGHT_LEVEL_B"]]].map(([name, address, end, segments]) => {
       const first = tailLabels.get(`__${segments[0]}_RUN__`);
@@ -2949,11 +3024,22 @@ async function build() {
 
   // VS65-33: the kernel links BEFORE the level images - LIFE and the Light
   // kill routines are its LIFE_LEVEL_A/B segments, spliced into every image.
+  // VS65-107: a level's own enemy surface glyphs over its region's block (the
+  // map, codebook and boundaries stay the region's). A --hull-style=Rn review
+  // build shows that region's plain art, so it takes no level override.
+  const hullGreebleChanges = new Map();
+  const hullBlockForRun = (id, hullGreebles) => {
+    const styleId = hullStyleIdForRun(id);
+    const { block, changes } = applyHullGreebles(capitalHullsDefinition,
+      capitalHullsAsset.hullStyleBlocks[styleId - 1], styleId,
+      hullStyleValue === null ? hullGreebles : null);
+    if (changes.length > 0) hullGreebleChanges.set(id, changes);
+    return Buffer.from(block);
+  };
   const levelImages = new Map(levelRuns.map((run) =>
     [run.id, buildLevelImage({
       id: run.id, sectors: run.sectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: Buffer.from(
-        capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(run.id) - 1]),
+      hullBlock: hullBlockForRun(run.id, compiledLevels.get(run.id).hullGreebles),
       alliedColpf1: alliedColpf1ForRun(run.id),
       levelPages: compiledLevels.get(run.id).pages, levelTails,
     })]));
@@ -2969,6 +3055,42 @@ async function build() {
   const startLevelHullBlock = Buffer.from(startLevelImage.subarray(
     hullBlockImageOffset, hullBlockImageOffset + hullBlockBytes));
   writeFile(path.join(buildDirectory, "level-hull-block.bin"), startLevelHullBlock);
+  // VS65-157 (overlays v2 P1): the four region behaviour runs, linked to the
+  // window $0C00-$117F one per region. P1's payload is the header, the identity
+  // query and the window-tail entry; the rest of each 11-sector run is zero.
+  const behaviourRuns = [];
+  for (let region = 1; region <= behaviourRunCount; region += 1) {
+    const module = await buildResidentModule({
+      sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
+      configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
+      stem: `region-run-${region}`,
+      defines: [`REGION_RUN_REGION=${region}`],
+      extraInputs: { "/project/build/region-run-abi.inc": regionRunAbiSource },
+    });
+    if (module.raw.length !== behaviourRunBytes) {
+      throw new Error(`VS65-157: region ${region}'s run is ${module.raw.length} B; the window is ${behaviourRunBytes}`);
+    }
+    const runLabels = parseViceLabels(module.labels.toString("utf8"));
+    const data = Buffer.from(module.raw);
+    behaviourRuns.push({
+      region, name: `region-run-${region}`, file: `region-run-${region}.bin`,
+      startSector: behaviourRunBaseSector + (region - 1) * REGION_RUN_SECTORS,
+      sectors: REGION_RUN_SECTORS, destination: behaviourRunAddress, data,
+      fold: guardFold(data),
+      // What P1 itself uses of the window: everything up to the last non-zero
+      // byte before the tail entry. The rest is the region's content room.
+      payloadBytes: runLabels.get("__REGION_RUN_SIZE__"),
+      tailBytes: runLabels.get("__REGION_RUN_TAIL_SIZE__"),
+    });
+    writeFile(path.join(buildDirectory, `region-run-${region}.bin`), data);
+    writeFile(path.join(buildDirectory, `region-run-${region}.map`), module.map);
+    writeFile(path.join(buildDirectory, `region-run-${region}.lbl`), module.labels);
+    writeFile(path.join(buildDirectory, `region-run-${region}.lst`), module.listing);
+  }
+  if (behaviourRunBaseSector < 720 + 32 ||
+    behaviourRuns.at(-1).startSector + REGION_RUN_SECTORS - 1 > 1040) {
+    throw new Error("VS65-157: the region runs leave the free tail after the boss death's reservation");
+  }
   const levelDirectoryInclude = renderLevelDirectoryInclude(levelRuns);
   writeFile(path.join(buildDirectory, "level-directory.inc"), levelDirectoryInclude);
   const sectorReaderMainAbiInclude = renderSectorReaderMainAbiInclude(labels);
@@ -2992,7 +3114,7 @@ async function build() {
       m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
     return buildLevelImage({
       id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: Buffer.from(capitalHullsAsset.hullStyleBlocks[hullStyleIdForRun(1) - 1]),
+      hullBlock: hullBlockForRun(1, compiled.hullGreebles),
       alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages, levelTails,
     });
   })();
@@ -3205,7 +3327,7 @@ ${proc}`);
     map:directorModule.map, listing:Buffer.concat([directorModule.abiListing,directorModule.listing,directorModule.lifecycleListing])};
   for (const [ext,data] of [["bin",contentModule.raw],["map",contentModule.map],["lbl",contentModule.labels],["lst",contentModule.listing]])
     writeFile(path.join(buildDirectory,`content-module.${ext}`),data);
-  const l2MainNames=["game_state","player_shape","CHARSET","PLAYER_VISIBLE_WIDTH_HPOS","profile_after_player","corridor_phase","HULL_DRAW_ROW_LO","CORRIDOR_PHASE_HI","draw_hull_row","DIFFICULTY_SETTING","CAPITAL_SECTOR_STATE","player_x","player_y","visible_hull_sector_row","apply_broadside_player_damage","dst_ptr","PREPARED_HULL_ROW","GAMEPLAY_DIVIDER_SCREEN","integration_update_enemy","allied_collision_boundaries",
+  const l2MainNames=["game_state","player_island_mask","CHARSET","PLAYER_VISIBLE_WIDTH_HPOS","profile_after_player","corridor_phase","HULL_DRAW_ROW_LO","CORRIDOR_PHASE_HI","draw_hull_row","DIFFICULTY_SETTING","CAPITAL_SECTOR_STATE","player_x","player_y","visible_hull_sector_row","apply_broadside_player_damage","dst_ptr","PREPARED_HULL_ROW","GAMEPLAY_DIVIDER_SCREEN","integration_update_enemy","allied_collision_boundaries",
     "BROADSIDE_SCREEN_TOP","PLAYER_COLLISION_LAST_ROW","PLAYER_COLLISION_WIDTH","CAPITAL_HULL_GLYPH_BASE",
     "CAPITAL_HULL_ENEMY_SURFACE_BASE","CAPITAL_HULL_SECTOR_MODULE_COUNT","CORRIDOR_LEFT_HPOS","CORRIDOR_RIGHT_HPOS"];
   const l2MainInclude=l2MainNames.map(name=>{
@@ -3272,7 +3394,7 @@ ${proc}`);
         "CAPITAL_VECTOR_HULL_CONTACT", "handle_player_hull_contact", "player_y",
         "PLAYER_COLLISION_LAST_ROW", "update_hud_status", "BROADSIDE_SCREEN_TOP",
         "visible_hull_sector_row", "l2_original_row", "corridor_phase", "CORRIDOR_PHASE_HI",
-        "dst_ptr", "CH_SPACE", "CAPITAL_HULL_ALLIED_PROW_EDGE_CODE", "HULL_DRAW_ROW_LO",
+        "dst_ptr", "CH_SPACE", "CAPITAL_HULL_ALLIED_ENGINE_CODE", "CAPITAL_HULL_GLYPH_BASE", "HULL_DRAW_ROW_LO",
         "HULL_DRAW_ROW_HI", "PLAYER_X_MIN", "allied_collision_boundaries",
       ]),
     },
@@ -3317,10 +3439,10 @@ ${proc}`);
   }, {
     index: OVERLAY_MENU,
     name: "menu-data",
-    startSector: 240,
-    sectors: 11,
+    startSector: 796,
+    sectors: menuSectors,
     destination: menuOverlayAddress,
-    data: Buffer.concat([menuOverlayRuntime, Buffer.alloc(11 * 128 - menuOverlayRuntime.length)]),
+    data: Buffer.concat([menuOverlayRuntime, Buffer.alloc(menuSectors * 128 - menuOverlayRuntime.length)]),
     file: "menu-overlay.bin",
   }, {
     index: OVERLAY_L2, name: "fighter-capital-l2", startSector: 251,
@@ -3329,7 +3451,7 @@ ${proc}`);
     sectors:15,destination:0x1180,data:contentModule.raw,file:"content-module.bin"}];
   for (const run of overlayRuns) {
     writeFile(path.join(buildDirectory, run.file), run.data);
-    if (run.startSector + run.sectors - 1 > chunkLoaderConstants.atrSectors) {
+    if (run.startSector + run.sectors - 1 > diskLayout.atrSectors) {
       throw new Error(`M5a-S1 overlay run ${run.name} runs past the disk`);
     }
     for (const level of levelRuns) {
@@ -3375,8 +3497,6 @@ ${proc}`);
   if (summaryArtRuns.some(run => (run.startSector >> 8) !== (summaryArtBaseSector >> 8))) {
     throw new Error("Summary art starts must share a sector high byte");
   }
-  const summaryLayoutInclude = renderSummaryLayoutInclude();
-  writeFile(path.join(buildDirectory, "level-summary-layout.inc"), summaryLayoutInclude);
   // The summary module links after the reader (it calls the reader), but the
   // reader's directory names the module's sector count: the reader links once
   // with the region's full 14 sectors, the module links, and the reader is
@@ -3397,7 +3517,7 @@ ${proc}`);
     "-D", `CAMPAIGN_DEBUG_TERMINAL=${Number(levelDebugId !== null)}`,
     "-o", "/project/campaign-policy.s", "/project/campaign.c"], ["/project/campaign-policy.s"]);
   for (const [name, address] of Object.entries({
-    PLAYER_LIVES: 0x4eab, score_bcd_lo: 0x8d, score_bcd_hi: 0x8e,
+    PLAYER_LIVES: 0x4eab, score_bcd_lo: 0x8d, score_bcd_hi: 0x8e, score_bcd_top: BOSS_LANCE_ZP_ADDRESS + BOSS_LANCE_ZP_BYTES,
     BOOST_STATE: 0x8016, BOOST_TIMER_LO: 0x8032, BOOST_TIMER_HI: 0x802e,
   })) {
     if (labels.get(name) !== address) throw new Error(`Campaign policy ABI moved: ${name}`);
@@ -3406,11 +3526,12 @@ ${proc}`);
     "PLAYER_LIVES", "init_screen", "backup_weapon_booster_hud", "restore_weapon_booster_hud",
     "update_shield_player_fighter_colors", "BOOST_STATE", "SHIELD_STATE",
     "HUD_BOOSTER_BACKING", "HUD_BOOSTER_CELLS",
-    "score_bcd_lo", "score_bcd_hi",
+    "score_bcd_lo", "score_bcd_hi", "score_bcd_top",
     // M4-B initials: placement, the GAME OVER input and the TOP SCORES editor.
     "stick_value", "handle_top_scores_input", "enter_top_scores", "game_state",
     "draw_top_score_rows", "wait_frame_start", "clear_pmg",
-    "insert_top_score", "quit_gameplay_to_menu", "TOP_SCORE_TABLE_LO", "TOP_SCORE_TABLE_HI",
+    "insert_top_score", "quit_gameplay_to_menu", "shift_top_score",
+    "TOP_SCORE_TABLE_LO", "TOP_SCORE_TABLE_HI", "TOP_SCORE_TABLE_TOP",
     "frontend_loop", "enter_game_over",
   ];
   const campaignModule = await buildResidentModule({
@@ -3437,6 +3558,10 @@ ${proc}`);
       campaignAddress < starfieldRunAddress + starfieldRuntime.length) {
     throw new Error(`Campaign overlay uses ${campaignModuleBytes} B; cannot land below its letter table in ${campaignLoadSectors} sectors`);
   }
+  if (labels.get("TOP_SCORE_TABLE_TOP") < campaignAddress + campaignLoadSectors * 128 ||
+      labels.get("TOP_SCORE_TABLE_TOP_END") > labels.get("HUD_BOOSTER_BACKING")) {
+    throw new Error("Top Scores fifth-digit column overlaps the campaign overlay or BOOST backing");
+  }
   const campaignDiskRun = {
     startSector: campaignSector, sectors: campaignLoadSectors, destination: campaignAddress,
     data: Buffer.concat([campaignModule.raw,
@@ -3445,7 +3570,7 @@ ${proc}`);
   const campaignFold = guardFold(campaignDiskRun.data);
   const campaignLabelsInclude = Buffer.concat([
     labelInclude(campaignLabels, ["campaign_start", "campaign_end", "campaign_final_records",
-      "_campaign_next", "_campaign_score_lo", "_campaign_score_hi", "_campaign_deaths"]),
+      "_campaign_next", "_campaign_score_lo", "_campaign_score_hi", "_campaign_score_top", "_campaign_deaths"]),
     Buffer.from(`CAMPAIGN_EXPECTED_FOLD = ${(campaignFold.hi << 8) | campaignFold.lo}
 `),
   ]);
@@ -3584,6 +3709,57 @@ ${proc}`);
     "",
   ].join("\n");
   writeFile(path.join(buildDirectory, "summary-reader-abi.inc"), summaryReaderAbiInclude);
+  // VS65-157 (overlays v2 P1): the region run's loader, one link per region
+  // with that region's number and run fold, into the 152-B tail of the
+  // region's art run (src/hybrid/summary-region.s). It names the reader's and
+  // the guard's routines as linked; the art run's own fold, below, then
+  // covers it, so the summary's art check vouches for the loader.
+  const summaryRegionImports = [
+    "; Generated by scripts/build.mjs (VS65-157) - do not edit.",
+    ...[["sector_reader_read_sectors", sectorReaderLabels], ["sr_sector_lo", sectorReaderLabels],
+      ["sr_sector_hi", sectorReaderLabels], ["sr_sectors_left", sectorReaderLabels],
+      ["sr_dst", sectorReaderLabels], ["guard_reset", lightKernelLabels],
+      ["guard_compare", lightKernelLabels]].map(([name, link]) => {
+      const address = link.get(name);
+      if (!Number.isInteger(address)) throw new Error(`VS65-157: the region loader's ${name} is not linked`);
+      return `${name} = $${address.toString(16).toUpperCase().padStart(address < 0x100 ? 2 : 4, "0")}`;
+    }),
+    "L2_INIT = $1900",
+    "",
+  ].join("\n");
+  if (parseViceLabels(l2Module.labels.toString("utf8")).get("l2_start") !== 0x1900) {
+    throw new Error("VS65-157: L2_INIT is not $1900");
+  }
+  writeFile(path.join(buildDirectory, "summary-region-imports.inc"), summaryRegionImports);
+  const summaryArtTailOffset = 744;
+  const summaryRegionLoaders = [];
+  for (const run of behaviourRuns) {
+    const loader = await buildResidentModule({
+      sourcePath: path.join(rootDirectory, "src", "hybrid", "summary-region.s"),
+      configPath: path.join(rootDirectory, "cfg", "summary-region.cfg"),
+      stem: `summary-region-${run.region}`,
+      defines: [`REGION_RUN_REGION=${run.region}`, `REGION_RUN_FOLD=${(run.fold.hi << 8) | run.fold.lo}`,
+        `REGION_RUN_START=${run.startSector}`, `REGION_RUN_LENGTH=${run.sectors}`],
+      extraInputs: {
+        "/project/build/region-run-abi.inc": regionRunAbiSource,
+        "/project/build/summary-region-imports.inc": Buffer.from(summaryRegionImports),
+      },
+    });
+    const art = summaryArtRuns[run.region - 1];
+    if (art === undefined || art.region !== run.region || art.data.length !== SUMMARY_ART_SECTORS * 128 ||
+      art.usedBytes > summaryArtTailOffset || summaryStagingAddress + summaryArtTailOffset !== 0x7af8 ||
+      art.data.subarray(summaryArtTailOffset).some((byte) => byte !== 0) ||
+      loader.raw.length > art.data.length - summaryArtTailOffset) {
+      throw new Error(`VS65-157: region ${run.region}'s loader (${loader.raw.length} B) does not fit ` +
+        "its art run's free tail at offset 744");
+    }
+    loader.raw.copy(art.data, summaryArtTailOffset);
+    summaryRegionLoaders.push({ region: run.region, bytes: loader.raw.length,
+      capacityBytes: art.data.length - summaryArtTailOffset });
+    writeFile(path.join(buildDirectory, `summary-region-${run.region}.map`), loader.map);
+    writeFile(path.join(buildDirectory, `summary-region-${run.region}.lbl`), loader.labels);
+    writeFile(path.join(buildDirectory, `summary-region-${run.region}.lst`), loader.listing);
+  }
   // audit-hardening (AUD-02, owner Q3): the summary checks the two kinds of
   // run it reads with its own sector loop - each region's art, and each
   // level's image in the reader's tail-first order - against these values.
@@ -3710,6 +3886,7 @@ ${proc}`);
       "/project/build/boss-restore.inc": Buffer.from(bossRestoreInclude),
       "/project/build/summary-sums.inc": Buffer.from(summarySumsInclude),
       "/project/build/campaign-labels.inc": campaignLabelsInclude,
+      "/project/build/region-run-abi.inc": regionRunAbiSource,
     },
   });
   writeFile(path.join(buildDirectory, "level-summary.lst"), levelSummaryModule.listing);
@@ -3775,14 +3952,15 @@ ${proc}`);
   // the once-only install at $7810 - links LAST, against every link above.
   const bossImportNames = {
     main: ["init_broadside", "PHYSICAL_PAL_FRAME_ID", "GAMEPLAY_PAL_FRAME_CONSUMED", "CHARSET",
-      "GAMEPLAY_COLPF0", "GAMEPLAY_COLPF2", "GAMEPLAY_COLPF3", "gameplay_dli_allied_colpf1_load",
+      "GAMEPLAY_COLPF0", "GAMEPLAY_COLPF2", "GAMEPLAY_COLPF3", "gameplay_dli_allied_colpf1_load", "gameplay_dli_colpf3_load",
       "gameplay_dli_sync_hud", "gameplay_dli_hud", "PLAYFIELD_DLIST_A", "PLAYFIELD_DLIST_ENTRY", "PLAYFIELD_ROW_LO", "PLAYFIELD_ROW_HI",
+      "erase_fighter_projectile_overlays", "entity_effects_erase", "erase_interactive_entity_overlays",
       "PLAYFIELD_ACTIVE_DLIST_LO", "PLAYFIELD_NEXT_DLIST_LO", "PLAYFIELD_PREBUILD_PENDING",
       "frame_counter", "FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_X",
       "FIGHTER_PROJECTILE_Y", "FIGHTER_PROJECTILE_FREE", "FIGHTER_EXPLOSION_TIMER",
       "FIGHTER_PROJECTILE_PREV_Y", "FIGHTER_PROJECTILE_LIFETIME", "BROAD_DAMAGE_COOLDOWN",
-      "FIGHTER_EXPLOSION_ENEMY_SLOT", "CAPITAL_EXPLOSION_SOUND_TIMER", "score_bcd_lo",
-      "score_bcd_hi", "play_hit_sound", "dst_ptr", "ACTIVE_GAMEPLAY_FRAME_LO",
+      "FIGHTER_EXPLOSION_ENEMY_SLOT", "CAPITAL_EXPLOSION_SOUND_TIMER",
+      "score_add_bcd_low", "play_hit_sound", "dst_ptr", "ACTIVE_GAMEPLAY_FRAME_LO",
       "world_scroll_rates", "hull_scroll_rates", "resume_gameplay_dli_lo_operand",
       "resume_gameplay_dli_hi_operand", "player_y", "hud_ascii",
       "SCREEN", "update_score_display", "update_hud_status", "set_gameplay_row_ptr",
@@ -4066,12 +4244,15 @@ ${proc}`);
     const mainSource = fs.readFileSync(path.join(rootDirectory, "src", "main.s"), "utf8");
     const limit = (name) => Number(new RegExp(`^${name} = (\\d+)`, "m").exec(mainSource)[1]);
     const axis = 32 + 4 * bossGravity.axisColumn + 2;
+    if (region.tables[BOSS_TABLE.framesPerStep] !== 0) {
+      throw new Error("The Citadel gravity glyph requires a stationary boss band");
+    }
     return Buffer.from([
       "; Generated by scripts/build.mjs (S5-4, the gravity well) - do not edit.",
       `GRAVITY_FRAMES          = ${bossGravity.framesPerStep}`,
       `GRAVITY_PULSE_FRAMES    = ${bossGravity.pulseFrames}`,
-      `GRAVITY_WAVE_STEP       = ${bossGravity.waveStep}`,
       `GRAVITY_BAND_ROWS       = ${region.bandShownRows}`,
+      `GRAVITY_BAND_START      = ${region.tables[BOSS_TABLE.start]}`,
       `GRAVITY_SPIRE_L         = ${bossGravity.spires[0]}`,
       `GRAVITY_SPIRE_R         = ${bossGravity.spires[1]}`,
       `GRAVITY_CORE            = ${bossGravity.core}`,
@@ -4594,9 +4775,9 @@ ${proc}`);
   }
   writeFile(path.join(buildDirectory, "boss.bin"), bossImage);
   writeFile(path.join(buildDirectory, "boss.lbl"), bossLinked.outputs[`${bossBase}.lbl`]);
-  // VS65-37 (VS65-33's placement rule): hole B holds fighter-only code (life_pick,
-  // life_enter, boss_enter_read) and every boss's band A lands over it, so no
-  // boss-side link may resolve a symbol into it.
+  // VS65-37 (VS65-33's placement rule): hole B holds fighter-only code
+  // (life_pick, life_enter, boss_enter_read, level_look_hook). Every boss's
+  // band A lands over it, so no boss-side link may resolve a symbol into it.
   const holeB = levelTails.find((tail) => tail.name === "B");
   for (const [file, text] of [["boss.lbl", Buffer.from(bossLinked.outputs[`${bossBase}.lbl`])],
     ...["boss-death.lbl", "boss-death-boot.lbl"].map((name) =>
@@ -4656,7 +4837,7 @@ ${proc}`);
     "game_state", "STATE_MAIN_MENU", "SKSTAT", "KBCODE", "STICK0",
     "sector_reader_blank", "music_stop", "guard_reset", "sr_sector_hi",
     "sr_sector_lo", "sr_sectors_left", "sr_dst", "sector_reader_read_sectors",
-    "guard_compare", "frontend_menu_ready", "frontend_loop",
+    "guard_compare", "frontend_menu_ready", "frontend_loop", "enter_main_menu",
   ];
   const attractSymbols = new Map([
     ...labels, ...sectorReaderLabels, ...lightKernelLabels, ...lifetimeLabels,
@@ -4690,7 +4871,7 @@ ${proc}`);
           "begin_fighter_projectile_frame", "attract_begin_frame_call", "attract_init_call", "main_loop_option_poll",
           "read_input", "attract_fire_gate_read", "attract_weapon_fire_read", "attract_death_call",
           "attract_advance_jump", "_cc2_advance", "CAMPAIGN_INIT_SCREEN", "CAMPAIGN_DEATH",
-          "score_bcd_lo", "score_bcd_hi", "PLAYER_LIVES", "BOOST_STATE", "BOOST_TIMER_LO",
+          "score_bcd_lo", "score_bcd_hi", "score_bcd_top", "PLAYER_LIVES", "BOOST_STATE", "BOOST_TIMER_LO",
           "BOOST_TIMER_HI", "rng_state", "STAR_RNG_STATE", "ENTITY_RNG_STATE", "BROAD_PLAYER_HEALTH",
         ]),
         Buffer.from(`CAMPAIGN_LOAD_GUARD = ${attractSymbols.get("campaign_load_guard")}\n` +
@@ -4705,6 +4886,9 @@ ${proc}`);
   };
   const attractFold = guardFold(attractDiskRun.data);
   const attractMenu = await linkAttractMenu((attractFold.hi << 8) | attractFold.lo);
+  if (parseViceLabels(attractMenu.labels.toString()).get("attract_menu_key") !== attractAbi.get("ATTRACT_MENU_KEY")) {
+    throw new Error("C1 attract key latch pin moved");
+  }
   if (attractMenu.raw.length > attractAbi.get("ATTRACT_MENU_BUDGET") ||
       menuOffset + attractMenu.raw.length > menuRun.data.length ||
       attractModule.raw.length > attractAbi.get("ATTRACT_BUDGET")) {
@@ -5286,6 +5470,21 @@ ${proc}`);
     throw new Error("Assembled boot header has an unexpected init address");
   }
 
+  // VS65-157: the region runs own 752..795 and nothing else may reach them.
+  for (const run of behaviourRuns) {
+    for (const other of [...levelRuns.map((level) => ({ name: `level ${level.id}`, startSector: level.startSector,
+      sectors: levelBufferSectors })), ...overlayRuns, ...summaryDiskRuns, ...bossDiskRuns,
+    weaponRolesDiskRun, dockDiskRun, attractDiskRun,
+    { name: "boss death reservation", startSector: 720, sectors: 32 },
+    { name: "identity", startSector: identitySectorNumber, sectors: 1 },
+    { name: "save record", startSector: saveRecordSector, sectors: 1 },
+    ...behaviourRuns.filter((otherRun) => otherRun !== run)]) {
+      const sectors = other.sectors ?? Math.ceil(other.data.length / 128);
+      if (run.startSector < other.startSector + sectors && other.startSector < run.startSector + run.sectors) {
+        throw new Error(`VS65-157: ${run.name} overlaps the run at sector ${other.startSector}`);
+      }
+    }
+  }
   const atr = makeAtr(transportPayload, [
     ...levelRuns.map((run) => ({ startSector: run.startSector, data: levelImages.get(run.id) })),
     ...overlayRuns.map((run) => ({ startSector: run.startSector, data: run.data })),
@@ -5295,6 +5494,7 @@ ${proc}`);
     weaponRolesDiskRun,
     dockDiskRun,
     attractDiskRun,
+    ...behaviourRuns.map((run) => ({ startSector: run.startSector, data: run.data })),
   ], { sectorCount: 1040 });
   const runtimeArtifacts = runtimeArtifactSet({ boot: transportPayload, atr });
   const cpuRuntimeTiming = isReviewVariant || twoPmgRaiderPrototype || skipRuntimeMeasurement
@@ -5820,6 +6020,23 @@ ${proc}`);
       summaryResidentFlag: sectorReaderLabels.get("sr_summary_resident"),
     },
     // M5a-S2 (docs/plans/m5-loading-boss.md §4.8): the level-summary screen.
+    // VS65-157 (overlays v2 P1): the per-region behaviour runs.
+    regionRuns: {
+      window: { address: behaviourRunAddress, endExclusive: behaviourRunAddress + behaviourRunBytes,
+        bytes: behaviourRunBytes, phase: "level (fighter/capital); menu data + attract menu tail in the menu phase; boss charset + slot C in the boss phase" },
+      sectors: REGION_RUN_SECTORS,
+      baseSector: behaviourRunBaseSector,
+      header: { magic: "RG", format: 1, armAddress: behaviourRunAddress + 4, armedValue: 0xa5 },
+      dispatchAddress: behaviourRunAddress + behaviourRunBytes - 3,
+      contentBytesPerRegion: behaviourRunBytes - behaviourRuns[0].payloadBytes - behaviourRuns[0].tailBytes,
+      veneer: { address: directorLabels.get("region_run_call") ?? null,
+        bytes: directorLabels.get("__REGION_VENEER_SIZE__") ?? null,
+        record: "the merged low-C/GLUE cold record (DIRECTOR_C_LOW_RAM's last segment)" },
+      loader: { address: 0x7af8, artTailOffset: 744, runs: summaryRegionLoaders },
+      runs: behaviourRuns.map(({ region, startSector, sectors, data, fold, payloadBytes, tailBytes, file }) => ({
+        region, startSector, sectors, bytes: data.length, payloadBytes, tailBytes,
+        fold: { lo: fold.lo, hi: fold.hi }, file, sha256: sha256(data) })),
+    },
     levelSummary: {
       code: {
         address: summaryModuleAddress,
@@ -5881,6 +6098,20 @@ ${proc}`);
     // boot record; the run below is read only after another overlay used the slot.
     contentModule: {address:0x1180,endExclusive:0x1900,capacityBytes:1920,usedBytes:parseViceLabels(contentModule.labels.toString()).get("content_end")-0x1180,runIndex:OVERLAY_CONTENT,validAddress:0x86b3,phase:"checked fighter/capital content; disarmed before boss"},
     l2: { address: 0x1900, endExclusive: 0x2000, capacityBytes: 1792, usedBytes: l2Used, freeBytes: 1792-l2Used, postOneReserveBytes: 256, runIndex: OVERLAY_L2, phase: "fighter/capital; overwritten by boss" },
+    menuFrontend: {
+      codeAddress: labels.get("__MENU_CODE_RUN__"), codeBytes: menuCodeBytes,
+      dataBytes: menuOverlayBytes, imageBytes: menuRun.data.length,
+      reservationSectors: 40,
+      reclaimed: [...labels.entries()].filter(([name]) => /^c1_free_.*_end$/.test(name))
+        .map(([name, endExclusive]) => {
+          const base = name.slice(0, -4), address = labels.get(base);
+          const segment = address < 0x4000 ? (address < loadAddress + codeBytes ? "CODE" : "RODATA")
+            : address < 0x5e10 ? "STARFIELD" : address < 0x8000 ? "BROADSIDE"
+            : address < 0x9000 ? "PICKUP_CODE" : "ENTITY_CODE";
+          return { name: base, segment, address, endExclusive, bytes: endExclusive - address };
+        }),
+      policy: "vacated resident spans held empty to preserve every gameplay and level-image address; no new gameplay calls",
+    },
     overlays: {
       baseSector: overlayBaseSector,
       slotA: {
@@ -6695,6 +6926,13 @@ ${proc}`);
           styleId,
           styleName: `R${styleId}`,
           alliedColpf1: alliedColpf1ForRun(level),
+          // VS65-107: the level's own surface glyphs, mirrored bytes as shipped.
+          ...(hullGreebleChanges.has(level) ? {
+            hullGreebles: hullGreebleChanges.get(level).map(({ name, slot, before, after }) => ({
+              name, slot, before: Buffer.from(before).toString("hex"),
+              after: Buffer.from(after).toString("hex"),
+            })),
+          } : {}),
         };
       }),
       levelBlock: {

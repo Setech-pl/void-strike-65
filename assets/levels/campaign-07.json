@@ -13,25 +13,26 @@
   ],
   "level": 7,
   "seed": 171,
-  "stars": "white",
+  "stars": "steel",
+  "look": {"highlight": 14, "steel": 134},
   "nebula": 0,
   "boss": 1,
   "pickupPolicy": 3,
   "summary": {
-    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, VS65-143 time tiers on the native summary clock: median and fastest round-2 reference times, with the faster limit one second below the median if the two times tie, 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan §5.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
     "accuracyPercent": [
-      40,
-      70
+      25,
+      50
     ],
     "timeSeconds": [
-      90,
-      60
+      56,
+      43
     ],
     "livesLost": [
       1,
       0
     ],
-    "bonusPerTier": 0
+    "bonusPerTier": 99
   },
   "hull": {
     "rows": 704,
@@ -39,19 +40,19 @@
   },
   "payload": {
     "heavyLook": {
-      "colour": "$48",
+      "colour": "$9A",
       "rows": [
-        "10011001",
-        "11011011",
-        "11111111",
-        "11011011",
-        "11111111",
-        "01011010",
-        "11111111",
-        "01011010",
+        "00111100",
         "01111110",
+        "11111111",
+        "11011011",
+        "11111111",
+        "00111100",
+        "01111110",
+        "01111100",
         "00111100",
         "00111100",
+        "00011000",
         "00011000",
         "00011000",
         "00000000"
@@ -87,7 +88,7 @@
       {
         "name": "barb",
         "rows": [
-          "R......R",
+          "R.......",
           "RR....RR",
           ".RS..SR.",
           "..RSSR..",
@@ -102,13 +103,13 @@
       {
         "class": "pulse",
         "rows": [
-          "00000000",
           "10010000",
+          "01010000",
           "01100000",
           "00000000",
           "10010000",
+          "01010000",
           "01100000",
-          "00000000",
           "00000000"
         ]
       },
@@ -116,11 +117,11 @@
         "class": "laser",
         "rows": [
           "01000000",
-          "10100000",
+          "01100000",
           "01000000",
-          "10100000",
+          "01100000",
           "01000000",
-          "10100000",
+          "01100000",
           "01000000",
           "00000000"
         ]
@@ -291,7 +292,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1064,
+      "rows": 928,
       "_": "Spine approach: thorn stalkers track the ship and fan out, rib pincers cross straight after them (back-to-back), plain glides from the left, barb coils from the right and a thorn rake.",
       "archetypes": [
         "wingman",
@@ -304,7 +305,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -345,23 +346,13 @@
           "appearance": "barb",
           "path": "coil",
           "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "appearance": "thorn",
-          "path": "rake",
-          "mirror": true
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 1080,
+      "rows": 480,
       "_": "Rib stingers hover and plunge, thorn pincers from the left, barb talons from the right, plain coils and a quiet thorn glide before the Heavies.",
       "archetypes": [
         "wingman",
@@ -374,7 +365,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -400,30 +391,11 @@
         {
           "row": 240,
           "archetype": "interceptor",
-          "count": 4,
+          "count": 3,
           "spacing": 24,
           "entry": 148,
           "appearance": "barb",
           "path": "talon",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 20,
-          "entry": 124,
-          "path": "coil",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "thorn",
-          "path": "glide",
           "mirror": true
         }
       ]
@@ -446,7 +418,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -514,7 +486,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 728,
+      "rows": 456,
       "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers into the asteroid run.",
       "archetypes": [
         "wingman",
@@ -527,7 +499,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -553,20 +525,10 @@
         {
           "row": 240,
           "archetype": "wingman",
-          "count": 5,
+          "count": 3,
           "spacing": 20,
           "entry": 100,
           "path": "pincer",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 148,
-          "appearance": "barb",
-          "path": "stinger",
           "mirror": true
         }
       ]
@@ -580,7 +542,7 @@
         "debris": 1
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "bonusPickups": [
         {
@@ -605,7 +567,7 @@
       "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
       "kind": "boss",
       "look": {
-        "stars": "yellow"
+        "stars": "steel"
       },
       "archetypes": [
         "interceptor"
@@ -625,13 +587,13 @@
     "template": "spine-spur"
   },
   "bossDef": {
-    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
+    "_": "M5b-S3 (plan §5.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. VS65-133 (owner 2026-11-27): 1,000 / 2,000 / 3,000 by boss tier (levels 1-4 / 5-8 / 9-12).",
     "bonus": 2000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
       "easy": 0.75,
       "medium": 1,
-      "hard": 1.25
+      "hard": 1
     },
     "laserDamage": {
       "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
@@ -641,15 +603,15 @@
     },
     "laserWarning": {
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
-      "easy": 40,
+      "easy": 56,
       "medium": 32,
       "hard": 25
     },
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
-      "easy": 300,
-      "medium": 225,
-      "hard": 150
+      "easy": 150,
+      "medium": 300,
+      "hard": 135
     }
   }
 }

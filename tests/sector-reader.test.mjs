@@ -40,6 +40,8 @@ const lightKernelImage = fs.readFileSync(path.join(root, "build/light-kernel.bin
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "build/manifest.json"), "utf8"));
 const CONTENT_SECTORS = manifest.overlays.runs.find(run => run.index === manifest.contentModule?.runIndex)?.sectors ?? 0;
 const FIGHTER_EXTENSION_SECTORS = manifest.weaponRoles.sectors;
+// VS65-157: every START GAME also reads its region's behaviour run (11 sectors).
+const REGION_RUN_SECTORS = manifest.regionRuns?.sectors ?? 0;
 const LEVEL_ONE_SECTORS = manifest.sectorReader.levels
   .find((level) => level.id === 1).sectors;
 const READER_BASE = 0xa000;
@@ -774,17 +776,17 @@ test("the run read at $A006 lands the capital restore run in slot A byte for byt
     .equals(residentSlotA), "slot A does not hold the resident capital image");
 });
 
-test("L1 menu run reads eleven whole checked sectors and rejects changed data", () => {
+test("C1 menu run reads its complete checked image and rejects changed data", () => {
   const run = manifest.overlays.runs.find(({ name }) => name === "menu-data");
   assert.equal(run.index, 10);
-  assert.equal(run.sectors, 11);
+  assert.ok(run.sectors > 11 && run.destination + run.bytes <= 0x2000);
   const expected = builtAtr.subarray(ATR_HEADER_BYTES + (run.startSector - 1) * SECTOR_BYTES,
     ATR_HEADER_BYTES + (run.startSector - 1 + run.sectors) * SECTOR_BYTES);
   const goodWire = new PokeyStub({ respond: atrDevice() });
   const good = runReadRun(goodWire, run.index);
   assert.equal(good.failed, false);
   assert.equal(good.status, status.OK);
-  assert.equal(goodWire.commandFrames.length, 11);
+  assert.equal(goodWire.commandFrames.length, run.sectors);
   assert.deepEqual(Buffer.from(good.memory.subarray(run.destination, run.destination + run.bytes)), expected);
 
   const changedSector = run.startSector + 4;
@@ -827,7 +829,7 @@ test("START GAME after an overlay restores slot A and the vector table before th
   // order, and before any sector of the level.
   const sectors = stub.commandFrames.map((frame) => frame[2] | (frame[3] << 8));
   assert.equal(sectors.length,
-    slotA.bytes / SECTOR_BYTES + LEVEL_ONE_SECTORS + summarySectorCount + 14 + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS + dockSectorCount);
+    slotA.bytes / SECTOR_BYTES + LEVEL_ONE_SECTORS + summarySectorCount + 14 + REGION_RUN_SECTORS + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS + dockSectorCount);
   const restoreAt = sectors.indexOf(512);
   assert.deepEqual(sectors.slice(restoreAt, restoreAt + 16),
     Array.from({ length: 16 }, (_, i) => 512 + i), "the restore run must be read in order");
@@ -846,7 +848,7 @@ test("START GAME without an overlay sends no restore frame", () => {
   const result = runStartGame(stub, { overlaid: false });
   assert.equal(result.end, "start_gameplay");
   assert.deepEqual(overlaySectors(stub), []);
-  assert.equal(stub.commandFrames.length, LEVEL_ONE_SECTORS + summarySectorCount + 14 + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS + dockSectorCount);
+  assert.equal(stub.commandFrames.length, LEVEL_ONE_SECTORS + summarySectorCount + 14 + REGION_RUN_SECTORS + CONTENT_SECTORS + FIGHTER_EXTENSION_SECTORS + dockSectorCount);
 });
 
 test("a failed restore read reports through the status path and never starts gameplay", () => {

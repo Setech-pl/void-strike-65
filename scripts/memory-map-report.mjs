@@ -56,7 +56,9 @@ const LISTING_MODULES = [
 // variant only.
 const RESERVATION_CFGS = ["atari-boot.cfg", "encounter-director.cfg", "sector-reader.cfg",
   "level-summary.cfg", "campaign.cfg", "weapon-roles.cfg", "asteroid-bonus.cfg", "repair-dock.cfg",
-  "integration-glue.cfg", "capital-player-collision.cfg", "attract.cfg"];
+  "integration-glue.cfg", "capital-player-collision.cfg", "attract.cfg",
+  // VS65-157: the region behaviour run and its loader in the art run's tail.
+  "region-run.cfg", "summary-region.cfg"];
 // Areas that are not reservations: the cc65 zero-page declaration (shared by
 // several links and equates) and the image areas of the boot file, whose
 // addresses are positions in the link image, not RAM.
@@ -105,6 +107,7 @@ const SEGMENTS = {
   BOOT_STAGE2: ["stage-2 loader; the resident suffix is unpacked over it", "boot"],
   RODATA: ["main: resident read-only data (its tail is boot-only, see reuse)", "resident"],
   PROJECTILES: ["PairShot pool, burst controllers, fighter explosions, Raider records, menu music voice state, M3-H damaged-body reservation", "resident"],
+  MENU_CODE: ["checked C1 menu/frontend executable run; reread after attract and gameplay", "menu"],
   MENU_OVERLAY: ["checked L1 menu data run; refilled on every menu entry", "menu"],
   STARFIELD: ["relocated STARFIELD segment (see contents)", "resident"],
   BROADSIDE: ["relocated BROADSIDE segment (see contents); holds overlay slot A", "resident"],
@@ -134,6 +137,10 @@ const SEGMENTS = {
   DIRECTOR_C_BSS: ["cc65 Director mailbox and scratch", "resident"],
   DIRECTOR_ABI: ["C/ASM ABI veneer and startup publishers", "resident"],
   DIRECTOR_C_LOW: ["low cc65 Director code", "resident"],
+  REGION_VENEER: ["the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1", "resident"],
+  REGION_RUN: ["per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows", "level"],
+  REGION_RUN_TAIL: ["per-region behaviour run's entry JMP at the window's tail (VS65-157)", "level"],
+  SUMMARY_REGION: ["region run loader in the summary art run's tail (VS65-157), run once per START GAME", "summary"],
   ENEMY_ARCHETYPE_DATA: ["C EnemyArchetype table", "resident"],
   HYBRID_C_EXT: ["cc65 extension: sector, lifecycle, Light", "resident"],
   DIRECTOR_C_PRE: ["cc65 Director RNG", "resident"],
@@ -153,7 +160,7 @@ const SEGMENTS = {
   HYBRID_C_WINDOW_FLOW: ["the Director's sector-flow verdicts (feat/sector-flow), placed after the boss entry so the Light C keeps its addresses", "resident"],
   LIGHT_KERNEL_TAIL: ["the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule", "resident"],
   LIGHT_LEVEL_A: ["light_hit_landed in every level image, behind LIFE in hole A (VS65-33)", "level"],
-  LIGHT_LEVEL_B: ["the boss entry's region read in every level image, behind LIFE in hole B; fighter play only, every boss's band A lands over it (VS65-33)", "level"],
+  LIGHT_LEVEL_B: ["the boss entry's region read and the startup level look hook in every level image, behind LIFE in hole B; boss band A overwrites both", "level"],
   LIFE_LEVEL_A: ["M6 stage 2 LIFE state, colour, collect and ordinary-rotation veneers in every level image, behind the boss theme's copy, reached in fighter and boss play (VS65-33); policy lives in DIRECTOR_C_LOW", "level"],
   LIFE_LEVEL_B: ["M6 stage 2 LIFE pick and sector-entry veneers in every level image, behind the hull block; fighter play only, every boss's band A lands over it (VS65-33)", "level"],
   PAUSE_FRONTEND: ["five pause and pause-quit marker positions, read while boss owns menu RAM", "resident"],
@@ -189,13 +196,13 @@ const SEGMENTS = {
   BOSS_INSTALL: ["boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers)", "boss-entry"],
   BOSS_ENTRY_COLD: ["the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry", "boss-entry"],
   // feat/boss-banners (decisions AL 2, AY): the banner run's code.
-  BOSS_BANNER: ["boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title, the empty bar, shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read", "boss-entry"],
+  BOSS_BANNER: ["boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read", "boss-entry"],
   BOSS_BANNER_HEAD: ["boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors", "boss-entry"],
-  BOSS_BANNER_LATE: ["boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the picture unpacked and mirrored into its lines under the shown screen", "boss-entry"],
+  BOSS_BANNER_LATE: ["boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen", "boss-entry"],
   BOSS_BANNER_KEEP: ["boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list", "boss-entry"],
   BOSS_BANNER_KEEP_BSS: ["boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk", "boss-entry"],
   // M5b-S4b (owner decision Q7): slot D in the claim grown to $1FFF.
-  BOSS_D_CODE: ["boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the publish's tail jump to the gravity column's M0, S5-4, a build with the well), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install", "overlay"],
+  BOSS_D_CODE: ["boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install", "overlay"],
   BOSS_D_BSS: ["boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk)", "overlay"],
   BOSS_E_CODE: ["boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only", "overlay"],
   BOSS_E_BSS: ["boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk", "overlay"],
@@ -209,7 +216,7 @@ const SEGMENTS = {
   LANCE_BSS: ["the VOID LANCE's C state (the meter, the charge, the gesture, the target bit), inside the run: read as zeros at every boss entry - the meter resets (the rest of its state: LANCE_ZP)", "overlay"],
   // S5-3 (feat/boss-region-3): region 3's field code, in slot F after the look tail's 110 B.
   BOSS_F_CODE: ["region 3's force field (S5-3): its code, tables and state in region 3's block (slot F, after the look tail's 110 B); read with that block at region 3's boss entry only", "overlay"],
-  BOSS_G_CODE: ["region 4's gravity well (S5-4): the pull, the core's pulse and the gravity column (missile M3, capsule gold; one-shot stale LIFE normalization), its code, wave table and state in region 4's block (slot F, after the look tail's 110 B, at region 3's field's address - one region's block is in memory at a time); read with that block at region 4's boss entry only", "overlay"],
+  BOSS_G_CODE: ["the Void Citadel's gravity well (S5-4): the pull, lens pulse, and the prototype ANTIC 4 gravity column, stored in slot F behind the 110 B look-tail reservation", "overlay"],
   // S5-5 (feat/boss-region-2): region 2's rails' code after the look tail's
   // 110 B, their tables and state in the block's room before it.
   BOSS_R_CODE: ["region 2's sliding rails and hangar (S5-5): a front gun's kill slides its rail one pitch inward and opens its bay (the stop lines up to the muzzle row), the cover, the warning pulse, the doors' escort cue, the doors' and the bays' unlock cue, the core's armoured flank; the rails' tables and state after the code; its code in region 2's block (slot F, after the look tail's 110 B, at the field's and the well's address - one region's block is in memory at a time); read with that block at region 2's boss entry only", "overlay"],
@@ -488,16 +495,18 @@ function collectRows(build) {
   // (PMG_Y_SHIFT); the DMA RAM is the page itself, PMG_BASE + $300.
   add(pmg + 0x300, pmg + 0x7ff, "state", "PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`)", "resident", "src/main.s `PMG_BASE`");
   add(sym("SCREEN"), sym("CHARSET") - 1, "state", "screen: HUD prefix, divider, frontend screen RAM", "resident", "src/main.s `SCREEN`");
-  add(sym("CHARSET"), sym("CHARSET") + 0x3ff, "state", "gameplay charset", "resident", "src/main.s `CHARSET`");
+  add(sym("CHARSET"), sym("CHARSET") + 0x3ff, "state", "gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column)", "resident", "src/main.s `CHARSET` and src/hybrid/boss.s");
   add(sym("FRONTEND_CHARSET"), sym("FRONTEND_CHARSET") + 0x3ff, "state", "frontend charset", "resident", "src/main.s `FRONTEND_CHARSET`");
   add(sym("CAPITAL_HULL_RUNTIME_ALLIED"), sym("CAPITAL_HULL_RUNTIME_ENEMY") - 1, "state", "expanded Allied hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector", "resident", "src/main.s `CAPITAL_HULL_RUNTIME_ALLIED`");
   add(sym("CAPITAL_HULL_RUNTIME_ENEMY"), sym("CAPITAL_HULL_RUNTIME_END") - 1, "state", "expanded Hostile hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector", "resident", "src/main.s `CAPITAL_HULL_RUNTIME_ENEMY`");
   add(sym("BROAD_STATE_BASE"), sym("BROAD_STATE_END") - 1, "state", "broadside slot state", "resident", "src/main.s `BROAD_STATE_BASE`");
-  add(sym("DIFFICULTY_SETTING"), sym("GAMEPLAY_RESIDENT_END") - 1, "state", "difficulty, hull scroll, final-raster bolt tops, flash backing, sector, player lifecycle, capital explosion, engine and Raider state", "resident", "src/main.s `DIFFICULTY_SETTING`");
+  add(sym("DIFFICULTY_SETTING"), sym("GAMEPLAY_RESIDENT_END") - 1, "state", "difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state", "resident", "src/main.s `DIFFICULTY_SETTING`");
   add(sym("STAR_RNG_STATE"), sym("STARFIELD_STATE_END") - 1, "state", "star RNG, near-star phase, PAL frame ids", "resident", "src/main.s `STAR_RNG_STATE`");
   add(sym("MUZZLE_ROW_DOMAIN"), sym("SESSION_SCORE_COMPAT_END") - 1, "state", "muzzle row-domain state", "resident", "src/main.s `MUZZLE_ROW_DOMAIN`");
   add(sym("MUSIC_ACTIVE"), sym("MUZZLE_TRACKING_STATE_END") - 1, "state", "music and tracked-muzzle state", "resident", "src/main.s `MUSIC_ACTIVE`");
   add(sym("TOP_SCORE_TABLE"), sym("TOP_SCORE_TABLE_END") - 1, "state", "TOP SCORES table (packed BCD)", "resident", "src/main.s `TOP_SCORE_TABLE`");
+  add(sym("TOP_SCORE_TABLE_TOP"), sym("TOP_SCORE_TABLE_TOP_END") - 1, "state", "TOP SCORES leading digits", "resident", "src/main.s `TOP_SCORE_TABLE_TOP`");
+  add(sym("score_bcd_top"), sym("score_bcd_top"), "state", "live score leading digit", "resident", "src/main.s `score_bcd_top`");
   add(sym("ACTIVE_GAMEPLAY_FRAME_LO"), sym("ACTIVE_GAMEPLAY_FRAME_HI"), "state", "16-bit active-gameplay frame counter", "resident", "src/main.s `ACTIVE_GAMEPLAY_FRAME_LO`");
   add(sym("HUD_CHARSET"), sym("HUD_CHARSET") + 0x3ff, "state", "gameplay HUD charset", "resident", "src/main.s `HUD_CHARSET`");
   add(sym("HUD_BOOSTER_BACKING"), sym("CHUNK_FINAL_ADDRESS") - 1, "state", "BOOST HUD-cell backing", "resident", "src/main.s `HUD_BOOSTER_BACKING`");
@@ -542,8 +551,15 @@ function collectRows(build) {
   add(m.overlays.capitalVectors.address, m.overlays.capitalVectors.address + m.overlays.capitalVectors.bytes - 1, "slot", `capital vector table, ${m.overlays.capitalVectors.entries} entries (inside \`LIGHT_KERNEL\`)`, "resident", "manifest `overlays.capitalVectors`");
   add(m.levelSummary.code.address, m.levelSummary.code.endExclusive - 1, "slot", "level-summary claim (owner decision 2026-10-03): no other link, cfg area or boot range may reach it", "session", "manifest `levelSummary.code`, tests/level-summary-build.test.mjs");
   if(m.contentModule) add(m.contentModule.address,m.contentModule.endExclusive-1,"slot","checked content module; retained through pause/death, executable only in valid gameplay", "level", "manifest `contentModule`");
+  // VS65-157 (overlays v2 P1): the region behaviour run, its loader and veneer.
+  if (m.regionRuns) {
+    const r = m.regionRuns;
+    const hex4 = (value) => `$${value.toString(16).toUpperCase().padStart(4, "0")}`;
+    add(r.window.address, r.window.endExclusive - 1, "slot", `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector}) and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; ${r.contentBytesPerRegion} B per region free for content`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
+    add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
+  }
   // M5b-S4a-i (owner answer Q-B5): the boss's claim and its three homes.
-  add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked menu at $0C00-$117F in menus; checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");
+  add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");
   add(m.boss.charset.address, m.boss.charset.address + m.boss.charset.capacityBytes - 1, "slot", "boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install" +
     ((m.boss.regions ?? []).length === 0 ? "" : `; each region's run: ${m.boss.regions.map((region) =>
       `R${region.region} ${region.codes} codes / ${region.charsetSectors} sectors`).join(", ")}` +
@@ -579,7 +595,7 @@ function collectRows(build) {
     add(b.runAddress, b.runAddress + b.largestRunBytes - 1, "transient", "boss banner run (the largest region's), landed in slot C's area before slot C is read", "boss-entry", "manifest `boss.banner`");
     add(b.buffer, b.buffer + b.bufferBytes - 1, "transient", "boss banner picture's stored half, unpacked (12 B a line), mirrored into the screen", "boss-entry", "manifest `boss.banner`");
     add(b.picture[0], b.picture[1], "transient", "boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9)", "boss-entry", "manifest `boss.banner`");
-    add(b.rows[0], b.rows[1], "transient", "boss banner text and bar rows: WARNING (ANTIC 7), the name and INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1)", "boss-entry", "manifest `boss.banner`");
+    add(b.rows[0], b.rows[1], "transient", "boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123)", "boss-entry", "manifest `boss.banner`");
     add(b.displayList, b.displayList + b.displayListBytes - 1, "transient", "boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar)", "boss-entry", "manifest `boss.banner`");
   }
   if (m.attract) {
@@ -686,6 +702,9 @@ function reservationTails(build, rows, reservations) {
 // lands on it. tests/cfg-overlaps.test.mjs fails on any overlap not named here
 // and on any entry here that no longer matches one.
 export const DECLARED_CFG_OVERLAPS = Object.freeze([
+  ...["CONTENT_RAM", "M3_L2_RAM", "BOSS_SLOT_C_RAM", "BOSS_SCRATCH_RAM", "BOSS_SLOT_D_RAM", "BOSS_BANNER_RAM", "CODE", "BUFFER"].map(area => ({
+    areas: ["MENU_CODE_RAM", area], name: "C1 menu code over inactive level/boss images",
+    reason: "The checked menu image is installed only with L2 and the region run disarmed; gameplay and the demo overwrite it, and every return reloads it before entering menu code" })),
   ...["BOSS_INSTALL_RAM", "BOSS_ENTRY_COLD_RAM", "BOSS_BANNER_KEEP_RAM"].map(area => ({
     areas: ["ATTRACT_RAM", area], name: "SPACE demo over idle boss staging",
     reason: "The demo returns at the Director sector handoff and restores its operands before a real game can install a boss." })),
@@ -716,6 +735,16 @@ export const DECLARED_CFG_OVERLAPS = Object.freeze([
   ...["BOSS_SLOT_E_RAM", "CAPITAL_HULL_MAPS_RAM"].map(area => ({
     areas: ["STATE", area], name: "post-defeat C state over dead slot E",
     reason: "boss-death.cfg STATE holds only post-fight C decisions; pickups and capital hull rendering are stopped, and START GAME rebuilds the hull maps" })),
+  // VS65-157 (overlays v2 P1, owner decision 2026-11-30 item 1): the region
+  // behaviour run owns the menu window in the level phase.
+  { areas: ["MENU_OVERLAY_RAM", "REGION_RUN_RAM"], name: "region run over the menu window",
+    reason: "VS65-157: the checked region run is read at START GAME after the menu stops and is entered only while L2 is valid and its own arm byte is set; every MAIN MENU/GAME OVER entry disarms L2 and rereads the checked menu run over it" },
+  ...["BOSS_BANNER_RAM", "BOSS_SLOT_C_RAM", "CODE"].map(area => ({
+    areas: ["REGION_RUN_RAM", area], name: "region run over dead boss storage",
+    reason: "VS65-157: the region run is disarmed with L2 (L2_DISARM before the boss's first read) before the boss charset, banner, slot C or the death engine land over $0C00-$117F; every START GAME rereads and rechecks it" })),
+  ...["ATTRACT_RAM", "BOSS_BANNER_KEEP_RAM"].map(area => ({
+    areas: ["SUMMARY_REGION_RAM", area], name: "region loader in the art run's tail",
+    reason: "VS65-157: the loader travels in the summary art run's tail at $7AF8, read and checked at START GAME and run once inside it; the demo and the boss's banner keep use the same staging only in their own phases, never between the art read and the L2 step" })),
   { areas: ["LEVEL_SUMMARY_RAM", "SPLASH_RAM"], name: "summary over the splash",
     reason: "the level-summary module is read into the boot splash's RAM after the splash hold ends (owner decision 2026-10-03)" },
   { areas: ["MAIN", "BOOT2_RAM"], name: "stage 2 inside MAIN",

@@ -19,8 +19,8 @@
 //      the ship alive; 2 colour clocks every 8 frames, never faster than the
 //      player; x stays even and on screen; it stops on the frame the second
 //      spire falls;
-//   6. the signals: the core's pulse and the gravity column (M3) exactly
-//      while the pull is on; the column on M3's bits only, the beams' kept;
+//   6. the signals: the core's pulse and the gravity column while the pull
+//      is on, with the existing warning and damaging beam handoff;
 //   7. the axis is danger, not a refuge (owner answer 4): the pull's rest x is
 //      inside the axis beam's hit window;
 //   8. fairness: from anywhere inside the axis beam's window, holding away
@@ -211,6 +211,7 @@ function frame(memory, { lifecycle = 0, regs = null, holdBand = false } = {}) {
   nmi(memory, lbl("boss_dli"), { hooks });
 }
 const X = () => main("player_x");
+const columnGlyph = () => main("CHARSET") + 9 * 8;
 const HP = (memory, name) => memory[lbl("_boss_hp") + index(name)];
 const AXIS = 32 + 4 * (30 + 1) + 2;                 // core-lens's lens column's centre, colour clocks
 const target = (memory) => AXIS - 4 - memory[lbl("boss_shown_pos")];
@@ -267,7 +268,9 @@ test("the second spire's fall switches the pull, the pulse and the column off on
   const x = memory[X()];
   for (let f = 0; f < 40; f += 1) frame(memory, { regs });
   assert.equal(memory[X()], x, "the ship no longer drifts");
-  assert.equal(regs[0xd007], 0, "the column (HPOSM3) off screen");
+  assert.ok(memory.subarray(columnGlyph(), columnGlyph() + 8).every(value => value === 0),
+    "the column glyph is blank");
+  assert.equal(regs[0xd01b], 0, "the column released its priority");
   assert.equal(memory[lbl("boss_m0_hpos")], 0);
 });
 
@@ -281,25 +284,19 @@ test("the signals: the core pulses every 16 frames and the column shows exactly 
     const before = memory[lbl("boss_mflash_req")];
     frame(memory);
     if (memory[lbl("boss_mflash_m")] === core && memory[lbl("boss_mflash_timer")] === 3 && before !== core) asks += 1;
-    if (memory[lbl("boss_m0_hpos")] !== 0) shown += 1;
+    if (memory[columnGlyph()] !== 0) {
+      shown += 1;
+      assert.ok(memory.subarray(columnGlyph(), columnGlyph() + 8)
+        .every(value => value === memory[columnGlyph()]), "the column is solid through the glyph");
+    }
   }
   assert.ok(asks >= 5 && asks <= 6, `${asks} pulses in 96 frames`);
   assert.ok(shown >= 90, `the column shown on ${shown} of 96 frames`);
-  // The column is M3's bits only, from the first line under the band to 239;
-  // the beams' (M1 / M2) bits are kept.
-  // VS65-16: main's MISSILES is a logical line's byte, one below the $3B00
-  // page (PMG_Y_SHIFT); lines 1-256 are the whole page.
-  const missiles = main("MISSILES");
-  const top = 24 + 5 * 8;
-  for (let y = 1; y <= 256; y += 1) {
-    const m0 = memory[missiles + y] & 0xc0;
-    if (y < top || y > 239) assert.equal(m0, 0, `M3 at line ${y}`);
-    else assert.ok(m0 !== 0, `no column at line ${y}`);
-  }
   // Respawning: no column.
   const respawn = citadel();
   for (let f = 0; f < 8; f += 1) frame(respawn, { lifecycle: 2 });
   assert.equal(respawn[lbl("boss_m0_hpos")], 0);
+  assert.equal(respawn[columnGlyph()], 0);
 });
 
 test("owner answer 4: the axis is danger - the pull's rest x is inside the axis beam's hit window", () => {

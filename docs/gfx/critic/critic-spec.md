@@ -57,7 +57,9 @@ white and steel, the player's shots mint; the gold pickup capsule (type = shape)
 the Shield pulse; brief hit flashes; small enemies' coarse steps; the bottom HUD's own text look; the title's
 fade; five twinkling menu stars; black frames before a boss banner; the plain ENGAGING ENEMY SECTOR and
 LOADING screens; the white-on-black banner pictures; the emulator's palette and side borders; anything the
-test bot does (position, hits, score).
+test bot does (position, hits, score); a boss's ~1.9 s death hold (the held wreck, one colour band stepping,
+while the break-up loads) before its break-up, and the break-up's own opening and final flash; the menu's
+active green and OPTIONS half a cell off the menu's centre axis.
 
 Return, most severe first:
 

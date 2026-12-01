@@ -32,7 +32,7 @@ import { fileURLToPath } from "node:url";
 
 import { bossRegionDirectory, compileBossRegion, loadBossRegionDraft } from "../scripts/boss-assets.mjs";
 import { regionRules } from "../scripts/boss-art-rules.mjs";
-import { BOSSES, CELLS, curveInputsHash } from "../scripts/measure-boss-curve.mjs";
+import { BOSSES, CELLS, curveInputsHash, routeStamp } from "../scripts/measure-boss-curve.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORDER_FILE = path.join(root, "assets", "graphics", "boss-regions", "order.json");
@@ -73,7 +73,7 @@ test("each boss keeps the colour rules in its new region: no colour within 45 de
 test("the curve evidence was measured on this data, three replays a cell, every fight finished", () => {
   assert.ok(fs.existsSync(CURVE_FILE), "docs/boss-curve.json is missing (node scripts/measure-boss-curve.mjs --run --report --write)");
   const evidence = curve();
-  assert.equal(evidence.inputsSha256, curveInputsHash(), "the curve is stale: the boss data, a tier or a bossDef changed since");
+  assert.equal(evidence.inputsSha256, curveInputsHash(), "the curve is stale: the boss data, a tier, a bossDef or a flown sector changed since");
   assert.deepEqual(evidence.order, [1, 4, 3, 2]);
   // One cell a campaign level and difficulty: 12 (boss, tier) pairs x 3.
   assert.equal(evidence.cells.length, 36);
@@ -134,13 +134,17 @@ test("the fight's length meets the owner's target in every (boss, tier) and diff
 // every hit a minute includes the shared escort's laser (decision AX 7: no
 // per-boss Interceptor). Both reported in the evidence. The Bastion's 17-21
 // hits a minute is anchored to tier 2, the full-HP boss AX set it on.
+// Owner decision (a), 2026-11-23: allow the tier-1 Citadel a 5% dip on PILOT.
+const TIER_1_CITADEL_DANGER_FACTOR = 0.95;
 test("the danger rises in the order of the bosses within each tier (MEDIUM, the aiming bot); the Bastion the hardest, not a wall", () => {
   const { cells } = curve();
   for (const tier of [1, 2, 3]) {
     for (let i = 1; i < BOSSES.length; i += 1) {
       const before = cellOf(cells, BOSSES[i - 1], tier, 1);
       const c = cellOf(cells, BOSSES[i], tier, 1);
-      assert.ok(c.aimBossFirePerMinute > before.aimBossFirePerMinute,
+      assert.ok(tier === 1 && c.boss === "citadel"
+        ? c.aimBossFirePerMinute >= before.aimBossFirePerMinute * TIER_1_CITADEL_DANGER_FACTOR
+        : c.aimBossFirePerMinute > before.aimBossFirePerMinute,
         `${name(c)}: ${c.aimHitsPerMinute} hits a minute (boss ${c.aimBossFirePerMinute}), ` +
         `not above ${name(before)}'s ${before.aimHitsPerMinute} (boss ${before.aimBossFirePerMinute})`);
     }
@@ -148,4 +152,75 @@ test("the danger rises in the order of the bosses within each tier (MEDIUM, the 
   const bastion = cellOf(cells, "bastion", 2, 1);
   assert.ok(bastion.aimHitsPerMinute >= 17 && bastion.aimHitsPerMinute <= 21,
     `the Bastion at tier 2: ${bastion.aimHitsPerMinute} hits a minute on MEDIUM (target about 18-20)`);
+});
+
+// VS65-62 (M8 T3 after T5): the curve's replays start at the capital, the
+// SPACE sector after it or the sector before the boss, and fly every sector
+// from there to the boss, so those sectors' rows and composition set the
+// arrival state at the fight. The T5 pacing trims moved six cells while the
+// old hash (bossDef, tiers, order, modules only) kept VS65-52's curve "fresh".
+// A change to a flown sector stales the curve; a change to a sector before
+// the earliest start does not.
+test("the curve's inputs cover every sector its replays fly: a pacing change there stales the curve", () => {
+  const base = curveInputsHash();
+  const campaignFile = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "campaign.json"), "utf8"));
+  for (const cell of CELLS) {
+    const entry = campaignFile.levels.find((e) => e.id === cell.level);
+    const offset = entry.openingSector === undefined ? 0 : 1;
+    const sectorCount = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", cell.source), "utf8")).sectors.length;
+    // Every flown sector: from the earliest start to the boss sector.
+    for (let composed = cell.starts[0]; composed < sectorCount + offset; composed += 1) {
+      const changed = curveInputsHash(readWith(cell.source, (s) => {
+        s.sectors[composed - offset].rows = (s.sectors[composed - offset].rows ?? 0) + 8;
+      }));
+      assert.notEqual(changed, base, `L${cell.level} sector ${composed} (flown from s${cell.starts[0]}): a rows change does not stale the curve`);
+    }
+    const composition = curveInputsHash(readWith(cell.source, (s) => {
+      s.sectors[cell.starts[0] - offset].archetypes = [...(s.sectors[cell.starts[0] - offset].archetypes ?? []), "probe"];
+    }));
+    assert.notEqual(composition, base, `L${cell.level} s${cell.starts[0]}: a composition change does not stale the curve`);
+    // Not flown: a sector before the earliest start (comments are not inputs).
+    if (cell.starts[0] - offset > 0) {
+      assert.equal(curveInputsHash(readWith(cell.source, (s) => { s.sectors[0].rows += 8; })), base,
+        `L${cell.level} sector ${offset}: not flown by any replay, yet it stales the curve`);
+    }
+    assert.equal(curveInputsHash(readWith(cell.source, (s) => { s.sectors[cell.starts[0] - offset]._ = "a comment"; })), base,
+      `L${cell.level}: a comment key stales the curve`);
+  }
+});
+
+// A reader of the repository's JSON with one level file changed in memory.
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+function readWith(source, change) {
+  return (file) => {
+    const value = readJson(file);
+    if (file === `assets/levels/${source}`) change(value);
+    return value;
+  };
+}
+
+const citadel = CELLS.find((cell) => cell.level === 2);
+
+function assertRouteInvalidated(before, after) {
+  assert.notEqual(curveInputsHash(after), curveInputsHash(before), "flown route change must stale the curve");
+  for (const start of citadel.starts) {
+    assert.notEqual(routeStamp(citadel, start, after), routeStamp(citadel, start, before),
+      `L2 s${start}: flown route change must stale the replay cache`);
+  }
+}
+
+test("changing a flown capital hull invalidates the curve and every level route stamp", () => {
+  assertRouteInvalidated(readJson, readWith(citadel.source, (source) => { source.hull.length = 2; }));
+});
+
+test("campaign sector composition and flown named templates invalidate the curve and route stamps", () => {
+  const source = readJson(`assets/levels/${citadel.source}`);
+  const space = source.sectors.findIndex((sector) => sector.kind === "capital") + 1;
+  const withTemplate = (rows) => readWith("campaign.json", (campaign) => {
+    const entry = campaign.levels.find((level) => level.id === citadel.level);
+    entry.sectors = source.sectors.map((_, index) => index === space ? "probe" : index);
+    campaign.sectorTemplates = { ...campaign.sectorTemplates, probe: { ...source.sectors[space], rows } };
+  });
+  assertRouteInvalidated(readJson, withTemplate(source.sectors[space].rows + 8));
+  assertRouteInvalidated(withTemplate(source.sectors[space].rows + 8), withTemplate(source.sectors[space].rows + 16));
 });

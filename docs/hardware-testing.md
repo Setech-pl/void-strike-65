@@ -1214,8 +1214,9 @@ MEDIUM and HARD:
       ship slides towards the white column under the core; holding against
       it, or moving away, always works.
 - [ ] **The core pulses while it pulls** (it dims for a moment about three
-      times a second); **the gravity column** (a white S-wave under the core,
-      down the screen) follows the boss's drift.
+      times a second); **the gravity column** (since 2026-11-25 a still beam under the core,
+      down the screen: white centre, violet edges, no wave; the ship passes in
+      front of it) stays on the boss's fixed axis.
 - [ ] **No refuge on the axis:** the core fires its own laser straight down
       the column - the column flickers while the shot warms up, then the beam
       replaces it; stepping out of it against the pull is fair, with time to

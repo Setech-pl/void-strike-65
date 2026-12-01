@@ -179,9 +179,9 @@ test("an alternating pair of waves alternates the formation's roster shape, hull
     image[L("light_state")] = 0;
   }
   assert.deepEqual(formations, [
-    [OFFSET_RAIDER, 0, 0x44, 0x44, 1, 1],
+    [OFFSET_RAIDER, 0, image[0xabb2], image[0xabb2], 1, 1], // VS65-53 (critic row 9): a plain Raider wears the level colour
     [OFFSET_BOMBER, ROSTER_SHAPE_BOMBER, HULL, HULL, 4, 4],
-    [OFFSET_RAIDER, 0, 0x44, 0x44, 1, 1],
+    [OFFSET_RAIDER, 0, image[0xabb2], image[0xabb2], 1, 1],
     [OFFSET_BOMBER, ROSTER_SHAPE_BOMBER, HULL, HULL, 4, 4],
   ]);
 });
@@ -228,13 +228,14 @@ test("escort column: the escort is the armed wave's field, and a wave naming non
     "the Heavy archetype is the wave's too, and admission does not advance it");
 });
 
-test("recycle restores the Raider hull colour for the capital broadside missiles", () => {
+test("recycle publishes warning gold for the capital broadside missiles", () => {
   const image = bomberFormation();
   assert.deepEqual([image[COLPM1], image[COLPM2]], [HULL, HULL]);
   run(image, "enemy_recycle");
   assert.equal(image[L("ENEMY_ACTIVE")], 0);
-  assert.equal(image[L("heavy_hull_colour")], 0x44);
-  assert.deepEqual([image[COLPM1], image[COLPM2]], [0x44, 0x44]);
+  // VS65-85: the drained Heavy players lend gold to the two missile slots.
+  assert.equal(image[L("heavy_hull_colour")], 0x1c);
+  assert.deepEqual([image[COLPM1], image[COLPM2]], [0x1c, 0x1c]);
 });
 
 test("marshalling: the member veneer ticks exactly its own slot bytes", () => {
@@ -491,7 +492,8 @@ test("charge telegraph and hit flash: per-member COLPM, Raider formations untouc
   assert.match(memberSource,
     /heavy_member_update:\s+lda ENEMY_PROFILE_MOVEMENT_ID\s+bne @policy\s+jmp raider_gate[^\n]*[\s\S]+@store:[\s\S]+ldx ENEMY_TARGET_SLOT\s+lda HEAVY_MEMBER_COLOUR[^\n]*\s+sta COLPM1,x/);
   run(image, "enemy_recycle");
-  assert.deepEqual([image[COLPM1], image[COLPM2]], [0x44, 0x44], "recycle still restores $44");
+  assert.deepEqual([image[COLPM1], image[COLPM2]], [0x1c, 0x1c],
+    "VS65-85: the final Heavy recycle hands both colour registers to capital warnings");
 });
 
 test("pair rhythm: both Bombers attack in turn, at most four shells, bounded time on screen", () => {

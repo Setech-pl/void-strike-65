@@ -141,9 +141,9 @@ test("enemy break-ups draw no COLPF2 pixel: every code they publish is inverse",
 });
 
 test("the background flash of a Heavy kill and of the player's death: 6 frames, two strong, a dark-blue fade, black", () => {
-  // B1.1 item e. Was (B1): $1E $3C $1C $38 $1A $34 (Heavy), $1E $3C $1C $3C $38 $34 (death).
+  // B1.1 item e. Was (B1): $1E $3C $1C $38 $1A $34 (Heavy), $1E $3C $1C $3C $38 $34 (death). VS65-51: a kill stays black.
   for (const [slot, expected] of [
-    [1, [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]],
+    [1, [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]],
     [0, [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]],
   ]) {
     const h = nativeRoutineHarness({ root });

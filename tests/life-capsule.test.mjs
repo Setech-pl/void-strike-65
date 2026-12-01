@@ -36,7 +36,7 @@ test("LIFE colour selection preserves the publication call and player death colo
   h.memory[h.label("FIGHTER_EXPLOSION_TIMER")] = 0;
   h.run("render_shared_fighter_explosions");
   h.run("life_colour");
-  assert.equal(h.memory[0xd015], 0xac, "LIFE is mint");
+  assert.equal(h.memory[0xd015], 0x4c, "LIFE is magenta (VS65-145; was mint $AC)");
   h.memory[h.label("FIGHTER_EXPLOSION_TIMER")] = 24;
   h.run("render_shared_fighter_explosions");
   h.run("life_colour");

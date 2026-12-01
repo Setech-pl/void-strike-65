@@ -361,8 +361,10 @@ test("the main frame has one guarded late pickup publication", () => {
 
 test("player PMG transparency preserves every pickup phase at nose side and rear overlap", () => {
   const { entities } = assets();
-  const body = sourceBytes("player_shape", "player_engine_shape");
-  const engine = sourceBytes("player_engine_shape", ".segment \"ENTITY_CODE\"");
+  const body = sourceBytes("player_shape", "player_island_mask");
+  // RE-POINTED VS65-124: the ship publishes PLAYER0 alone; the former P3 plume's
+  // bytes are the L2 island mask now, so no engine pixel is drawn.
+  const engine = new Array(16).fill(0);
   assert.deepEqual([body.length, engine.length], [16, 16]);
   assert.match(source, /finish_startup_after_loader:[\s\S]+lda #\$00[\s\S]{0,160}sta PRIOR/);
   const contacts = new Map([["nose", 14], ["side", 4], ["rear", -6]]);
@@ -457,7 +459,7 @@ test("weapon boosters use four proportional ANTIC 2 segments with a timer-derive
   assert.deepEqual([
     atr.hudOffset, atr.hudCells, atr.hudSegmentsOffset, atr.hudSegments,
     atr.fullCode, atr.fullGlyph,
-  ], [9, 5, 10, 4, 7, [0x00, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30]]);   // RE-PINNED M6 stage 1b: the separator on top
+  ], [9, 5, 10, 4, 7, [0x00, 0x00, 0x00, 0x7e, 0x42, 0x42, 0x42, 0x7e]]);   // RE-PINNED VS65-124 (critic round 6 #8): a hollow 6x5 box on the baseline, not a 2x7 bar
   assert.deepEqual(Object.fromEntries(atr.samples.map(({ name, hudCodes }) =>
     [name, hudCodes])), {
     "100%": [7, 7, 7, 7],
@@ -523,7 +525,7 @@ test("HULL plates and the ten-cell BOOST field remain distinct at native screen 
     // line, so its separator is the glyphs' first row (it was the eighth).
     [0x00, 0, 0, 0, 0x3c, 0x7e, 0xff, 0x7e],
     [0, 0, 0, 0x3c, 0x42, 0x5a, 0x24, 0xff],
-    [0x00, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30],
+    [0x00, 0x00, 0x00, 0x7e, 0x42, 0x42, 0x42, 0x7e], // RE-PINNED VS65-124: the hollow BOOST box
   ]);
   assert.deepEqual(atr.frames.map(({ name, health, timer, boosterState,
     hullCodes, boosterCodes }) =>
@@ -536,7 +538,8 @@ test("HULL plates and the ten-cell BOOST field remain distinct at native screen 
     // cracked plate (12); the two fields stay disjoint.
     ["partial-hull-half-boost", 7, 300, 3, [5, 5, 0, 0],
       [34, 7, 7, 0, 0]],
-    ["critical-hull-blinking-boost", 1, 111, 3, [0, 0, 0, 0],
+    // RE-PINNED VS65-124 (critic round 6 #9): one HULL unit keeps the last plate.
+    ["critical-hull-blinking-boost", 1, 111, 3, [5, 0, 0, 0],
       [34, 7, 0, 0, 0]],
   ]);
 });

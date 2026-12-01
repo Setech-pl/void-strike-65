@@ -158,7 +158,7 @@ test("current documentation keeps implemented, planned and historical state dist
   assert.match(gameDesign, /Rapid Fire — implemented/);
   assert.match(gameDesign, /Spread Shot — implemented/);
   assert.match(gameDesign, /Shield Booster — implemented/);
-  assert.doesNotMatch(currentSources, /\$8100-\$99A3/);
+  assert.doesNotMatch([gameDesign, architecture, artDirection, roadmap, runtimeHeadroom].join("\n"), /\$8100-\$99A3/); // VS65-121: the generated memory map's staging is $8100-$99A3 again (+6 B packing); the ban keeps it out of hand-written docs only
   assert.doesNotMatch(currentSources, /\$8100-\$(?:9AA3|9A3D|9ACE)/);
   assert.doesNotMatch(currentSources, /\b2,?027[- ]bytes\b/i);
   assert.doesNotMatch(artDirection, /\bresidual\b/i);
@@ -170,12 +170,11 @@ test("current documentation keeps implemented, planned and historical state dist
   assert.match(gameDesign,
     /### Rapid Fire — implemented[\s\S]+retain the Player Fighter's established\s+colour, mint `\$AE`/);
   assert.doesNotMatch(currentSources, /Rapid Fire projectile:[^\n]*red/i);
-  // Production burst sizes, in the current PairShot terminology: 4/4/5 logical
-  // PairShots for 8/8/10 visible impulses.
+  // VS65-58: each PairShot reads as one bolt. All three burst sizes stay put.
   assert.match(gameDesign,
-    /normal Player Fighter weapon fires four logical PairShots[\s\S]+preserving eight visible impulses[\s\S]+Rapid uses five PairShots for\s+ten visible impulses; Spread uses four PairShots for eight/);
+    /normal Player Fighter weapon fires four PairShots[\s\S]+solid mint bolt[\s\S]+Rapid uses five PairShots and Spread uses four/);
   assert.match(gameDesign,
-    /### Rapid Fire — implemented[\s\S]+expands the\s+burst to five PairShots \/ ten visible impulses/);
+    /### Rapid Fire — implemented[\s\S]+expands the\s+burst to five PairShots/);
   assert.doesNotMatch(gameDesign, /normal Player Fighter weapon fires a ten-projectile burst/);
 });
 

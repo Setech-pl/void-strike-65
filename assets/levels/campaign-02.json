@@ -14,24 +14,25 @@
   "level": 2,
   "seed": 77,
   "stars": "white",
+  "look": {"highlight": 30, "steel": 136},
   "nebula": 0,
   "boss": 1,
   "pickupPolicy": 3,
   "summary": {
-    "_": "M5a-S2 grade thresholds (decision 28), placeholders M8 tunes: accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point, 0 until M8. M5b-S3 (owner decision 2026-10-03, plan \u00a75.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
+    "_": "M5a-S2 grade thresholds (decision 28): accuracy tiers at these per cents, time tiers at or under these seconds, lives tiers at or under these losses; bonusPerTier is score units per tier point (one packed-BCD byte, 0-99). VS65-133 (owner 2026-11-27): accuracy 25 / 50 % from the measured 17-38 % bot accuracy, VS65-143 time tiers on the native summary clock: median and fastest round-2 reference times, with the faster limit one second below the median if the two times tie, 99 per tier point. M5b-S3 (owner decision 2026-10-03, plan \u00a75.6): once the boss exists the time tiers count the boss fight alone, from the boss engaging to the core's destruction.",
     "accuracyPercent": [
-      40,
-      70
+      25,
+      50
     ],
     "timeSeconds": [
-      90,
-      60
+      35,
+      25
     ],
     "livesLost": [
       1,
       0
     ],
-    "bonusPerTier": 0
+    "bonusPerTier": 99
   },
   "hull": {
     "length": 3,
@@ -39,19 +40,19 @@
   },
   "payload": {
     "heavyLook": {
-      "colour": "$66",
+      "colour": "$3A",
       "rows": [
-        "10000001",
-        "11000011",
-        "11111111",
-        "11111111",
-        "11111111",
         "01111110",
+        "11100111",
         "11111111",
         "11011011",
+        "11111111",
         "01111110",
+        "01111100",
         "00111100",
         "00111100",
+        "00011000",
+        "00011000",
         "00011000",
         "00011000",
         "00000000"
@@ -74,7 +75,7 @@
       {
         "name": "escort",
         "rows": [
-          "RR....RR",
+          "RR....R.",
           "RRS..SRR",
           ".RRSSRR.",
           "..RSSR..",
@@ -102,12 +103,12 @@
       {
         "class": "pulse",
         "rows": [
-          "00000000",
           "10000000",
-          "01000000",
-          "00000000",
-          "00100000",
+          "01100000",
+          "01010000",
+          "01010000",
           "00010000",
+          "00000000",
           "00000000",
           "00000000"
         ]
@@ -277,8 +278,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 704,
-      "_": "Opening swarm after the asteroid: a full-width X sweep straight into hunter swoops (back-to-back), a pause, then a braided escort weave.",
+      "rows": 392,
+      "_": "Opening swarm after the asteroid: a full-width X sweep straight into hunter swoops (back-to-back). M8 T5a (VS65-54) pacing trim: the escort snake-weave and two X-sweep members cut; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -296,7 +297,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 6,
+          "count": 4,
           "spacing": 20,
           "entry": 124,
           "path": "wide-x",
@@ -310,16 +311,6 @@
           "entry": 124,
           "appearance": "hunter",
           "path": "swoop-return",
-          "mirror": true
-        },
-        {
-          "row": 240,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "escort",
-          "path": "snake-weave",
           "mirror": true
         }
       ]
@@ -400,8 +391,8 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 928,
-      "_": "Post-capital swarm, five shapes: high arc, then hunter scatter-dive and an escort crossing back-to-back, a pause, lancer swoops, and a quiet climbing release before the boss.",
+      "rows": 304,
+      "_": "Post-capital swarm: an escort high arc into lancer swoops before the boss. M8 T5a (VS65-54) pacing trim: scatter-dive, crossing and climbing release cut, the lancers follow the arc without the row-320 pause; rows keep the HARD no-kill reserve.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -419,7 +410,7 @@
         {
           "row": 0,
           "archetype": "wingman",
-          "count": 5,
+          "count": 4,
           "spacing": 24,
           "entry": 124,
           "appearance": "escort",
@@ -429,40 +420,11 @@
         {
           "row": 0,
           "archetype": "interceptor",
-          "count": 4,
-          "spacing": 24,
-          "entry": 124,
-          "appearance": "hunter",
-          "path": "scatter-dive",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 5,
-          "spacing": 24,
-          "entry": 124,
-          "path": "cross-weave",
-          "mirror": true
-        },
-        {
-          "row": 320,
-          "archetype": "interceptor",
           "count": 3,
           "spacing": 32,
           "entry": 124,
           "appearance": "lancer",
           "path": "swoop-return",
-          "mirror": true
-        },
-        {
-          "row": 0,
-          "archetype": "wingman",
-          "count": 4,
-          "spacing": 32,
-          "entry": 124,
-          "appearance": "escort",
-          "path": "rise-release",
           "mirror": true
         }
       ]
@@ -472,7 +434,7 @@
       "_escort": "feat/boss-escort-flow (owner smoke and answers of 2026-10-10, docs/plans/boss-escort-flow.md; replaces variant B's stream of six escorts 100 frames apart from the fight's first frame): the wave names the escort - the Interceptor, one per arming (count 1) - and the boss region's escort block says when: from the first weapon kill, one every 150 + 0..63 frames, only on a frame with no module kill, until the boss falls. The Director publishes the wave at the trigger (src/c/director.c); scripts/build.mjs refuses a boss region and a level that disagree. Variant B's finding stands: a fighter parked at the left edge took 0 hits in 80 s without an escort.",
       "kind": "boss",
       "look": {
-        "stars": "yellow"
+        "stars": "steel"
       },
       "archetypes": [
         "interceptor"
@@ -492,13 +454,13 @@
     "template": "asymmetric-wreck"
   },
   "bossDef": {
-    "_": "M5b-S3 (plan \u00a75.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. Placeholder; M8 tunes it.",
-    "bonus": 2000,
+    "_": "M5b-S3 (plan \u00a75.6): the boss bonus in score units, added to STATS_BONUS at the win and shown and scored by the level-end summary. VS65-133 (owner 2026-11-27): 1,000 / 2,000 / 3,000 by boss tier (levels 1-4 / 5-8 / 9-12).",
+    "bonus": 1000,
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
       "easy": 0.75,
       "medium": 1,
-      "hard": 1.25
+      "hard": 1
     },
     "laserDamage": {
       "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
@@ -515,7 +477,7 @@
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 300,
-      "medium": 225,
+      "medium": 300,
       "hard": 150
     }
   }

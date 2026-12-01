@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-01 (VS65-158 overlays v2 C1, menu/frontend code on disk, over `a4b0536`)
+Last update: 2026-12-01 (VS65-159 release v0.5.0: VS65-158 merged into `main`, tag `v0.5.0`)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,25 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Release v0.5.0 (VS65-159) — published pre-release
+
+`main` = `release/v0.5.0`: the VS65-158 C1 candidate `7f3cde0` merged with
+`--no-ff` (no conflicts; game tree identical), version 0.5.0, release notes
+[EN](releases/v0.5.0.md) / [PL](releases/v0.5.0.pl.md), README release links.
+Tag `v0.5.0`, GitHub pre-release with `void-strike-65.atr` (SHA-256
+`a7afac1431f615c128b1736ac29995ba20673e44f213e6cab51f3ad4049a4a06`,
+byte-identical to the smoked candidate) and `void-strike-65-0.5.0.zip`;
+Setech Arcade pinned to v0.5.0.
+- **Normal build, not strict release** (owner decision 3 of
+  [2026-12-01](decisions/2026-12-01-release-v0.5.0.md)): computed gates pass
+  (97 + 110 = 207 sectors); runtime evidence pending. The release trace is
+  not adapted to the campaign (6 clause failures, abort at session ~40).
+- Accepted debt: cold boot to the interactive menu 1,418 / 1,409 host frames
+  (ceiling 1,402), recorded exactly in `docs/boot-deadline-baseline.json`;
+  the `level-one-waves:223` failure. Boot smoke repaired for P1/C1, 7/7.
+**NEXT TASK:** adapt the release trace to the campaign and recover the 16
+frontend frames before the next release (owner to schedule).
 
 ### Overlays v2 C1: executable menu/frontend run (VS65-158) — OWNER-SMOKE CANDIDATE
 

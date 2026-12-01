@@ -70,6 +70,17 @@ for (const [file, digest] of Object.entries(ART)) {
       assert.equal(bytes.readUInt16LE(0x2d), label("main", "wait_frame_start"));
       bytes.writeUInt16LE(0x2734, 0x2d); // frozen baseline's call target
     }
+    if (file === "level-summary-art-1.bin") {
+      // VS65-157 (owner decision 2026-11-30): the region run's loader rides
+      // in the run's tail, past the art layout (offset 744 of 896). The art
+      // bytes are the pin; the tail must be the loader, then reads as the
+      // zeros the pinned run held there.
+      const tail = manifest.regionRuns.loader.artTailOffset;
+      assert.equal(tail, 744);
+      assert.deepEqual([...bytes.subarray(tail, tail + 5)], [0xa9, 0x00, 0x8d, 0x04, 0x0c],
+        "the art run's tail is not the region run's loader");
+      bytes.fill(0, tail);
+    }
     assert.equal(sha256(bytes), digest, `build/${file} changed: ${REPIN}`);
   });
 }

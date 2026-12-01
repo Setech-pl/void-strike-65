@@ -30,6 +30,9 @@ test('mandatory content failures retain the 5053697 error-screen and FIRE implem
 const sum=bytes=>{let v=0;for(const b of bytes){v+=b;if(v>255)v=(v&255)+1;}return v;};
 function failedLoad(target,fault){
  const memory=bossGateMemory();memory[label('main','game_state')]=1;
+ // VS65-157: START GAME reads the region's art run (and the region run's
+ // loader in its tail) before the level; this fixture enters after the level.
+ memory.set(readBuild('level-summary-art-1.bin'),0x7810);
  memory[label('main','MUSIC_ACTIVE')]=1;
  const run=manifest.overlays.runs.find(r=>r.index===(target==='l2'?11:manifest.contentModule.runIndex));
  let trigger=0,polls=[];

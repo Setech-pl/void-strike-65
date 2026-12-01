@@ -60,6 +60,8 @@ add("weapon roles", m.weaponRoles.startSector, m.weaponRoles.sectors);
 add("repair dock", m.repairDock.startSector, m.repairDock.sectors);
 add("attract", m.attract.startSector, m.attract.sectors);
 add("campaign module", m.campaign.module.startSector, m.campaign.module.sectors);
+// VS65-157: the per-region behaviour runs (overlays v2 P1), read to $0C00.
+for (const r of m.regionRuns?.runs ?? []) add(`region ${r.region} behaviour run`, r.startSector, r.sectors, `${r.bytes} B -> $c00`);
 
 runs.sort((a, b) => a.startSector - b.startSector || a.name.localeCompare(b.name));
 

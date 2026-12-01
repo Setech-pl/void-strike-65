@@ -3133,7 +3133,7 @@ function sessionSummary(session, rows) {
 // display and FIRE - so the gameplay proof moved 100 frames later to keep the
 // handoff margin (MEASURED at 3300 it would sit ~40 frames into gameplay).
 const BOOT_MENU_FRAME = 3050;
-const BOOT_GAMEPLAY_FRAME = 3400;
+const BOOT_GAMEPLAY_FRAME = 3500; // VS65-159: START GAME also reads the region run (P1); forced restore reached the loop after 3400
 // Loader-raster observation, mirrored from scripts/atari800-wall-trace.h
 // (DFBOOT_LOADER_OBSERVE_OFFSET / DFBOOT_LOADER_OBSERVE_SPAN). The two loader
 // snapshots are taken relative to the measured `loader` milestone instead of
@@ -3299,8 +3299,12 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, inputDirectory,
     levelImage, levelAddress: sectorReader.levelBuffer.address, dock, dockLabels: dockWatch.symbols,
   }) : Buffer.alloc(0);
   const l2Checksum = l2Image.reduce((v,b) => (Math.imul(v,33)+b)>>>0, 0);
-  invariant(menuRun?.sectors === 11 && menuRun.destination === 0x0c00,
-    "L1 boot smoke needs the checked 11-sector menu run");
+  // VS65-158 C1: the menu run carries the frontend code too (23 sectors).
+  const menuRunSectors = Math.ceil((manifest.menuFrontend?.imageBytes ?? 1408) / 128);
+  invariant(menuRun?.sectors === menuRunSectors && menuRun.destination === 0x0c00,
+    `L1 boot smoke needs the checked ${menuRunSectors}-sector menu run`);
+  // VS65-157 P1: START GAME reads the region's run after L2.
+  const regionRunSectors = manifest.regionRuns?.sectors ?? 0;
   const capitalRunImage = fs.readFileSync(path.join(inputDirectory, capitalRun.file));
   invariant(capitalRunImage.length === overlays.slotA.bytes &&
     capitalRun.destination === overlays.slotA.address,
@@ -3608,8 +3612,16 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, inputDirectory,
       `${ceiling}-frame (${(ceiling / 50).toFixed(0)} s PAL) owner budget: menu ` +
       `${milestones.menu}, frontend_poll ${milestones.frontend_poll}`);
     const menuDelta = milestones.menu - baselineMenu;
+    // VS65-159: an owner-accepted frontend debt is an exact, recorded ceiling.
+    const frontendPollCeiling = Math.max(baselineMenu + bootDeadline.delta_fail_frames + 1,
+      bootDeadline.accepted_frontend_poll_debt?.[`${medium}_frontend_poll_frames`] ?? 0);
+    if (milestones.frontend_poll > baselineMenu + bootDeadline.delta_fail_frames + 1) {
+      process.stderr.write(`warning: ${definition.id} frontend_poll ${milestones.frontend_poll} ` +
+        `is over ${baselineMenu + bootDeadline.delta_fail_frames + 1}; owner-accepted debt ` +
+        `ceiling ${frontendPollCeiling} (${bootDeadlineRelativePath})\n`);
+    }
     invariant(menuDelta <= bootDeadline.delta_fail_frames &&
-      milestones.frontend_poll <= baselineMenu + bootDeadline.delta_fail_frames + 1,
+      milestones.frontend_poll <= frontendPollCeiling,
     `${definition.id} reached the main menu at frame ${milestones.menu}, ` +
       `${menuDelta} frames over the committed baseline ${baselineMenu} (fail band ` +
       `+${bootDeadline.delta_fail_frames}). If the transport grew on purpose, ` +
@@ -3682,7 +3694,7 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, inputDirectory,
     const sectorReaderResult = {
       medium: medium.toUpperCase(),
       command_frames: result.sio.command_frames,
-      expected_command_frames: startLevel.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + contentSectors + fighterExtensionSectors + dockSectors,
+      expected_command_frames: startLevel.sectors + restoreSectors + summarySectors + menuRun.sectors + l2Sectors + regionRunSectors + contentSectors + fighterExtensionSectors + dockSectors,
       summary: {
         entry_frame: startSummary.entry,
         first_display_frame: startSummary.display,

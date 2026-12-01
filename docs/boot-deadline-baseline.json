@@ -15,5 +15,11 @@
     "total_transport_sectors": 213,
     "sio_mode": "real SIO: Atari800 -nopatch, the OS SIOV at register level",
     "reason": "Re-recorded because the boot smoke now runs real SIO (owner answer Q2, 2026-10-09). The old baseline (339/596) measured the OS phase and stage 2 through Atari800's SIO patch, whose SIOV costs no wire time; under -nopatch the 107 OS-boot sectors and the 106 stage-2 sectors cost their wire time (3.7-3.8 frames a sector). MEASURED: atr-a5 loader 1094, menu 1351 (patch on, same build: 296 / 553, +798). Transport unchanged at 107 + 106 = 213 sectors; F1 is byte-neutral. The 3000-frame (60-s) absolute ceiling holds with 1649 frames to spare."
+  },
+  "accepted_frontend_poll_debt": {
+    "atr_frontend_poll_frames": 1418,
+    "owner_decision": "2026-12-01 20:51, VS65-159: the owner released v0.5.0 (VS65-158 C1 candidate 7f3cde0) knowing the cold boot reaches the interactive menu 16 frames over the 1,402-frame milestone ceiling",
+    "measured": "VS65-158 report and VS65-159 boot smoke atr-a5: frontend_poll 1418 (menu marker 1331, before the C1 menu read)",
+    "scope": "Exact value, not a band: a frontend_poll above 1418 still fails. Remove this entry when the 16 frames are recovered."
   }
 }

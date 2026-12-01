@@ -1438,7 +1438,7 @@ static void dfoverlay_force_observe(const char *variable, unsigned pc)
  * pressed after it, and the gameplay proof snapshot keeps the same 250-frame
  * handoff window the frame-500/750 pair used to provide. */
 #define DFBOOT_MENU_FRAME 3050u
-#define DFBOOT_GAMEPLAY_FRAME 3400u
+#define DFBOOT_GAMEPLAY_FRAME 3500u
 /* Loader-raster observation, re-based 2026-09-20 in the shape of owner
  * decision 22. The old fixed pair (frames 250 and 300) was a second constant
  * that silently tracked the transport: the loader raster comes up at

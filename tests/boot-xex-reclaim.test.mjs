@@ -56,8 +56,10 @@ test("the initial block returns the entry's 14 bytes", () => {
   const holdBytes = labels.get("l1_stage2_hold_copy_end") - labels.get("l1_stage2_hold_copy_start") +
     labels.get("l1_stage2_hold_validate_end") - labels.get("l1_stage2_hold_validate_start");
   assert.equal(holdBytes, 114);
-  assert.equal(labels.get("__BOOT_STAGE2_SIZE__"), 1446);
-  assert.ok(labels.get("__BOOT_STAGE2_SIZE__") - holdBytes <=
+  const crcGrowth = labels.get("boot_stage2_error") - labels.get("boot_stage2_crc16") - 73;
+  assert.equal(crcGrowth, 77);
+  assert.equal(labels.get("__BOOT_STAGE2_SIZE__"), 1523);
+  assert.ok(labels.get("__BOOT_STAGE2_SIZE__") - holdBytes - crcGrowth <=
     MAIN_BOOT_STAGE2_BYTES - RECLAIMED_BYTES + BLANKING_BYTES,
     `BOOT_STAGE2 is ${labels.get("__BOOT_STAGE2_SIZE__")} B`);
   const content = manifest.transportCapacity.initialBootContentBytes;

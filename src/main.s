@@ -13576,6 +13576,28 @@ stage2_validate_record_staging:
     STAGE2_FAIL_NE
     rts
 
+; CRC-16/CCITT ($1021), four bits per lookup. Both tables live in the
+; transient boot overlay. A holds the high byte throughout each update.
+.macro STAGE2_CRC_NIBBLE
+    tay
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tax
+    tya
+    .repeat 4
+        asl stage2_crc_lo
+        rol a
+    .endrepeat
+    eor stage2_crc_table_hi,x
+    tay
+    lda stage2_crc_lo
+    eor stage2_crc_table_lo,x
+    sta stage2_crc_lo
+    tya
+.endmacro
+
 boot_stage2_crc16:
     lda #$FF
     sta stage2_crc_lo
@@ -13584,26 +13606,9 @@ boot_stage2_crc16:
     ldy #$00
     lda (src_ptr),y
     eor stage2_crc_hi
+    STAGE2_CRC_NIBBLE
+    STAGE2_CRC_NIBBLE
     sta stage2_crc_hi
-    ldx #$08
-@bit:
-    asl stage2_crc_lo
-    rol stage2_crc_hi
-    bcc :+
-    ; A taken branch that crosses a page costs one more cycle. These two run
-    ; up to eight times per CRC'd byte, over every extension record: crossing
-    ; cost about 4 ATR boot frames until boot-xex-reclaim (2026-10-01).
-    .assert >* = >:+, error, "boot_stage2_crc16 bit-loop bcc crosses a page (about +4 boot frames)"
-    lda stage2_crc_lo
-    eor #$21
-    sta stage2_crc_lo
-    lda stage2_crc_hi
-    eor #$10
-    sta stage2_crc_hi
-:
-    dex
-    bne @bit
-    .assert >* = >@bit, error, "boot_stage2_crc16 bit-loop bne crosses a page (about +4 boot frames)"
     inc src_ptr
     bne :+
     inc src_ptr+1
@@ -13617,6 +13622,15 @@ boot_stage2_crc16:
     ora stage2_crc_length_hi
     bne @byte
     rts
+
+stage2_crc_table_lo:
+    .repeat 16, nibble
+        .byte <(nibble * $1021)
+    .endrepeat
+stage2_crc_table_hi:
+    .repeat 16, nibble
+        .byte >(nibble * $1021)
+    .endrepeat
 
 boot_stage2_error:
     sei

@@ -3612,14 +3612,9 @@ function runBootSmoke({ emulatorPath, labels, atrPath, manifest, inputDirectory,
       `${ceiling}-frame (${(ceiling / 50).toFixed(0)} s PAL) owner budget: menu ` +
       `${milestones.menu}, frontend_poll ${milestones.frontend_poll}`);
     const menuDelta = milestones.menu - baselineMenu;
-    // VS65-159: an owner-accepted frontend debt is an exact, recorded ceiling.
-    const frontendPollCeiling = Math.max(baselineMenu + bootDeadline.delta_fail_frames + 1,
-      bootDeadline.accepted_frontend_poll_debt?.[`${medium}_frontend_poll_frames`] ?? 0);
-    if (milestones.frontend_poll > baselineMenu + bootDeadline.delta_fail_frames + 1) {
-      process.stderr.write(`warning: ${definition.id} frontend_poll ${milestones.frontend_poll} ` +
-        `is over ${baselineMenu + bootDeadline.delta_fail_frames + 1}; owner-accepted debt ` +
-        `ceiling ${frontendPollCeiling} (${bootDeadlineRelativePath})\n`);
-    }
+    const frontendPollCeiling = bootDeadline.frontend_poll_ceiling_frames;
+    invariant(Number.isInteger(frontendPollCeiling),
+      `${bootDeadlineRelativePath} has no frontend_poll_ceiling_frames`);
     invariant(menuDelta <= bootDeadline.delta_fail_frames &&
       milestones.frontend_poll <= frontendPollCeiling,
     `${definition.id} reached the main menu at frame ${milestones.menu}, ` +

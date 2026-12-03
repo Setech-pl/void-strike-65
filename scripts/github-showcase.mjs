@@ -433,8 +433,8 @@ function captureBreakupFrames() {
     invariant(fs.existsSync(`${prefix}-${String(frame).padStart(3, "0")}.png`),
       `Atari800 showcase frame ${frame} is missing`);
   }
-  runTrace(["--only-session=weapon-pickup-2-hunt-fire4"], {}, "Rapid Fire showcase");
-  runTrace(["--only-session=weapon-pickup-spread-0-hunt-fire4"], {}, "Spread Shot showcase");
+  runTrace(["--only-session=weapon-pickup-2-hunt-fire4", "--skip-boot-smoke"], {}, "Rapid Fire showcase");
+  runTrace(["--only-session=weapon-pickup-spread-0-hunt-fire4", "--skip-boot-smoke"], {}, "Spread Shot showcase");
 }
 
 // The loader frame is the ATR boot smoke's own loader snapshot: its frame
@@ -492,11 +492,11 @@ export function createGameplayGallery() {
     ["02-standard-combat.png", sources.standard, "ATR", OBSERVER_SHOTS.standard, "PlayerFighter, a Raider and the starfield in open space"],
     ["03-heavy-breakup.png", sources.breakup, "ATR", OBSERVER_SHOTS.breakup, "Heavy break-up fragments during the opening engagement"],
     ["04-debris-breakup.png", sources.debris, "ATR", OBSERVER_SHOTS.debris, "Capital corridor, internal island and projectile fire"],
-    ["05-rapid-fire-pickup.png", sources.pickup, "ATR", pickupCaptureFrame, "Static 2x2 Rapid Fire capsule in active gameplay"],
-    ["06-rapid-fire-active.png", sources.rapid, "ATR", rapidCaptureFrame, "Full BOOST HUD label, energy cells, and yellow Rapid Fire projectiles"],
+    ["05-rapid-fire-pickup.png", sources.pickup, "ATR", pickupCaptureFrame, "Gold Rapid Fire capsule in active gameplay"],
+    ["06-rapid-fire-active.png", sources.rapid, "ATR", rapidCaptureFrame, "Booster indicator, energy cells, and mint Rapid Fire projectiles"],
     ["07-capital-broadside.png", sources.broadside, "ATR", OBSERVER_SHOTS.broadside, "Capital corridor: turrets on both hulls and BROADSIDE fire"],
     ["08-capital-engines.png", sources.engines, "ATR", OBSERVER_SHOTS.engines, "Capital corridor with both hulls and visible engine banks"],
-    ["09-spread-shot-active.png", sources.spread, "ATR", spreadCaptureFrame, "Full BOOST HUD label, energy cells, and all-yellow three-projectile fan"],
+    ["09-spread-shot-active.png", sources.spread, "ATR", spreadCaptureFrame, "Spread Shot active, with the booster indicator and energy cells"],
   ];
   return definitions.map(([fileName, sourcePath, medium, frame, description]) => {
     const { sourceBytes, png, width, height } = cropRuntimeFrame(sourcePath);

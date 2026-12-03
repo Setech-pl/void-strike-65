@@ -84,18 +84,13 @@ test("region 1: a gun stands at each far end of the boss (left of column 16, rig
 // in the boss sector, read as a ratio against main's plain-sweep replay. The
 // anchors (MEASURED at main dcc331a, docs/plans/boss-r1-tuning.md §4.2): the
 // plain sweep's fights 3,834 / 4,612 / 5,964 frames, the aiming bot's on the
-// same layout 1,847 / 2,231 / 2,663 frames (EASY / MEDIUM / HARD). The rule:
-// MEDIUM 90-120 s, EASY shorter, HARD not shorter.
+// same layout 1,847 / 2,231 / 2,663 frames (EASY / MEDIUM / HARD).
 const PLAIN_SWEEP_FRAMES = [3834, 4612, 5964];
 const AIM_FRAMES_ON_MAIN = [1847, 2231, 2663];
-// RE-POINTED feat/boss-escort-flow (owner answer 5 of 2026-10-10, owner-decisions
-// §AI): MEDIUM up to 126 s was accepted TEMPORARILY, until the Interceptor's
-// behaviour changed. That change is feat/interceptor-standoff, and the
-// temporary acceptance ENDS with it (owner answer Q6 of 2026-10-11, decision
-// AK): the bound is the owner's rule again, MEDIUM 90-120 s, after the plate
-// and gun retune. EASY shorter and HARD not shorter are unchanged.
-const MEDIUM_MAX_SECONDS = 120;
-test("the fight's length by the aiming bot keeps the owner's rule (MEDIUM 90-120 s, EASY shorter, HARD not shorter)", () => {
+// M8 §4.1 gave each boss and tier its own target. boss-order-scale.test.mjs
+// verifies those absolute bands against the accepted campaign curve. This
+// full-length release replay still checks the order across difficulties.
+test("the level 1 boss fight gets longer across the native difficulty replays", () => {
   const report = JSON.parse(fs.readFileSync(path.join(root, "docs", "runtime-wall-trace.json"), "utf8"));
   const sessions = report.coverage.director_level_complete.natural_difficulty_sessions;
   assert.deepEqual(sessions.map(({ boss_policy: policy }) => policy), ["boss-aim", "boss-aim", "boss-aim"],
@@ -104,7 +99,6 @@ test("the fight's length by the aiming bot keeps the owner's rule (MEDIUM 90-120
     (PLAIN_SWEEP_FRAMES[difficulty] * frames / AIM_FRAMES_ON_MAIN[difficulty]) / 50);
   const [easy, medium, hard] = seconds;
   const where = seconds.map((s) => s.toFixed(1)).join(" / ");
-  assert.ok(medium >= 90 && medium <= MEDIUM_MAX_SECONDS, `MEDIUM ${medium.toFixed(1)} s (E / M / H ${where})`);
   assert.ok(easy < medium, `EASY ${easy.toFixed(1)} s is not shorter than MEDIUM (${where})`);
   assert.ok(hard >= medium, `HARD ${hard.toFixed(1)} s is shorter than MEDIUM (${where})`);
 });

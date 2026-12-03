@@ -356,6 +356,8 @@ typedef struct {
 	 * (0 guns, 1 core, 2 chain, 3 hold, 4 done); the most DLIs one host frame
 	 * saw inside the boss sector (decision 9: three). Additive. */
 	unsigned boss_entry;
+	unsigned boss_entry_level;
+	unsigned boss_entry_generation;
 	unsigned boss_state;
 	unsigned maximum_boss_dlis_per_host_frame;
 	/* M5b-S4b (docs/plans/boss-lasers.md §7): the four lasers' states packed two
@@ -423,7 +425,7 @@ typedef struct {
 	unsigned beam_below;
 	unsigned jamb_map;
 	/* feat/boss-art (docs/plans/boss-art.md): the row palette's switch DLIs,
-	 * session-long - the host frames whose band DLI ran phase 0, the fewest
+	 * per fight - the host frames whose band DLI ran phase 0, the fewest
 	 * and the most switches such a frame saw, and at every switch's landing
 	 * (both its colour stores done) the 8-line rows (1 << (scanline >> 3),
 	 * ORed), the lines inside a row (scanline & 7, ORed) and the latest cycle. */
@@ -1060,7 +1062,7 @@ static unsigned dftrace_pc_boss_dli;
 static unsigned dftrace_pc_boss_enter;
 static unsigned dftrace_maximum_boss_dlis_per_host_frame;
 /* feat/boss-art: the row palette's switch handler and its landing (optional:
- * 0 disables them) and the session-long record (DFTraceFrame row_switch_*). */
+ * 0 disables them) and the per-fight record (DFTraceFrame row_switch_*). */
 static unsigned dftrace_pc_boss_pal_dli;
 static unsigned dftrace_pc_boss_pal_landed;
 static unsigned dftrace_row_switch_host_frame = 0xffffffffu;
@@ -4004,8 +4006,8 @@ static void dftrace_set_gameplay_input(unsigned frame)
 		unsigned target_x = 124u;
 		/* NORMAL Allied already aligns on the original centre approach.
          * Hostile and HARD need staging before the faster encounter. */
-        int exact_geometry = dftrace_capital_contact_limit == 32u &&
-            (target_owner || dftrace_difficulty == 2u);
+        int exact_geometry = target_owner ||
+            (dftrace_capital_contact_limit == 32u && dftrace_difficulty == 2u);
 		/* Drive from reconstructed displayed PMG/screen bounds, never BROAD_Y or
 		 * scenario names. player_y is the PMG DMA index + DFTRACE_PMG_Y_SHIFT
 		 * (VS65-16), hence the final +8 and the shift on the displayed path. */
@@ -4143,14 +4145,14 @@ static void dftrace_set_gameplay_input(unsigned frame)
 	}
 	else if (strcmp(dftrace_policy, "lower-contact-allied") == 0) {
 		/* chore/contact-scenario-redesign: the lower-row contact against the
-		 * Allied faction. Wait on the bottom clamp at x 148; once an Allied
+		 * Allied faction. Wait on the bottom clamp at x 124; once an Allied
 		 * shell sits in the lower rows (BROAD_Y >= 191), steer to the mode-1
 		 * raster geometry the production collision decides in: player top =
 		 * BROAD_RASTER_TOP - 4, i.e. PMG index BROAD_RASTER_TOP + 4. */
 		unsigned slot;
 		unsigned target_y = DFTRACE_PLAYER_MAX_Y;
 		trigger = 1u;
-		stick = x < 148u ? 0x07u : x > 148u ? 0x0bu : 0x0fu;
+		stick = x < 124u ? 0x07u : x > 124u ? 0x0bu : 0x0fu;
 		for (slot = 0u; slot < 3u; ++slot) {
 			unsigned state = MEMORY_mem[dftrace_broad_state + slot];
 			unsigned owner = MEMORY_mem[dftrace_broad_state + 3u + slot];
@@ -5221,7 +5223,7 @@ static void dftrace_drive_boss_path(void)
 	}
 }
 
-static void dftrace_drive_pause_test(void)
+static void dftrace_drive_pause_test(unsigned pc)
 {
 	unsigned host_frame;
 	unsigned state;
@@ -5232,7 +5234,9 @@ static void dftrace_drive_pause_test(void)
 	state = MEMORY_mem[dftrace_game_state];
 	timer = dftrace_pickup_timer();
 	INPUT_key_consol = INPUT_CONSOL_NONE;
-	if (dftrace_pause_stage == 0u && state == 6u &&
+	/* Read the full countdown at the frame boundary, after both decrement
+	 * stores. Sampling per opcode can see a torn $0200 -> $01FF rollover. */
+	if (dftrace_pause_stage == 0u && pc == dftrace_pc_end && state == 6u &&
 		MEMORY_mem[dftrace_entity_state + 2u] == 4u &&
 		timer >= 100u && timer <= 450u) {
 		dftrace_pause_timer_before = timer;
@@ -5532,7 +5536,8 @@ static void dftrace_capture_capital_contact_decision(unsigned pc, unsigned slot)
 	unsigned sweep_left;
 	unsigned sweep_right;
 	int requested_geometry;
-	if (dftrace_capital_contact_prefix == NULL ||
+	if (strcmp(dftrace_policy, "lower-contact-laser") == 0 ||
+		dftrace_capital_contact_prefix == NULL ||
 		*dftrace_capital_contact_prefix == '\0' ||
 		dftrace_capital_contact_count != 0u || slot >= 3u ||
 		MEMORY_mem[dftrace_broad_state + 3u + slot] != dftrace_capital_contact_owner)
@@ -5573,7 +5578,7 @@ static void dftrace_capture_capital_contact_decision(unsigned pc, unsigned slot)
 	dftrace_broad_compositor_event("screenshot_capture_begin", slot);
 	snprintf(path, sizeof(path), "%s-%02u.png",
 		dftrace_capital_contact_prefix, dftrace_capital_contact_count);
-	if (!dftrace_save_screenshot(path, 0)) {
+	if (!dftrace_save_full_screenshot(path)) {
 		fprintf(stderr, "voidstrike65 trace: capital contact screenshot failed: %s\n",
 			path);
 		exit(2);
@@ -5665,14 +5670,14 @@ static void dftrace_measure_pickup_plane(unsigned *rows, unsigned *row_union,
 		owned[row] = 0u;
 	/* The window the runtime says it is publishing right now. */
 	if (MEMORY_mem[dftrace_entity_screen_hi + DFTRACE_WEAPON_PICKUP_SLOT] != 0u) {
-		/* The logical line's plane byte (VS65-16). */
-		unsigned first = MEMORY_mem[dftrace_entity_screen_lo + DFTRACE_WEAPON_PICKUP_SLOT] -
-			DFTRACE_PMG_Y_SHIFT;
+		/* PLAYER3 uses a shifted base with an 8-bit Y index. Mirror the
+		 * actual store addresses, including the wrap onto $3EFF. */
+		unsigned first = MEMORY_mem[dftrace_entity_screen_lo + DFTRACE_WEAPON_PICKUP_SLOT];
 		for (index = 0u; index < DFTRACE_WEAPON_PICKUP_HEIGHT_SCANLINES; ++index)
 			owned[(first + index) & 0xffu] = 1u;
 	}
 	for (row = 0u; row < 256u; ++row) {
-		unsigned value = MEMORY_mem[DFTRACE_PICKUP_PLANE + row];
+		unsigned value = MEMORY_mem[DFTRACE_PICKUP_PLANE - DFTRACE_PMG_Y_SHIFT + row];
 		/* Inside the window: whatever is there is the capsule's row. Outside it:
 		 * residue the capsule failed to erase -- unless the player explosion
 		 * owns the plane this frame, when those rows are the explosion's. */
@@ -5691,9 +5696,7 @@ static void dftrace_measure_pickup_plane(unsigned *rows, unsigned *row_union,
 			inside = 1;
 		}
 	}
-	/* The plane is a 256-row page and the capsule's last three raster positions
-	 * start at row 242 or later, so their sixteen rows legitimately wrap onto
-	 * rows 0-1. Count the runs around the wrap: that is still one capsule. */
+	/* The bottom positions cross the end of the renderer's 8-bit Y range. Count the runs around the wrap: that is still one capsule. */
 	if (*blocks > 1u && counted_first && counted_last)
 		--*blocks;
 }
@@ -6023,6 +6026,7 @@ typedef struct {
 	unsigned pc, count, first_frame, last_frame, first_address, last_address;
 	unsigned min_address, max_address;  /* S5-3: every address it wrote lies between */
 	unsigned dock_owner; /* 0 ordinary, 1 dock disk run, 2 installed dock code */
+	unsigned boss_owner; /* installed boss region, or 0 outside its gameplay phase */
 } DFWatchWriter;
 /* M6 stage 1: the window's unclaimed tail, from DFWATCH_TAIL_START (the
  * window's end, from the build's manifest) to $BC00 - the VOID LANCE's run
@@ -6054,10 +6058,11 @@ static void dfwatch_write(void)
 		for (index = 0u; index < dfwatch_counts[range]; ++index) {
 			const DFWatchWriter *writer = &dfwatch_writers[range][index];
 			fprintf(file, "%s{\"pc\":%u,\"count\":%u,\"first_frame\":%u,\"last_frame\":%u,"
-				"\"first_address\":%u,\"last_address\":%u,\"min_address\":%u,\"max_address\":%u,\"dock_owner\":%u}",
+				"\"first_address\":%u,\"last_address\":%u,\"min_address\":%u,\"max_address\":%u,\"dock_owner\":%u,\"boss_owner\":%u}",
 				index == 0u ? "" : ",",
 				writer->pc, writer->count, writer->first_frame, writer->last_frame,
-				writer->first_address, writer->last_address, writer->min_address, writer->max_address, writer->dock_owner);
+				writer->first_address, writer->last_address, writer->min_address, writer->max_address, writer->dock_owner,
+				writer->boss_owner);
 		}
 		fputs("]}", file);
 	}
@@ -6093,7 +6098,7 @@ static void dfwatch_track(unsigned pc, unsigned x_register, unsigned y_register)
 		return;
 	for (range = 0u; range < DFWATCH_RANGES; ++range) {
 		DFWatchWriter *writer;
-		unsigned dock_owner = 0u;
+		unsigned dock_owner = 0u, boss_owner = 0u;
 		if (address < dfwatch_start[range] || address >= dfwatch_end[range])
 			continue;
 		if (range == 0u && dfwatch_dock_sectors != 0u) {
@@ -6116,9 +6121,15 @@ static void dfwatch_track(unsigned pc, unsigned x_register, unsigned y_register)
 				dfwatch_dock_bytes = 0u;
 			}
 		}
+		/* Boss owners share the same PC range. Each writer's address bounds
+		 * must describe one installed image throughout a campaign replay. */
+		if (range == 0u && dock_owner == 0u && previous >= 0x5200u && previous < 0x5400u &&
+			MEMORY_mem[dftrace_game_state] == 6u && dftrace_boss_active())
+			boss_owner = dftrace_level_region();
 		for (index = 0u; index < dfwatch_counts[range]; ++index)
 			if (dfwatch_writers[range][index].pc == previous &&
-				dfwatch_writers[range][index].dock_owner == dock_owner)
+				dfwatch_writers[range][index].dock_owner == dock_owner &&
+				dfwatch_writers[range][index].boss_owner == boss_owner)
 				break;
 		if (index == dfwatch_counts[range]) {
 			if (index == DFWATCH_WRITERS) {
@@ -6128,6 +6139,7 @@ static void dfwatch_track(unsigned pc, unsigned x_register, unsigned y_register)
 			writer = &dfwatch_writers[range][dfwatch_counts[range]++];
 			writer->pc = previous;
 			writer->dock_owner = dock_owner;
+			writer->boss_owner = boss_owner;
 			writer->count = 0u;
 			writer->first_frame = (unsigned) Atari800_nframes;
 			writer->first_address = address;
@@ -7331,7 +7343,7 @@ static void dftrace_write(void)
 		",slot2_type,slot2_state,slot3_type,slot3_state"
 		",engine_playfield_select_idle_calls,engine_playfield_select_idle_dlist"
 		",engine_playfield_select_idle_active_lo,pickup_erase_writes"
-		",boss_entry,boss_state,maximum_boss_dlis_per_host_frame"
+		",boss_entry,boss_entry_level,boss_entry_generation,boss_state,maximum_boss_dlis_per_host_frame"
 		",laser_states,laser_hpos0,laser_hpos1,laser_hpos2,laser_hpos3"
 		",laser_damage_calls,audf3,audc3,boss_shown_pos,director_sector,sector_row"
 		",hull_map_draws,hull_map_stale_draws,hull_map_dirty_reads,hull_map_rebuilds_after_boss,boss_path_stage"
@@ -7607,7 +7619,8 @@ static void dftrace_write(void)
 			frame->engine_playfield_select_idle_dlist,
 			frame->engine_playfield_select_idle_active_lo,
 			frame->pickup_erase_writes);
-		fprintf(file, ",%u,%u,%u", frame->boss_entry, frame->boss_state,
+		fprintf(file, ",%u,%u,%u,%u,%u", frame->boss_entry, frame->boss_entry_level,
+			frame->boss_entry_generation, frame->boss_state,
 			frame->maximum_boss_dlis_per_host_frame);
 		fprintf(file, ",%u,%u,%u,%u,%u,%u,%u,%u", frame->laser_states,
 			frame->laser_hpos[0], frame->laser_hpos[1], frame->laser_hpos[2],
@@ -9161,7 +9174,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 		if (dftrace_gameplay_generation == dftrace_engine_screenshot_generation)
 			dftrace_engine_screenshot_count = 0u;
 	}
-	dftrace_drive_pause_test();
+	dftrace_drive_pause_test(pc);
 	dftrace_drive_boss_path();
     dfl2_drive_exit(pc);
 
@@ -9190,6 +9203,19 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 		/* The entry turns the DLIs off part-way through a frame: that frame's
 		 * count is the transition's, not a sequence error. */
 		dftrace_current.boss_entry = 1u;
+		dftrace_current.boss_entry_level = MEMORY_mem[dftrace_boss_level_id];
+		dftrace_current.boss_entry_generation = dftrace_gameplay_generation;
+		dftrace_row_switch_host_frame = 0xffffffffu;
+		dftrace_row_switch_phase0 = 0;
+		dftrace_row_switch_phase1 = 0;
+		dftrace_row_switch_count = 0u;
+		dftrace_row_switch_frames = 0u;
+		dftrace_row_switch_min = 0xffu;
+		dftrace_row_switch_max = 0u;
+		dftrace_row_switch_rows = 0u;
+		dftrace_row_switch_line_bits = 0u;
+		dftrace_row_switch_max_cycle = 0u;
+		dftrace_row_switch_cut_frames = 0u;
 		dftrace_dli_integrity_complete_frame_seen = 0;
 		memcpy(dfhud_entry_before, &MEMORY_mem[0x4000], sizeof(dfhud_entry_before));
 		dfhud_entry_state = 1;
@@ -9214,7 +9240,7 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 	 * when phase 1 (the band's last line) ran too: the pause's entry turns
 	 * DMA off mid-frame, and a frame ANTIC never drew to the band's end is
 	 * counted apart (cut). */
-	if (!dfsummary_death_stage && dftrace_pc_boss_pal_dli != 0u && dftrace_boss_active() &&
+	if (MEMORY_mem[dftrace_game_state] == 6u && !dfsummary_death_stage && dftrace_pc_boss_pal_dli != 0u && dftrace_boss_active() &&
 		(pc == dftrace_pc_boss_dli || pc == dftrace_pc_boss_pal_dli || pc == dftrace_pc_boss_pal_landed)) {
 		unsigned host_frame = (unsigned) Atari800_nframes;
 		if (host_frame != dftrace_row_switch_host_frame) {

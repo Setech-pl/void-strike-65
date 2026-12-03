@@ -203,7 +203,15 @@
     "c-real-failure": "(c) A real failure of the build. Neither fixed nor weakened here; recorded so the evidence stays a truthful description of the build.",
     "pre-existing-unclassified": "Pre-existing failure carried unchanged; no session has classified it into (a), (b) or (c) yet."
   },
-  "failures": [],
+  "failures": [
+    {
+      "session": "campaign-1-flight",
+      "message": "campaign-1-flight: iteration exceeds 31500\n\n1 !== 0\n",
+      "class": "c-real-failure",
+      "measurement": "docs/runtime-wall-trace.json",
+      "baseline_comparison": "VS65-161 base-campaign-1-flight.log: 2,984 measured frames on both f3f6909 and the candidate, one frame at 31,632 cycles, zero misses and no frame over 32,568."
+    }
+  ],
   "removed_2026_10_01": {
     "note": "Left the recorded set in trace-clause-repairs (docs/plans/trace-clause-repairs.md). Each was an observer error, class (b); the clause's assertion is unchanged and passes on the regenerated evidence.",
     "count": 13,

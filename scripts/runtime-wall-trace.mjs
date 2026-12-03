@@ -47,7 +47,8 @@ import {
   windowTailWriteClause,
 } from "./trace-clause-observers.mjs";
 import { executeDebrisDestructionTrace } from "./debris-destruction-runtime.mjs";
-import { compileLevelFile, levelSourcePath } from "./level-compiler.mjs";
+import { applyCampaignLevel, compileLevel, defaultHullAsset, loadCampaign, loadLevelSource }
+  from "./level-compiler.mjs";
 import { BOSS_BAND_A_ADDRESS, BOSS_BAND_COLUMNS, BOSS_TABLE, BOSS_TABLES_ADDRESS, bossRegionDirectory, compileBossRegion,
   loadBossRegionDraft } from "./boss-assets.mjs";
 import { analyseDebrisGate } from "./debris-visibility-gate.mjs";
@@ -411,10 +412,12 @@ const weaponPickupTraversalSessions = [{
 }];
 
 const weaponPickupContactSessions = [{
-  id: "weapon-pickup-contact-2-hunt-fire4",
+  // The shipped campaign's fire-4 route takes a second capsule. Fire-6
+  // retains a single collection and the complete nose-contact raster window.
+  id: "weapon-pickup-contact-2-hunt-fire6",
   difficulty: 2,
   policy: "pickup-contact",
-  fireDelay: 4,
+  fireDelay: 6,
   frames: 1_300,
   kind: "weapon-pickup-contact",
 }, {
@@ -518,24 +521,17 @@ const raiderSectorSessions = [{
   kind: "raider-sector-lifecycle",
 }];
 
-/* chore/contact-scenario-redesign (docs/plans/contact-scenario-redesign.md).
- * Level 1 opens with its fighter phase, so each session first runs the contact
- * preamble (sweep + FIRE on `contactPreambleRow` under a trace-only respawn-
- * invulnerability hold, released when the capital sector first opens). The row
- * decides when the sector opens. Allied retains its historical row/budget:
- * its pre-existing capture failure is recorded, not repaired here.
- * Hostile, row 180 — increment 0 opens 608, contact 762 (slot 1, mode 1),
- * next damage call 834. Its 800-frame budget includes all 16 captures and
- * the 25-frame cooldown, ending before that next call. If either contact
- * moves, re-measure both calls before re-budgeting. */
+/* Keep the real fighter approach, then observe contact with the capital
+ * bolt under the normal damage pipeline. The campaign's longer preamble
+ * needs the same 1,200-frame horizon as the exact geometry fixtures. */
 const capitalContactSessions = [0, 1].map((owner) => ({
   id: `capital-contact-${owner === 0 ? "allied" : "hostile"}-medium`,
   difficulty: 1,
   policy: owner === 0 ? "capital-contact-allied" : "capital-contact-hostile",
   fireDelay: 4_000,
   // Retain the first contact and its sixteen rasters, before the next bolt.
-  frames: owner === 0 ? 750 : 800,
-  contactPreambleRow: owner === 0 ? 225 : 180,
+  frames: 1_200,
+  contactPreambleRow: 225,
   kind: "capital-projectile-contact",
   contactOwner: owner,
   /* Mid-body overlap: bolt raster top four scanlines below the player top,
@@ -817,6 +813,19 @@ const memoryIntegritySessions = ["ATR"].flatMap((medium) =>
     kind: "memory-integrity-160s",
     pauseTest: false,
   }]);
+
+// Levels 1 and 2 have shorter elite waves. Reach level 3 on the release
+// ATR through both checked summaries so L5 sees its authored Raider and
+// Interceptor formation while the original bounds apply to every sector.
+const campaignEscortSession = {
+  id: "campaign-escort-level-3",
+  difficulty: 1,
+  policy: "boss-aim-careful",
+  fireDelay: 0,
+  frames: 12_000,
+  holdPlayerLives: 3,
+  kind: "campaign-escort",
+};
 
 const pickupFenceSessions = [["ATR", 2], ["ATR", 1]].map(([medium, difficulty]) => ({
   id: `pickup-fence-${medium.toLowerCase()}-${difficulty}-hunt`,
@@ -1163,17 +1172,15 @@ const lowerPlayfieldSessions = [{
   contactOwner: 1,
   contactModeId: 1,
 }, {
-  /* chore/contact-scenario-redesign: the lower-row contact raster, gated
-   * against the Allied faction. Preamble on the spawn row, then
-   * `lower-contact-allied` waits at x 148 on the bottom clamp. MEASURED on ATR
-   * f127d7a4: sector opens 667, contact 970 (Allied shell BROAD_Y 204, raster
-   * row 26, mode 1), next damage call 1337. */
+  // The campaign's Allied salvo reaches the lower rows after the first
+  // centre-row pass. Keep the fighter on the bottom approach and budget
+  // enough frames for the lower bolt and its complete cooldown.
   id: "lower-playfield-allied-contact-atr-hard",
   medium: "ATR",
   difficulty: 2,
   policy: "lower-contact-allied",
   fireDelay: 4_000,
-  frames: 1_000,
+  frames: 1_200,
   contactPreambleRow: 225,
   kind: "lower-playfield-contact",
   contactOwner: 0,
@@ -1559,7 +1566,7 @@ for (const name of [
   "engine_playfield_select_idle_active_lo", "pickup_erase_writes",
   // M5b-S3 (correction 10): the boss-entry frame, the boss's state, the most
   // DLIs a host frame saw inside the boss sector. Additive.
-  "boss_entry", "boss_state", "maximum_boss_dlis_per_host_frame",
+  "boss_entry", "boss_entry_level", "boss_entry_generation", "boss_state", "maximum_boss_dlis_per_host_frame",
   // M5b-S4b (docs/plans/boss-lasers.md §7): the lasers' packed states, the
   // HPOS each showed, the laser's damage call entries, POKEY channel 3. Additive.
   "laser_states", "laser_hpos0", "laser_hpos1", "laser_hpos2", "laser_hpos3",
@@ -2427,10 +2434,11 @@ const INTERCEPTOR_RECORD = 24;
 // pixel. The band's three DLIs at boss_dli are decision 9's (the integrity
 // clause); the switch DLIs are the handler's own.
 const ROW_SWITCH_LANDING_MAX_CYCLE = 14;
-function rowSwitchClause(session, rows, manifest) {
-  const last = rows.at(-1);
+function rowSwitchClause(session, last, manifest, entry) {
   const regions = manifest.boss?.regions ?? [];
-  if (last === undefined || regions.length === 0 || last.row_switch_frames === undefined) return;
+  if (regions.length === 0) return;
+  invariant(last?.row_switch_frames !== undefined,
+    `${session.id}: level ${entry.level} has no boss-band observation`);
   invariant(last.row_switch_frames > 0, `${session.id}: no band frame of the boss ran its DLI's phase 0`);
   invariant(last.row_switch_min === last.row_switch_max,
     `${session.id}: band frames saw ${last.row_switch_min} to ${last.row_switch_max} row switches (one count a region)`);
@@ -2440,10 +2448,10 @@ function rowSwitchClause(session, rows, manifest) {
   invariant(matches.length === 1,
     `${session.id}: ${last.row_switch_max} row switches a frame is no region's (${regions.map((r) => (r.rowSwitches ?? []).length)})`);
   const [{ index, switches }] = matches;
-  if (session.bossRegion !== undefined) {
-    invariant(index === session.bossRegion - 1,
-      `${session.id}: region ${session.bossRegion}'s route showed region ${index + 1}'s row switches`);
-  }
+  const expectedRegion = manifest.campaign.levels.find(({ id }) => id === entry.level)?.bossRun;
+  invariant(index + 1 === expectedRegion &&
+    (session.bossRegion === undefined || index + 1 === session.bossRegion),
+    `${session.id}: level ${entry.level} expected boss region ${expectedRegion}, saw ${index + 1}`);
   invariant(last.row_switch_rows === expectedMask(switches),
     `${session.id}: the switches landed on 8-line rows ${last.row_switch_rows.toString(2)}, region ${index + 1}'s are ` +
     `${expectedMask(switches).toString(2)} (rows ${switches.join(", ")})`);
@@ -2451,7 +2459,7 @@ function rowSwitchClause(session, rows, manifest) {
     `${session.id}: a switch landed on a row's line other than its first (lines ${last.row_switch_line_bits.toString(2)})`);
   invariant(last.row_switch_max_cycle <= ROW_SWITCH_LANDING_MAX_CYCLE,
     `${session.id}: a switch's stores were done at cycle ${last.row_switch_max_cycle} (bound <= ${ROW_SWITCH_LANDING_MAX_CYCLE})`);
-  session.rowSwitches = { region: index + 1, switches, frames: last.row_switch_frames,
+  return { region: index + 1, level: entry.level, switches, frames: last.row_switch_frames,
     cut_frames: last.row_switch_cut_frames, landing_max_cycle: last.row_switch_max_cycle };
 }
 
@@ -2511,7 +2519,7 @@ function maxOf(rows, pick) {
 }
 
 function measuredFrames(sessions) {
-  return sessions.reduce((sum, session) => sum + session.frames - (session.bossEntry === undefined ? 0 : 1) -
+  return sessions.reduce((sum, session) => sum + session.frames - session.bossEntries.length -
     (session.resetTransition === undefined ? 0 : 1), 0);
 }
 
@@ -2646,41 +2654,35 @@ function parseCsv(csvText, sessionDefinition) {
     else { row.capital_collision_calls = 0; row.capital_player_damage_calls = 0; }
     return row;
   });
-  // M5b-S3 (docs/plans/m5-loading-boss.md §5.11.4 item 10, correction 10): the
-  // frame in which the boss entry ran is a TRANSITION - the WARNING screen and
-  // its 28-sector read, with the display and the DLIs off - exactly as the
-  // START GAME read is, which no row ever measures. It is set aside as the
-  // session's boss-entry milestone, at most once per game, so no overrun gate
-  // counts it; everything it is (frame, host frames, wall) is recorded.
+  // Every boss read is a transition with its own HUD and timing evidence.
+  // Keep the first entry for scenarios whose subject is the first fight.
   const entries = rows.filter((row) => row.boss_entry === 1);
-  invariant(entries.length <= 1,
-    `${sessionDefinition.id} entered the boss ${entries.length} times in one game`);
-  if (entries.length === 1) {
-    const [entry] = entries;
-    sessionDefinition.bossEntry = {
+  sessionDefinition.bossEntries = entries.map((entry, index) => {
+    const previous = entries[index - 1];
+    invariant(previous === undefined || entry.boss_entry_generation > previous.boss_entry_generation,
+      `${sessionDefinition.id} entered a second boss before starting the next level or game`);
+    const previousFrame = previous?.frame ?? -1;
+    const raised = rows.filter((row) => row.frame > previousFrame && row.frame < entry.frame &&
+      row.player_lives_after > row.player_lives);
+    return {
       frame: entry.frame,
+      level: entry.boss_entry_level,
+      generation: entry.boss_entry_generation,
       start_host_frame: entry.start_host_frame,
       next_start_host_frame: entry.next_start_host_frame,
       host_frames: entry.next_start_host_frame - entry.start_host_frame,
       wall_cycles: entry.wall_cycles,
       active_gameplay_frame: entry.active_gameplay_frame,
-      // feat/sector-flow (owner smoke 2026-10-09): the entity slots as the
-      // boss went in - the boss-entry debris clause reads bit 0 (debris).
       entity_active_mask: entry.entity_active_mask,
       entity_x: entry.entity_x,
       entity_y: entry.entity_y,
-      // S5-1 (owner decision Q8): the HUD row (40 bytes, hex) as the entry
-      // began and as the install first reached the main loop.
       hud_before: entry.hud_entry_before ?? "",
       hud_after: entry.hud_entry_after ?? "",
-      // VS65-126: the lives count at the entry and the highest count a life
-      // capsule raised it to before the entry (0: none) - the boss-entry HUD
-      // clause sets the host lives hold's artefact aside from these.
       lives: entry.player_lives,
-      lives_raised: Math.max(0, ...rows.filter((row) => row.frame < entry.frame &&
-        row.player_lives_after > row.player_lives).map((row) => row.player_lives_after)),
+      lives_raised: Math.max(0, maxOf(raised, (row) => row.player_lives_after)),
     };
-  }
+  });
+  [sessionDefinition.bossEntry] = sessionDefinition.bossEntries;
   // M5b-S4b.5 (slot E's ways out): the frame that spans a RESET's reboot -
   // boot, loader, menu - is, like the boss entry, a transition, not a measured
   // frame: set aside, at most once, recorded. The request lands in the frame
@@ -4020,16 +4022,10 @@ function runMenuRasterAudit({ emulatorPath, labels, manifest, atrPath }) {
   invariant(expectedCharset.subarray(summaryGlyphOffset, summaryGlyphOffset + summaryGlyphBytes)
     .every((value) => value === 0), "frontend codes 72-95 are no longer blank in the asset");
   const menuStarRects = menuStarCellRects(expectedDisplayList, menuStarModel);
-  // The owner-accepted main-menu image, pinned deliberately: this is a description of
-  // a player-visible artifact, not a transport or build figure that should be derived.
-  // Nothing in the repository can regenerate it, and a raster that moves without an
-  // owner smoke is exactly what this clause exists to catch. History: ba90172f...
-  // (before 9d22ee2), ee086284... (re-accepted 2026-09-20 after the title-run fix,
-  // before the star sky). Since 2026-10-01 the pin is the raster with the star cells
-  // inside the screenshot set to 0 (maskedRasterBytes), accepted by the owner on the
-  // ATR af2e47b6... at all ten checkpoints and four cold fills.
+  // Masked raster from the menu shipped in v0.5.0 (f3f6909). VS65-158
+  // measured this value across all four fills and ten checkpoints.
   const canonicalMaskedRasterSha256 =
-    "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476";
+    "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e";
   const residentRuntime = fs.readFileSync(path.join(
     rootDirectory, "build", "resident-runtime.bin"));
   const stageTableOffset = labels.get("boot_stage_streams") -
@@ -4947,7 +4943,7 @@ function main() {
       ...weaponPickupTraversalSessions, ...weaponPickupContactSessions,
       ...capitalMuzzleSessions, ...provisionalCapitalSessions, ...capitalContactSessions,
       ...memoryIntegritySessions, ...lowerPlayfieldSessions, ...slotEPathSessions, ...bossEdgeGuardSessions,
-      ...spreadCapitalSessions,...capitalEntrySessions]
+      ...spreadCapitalSessions,...capitalEntrySessions, campaignEscortSession]
       .concat(engineDiagnosticSessions, engineRestartSessions,
         onlySession?.startsWith("pickup-fence-") ? pickupFenceSessions : [],
         layout.variant !== null ? laserFixtureSessions : [],
@@ -5275,18 +5271,32 @@ function main() {
       run(emulatorPath, launchArguments, { env: environment });
     }
     const summaryRecords = readSummaryRecords(summaryOutput);
+    session.levelStarts = summaryRecords.filter((record) => record.kind === "start" &&
+      record.failed === 0 && record.accept >= 0);
     const rows = parseCsv(fs.readFileSync(outputPath, "utf8"), session);
-    if (session.bossEntry !== undefined) {
-      const raw = fs.existsSync(titleOutput) ? fs.readFileSync(titleOutput, "utf8") : undefined;
-      session.bossEntryBlackFrames = bossEntryBlackFrames(raw, session.bossEntry);
-      const { violation } = session.bossEntryBlackFrames;
-      recordClauseFailure(session.id, violation === null, `boss-entry black frames: ${violation}`);
+    if (session.bossEntries.length > 0) {
+      const records = fs.existsSync(titleOutput)
+        ? fs.readFileSync(titleOutput, "utf8").trim().split(/\r?\n/) : [];
+      recordClauseFailure(session.id, records.length === session.bossEntries.length + 1,
+        "boss-entry black frames: expected one display-on observation per boss entry");
+      for (const [index, entry] of session.bossEntries.entries()) {
+        entry.blackFrames = bossEntryBlackFrames(
+          [records[0], records[index + 1]].filter(Boolean).join("\n"), entry);
+        const { violation } = entry.blackFrames;
+        recordClauseFailure(session.id, violation === null, `boss-entry black frames: ${violation}`);
+      }
     }
     session.bossTransitions = summaryRecords.filter((record) => record.kind === "boss-transition");
     session.bossDefeat = bossDefeat(rows, summaryRecords);
     // (after parseCsv, which records the session's boss entry)
     if (fs.existsSync(watchOutput)) {
+      const slotFExpectedBytes = session.bossEntries.reduce((bytes, entry) => {
+        const region = manifest.campaign.levels.find(({ id }) => id === entry.level)?.bossRun;
+        const block = manifest.boss?.slotF?.blocks.find((item) => item.region === region);
+        return bytes + (block?.sectors ?? 0) * 128;
+      }, 0);
       sessionWatches.push({ session: session.id, bossEntry: session.bossEntry !== undefined,
+        slotFExpectedBytes,
         ...JSON.parse(fs.readFileSync(watchOutput, "utf8")) });
     }
     // Stage 1 of the session-failure accumulation (owner decision 2026-09-19).
@@ -5323,7 +5333,11 @@ function main() {
       "(slot E's contract, owner decision 4)");
     if (session.bossPath !== undefined) slotEPathClauses(session, rows);
     if (session.edgeGuard !== undefined) bossEdgeGuardClause(session, rows);
-    if (session.bossEntry !== undefined) rowSwitchClause(session, rows, manifest);
+    session.rowSwitchFights = session.bossEntries.map((entry, index) => {
+      const until = session.bossEntries[index + 1]?.frame ?? Infinity;
+      const last = rows.findLast((row) => row.frame > entry.frame && row.frame < until && row.boss_state > 0);
+      return rowSwitchClause(session, last, manifest, entry);
+    });
     // S5-1 (plan s5-boss-regions §5): a region route enters its boss once,
     // in at most 350 host frames (owner decision AY, 2026-10-18, the banner;
     // was 300 by decision AV, 280 by decision AM, < 250 before); on MEDIUM the
@@ -5331,9 +5345,9 @@ function main() {
     // M6 stage 1 (the owner's brief of 2026-10-20): every boss entry of every
     // replay, not only the region routes', in at most 350 host frames
     // (decision AY) - the lance run is read at every entry.
-    if (session.bossEntry !== undefined) {
-      invariant(session.bossEntry.host_frames <= 350,
-        `${session.id}: the boss entry took ${session.bossEntry.host_frames} host frames (bound <= 350, decision AY)`);
+    for (const entry of session.bossEntries) {
+      invariant(entry.host_frames <= 350,
+        `${session.id}: the boss entry took ${entry.host_frames} host frames (bound <= 350, decision AY)`);
     }
     // M6 (docs/plans/m6-void-lance.md §7; journal §BG 2): the VOID LANCE's
     // reticle (P1's crosshair at a visible HPOS) is never shown outside the
@@ -6252,6 +6266,10 @@ function main() {
       const after = rows[contactIndex + 1];
       invariant(before !== undefined && after !== undefined,
         `${session.id} contact is missing an adjacent trace frame`);
+      if (session.kind === "lower-playfield-contact") {
+        invariant(contact.player_y_after >= 191,
+          `${session.id} contact is not in the lower playfield (y=${contact.player_y_after})`);
+      }
       const slot = [0, 1, 2].find((index) =>
         contact[`broad${index}_owner`] === session.contactOwner &&
         contact[`broad${index}_state`] === 3 &&
@@ -6542,17 +6560,18 @@ function main() {
     if (missEvents !== 0) process.exitCode = 1;
     if (!palTimingAuditsPassed(palTimingAudits)) process.exitCode = 1;
   }
-  const bossEntrySessions = sessionsToRun.filter((session) => session.bossEntry !== undefined);
+  const bossEntrySessions = sessionsToRun.flatMap((session) => session.bossEntries
+    .map((bossEntry) => ({ id: session.id, holdPlayerLives: session.holdPlayerLives, bossEntry })));
   const requiresBossEntry = sessionsToRun.some((session) => session.kind === "director-level-complete");
   const bossEntryBlackFramesCoverage = {
     clause: "at the banner's display-on store DMACTL changes from 0 to the banner mode, " +
       "with the banner display list and black background",
     subject: bossEntrySessions.length,
     observations: bossEntrySessions.map((session) => ({
-      session: session.id, ...session.bossEntryBlackFrames,
+      session: session.id, ...session.bossEntry.blackFrames,
     })),
     held: (!requiresBossEntry || bossEntrySessions.length > 0) &&
-      bossEntrySessions.every((session) => session.bossEntryBlackFrames.violation === null),
+      bossEntrySessions.every((session) => session.bossEntry.blackFrames.violation === null),
   };
   recordClauseFailure("boss-entry-black-frames", !requiresBossEntry || bossEntrySessions.length > 0,
     "boss-entry black frames: no replay entered the boss");
@@ -6636,18 +6655,21 @@ function main() {
     // S5-5: region 2's rails too - their code at the hook ([rail_hooks,
     // rail_code_end)) writing its state and scratch (in the block's room
     // before BOSS_F_HOOK; "B - the window" moved the scratch there).
-    const watches = [["field_hooks", "field_state", "field_state", "field_state_end"],
-      ["gravity_hooks", "gravity_state", "gravity_state", boss.has("gravity_init") ? "gravity_init" : "gravity_state_end"],
-      ["rail_hooks", "rail_code_end", "rail_scratch", "rail_scratch_end"],
-      ["rail_hooks", "rail_code_end", "rail_state", "rail_state_end"]]
-      .filter(([hooks]) => boss.has(hooks))
-      .map(([hooks, codeEnd, state, end]) => ({ codeStart: boss.get(hooks), codeEnd: boss.get(codeEnd),
-        stateStart: boss.get(state), stateEnd: boss.get(end) }));
+    const owner = (feature) => manifest.boss.regions.find((region) => region[feature])?.region;
+    const watches = [["field", "field_hooks", "field_state", "field_state", "field_state_end"],
+      ["gravity", "gravity_hooks", "gravity_state", "gravity_state", boss.has("gravity_init") ? "gravity_init" : "gravity_state_end"],
+      ["rails", "rail_hooks", "rail_code_end", "rail_scratch", "rail_scratch_end"],
+      ["rails", "rail_hooks", "rail_code_end", "rail_state", "rail_state_end"]]
+      .filter(([, hooks]) => boss.has(hooks))
+      .map(([feature, hooks, codeEnd, state, end]) => ({
+        bossOwner: owner(feature), codeStart: boss.get(hooks), codeEnd: boss.get(codeEnd),
+        stateStart: boss.get(state), stateEnd: boss.get(end),
+      }));
     // Citadel's one-shot entry trampoline rewrites only its two JMP operand
     // bytes. Admit the two exact STA PCs/targets, never general code writes.
     if (boss.has("gravity_init")) {
       for (const [offset, operand] of [[7, 1], [12, 2]]) {
-        watches.push({ codeStart: boss.get("gravity_init") + offset,
+        watches.push({ bossOwner: owner("gravity"), codeStart: boss.get("gravity_init") + offset,
           codeEnd: boss.get("gravity_init") + offset + 1,
           stateStart: boss.get("gravity_hooks") + operand,
           stateEnd: boss.get("gravity_hooks") + operand + 1 });
@@ -8995,18 +9017,33 @@ function main() {
   console.log(`Director's heaviest frame: ${directorHeaviest.heaviest.session} frame ` +
     `${directorHeaviest.heaviest.frame}, ${directorHeaviest.heaviest.wall_cycles} cycles, fence margin ` +
     `${directorHeaviest.margin ?? "none (capital path)"}, over ${directorHeaviest.directorFrames} Director frames`);
-  // data/w2-lights (docs/plans/w2-lights.md §5; owner answers Q3 and
-  // addition 2 of 2026-10-08): the Lights' clause L1-L5 over the same set,
-  // with level 1's sectors as compiled - the default artifacts carry level 1
-  // only (docs/plans/director-4.6.md §11 item 16). Each clause's subject must
-  // be non-empty.
-  const levelOne = compileLevelFile(levelSourcePath(1), {});
-  const lightSectors = levelOne.sectors.map((sector) => ({
-    subtype: sector.kindName === "space" ? sector.subtypeName : null,
-    variantA: levelOne.waves.slice(sector.waveFirst, sector.waveFirst + sector.waveCount)
-      .some((wave) => wave.archetype === "raider" && wave.escort === "interceptor"),
-  }));
-  const lights = lightCoverage(allRows, lightSectors);
+  // L1-L5 retain their original bounds. Attribute each fighter row to the
+  // level accepted by the most recent checked START summary in that replay.
+  // Compile the actual campaign sectors, including authored opening sectors.
+  const campaign = loadCampaign();
+  const startsBySession = new Map(sessionsToRun.map(({ id, levelStarts }) => [id, levelStarts]));
+  const lightSectors = new Map();
+  const lights = lightCoverage(allRows, (row) => {
+    const start = startsBySession.get(row.session)
+      .findLast(({ accept }) => accept <= row.start_host_frame);
+    invariant(start !== undefined, `${row.session} frame ${row.frame} has no accepted level start`);
+    if (!lightSectors.has(start.level)) {
+      const entry = campaign.levels.find(({ id }) => id === start.level);
+      invariant(entry !== undefined, `${row.session} loaded unknown campaign level ${start.level}`);
+      const file = path.join(rootDirectory, "assets", "levels", entry.source);
+      const source = applyCampaignLevel(loadLevelSource(file), entry, file, { campaign });
+      const compiled = compileLevel(source, { file, hullAsset: defaultHullAsset() });
+      lightSectors.set(start.level, compiled.sectors.map((sector) => ({
+        subtype: sector.kindName === "space" ? sector.subtypeName : null,
+        variantA: compiled.waves.slice(sector.waveFirst, sector.waveFirst + sector.waveCount)
+          .some((wave) => wave.archetype === "raider" && wave.escort === "interceptor"),
+      })));
+    }
+    const sector = lightSectors.get(start.level)[row.director_sector];
+    invariant(sector !== undefined,
+      `${row.session} frame ${row.frame} reported an invalid sector for level ${start.level}`);
+    return sector;
+  });
   invariant(lights.held, `The Lights' clause failed: ${lights.failures.join("; ")}`);
   console.log(`Lights' clause: ${Object.entries(lights.clauses).map(([id, clause]) =>
     `${id} subject ${clause.subject}, ${clause.frames ?? clause.violations}`).join("; ")}; ` +
@@ -9202,9 +9239,13 @@ function main() {
   const pickupPhysicalAddressChanges = pickupActiveTransitions.filter(({ previous, row }) =>
     Array.from({ length: 6 }, (_, index) => row[`pickup_new_address${index}`] !==
       previous[`pickup_new_address${index}`]).some(Boolean)).length;
-  const interceptorFlashPairs = interceptorKillRows.filter((row) => {
+  // VS65-51 removed the full-screen enemy kill flash. Check both the kill
+  // and its deferred frame, with player damage/death arbitration out of scope.
+  const interceptorKillBackgroundSamples = interceptorKillRows.flatMap((row) => {
     const nextFrame = rowsBySessionFrame.get(`${row.session}:${row.frame + 1}`);
-    return row.colbk === 0x1e && nextFrame?.colbk === 0x3c;
+    return nextFrame && [row, nextFrame].every((frame) =>
+      frame.player_fighter_explosion_timer === 0 && frame.player_damage_cooldown_after === 0)
+      ? [[row, nextFrame]] : [];
   });
   const fullEffectRows = allRows.filter((row) =>
     row.effect_active_mask === 0x1f && row.effect_active_count === 5);
@@ -9238,8 +9279,9 @@ function main() {
     row.raider_character_writes === 0 && row.raider_transient_allocations === 0 &&
     row.raider_slot0_activations === 0),
   "Interceptor death entered the deleted character-effect materialization path");
-  invariant(interceptorFlashPairs.length > 0,
-    "Trace did not preserve the accepted yellow-to-red full-screen flash across deferred breakup");
+  invariant(interceptorKillBackgroundSamples.length > 0 &&
+    interceptorKillBackgroundSamples.every((pair) => pair.every((row) => row.colbk === 0)),
+  "Interceptor kill and deferred breakup did not preserve the black background");
   invariant(pickupQualifiedKillRows.length >= 3,
     "Atari800 replay did not execute three qualifying Interceptor projectile deaths");
   invariant(pickupCompletedPendingRuns.length > 0 &&
@@ -9275,10 +9317,14 @@ function main() {
   // existed only to excuse a character-cell overlay on the capsule's cells.
   invariant(pickupActiveRows.every((row) => row.pickup_draw_calls === 1),
   "Atari800 replay missed the capsule's final draw");
-  invariant(pickupActiveTransitions.every(({ previous, row }) =>
-    row.pickup_x === previous.pickup_x &&
-      row.pickup_y === previous.pickup_y + 2),
-  "Hard booster raster motion changed X or deviated from +2 scanlines/frame");
+  // The HARD showcase reaches a second capsule in the boss sector. Its
+  // stationary world uses boss_capsule_fall rather than the L2 scroll clock.
+  const bossPickupSteps = pickupActiveTransitions.filter(({ row }) => row.boss_state > 0);
+  invariant(bossPickupSteps.length > 0 && bossPickupSteps.length < pickupActiveTransitions.length &&
+    pickupActiveTransitions.every(({ previous, row }) =>
+      row.pickup_x === previous.pickup_x &&
+      row.pickup_y === previous.pickup_y + (row.boss_state > 0 ? 1 : 2)),
+  "HARD capsule motion changed X or deviated from its field or boss scanline rate");
   invariant(pickupMaximumStationaryRun === 0,
     `Booster native-ring motion held for ${pickupMaximumStationaryRun} active frames`);
   /* REPAIRED 2026-10-01 (trace-clause-repairs): class (b), an OBSERVER
@@ -9822,6 +9868,8 @@ function main() {
         layer_fences_per_active_frame: 1,
         maximum_stationary_active_frames: pickupMaximumStationaryRun,
         logical_step_scanlines: 2,
+        boss_logical_step_scanlines: 1,
+        boss_motion_frames: bossPickupSteps.length,
         physical_address_changes_during_native_motion: pickupPhysicalAddressChanges,
         release_frames: pickupReleaseRows.length,
         /* The corrected coverage selection and its negative control. */
@@ -10039,14 +10087,14 @@ function main() {
       // feat/boss-escort-flow (owner answer 6): the left-edge guard's record.
       boss_edge_guard: sessionsToRun.find((session) => session.edgeGuard !== undefined)?.edgeGuardRecord ?? null,
       // feat/boss-art (variant B, decision AV): the row-switch clause's record,
-      // one entry a session that reached the boss.
+      // one entry per fight, including later levels of a campaign replay.
       boss_row_switches: {
         clause: "every band frame (phase 0 and phase 1 ran: drawn to the band's end) shows exactly its region's " +
           "row switches, each on its row's first line, " +
           `its colour stores done by cycle ${ROW_SWITCH_LANDING_MAX_CYCLE}`,
         landing_max_cycle_bound: ROW_SWITCH_LANDING_MAX_CYCLE,
-        sessions: sessionsToRun.filter((session) => session.rowSwitches !== undefined)
-          .map((session) => ({ session: session.id, ...session.rowSwitches })),
+        sessions: sessionsToRun.flatMap((session) => (session.rowSwitchFights ?? [])
+          .filter(Boolean).map((fight) => ({ session: session.id, ...fight }))),
       },
       // fix/smoke-2026-10-07 (owner decision of 2026-10-08): the record of the
       // re-targeted clause, which replaced heaviest_frame_includes_director_work.
@@ -10068,7 +10116,7 @@ function main() {
         clause: "L1 a live Interceptor Light; L2 two or more Lights live at once; L3 no Heavy live in a " +
           "swarm sector; L4 at most one live Light in an elite sector; L5 a variant (a) formation flies " +
           "with its Interceptor - each over a non-empty subject, boss rows apart",
-        sectors: lightSectors,
+        sectors_by_level: Object.fromEntries(lightSectors),
         held: lights.held,
         failures: lights.failures,
         clauses: lights.clauses,
@@ -10145,8 +10193,7 @@ function main() {
         active_mask: 0,
         active_count: 0,
         flying_fragment_count: 0,
-        full_screen_flash_preserved: interceptorFlashPairs.length > 0,
-        yellow_death_then_red_flash_pairs: interceptorFlashPairs.length,
+        black_background_pairs: interceptorKillBackgroundSamples.length,
       },
       weapon_pickup_rapid_fire: {
         qualified_kills: pickupQualifiedKillRows.map((row) => frameState(row)),

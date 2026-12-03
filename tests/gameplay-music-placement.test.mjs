@@ -163,7 +163,7 @@ test("STARFIELD is smaller than before the move, and the room is still reserved"
   }
 });
 
-test("the ATR START GAME read grows by the planned five plus three plus five sectors and no more", () => {
+test("the ATR START GAME reads the exact checked runs at the accepted level-image rate", () => {
   // Re-pinned for hull set v1 step 2: music v2 bought five sectors; the hull
   // block takes three (280 B of style in 384 B of sector), of which two come
   // from the inert pattern sectors the image carried for 4.6 and one is new —
@@ -183,22 +183,20 @@ test("the ATR START GAME read grows by the planned five plus three plus five sec
     path.join(rootDirectory, "docs", "runtime-wall-trace.json"), "utf8"));
   const smoke = evidence.boot_smoke.sector_reader;
   assert.equal(smoke.level_image_bytes, levelOne.sectors * 128);
+  const summary = manifest.levelSummary;
+  const checkedOverlaySectors = [10, manifest.l2.runIndex, manifest.contentModule.runIndex]
+    .reduce((sum, index) => {
+      const run = manifest.overlays.runs.find((run) => run.index === index);
+      assert.ok(run, `missing START GAME checked run ${index}`);
+      return sum + run.sectors;
+    }, 0);
+  const dockSectors = manifest.campaign.levels[0].repairDock ? manifest.repairDock.sectors : 0;
+  const checkedStartSectors = checkedOverlaySectors + manifest.campaign.module.sectors +
+    manifest.regionRuns.sectors + manifest.weaponRoles.sectors + dockSectors;
   for (const session of smoke.per_session) {
     assert.equal(session.level_image_verified, true, `${session.id} level image`);
     assert.equal(session.wire_retries, 0, `${session.id} wire retries`);
     if (session.medium !== "ATR") continue;
-    // RE-POINTED 2026-10-03 (M5a-S2): START GAME also reads the summary module
-    // (once per session), the region's art and the save record; the level is
-    // still its own 13 sectors, one frame each.
-    const summary = manifest.levelSummary;
-    // Accepted L1/L2/content-home loading also reads these checked runs.
-    const checkedStartSectors = [10, manifest.l2.runIndex, manifest.contentModule.runIndex]
-      .reduce((sum, index) => {
-        const run = manifest.overlays.runs.find((run) => run.index === index);
-        assert.ok(run, `missing START GAME checked run ${index}`);
-        // The committed milestone trace predates C1; its checked menu had 11 sectors.
-        return sum + (index === 10 ? 11 : run.sectors);
-      }, 0);
     assert.equal(session.command_frames, levelOne.sectors + summary.code.sectors +
       summary.art.sectorsPerRegion + 1 + checkedStartSectors,
     `${session.id} must send one command frame per sector`);

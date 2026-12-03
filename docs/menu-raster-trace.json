@@ -40,64 +40,64 @@
       }
     },
     "display_list": "$e33",
-    "canonical_masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476",
+    "canonical_masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e",
     "raster_mask": "palette index 0 over every star cell inside the screenshot",
-    "screen_sha256": "3f61e7e05f36aff6c60a522ba07ba25db156f4d64f100e9cc5594c6c30f6baa6",
-    "charset_sha256": "3e8829c7253ecfb5f3b9db714ff9284bfd0e1b793f84d42a133bb264050f10ec",
-    "display_list_sha256": "5900406ad9752aa2fc1444dd9cd6f6ec4dd2522d484ce856b5f6540318348b1d"
+    "screen_sha256": "59435229c2be1e3f9c1f4b759bc87951e78616caa20014af2ff69f09024f2829",
+    "charset_sha256": "0bd9adbf3adcc0273be5ceea4391ce654017d17731d4f55db8b975d77b9a788e",
+    "display_list_sha256": "afae3ae747f7fec65d78d2a88fec458bdb8b95c04d20acc76b9f252df2bca834"
   },
   "memory_audit": {
     "boot_stage_streams": [
       {
-        "source": 17741,
+        "source": 17409,
         "destination": 32555,
         "bytes": 237
       },
       {
-        "source": 17978,
+        "source": 17646,
         "destination": 21272,
-        "bytes": 2563
+        "bytes": 2384
       },
       {
         "source": 35968,
         "destination": 18433,
-        "bytes": 1185
+        "bytes": 1133
       },
       {
-        "source": 10087,
+        "source": 10164,
         "destination": 33024,
-        "bytes": 6332
+        "bytes": 5883
       },
       {
-        "source": 16419,
+        "source": 16384,
         "destination": 30736,
-        "bytes": 914
+        "bytes": 955
       },
       {
-        "source": 17333,
+        "source": 17339,
         "destination": 33274,
-        "bytes": 408
+        "bytes": 70
       }
     ],
     "dfmc_records": [
       {
-        "start_sector": 102,
-        "sectors": 44,
-        "packed_bytes": 5592,
-        "raw_bytes": 6653,
+        "start_sector": 98,
+        "sectors": 43,
+        "packed_bytes": 5472,
+        "raw_bytes": 6655,
         "destination": 24080,
         "staging_id": 1
       },
       {
-        "start_sector": 146,
+        "start_sector": 141,
         "sectors": 10,
-        "packed_bytes": 1185,
-        "raw_bytes": 1185,
+        "packed_bytes": 1133,
+        "raw_bytes": 1133,
         "destination": 35968,
         "staging_id": 2
       },
       {
-        "start_sector": 156,
+        "start_sector": 151,
         "sectors": 1,
         "packed_bytes": 105,
         "raw_bytes": 106,
@@ -105,23 +105,23 @@
         "staging_id": 2
       },
       {
-        "start_sector": 157,
+        "start_sector": 152,
         "sectors": 4,
-        "packed_bytes": 444,
+        "packed_bytes": 464,
         "raw_bytes": 498,
         "destination": 39744,
         "staging_id": 2
       },
       {
-        "start_sector": 161,
+        "start_sector": 156,
         "sectors": 7,
-        "packed_bytes": 753,
-        "raw_bytes": 753,
+        "packed_bytes": 756,
+        "raw_bytes": 756,
         "destination": 30736,
         "staging_id": 2
       },
       {
-        "start_sector": 168,
+        "start_sector": 163,
         "sectors": 1,
         "packed_bytes": 23,
         "raw_bytes": 21,
@@ -129,42 +129,42 @@
         "staging_id": 2
       },
       {
-        "start_sector": 169,
+        "start_sector": 164,
         "sectors": 6,
-        "packed_bytes": 702,
+        "packed_bytes": 701,
         "raw_bytes": 830,
         "destination": 31696,
         "staging_id": 2
       },
       {
-        "start_sector": 175,
+        "start_sector": 170,
         "sectors": 16,
-        "packed_bytes": 1987,
-        "raw_bytes": 2437,
+        "packed_bytes": 2020,
+        "raw_bytes": 2472,
         "destination": 44544,
         "staging_id": 2
       },
       {
-        "start_sector": 191,
-        "sectors": 9,
-        "packed_bytes": 1036,
-        "raw_bytes": 1196,
+        "start_sector": 186,
+        "sectors": 8,
+        "packed_bytes": 1003,
+        "raw_bytes": 1102,
         "destination": 13891,
         "staging_id": 2
       },
       {
-        "start_sector": 200,
+        "start_sector": 194,
         "sectors": 11,
-        "packed_bytes": 1329,
-        "raw_bytes": 1512,
+        "packed_bytes": 1384,
+        "raw_bytes": 1528,
         "destination": 40960,
         "staging_id": 2
       },
       {
-        "start_sector": 211,
+        "start_sector": 205,
         "sectors": 3,
-        "packed_bytes": 289,
-        "raw_bytes": 324,
+        "packed_bytes": 357,
+        "raw_bytes": 475,
         "destination": 40309,
         "staging_id": 2
       }
@@ -192,7 +192,7 @@
       },
       "broadside": {
         "start": 24080,
-        "end_exclusive": 30733
+        "end_exclusive": 30735
       },
       "post_loader_workspace": {
         "start": 30736,
@@ -220,7 +220,7 @@
       },
       "entity_code": {
         "start": 37120,
-        "end_exclusive": 40281
+        "end_exclusive": 40284
       },
       "main_menu_display_list": {
         "start": 3635,
@@ -228,7 +228,7 @@
       },
       "director": {
         "start": 40309,
-        "end_exclusive": 40633
+        "end_exclusive": 40784
       }
     },
     "menu_owned_ranges": [
@@ -250,17 +250,17 @@
       {
         "name": "options display list",
         "start": 3754,
-        "end_exclusive": 3802
+        "end_exclusive": 3800
       },
       {
         "name": "top_scores display list",
-        "start": 3802,
-        "end_exclusive": 3862
+        "start": 3800,
+        "end_exclusive": 3860
       },
       {
         "name": "game_over display list",
-        "start": 3862,
-        "end_exclusive": 3905
+        "start": 3860,
+        "end_exclusive": 3903
       },
       {
         "name": "frontend text display list",
@@ -269,49 +269,49 @@
       }
     ],
     "entity_packed_source": {
-      "start": 17978,
-      "end_exclusive": 20541,
+      "start": 17646,
+      "end_exclusive": 20030,
       "staged_start": 21272,
-      "staged_end_exclusive": 23835,
-      "source_to_staging_margin_bytes": 731,
-      "staging_to_broadside_margin_bytes": 245,
+      "staged_end_exclusive": 23656,
+      "source_to_staging_margin_bytes": 1242,
+      "staging_to_broadside_margin_bytes": 424,
       "released_before_starfield_expansion": true
     },
     "staged_source_lifetimes": [
       {
         "name": "A2 initial source",
-        "start": 17741,
-        "end_exclusive": 17978,
+        "start": 17409,
+        "end_exclusive": 17646,
         "last_read": 1
       },
       {
         "name": "packed ENTITY_CODE",
-        "start": 17978,
-        "end_exclusive": 20541,
+        "start": 17646,
+        "end_exclusive": 20030,
         "last_read": 2
       },
       {
         "name": "packed pickup",
         "start": 35968,
-        "end_exclusive": 37153,
+        "end_exclusive": 37101,
         "last_read": 3
       },
       {
         "name": "packed resident suffix",
-        "start": 10087,
-        "end_exclusive": 16419,
+        "start": 10164,
+        "end_exclusive": 16047,
         "last_read": 4
       },
       {
         "name": "packed starfield A",
-        "start": 16419,
-        "end_exclusive": 17333,
+        "start": 16384,
+        "end_exclusive": 17339,
         "last_read": 5
       },
       {
         "name": "packed starfield B",
-        "start": 17333,
-        "end_exclusive": 17741,
+        "start": 17339,
+        "end_exclusive": 17409,
         "last_read": 6
       }
     ],
@@ -340,10 +340,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
+        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-00.json",
-      "first_complete_menu_frame": 607,
+      "first_complete_menu_frame": 600,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -351,7 +351,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 607,
+          "host_frame": 600,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -371,14 +371,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -395,13 +395,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu0-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 624,
+          "host_frame": 617,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -421,14 +421,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -445,13 +445,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu0-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1104,
+          "host_frame": 1097,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -471,14 +471,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -495,13 +495,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu0-age500.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1481,
+          "host_frame": 1598,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -521,14 +521,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -545,13 +545,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu1-age003.png",
-          "screenshot_sha256": "7509b057085a038fc59a34639fcb513f4e729cf3bd18715ebe2b035ab0221a70",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "82852f9a32ec53b8668d5c63b2e78ac289593459673209f411a5f28f9a9319d1",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1498,
+          "host_frame": 1615,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -571,14 +571,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -595,13 +595,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu1-age020.png",
-          "screenshot_sha256": "2f9397b7e7124dc2e07af710246dd1a462c7623d947458ade42599e95d013c04",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "df47950838e1a35a50625e2e9fe4d1326676a5e922ca0a0ebb9ae2fc6c29dd0a",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1769,
+          "host_frame": 1990,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -621,14 +621,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -645,13 +645,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu2-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 1786,
+          "host_frame": 2007,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -671,14 +671,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -695,13 +695,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu2-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2057,
+          "host_frame": 2382,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -721,14 +721,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -745,13 +745,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu3-age003.png",
-          "screenshot_sha256": "4c5e2a4e46dbfea0bd9155929ec766734df68a2f27ca71b630af706c64367bdb",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "5a0b97499911847a8099d08dc7748574d78fc9f798ff0821667fc862f7609bc9",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2074,
+          "host_frame": 2399,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -771,14 +771,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -795,13 +795,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu3-age020.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2554,
+          "host_frame": 2879,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -821,14 +821,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -845,8 +845,8 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-00-menu3-age500.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         }
       ],
       "passed": true
@@ -858,10 +858,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
+        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-a5.json",
-      "first_complete_menu_frame": 607,
+      "first_complete_menu_frame": 600,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -869,7 +869,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 607,
+          "host_frame": 600,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -889,14 +889,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -913,13 +913,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu0-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 624,
+          "host_frame": 617,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -939,14 +939,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -963,13 +963,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu0-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1104,
+          "host_frame": 1097,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -989,14 +989,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1013,13 +1013,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu0-age500.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1481,
+          "host_frame": 1598,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1039,14 +1039,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1063,13 +1063,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu1-age003.png",
-          "screenshot_sha256": "7509b057085a038fc59a34639fcb513f4e729cf3bd18715ebe2b035ab0221a70",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "82852f9a32ec53b8668d5c63b2e78ac289593459673209f411a5f28f9a9319d1",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1498,
+          "host_frame": 1615,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1089,14 +1089,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1113,13 +1113,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu1-age020.png",
-          "screenshot_sha256": "2f9397b7e7124dc2e07af710246dd1a462c7623d947458ade42599e95d013c04",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "df47950838e1a35a50625e2e9fe4d1326676a5e922ca0a0ebb9ae2fc6c29dd0a",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1769,
+          "host_frame": 1990,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1139,14 +1139,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1163,13 +1163,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu2-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 1786,
+          "host_frame": 2007,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1189,14 +1189,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1213,13 +1213,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu2-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2057,
+          "host_frame": 2382,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1239,14 +1239,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1263,13 +1263,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu3-age003.png",
-          "screenshot_sha256": "4c5e2a4e46dbfea0bd9155929ec766734df68a2f27ca71b630af706c64367bdb",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "5a0b97499911847a8099d08dc7748574d78fc9f798ff0821667fc862f7609bc9",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2074,
+          "host_frame": 2399,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1289,14 +1289,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1313,13 +1313,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu3-age020.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2554,
+          "host_frame": 2879,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1339,14 +1339,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1363,8 +1363,8 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-a5-menu3-age500.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         }
       ],
       "passed": true
@@ -1376,10 +1376,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
+        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-5a.json",
-      "first_complete_menu_frame": 607,
+      "first_complete_menu_frame": 600,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -1387,7 +1387,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 607,
+          "host_frame": 600,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1407,14 +1407,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1431,13 +1431,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu0-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 624,
+          "host_frame": 617,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1457,14 +1457,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1481,13 +1481,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu0-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1104,
+          "host_frame": 1097,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1507,14 +1507,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1531,13 +1531,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu0-age500.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1481,
+          "host_frame": 1598,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1557,14 +1557,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1581,13 +1581,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu1-age003.png",
-          "screenshot_sha256": "7509b057085a038fc59a34639fcb513f4e729cf3bd18715ebe2b035ab0221a70",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "82852f9a32ec53b8668d5c63b2e78ac289593459673209f411a5f28f9a9319d1",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1498,
+          "host_frame": 1615,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1607,14 +1607,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1631,13 +1631,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu1-age020.png",
-          "screenshot_sha256": "2f9397b7e7124dc2e07af710246dd1a462c7623d947458ade42599e95d013c04",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "df47950838e1a35a50625e2e9fe4d1326676a5e922ca0a0ebb9ae2fc6c29dd0a",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1769,
+          "host_frame": 1990,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1657,14 +1657,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1681,13 +1681,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu2-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 1786,
+          "host_frame": 2007,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1707,14 +1707,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1731,13 +1731,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu2-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2057,
+          "host_frame": 2382,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1757,14 +1757,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1781,13 +1781,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu3-age003.png",
-          "screenshot_sha256": "4c5e2a4e46dbfea0bd9155929ec766734df68a2f27ca71b630af706c64367bdb",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "5a0b97499911847a8099d08dc7748574d78fc9f798ff0821667fc862f7609bc9",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2074,
+          "host_frame": 2399,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1807,14 +1807,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1831,13 +1831,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu3-age020.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2554,
+          "host_frame": 2879,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1857,14 +1857,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1881,8 +1881,8 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-5a-menu3-age500.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         }
       ],
       "passed": true
@@ -1894,10 +1894,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
+        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-ff.json",
-      "first_complete_menu_frame": 607,
+      "first_complete_menu_frame": 600,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -1905,7 +1905,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 607,
+          "host_frame": 600,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1925,14 +1925,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1949,13 +1949,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu0-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 624,
+          "host_frame": 617,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1975,14 +1975,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -1999,13 +1999,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu0-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1104,
+          "host_frame": 1097,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2025,14 +2025,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2049,13 +2049,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu0-age500.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1481,
+          "host_frame": 1598,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2075,14 +2075,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2099,13 +2099,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu1-age003.png",
-          "screenshot_sha256": "7509b057085a038fc59a34639fcb513f4e729cf3bd18715ebe2b035ab0221a70",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "82852f9a32ec53b8668d5c63b2e78ac289593459673209f411a5f28f9a9319d1",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1498,
+          "host_frame": 1615,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2125,14 +2125,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2149,13 +2149,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu1-age020.png",
-          "screenshot_sha256": "2f9397b7e7124dc2e07af710246dd1a462c7623d947458ade42599e95d013c04",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "df47950838e1a35a50625e2e9fe4d1326676a5e922ca0a0ebb9ae2fc6c29dd0a",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1769,
+          "host_frame": 1990,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2175,14 +2175,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2199,13 +2199,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu2-age003.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 1786,
+          "host_frame": 2007,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2225,14 +2225,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2249,13 +2249,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu2-age020.png",
-          "screenshot_sha256": "dea1baebbb62566709bf363e2357a253b9bec46891c5138e0462216a1f2b1b48",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "6e440f31d46590a6ca7e253d7f0de071a98298b702d5b4dd487e790a06558f22",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2057,
+          "host_frame": 2382,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2275,14 +2275,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2299,13 +2299,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu3-age003.png",
-          "screenshot_sha256": "4c5e2a4e46dbfea0bd9155929ec766734df68a2f27ca71b630af706c64367bdb",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "5a0b97499911847a8099d08dc7748574d78fc9f798ff0821667fc862f7609bc9",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2074,
+          "host_frame": 2399,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2325,14 +2325,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2349,13 +2349,13 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu3-age020.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         },
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2554,
+          "host_frame": 2879,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2375,14 +2375,14 @@
             "gractl": 0,
             "prior": 0,
             "vscroll": 0,
-            "hscroll": 0,
+            "hscroll": 12,
             "nmien": 128,
-            "vdslst": 9255,
+            "vdslst": 4947,
             "colpf": [
               14,
               30,
               132,
-              216
+              222
             ],
             "colbk": 0,
             "grafp": [
@@ -2399,8 +2399,8 @@
             "vertical": 11
           },
           "screenshot": "build/runtime-wall-trace/menu-raster/atr-ff-menu3-age500.png",
-          "screenshot_sha256": "4e392c6fda9b764d71673f18464c372aa902175732e864c4119703be0fc2e38f",
-          "masked_raster_sha256": "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476"
+          "screenshot_sha256": "313cd6517acf7723989cf49d2c8fc01d754d306bd4e9ba9c1e73ea55640a7894",
+          "masked_raster_sha256": "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e"
         }
       ],
       "passed": true

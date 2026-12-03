@@ -522,8 +522,8 @@
     {
       "kind": "space",
       "subtype": "elite",
-      "rows": 720,
-      "_": "The last Heavies: Bombers from the right, armoured bastion Raiders with tower escorts and a firing stop, assault Raiders with looping trident Interceptors, and held Bombers into the asteroid run.",
+      "rows": 960,
+      "_": "The last Heavies: Bombers from the right, armoured bastion Raiders with tower escorts and a firing stop, assault Raiders with looping trident Interceptors, held Bombers from the left, then a final Bomber wave from the right into the asteroid run.",
       "archetypes": [
         "raider",
         "wingman",
@@ -588,13 +588,21 @@
             "frames": 48
           },
           "afterCleared": true
+        },
+        {
+          "row": 560,
+          "archetype": "bomber",
+          "count": 3,
+          "spacing": 24,
+          "entry": 148,
+          "afterCleared": true
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 200,
+      "rows": 360,
       "_": "The late asteroid run: three score capsules, then the boss.",
       "hazards": {
         "debris": 1

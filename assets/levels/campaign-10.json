@@ -1,7 +1,7 @@
 {
   "_": [
     "M7 region 4, level 10 (feat/m7-region4, VS65-35; docs/plans/m7-content.md §4 and §8).",
-    "The Bastion region's approach. Sequence SPACE, SPACE, SPACE, capital (864 rows, offset weave), SPACE,",
+    "The Bastion region's approach. Sequence SPACE, SPACE, SPACE, capital (864 rows, offset weave), swarm, elite rearguard,",
     "asteroid, boss (the Void Citadel at tier 3). Three Lights at most per swarm (owner decision).",
     "Region 4 shapes, none flown in regions 1-3: the recall (a silent dive, then a firing climb that follows",
     "the ship back to the top), the fork (a slow firing descent that splits outward and exits crossing back),",
@@ -541,7 +541,7 @@
       "kind": "space",
       "subtype": "swarm",
       "rows": 720,
-      "_": "Post-capital swarm: a quiet trident scatter opens (the capital pickup is often still live), visor recalls from the left, a plain line sweeps from the far left and mantlet hairpins from the right into the asteroid run.",
+      "_": "Post-capital swarm: a quiet trident scatter opens (the capital pickup is often still live), visor recalls from the left, a plain line sweeps from the far left and mantlet hairpins from the right before the rearguard.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -598,8 +598,30 @@
     },
     {
       "kind": "space",
+      "subtype": "elite",
+      "rows": 160,
+      "_": "A Bomber guards the entrance to the asteroid run through the debris.",
+      "archetypes": ["bomber"],
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 1,
+          "spacing": 24,
+          "entry": 148,
+          "afterCleared": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
       "subtype": "asteroid",
-      "rows": 200,
+      "rows": 432,
       "_": "The late asteroid run: three score capsules, then the boss.",
       "hazards": {
         "debris": 1

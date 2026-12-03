@@ -1,7 +1,7 @@
 {
   "_": [
     "M7 region 3, level 7 (feat/m7-region3, VS65-32; docs/plans/m7-content.md §4 and §8).",
-    "The Spine region's approach. Owner sequence SPACE, SPACE, SPACE, capital (704 rows), SPACE, asteroid,",
+    "The Spine region's approach. Owner sequence SPACE, SPACE, SPACE, capital (704 rows), swarm, elite rearguard, asteroid,",
     "boss (the Siege Spine at tier 2). Three Lights at most per swarm (regions 1-2's measured cap).",
     "Region 3 shapes, none flown in regions 1-2: the stalk (a short tracking approach, a firing drop and a",
     "fan-out), the talon, the coil (down-out / up-back loops), the pincer, the stinger (a firing hover and a",
@@ -292,7 +292,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 928,
+      "rows": 544,
       "_": "Spine approach: thorn stalkers track the ship and fan out, rib pincers cross straight after them (back-to-back), plain glides from the left, barb coils from the right and a thorn rake.",
       "archetypes": [
         "wingman",
@@ -487,7 +487,7 @@
       "kind": "space",
       "subtype": "swarm",
       "rows": 456,
-      "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers into the asteroid run.",
+      "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers ahead of the Bomber.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -530,6 +530,28 @@
           "entry": 100,
           "path": "pincer",
           "mirror": true
+        }
+      ]
+    },
+    {
+      "kind": "space",
+      "subtype": "elite",
+      "rows": 192,
+      "_": "A Bomber holds the wake of the Spine capital through a debris field.",
+      "archetypes": ["bomber"],
+      "heavies": 2,
+      "hazards": {
+        "debris": 1,
+        "pickups": true
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "bomber",
+          "count": 1,
+          "spacing": 24,
+          "entry": 100,
+          "afterCleared": true
         }
       ]
     },

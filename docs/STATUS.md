@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-169 campaign enemies v2 T1: the region phase kit; the Lockbolt rewritten as kit data, gameplay identical, on the VS65-167 P3 candidate)
+Last update: 2026-12-03 (VS65-174 campaign enemies v2 T2: one region run per level, on integ/vs65-enemies-r1 - the VS65-169 kit, length pass A and the gauntlet)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,32 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Campaign enemies v2 T2: one region run per level (VS65-174) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-174-per-level-runs` on `integ/vs65-enemies-r1` (`62be9a9`:
+VS65-169's kit, VS65-170's length pass A, VS65-172's gauntlet). Owner
+decision of 2026-12-03: per-level runs with the phase kit. As built:
+[overlays v2 §15](plans/overlays-v2.md#15-t2-as-built-vs65-174--one-region-run-per-level).
+- **Twelve 11-sector runs, one per level**: L1-L4 at 752-795 (the old
+  per-region slots), L5-L12 at 836-923, after the menu code's reservation.
+  Header format 3 names the level. Each region's loader (art-run tail, 134 of
+  152 B) picks its level's run by the level image's id from a three-row table
+  (first sector, fold) and checks the header's level. Nothing resident; boot
+  97 + 110 = 207 sectors; +88 disk sectors (free tail 924-1040).
+- **Content**: a type library (`assets/regions/types/`) and one bindings list
+  (`assets/regions/bindings.json`); a level's run carries the types its
+  bindings name. L1-L3: the Lockbolt, one binding each, 1,076 of 1,405 B
+  (329 free); L4-L12: empty runs. The kit's binding has no level byte now.
+- **Gameplay identical**: 27/27 Lockbolt waves RAM-identical every frame
+  against the base's region 1 run on the 6502; 36/36 campaign-win routes with
+  frame counts and peaks identical to the base (worst 32,325, 0 misses); the
+  nine L1-L3 routes game-state-identical every frame. Spread 31,549,
+  capital-960 31,873. Cold boot 1,372 / 1,363, START GAME 1,838 / 1,829 (=
+  base); every level's START GAME load time unchanged.
+**NEXT TASK:** owner smoke (L1-L3 should play exactly as before; L4-L12 as
+v0.5.1); then the type tasks (T5 Scuttle on) or T4 (hit hook), by owner
+decision.
 
 ### Campaign enemies v2 T1: the region phase kit (VS65-169) — OWNER-SMOKE CANDIDATE
 
@@ -49,8 +75,8 @@ the plan is `docs/plans/campaign-enemies-v2.md` on
   703, exit 475 (VS65-167 415 / 508 / 573 / 410); on the routes it costs
   30-114 cycles of fence margin on Lockbolt frames (worst live margin 6,378),
   none elsewhere. Spread 31,549, capital-960 31,873 (= VS65-167).
-**NEXT TASK:** owner smoke (the Lockbolt should play exactly as VS65-167's);
-then T2 (per-level runs) or T3 (length pass A), by owner decision.
+**NEXT TASK:** superseded by VS65-174 (above): T2 per-level runs on the
+integration branch with T3 (length pass A).
 
 ### Overlays v2 P3: Lockbolt, region 1's first region enemy (VS65-167) — OWNER-SMOKE CANDIDATE
 

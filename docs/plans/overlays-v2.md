@@ -975,3 +975,115 @@ binding → 1,171 B (+5).
 - `tests/region-kit.test.mjs`'s 6502-vs-model comparison is the template for
   every new type: fly each binding on every difficulty, token free and
   starved, and compare frame for frame.
+
+## 15. T2 as built (VS65-174) — one region run per level
+
+Owner decision of 2026-12-03 ([campaign enemies v2](campaign-enemies-v2.md)
+§2.3, §5 task T2): **one run per level** with the §14 phase kit, so a region
+type can come back on any later level (a per-region run is full with one
+region's own reveals). The Lockbolt stays on L1-L3 with identical gameplay;
+L4-L12 get empty runs. An **OWNER-SMOKE CANDIDATE**. MEASURED on the normal
+build unless marked.
+
+### 15.1 Disk and loader
+
+- **Twelve 11-sector runs**, each the whole window `$0C00-$117F` and read
+  whole at every START GAME (load time does not depend on content). Levels
+  1-4 take the four slots the per-region runs had (**752-795**), levels 5-12
+  follow the menu code's reservation (796-835) in the free tail
+  (**836-923**). The disk identity names the new reservation
+  (`regionRunCount` 12, `regionRunLowCount` 4, `regionRunHighBaseSector`
+  836), so its layout id and the guard's identity block change.
+- **Header format 3**: byte 3 is the run's **level** (1-12; it was the
+  region). The identity query (function 0) answers the level.
+- **Loader** (`src/hybrid/summary-region.s`, still one link per region in its
+  art run's 152-B tail): a three-row table - first sector and expected fold
+  of the region's three level runs - indexed by the level image's id
+  (`$A603`, read and checked before the loader runs). After the read it
+  checks the fold of that row, the 3-byte marker (`RG`, format) and the
+  header's level byte against the level id. An id outside the region's three
+  (a debug image) reads nothing and plays as with the run absent. The
+  stale-run and undo-list rules (§10, §12) are unchanged: the arm byte is
+  cleared and the undo list replayed first, so level 3's hooks never reach
+  level 4.
+- **Nothing resident changes** (0 B): no reader directory entry, no resident
+  table; boot stays 97 + 110 sectors.
+
+### 15.2 Content: a type library and one bindings list
+
+- `assets/regions/types/<name>.json`: one type a file (the §14.1 type:
+  look, telegraph rows, HP, score, count, spacing, entry offset, phase
+  script). The Lockbolt is `types/lockbolt.json` (§14.2's script, unchanged).
+- `assets/regions/bindings.json`: every binding of the campaign, with its
+  level. A level's run carries the types its bindings name, in order of first
+  binding (look key `$C0 | n`), and those bindings; a level with no binding
+  gets the empty run (identity only, never executed).
+- `assets/regions/region-1.json` is gone; `assets/regions/kit-probe.json` (test only)
+  is a level 2 file with its own types and bindings.
+- **The kit's binding loses its level byte** (4 B a binding, was 5): a run is
+  one level's, and the loader admits it only under that level's image. The
+  wave arm's search is one binding long on L1-L3 (was three).
+- `scripts/region-content.mjs` (`loadLevelContent`) resolves and validates a
+  level's content; the build refuses a binding of another level in a run.
+
+### 15.3 Bytes, sectors, load time (MEASURED)
+
+| Measure | Base (`62be9a9`, per region) | Per level (VS65-174) |
+| --- | ---: | ---: |
+| Runs on the disk | 4 x 11 = 44 sectors (752-795) | 12 x 11 = **132** (752-795, 836-923): **+88** |
+| Free disk sectors (scan of the ATR) | 273 | **185** (free tail now 924-1040, 117) |
+| Boot (initial + extension) | 97 + 110 | 97 + 110 (unchanged) |
+| Resident bytes | — | **0** |
+| Loader in each art run's tail (of 152 B) | 93 | **134** (+41; 18 free) |
+| L1-L3 run payload (of 1,405 B) | 1,098 (one run, 3 bindings) | **1,076** each (329 free): kit data 59 B (binding 4 B) |
+| L4-L12 run payload | 18 (empty) | 18 (empty; 1,387 free) |
+| Sectors read per START GAME | 11 | 11 |
+| START GAME to gameplay, every level, cold boot (SIO patch off, BASIC off / on) | f1,838 / f1,829 | **f1,838 / f1,829 on all 12 levels: 0 frames** |
+
+The ATR differs from the base only in the guard sums and identity block in
+the boot (sectors 16, 97, 192-193), the summary module's art sums (597), the
+identity sector (598), the four art runs' tails (605-606, 612-613, 619-620,
+626-627) and the runs (752-795, 836-923). Atari800's drive model has no seek
+time, so a run at 913 loads exactly as one at 752. On a mechanical drive the
+head travels further for L5-L12 (ESTIMATE: a few frames); SIO2SD, the
+owner's hardware path, has no seek.
+
+### 15.4 Equivalence and gates (MEASURED)
+
+- **Lockstep on the 6502** (base `62be9a9`'s region 1 run, three bindings,
+  against each of the L1-L3 level runs, each in its own harness machine on
+  the same resident image): **27/27 claimed waves RAM-identical after every
+  frame** (3 levels x 3 difficulties x token free / starved / late; only the
+  run window and the stack page excluded), and wave indices 0-11 armed on
+  each level under both runs: **36/36 identical** (the bound wave claimed,
+  the rest stock).
+- **36 natural campaign-win routes** against the base re-run by this task:
+  **36/36 reach their summaries** (L12 `campaign-complete`), **0 misses, 0
+  overruns**, frame counts and peak wall cycles **identical in all 36**
+  (worst **32,325**, L10 ROOKIE). The nine L1-L3 routes are
+  **game-state-identical every frame** (420 trace columns, all but the timing
+  ones); Lockbolt-live frames and their worst (29,626) unchanged.
+- **Quick check**: capital Spread NORMAL **31,549**, capital-960 **31,873**
+  (= base), 0 misses.
+- **Cycles**: the kit tick is unchanged (harness worst enter 709, warn 621,
+  fire 703, exit 475); the wave arm is 14-74 cycles cheaper on L1-L3 (one
+  binding to search instead of three).
+- **Boot / START GAME** (SIO patch off, BASIC off / on, plain and god):
+  interactive menu f1,372 / f1,363, gameplay f1,838 / f1,829, 319 reads, 0
+  retries - identical to the base.
+- **Every level from a cold boot** (each `--campaign-start=N` variant, SIO
+  patch off): each level's START GAME reaches gameplay at f1,838 /
+  f1,829 with 319 reads and 0 retries, as on the base; the highest sector
+  read shows L5-L12 reading their own runs (846 ... 923).
+- **Harness, one session**: a cold START GAME then L2-L12 in order through
+  the continue path - each START GAME reads only its own run, arms it, the
+  Lockbolt's hooks on L1-L3, none from L4 (`tests/region-run.test.mjs`).
+
+### 15.5 What the type tasks inherit
+
+- A new type is `types/<name>.json` plus its bindings in `bindings.json`; a
+  recurring type is just another binding on a later level (its data, ~52-68
+  B plus 4 B per binding, lands in that level's run only).
+- Each level's run has its own room: L1-L3 1,076 of 1,405 B (329 free) with
+  the Lockbolt; L4-L12 1,387 free before the kit's fixed ~1,000 B.
+- The loader has 18 B left in each art-run tail (134 of 152 B).

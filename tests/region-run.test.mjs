@@ -257,6 +257,30 @@ test("START GAME on every level reads its own run between L2 and L2_INIT and arm
   }
 });
 
+test("one session: a cold START GAME, then every level in campaign order through the continue path", () => {
+  // VS65-174: each START GAME reads only its own level's run, arms it, and
+  // leaves the hooks as that run wants them - the Lockbolt's on levels 1-3,
+  // none from level 4 on (the loader's undo replay clears level 3's).
+  let memory = coldMemory();
+  for (let level = 1; level <= 12; level += 1) {
+    if (level > 1) {
+      memory[campaign.get("_campaign_next")] = level;
+      memory[LEVEL_BUFFER] = 0;
+    }
+    const run = startGame(memory);
+    assert.equal(run.end, "start_gameplay", `level ${level}`);
+    memory = run.memory;
+    assert.equal(memory[LEVEL_BUFFER + 3], level, `level ${level}'s image`);
+    const own = run.drive.readSectors.filter((sector) => runSectors.has(sector));
+    assert.deepEqual(own, sectorsOf(runOf(level)), `level ${level}: its own run, whole, once`);
+    assert.equal(memory[ARM], ARMED, `level ${level}: armed`);
+    assert.deepEqual(ask(memory), { carry: false, a: level }, `level ${level}: the run answers its level`);
+    const kit = KIT_LEVELS.includes(level);
+    assert.equal(memory[label("main", "region_hook_count")], kit ? 9 : 0, `level ${level}: hooks`);
+    assert.equal(siteState(memory), kit ? "hooked" : "stock", `level ${level}: sites`);
+  }
+});
+
 // VS65-166 (overlays v2 P2): a run that declares hooks - the test-only probe
 // (level 1's header), served under level 1's sectors with the loader told its
 // fold - is asked to

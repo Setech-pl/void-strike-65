@@ -224,6 +224,8 @@ export const ELITE_LIGHT_CEILING = 1;
 export const LIGHT_TRACE_SLOTS = 4;
 
 export function lightCoverage(rows, sectors) {
+  const sectorFor = typeof sectors === "function" ? sectors :
+    (row) => sectors[row.director_sector] ?? { subtype: null, variantA: false };
   const c = {
     L1: { subject: 0, frames: 0 }, L2: { subject: 0, frames: 0 },
     L3: { subject: 0, violations: 0 }, L4: { subject: 0, violations: 0 },
@@ -246,7 +248,7 @@ export function lightCoverage(rows, sectors) {
       if (interceptor) c.L1.frames += 1;
       if (live >= 2) c.L2.frames += 1;
     }
-    const sector = sectors[row.director_sector] ?? { subtype: null, variantA: false };
+    const sector = sectorFor(row);
     if (sector.subtype === "swarm") {
       c.L3.subject += 1;
       if (row.enemy_state !== 0) c.L3.violations += 1;
@@ -440,6 +442,7 @@ export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, bl
     for (const writer of list) {
       const reader = writer.pc >= readerAddress && writer.pc < readerEnd;
       const fieldState = (field === null ? [] : [field].flat()).some((code) =>
+        (code.bossOwner === undefined || writer.boss_owner === code.bossOwner) &&
         writer.pc >= code.codeStart && writer.pc < code.codeEnd &&
         writer.first_address >= code.stateStart && writer.last_address < code.stateEnd &&
         (writer.min_address ?? writer.first_address) >= code.stateStart &&
@@ -472,10 +475,11 @@ export function slotFWriteClause(watches, { labels, readerAddress, readerEnd, bl
       if (kind === "the dock's state") dockWrites += writer.count;
       if (kind === "dock block read") dockReadBytes += writer.count;
     }
+    const expectedReads = watch.slotFExpectedBytes ?? blockBytes;
     if (watch.bossEntry) {
-      if (readerWrites < blockBytes) {
+      if (readerWrites < expectedReads) {
         violations.push({ session: watch.session, message: `the boss entry wrote ${readerWrites} B of the region ` +
-          `block into slot F (expected >= ${blockBytes})` });
+          `block into slot F (expected >= ${expectedReads})` });
       }
       subject += readerWrites > 0 ? 1 : 0;
     }

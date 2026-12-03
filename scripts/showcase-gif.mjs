@@ -29,8 +29,10 @@ export const GIF_PATH = "docs/media/showcase/void-strike-65-level-1.gif";
 
 export const GIF_SCENE = Object.freeze({
   session: "weapon-pickup-spread-0-hunt-fire4",
-  spreadLead: 87,
-  broadsideTail: 126,
+  // The campaign corridor starts later. Preserve the published 14-second
+  // scene with a second before collection and 40 frames of the first salvo.
+  spreadLead: 50,
+  broadsideTail: 40,
   maxFrames: 750,
   captureLimit: 1600,
   // One PAL frame is 1/50 s: two GIF centiseconds.

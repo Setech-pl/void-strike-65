@@ -53,14 +53,24 @@ test("stage 2 blanks the display before its first SIO read", () => {
     /\n\s*inx\n\s*bne boot_splash_copy_page\n\s*rts\s*$/);
 });
 
-test("the stage-2 CRC bit loop is guarded against a page crossing", () => {
-  const crc = routine("boot_stage2_crc16", "boot_stage2_error");
-  assert.match(crc, /bcc :\+\s*\.assert >\* = >:\+, error/);
-  assert.match(crc, /bne @bit\n\s*\.assert >\* = >@bit, error/);
+test("the two CRC-16/CCITT nibble tables are carried in the stage-2 overlay", () => {
+  const boot = fs.readFileSync(path.join(root, "dist", "void-strike-65-boot.bin"));
+  const tableOffset = (label) => labels.get(label) - manifest.loadAddress;
+  const word = (nibble) => {
+    let crc = nibble << 12;
+    for (let bit = 0; bit < 4; bit += 1) {
+      crc = ((crc << 1) ^ ((crc & 0x8000) !== 0 ? 0x1021 : 0)) & 0xffff;
+    }
+    return crc;
+  };
+  for (let nibble = 0; nibble < 16; nibble += 1) {
+    assert.equal(boot[tableOffset("stage2_crc_table_lo") + nibble], word(nibble) & 0xff);
+    assert.equal(boot[tableOffset("stage2_crc_table_hi") + nibble], word(nibble) >> 8);
+  }
 });
 
 test("the blanking costs 9 bytes of the initial block and no sector", () => {
-  assert.equal(labels.get("__BOOT_STAGE2_SIZE__"), 1446);
+  assert.equal(labels.get("__BOOT_STAGE2_SIZE__"), 1523);
   const content = manifest.transportCapacity.initialBootContentBytes;
   // RE-POINTED 2026-10-06: plasma FX B1.2 (docs/plans/plasma-fx.md §12): the break-up is main's again, its renderer one stage list with no per-fragment codes and no growth hold, so the initial block content is 13,618 B, 3 B under main's 13,621; the blanking's own 9 B are unchanged.
   const PLASMA_FX_BYTES = -3;

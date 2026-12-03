@@ -278,7 +278,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1F98-$1FFF` | 104 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
 | `$2000-$5041` | 12,354 B | transient | initial boot block image, 97 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
 | `$2000-$316F` | 4,464 B | segment | `CODE` — main: resident code | `resident` | build/void-strike-65.map |
-| `$21C1-$2766` | 1,446 B | segment | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it | `boot` | build/void-strike-65.map |
+| `$21C1-$27B3` | 1,523 B | segment | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it | `boot` | build/void-strike-65.map |
 | `$3170-$3E0F` | 3,232 B | segment | `RODATA` — main: resident read-only data (its tail is boot-only, see reuse) | `resident` | build/void-strike-65.map |
 | `$3643-$3DB9` | 1,911 B | transient | packed loader bitmap (in `RODATA`) | `boot` | build/void-strike-65.lbl |
 | `$3643-$3978` | 822 B | segment | `LIGHT_KERNEL` — Light composite in MAIN; carries the capital vector table | `resident` | build/light-kernel.map |
@@ -625,7 +625,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | --- | --- | --- |
 | `$2000-$37FF` | `boot` | initial boot block image, 97 sectors (code, data and packed sources) |
 | `$2000-$316F` | `resident` | `CODE` — main: resident code |
-| `$21C1-$2766` | `boot` | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it |
+| `$21C1-$27B3` | `boot` | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it |
 | `$3170-$37FF` | `resident` | `RODATA` — main: resident read-only data (its tail is boot-only, see reuse) |
 | `$3643-$37FF` | `boot` | packed loader bitmap (in `RODATA`) |
 | `$3643-$37FF` | `resident` | `LIGHT_KERNEL` — Light composite in MAIN; carries the capital vector table |
@@ -1272,30 +1272,32 @@ By topic: frontend and HUD 60%, music and audio 29%, starfield 9%, capital ship 
 
 By topic: frontend and HUD 25%, player, input and weapons 18%, unclassified 11%, debris and effects 11%, Heavy, Raider and Interceptor 10%, music and audio 8%, boot, loader and transport 6%, capital ship 6%, display, PMG and raster 2%, starfield 2%, Director, sectors and waves 2%, padding and slack 0%, pickups and boosters 0%.
 
-#### `BOOT_STAGE2` `$21C1-$2766`, 1,446 B (build/void-strike-65.map)
+#### `BOOT_STAGE2` `$21C1-$27B3`, 1,523 B (build/void-strike-65.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `boot_stage2_validate_manifest` | `$237B` | 270 B | 18.7% | boot, loader and transport |
-| `boot_stage2_validate_record` | `$2489` | 245 B | 16.9% | boot, loader and transport |
-| `boot_chunk_manifest` | `$26A9` | 190 B | 13.1% | boot, loader and transport |
-| `stage2_read_sector` | `$225E` | 89 B | 6.2% | boot, loader and transport |
-| `l1_stage2_hold_validate_start` | `$257E` | 74 B | 5.1% | boot, loader and transport |
-| `boot_stage2_crc16` | `$2640` | 73 B | 5.0% | boot, loader and transport |
-| `copy_boot_stream_backward` | `$21C1` | 66 B | 4.6% | boot, loader and transport |
-| `stage2_load_chunk` | `$2223` | 59 B | 4.1% | boot, loader and transport |
-| `stage2_validate_record_broad` | `$25F4` | 54 B | 3.7% | capital ship |
-| `stage2_validate_record_extension` | `$25C8` | 41 B | 2.8% | boot, loader and transport |
-| `l1_stage2_hold_copy_start` | `$22B7` | 40 B | 2.8% | boot, loader and transport |
-| `stage2_publish_raw` | `$232C` | 32 B | 2.2% | boot, loader and transport |
-| `stage2_publish_normal` | `$22DF` | 29 B | 2.0% | boot, loader and transport |
-| `stage2_chunk_published` | `$234C` | 29 B | 2.0% | boot, loader and transport |
-| (after layout_d_expected_end_path_end) | `$2310` | 28 B | 1.9% | unclassified |
-| `stage2_validate_record_staging` | `$262A` | 22 B | 1.5% | boot, loader and transport |
-| `layout_d_expected_end_path` | `$22FC` | 20 B | 1.4% | unclassified |
+| `boot_stage2_validate_manifest` | `$237B` | 270 B | 17.7% | boot, loader and transport |
+| `boot_stage2_validate_record` | `$2489` | 245 B | 16.1% | boot, loader and transport |
+| `boot_chunk_manifest` | `$26F6` | 190 B | 12.5% | boot, loader and transport |
+| `boot_stage2_crc16` | `$2640` | 118 B | 7.7% | boot, loader and transport |
+| `stage2_read_sector` | `$225E` | 89 B | 5.8% | boot, loader and transport |
+| `l1_stage2_hold_validate_start` | `$257E` | 74 B | 4.9% | boot, loader and transport |
+| `copy_boot_stream_backward` | `$21C1` | 66 B | 4.3% | boot, loader and transport |
+| `stage2_load_chunk` | `$2223` | 59 B | 3.9% | boot, loader and transport |
+| `stage2_validate_record_broad` | `$25F4` | 54 B | 3.5% | capital ship |
+| `stage2_validate_record_extension` | `$25C8` | 41 B | 2.7% | boot, loader and transport |
+| `l1_stage2_hold_copy_start` | `$22B7` | 40 B | 2.6% | boot, loader and transport |
+| `stage2_publish_raw` | `$232C` | 32 B | 2.1% | boot, loader and transport |
+| `stage2_publish_normal` | `$22DF` | 29 B | 1.9% | boot, loader and transport |
+| `stage2_chunk_published` | `$234C` | 29 B | 1.9% | boot, loader and transport |
+| (after layout_d_expected_end_path_end) | `$2310` | 28 B | 1.8% | unclassified |
+| `stage2_validate_record_staging` | `$262A` | 22 B | 1.4% | boot, loader and transport |
+| `layout_d_expected_end_path` | `$22FC` | 20 B | 1.3% | unclassified |
 | `boot_stage2_atr_entry` | `$2203` | 18 B | 1.2% | boot, loader and transport |
-| `boot_stage2_error` | `$2689` | 17 B | 1.2% | boot, loader and transport |
-| 20 smaller items | — | 50 B | 3.5% | — |
+| `boot_stage2_error` | `$26D6` | 17 B | 1.1% | boot, loader and transport |
+| `stage2_crc_table_lo` | `$26B6` | 16 B | 1.1% | boot, loader and transport |
+| `stage2_crc_table_hi` | `$26C6` | 16 B | 1.1% | boot, loader and transport |
+| 20 smaller items | — | 50 B | 3.3% | — |
 
 By topic: boot, loader and transport 93%, capital ship 4%, unclassified 3%.
 
@@ -1472,7 +1474,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `MENU_CODE` | 1,490 B | placement name | — | frontend and HUD (60%) | not judged |
 | `CODE` | 4,464 B | placement name | — | frontend and HUD (25%) | not judged |
-| `BOOT_STAGE2` | 1,446 B | boot, loader and transport | 93% | boot, loader and transport (93%) | fits |
+| `BOOT_STAGE2` | 1,523 B | boot, loader and transport | 93% | boot, loader and transport (93%) | fits |
 | `RODATA` | 3,232 B | placement name | — | Light enemies (59%) | not judged |
 | `STARFIELD` | 1,418 B | starfield | 29% | starfield (29%) | **misleading name** |
 | `BROADSIDE` | 6,655 B | capital ship | 52% | capital ship (52%) | fits |

@@ -14,12 +14,12 @@ const trace = JSON.parse(fs.readFileSync(path.join(rootDirectory, "docs/runtime-
 const pending = build.runtimeEvidence.staleFiles.includes("void-strike-65.atr");
 
 // The owner-accepted menu image with the star cells masked (owner decision
-// 2026-10-01, trace-clause-repairs Q4): the twinkling star sky has no single
+// v0.5.0 menu, using the existing Q4 star mask: the twinkling sky has no single
 // raster, so the pin covers everything but the sixteen star cells, which the
 // audit checks exactly against the generated sky instead. The raw screenshot
 // hashes stay in the evidence as data.
 const canonicalMaskedRaster =
-  "cfc72f31b6a9b148ce7f8944b323e39e118e916347554dab9d8a48f61441f476";
+  "e8e0e778124684e0c6f16cdba3630850edf6c20a865aa961196ba6098cdc293e";
 
 function sha256(filePath) {
   return crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");

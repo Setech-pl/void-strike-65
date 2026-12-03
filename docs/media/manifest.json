@@ -5,11 +5,11 @@
     "atr": {
       "path": "dist/void-strike-65.atr",
       "bytes": 133136,
-      "sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5"
+      "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
     },
     "wallTrace": {
       "path": "docs/runtime-wall-trace.json",
-      "sha256": "56cbe1c90ce4b8e850573486e90b6ff49d2f0cc9b8b656c7d059cd3d85154f87"
+      "sha256": "5b60d41eda46bbde8b67be47b2bd76bb92a10716deb53ca537901122dadb5fb4"
     },
     "note": "Gameplay images are unenhanced 320x240 crops of Atari800's packed-release framebuffer. The eight-pixel emulator side borders are the only pixels removed."
   },
@@ -17,15 +17,15 @@
     {
       "path": "docs/media/gameplay/01-title-loader.png",
       "description": "Loader title and capital-ship art",
-      "source": "build/runtime-wall-trace/boot-smoke/atr-a5-frame1105.png",
+      "source": "build/runtime-wall-trace/boot-smoke/atr-a5-frame1032.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 1105,
+      "frame": 1032,
       "width": 320,
       "height": 240,
-      "source_sha256": "76681a9664f089c26516f4d3aff3a09977d9ad78902238eb41b1d0b8b9039e15",
-      "sha256": "b4d4ba66326020663af3478e8185f5329b3fa507e48c2c18aef73368fe58d89a",
-      "bytes": 2710
+      "source_sha256": "aca502f503c7873bf80016ca19e717c09012ea95b4cdad23cc1fde0d3593ec81",
+      "sha256": "0145c9c92802a265116348ba7a5fb983384b176d9a6afb5adb17fa793727b9a4",
+      "bytes": 2568
     },
     {
       "path": "docs/media/gameplay/02-standard-combat.png",
@@ -36,9 +36,9 @@
       "frame": 25,
       "width": 320,
       "height": 240,
-      "source_sha256": "2fc0de4bd2c4a1e8439d87bbbcb3def60badb2abc20ab109d1f7eedd30dbf1da",
-      "sha256": "cfb22dfc2f1e070ba7855a7c10164826d4ce77302495a1d4019afd02a7794716",
-      "bytes": 888
+      "source_sha256": "895d3ee45946eb84ecb827db30d764450080cb2998a59907f12630d76371698c",
+      "sha256": "34dfb725120527dedaed1b7a72b0deaa5a6553bbf07d70528a741b41c97755cc",
+      "bytes": 911
     },
     {
       "path": "docs/media/gameplay/03-heavy-breakup.png",
@@ -49,9 +49,9 @@
       "frame": 40,
       "width": 320,
       "height": 240,
-      "source_sha256": "6a882365b7a60bee660946faaa560a2ed67bab1b5e2df815e3dad835ac64b1ef",
-      "sha256": "5e5286047e5663b0c483ee8804f4435ea32b63761e520c8a4659c6d8da0ce129",
-      "bytes": 1044
+      "source_sha256": "f9e2a0bcc1322d17a06c8e746580119342399e421daf5b28e8c28b29384ac932",
+      "sha256": "2bd794b6de27cc9cd8ab875c60625fcc640df13fdf67be78465cc702802f9e89",
+      "bytes": 1048
     },
     {
       "path": "docs/media/gameplay/04-debris-breakup.png",
@@ -62,35 +62,35 @@
       "frame": 1088,
       "width": 320,
       "height": 240,
-      "source_sha256": "a9d36ac9f0a5e0d277b6218cc7ccdb682892d94f77dfbfba69ddfc54f02f03cf",
-      "sha256": "ff7c635dd6240f52bc27264a2046a90380bea65860a6065380b12c8c4f2a21b0",
-      "bytes": 1946
+      "source_sha256": "daa6b84f5349e899212145f7059f5a7b4108af4de8dfab93a497c3acde8146bd",
+      "sha256": "cba8c294689fffaeb995346773282357c08c5cfef2a03d8cc8a7d8bcd4ee7352",
+      "bytes": 2043
     },
     {
       "path": "docs/media/gameplay/05-rapid-fire-pickup.png",
-      "description": "Static 2x2 Rapid Fire capsule in active gameplay",
+      "description": "Gold Rapid Fire capsule in active gameplay",
       "source": "build/runtime-wall-trace/weapon-pickup-static-atari800.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
       "frame": 226,
       "width": 320,
       "height": 240,
-      "source_sha256": "74061af17b1f180fb3e1d55cf6582de3720a95b586e481aafa5a8482f486a0d4",
-      "sha256": "20024d83acd802b19573df70954fa875f9a767bef083229b69516c4c6ecbfb98",
-      "bytes": 1074
+      "source_sha256": "d28cf95fb2a3433b8af8691cd156a986d6e82cd9f848a594b61442f02aabc153",
+      "sha256": "bcaf8cb687d248b34088045c1f874ea9f658ad9820049c28918af463b5f42b90",
+      "bytes": 1095
     },
     {
       "path": "docs/media/gameplay/06-rapid-fire-active.png",
-      "description": "Full BOOST HUD label, energy cells, and yellow Rapid Fire projectiles",
+      "description": "Booster indicator, energy cells, and mint Rapid Fire projectiles",
       "source": "build/runtime-wall-trace/weapon-pickup-rapid-projectiles-atari800.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 244,
+      "frame": 302,
       "width": 320,
       "height": 240,
-      "source_sha256": "45a0ba28a2310fcf2d6affcbb8cd10fabf1e222266fe5d78b388581c87e9e094",
-      "sha256": "6a686ec60a09ef61d263699dd9fe990376f2a10722fafd40d1592e20853fd1e3",
-      "bytes": 962
+      "source_sha256": "2644624d8014772b338155fd84e10ecdd796342a2f40a5d7b81200a748a0b848",
+      "sha256": "2174714d5f0af2f6b142a7057fb167380dcbc8ea6e8f75dc0984059c54e2d40a",
+      "bytes": 973
     },
     {
       "path": "docs/media/gameplay/07-capital-broadside.png",
@@ -101,9 +101,9 @@
       "frame": 990,
       "width": 320,
       "height": 240,
-      "source_sha256": "5a705197dafed747916e93e8ca5f6d5803aaf0b2600657a082ec15e8b08f8d42",
-      "sha256": "7008445aecb4eec49edf2aae0cb6768d20797e3356119fed9ca049d2730a3d04",
-      "bytes": 1681
+      "source_sha256": "53312948cef4b0387f9f13fc1ec4aa6d6513178fae8421bf83dea01d658339a9",
+      "sha256": "1facaaff9581fe14aa10798b53e92e6dc1a1b45ec5e65aa1e96b83d63a46acd5",
+      "bytes": 1702
     },
     {
       "path": "docs/media/gameplay/08-capital-engines.png",
@@ -114,29 +114,29 @@
       "frame": 904,
       "width": 320,
       "height": 240,
-      "source_sha256": "7b05378e2dd77b5dd998deef98b380327e6d44ebcfd880f8fd8b6a0e5447e4d5",
-      "sha256": "310b35e041bc8383aab5f2ed12a9e702a7b2eefe99a285e53a769aa0240659ff",
-      "bytes": 1557
+      "source_sha256": "fa2c082eabcd2ef726ed9352857a618bfea4a108a6622f795c028118e8caeea1",
+      "sha256": "172e792c45797375d88e0e01b1d368e1b07d54cf93c61ec8fbff59aed5310e3e",
+      "bytes": 1507
     },
     {
       "path": "docs/media/gameplay/09-spread-shot-active.png",
-      "description": "Full BOOST HUD label, energy cells, and all-yellow three-projectile fan",
+      "description": "Spread Shot active, with the booster indicator and energy cells",
       "source": "build/runtime-wall-trace/weapon-pickup-spread-projectiles-atari800.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 2641,
+      "frame": 513,
       "width": 320,
       "height": 240,
-      "source_sha256": "34ffc8a8cdf1cedee8b8544fe3d9180ef10075c3fb7e4bfc8a62171ba3893f71",
-      "sha256": "7b1ae2d3152ec92ee8c408c87da66f96ec6b7850dcd745680558ad4a448081bb",
-      "bytes": 902
+      "source_sha256": "39649e0c53620e790fbf7ca0826b34f59ee3cefcacd2a047afa27ac03c58a048",
+      "sha256": "262ac54c646c6db03cf685773519256438c3ee035b1128090ee0520f76bee045",
+      "bytes": 929
     }
   ],
   "assetSheets": [
     {
       "path": "docs/media/assets/fighter-and-enemies.png",
-      "bytes": 4476,
-      "sha256": "42ac17d5f55a6c78b8903e1ad129ff2c0776f43ac58b8bb2d81a0f1c5ab49ff7",
+      "bytes": 4421,
+      "sha256": "e5ae5753cc0ea100e608adbb0f60ac4987dae37fe5d684bbed669c4096fa37d5",
       "width": 960,
       "height": 400,
       "sources": [
@@ -146,8 +146,8 @@
     },
     {
       "path": "docs/media/assets/weapons-and-effects.png",
-      "bytes": 6984,
-      "sha256": "c11de6f6ed532acd3385846badf63e09471bb808fa7e266984f8b7a32495c9ef",
+      "bytes": 6966,
+      "sha256": "4f8ce70bc05fb9071698490fa873b70c855963edd462f34567203747bf614321",
       "width": 960,
       "height": 520,
       "sources": [
@@ -158,8 +158,8 @@
     },
     {
       "path": "docs/media/assets/debris-and-pickups.png",
-      "bytes": 5774,
-      "sha256": "72494d7ea0d0b584b2d8a0d8b42fc7fb15b8bc5c756f9b37dbfabdd5329fef99",
+      "bytes": 5777,
+      "sha256": "985f35d2c012d380766c9fb198231de547b140fed9f6c89512a29629d6a1eb80",
       "width": 960,
       "height": 560,
       "sources": [
@@ -169,8 +169,8 @@
     },
     {
       "path": "docs/media/assets/capital-ship-modules.png",
-      "bytes": 11096,
-      "sha256": "97eb3e692c92c142175e337be4ebe212c897dce3b6105d5f17832e0bab764297",
+      "bytes": 11107,
+      "sha256": "be3f47f2e8e6989a122f3a102abab9860d4ae95a455c8c715be628495b4ad505",
       "width": 960,
       "height": 680,
       "sources": [
@@ -206,27 +206,27 @@
       "path": "docs/media/showcase/void-strike-65-level-1.gif",
       "description": "Level 1 from the ATR: a Bomber and an Interceptor, the Spread Shot capsule and its three-shot fan with the single follow-up, then the capital corridor and the first BROADSIDE",
       "source_medium": "ATR",
-      "atr_sha256": "9d120d0d0a58c5be16c2bb025d7deb61baa9ef6ba7b26541bf0f6351ef2bdfd5",
+      "atr_sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b",
       "emulator": "Atari800 7.1.2 PAL XL",
       "replay": "weapon-pickup-spread-0-hunt-fire4",
       "generatedBy": "scripts/showcase-gif.mjs",
       "gameplay_frames": [
-        372,
-        894
+        409,
+        1108
       ],
       "landmarks": {
         "spread_collected": 459,
-        "first_broadside": 769
+        "first_broadside": 1069
       },
-      "source_frames": 523,
-      "gif_frames": 523,
-      "seconds": 10.46,
+      "source_frames": 700,
+      "gif_frames": 700,
+      "seconds": 14,
       "frame_delay_centiseconds": 2,
-      "colours": 14,
+      "colours": 12,
       "width": 320,
       "height": 240,
-      "bytes": 275830,
-      "sha256": "c3fb9fc107a45dfb165f8f80399d28640a6c4c6befe6aaf7f401276c9e9b612d"
+      "bytes": 352683,
+      "sha256": "c31bbeda2e737b5ccf942187a1a4ffcc1efb68dcab84d37737b9f6acf78f0379"
     }
   ],
   "charts": [

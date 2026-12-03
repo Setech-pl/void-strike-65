@@ -8,12 +8,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const report = JSON.parse(fs.readFileSync(
   path.join(root, "docs", "runtime-wall-trace.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "build", "manifest.json"), "utf8"));
+const bootDeadline = JSON.parse(fs.readFileSync(
+  path.join(root, "docs", "boot-deadline-baseline.json"), "utf8"));
 // 12d35c1 / §BR: historical evidence remains testable, but pending normal builds
 // must not copy its measured values into the current manifest.
 const pendingEvidence = manifest.runtimeEvidence.status === "normal-awaiting-trace";
-// Fixed observation budgets; exclude exactly the checked boss-read transaction
-// when the independently reported entry observer has a subject in this replay.
-// Accepted M3 timing moves hunt-fire6's entry beyond its 5000-frame window.
+// Fixed observation budgets; exclude each checked boss-read transaction.
 const integrityBudgets = new Map([
   ["memory-integrity-atr-2-evasive-fire4", 4000],
   ["memory-integrity-atr-2-hunt-fire5", 4900],
@@ -22,7 +22,7 @@ const integrityBudgets = new Map([
   ["memory-integrity-atr-0-hunt-fire5", 5100],
 ]);
 const integrityFramesFor = (id) => integrityBudgets.get(id) -
-  Number(report.coverage.boss_entry_hud.sessions.includes(id));
+  report.coverage.boss_entry_hud.sessions.filter((session) => session === id).length;
 const expectedIntegrityFrames = () => [...integrityBudgets.keys()]
   .reduce((sum, id) => sum + integrityFramesFor(id), 0);
 
@@ -127,26 +127,18 @@ test("real Atari800 ATR cold boots reach visible gameplay inside the boot horizo
   // The horizon must stay above the owner's 3,000-frame (60 s PAL) ceiling,
   // or a slow-but-legal boot is unobservable and the gate is nominal only.
   assert.equal(smoke.menu_snapshot_frame, 3050);
-  // RE-POINTED 2026-10-03 (M5a-S2): START GAME passes the level-summary
-  // screen (its 150-frame minimum and FIRE), so the gameplay proof moved to 3400.
-  assert.equal(smoke.gameplay_snapshot_frame, 3400);
+  // VS65-159 extended the gameplay proof to cover the campaign's START GAME
+  // reads and its summary delay, including the forced-restore smoke case.
+  assert.equal(smoke.gameplay_snapshot_frame, 3500);
   assert.ok(smoke.deadline.absolute_ceiling_frames < smoke.menu_snapshot_frame);
   assert.equal(smoke.frames_observed, smoke.gameplay_snapshot_frame);
   assert.equal(smoke.duration_seconds_pal, smoke.gameplay_snapshot_frame / 50);
   assert.equal(smoke.guest_instrumentation_bytes, 0);
   assert.equal(smoke.cold_ram_range, "$8000-$9FFF");
-  // Owner decision A (2026-09-20) added the BASIC-enabled half of the matrix:
-  // the ATR boot defect it fixed was invisible while every cold session ran
-  // `-nobasic`. The committed report predates it and still carries only the
-  // four `-nobasic` sessions, and docs/runtime-wall-trace.json cannot be
-  // regenerated today (see docs/diagnostics/runtime-wall-trace-report-
-  // regeneration-blocked.md), so assert the matrix per BASIC state instead of
-  // pinning a session count. Both shapes are checked exactly; neither is waved
-  // through.
   const bootMatrix = [["ATR", 0xa5], ["ATR", 0x5a]];
   const bootStates = [...new Set(smoke.sessions.map(({ basic_enabled }) =>
     basic_enabled === true))];
-  assert.deepEqual(bootStates, bootStates.length === 1 ? [false] : [false, true]);
+  assert.deepEqual(bootStates, [false, true]);
   for (const basicEnabled of bootStates) {
     assert.deepEqual(smoke.sessions
       .filter(({ basic_enabled }) => (basic_enabled === true) === basicEnabled)
@@ -210,6 +202,7 @@ test("real Atari800 ATR cold boots reach visible gameplay inside the boot horizo
       smoke.deadline.baseline[`${deadline.medium.toLowerCase()}_menu_frames`]);
     assert.equal(deadline.delta_frames, deadline.menu_frame - deadline.baseline_frames);
     assert.ok(deadline.menu_frame <= smoke.deadline.absolute_ceiling_frames);
+    assert.ok(deadline.frontend_poll_frame <= bootDeadline.frontend_poll_ceiling_frames);
     assert.ok(deadline.delta_frames <= smoke.deadline.delta_fail_frames);
     assert.equal(deadline.warned, deadline.delta_frames > smoke.deadline.delta_warn_frames);
     // The loader milestone now carries the same two numbers instead of being
@@ -411,16 +404,17 @@ test("PAL replays carry the Light archetypes: L1-L5 held, every subject non-empt
 // the row-switch clause's record. Every replay that reached the boss showed,
 // in every band frame, exactly its region's row switches (manifest
 // boss.regions[].rowSwitches), each landing on its row's first line with its
-// two colour stores done by the measured cycle. The default build's replays
-// meet region 1 (two switches); the region routes' sessions (run on their
-// review builds) hold the same clause for regions 2-4.
-test("PAL replays carry the row-palette switches: each boss session its region's, on the rows' first lines, in time", () => {
+// two colour stores done by the measured cycle. The campaign escort replay
+// checks consecutive installs on the release ATR.
+test("each installed boss uses its campaign region's row-palette switches on time", () => {
   const evidence = report.coverage.boss_row_switches;
   assert.ok(evidence, "the evidence has no coverage.boss_row_switches");
   assert.equal(evidence.landing_max_cycle_bound, 14);
   assert.ok(evidence.sessions.length > 0, "no replay reached the boss");
   const expected = manifest.boss.regions.map((region) => region.rowSwitches);
   for (const session of evidence.sessions) {
+    const level = manifest.campaign.levels.find(({ id }) => id === session.level);
+    assert.equal(session.region, level?.bossRun, `${session.session}: level ${session.level}`);
     assert.deepEqual(session.switches, expected[session.region - 1], `${session.session}: region ${session.region}`);
     assert.ok(session.frames > 0, `${session.session}: no band frame`);
     assert.ok(Number.isInteger(session.cut_frames), `${session.session}: no count of frames cut before the band's end`);
@@ -429,6 +423,8 @@ test("PAL replays carry the row-palette switches: each boss session its region's
   }
   assert.ok(evidence.sessions.some((session) => session.region === 1 && session.switches.length === 2),
     "no replay met region 1's two switches");
+  assert.deepEqual(evidence.sessions.filter(({ session }) => session === "campaign-escort-level-3")
+    .map(({ level }) => level), [1, 2]);
 });
 
 // RE-POINTED M5b-S4a-i (plan §5.13.7, class (a)): the layered engine has no
@@ -633,7 +629,9 @@ test("real Atari800 pickup trace retains one phased footprint through native A2 
     pickup.layer_fences_per_active_frame,
     pickup.maximum_stationary_active_frames,
     pickup.logical_step_scanlines,
-  ], [1, 1, 0, 2]);
+    pickup.boss_logical_step_scanlines,
+  ], [1, 1, 0, 2, 1]);
+  assert.ok(pickup.boss_motion_frames > 0);
   assert.ok(pickup.physical_address_changes_during_native_motion > 0);
   assert.ok(pickup.release_frames > 0);
   assert.equal(colour.colour_register, "COLPF2");
@@ -915,23 +913,20 @@ test("explosion colour flash passes its +64 PAL gate with exact GTIA traces", ()
   assert.equal(feature.budget_overrun_frames, 0);
   assert.deepEqual([feature.measured_wall_cycles, feature.measured_physical_headroom],
     [32_122, 3_446]);
-  // RE-POINTED 2026-10-06, plasma FX decision 3 / B1.1 item e
-  // (docs/plans/plasma-fx.md §11.3, §14): both flashes are 6 frames, stepped -
-  // yellow, red, a dark-blue fade, black. Was the enemy's 4-frame
-  // $1E $3C $1C $34 and the player's $1E $3C $1C $3C $38 $34.
+  // VS65-51 keeps the background black during the enemy explosion. The
+  // player death still follows the plasma FX profile.
   assert.deepEqual(report.coverage.fighter_colour_flash.enemy_fighter.colbk_values,
-    [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]);
+    [0, 0, 0, 0, 0, 0]);
   assert.deepEqual(report.coverage.fighter_colour_flash.enemy_fighter.timer_values,
     [24, 23, 22, 21, 20, 19]);
   assert.deepEqual(report.coverage.fighter_colour_flash.player_death.colbk_values,
     [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]);
-  // RE-PINNED 2026-10-01 (recorded failures review, A23): both Raiders are $44
-  // on P1 and P2, and P3 carries the gold capsule $1C as well as $28. It was
-  // colpm1 [$44,$84], colpm2 [$46], colpm3 [$28].
+  // The shipped campaign opens with the fighter colours and animation
+  // phases observed on P1/P2 below. P3 still carries the capsule and plume.
   assert.deepEqual(report.coverage.fighter_colour_flash.colpm_values, {
     colpm0: [0x0e],
-    colpm1: [0x44],
-    colpm2: [0x44],
+    colpm1: [0x1c, 0x3a, 0xc6, 0xc8, 0xcc],
+    colpm2: [0x1c, 0x3a, 0xc6, 0xc8, 0xca, 0xcc],
     // RE-PINNED 2026-10-06, plasma FX decision 3 (docs/plans/plasma-fx.md
     // §10-11): the player's death draws its fire cycle on COLPM3
     // ($1E $1C $2A $28 $26 $34, one colour a 4-frame phase), so the flash
@@ -1048,10 +1043,9 @@ test("enemy breakup passes the hard PAL gate and draws no character effect", () 
     breakup.observed, breakup.active_mask, breakup.active_count,
     breakup.character_materializer_frames, breakup.character_writes,
     breakup.transient_allocations, breakup.flying_fragment_count,
-    breakup.full_screen_flash_preserved,
-  ], [true, 0, 0, 0, 0, 0, 0, true]);
+  ], [true, 0, 0, 0, 0, 0, 0]);
   assert.ok(breakup.kill_frames > 0);
-  assert.ok(breakup.yellow_death_then_red_flash_pairs > 0);
+  assert.ok(breakup.black_background_pairs > 0);
   assert.deepEqual(manifest.entityEffects.runtimeBudget.enemyBreakupEffects, {
     baselineWallCycles: 32_719,
     baselinePhysicalHeadroomCycles: 2_849,

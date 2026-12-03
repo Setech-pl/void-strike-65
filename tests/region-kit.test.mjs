@@ -214,8 +214,11 @@ function compareWave({ summary, runFile, binding, difficulty, playerX = 60, deny
 
 // VS65-167's src/c/region-lockbolt.c, ported line for line (its tuning from
 // VS65-167's region-1.json): the flight the kit's Lockbolt script must keep.
+// VS65-178 (gauntlet round 1, P2): the recoil is 20 frames (was 12), the one
+// change to the flight; lanes come from the bindings.
 function vs65167Lockbolt({ lanes, side, difficulty, token }) {
   const WARN = [48, 40, 32];
+  const RECOIL = 20;
   let lane = lanes[side];
   let x = side === 0 ? lane - 32 : lane + 32;
   let y = 0;
@@ -242,7 +245,7 @@ function vs65167Lockbolt({ lanes, side, difficulty, token }) {
       if (token(n)) fire = 2;
       if (fire !== 0 || timer >= 16) { tip = 0; phase = 4; timer = 0; }
     } else if (phase === 4) {
-      if (timer >= 12) phase = 5;
+      if (timer >= RECOIL) phase = 5;
     } else {
       if (y < 26) { log.push({ x, y, tip, fire, state: 0 }); return log; }
       y -= 2;
@@ -278,7 +281,7 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
   }
   assert.equal(cases, 432);
   for (const run of kitRuns) {
-    assert.equal(run.content.types[0].longestLifeFrames, 134, `level ${run.level}: the token refused for the whole wait`);
+    assert.equal(run.content.types[0].longestLifeFrames, 142, `level ${run.level}: the token refused for the whole wait`); // VS65-178: recoil +8
   }
 });
 
@@ -380,7 +383,7 @@ test("the generator refuses scripts the kit cannot fly safely", () => {
     return () => compileRegionContent({ file: "level-1", source }, 1, new Map());
   };
   assert.doesNotThrow(compile(() => {}));
-  assert.throws(compile((type) => { type.spacing = 120; }), /must exceed the longest life, 134 frames/);
+  assert.throws(compile((type) => { type.spacing = 120; }), /must exceed the longest life, 142 frames/); // VS65-178: recoil 12 -> 20, +8
   assert.throws(compile((type) => { type.phases[1].arg = 60; }), /whole ring row/);
   assert.throws(compile((type) => { type.phases[3].telegraph = "blink"; }), /needs a timed phase/);
   assert.throws(compile((type) => { type.phases[4].next = "nowhere"; }), /is not a phase of this type/);

@@ -293,13 +293,13 @@ test("the trace observer counts a region kill at region_add_score + 3: TXA, BNE,
     [0xae, L("light_slot") & 0xff, L("light_slot") >> 8], "the region branch: LDX LIGHT_SLOT");
 });
 
-test("kill: the basic gun's three hits, two survived with the flash, the third lethal; 20 points", () => {
+// VS65-178 (gauntlet round 1, P2): HP 2 (was 3).
+test("kill: the basic gun's two hits, the first survived with the flash, the second lethal; 20 points", () => {
   const { memory } = machine();
   for (let n = 0; n < 50; n += 1) frame(memory);
   memory[L("light_slot")] = 0;
   assert.equal(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 1 survived");
-  assert.equal(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 2 survived");
-  assert.notEqual(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 3 lethal");
+  assert.notEqual(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 2 lethal");
   memory.set(fs.readFileSync(build("sector-reader.bin")), 0xa000);
   memory[L("score_bcd_lo")] = 0;
   memory[L("score_bcd_hi")] = 0;

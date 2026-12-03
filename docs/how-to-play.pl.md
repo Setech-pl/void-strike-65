@@ -10,8 +10,9 @@ Ta strona jest dla graczy. Opisuje zasady gry, a nie kod.
 
 ## Stan gry
 
-Aktualne wydanie **v0.5.0** to wersja przedpremierowa przetestowana na
-prawdziwym Atari 65XE. Zawiera całą kampanię: dwanaście poziomów, cztery
+Aktualne wydanie przedpremierowe **v0.5.1** poprawia błędy wyglądu bossów
+znalezione w v0.5.0, którą sprawdzono na prawdziwym Atari 65XE. Samo v0.5.1
+opublikowano bez testu na sprzęcie. Zawiera całą kampanię: dwanaście poziomów, cztery
 regiony i czterech bossów. Po ostatnim podsumowaniu pojawia się VICTORY,
 a następnie GAME OVER. Wynik, który trafia do TOP SCORES, można podpisać
 trzema literami.

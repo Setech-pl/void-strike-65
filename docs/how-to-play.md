@@ -10,7 +10,9 @@ This page is for players. It describes the rules of the game, not the code.
 
 ## Status
 
-The current pre-release, **v0.5.0**, was tested on a real Atari 65XE.
+The current pre-release, **v0.5.1**, fixes boss visual artefacts
+found in v0.5.0, which was tested on a real Atari 65XE. v0.5.1 itself was
+published without a hardware test.
 It includes the full campaign across twelve levels, four regions and four
 bosses. The last level summary is followed by VICTORY and GAME OVER.
 If your result makes the TOP SCORES table, you can enter three initials.

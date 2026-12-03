@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-160: v0.5.1 boss visual artifacts from the owner's hardware smoke, OWNER-SMOKE CANDIDATE)
+Last update: 2026-12-03 (VS65-163 release v0.5.1: the VS65-162 candidate, tag `v0.5.1`, strict release build)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,26 @@ the values below.
 
 ## Checkpoint
 
-### v0.5.1 boss visual artifacts (VS65-160) — OWNER-SMOKE CANDIDATE
+### Release v0.5.1 (VS65-163) — published pre-release, not hardware-smoked
+
+`main` = `release/v0.5.1`: the VS65-162 candidate `2723465` (VS65-160 then
+VS65-161 merged on v0.5.0) plus version 0.5.1, release notes
+[EN](releases/v0.5.1.md) / [PL](releases/v0.5.1.pl.md), README and guide
+release links. Tag `v0.5.1`, GitHub pre-release with `void-strike-65.atr`
+(SHA-256 `5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea`,
+byte-identical to the VS65-162 candidate) and `void-strike-65-0.5.1.zip`.
+Setech Arcade is pinned to v0.5.1, skipping v0.5.0
+([decisions 2026-12-03](decisions/2026-12-03-release-v0.5.1.md)).
+- **Strict release build passes** (`final-bound`); 97 + 110 = 207 sectors;
+  cold boot 1,372 / 1,363 host frames (BASIC off/on, ceiling 1,402).
+- Published **without a hardware smoke** (owner decision 1). Unverified on
+  hardware: the VS65-160 fixes, the gold dash beside an emitter, the grey
+  square on the hull beam. Known: the reticle can flicker with two lasers at
+  once (L10).
+- Recorded test debt: `level-one-waves:223` only.
+**NEXT TASK:** owner hardware smoke of v0.5.1 (owner to schedule).
+
+### v0.5.1 boss visual artifacts (VS65-160) — released in v0.5.1
 
 Branch `fix/vs65-160-boss-visual-artifacts` on `v0.5.0` (`f3f6909`). The
 owner's hardware smoke of 2026-12-01; every artifact reproduced in the
@@ -45,7 +64,6 @@ peak-identical to v0.5.0, 0 misses, worst 32,241 (L3 PILOT); Spread 31,549,
 capital-960 31,876; L10 Citadel stress warn 8,067 / beam 7,310 <= 8,500
 (v0.5.0 8,071 / 7,306). Candidate ATRs, frame strips and the full-suite
 A/B/C are in the task report `~/Projects/cache/vs65/VS65-160.md`.
-**NEXT TASK:** owner smoke of the VS65-160 plain and god ATRs.
 
 ### Release v0.5.0 (VS65-159) — published pre-release
 
@@ -55,16 +73,13 @@ A/B/C are in the task report `~/Projects/cache/vs65/VS65-160.md`.
 Tag `v0.5.0`, GitHub pre-release with `void-strike-65.atr` (SHA-256
 `a7afac1431f615c128b1736ac29995ba20673e44f213e6cab51f3ad4049a4a06`,
 byte-identical to the smoked candidate) and `void-strike-65-0.5.0.zip`;
-Setech Arcade pinned to v0.5.0.
+Setech Arcade pinned to v0.5.0 (superseded by v0.5.1).
 - **Normal build, not strict release** (owner decision 3 of
   [2026-12-01](decisions/2026-12-01-release-v0.5.0.md)): computed gates pass
   (97 + 110 = 207 sectors); runtime evidence pending. The release trace is
   not adapted to the campaign (6 clause failures, abort at session ~40).
-- Accepted debt: cold boot to the interactive menu 1,418 / 1,409 host frames
-  (ceiling 1,402), recorded exactly in `docs/boot-deadline-baseline.json`;
-  the `level-one-waves:223` failure. Boot smoke repaired for P1/C1, 7/7.
-**NEXT TASK:** adapt the release trace to the campaign and recover the 16
-frontend frames before the next release (owner to schedule).
+- Debt then: cold boot 1,418 / 1,409 host frames (ceiling 1,402) and the
+  unadapted release trace; both cleared by VS65-161 and shipped in v0.5.1.
 
 ### Overlays v2 C1: executable menu/frontend run (VS65-158) — OWNER-SMOKE CANDIDATE
 

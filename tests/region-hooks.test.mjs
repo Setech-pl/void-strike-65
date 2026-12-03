@@ -388,6 +388,15 @@ test("each hook's measured cost on the stock path while installed", () => {
     stockSlot(memory);
     memory.set(fs.readFileSync(build("sector-reader.bin")), 0xa000);
   }, L("light_destroyed_score"));
+  {
+    // A region slot's dispatch: the tick hook's region branch, the veneer's
+    // guard and the dispatcher, against the probe's handler called directly.
+    const { memory } = machine();
+    frame(memory);                                     // slot 0 admitted, first tick done
+    memory[L("light_slot")] = 0;
+    const direct = call(memory.slice(), P("region_tick")).cycles;
+    cost.regionDispatch = call(memory.slice(), L("_asm_m3_tick")).cycles - direct;
+  }
   if (process.env.VS65_REGION_HOOK_COST_REPORT) {
     fs.writeFileSync(process.env.VS65_REGION_HOOK_COST_REPORT, `${JSON.stringify({
       method: "MEASURED linked NMOS entry-through-RTS on the 6502 harness, installed minus stock, no DMA",
@@ -398,4 +407,7 @@ test("each hook's measured cost on the stock path while installed", () => {
   assert.equal(cost.score, 8, "a stock Light's kill: TXA, BNE, JMP");
   assert.equal(cost.payloadLook, 16, "a payload look's install: JSR, CMP, BCS, RTS");
   assert.ok(cost.waveArm > 0 && cost.waveArm < 80, `a stock wave arm: ${cost.waveArm}`);
+  // From _asm_m3_tick's entry: cc2_valid and its branch (29, which every free
+  // Light pays), the hook's region branch, the veneer, the dispatcher.
+  assert.equal(cost.regionDispatch, 98, "a region slot's dispatch around its handler");
 });

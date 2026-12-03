@@ -1647,6 +1647,14 @@ async function buildHybridDirectorModule(fighterWeaponsInclude, levelDefInclude,
   // Preserve all following C-sector labels when moving its phase body to L2.
   let lifecycleGeneratedAssembly = lifecycleCompiled.outputs[`${base}-lifecycle-generated.s`];
   let lifecycleText = lifecycleGeneratedAssembly.toString();
+  // VS65-166 (overlays v2 P2): a region run's fire claims the frame's token
+  // through the static light_take_token. Its label is exported here, from the
+  // generated assembly, because a non-static definition is emitted 33 B
+  // earlier in the code window and moves the per-frame Light C.
+  if (!/^\.proc\t_light_take_token: near$/m.test(lifecycleText) || /\.export\s+_light_take_token\b/.test(lifecycleText)) {
+    throw new Error("VS65-166: light_take_token is no longer the static function the region runs call");
+  }
+  lifecycleText += "\n.export\t_light_take_token\n";
   for(const [name,bytes] of [["sector_c_update_first_capital",81],["sector_c_update_capital_phase",98]]) {
     const start=lifecycleText.indexOf(`.proc\t_${name}:`);
     if(start<0) throw new Error(`L2 C sector pin missing ${name}`);

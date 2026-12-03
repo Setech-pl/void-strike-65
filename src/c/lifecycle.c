@@ -643,9 +643,8 @@ static void heavy_publish_profile(void);
 /* Claim this frame's expensive-event token. Returns 1 when the caller may go
  * ahead. The reset is lazy - whoever asks first on a new frame refills it -
  * which is what lets the kill path and the tick share one budget with no
- * frame-start hook and no ASM write (plan §2.5). VS65-166: not static, so a
- * region run's fire takes the same budget (the code is the same bytes). */
-uint8_t light_take_token(void)
+ * frame-start hook and no ASM write (plan §2.5). */
+static uint8_t light_take_token(void)
 {
     if (light_token_frame != FRAME_COUNTER) {
         light_token_frame = FRAME_COUNTER;
@@ -657,6 +656,10 @@ uint8_t light_take_token(void)
     --light_token;
     return 1u;
 }
+/* VS65-166: a region run's fire takes the same budget. scripts/build.mjs
+ * exports this label from the generated assembly: dropping `static` makes
+ * cc65 emit the body 33 B earlier in the window, which moved the per-frame
+ * Light C (MEASURED). */
 
 /* Claim the token for a DEFERRABLE (visual-only) event on its FIRST attempt.
  * Plan §4.6, owner 2026-09-21: a ring rotate is the single most expensive

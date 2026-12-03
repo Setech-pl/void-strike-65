@@ -1,0 +1,74 @@
+# Region enemy gauntlet
+
+Use a source checkout with its npm dependencies installed and a prepared
+Atari800 7.1.2 trace tree for this revision. Both commands build the checkout
+in a private workspace under `.cache/`. With `--atr`, the build must match
+the supplied disk byte for byte. Each replay boots a fresh copy. The harness
+selects the requested level at the first campaign start and retains the
+existing campaign-win life floor and joystick policies.
+
+```sh
+node tools/gauntlet.mjs capture --source=/path/to/candidate --atr=/path/to/candidate.atr \
+  --atari800-source=/path/to/atari800-trace --out=/path/to/new/critic --verify-repeat
+
+node tools/gauntlet.mjs metrics --source=/path/to/candidate --atr=/path/to/candidate.atr \
+  --atari800-source=/path/to/atari800-trace --out=/path/to/new/metrics \
+  --round=2 --previous=/path/to/previous/metrics.json --critic=PASS
+```
+
+Omit `--source` to build this checkout, or `--atr` to use the disk the command
+builds. Choose a new output directory for each run. Metrics flies all 36
+natural routes. Capture flies all three difficulties on levels with region
+enemies, using the build's bindings, and sweeps all 36 if the bindings are
+unavailable. Set `--jobs` to control concurrency.
+
+## Graphics critic
+
+Give the fresh critic only the output directory. Filenames identify the type,
+level, difficulty, admission, phase, and host frame. The capture samples the
+visible entry, armed telegraph, emitted shot, exit, hit flash, and the first
+breakup frame. PNGs show the 336 × 240 PAL viewport at 3× nearest neighbour.
+Context frames show the lead-in, aftermath, and the type with a
+Heavy when the route actually overlaps them. A separate Heavy context frame
+shows the nearest formation when there is no overlap. The command reports
+missing phases on stdout and exits nonzero when an encountered type has an
+unobserved phase. `--verify-repeat` independently renders the same host frames
+again and compares their PNG hashes. Round 3 adds the existing stock critic
+poses.
+
+## Play tester
+
+Give the independent tester the ATRs, this usage, and the route tooling.
+`metrics.json` includes the 36 cells, branch-independent disk SHA-256, quick
+timings, region stats, and P1–P10 outcomes. `metrics.md` provides the tables.
+The same input shape accepts Round 3's original `route-results.json` for
+comparison. The rate uses boss deaths divided by elapsed fight minutes and
+recomputes the previous rate from raw counts. Drought includes the entire
+road between start and the last sector, including the opening and tail.
+Interior gap measures only gaps between weapon drops. Boss-entry hull is
+sampled before the handoff. The PAL timing audit treats the boss-entry load
+as a transition, outside the per-frame cycle gate.
+
+Region admission uses record 0 and the installed look key. Kills use the
+Light hit return code, and escapes require an observed exit before the slot
+clears. Unfinished and reset encounters count as unresolved. Projectile
+attribution follows the emitting look through the hostile slot until release,
+including damage after the emitter dies. Hull damage comes from the shared
+damage gate's actual health write, including a lethal hit's remaining hull.
+Contact damage is attributed to the Light slot that called the gate. Dock
+use and healing come from the dock routine, so a traversal at full hull
+counts as use with zero healing.
+
+The built-in registry describes Lockbolt. Pass `--types` to name additional
+look keys and declare which ones P2 should assess. For example, contents
+`{"192":{"name":"Lockbolt","reveal":1}}` register one new type at level 1.
+The image observer uses Lockbolt's slot phase encoding. Extend the phase
+mapping in the observer or selector when a new behaviour uses a different
+encoding. Source builds with mismatched native observer anchors fail early.
+
+A fresh critic and tester run each round independently. Rounds 2 and 3 add
+pickup hunts, beam dodges, and scripted dock traversals. Both PASS outcomes
+permit owner smoke. Otherwise apply one focused fix before the next round.
+Send the evidence to the owner after round 3. A PAL hard failure stops the
+loop. Missing comparison evidence is reported as SKIP and cannot grant
+owner smoke.

@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
+import { fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
+import { publishOutput, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
+
+const row = (frame, overrides = {}) => ({
+  frame, boss_entry: 0, boss_state: 0, director_sector: 2, next_start_host_frame: 101 + frame,
+  player_health: 8, player_health_after: 8, player_lives: 3, player_lives_after: 3,
+  wall_cycles: 28000, laser_damage_calls: 0, live_heavy_formation: 0,
+  slot1_state: 0, slot1_type: 0, pickup_state: 0, pickup_booster_state: 0,
+  ...overrides,
+});
+
+test("gauntlet separates kills, escapes, deferred breakup, and delayed damage by look", () => {
+  const events = parseEvents(`
+live,0,0,192,1,25,0
+live,1,0,192,2,64,1
+fire,2,0,192,5
+hit,2,0,192,0
+live,2,0,192,4,64,0
+kill,3,0,192,2
+death,4,0,192,0
+live,4,1,193,1,26,0
+bolt,5,0,192,257
+live,5,1,193,5,64,0
+live,6,2,192,1,25,0
+contact,7,2,192,3
+live,7,2,192,1,28,0
+`);
+  const rows = Array.from({ length: 8 }, (_, i) => row(i, i === 3 ? { wall_cycles: 32000 } : {}));
+  const result = regionObservations(rows, events);
+  assert.deepEqual(result.types[192], {
+    encounters: 2, kills: 1, escapes: 0, unresolved: 1, shots: 1, boltHull: 1,
+    contactHull: 3, deathsCaused: 1, killFrames: [3], peak: 32000,
+  });
+  assert.equal(result.types[193].escapes, 1);
+  assert.deepEqual(result.encounters[0].poses, { enter: 0, telegraph: 1, fire: 2, hit: 2, death: 4 });
+  assert.deepEqual(typeTotals([{ region: result.types }, { region: result.types }])[192], {
+    encounters: 4, kills: 2, escapes: 0, unresolved: 2, shots: 2, boltHull: 2,
+    contactHull: 6, deathsCaused: 2, killFrames: [3, 3], peak: 32000,
+    killShare: 0.5, medianKillFrames: 3,
+  });
+});
+
+test("critic takes the completed PAL raster, records Heavy context and exposes missing phases", () => {
+  const rows = [row(0), row(1, { live_heavy_formation: 1 }), row(2)];
+  const pictures = selectPictures(rows, parseEvents("live,1,0,192,1,25,0\nlive,2,0,192,5,25,0"));
+  assert.deepEqual(pictures.map(({ phase, host }) => [phase, host]), [["heavy", 102], ["enter", 102], ["exit", 103]]);
+  assert.deepEqual(phaseCoverage(pictures)[192], {
+    pictures: 3, missing: ["telegraph", "fire", "hit", "death"], concurrentHeavy: true, heavyContext: false,
+  });
+});
+
+test("critic route selection follows the bound level IDs, with a full-sweep fallback", () => {
+  const manifest = { regionRuns: { runs: [{ content: { bindings: [{ level: 2 }, { level: 3 }] } }, {}] } };
+  assert.deepEqual(regionRouteLevels(manifest), new Set([2, 3]));
+  assert.equal(regionRouteLevels({}), null);
+  manifest.regionRuns.runs.push({ content: {} });
+  assert.equal(regionRouteLevels(manifest), null);
+});
+
+test("metrics use boundary-inclusive drought, discrete deaths, and confirmed dock repair", () => {
+  const rows = [
+    row(0, { director_sector: 0 }), row(20, { director_sector: 1, slot1_state: 2 }),
+    row(21, { director_sector: 1, pickup_state: 3, pickup_booster_state: 3 }),
+    row(70, { director_sector: 1, slot1_state: 2, slot1_type: 1 }),
+    row(155), row(160, { boss_entry: 1, wall_cycles: 11000000 }), row(161, { boss_state: 1, player_health_after: 0, player_lives_after: 2, laser_damage_calls: 1 }),
+    row(162, { boss_state: 1, laser_damage_calls: 1 }), row(163, { boss_state: 1 }),
+  ];
+  const stats = summarize(natural[0], rows, parseEvents("dock,20,0,0,0\nheal,20,0,0,2"), {
+    id: "campaign-win-1",
+    boss_transitions: [{ stage: "defeat", trace_frame: 163 }],
+    level_summary: { level_end_summary: { level: 1, grade: "B", score: "00018" } },
+  }, { audits: [{ session: "campaign-win-1", maximum_wall_cycles: 28000,
+    rows_over_hard_gate: 0, distinct_miss_events: 0 }] }, 3, 0);
+  assert.equal(stats.peak, 28000);
+  assert.equal(stats.overHard, 0);
+  assert.equal(stats.wholeRoadDroughtFrames, 85);
+  assert.equal(stats.roadWeaponGapMax, 50);
+  assert.equal(stats.deaths, 1);
+  assert.equal(stats.laserHits, 1);
+  assert.equal(stats.laserDeaths, 1);
+  assert.equal(stats.bossDeathsPerMin, 1500);
+  assert.equal(stats.bossEntry.hull, 8);
+  assert.equal(stats.dockHull, 2);
+  assert.equal(stats.dockUses, 1);
+  assert.equal(stats.weaponsCollected, 1);
+});
+
+test("P1–P10 compare the registered cells and require direct bay repair", () => {
+  const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0,
+    bossDeathsPerMin: 0, laserHits: 0, bossEntry: { hull: 4 }, seconds: 60 + r.level * 8,
+    wholeRoadDroughtFrames: 100, summary: { grade: "B" }, region: r.level === 1
+      ? { 192: { encounters: 2, kills: 1, escapes: 1, contactHull: 0, boltHull: 1, deathsCaused: 0 } } : {} }));
+  const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }],
+    region: { 192: { escapes: 3, killShare: 0.5 } },
+    alternate: fixtures.filter((r) => r.dock).map((r) => ({ ...r, dockHull: 2 })) };
+  const previous = structuredClone(report);
+  const evaluate = () => gates(report, { previous, reveal: { 192: 1 } }).map((r) => r.result);
+  assert.deepEqual(evaluate(), Array(10).fill("PASS"));
+  current[0].overHard = 1;
+  current[0].wholeRoadDroughtFrames = 111;
+  report.alternate[0].dockHull = 0;
+  assert.deepEqual(evaluate(), ["FAIL", "PASS", "PASS", "PASS", "PASS", "PASS", "PASS", "FAIL", "PASS", "FAIL"]);
+  assert.equal(gates(report).find((r) => r.id === "P4").result, "SKIP");
+});
+
+test("missing trace columns, corrupt events and ambiguous native anchors fail explicitly", () => {
+  assert.throws(() => parseRows("frame,not_health\n0,1\n"), /Missing native trace field/);
+  assert.throws(() => parseEvents("fire,5,2,192"), /Invalid region trace event/);
+  assert.throws(() => replaceOnce("abc abc", "abc", "def"), /anchor changed/);
+  assert.equal(replaceOnce("abc", "abc", "def"), "def");
+});
+
+test("gauntlet publishes a staged folder without replacing existing output", async () => {
+  const cache = path.join(repo, ".cache");
+  await fs.mkdir(cache, { recursive: true });
+  const dir = await fs.mkdtemp(path.join(cache, "gauntlet-test-"));
+  try {
+    const staging = path.join(dir, "staging");
+    const output = path.join(dir, "out");
+    await fs.mkdir(path.join(staging, "poses"), { recursive: true });
+    await fs.writeFile(path.join(staging, "poses", "raster.png"), "raster fixture");
+    await publishOutput(staging, output);
+    assert.equal(await fs.readFile(path.join(output, "poses", "raster.png"), "utf8"), "raster fixture");
+    await assert.rejects(publishOutput(staging, output), { code: "EEXIST" });
+    assert.equal(await fs.readFile(path.join(output, "poses", "raster.png"), "utf8"), "raster fixture");
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

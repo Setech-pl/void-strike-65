@@ -5,11 +5,11 @@
     "atr": {
       "path": "dist/void-strike-65.atr",
       "bytes": 133136,
-      "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
+      "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
     },
     "wallTrace": {
       "path": "docs/runtime-wall-trace.json",
-      "sha256": "5b60d41eda46bbde8b67be47b2bd76bb92a10716deb53ca537901122dadb5fb4"
+      "sha256": "36c0227deb5b705d5931157125d975c72d8d06f10156207890f63615fbf9c7ca"
     },
     "note": "Gameplay images are unenhanced 320x240 crops of Atari800's packed-release framebuffer. The eight-pixel emulator side borders are the only pixels removed."
   },
@@ -206,7 +206,7 @@
       "path": "docs/media/showcase/void-strike-65-level-1.gif",
       "description": "Level 1 from the ATR: a Bomber and an Interceptor, the Spread Shot capsule and its three-shot fan with the single follow-up, then the capital corridor and the first BROADSIDE",
       "source_medium": "ATR",
-      "atr_sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b",
+      "atr_sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea",
       "emulator": "Atari800 7.1.2 PAL XL",
       "replay": "weapon-pickup-spread-0-hunt-fire4",
       "generatedBy": "scripts/showcase-gif.mjs",

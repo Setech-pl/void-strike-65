@@ -340,7 +340,7 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
+        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-00.json",
       "first_complete_menu_frame": 600,
@@ -858,7 +858,7 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
+        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-a5.json",
       "first_complete_menu_frame": 600,
@@ -1376,7 +1376,7 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
+        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-5a.json",
       "first_complete_menu_frame": 600,
@@ -1894,7 +1894,7 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "cf2cf4ee71a7bf3f6f59f78210f8b4db5772eb0e24e6205e44b2f44fbb3eb08b"
+        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-ff.json",
       "first_complete_menu_frame": 600,

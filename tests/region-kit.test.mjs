@@ -1,0 +1,357 @@
+// VS65-169 (campaign enemies v2 T1, docs/plans/campaign-enemies-v2.md §5): the
+// region phase kit (src/c/region-kit.c, src/hybrid/region-kit.s,
+// scripts/region-content.mjs).
+//
+//   * the Lockbolt as kit data flies VS65-167's hand-written flight: the
+//     script, run through the kit's reference model, matches a port of
+//     VS65-167's src/c/region-lockbolt.c on every binding, flank and
+//     difficulty under any token pattern;
+//   * the 6502 run matches the reference model frame for frame (column, row,
+//     liveness, telegraph, shot) for both members of each of region 1's three
+//     bound waves on all difficulties, with the token free and starved;
+//   * the test-only kit probe run (assets/regions/kit-probe.json, two types,
+//     every verb including the optional player target and bottom exit)
+//     matches the model the same way;
+//   * a run compiles the optional verbs only when a script uses them;
+//   * the generator refuses scripts the kit cannot fly safely.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { Nmos6502 } from "../scripts/nmos6502.mjs";
+import { installRuntimeSegments } from "../scripts/runtime-image.mjs";
+import {
+  compileLevel, defaultHullAsset, LEVEL_CORE_ADDRESS, LEVEL_GEOMETRY_ADDRESS, LEVEL_PAYLOAD_ADDRESS,
+} from "../scripts/level-compiler.mjs";
+import { compileRegionContent, simulateKitFlight } from "../scripts/region-content.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const build = (name) => path.join(root, "build", name);
+function readLabels(file) {
+  const labels = new Map();
+  for (const line of fs.readFileSync(build(file), "utf8").split(/\r?\n/)) {
+    const match = /^al\s+([0-9a-f]+)\s+\.?([^\s]+)$/i.exec(line.trim());
+    if (match && !labels.has(match[2])) labels.set(match[2], Number.parseInt(match[1], 16));
+  }
+  return labels;
+}
+const labels = new Map();
+for (const file of ["void-strike-65.lbl", "encounter-director.lbl", "integration-glue.lbl",
+  "light-kernel.lbl", "weapon-roles.lbl", "l2.lbl"]) {
+  for (const [name, address] of readLabels(file)) if (!labels.has(name)) labels.set(name, address);
+}
+const L = (name) => {
+  const address = labels.get(name);
+  assert.ok(Number.isInteger(address), `missing label ${name}`);
+  return address;
+};
+const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
+const region1 = manifest.regionRuns.runs.find((run) => run.region === 1);
+const probeSummary = JSON.parse(fs.readFileSync(build("region-run-kit-probe.json"), "utf8"));
+
+const WINDOW = 0x0c00;
+const WINDOW_END = 0x1180;
+const WINDOW_BYTES = 0x117d - WINDOW;
+const ARM = 0x0c04;
+const ARMED_BYTE = 0xa5;
+const L2_VALID = 0x86b3;
+const LEVEL_ID = 0xa603;
+const WAVE_CURSOR = 0x80f7;
+const PAIR0 = 0x4400 + 120 * 8;
+const FN_INSTALL = 1;
+const LIGHT_POOL = [5, 6, 7, 8].map((slot) => 0x5400 + slot);
+
+// The kit as the model sees it: the summary's tables (= the run's bytes).
+const kitOf = (summary) => ({
+  types: summary.types.map((type) => ({ ...type, scoreBcd: Number.parseInt(String(type.score), 16) })),
+  phases: summary.phases, bindings: summary.bindings, diffArgs: summary.diffArgs,
+});
+
+function call(memory, address, { a = 0, x = 0, y = 0 } = {}) {
+  const cpu = new Nmos6502(memory);
+  const stop = 0x7fff;
+  cpu.push((stop - 1) >> 8);
+  cpu.push((stop - 1) & 0xff);
+  Object.assign(cpu, { pc: address, a, x, y });
+  for (let steps = 0; steps < 2_000_000 && cpu.pc !== stop; steps += 1) cpu.step();
+  assert.equal(cpu.pc, stop, `$${address.toString(16)} did not return`);
+  return { a: cpu.a, cycles: cpu.cycles };
+}
+
+// A one-sector level whose WaveDef `index` is a four-member Interceptor wave
+// (level 2's hunters on swoop-return); the waves before it sit at row 32 and
+// are never armed (the cursor is put on `index`). The claim replaces the
+// record, look, count and path, so the stock wave's kind does not matter.
+function level(id, index) {
+  const payload = JSON.parse(fs.readFileSync(path.join(root, "assets/levels/campaign-02.json"), "utf8")).payload;
+  const waves = [];
+  for (let i = 0; i < index; i += 1) waves.push({ row: 32, archetype: "wingman", count: 1, spacing: 24, entry: 124 });
+  waves.push({ row: 64, archetype: "interceptor", count: 4, spacing: 24, entry: 124, appearance: "hunter",
+    path: "swoop-return", mirror: true });
+  return {
+    level: id, hull: { length: 1, turrets: 3 }, payload,
+    sectors: [{ kind: "space", subtype: "swarm", rows: 512, lights: 3, archetypes: ["wingman", "interceptor"], waves }],
+  };
+}
+
+function machine({ run, id, index, difficulty = 1, playerX = 60 }) {
+  const memory = new Uint8Array(0x10000);
+  installRuntimeSegments(memory, root);
+  memory.set(fs.readFileSync(build("content-module.bin")), 0x1180);
+  memory.set(fs.readFileSync(build("l2.bin")), 0x1900);
+  memory[L2_VALID] = 1;
+  memory[L("game_state")] = 6;
+  memory[L("DIFFICULTY_SETTING")] = difficulty;
+  const pages = compileLevel(level(id, index), { hullAsset: defaultHullAsset(), file: "region-kit.json" }).pages;
+  memory.set(pages.core, LEVEL_CORE_ADDRESS);
+  memory.set(pages.payload, LEVEL_PAYLOAD_ADDRESS);
+  memory.set(pages.geometry, LEVEL_GEOMETRY_ADDRESS);
+  memory[LEVEL_ID] = id;
+  for (let row = 0; row < 27; row += 1) {
+    const address = 0x8140 + row * 40;
+    memory[L("PLAYFIELD_ROW_LO") + row] = address & 0xff;
+    memory[L("PLAYFIELD_ROW_HI") + row] = address >> 8;
+  }
+  memory[L("player_x")] = playerX;
+  memory[L("player_y")] = 200;
+  memory.set(run, WINDOW);
+  memory[ARM] = ARMED_BYTE;
+  call(memory, L("region_run_call"), { x: FN_INSTALL });
+  call(memory, L("director_init"));
+  memory[WAVE_CURSOR] = index;
+  call(memory, L("_director_c_try_event"));
+  return memory;
+}
+
+// One frame; `deny` spends the frame's token before the Lights tick.
+function frame(memory, { deny = false } = {}) {
+  memory[L("frame_counter")] = (memory[L("frame_counter")] + 1) & 0xff;
+  if (deny) {
+    memory[L("_light_token_frame")] = memory[L("frame_counter")];
+    memory[L("_light_token")] = 0;
+  }
+  call(memory, L("light_update"));
+}
+
+const tipOn = (memory, slotIndex, armed) => {
+  const k = (memory[L("_light_code") + slotIndex] & 7) >> 1;
+  const at = PAIR0 + 16 * k + armed.fromRow;
+  const bytes = [...memory.subarray(at, at + armed.rows), ...memory.subarray(at + 8, at + 8 + armed.rows)];
+  if (bytes.every((byte, i) => byte === armed.base[i])) return 0;
+  assert.deepEqual(bytes, armed.armed, "the telegraph is the type's armed rows");
+  return 1;
+};
+
+// Fly one claimed wave to its end on the 6502; per member, one entry per tick
+// from its admission: column, row, liveness, telegraph, shot.
+function flyWave(memory, type, denyAt = () => false) {
+  const members = [];
+  const bySlot = new Map();
+  for (let n = 0; n < 900 && memory[L("_light_wave_lock")] !== 0; n += 1) {
+    const before = LIGHT_POOL.map((address) => memory[address]);
+    const live = [0, 1, 2, 3].filter((s) => memory[L("light_state") + s] !== 0);
+    const denied = denyAt(n);
+    frame(memory, { deny: denied });
+    const fired = LIGHT_POOL.map((address) => memory[address]).filter((value, i) => before[i] === 0 && value !== 0)
+      .map((value) => value >> 3);
+    for (let s = 0; s < 4; s += 1) {
+      const state = memory[L("light_state") + s];
+      const record = memory[L("_light_archetype") + s];
+      if (!live.includes(s) && state !== 0 && record === 0) {
+        const member = { slot: s, start: n, hp: memory[L("_light_hp") + s], score: memory[L("region_light_score") + s],
+          frames: [], denied: [] };
+        members.push(member);
+        bySlot.set(s, member);
+      }
+      const member = bySlot.get(s);
+      if (member === undefined || (!live.includes(s) && member.start !== n)) continue;
+      member.denied.push(denied);
+      member.frames.push({ x: memory[L("light_x") + s], y: memory[L("light_y") + s], state: state === 0 ? 0 : 1,
+        tip: state === 0 ? member.frames.at(-1)?.tip ?? 0 : tipOn(memory, s, type.armed), fire: fired.length === 0 ? 0 : fired[0],
+        shots: fired.length });
+      if (state === 0) bySlot.delete(s);
+    }
+  }
+  assert.equal(memory[L("_light_wave_lock")], 0, "the wave finished");
+  return members;
+}
+
+function compareWave({ summary, runFile, binding, difficulty, playerX = 60, denyAt = () => false, label }) {
+  const kit = kitOf(summary);
+  const bound = summary.bindings[binding];
+  const type = kit.types[bound.typeIndex];
+  const memory = machine({ run: fs.readFileSync(build(runFile)), id: bound.level, index: bound.index, difficulty, playerX });
+  assert.equal(memory[L("_light_wave_look")], type.lookKey, `${label}: the type's look`);
+  assert.equal(memory[L("_light_wave_remaining")], type.count, `${label}: the type's members`);
+  assert.equal(memory[L("_light_wave_spacing_frames")], type.spacing, `${label}: the type's spacing`);
+  const members = flyWave(memory, type, denyAt);
+  assert.equal(members.length, type.count, `${label}: every member flew`);
+  let shots = 0;
+  members.forEach((member, index) => {
+    const side = index & 1;
+    assert.equal(member.hp, type.hp, `${label} member ${index}: HP on the admission tick`);
+    assert.equal(member.score, type.scoreBcd, `${label} member ${index}: score`);
+    const model = simulateKitFlight(kit, { type: bound.typeIndex, binding, side, difficulty,
+      token: (n) => !member.denied[n], player: () => playerX });
+    const pick = (entry) => `x${entry.x} y${entry.y} live${entry.state} tip${entry.tip} fire${entry.fire}`;
+    const got = member.frames.map(pick);
+    const want = model.map(pick);
+    const at = got.findIndex((entry, i) => entry !== want[i]);
+    assert.ok(at < 0 && got.length === want.length,
+      `${label} member ${index}: frame ${at} (of ${got.length} / ${want.length}) is ${got[at]}, the model ${want[at]}`);
+    assert.ok(member.frames.every((entry) => entry.shots <= 1), `${label}: one shot at most a frame`);
+    shots += member.frames.reduce((sum, entry) => sum + entry.shots, 0);
+  });
+  return { members, shots };
+}
+
+// VS65-167's src/c/region-lockbolt.c, ported line for line (its tuning from
+// VS65-167's region-1.json): the flight the kit's Lockbolt script must keep.
+function vs65167Lockbolt({ lanes, side, difficulty, token }) {
+  const WARN = [48, 40, 32];
+  let lane = lanes[side];
+  let x = side === 0 ? lane - 32 : lane + 32;
+  let y = 0;
+  let phase = 1;
+  let timer = 0;
+  let tip = 0;
+  const log = [{ x, y, tip, fire: 0, state: 1 }];
+  const step = () => { if (x < lane) x += 4; else if (x !== lane) x -= 4; };
+  for (let n = 1; n < 255; n += 1) {
+    let fire = 0;
+    lane = lanes[side];
+    timer = (timer + 1) & 0xff;
+    if (phase === 1) {
+      y += y < 40 ? 3 : 1;
+      if (y >= 64) y = 64;
+      if ((timer & 3) === 0) step();
+      if (y === 64 && x === lane) { phase = 2; timer = WARN[difficulty]; }
+    } else if (phase === 2) {
+      timer = (timer - 2) & 0xff;
+      tip = 1;
+      if (timer === 0) phase = 3;
+      else if (timer >= 8) tip = (timer >> 2) & 1;
+    } else if (phase === 3) {
+      if (token(n)) fire = 2;
+      if (fire !== 0 || timer >= 16) { tip = 0; phase = 4; timer = 0; }
+    } else if (phase === 4) {
+      if (timer >= 12) phase = 5;
+    } else {
+      if (y < 26) { log.push({ x, y, tip, fire, state: 0 }); return log; }
+      y -= 2;
+      if ((timer & 1) !== 0) { lane = side === 0 ? 48 : 200; step(); }
+    }
+    log.push({ x, y, tip, fire, state: 1 });
+  }
+  return log;
+}
+
+test("the Lockbolt script flies VS65-167's hand-written flight under any token pattern", () => {
+  const kit = kitOf(region1.content);
+  let cases = 0;
+  for (let binding = 0; binding < kit.bindings.length; binding += 1) {
+    for (const side of [0, 1]) {
+      for (let difficulty = 0; difficulty < 3; difficulty += 1) {
+        for (let seed = 0; seed < 24; seed += 1) {
+          let state = seed * 7919 + 13;
+          const random = () => ((state = (state * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+          const p = seed === 0 ? 1 : seed === 1 ? 0 : random();
+          const tokens = Array.from({ length: 256 }, () => random() < p);
+          const token = (n) => tokens[n];
+          const old = vs65167Lockbolt({ lanes: kit.bindings[binding].lanes, side, difficulty, token });
+          const now = simulateKitFlight(kit, { type: 0, binding, side, difficulty, token });
+          const pick = (e) => `${e.x},${e.y},${e.tip},${e.fire},${e.state}`;
+          assert.deepEqual(now.map(pick), old.map(pick), `binding ${binding} side ${side} difficulty ${difficulty} seed ${seed}`);
+          cases += 1;
+        }
+      }
+    }
+  }
+  assert.equal(cases, 432);
+  assert.equal(region1.content.types[0].longestLifeFrames, 134, "the token refused for the whole wait");
+});
+
+test("region 1's run: the Lockbolt on the 6502 matches the model, every binding and difficulty", () => {
+  for (let binding = 0; binding < 3; binding += 1) {
+    for (let difficulty = 0; difficulty < 3; difficulty += 1) {
+      const { shots } = compareWave({ summary: region1.content, runFile: "region-run-1.bin", binding, difficulty,
+        label: `L${region1.content.bindings[binding].level} d${difficulty}` });
+      assert.equal(shots, 2, "one bolt per member with the token free");
+    }
+  }
+});
+
+test("region 1's run: a starved token delays the bolt, a whole wait without one cancels it", () => {
+  const summary = region1.content;
+  // Every token through both members' fire waits spent before the Lights
+  // tick: no bolt.
+  // (Admission takes a token too: the second member is admitted at 160.)
+  const { shots } = compareWave({ summary, runFile: "region-run-1.bin", binding: 1, difficulty: 2, label: "starved",
+    denyAt: (n) => (n >= 30 && n < 150) || (n >= 200 && n < 300) });
+  assert.equal(shots, 0, "no token through either fire wait: no shot");
+  // L1 ROOKIE: the first member's fire opens on frame 85; two denied frames
+  // delay its bolt, and the second member's whole wait is denied.
+  const partial = compareWave({ summary, runFile: "region-run-1.bin", binding: 0, difficulty: 0, label: "late",
+    denyAt: (n) => (n >= 84 && n < 86) || (n >= 200 && n < 300) });
+  assert.equal(partial.shots, 1, "the first member fires late, the second never");
+});
+
+test("the kit probe (two types, every verb) matches the model on the 6502", () => {
+  assert.deepEqual(probeSummary.kit.verbs, { player: true, bottom: true });
+  for (let binding = 0; binding < probeSummary.bindings.length; binding += 1) {
+    for (let difficulty = 0; difficulty < 3; difficulty += 1) {
+      for (const playerX of [60, 180]) {
+        const { shots } = compareWave({ summary: probeSummary, runFile: "region-run-kit-probe.bin", binding, difficulty,
+          playerX, label: `probe ${binding} d${difficulty} p${playerX}` });
+        assert.equal(shots, 2);
+      }
+    }
+  }
+  // What the verbs do (the 6502 matched these flights above): the dart
+  // follows the player's column, clamped to the playfield, and dives out of
+  // the bottom; the sweeper holds on its flank's edge and climbs out.
+  const kit = kitOf(probeSummary);
+  for (const [playerX, column] of [[180, 184], [20, 48]]) {
+    const dart = simulateKitFlight(kit, { type: 0, binding: 0, side: 0, difficulty: 1, player: () => playerX });
+    assert.equal(dart.find((entry) => entry.fire !== 0).x, column, `the dart fires from the player's column ${column}`);
+    assert.ok(dart.at(-2).y >= 200 && dart.at(-1).state === 0, "out of the bottom");
+  }
+  for (const side of [0, 1]) {
+    const sweeper = simulateKitFlight(kit, { type: 1, binding: 1, side, difficulty: 0 });
+    assert.equal(sweeper.find((entry) => entry.fire !== 0).x, side === 0 ? 48 : 200, "on its flank's edge");
+    assert.equal(sweeper.find((entry) => entry.fire !== 0).y, 48, "at the hold row");
+    assert.ok(sweeper.at(-2).y < 26 && sweeper.at(-1).state === 0, "out of the top");
+  }
+});
+
+test("a run compiles only the verbs its scripts use; the run fits its window", () => {
+  assert.deepEqual(region1.content.kit.verbs, { player: false, bottom: false });
+  const c = fs.readFileSync(build("region-1-kit-c.s"), "utf8");
+  assert.doesNotMatch(c, /_player_x/, "no player target in region 1's run");
+  assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
+  assert.ok(region1.payloadBytes <= WINDOW_BYTES && probeSummary.payloadBytes <= WINDOW_BYTES);
+  // The generated data: 7 B a type, 5 a phase, 5 a binding, 15 of telegraph, 16 of look.
+  assert.equal(region1.content.kit.dataBytes, 7 + 6 * 5 + 3 * 5 + 3 + 15);
+});
+
+test("the generator refuses scripts the kit cannot fly safely", () => {
+  const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/region-1.json"), "utf8"));
+  const compile = (mutate) => {
+    const source = structuredClone(asset);
+    mutate(source.types[0]);
+    source.bindings = [];
+    return () => compileRegionContent({ file: "region-1.json", source }, 1, new Map());
+  };
+  assert.doesNotThrow(compile(() => {}));
+  assert.throws(compile((type) => { type.spacing = 120; }), /must exceed the longest life, 134 frames/);
+  assert.throws(compile((type) => { type.phases[1].arg = 60; }), /whole ring row/);
+  assert.throws(compile((type) => { type.phases[3].telegraph = "blink"; }), /needs a timed phase/);
+  assert.throws(compile((type) => { type.phases[4].next = "nowhere"; }), /is not a phase of this type/);
+  assert.throws(compile((type) => { type.phases[5].dy = 2; }), /a top exit climbs/);
+  assert.throws(compile((type) => { type.phases[2].arg = "missing"; }), /names no args.missing/);
+  assert.throws(compile((type) => { type.phases[3].weapon = "railgun"; }), /weapon must be/);
+  assert.throws(compile((type) => { type.phases[5] = { name: "exit", dy: 0, end: "frames", arg: 9, next: "exit" }; }),
+    /does not retire/);
+});

@@ -3116,6 +3116,8 @@ async function build() {
       ["LIGHT_CODE", "_light_code", directorLabels],
       ["M3_ARMED_PATH", "_m3_armed_path", directorLabels],
       ["REGION_DIFFICULTY", "DIFFICULTY_SETTING", labels],
+      // VS65-169 (T1): the kit's player-column target.
+      ["PLAYER_X", "player_x", labels],
     ].map(([constant, name, link]) => {
       const address = link.get(name);
       if (!Number.isInteger(address)) throw new Error(`VS65-166: the region runs' ${name} is not linked`);
@@ -3131,12 +3133,13 @@ async function build() {
     "/project/build/region-probe-looks.inc": fs.readFileSync(
       path.join(rootDirectory, "src", "hybrid", "region-probe-looks.inc")),
   };
-  // VS65-167 (overlays v2 P3): a region's authored content - region 1's
-  // Lockbolt - compiled into its run. The behaviour is C: cc65 compiles
-  // src/c/region-lockbolt.c against the header the asset generates, and the
-  // run's ASM half (src/hybrid/region-lockbolt.s) includes the output, with
-  // the imports it answers by alias removed. As for every resident C module,
-  // any software-stack or zero-page helper use fails the build. Bindings are
+  // VS65-167 (overlays v2 P3), VS65-169 (T1): a region's authored content -
+  // region 1's Lockbolt - compiled into its run as data for the region phase
+  // kit. The behaviour is C: cc65 compiles src/c/region-kit.c against the
+  // header the asset generates (types, phase scripts, bindings), and the run's
+  // ASM half (src/hybrid/region-kit.s) includes the output, with the imports
+  // it answers by alias removed. As for every resident C module, any
+  // software-stack or zero-page helper use fails the build. Bindings are
   // checked against the levels this build links; a debug build whose level
   // is not the campaign's drops a binding that no longer fits instead.
   {
@@ -3148,34 +3151,46 @@ async function build() {
     }
   }
   const regionContentStrict = levelDebugId === null && !m3PathReview && !longCapital;
+  // One run's content through cc65 into the kit's include (tag: build/ names).
+  const compileKitContent = async (content, region, tag) => {
+    const compiled = compileRegionContent(content, region, compiledLevels, { strict: regionContentStrict });
+    const cCompiled = await runWasmTool("cc65", {
+      "/project/region-kit.c": fs.readFileSync(path.join(rootDirectory, "src", "c", "region-kit.c")),
+      "/project/region-kit.h": compiled.header,
+    }, ["--cpu", "6502", "-Oirs", "-I", "/project", "-o", "/project/region-kit-c.s", "/project/region-kit.c"],
+    ["/project/region-kit-c.s"]);
+    const generated = cCompiled.outputs["/project/region-kit-c.s"].toString("utf8");
+    const executable = generated.replace(/^\s*\.importzp.*$/gmi, "");
+    if (/^\s*(?:jsr|jmp)\s+(?:push|pop|incsp|decsp|tos|addysp|subysp)/mi.test(generated) || /\(c?_?sp\)/.test(generated) ||
+        /\b(?:c_sp|sreg|regsave|regbank|tmp[1-4]|ptr[1-4])\b/.test(executable)) {
+      throw new Error(`VS65-167: ${tag}'s C needs cc65 software-stack/zero-page state`);
+    }
+    const aliased = new Set(fs.readFileSync(path.join(rootDirectory, "src", "hybrid", "region-kit.s"), "utf8")
+      .split(/\r?\n/).map((line) => /^(_[a-z0-9_]+)\s*=/i.exec(line)?.[1]).filter(Boolean));
+    const imports = [...executable.matchAll(/^\s*\.import\s+(.+)$/gmi)].flatMap((match) =>
+      match[1].split(",").map((name) => name.trim()));
+    const unanswered = imports.filter((name) => !aliased.has(name) && name !== "_region_kit_tip");
+    if (unanswered.length > 0) {
+      throw new Error(`VS65-167: ${tag}'s C imports ${unanswered.join(", ")}, which region-kit.s does not alias`);
+    }
+    const included = executable.replace(/^\s*\.import\s+.*$/gmi, "");
+    writeFile(path.join(buildDirectory, `${tag}-kit.h`), compiled.header);
+    writeFile(path.join(buildDirectory, `${tag}-kit-c.s`), Buffer.from(generated));
+    return { ...compiled, cInclude: Buffer.from(included), cGenerated: Buffer.from(generated) };
+  };
+  const kitRunInputs = (content) => ({
+    ...regionRunInputs,
+    "/project/build/region-kit.s": fs.readFileSync(path.join(rootDirectory, "src", "hybrid", "region-kit.s")),
+    "/project/build/region-kit-c.inc": content.cInclude,
+    "/project/build/region-kit-looks.inc": content.looks,
+    "/project/build/region-kit-tips.inc": content.tips,
+    "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
+  });
   const regionContents = new Map();
   for (let region = 1; region <= behaviourRunCount; region += 1) {
     const content = loadRegionContent(rootDirectory, region);
     if (content === null) continue;
-    const compiled = compileRegionContent(content, region, compiledLevels, { strict: regionContentStrict });
-    const cCompiled = await runWasmTool("cc65", {
-      "/project/region-lockbolt.c": fs.readFileSync(path.join(rootDirectory, "src", "c", "region-lockbolt.c")),
-      "/project/region-lockbolt.h": compiled.header,
-    }, ["--cpu", "6502", "-Oirs", "-I", "/project", "-o", "/project/region-lockbolt-c.s", "/project/region-lockbolt.c"],
-    ["/project/region-lockbolt-c.s"]);
-    const generated = cCompiled.outputs["/project/region-lockbolt-c.s"].toString("utf8");
-    const executable = generated.replace(/^\s*\.importzp.*$/gmi, "");
-    if (/^\s*(?:jsr|jmp)\s+(?:push|pop|incsp|decsp|tos|addysp|subysp)/mi.test(generated) || /\(c?_?sp\)/.test(generated) ||
-        /\b(?:c_sp|sreg|regsave|regbank|tmp[1-4]|ptr[1-4])\b/.test(executable)) {
-      throw new Error(`VS65-167: region ${region}'s C needs cc65 software-stack/zero-page state`);
-    }
-    const aliased = new Set(fs.readFileSync(path.join(rootDirectory, "src", "hybrid", "region-lockbolt.s"), "utf8")
-      .split(/\r?\n/).map((line) => /^(_[a-z0-9_]+)\s*=/i.exec(line)?.[1]).filter(Boolean));
-    const imports = [...executable.matchAll(/^\s*\.import\s+(.+)$/gmi)].flatMap((match) =>
-      match[1].split(",").map((name) => name.trim()));
-    const unanswered = imports.filter((name) => !aliased.has(name) && name !== "_lockbolt_tip");
-    if (unanswered.length > 0) {
-      throw new Error(`VS65-167: region ${region}'s C imports ${unanswered.join(", ")}, which region-lockbolt.s does not alias`);
-    }
-    const included = executable.replace(/^\s*\.import\s+.*$/gmi, "");
-    regionContents.set(region, { ...compiled, cInclude: Buffer.from(included), cGenerated: Buffer.from(generated) });
-    writeFile(path.join(buildDirectory, `region-${region}-content.h`), compiled.header);
-    writeFile(path.join(buildDirectory, `region-${region}-lockbolt-c.s`), Buffer.from(generated));
+    regionContents.set(region, await compileKitContent(content, region, `region-${region}`));
   }
   const behaviourRuns = [];
   for (let region = 1; region <= behaviourRunCount; region += 1) {
@@ -3184,15 +3199,9 @@ async function build() {
       sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
       configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
       stem: `region-run-${region}`,
-      defines: [`REGION_RUN_REGION=${region}`, ...(content === null ? [] : ["REGION_RUN_LOCKBOLT=1"])],
+      defines: [`REGION_RUN_REGION=${region}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"])],
       includeDirectories: content === null ? [] : ["/cc65/asminc"],
-      extraInputs: content === null ? regionRunInputs : {
-        ...regionRunInputs,
-        "/project/build/region-lockbolt.s": fs.readFileSync(path.join(rootDirectory, "src", "hybrid", "region-lockbolt.s")),
-        "/project/build/region-lockbolt-c.inc": content.cInclude,
-        "/project/build/region-lockbolt-looks.inc": content.looks,
-        "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
-      },
+      extraInputs: content === null ? regionRunInputs : kitRunInputs(content),
     });
     if (module.raw.length !== behaviourRunBytes) {
       throw new Error(`VS65-157: region ${region}'s run is ${module.raw.length} B; the window is ${behaviourRunBytes}`);
@@ -3208,13 +3217,15 @@ async function build() {
       // byte before the tail entry. The rest is the region's content room.
       payloadBytes: runLabels.get("__REGION_RUN_SIZE__"),
       tailBytes: runLabels.get("__REGION_RUN_TAIL_SIZE__"),
-      // VS65-167: what the content takes of the region's 1,390 B (the
-      // window less the 18 B of header, dispatcher and tail every run has):
-      // the look table, the hooks' dispatch and INSTALL, the ASM half, the C.
+      // VS65-167, VS65-169: what the content takes of the region's 1,390 B
+      // (the window less the 18 B of header, dispatcher and tail every run
+      // has): the look table, the hooks' dispatch and INSTALL, the kit's ASM
+      // half (aliases, telegraph tables and write) and its C (interpreter,
+      // generated type/phase/binding data, state).
       content: content === null ? null : {
         ...content.summary,
-        asmBytes: runLabels.get("region_lockbolt_c") - runLabels.get("region_lockbolt_asm"),
-        cBytes: runLabels.get("region_lockbolt_end") - runLabels.get("region_lockbolt_c"),
+        asmBytes: runLabels.get("region_kit_c") - runLabels.get("region_kit_asm"),
+        cBytes: runLabels.get("region_kit_end") - runLabels.get("region_kit_c"),
       },
     });
     writeFile(path.join(buildDirectory, `region-run-${region}.bin`), data);
@@ -3238,6 +3249,29 @@ async function build() {
   writeFile(path.join(buildDirectory, "region-run-probe.bin"), regionProbe.raw);
   writeFile(path.join(buildDirectory, "region-run-probe.lbl"), regionProbe.labels);
   writeFile(path.join(buildDirectory, "region-run-probe.lst"), regionProbe.listing);
+  // VS65-169 (T1): the test-only kit probe (assets/regions/kit-probe.json):
+  // region 1's header and the phase kit with two types whose scripts use
+  // every verb, the optional ones included. Never on the disk; the harness
+  // flies it against the kit's reference model (tests/region-kit.test.mjs).
+  const kitProbeContent = await compileKitContent(loadRegionContent(rootDirectory, 1, "kit-probe.json"), 1, "region-kit-probe");
+  const kitProbe = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
+    configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
+    stem: "region-run-kit-probe",
+    defines: ["REGION_RUN_REGION=1", "REGION_RUN_KIT=1"],
+    includeDirectories: ["/cc65/asminc"],
+    extraInputs: kitRunInputs(kitProbeContent),
+  });
+  if (kitProbe.raw.length !== behaviourRunBytes) {
+    throw new Error(`VS65-169: the kit probe run is ${kitProbe.raw.length} B; the window is ${behaviourRunBytes}`);
+  }
+  writeFile(path.join(buildDirectory, "region-run-kit-probe.bin"), kitProbe.raw);
+  writeFile(path.join(buildDirectory, "region-run-kit-probe.lbl"), kitProbe.labels);
+  writeFile(path.join(buildDirectory, "region-run-kit-probe.lst"), kitProbe.listing);
+  writeFile(path.join(buildDirectory, "region-run-kit-probe.json"), Buffer.from(`${JSON.stringify({
+    ...kitProbeContent.summary,
+    payloadBytes: parseViceLabels(kitProbe.labels.toString("utf8")).get("__REGION_RUN_SIZE__"),
+  }, null, 2)}\n`));
   if (behaviourRunBaseSector < 720 + 32 ||
     behaviourRuns.at(-1).startSector + REGION_RUN_SECTORS - 1 > 1040) {
     throw new Error("VS65-157: the region runs leave the free tail after the boss death's reservation");

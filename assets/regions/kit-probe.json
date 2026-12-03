@@ -1,0 +1,64 @@
+{
+  "_": "VS65-169 (campaign enemies v2 T1): TEST-ONLY content for the region phase kit, never on the disk. scripts/build.mjs links it as build/region-run-kit-probe.bin (region 1's header) and tests/region-kit.test.mjs flies it on the 6502 harness against the kit's reference model (scripts/region-content.mjs simulateKitFlight). Two types whose scripts between them use every verb the kit has: both optional ones (the player-column target, the bottom exit), the difficulty argument on a row, a cadence that matches a non-zero phase (the Lockbolt keeps its timer across a phase), a hold on the flank's edge, the blinking and the steady telegraph at a different glyph row from the Lockbolt's, a PULSE and a LASER fire, the top exit. Not tuned, not designed for play.",
+  "region": 1,
+  "types": [
+    {
+      "name": "probe-dart",
+      "look": {
+        "rows": [
+          "...SS...",
+          "..SRRS..",
+          ".SRWWRS.",
+          "SR.RR.RS",
+          "...RR...",
+          "...WW...",
+          "........",
+          "........"
+        ],
+        "armed": { "fromRow": 2, "rows": [".SWWWWS.", "SRWRRWRS", "...WW..."] }
+      },
+      "hp": 2,
+      "score": 15,
+      "count": 2,
+      "spacing": 120,
+      "entryOffset": 16,
+      "args": { "dropRow": { "easy": 40, "medium": 48, "hard": 56 } },
+      "phases": [
+        { "name": "drop", "dy": 2, "lateral": { "every": 2, "on": 1, "to": "player" }, "end": "passY", "arg": "dropRow" },
+        { "name": "aim", "telegraph": "blink", "lateral": { "every": 1, "to": "player" }, "end": "frames", "arg": 20 },
+        { "name": "shoot", "telegraph": "steady", "end": "fire", "weapon": "pulse", "arg": 8 },
+        { "name": "dive", "dy": 4, "end": "bottom", "arg": 200 }
+      ]
+    },
+    {
+      "name": "probe-sweeper",
+      "look": {
+        "rows": [
+          "S......S",
+          "SRRRRRRS",
+          ".RWRRWR.",
+          "..RRRR..",
+          "...RR...",
+          "........",
+          "........",
+          "........"
+        ],
+        "armed": { "fromRow": 3, "rows": ["..WRRW..", "...WW...", "...W...."] }
+      },
+      "hp": 4,
+      "score": 30,
+      "count": 2,
+      "spacing": 200,
+      "entryOffset": 8,
+      "phases": [
+        { "name": "in", "dy": 1, "lateral": { "every": 4, "on": 2, "to": "flank" }, "end": "hold", "arg": 48 },
+        { "name": "fire", "telegraph": "steady", "end": "fire", "weapon": "laser", "arg": 12 },
+        { "name": "out", "dy": -1, "end": "top" }
+      ]
+    }
+  ],
+  "bindings": [
+    { "type": "probe-dart", "level": 2, "sector": 2, "wave": 2, "replaces": { "archetype": "interceptor", "path": "swoop-return" }, "lanes": [92, 152] },
+    { "type": "probe-sweeper", "level": 2, "sector": 5, "wave": 2, "replaces": { "archetype": "interceptor", "path": "swoop-return" }, "lanes": [80, 168] }
+  ]
+}

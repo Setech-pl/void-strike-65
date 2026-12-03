@@ -1,14 +1,28 @@
-// VS65-167 (overlays v2 P3): a region run's authored content - today region
-// 1's Lockbolt (assets/regions/region-1.json) - compiled for the run's link:
-// the C handler's header (bindings and tuning, src/c/region-lockbolt.c) and
-// the run's look table (src/hybrid/region-run.s REGION_RUN_LOOKS).
+// VS65-169 (campaign enemies v2 T1): a region run's authored content, compiled
+// for the region phase kit (src/c/region-kit.c, src/hybrid/region-kit.s).
+// VS65-167 built region 1's Lockbolt as a hand-written handler; the kit flies
+// it - and every later region type - from data:
 //
-// A binding names a wave by level, sector and wave (1-based, as authored) and
-// is resolved here against the compiled level the build puts on the disk: the
-// Director's wave index is the level-wide WaveDef index. The wave must be a
-// free Light wave of a space sector (never capital or boss), with at least
-// the run's member count. The level image itself is not changed - with the
-// run absent the wave flies as authored (owner rule for P3).
+//   * types: a look (16 B) with its telegraph rows, HP, kill score, the wave's
+//     member count and spacing, the entry offset and a phase script;
+//   * phases: dy, lateral cadence and target, telegraph, how the phase ends,
+//     its argument and the next phase (the encoding is region-kit.c's);
+//   * bindings: which compiled wave of which level a type claims, and its
+//     two lanes (left member, right member).
+//
+// A binding names a wave by level, sector and wave (1-based, sectors as the
+// build compiles the level: the campaign may add one before the authored
+// ones) and is resolved here against the compiled level the build puts on the
+// disk: the Director's wave index is the level-wide WaveDef index. The wave
+// must be a free Light wave of a space sector (never capital or boss), with at
+// least the type's member count, and the archetype and path `replaces` names.
+// The level image is not changed: with the run absent the wave flies as
+// authored (owner rule for P3).
+//
+// simulateKitFlight is the kit's reference model, frame for frame: the build
+// uses it to bound every type's life (one live at a time) and to keep every
+// column on the playfield; tests/region-kit.test.mjs flies the 6502 run
+// against it.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -17,15 +31,29 @@ import { LIGHT_LOOK_PIXEL } from "./level-compiler.mjs";
 // The record and look key a region Light carries (src/hybrid/region-run-abi.inc).
 export const REGION_LIGHT_RECORD = 0;
 export const REGION_LOOK_KEY = 0xc0;
-// The Light kernel's column bounds (src/c/lifecycle.c LIGHT_X_FIRST/LAST) and
-// the first drawn line (ENTITY_GAMEPLAY_TOP).
-const LIGHT_X_FIRST = 48;
-const LIGHT_X_LAST = 200;
-const DRAWN_TOP = 24;
+// The Light kernel's column bounds (src/c/lifecycle.c LIGHT_X_FIRST/LAST), the
+// first drawn line (ENTITY_GAMEPLAY_TOP) and the retire line (LIGHT_RETIRE_Y).
+export const LIGHT_X_FIRST = 48;
+export const LIGHT_X_LAST = 200;
+export const DRAWN_TOP = 24;
+const LIGHT_RETIRE_Y = 232;
 const SECTOR_KIND_SPACE = 0;
 const DIFFICULTIES = ["easy", "medium", "hard"];
-// The telegraph rewrites this many glyph rows (src/hybrid/region-lockbolt.s).
+// The telegraph rewrites this many glyph rows (src/hybrid/region-kit.s); a
+// blinking telegraph holds steady for the last KIT_STEADY_FRAMES of its phase.
 export const TIP_ROWS = 3;
+export const TIP_GROUP = 1 + 2 * TIP_ROWS;
+export const KIT_STEADY_FRAMES = 8;
+const MAX_LOOKS = 15;
+const MAX_LIFE = 255;
+
+// The encoding (src/c/region-kit.c).
+export const LAT = { cadence: 0x03, match: 0x0c, target: 0x30, blink: 0x40, steady: 0x80 };
+export const TARGETS = { none: 0, lane: 1, flank: 2, player: 3 };
+export const ENDS = { frames: 0, passY: 1, hold: 2, fire: 3, top: 4, bottom: 5 };
+export const END = { kind: 0x07, weapon: 0x18, byDifficulty: 0x20, keepTimer: 0x40 };
+const WEAPONS = { pulse: 1, laser: 2, bomber: 3 };
+const CADENCE = { 1: 0, 2: 1, 4: 3 };
 
 function fail(file, message) {
   throw new Error(`${file}: ${message}`);
@@ -46,10 +74,184 @@ function lookRow(file, where, text) {
     .reduce((byte, pixel) => (byte << 2) | LIGHT_LOOK_PIXEL[pixel], 0));
 }
 
-export function loadRegionContent(rootDirectory, region) {
-  const file = path.join(rootDirectory, "assets", "regions", `region-${region}.json`);
+export function loadRegionContent(rootDirectory, region, fileName = `region-${region}.json`) {
+  const file = path.join(rootDirectory, "assets", "regions", fileName);
   if (!fs.existsSync(file)) return null;
   return { file, source: JSON.parse(fs.readFileSync(file, "utf8")) };
+}
+
+// One type's look and telegraph rows.
+function compileLook(name, where, lookSource, needsTelegraph) {
+  const rows = lookSource?.rows;
+  if (!Array.isArray(rows) || rows.length !== 8) fail(name, `${where}.look.rows must be eight rows`);
+  const look = Buffer.alloc(16);
+  rows.forEach((text, row) => {
+    const [left, right] = lookRow(name, `${where}.look row ${row}`, text);
+    look[row] = left;
+    look[8 + row] = right;
+  });
+  const armedSource = lookSource.armed;
+  if (armedSource === undefined) {
+    if (needsTelegraph) fail(name, `${where} telegraphs but its look has no armed rows`);
+    const plain = [...look.subarray(0, TIP_ROWS), ...look.subarray(8, 8 + TIP_ROWS)];
+    return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed: plain, base: plain } };
+  }
+  const fromRow = integer(name, `${where}.look.armed.fromRow`, armedSource.fromRow, 0, 8 - TIP_ROWS);
+  if (!Array.isArray(armedSource.rows) || armedSource.rows.length !== TIP_ROWS) {
+    fail(name, `${where}.look.armed.rows must be ${TIP_ROWS} rows`);
+  }
+  const armedRows = armedSource.rows.map((text, i) => lookRow(name, `${where}.look.armed.rows[${i}]`, text));
+  const armed = [...armedRows.map(([left]) => left), ...armedRows.map(([, right]) => right)];
+  const base = [...armedRows.map((_, i) => look[fromRow + i]), ...armedRows.map((_, i) => look[8 + fromRow + i])];
+  if (armed.every((byte, i) => byte === base[i])) fail(name, `${where}.look.armed changes nothing`);
+  return { look, armed: { fromRow, rows: TIP_ROWS, armed, base } };
+}
+
+// One type's phase script -> encoded phases (indices relative to the type).
+function compilePhases(name, where, source, diffArgs) {
+  const phases = source.phases;
+  if (!Array.isArray(phases) || phases.length === 0) fail(name, `${where}.phases must list the phases`);
+  const index = new Map();
+  phases.forEach((phase, i) => {
+    if (typeof phase.name !== "string" || index.has(phase.name)) {
+      fail(name, `${where}.phases[${i}] needs a unique name`);
+    }
+    index.set(phase.name, i);
+  });
+  const encoded = phases.map((phase, i) => {
+    const at = `${where}.phases[${i}] (${phase.name})`;
+    const dy = integer(name, `${at}.dy`, phase.dy ?? 0, -8, 8);
+    let lat = 0;
+    if (phase.lateral !== undefined) {
+      const every = phase.lateral.every ?? 1;
+      if (!(every in CADENCE)) fail(name, `${at}.lateral.every must be 1, 2 or 4`);
+      const on = integer(name, `${at}.lateral.on`, phase.lateral.on ?? 0, 0, every - 1);
+      const target = TARGETS[phase.lateral.to];
+      if (target === undefined || target === 0) fail(name, `${at}.lateral.to must be lane, flank or player`);
+      lat |= CADENCE[every] | (on << 2) | (target << 4);
+    }
+    if (phase.telegraph === "blink") lat |= LAT.blink;
+    else if (phase.telegraph === "steady") lat |= LAT.steady;
+    else if (phase.telegraph !== undefined) fail(name, `${at}.telegraph must be blink or steady`);
+    const kind = ENDS[phase.end];
+    if (kind === undefined) fail(name, `${at}.end must be one of ${Object.keys(ENDS).join(", ")}`);
+    let end = kind;
+    let arg;
+    if (typeof phase.arg === "string") {
+      const triple = source.args?.[phase.arg];
+      if (triple === undefined) fail(name, `${at}.arg names no args.${phase.arg}`);
+      const values = DIFFICULTIES.map((d) => integer(name, `${where}.args.${phase.arg}.${d}`, triple[d], 1, 255));
+      const key = values.join(",");
+      let base = diffArgs.findIndex((_, k) => k % 3 === 0 && diffArgs.slice(k, k + 3).join(",") === key);
+      if (base < 0) {
+        base = diffArgs.length;
+        diffArgs.push(...values);
+      }
+      if (base > 252) fail(name, "more than 84 difficulty triples");
+      end |= END.byDifficulty;
+      arg = base;
+    } else if (kind === ENDS.top && phase.arg === undefined) {
+      if (dy >= 0) fail(name, `${at}: a top exit climbs (dy < 0)`);
+      arg = DRAWN_TOP - dy;
+    } else {
+      arg = integer(name, `${at}.arg`, phase.arg, kind === ENDS.frames || kind === ENDS.fire ? 1 : 0, 255);
+    }
+    if (kind === ENDS.hold && (arg < DRAWN_TOP || (arg - DRAWN_TOP) % 8 !== 0)) {
+      fail(name, `${at}: a hold row is ${arg}; it must be a whole ring row (24 + 8n), so the hold draws from the pair`);
+    }
+    if (kind === ENDS.top && arg < DRAWN_TOP - Math.min(dy, 0)) {
+      fail(name, `${at}: a top exit at ${arg} lets a climb of ${-dy} pass the first drawn line ${DRAWN_TOP}`);
+    }
+    if (kind === ENDS.fire) {
+      const weapon = WEAPONS[phase.weapon];
+      if (weapon === undefined) fail(name, `${at}.weapon must be pulse, laser or bomber`);
+      end |= weapon << 3;
+    } else if (phase.weapon !== undefined) {
+      fail(name, `${at}.weapon belongs to a fire phase`);
+    }
+    if ((lat & LAT.blink) !== 0 && kind !== ENDS.frames) {
+      fail(name, `${at}: a blinking telegraph needs a timed phase (end frames)`);
+    }
+    if (phase.keepTimer === true) end |= END.keepTimer;
+    const isExit = kind === ENDS.top || kind === ENDS.bottom;
+    const nextName = phase.next ?? (isExit ? phase.name : phases[i + 1]?.name);
+    if (!index.has(nextName)) fail(name, `${at}.next ${JSON.stringify(nextName)} is not a phase of this type`);
+    return { name: phase.name, dy: dy & 0xff, lat, end, arg, next: index.get(nextName) };
+  });
+  return { encoded, index };
+}
+
+// The kit's flight, frame for frame, exactly as src/c/region-kit.c flies it.
+// Returns one entry per tick from the admission tick through the retiring
+// one. token(frame) answers light_take_token; player(frame) is PLAYER_X.
+export function simulateKitFlight(kit, { type, binding, side, difficulty,
+  token = () => true, player = () => 124, frames = MAX_LIFE } = {}) {
+  const t = kit.types[type];
+  const lane = (s) => kit.bindings[binding].lanes[s];
+  const ph = kit.phases;
+  let x = side === 0 ? lane(0) - t.entryOffset : lane(1) + t.entryOffset;
+  let y = 0;
+  let phase = t.first;
+  let timer = 0;
+  let tip = 0;
+  const log = [{ n: 0, phase, x, y, timer, tip, fire: 0, state: 1, hp: t.hp, score: t.scoreBcd }];
+  const load = (p) => {
+    const { lat, end } = ph[p];
+    let { arg } = ph[p];
+    if ((end & END.byDifficulty) !== 0) arg = kit.diffArgs[(arg + difficulty) & 0xff];
+    return { lat, end, arg };
+  };
+  for (let n = 1; n < frames; n += 1) {
+    timer = (timer + 1) & 0xff;
+    let { lat, end, arg } = load(phase);
+    let kind = end & END.kind;
+    let fire = 0;
+    if ((kind === ENDS.top && y < arg) || (kind === ENDS.bottom && y >= arg)) {
+      log.push({ n, phase, x, y, timer, tip, fire, state: 0 });
+      return log;
+    }
+    y = (y + ph[phase].dy) & 0xff;
+    let target = x;
+    const mode = (lat & LAT.target) >> 4;
+    if (mode !== 0) {
+      if (mode === TARGETS.lane) target = lane(side);
+      else if (mode === TARGETS.flank) target = side === 0 ? LIGHT_X_FIRST : LIGHT_X_LAST;
+      else target = Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc));
+      if ((((lat >> 2) ^ timer) & lat & LAT.cadence) === 0) {
+        if (x < target) x += 4;
+        else if (x !== target) x -= 4;
+      }
+    }
+    let advance = false;
+    if (kind === ENDS.frames) advance = timer >= arg;
+    else if (kind === ENDS.passY) advance = y >= arg;
+    else if (kind === ENDS.hold) {
+      if (y >= arg) {
+        y = arg;
+        advance = x === target;
+      }
+    } else if (kind === ENDS.fire) {
+      if (token(n)) {
+        fire = (end >> 3) & 3;
+        advance = true;
+      } else advance = timer >= arg;
+    }
+    if (advance) {
+      if ((end & END.keepTimer) === 0) timer = 0;
+      phase = ph[phase].next;
+      ({ lat, end, arg } = load(phase));
+      kind = end & END.kind;
+    }
+    let want = 0;
+    if ((lat & LAT.steady) !== 0) want = 1;
+    else if ((lat & LAT.blink) !== 0) {
+      const left = (arg - timer) & 0xff;
+      want = left >= KIT_STEADY_FRAMES ? (left >> 2) & 1 : 1;
+    }
+    tip = want;
+    log.push({ n, phase, x, y, timer, tip, fire, state: 1 });
+  }
+  return log;
 }
 
 // compiledLevels: level id -> compileLevel output, as the build links them.
@@ -58,53 +260,41 @@ export function loadRegionContent(rootDirectory, region) {
 export function compileRegionContent({ file, source }, region, compiledLevels, { strict = true } = {}) {
   const name = path.basename(file);
   if (source.region !== region) fail(name, `region is ${source.region}; the file is region ${region}'s`);
-  if (source.enemy !== "lockbolt") fail(name, `enemy is ${JSON.stringify(source.enemy)}; only "lockbolt" is built`);
-  const rows = source.look?.rows;
-  if (!Array.isArray(rows) || rows.length !== 8) fail(name, "look.rows must be eight rows");
-  const look = Buffer.alloc(16);
-  rows.forEach((text, row) => {
-    const [left, right] = lookRow(name, `look row ${row}`, text);
-    look[row] = left;
-    look[8 + row] = right;
+  if (!Array.isArray(source.types) || source.types.length === 0) fail(name, "types must list the region's enemy types");
+  if (source.types.length > MAX_LOOKS) fail(name, `at most ${MAX_LOOKS} types (one look key each)`);
+  const diffArgs = [];
+  const phases = [];
+  const types = source.types.map((typeSource, typeIndex) => {
+    const where = `types[${typeIndex}]`;
+    if (typeof typeSource.name !== "string" || !/^[a-z][a-z0-9-]*$/.test(typeSource.name)) {
+      fail(name, `${where}.name must be a lower-case identifier`);
+    }
+    const { encoded, index } = compilePhases(name, where, typeSource, diffArgs);
+    const needsTelegraph = encoded.some((phase) => (phase.lat & (LAT.blink | LAT.steady)) !== 0);
+    const { look, armed } = compileLook(name, where, typeSource.look, needsTelegraph);
+    const first = phases.length;
+    phases.push(...encoded.map((phase) => ({ ...phase, next: phase.next + first })));
+    const score = integer(name, `${where}.score`, typeSource.score, 1, 99);
+    const entryOffset = integer(name, `${where}.entryOffset`, typeSource.entryOffset ?? 0, 0, 64);
+    if (entryOffset % 4 !== 0) fail(name, `${where}.entryOffset must be whole 4-HPOS cells`);
+    return {
+      name: typeSource.name, index: typeIndex, lookKey: REGION_LOOK_KEY | typeIndex,
+      hp: integer(name, `${where}.hp`, typeSource.hp, 1, 15),
+      score, scoreBcd: Number.parseInt(String(score), 16),
+      count: integer(name, `${where}.count`, typeSource.count, 1, 4),
+      spacing: integer(name, `${where}.spacing`, typeSource.spacing, 1, 255),
+      entryOffset, first, phaseCount: encoded.length,
+      phaseIndex: Object.fromEntries([...index].map(([key, value]) => [key, value + first])),
+      look: [...look], armed,
+    };
   });
-  // The telegraph: TIP_ROWS rows from armed.fromRow, as armed and as the look
-  // has them (the ASM half writes one or the other, both glyphs).
-  const armedSource = source.look.armed;
-  const fromRow = integer(name, "look.armed.fromRow", armedSource?.fromRow, 0, 8 - TIP_ROWS);
-  if (!Array.isArray(armedSource.rows) || armedSource.rows.length !== TIP_ROWS) {
-    fail(name, `look.armed.rows must be ${TIP_ROWS} rows`);
-  }
-  const armedRows = armedSource.rows.map((text, i) => lookRow(name, `look.armed.rows[${i}]`, text));
-  const armedBytes = [...armedRows.map(([left]) => left), ...armedRows.map(([, right]) => right)];
-  const baseBytes = [...armedRows.map((_, i) => look[fromRow + i]), ...armedRows.map((_, i) => look[8 + fromRow + i])];
-  if (armedBytes.every((byte, i) => byte === baseBytes[i])) fail(name, "look.armed changes nothing");
-  const hp = integer(name, "hp", source.hp, 1, 15);
-  const score = integer(name, "score", source.score, 1, 99);
-  const count = integer(name, "count", source.count, 1, 4);
-  const spacing = integer(name, "spacing", source.spacing, 1, 255);
-  const entryOffset = integer(name, "entryOffset", source.entryOffset, 0, 64);
-  const brakeY = integer(name, "brakeY", source.brakeY, 0, 200);
-  const holdY = integer(name, "holdY", source.holdY, brakeY, 200);
-  if (holdY < DRAWN_TOP || (holdY - DRAWN_TOP) % 8 !== 0) {
-    fail(name, `holdY is ${holdY}; it must be a whole ring row (24 + 8n), so the hold draws from the pair`);
-  }
-  if (entryOffset % 4 !== 0) fail(name, "entryOffset must be whole 4-HPOS cells");
-  const warn = DIFFICULTIES.map((difficulty) =>
-    integer(name, `warnFrames.${difficulty}`, source.warnFrames?.[difficulty], 9, 120));
-  const fireWait = integer(name, "fireWait", source.fireWait, 1, 64);
-  const recoil = integer(name, "recoil", source.recoil, 1, 64);
-  // The longest life: the entry (the slower of the climb-down and the slide
-  // to the lane, one cell every 4th frame), the warning, the token wait, the
-  // recoil and the exit climb (2 lines a frame from the hold to the top).
-  const enterFrames = Math.max(Math.ceil(brakeY / 3) + (holdY - Math.ceil(brakeY / 3) * 3),
-    (entryOffset / 4) * 4) + 1;
-  const life = 1 + enterFrames + Math.max(...warn) + fireWait + recoil + Math.ceil((holdY - DRAWN_TOP) / 2) + 1;
-  if (spacing <= life) {
-    fail(name, `spacing ${spacing} must exceed the longest life, ${life} frames: at most one is live`);
-  }
+  if (phases.length > 255) fail(name, "more than 255 phases");
+  const typeByName = new Map(types.map((type) => [type.name, type]));
   const bindings = [];
   for (const [index, binding] of (source.bindings ?? []).entries()) {
     const where = `bindings[${index}]`;
+    const type = typeByName.get(binding.type);
+    if (type === undefined) fail(name, `${where}.type ${JSON.stringify(binding.type)} is not a type of this region`);
     const level = integer(name, `${where}.level`, binding.level, 1, 12);
     const sector = integer(name, `${where}.sector`, binding.sector, 1, 16);
     const wave = integer(name, `${where}.wave`, binding.wave, 1, 20);
@@ -113,10 +303,6 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
     lanes.forEach((lane, side) => {
       integer(name, `${where}.lanes[${side}]`, lane, LIGHT_X_FIRST, LIGHT_X_LAST);
       if (lane % 4 !== 0) fail(name, `${where}.lanes[${side}] must be 4-aligned`);
-      const start = side === 0 ? lane - entryOffset : lane + entryOffset;
-      if (start < LIGHT_X_FIRST || start > LIGHT_X_LAST) {
-        fail(name, `${where}.lanes[${side}]: the entry column ${start} is off the playfield`);
-      }
     });
     const compiled = compiledLevels.get(level);
     const sectorWaves = compiled?.waves.map((w, i) => ({ ...w, index: i })).filter((w) => w.sector === sector);
@@ -128,7 +314,7 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
       sectorInfo.kind !== SECTOR_KIND_SPACE ? `level ${level} sector ${sector} is not a space sector` :
       target.class !== "light" ? `level ${level} sector ${sector} wave ${wave} is not a Light wave` :
       target.escort !== null ? `level ${level} sector ${sector} wave ${wave} has members` :
-      target.count < count ? `level ${level} sector ${sector} wave ${wave} has ${target.count} member(s), fewer than ${count}` :
+      target.count < type.count ? `level ${level} sector ${sector} wave ${wave} has ${target.count} member(s), fewer than ${type.count}` :
       target.archetype !== binding.replaces?.archetype || (target.path ?? null) !== (binding.replaces?.path ?? null)
         ? `level ${level} sector ${sector} wave ${wave} is ${target.archetype} on ${target.path ?? "no path"}, ` +
           `not the ${binding.replaces?.archetype} on ${binding.replaces?.path ?? "no path"} it replaces` :
@@ -137,51 +323,122 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
       if (strict && compiled !== undefined) fail(name, `${where}: ${problem}`);
       continue;
     }
-    bindings.push({ level, sector, wave, index: target.index, lanes: [...lanes],
+    bindings.push({ type: type.name, typeIndex: type.index, level, sector, wave, index: target.index, lanes: [...lanes],
       replaces: { archetype: target.archetype, count: target.count, path: target.path ?? null, row: target.row } });
   }
-  const lanesFlat = bindings.flatMap((binding) => binding.lanes);
-  // An empty binding list still links: the search loop sees a level 0 that no
-  // level image carries.
-  const levels = bindings.length === 0 ? [0] : bindings.map((binding) => binding.level);
-  const waves = bindings.length === 0 ? [0xff] : bindings.map((binding) => binding.index);
+  const kit = { types, phases, bindings, diffArgs };
+  // Every type on every binding that names it (or on a centred probe lane
+  // when none does), both flanks, every difficulty, the token refused for a
+  // fire's whole wait and the player at either edge or the centre: the
+  // columns stay on the playfield, the member retires, and the spacing
+  // outlasts the longest life - one member of a wave is live at a time.
+  for (const type of types) {
+    const probes = bindings.filter((binding) => binding.typeIndex === type.index).map((binding) => bindings.indexOf(binding));
+    const probeKit = probes.length > 0 ? kit : { ...kit, bindings: [{ lanes: [124, 124] }] };
+    let life = 0;
+    for (const binding of probes.length > 0 ? probes : [0]) {
+      for (const side of [0, 1]) {
+        for (let difficulty = 0; difficulty < 3; difficulty += 1) {
+          for (const column of [LIGHT_X_FIRST, 124, LIGHT_X_LAST]) {
+            const log = simulateKitFlight(probeKit, { type: type.index, binding, side, difficulty,
+              token: () => false, player: () => column });
+            const last = log.at(-1);
+            if (last.state !== 0) {
+              fail(name, `${type.name} does not retire within ${MAX_LIFE} frames (binding ${binding}, side ${side}, difficulty ${difficulty})`);
+            }
+            const off = log.find((entry) => entry.x < LIGHT_X_FIRST || entry.x > LIGHT_X_LAST || entry.y >= LIGHT_RETIRE_Y);
+            if (off !== undefined) {
+              fail(name, `${type.name} leaves the playfield at frame ${off.n} (x ${off.x}, y ${off.y}; binding ${binding}, side ${side})`);
+            }
+            life = Math.max(life, log.length);
+          }
+        }
+      }
+    }
+    if (type.spacing <= life) {
+      fail(name, `${type.name}: spacing ${type.spacing} must exceed the longest life, ${life} frames: at most one is live`);
+    }
+    type.longestLifeFrames = life;
+  }
+
+  // Generated C data (build/region-kit.h) and ASM tables.
+  const list = (values) => values.map((v) => `${v}u`).join(",");
+  const hexByte = (byte) => `0x${byte.toString(16).toUpperCase().padStart(2, "0")}u`;
+  const emptyBindings = bindings.length === 0;
+  const hasPlayer = phases.some((phase) => ((phase.lat & LAT.target) >> 4) === TARGETS.player);
+  const hasBottom = phases.some((phase) => (phase.end & END.kind) === ENDS.bottom);
   const header = [
-    "/* Generated by scripts/region-content.mjs from " + `assets/regions/${path.basename(file)} - do not edit. */`,
-    `#define LOCKBOLT_BINDINGS ${levels.length}u`,
-    `#define LOCKBOLT_BINDING_LEVELS ${levels.map((v) => `${v}u`).join(",")}`,
-    `#define LOCKBOLT_BINDING_WAVES ${waves.map((v) => `${v}u`).join(",")}`,
-    `#define LOCKBOLT_BINDING_LANES ${(lanesFlat.length === 0 ? [LIGHT_X_FIRST, LIGHT_X_FIRST] : lanesFlat).map((v) => `${v}u`).join(",")}`,
-    `#define LOCKBOLT_WARN_FRAMES ${warn.map((v) => `${v}u`).join(",")}`,
-    `#define LOCKBOLT_RECORD ${REGION_LIGHT_RECORD}u`,
-    `#define LOCKBOLT_LOOK_KEY 0x${(REGION_LOOK_KEY | 0).toString(16).toUpperCase()}u`,
-    `#define LOCKBOLT_SPACING ${spacing}u`,
-    `#define LOCKBOLT_COUNT ${count}u`,
-    `#define LOCKBOLT_HP ${hp}u`,
-    `#define LOCKBOLT_SCORE 0x${String(score).padStart(2, "0")}u`,
-    `#define LOCKBOLT_ENTRY_OFFSET ${entryOffset}u`,
-    `#define LOCKBOLT_BRAKE_Y ${brakeY}u`,
-    `#define LOCKBOLT_HOLD_Y ${holdY}u`,
-    `#define LOCKBOLT_FIRE_WAIT ${fireWait}u`,
-    `#define LOCKBOLT_RECOIL ${recoil}u`,
-    `#define LOCKBOLT_X_FIRST ${LIGHT_X_FIRST}u`,
-    `#define LOCKBOLT_X_LAST ${LIGHT_X_LAST}u`,
+    "/* Generated by scripts/region-content.mjs from " + `assets/regions/${name} - do not edit. */`,
+    `#define KIT_RECORD ${REGION_LIGHT_RECORD}u`,
+    `#define KIT_X_FIRST ${LIGHT_X_FIRST}u`,
+    `#define KIT_X_LAST ${LIGHT_X_LAST}u`,
+    `#define KIT_STEADY_FRAMES ${KIT_STEADY_FRAMES}u`,
+    // The optional verbs, compiled only into a run whose scripts use them.
+    `#define KIT_HAS_PLAYER ${hasPlayer ? 1 : 0}`,
+    `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
+    `#define KIT_TYPES ${types.length}u`,
+    `#define KIT_TYPE_HP ${list(types.map((t) => t.hp))}`,
+    `#define KIT_TYPE_SCORE ${types.map((t) => hexByte(t.scoreBcd)).join(",")}`,
+    `#define KIT_TYPE_LOOK ${types.map((t) => hexByte(t.lookKey)).join(",")}`,
+    `#define KIT_TYPE_COUNT ${list(types.map((t) => t.count))}`,
+    `#define KIT_TYPE_SPACING ${list(types.map((t) => t.spacing))}`,
+    `#define KIT_TYPE_ENTRY ${list(types.map((t) => t.entryOffset))}`,
+    `#define KIT_TYPE_FIRST ${list(types.map((t) => t.first))}`,
+    // An empty binding list still links: the search loop sees a level 0 that
+    // no level image carries.
+    `#define KIT_BINDINGS ${emptyBindings ? 1 : bindings.length}u`,
+    `#define KIT_BIND_LEVEL ${list(emptyBindings ? [0] : bindings.map((b) => b.level))}`,
+    `#define KIT_BIND_WAVE ${list(emptyBindings ? [0xff] : bindings.map((b) => b.index))}`,
+    `#define KIT_BIND_TYPE ${list(emptyBindings ? [0] : bindings.map((b) => b.typeIndex))}`,
+    `#define KIT_BIND_LANE ${list(emptyBindings ? [LIGHT_X_FIRST, LIGHT_X_FIRST] : bindings.flatMap((b) => b.lanes))}`,
+    `#define KIT_DIFF_ARGS ${Math.max(1, diffArgs.length)}u`,
+    `#define KIT_DIFF_ARG ${list(diffArgs.length === 0 ? [0] : diffArgs)}`,
+    `#define KIT_PHASES ${phases.length}u`,
+    `#define KIT_PH_DY ${phases.map((p) => hexByte(p.dy)).join(",")}`,
+    `#define KIT_PH_LAT ${phases.map((p) => hexByte(p.lat)).join(",")}`,
+    `#define KIT_PH_END ${phases.map((p) => hexByte(p.end)).join(",")}`,
+    `#define KIT_PH_ARG ${list(phases.map((p) => p.arg))}`,
+    `#define KIT_PH_NEXT ${list(phases.map((p) => p.next))}`,
     "",
   ].join("\n");
   const hex = (bytes) => bytes.map((byte) => `$${byte.toString(16).toUpperCase().padStart(2, "0")}`).join(", ");
   const looks = [
-    `; Generated by scripts/region-content.mjs from assets/regions/${path.basename(file)} - do not edit.`,
-    "; Look 0, the Lockbolt: the left glyph's eight rows, then the right glyph's.",
-    `        .byte ${hex([...look.subarray(0, 8)])}`,
-    `        .byte ${hex([...look.subarray(8, 16)])}`,
-    "; The telegraph (src/hybrid/region-lockbolt.s): rows LOCKBOLT_TIP_ROW.. of the",
-    "; left glyph, then the right one's - armed, then as the look has them.",
-    `LOCKBOLT_TIP_ROW = ${fromRow}`,
-    ...[...armedBytes, ...baseBytes].map((byte, i) => `LOCKBOLT_TIP_${i} = $${byte.toString(16).toUpperCase().padStart(2, "0")}`),
+    `; Generated by scripts/region-content.mjs from assets/regions/${name} - do not edit.`,
+    ...types.flatMap((type) => [
+      `; Look ${type.index} ($${type.lookKey.toString(16).toUpperCase()}), the ${type.name}: the left glyph's rows, then the right glyph's.`,
+      `        .byte ${hex(type.look.slice(0, 8))}`,
+      `        .byte ${hex(type.look.slice(8, 16))}`,
+    ]),
     "",
   ].join("\n");
+  const tips = [
+    `; Generated by scripts/region-content.mjs from assets/regions/${name} - do not edit.`,
+    `KIT_TIP_ROWS = ${TIP_ROWS}`,
+    `KIT_TIP_GROUP = ${TIP_GROUP}`,
+    "; Per type: the offset of its armed group in kit_tip_bytes.",
+    "kit_tip_group:",
+    `        .byte ${types.map((_, i) => String(i * 2 * TIP_GROUP)).join(", ")}`,
+    "; Per type: armed, then plain - the glyph row, the left glyph's rows, the right glyph's.",
+    "kit_tip_bytes:",
+    ...types.flatMap((type) => [
+      `        .byte ${hex([type.armed.fromRow, ...type.armed.armed])} ; ${type.name} armed`,
+      `        .byte ${hex([type.armed.fromRow, ...type.armed.base])} ; ${type.name} plain`,
+    ]),
+    "",
+  ].join("\n");
+  const dataBytes = types.length * 7 + (emptyBindings ? 5 : bindings.length * 5) + Math.max(1, diffArgs.length) +
+    phases.length * 5 + types.length * (1 + 2 * TIP_GROUP);
   return {
-    header: Buffer.from(header), looks: Buffer.from(looks),
-    summary: { enemy: source.enemy, hp, score, count, spacing, warnFrames: Object.fromEntries(DIFFICULTIES.map((d, i) => [d, warn[i]])),
-      holdY, brakeY, entryOffset, fireWait, recoil, longestLifeFrames: life, look: [...look], armed: { fromRow, rows: TIP_ROWS, armed: armedBytes, base: baseBytes }, bindings },
+    header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips), kit,
+    summary: {
+      kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
+        dataBytes, lookBytes: types.length * 16, verbs: { player: hasPlayer, bottom: hasBottom } },
+      types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
+        look, armed, longestLifeFrames }) => ({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first,
+        phaseCount, phaseIndex, longestLifeFrames, look, armed })),
+      phases: phases.map(({ name: phaseName, dy, lat, end, arg, next }) => ({ name: phaseName, dy, lat, end, arg, next })),
+      diffArgs,
+      bindings,
+    },
   };
 }

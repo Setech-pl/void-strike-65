@@ -18,9 +18,10 @@
 ; REGION_RUN_ARMED - a byte the disk holds as 0 and only the loader
 ; (src/hybrid/summary-region.s) sets, after the whole run has checked.
 ;
-; -D REGION_RUN_LOCKBOLT (VS65-167, P3) is region 1's shipped content: the
-; Lockbolt, whose behaviour is C (the build compiles src/c/region-lockbolt.c
-; into the run). -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
+; -D REGION_RUN_KIT (VS65-167 P3, VS65-169 T1) is a run that ships region
+; enemies - today region 1's Lockbolt: the region phase kit, whose behaviour
+; is C (the build compiles src/c/region-kit.c into the run) driven by per-type
+; data generated from assets/regions/region-N.json. -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
 ; build/region-run-probe.bin, never on the disk): the hooks plus one minimal
 ; region Light, which the harness tests fly on stock waves.
 
@@ -33,9 +34,9 @@
 .ifdef REGION_RUN_PROBE
 REGION_RUN_HOOKS = 1
 .endif
-; VS65-167 (P3): region 1's run carries the Lockbolt (src/hybrid/region-lockbolt.s,
-; src/c/region-lockbolt.c, assets/regions/region-1.json).
-.ifdef REGION_RUN_LOCKBOLT
+; VS65-167 (P3), VS65-169 (T1): a run with region enemies carries the phase kit
+; (src/hybrid/region-kit.s, src/c/region-kit.c, assets/regions/region-N.json).
+.ifdef REGION_RUN_KIT
 REGION_RUN_HOOKS = 1
 .endif
 .ifdef REGION_RUN_HOOKS
@@ -62,8 +63,8 @@ region_run_looks:
 .ifdef REGION_RUN_PROBE
         .include "region-probe-looks.inc"
 .endif
-.ifdef REGION_RUN_LOCKBOLT
-        .include "region-lockbolt-looks.inc"
+.ifdef REGION_RUN_KIT
+        .include "region-kit-looks.inc"
 .endif
 region_run_looks_end:
 
@@ -189,8 +190,8 @@ region_site_end:
 .ifdef REGION_RUN_PROBE
         .include "region-probe.s"
 .endif
-.ifdef REGION_RUN_LOCKBOLT
-        .include "region-lockbolt.s"
+.ifdef REGION_RUN_KIT
+        .include "region-kit.s"
 .endif
 
 .segment "REGION_RUN_TAIL"
@@ -206,7 +207,7 @@ region_run_entry:
 .assert (region_run_looks_end - region_run_looks) .mod REGION_RUN_LOOK_BYTES = 0, error, "a region look is 16 B"
 .assert region_run_entry = REGION_RUN_DISPATCH, error, "the region run's entry is not the window's tail"
 .assert REGION_RUN_REGION >= 1 && REGION_RUN_REGION <= REGION_RUN_COUNT, error, "no such region"
-.if .defined(REGION_RUN_LOCKBOLT) && .defined(REGION_RUN_PROBE)
-        .error "the probe and the Lockbolt are separate runs"
+.if .defined(REGION_RUN_KIT) && .defined(REGION_RUN_PROBE)
+        .error "the probe and the kit are separate runs"
 .endif
 .export region_run_header, region_run_dispatch, region_run_entry, region_run_looks

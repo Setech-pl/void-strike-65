@@ -212,14 +212,15 @@ test("START GAME on every level reads its region's run between L2 and L2_INIT an
     }
     assert.equal(run.memory[l2Valid()], 1, `level ${level}: L2 valid`);
     if (region === 1) {
-      // VS65-167 (P3): region 1's run ships the Lockbolt, so the loader asks
-      // it to INSTALL once L2 is valid - and only then does it execute. The
-      // install rewrites its own two operands; nothing else in the window moves.
+      // VS65-167 (P3): region 1's run ships the Lockbolt (VS65-169: as data
+      // for the phase kit), so the loader asks it to INSTALL once L2 is valid -
+      // and only then does it execute. The install rewrites its own two
+      // operands; nothing else in the window moves.
       const differing = [...windowOf(run.memory)].map((byte, i) => (byte === armedImage(region)[i] ? -1 : i))
         .filter((i) => i >= 0);
       const runLabels = readLabels("region-run-1.lbl");
       assert.ok(differing.length <= 4 && differing.every((i) => WINDOW + i > runLabels.get("region_run_dispatch") &&
-        WINDOW + i < runLabels.get("region_lockbolt_asm")), `level ${level}: only INSTALL's operands`);
+        WINDOW + i < runLabels.get("region_kit_asm")), `level ${level}: only INSTALL's operands`);
       assert.ok(run.windowFetches > 0, `level ${level}: INSTALL ran`);
       assert.equal(early, 0, `level ${level}: the run executed before L2 was valid`);
       assert.equal(run.memory[label("main", "region_hook_count")], 9, `level ${level}: the hooks installed`);

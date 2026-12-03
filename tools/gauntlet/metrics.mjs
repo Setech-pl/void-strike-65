@@ -1,0 +1,321 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { readJson } from "./replay.mjs";
+
+export const difficulties = ["ROOKIE", "PILOT", "ACE"];
+export const natural = Array.from({ length: 12 }, (_, i) =>
+  difficulties.map((_, difficulty) => ({ level: i + 1, difficulty, tag: `L${i + 1}-D${difficulty}` }))).flat();
+
+export const fixtures = [
+  ...[1, 4, 8, 12].map((level) => [level, 1, "hunt", "hunt"]),
+  [9, 0, "dodge", "boss-aim-dodge"], [10, 1, "dodge", "boss-aim-dodge"],
+  [11, 1, "dodge", "boss-aim-dodge"], [10, 1, "dodgefit", "boss-aim-careful-dodge"],
+  [11, 1, "dodgefit", "boss-aim-careful-dodge"],
+  ...[2, 5, 8, 11].map((level) => [level, 1, "dock", "l2-brake"]),
+].map(([level, difficulty, fixture, policy]) => ({
+  level, difficulty, tag: `alt-${fixture}-L${level}-D${difficulty}`, fixture, policy, dock: fixture === "dock",
+}));
+
+const columns = ("frame next_start_host_frame player_health player_health_after player_lives player_lives_after " +
+  "boss_entry boss_state laser_damage_calls director_sector wall_cycles slot1_state slot1_type pickup_state " +
+  "pickup_booster_state live_heavy_formation").split(" ");
+
+export function parseRows(text) {
+  const lines = text.trimEnd().split(/\r?\n/);
+  const fields = lines.shift().split(",");
+  const indexes = columns.map((field) => {
+    const index = fields.indexOf(field);
+    if (index < 0) throw new Error(`Missing native trace field ${field}`);
+    return index;
+  });
+  return lines.map((line) => {
+    const cells = line.split(",");
+    return Object.fromEntries(columns.map((field, i) => {
+      const value = cells[indexes[i]];
+      if (!/^-?\d+$/.test(value ?? "")) throw new Error(`Invalid trace value for ${field}: ${value}`);
+      return [field, Number(value)];
+    }));
+  });
+}
+
+export function parseEvents(text) {
+  return text.trim().split(/\r?\n/).filter(Boolean).map((line) => {
+    const [kind, ...fields] = line.split(",");
+    if (!["live", "hit", "kill", "death", "fire", "bolt", "contact", "dock", "heal"].includes(kind) ||
+        fields.length !== (kind === "live" ? 6 : 4) || fields.some((x) => !/^\d+$/.test(x))) {
+      throw new Error(`Invalid region trace event: ${line}`);
+    }
+    const [frame, slot, look, value, y, armed] = fields.map(Number);
+    return { kind, frame, slot, look, value, y, armed: Boolean(armed) };
+  });
+}
+
+// Slot identity is per admission. A bolt keeps its look after its emitter
+// dies or its slot is reused. Kill and first breakup can be separate ticks.
+export function regionObservations(rows, events) {
+  const encounters = [];
+  const types = {};
+  const active = new Map();
+  const byFrame = Map.groupBy(events, (event) => event.frame);
+  const get = (look) => types[look] ??= {
+    encounters: 0, kills: 0, escapes: 0, unresolved: 0, shots: 0,
+    boltHull: 0, contactHull: 0, deathsCaused: 0, killFrames: [], peak: 0,
+  };
+  for (const row of rows) {
+    const frameEvents = byFrame.get(row.frame) ?? [];
+    const liveSlots = new Set(frameEvents.filter((e) => e.kind === "live").map((e) => e.slot));
+    for (const e of frameEvents) {
+      if (e.kind === "dock" || e.kind === "heal") continue;
+      const stats = get(e.look);
+      const current = active.get(e.slot);
+      if (e.kind === "live") {
+        let encounter = current;
+        if (!encounter || encounter.outcome || encounter.look !== e.look) {
+          if (current && !current.outcome) {
+            current.outcome = "unresolved";
+            get(current.look).unresolved++;
+          }
+          encounter = { look: e.look, slot: e.slot, admission: row.frame, poses: {}, outcome: null };
+          encounters.push(encounter);
+          active.set(e.slot, encounter);
+          stats.encounters++;
+        }
+        stats.peak = Math.max(stats.peak, row.wall_cycles);
+        encounter.lastLive = row.frame;
+        if (row.live_heavy_formation && e.y >= 24) encounter.poses.heavy ??= row.frame;
+        if (e.y >= 24 && e.value === 1) encounter.poses.enter ??= row.frame;
+        if (e.value === 2 && e.armed) encounter.poses.telegraph ??= row.frame;
+        if (e.value === 5) encounter.poses.exit ??= row.frame;
+      } else if (e.kind === "bolt" || e.kind === "contact") {
+        stats[e.kind + "Hull"] += e.value & 255;
+        stats.deathsCaused += e.value >> 8;
+      } else if (e.kind === "death") {
+        if (current?.look === e.look) current.poses.death ??= row.frame;
+      } else {
+        if (!current || current.look !== e.look || current.outcome) {
+          throw new Error(`Region ${e.kind} without admission at frame ${row.frame}, slot ${e.slot}, look ${e.look}`);
+        }
+        stats.peak = Math.max(stats.peak, row.wall_cycles);
+        if (e.kind === "kill") {
+          current.outcome = "kill";
+          stats.kills++;
+          stats.killFrames.push(row.frame - current.admission);
+        } else {
+          current.poses[e.kind] ??= row.frame;
+          if (e.kind === "fire") stats.shots++;
+        }
+      }
+    }
+    for (const [slot, encounter] of active) {
+      if (liveSlots.has(slot) || encounter.outcome) continue;
+      // Slot loss at a phase boundary or reset is not proof of an escape.
+      const lastSector = encounter.sector;
+      const escaped = encounter.poses.exit !== undefined && !row.boss_entry &&
+        row.director_sector === lastSector && row.player_lives_after >= row.player_lives;
+      encounter.outcome = escaped ? "escape" : "unresolved";
+      get(encounter.look)[escaped ? "escapes" : "unresolved"]++;
+    }
+    for (const slot of liveSlots) active.get(slot).sector = row.director_sector;
+  }
+  for (const encounter of active.values()) {
+    if (!encounter.outcome) {
+      encounter.outcome = "unresolved";
+      get(encounter.look).unresolved++;
+    }
+  }
+  return { types, encounters };
+}
+
+const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const median = (a) => {
+  const sorted = [...a].sort((x, y) => x - y);
+  return mean(sorted.slice(Math.floor((a.length - 1) / 2), Math.floor(a.length / 2) + 1));
+};
+
+export function summarize(route, rows, events, session, timing, sectors, status) {
+  const entry = rows.find((row) => row.boss_entry === 1);
+  const play = rows.filter((row) => row.boss_entry !== 1);
+  const fight = play.find((row) => row.boss_state >= 1);
+  const defeat = session.boss_transitions?.find((event) => event.stage === "defeat");
+  const fightFrames = fight ? play.filter((r) => r.frame >= fight.frame &&
+    r.frame < (defeat?.trace_frame ?? Infinity)).length : 0;
+  const deaths = play.filter((r) => r.player_lives_after < r.player_lives);
+  const bossDeaths = deaths.filter((r) => r.boss_state >= 1).length;
+  const beams = play.filter((r) => r.laser_damage_calls && (
+    r.player_health_after < r.player_health || r.player_lives_after < r.player_lives));
+  const bossSectorStart = play.find((r) => r.director_sector === sectors - 1)?.frame ?? entry?.frame;
+  const weaponFrames = [];
+  const boostFrames = { Rapid: 0, Spread: 0, Shield: 0 };
+  const names = { 3: "Rapid", 4: "Spread", 5: "Shield" };
+  let priorPickup = 0, weaponsCollected = 0;
+  for (const row of play) {
+    if (priorPickup !== 2 && row.slot1_state === 2 && row.slot1_type < 3 &&
+        row.frame < bossSectorStart) weaponFrames.push(row.frame);
+    if (priorPickup === 2 && row.slot1_state !== 2 && row.pickup_state >= 3) weaponsCollected++;
+    priorPickup = row.slot1_state;
+    const name = names[row.pickup_booster_state];
+    if (name) boostFrames[name]++;
+  }
+  const interiorGaps = weaponFrames.slice(1).map((frame, i) => frame - weaponFrames[i]);
+  const allGaps = weaponFrames.length ? [
+    weaponFrames[0], ...interiorGaps, bossSectorStart - weaponFrames.at(-1),
+  ] : [bossSectorStart];
+  const roadFrames = play.filter((r) => r.frame < (entry?.frame ?? Infinity)).length;
+  const stats = session.level_summary?.level_end_summary;
+  const audit = timing.audits.find((entry) => entry.session === session.id);
+  if (!audit) throw new Error(`Missing PAL timing audit for ${session.id}`);
+  const region = regionObservations(rows, events);
+  const boostTotal = Object.values(boostFrames).reduce((a, b) => a + b, 0);
+  return {
+    ...route, status, complete: stats?.level === route.level,
+    frames: play.length, roadFrames, fightFrames,
+    flightSeconds: roadFrames / 50, fightSeconds: fightFrames / 50, seconds: play.length / 50,
+    bossEntry: entry ? { frame: entry.frame, hull: entry.player_health } : null,
+    deaths: deaths.length, bossDeaths, bossDeathsPerMin: fightFrames ? bossDeaths * 3000 / fightFrames : null,
+    laserHits: beams.length, laserDeaths: beams.filter((r) => r.player_lives_after < r.player_lives).length,
+    dockUses: events.filter((e) => e.kind === "dock").length,
+    dockHull: events.filter((e) => e.kind === "heal").reduce((n, e) => n + e.value, 0),
+    boostFrames, boostUptimePct: 100 * boostTotal / play.length, weaponsCollected,
+    roadWeaponCount: weaponFrames.length,
+    roadWeaponGapMax: interiorGaps.length ? Math.max(...interiorGaps) : null,
+    wholeRoadDroughtFrames: Number.isInteger(bossSectorStart) ? Math.max(...allGaps) : null,
+    summary: stats ? { score: stats.score, grade: stats.grade } : null,
+    peak: audit.maximum_wall_cycles, overHard: audit.rows_over_hard_gate,
+    misses: audit.distinct_miss_events,
+    region: region.types,
+  };
+}
+
+export async function readReplay(replay) {
+  const { dir, id } = replay;
+  const [csv, region, focused, timing] = await Promise.all([
+    fs.readFile(path.join(dir, `${id}.csv`), "utf8"), fs.readFile(path.join(dir, "region.csv"), "utf8"),
+    readJson(path.join(dir, `${id}-focused-run.json`)), readJson(path.join(dir, "pal-timing-audit.json")),
+  ]).catch((error) => { throw new Error(`${id}: ${error.message}\n${dir}/route.log`); });
+  const session = focused.sessions.find((s) => s.id === id);
+  if (!session) throw new Error(`Missing focused session ${id} in ${dir}`);
+  return { rows: parseRows(csv), events: parseEvents(region), session, timing };
+}
+
+export function totals(routes) {
+  return difficulties.map((difficulty, d) => {
+    const cells = routes.filter((r) => r.difficulty === d);
+    const sum = (field) => cells.reduce((n, r) => n + (r[field] ?? 0), 0);
+    const score = cells.reduce((n, r) => n + Number(r.summary?.score ?? 0), 0);
+    return {
+      difficulty, cells: cells.length, deaths: sum("deaths"), bossDeaths: sum("bossDeaths"),
+      bossDeathsPerMin: sum("fightFrames") ? sum("bossDeaths") * 3000 / sum("fightFrames") : null,
+      laserHits: sum("laserHits"), laserDeaths: sum("laserDeaths"), dockUses: sum("dockUses"),
+      dockHull: sum("dockHull"), score, hullMedian: median(cells.map((r) => r.bossEntry?.hull).filter(Number.isFinite)),
+    };
+  });
+}
+
+export function typeTotals(routes) {
+  const totalsByLook = {};
+  for (const route of routes) {
+    for (const [look, stats] of Object.entries(route.region)) {
+      const result = totalsByLook[look];
+      if (!result) {
+        totalsByLook[look] = { ...stats, killFrames: [...stats.killFrames] };
+        continue;
+      }
+      for (const key of ["encounters", "kills", "escapes", "unresolved", "shots", "boltHull", "contactHull", "deathsCaused"]) {
+        result[key] += stats[key];
+      }
+      result.peak = Math.max(result.peak, stats.peak);
+      result.killFrames.push(...stats.killFrames);
+    }
+  }
+  return Object.fromEntries(Object.entries(totalsByLook).map(([look, stats]) =>
+    [look, { ...stats, killShare: stats.kills / stats.encounters, medianKillFrames: median(stats.killFrames) }]));
+}
+
+export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false } = {}) {
+  const current = report.natural;
+  const complete = current.length === 36 && current.every((r) => r.complete);
+  const compared = previous?.natural ?? [];
+  const paired = current.map((r) => [r, compared.find((p) => p.level === r.level && p.difficulty === r.difficulty)]);
+  const comparable = complete && compared.length === 36 && paired.every(([, p]) => p);
+  const check = (id, name, test, note) => ({ id, name, result: test == null ? "SKIP" : test ? "PASS" : "FAIL", note });
+  const revealEntries = Object.entries(reveal);
+  const currentTotals = totals(current), prevTotals = totals(compared);
+  const medianOf = (routes) => median(routes.map((r) => r.bossEntry?.hull).filter(Number.isFinite));
+  const timings = [...current, ...report.quick];
+  // Round 3's stored rate divided by 100. Recompute from the source counts.
+  const deathRate = (r) => r.fightFrames > 0 ? 3000 * r.bossDeaths / r.fightFrames : r.bossDeathsPerMin;
+  return [
+    check("P1", "PAL frame and miss gate", complete && report.quick.length === 2 &&
+      timings.every((r) => r.overHard === 0 && r.misses === 0), `${current.length} natural + ${report.quick.length} quick routes`),
+    check("P2", "Reveal coverage and campaign kill share", complete && revealEntries.length ? revealEntries.every(([look, level]) => {
+      const sameLevel = current.filter((r) => r.level === level);
+      const stats = report.region[look];
+      return sameLevel.every((r) => r.region[look]?.encounters > 0) &&
+        sameLevel.some((r) => r.difficulty === 1 && r.region[look]?.kills > 0) &&
+        stats?.escapes > 0 && stats.killShare >= 0.25 && stats.killShare <= 0.90;
+    }) : null, "Requires the new look keys and reveal levels"),
+    check("P3", "Region damage and ROOKIE deaths", complete ? current.every((r) => {
+      const limit = [2, Infinity, 4][r.difficulty];
+      return Object.values(r.region).every((s) => s.boltHull + s.contactHull <= limit &&
+        (r.difficulty !== 0 || s.deathsCaused === 0));
+    }) : null),
+    check("P4", "Deaths against previous round", comparable ? paired.every(([r, p]) => r.deaths <= p.deaths + 1) &&
+      currentTotals.every((r, i) => r.deaths <= prevTotals[i].deaths + 3) : null),
+    check("P5", "Boss death rate and beam hits", comparable && !bossChanged ? paired.every(([r, p]) =>
+      Number.isFinite(deathRate(r)) && Number.isFinite(deathRate(p)) &&
+      deathRate(r) <= deathRate(p) + 0.5 && r.laserHits === p.laserHits) : null,
+    bossChanged ? "Boss change declared" : "Per cell; rate increase at most 0.5/min"),
+    check("P6", "Hull at boss entry", comparable ? paired.every(([r, p]) => r.bossEntry && p.bossEntry &&
+      (r.bossEntry.hull >= 3 || p.bossEntry.hull < 3)) &&
+      medianOf(current) >= medianOf(compared) - 1 : null),
+    check("P7", "Level length progression", complete ? difficulties.every((_, d) => {
+      const levels = current.filter((r) => r.difficulty === d).sort((a, b) => a.level - b.level);
+      return levels.slice(1).every((r, i) => r.seconds - levels[i].seconds + 1e-9 >= step);
+    }) : null, `At least ${step}s per level and difficulty`),
+    check("P8", "Whole-road weapon drought", comparable ? paired.every(([r, p]) =>
+      Number.isFinite(r.wholeRoadDroughtFrames) && Number.isFinite(p.wholeRoadDroughtFrames) &&
+      r.wholeRoadDroughtFrames <= p.wholeRoadDroughtFrames * 1.10) : null),
+    check("P9", "Grades against previous round", comparable ? paired.every(([r, p]) =>
+      /^[A-F]$/.test(r.summary?.grade) && /^[A-F]$/.test(p.summary?.grade) &&
+      r.summary.grade.charCodeAt(0) <= p.summary.grade.charCodeAt(0) + 1) : null),
+    check("P10", "Scripted repair bays", report.alternate.length ? [2, 5, 8].every((level) =>
+      report.alternate.some((r) => r.level === level && r.fixture === "dock" && r.dockHull > 0)) : null),
+  ];
+}
+
+const fmt = (n, digits = 1) => Number.isFinite(n) ? n.toFixed(digits) : "—";
+
+export function markdown(report) {
+  const lines = [
+    "# Region enemy gauntlet metrics", "", `ATR SHA-256 \`${report.atrSha256}\``, "",
+    "PAL replays at 50 Hz. The life-floor fixture permits deaths and respawns within one route.",
+    "Flight and total seconds count gameplay ticks. Fight seconds run from engagement to defeat.",
+    "Whole-road drought includes the opening and tail. The longest interior gap is between weapon drops.",
+    "Dock use counts completed traversals, with healed hull shown separately. Hull is in tenths.", "",
+    "## Difficulty totals", "",
+    "| Difficulty | Deaths | Boss deaths/min | Beam hits / lethal | Dock uses / hull | Score | Median boss-entry hull |",
+    "|---|---:|---:|---:|---:|---:|---:|",
+    ...report.totals.map((r) => `| ${r.difficulty} | ${r.deaths} | ${fmt(r.bossDeathsPerMin, 2)} | ${r.laserHits} / ${r.laserDeaths} | ${r.dockUses} / ${r.dockHull} | ${r.score} | ${fmt(r.hullMedian)} |`),
+    "", "## Natural routes", "",
+    "| Level | Difficulty | Deaths | Boss deaths/min | Beam hits / lethal | Dock uses / hull | Grade / score | Boss hull | Drought / interior gap (s) | Booster % | Flight / fight / total (s) | Peak |",
+    "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+  ];
+  for (const r of report.natural) {
+    const seconds = (frames) => frames === null ? "—" : fmt(frames / 50);
+    lines.push(`| ${r.level} | ${difficulties[r.difficulty]} | ${r.deaths} | ${fmt(r.bossDeathsPerMin, 2)} | ${r.laserHits} / ${r.laserDeaths} | ${r.dockUses} / ${r.dockHull} | ${r.summary?.grade ?? "—"} / ${r.summary?.score ?? "—"} | ${r.bossEntry?.hull ?? "—"} | ${seconds(r.wholeRoadDroughtFrames)} / ${seconds(r.roadWeaponGapMax)} | ${fmt(r.boostUptimePct)} | ${fmt(r.flightSeconds)} / ${fmt(r.fightSeconds)} / ${fmt(r.seconds)} | ${r.peak} |`);
+  }
+  lines.push("", "## Region enemies", "",
+    "| Type | Encounters | Kills | Escapes | Unresolved | Shots | Bolt hull | Contact hull | Deaths caused | Median frames to kill | Peak live |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+  for (const [look, r] of Object.entries(report.region)) {
+    lines.push(`| ${report.types[look]?.name ?? `Look ${look}`} | ${r.encounters} | ${r.kills} | ${r.escapes} | ${r.unresolved} | ${r.shots} | ${r.boltHull} | ${r.contactHull} | ${r.deathsCaused} | ${r.medianKillFrames ?? "—"} | ${r.peak} |`);
+  }
+  if (report.alternate.length) {
+    lines.push("", "## Alternate fixtures", "", "| Route | Complete | Deaths | Beam hits | Capsules collected | Dock uses / hull |",
+      "|---|---|---:|---:|---:|---:|");
+    for (const r of report.alternate) lines.push(`| ${r.tag} | ${r.complete ? "yes" : "no"} | ${r.deaths} | ${r.laserHits} | ${r.weaponsCollected} | ${r.dockUses} / ${r.dockHull} |`);
+  }
+  lines.push("", "## PASS table", "", "| Gate | Metric | Result | Detail |", "|---|---|---|---|",
+    ...report.gates.map((r) => `| ${r.id} | ${r.name} | ${r.result} | ${r.note ?? ""} |`), "");
+  return lines.join("\n");
+}

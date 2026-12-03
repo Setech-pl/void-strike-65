@@ -1,0 +1,168 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { captureRoute, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
+import { fixtures, gates, markdown, natural, readReplay, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
+import { fly, prepare, publishOutput, quickRoutes, readJson, repo } from "./gauntlet/replay.mjs";
+
+const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=DIR --out=DIR [options]
+
+  --source=DIR       Checkout to build (default: this repository)
+  --atr=FILE         Build and require a byte-identical match to this ATR
+  --round=1|2|3      Run the gauntlet round (default: 1)
+  --jobs=N           Concurrent native routes (default: 3)
+  --types=FILE       JSON map from Light look key to { name, reveal } (reveal optional)
+  --previous=FILE    Previous metrics.json or play-review Round 3 route-results.json
+  --step=SECONDS    Minimum progression step for P7 (default: 8)
+  --boss-changed    Record that the comparison changes a boss (P5 skipped)
+  --critic=PASS|FAIL  Include the independent critic's verdict in the stop rule
+  --verify-repeat   Replay each selected region raster twice and verify PNG identity
+  --help            Show this help
+
+Capture writes an image-only folder. Round 3 includes the stock poses.
+Metrics writes metrics.json and metrics.md. Rounds 2–3 include the alternate
+play-review fixtures, and every metrics run includes both quick timing routes.
+`;
+
+function options(args) {
+  const { values, positionals } = parseArgs({
+    args, allowPositionals: true, options: {
+      "atari800-source": { type: "string" }, out: { type: "string" }, source: { type: "string" },
+      atr: { type: "string" }, round: { type: "string", default: "1" },
+      jobs: { type: "string", default: "3" }, types: { type: "string" }, previous: { type: "string" },
+      step: { type: "string", default: "8" }, "boss-changed": { type: "boolean" },
+      critic: { type: "string" }, "verify-repeat": { type: "boolean" }, help: { type: "boolean" },
+    },
+  });
+  const [mode] = positionals;
+  if (values.help) return null;
+  if (positionals.length !== 1 || !["capture", "metrics"].includes(mode) ||
+      !values.out || !values["atari800-source"]) throw new Error(help);
+  const [round, jobs, step] = [values.round, values.jobs, values.step].map(Number);
+  if (![1, 2, 3].includes(round) || !Number.isInteger(jobs) || jobs < 1 ||
+      !Number.isFinite(step) || step < 0 ||
+      (values.critic && !["PASS", "FAIL"].includes(values.critic))) {
+    throw new Error("Use round 1–3, positive integer jobs, a nonnegative step, and critic PASS or FAIL");
+  }
+  return { ...values, mode, round, jobs, step, source: path.resolve(values.source ?? repo),
+    out: path.resolve(values.out), emulator: path.resolve(values["atari800-source"]) };
+}
+
+async function pool(items, jobs, task) {
+  const results = [];
+  let next = 0, failure;
+  await Promise.all(Array.from({ length: Math.min(jobs, items.length) }, async () => {
+    while (failure === undefined && next < items.length) {
+      const index = next++;
+      try {
+        results[index] = await task(items[index]);
+      } catch (error) {
+        failure ??= error;
+      }
+    }
+  }));
+  if (failure !== undefined) throw failure;
+  return results;
+}
+
+async function typeRegistry(config) {
+  if (config.types) {
+    const types = await readJson(config.types);
+    for (const [key, type] of Object.entries(types)) {
+      if (!/^[1-9]\d*$/.test(key) || Number(key) > 255 || typeof type.name !== "string" ||
+          (type.reveal !== undefined && (!Number.isInteger(type.reveal) || type.reveal < 1 || type.reveal > 12))) {
+        throw new Error(`Invalid look key, name, or reveal level in ${config.types}`);
+      }
+    }
+    return types;
+  }
+  const asset = path.join(config.source, "assets/regions/region-1.json");
+  const content = await readJson(asset).catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  return content?.enemy === "lockbolt" ? { 192: { name: "Lockbolt", reveal: 1 } } : {};
+}
+
+function nextStep(report, critic) {
+  if (report.gates[0].result === "FAIL") return "HARD_STOP";
+  if (report.gates.every((r) => r.result === "PASS") && critic === "PASS") return "OWNER_SMOKE";
+  if (critic === undefined) return "AWAIT_INDEPENDENT_CRITIC";
+  return report.round === 3 ? "SEND_EVIDENCE_TO_OWNER" : "FIX_AND_REPEAT";
+}
+
+async function metrics(config, context, types, output) {
+  const routes = [...natural, ...(config.round >= 2 ? fixtures : [])];
+  const levels = path.join(context.cwd, "assets/levels");
+  const campaign = await readJson(path.join(levels, "campaign.json"));
+  const sectorCounts = new Map(await Promise.all(campaign.levels.map(async (level) => {
+    const source = await readJson(path.join(levels, level.source));
+    return [level.id, source.sectors.length + Number(level.openingSector !== undefined)];
+  })));
+  const work = await Promise.allSettled([
+    pool(routes, config.jobs, async (route) => {
+      const replay = await fly(context, route);
+      const { rows, events, session, timing } = await readReplay(replay);
+      // The build's campaign manifest gives levels; Round 3's road endpoint
+      // is the authored final sector, even when the fight itself times out.
+      const sectors = sectorCounts.get(route.level);
+      const result = summarize(route, rows, events, session, timing, sectors, replay.status);
+      if (replay.status !== 0 || !result.complete) {
+        console.error(`${route.tag}: exit ${replay.status}, summary ${result.complete}`);
+      }
+      console.log(`${route.tag}: ${result.frames} gameplay frames, peak ${result.peak}`);
+      return result;
+    }),
+    quickRoutes(context),
+  ]);
+  for (const result of work) if (result.status === "rejected") throw result.reason;
+  const [results, quick] = work.map((result) => result.value);
+  const naturalResults = results.slice(0, natural.length);
+  const report = { version: 1, round: config.round, atrSha256: context.digest, types,
+    natural: naturalResults, alternate: results.slice(natural.length), quick,
+    totals: totals(naturalResults), region: typeTotals(naturalResults) };
+  const previous = config.previous ? await readJson(config.previous) : null;
+  const reveal = Object.fromEntries(Object.entries(types).filter(([, t]) => t.reveal).map(([k, t]) => [k, t.reveal]));
+  report.gates = gates(report, { previous, reveal, step: config.step, bossChanged: config["boss-changed"] });
+  report.next = nextStep(report, config.critic);
+  await fs.writeFile(path.join(output, "metrics.json"), JSON.stringify(report, null, 2) + "\n");
+  await fs.writeFile(path.join(output, "metrics.md"), markdown(report) + `\nGauntlet disposition \`${report.next}\`\n`);
+  if (report.gates[0].result !== "PASS" || naturalResults.some((r) => r.status !== 0) ||
+      quick.some((r) => r.status !== 0)) process.exitCode = 1;
+}
+
+async function main() {
+  const config = options(process.argv.slice(2));
+  if (!config) { console.log(help); return; }
+  const types = await typeRegistry(config);
+  const scratch = path.join(repo, ".cache");
+  await fs.mkdir(scratch, { recursive: true });
+  const work = await fs.mkdtemp(path.join(scratch, "gauntlet-"));
+  const output = path.join(work, "output");
+  try {
+    await fs.mkdir(output);
+    const context = await prepare(work, config.source, config.emulator, config.atr && path.resolve(config.atr));
+    console.log(`ATR ${context.digest}`);
+    if (config.mode === "capture") {
+      const levels = regionRouteLevels(context.manifest);
+      const routes = levels ? natural.filter((route) => levels.has(route.level)) : natural;
+      const pictures = await pool(routes, config.jobs, async (route) => {
+        const selected = await captureRoute(context, route, output, types, config["verify-repeat"]);
+        console.log(`${route.tag}: ${selected.length} pictures`);
+        return selected;
+      });
+      const coverage = phaseCoverage(pictures.flat());
+      console.log(JSON.stringify(coverage));
+      if (Object.values(coverage).some(({ missing }) => missing.length) ||
+          Object.keys(types).some((look) => coverage[look] === undefined)) process.exitCode = 1;
+      if (config.round === 3) await legacyPoses(context, path.join(output, "classic"));
+    } else {
+      await metrics(config, context, types, output);
+    }
+    await publishOutput(output, config.out);
+  } finally {
+    await fs.rm(work, { recursive: true, force: true });
+  }
+}
+
+main().catch((error) => { console.error(error.message); process.exitCode = 1; });

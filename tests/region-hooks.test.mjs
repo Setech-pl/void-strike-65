@@ -184,8 +184,20 @@ test("the core lives in three C1 holes; its sites hold their v0.5.1 bytes in the
   }
 });
 
-test("every shipped run is format 2, has no looks and refuses INSTALL: no site moves", () => {
-  for (let region = 1; region <= 4; region += 1) {
+test("every shipped run is format 2; regions 2-4 have no looks and refuse INSTALL: no site moves", () => {
+  // VS65-167 (P3): region 1's run ships the Lockbolt - one look, hooks - and
+  // installs (tests/region-lockbolt.test.mjs); wave 0 of this level is no
+  // binding of it, so the wave stays stock.
+  {
+    const image = fs.readFileSync(build("region-run-1.bin"));
+    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 2, 1, 0, 1, 1, 0], "region 1: one look, hooks");
+    const { memory, installed } = machine({ run: 1 });
+    assert.equal(installed.carry, false, "region 1: INSTALL answered");
+    assert.equal(memory[L("region_hook_count")], 9);
+    assert.deepEqual(siteBytes(memory), hookBytes());
+    assert.equal(memory[L("_light_wave_archetype")], 24, "the row-0 wave stays an Interceptor wave");
+  }
+  for (let region = 2; region <= 4; region += 1) {
     const image = fs.readFileSync(build(`region-run-${region}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 2, region, 0, 0, 0, 0], `region ${region}'s header: no looks, no hooks`);
     const { memory, installed } = machine({ run: region });

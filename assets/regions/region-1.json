@@ -1,0 +1,41 @@
+{
+  "_": "VS65-167 (overlays v2 P3): region 1's run (levels 1-3, the Blockade Breaker) - the Lockbolt. scripts/region-content.mjs compiles this into build/region-lockbolt.h (the C handler's bindings and tuning, src/c/region-lockbolt.c) and build/region-lockbolt-looks.inc (the run's look table). Every binding names the wave as the build compiles the level (sector and wave 1-based, sectors counted as compiled - the campaign may add sectors to a level file) and is checked against it: a free Light wave of a space sector, at least `count` members, and the archetype and path `replaces` names. The level image is not changed: with the run absent the wave flies as authored.",
+  "region": 1,
+  "enemy": "lockbolt",
+  "look": {
+    "_": "From docs/plans/region-enemies-v1/breaker-lockbolt.png (mockup colours: steel S, hostile red R, white W). Split steel wings, a red body with a white core, the white barrel forward (down). Rows 5-7 are the barrel the telegraph rewrites.",
+    "rows": [
+      ".S....S.",
+      ".RS..SR.",
+      ".RRSSRR.",
+      "..RWWR..",
+      "..RRRR..",
+      "...RR...",
+      "...WW...",
+      "........"
+    ],
+    "armed": { "fromRow": 5, "rows": ["...WR...", "...W....", "...W...."] },
+    "_armed": "The telegraph (VS65-167 brief: warning thin, the shot a distinct colour from frame one; VS65-160's boss-laser lesson): rows 5-7 while armed - the barrel narrows into a three-row white needle one pixel (2 colour clocks) wide, in the column the bolt leaves from, blinking 4 frames on / 4 off, then steady for the last 8. It never leaves the ship, and it carries no steel: the bolt (fighter-weapons.json LASER) is a steel trail over a white head that travels. A red tip (first draft) read on Atari800 only as the body one pixel longer; a 2-pixel white needle (second) read well but was wider than the bolt."
+  },
+  "hp": 3,
+  "_hp": "The Interceptor's durability (docs/enemies.md): the basic gun lands three hits in the hold.",
+  "score": 20,
+  "count": 2,
+  "spacing": 160,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (enter <= 36, warn <= 48, fire wait <= 16, recoil 12, exit 20 = 132), so at most one Lockbolt is live.",
+  "entryOffset": 32,
+  "brakeY": 40,
+  "holdY": 64,
+  "_holdY": "64 - 24 = 40 = five whole ring rows: the hold is drawn from the pair, which the tip writes, never from the shifted quad.",
+  "warnFrames": { "easy": 48, "medium": 40, "hard": 32 },
+  "fireWait": 16,
+  "recoil": 12,
+  "bindings": [
+    { "level": 1, "sector": 4, "wave": 3, "replaces": { "archetype": "wingman", "path": "cross-weave" }, "lanes": [100, 144],
+      "_": "The post-capital swarm's crossing weave (row 96), between the Interceptor standoff and the climbing release." },
+    { "level": 2, "sector": 2, "wave": 2, "replaces": { "archetype": "interceptor", "path": "swoop-return" }, "lanes": [92, 152],
+      "_": "The first swarm's hunter Interceptors (campaign-02.json's first sector, the level's second as compiled: the campaign puts a sector before it), after the wide-x Wingmen; before the elite sector and the capital." },
+    { "level": 3, "sector": 4, "wave": 2, "replaces": { "archetype": "interceptor", "path": "scatter-dive" }, "lanes": [108, 140],
+      "_": "The post-capital swarm's needle scatter-dive, between the split-wing Wingmen and the lancers; lanes closer to the centre." }
+  ]
+}

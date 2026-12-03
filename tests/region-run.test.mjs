@@ -142,9 +142,13 @@ test("four 11-sector region runs from sector 752, one per region, each the whole
     assert.deepEqual(onDisk, image, `region ${run.region}'s run on the disk is its link`);
     // VS65-166: format 2 - the look count and the hooks byte (both 0 in an
     // empty run) and the look table before the dispatcher, now at $0C08.
-    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 2, run.region, 0, 0, 0, 0],
-      "RG, format 2, region, unarmed, no looks, no hooks");
-    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08, 0x0c], "the tail's JMP to the dispatcher");
+    // VS65-167 (P3): region 1's run ships the Lockbolt - one look, hooks.
+    assert.deepEqual([...image.subarray(0, 8)],
+      [0x52, 0x47, 2, run.region, 0, ...(run.region === 1 ? [1, 1] : [0, 0]), 0],
+      run.region === 1 ? "RG, format 2, region 1, unarmed, one look, hooks" : "RG, format 2, region, unarmed, no looks, no hooks");
+    // The dispatcher follows the look table (16 B a look).
+    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5], 0x0c],
+      "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);
   }
   // Nothing else on the disk: the sectors before and after are the free tail.
@@ -189,7 +193,10 @@ test("START GAME on every level reads its region's run between L2 and L2_INIT an
   const content = sectorsOf(overlayRun("content-module"));
   for (let level = 1; level <= 12; level += 1) {
     const region = regionOfLevel(level);
-    const run = startLevel(level);
+    let early = 0;
+    const run = startLevel(level, level === 1 ? {} : {
+      watch: (pc, cpu) => { if (pc >= WINDOW && pc < WINDOW_END && cpu.memory[l2Valid()] !== 1) early += 1; },
+    });
     assert.equal(run.end, "start_gameplay", `level ${level}`);
     assert.equal(run.memory[LEVEL_BUFFER + 3], level, `level ${level}'s image`);
     const read = run.drive.readSectors;
@@ -203,14 +210,30 @@ test("START GAME on every level reads its region's run between L2 and L2_INIT an
     for (const other of runs.filter((entry) => entry.region !== region)) {
       assert.ok(!read.includes(other.startSector), `level ${level} read region ${other.region}'s run`);
     }
-    assert.deepEqual([...windowOf(run.memory)], [...armedImage(region)], `level ${level}: the window`);
     assert.equal(run.memory[l2Valid()], 1, `level ${level}: L2 valid`);
-    assert.equal(run.windowFetches, 0, `level ${level}: code ran in the window during START GAME`);
-    // VS65-166: an empty run installs nothing - every hook site stock.
-    assert.equal(run.memory[label("main", "region_hook_count")], 0, `level ${level}: a hook installed`);
-    assert.equal(siteState(run.memory), "stock", `level ${level}: a hook site moved`);
+    if (region === 1) {
+      // VS65-167 (P3): region 1's run ships the Lockbolt, so the loader asks
+      // it to INSTALL once L2 is valid - and only then does it execute. The
+      // install rewrites its own two operands; nothing else in the window moves.
+      const differing = [...windowOf(run.memory)].map((byte, i) => (byte === armedImage(region)[i] ? -1 : i))
+        .filter((i) => i >= 0);
+      const runLabels = readLabels("region-run-1.lbl");
+      assert.ok(differing.length <= 4 && differing.every((i) => WINDOW + i > runLabels.get("region_run_dispatch") &&
+        WINDOW + i < runLabels.get("region_lockbolt_asm")), `level ${level}: only INSTALL's operands`);
+      assert.ok(run.windowFetches > 0, `level ${level}: INSTALL ran`);
+      assert.equal(early, 0, `level ${level}: the run executed before L2 was valid`);
+      assert.equal(run.memory[label("main", "region_hook_count")], 9, `level ${level}: the hooks installed`);
+      assert.equal(siteState(run.memory), "hooked", `level ${level}: every site hooked`);
+    } else {
+      assert.deepEqual([...windowOf(run.memory)], [...armedImage(region)], `level ${level}: the window`);
+      assert.equal(run.windowFetches, 0, `level ${level}: code ran in the window during START GAME`);
+      // VS65-166: an empty run installs nothing - every hook site stock.
+      assert.equal(run.memory[label("main", "region_hook_count")], 0, `level ${level}: a hook installed`);
+      assert.equal(siteState(run.memory), "stock", `level ${level}: a hook site moved`);
+    }
     assert.deepEqual(ask(run.memory), { carry: false, a: region }, `level ${level}: the armed run answers`);
-    assert.equal(ask(run.memory, 1).carry, true, `level ${level}: an unknown function`);
+    // An unknown function (1, INSTALL, is region 1's since VS65-167).
+    assert.equal(ask(run.memory, 7).carry, true, `level ${level}: an unknown function`);
   }
 });
 

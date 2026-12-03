@@ -18,7 +18,9 @@
 ; REGION_RUN_ARMED - a byte the disk holds as 0 and only the loader
 ; (src/hybrid/summary-region.s) sets, after the whole run has checked.
 ;
-; -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
+; -D REGION_RUN_LOCKBOLT (VS65-167, P3) is region 1's shipped content: the
+; Lockbolt, whose behaviour is C (the build compiles src/c/region-lockbolt.c
+; into the run). -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
 ; build/region-run-probe.bin, never on the disk): the hooks plus one minimal
 ; region Light, which the harness tests fly on stock waves.
 
@@ -29,6 +31,11 @@
         .error "region-run.s needs -D REGION_RUN_REGION=1..4"
 .endif
 .ifdef REGION_RUN_PROBE
+REGION_RUN_HOOKS = 1
+.endif
+; VS65-167 (P3): region 1's run carries the Lockbolt (src/hybrid/region-lockbolt.s,
+; src/c/region-lockbolt.c, assets/regions/region-1.json).
+.ifdef REGION_RUN_LOCKBOLT
 REGION_RUN_HOOKS = 1
 .endif
 .ifdef REGION_RUN_HOOKS
@@ -54,6 +61,9 @@ region_run_look_count:
 region_run_looks:
 .ifdef REGION_RUN_PROBE
         .include "region-probe-looks.inc"
+.endif
+.ifdef REGION_RUN_LOCKBOLT
+        .include "region-lockbolt-looks.inc"
 .endif
 region_run_looks_end:
 
@@ -179,6 +189,9 @@ region_site_end:
 .ifdef REGION_RUN_PROBE
         .include "region-probe.s"
 .endif
+.ifdef REGION_RUN_LOCKBOLT
+        .include "region-lockbolt.s"
+.endif
 
 .segment "REGION_RUN_TAIL"
 region_run_entry:
@@ -193,4 +206,7 @@ region_run_entry:
 .assert (region_run_looks_end - region_run_looks) .mod REGION_RUN_LOOK_BYTES = 0, error, "a region look is 16 B"
 .assert region_run_entry = REGION_RUN_DISPATCH, error, "the region run's entry is not the window's tail"
 .assert REGION_RUN_REGION >= 1 && REGION_RUN_REGION <= REGION_RUN_COUNT, error, "no such region"
+.if .defined(REGION_RUN_LOCKBOLT) && .defined(REGION_RUN_PROBE)
+        .error "the probe and the Lockbolt are separate runs"
+.endif
 .export region_run_header, region_run_dispatch, region_run_entry, region_run_looks

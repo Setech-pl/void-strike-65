@@ -1538,7 +1538,7 @@ static int dfsummary_end_session;
 static unsigned dfsummary_dlist, dfsummary_dlist_end, dfsummary_fire_release, dfsummary_fire_press;
 static unsigned dfsummary_start_entry, dfsummary_end_entry, dfsummary_exit_start;
 static unsigned dfsummary_exit_end, dfsummary_tick, dfsummary_tx_done, dfsummary_frame_bytes;
-static unsigned dfsummary_score_pc[3], dfsummary_projectile_active, dfsummary_failure;
+static unsigned dfsummary_score_pc[4], dfsummary_projectile_active, dfsummary_failure;
 /* M5b-S3: a boss module destroyed for score is a kill too; its routine is in
  * overlay slot A, so it counts only while the reader's slot-A flag is set. */
 static unsigned dfsummary_score_boss, dfsummary_boss_flag;
@@ -1629,6 +1629,10 @@ static void dfsummary_init(void)
 	dfsummary_score_pc[0] = dfsummary_env("DFSUMMARY_SCORE_HEAVY");
 	dfsummary_score_pc[1] = dfsummary_env("DFSUMMARY_SCORE_LIGHT");
 	dfsummary_score_pc[2] = dfsummary_env("DFSUMMARY_SCORE_DEBRIS");
+	/* VS65-167: a region Light's kill scores through region_add_score's region
+	 * branch, which skips light_add_score (0: not counted). */
+	dfsummary_score_pc[3] = getenv("DFSUMMARY_SCORE_REGION") == NULL ? 0u :
+		dfsummary_env("DFSUMMARY_SCORE_REGION");
 	dfsummary_score_boss = getenv("DFSUMMARY_SCORE_BOSS") == NULL ? 0u :
 		dfsummary_env("DFSUMMARY_SCORE_BOSS");
 	dfsummary_boss_flag = getenv("DFTRACE_BOSS_FLAG") == NULL ? 0u :
@@ -1828,8 +1832,8 @@ static void dfsummary_observe(unsigned pc)
 		}
 	}
 	/* The observer's own counters, every instruction. */
-	for (slot = 0; slot < 3u; ++slot)
-		if (pc == dfsummary_score_pc[slot])
+	for (slot = 0; slot < 4u; ++slot)
+		if (dfsummary_score_pc[slot] != 0u && pc == dfsummary_score_pc[slot])
 			++dfsummary_kills;
 	if (dfsummary_score_boss != 0u && pc == dfsummary_score_boss &&
 		dfsummary_boss_flag != 0u && MEMORY_mem[dfsummary_boss_flag] != 0u)

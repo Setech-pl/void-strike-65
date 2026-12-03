@@ -79,6 +79,12 @@ REGION_KERNEL_LOOK_SKIP = 13
 REGION_RUN_FN_WAVE_ARM  = 2
 REGION_WAVE_INDEX       = $80F7         ; src/c/director.c STATE_WAVE_CURSOR
 REGION_LEVEL_ID         = $A603         ; the level image's id byte (src/c/campaign.c LEVEL_ID)
+; VS65-167 (P3): the claim may also set the wave's member count. The Director
+; loads it into the stepper (light_wave_remaining) only after this call
+; (src/c/director.c director_c_try_event, STATE_WAVE_REMAINING); M3's armed
+; path (m3_armed_path, written by the stock arm just before) may be dropped
+; to M3_NO_PATH ($FF), so a pathed WaveDef admits pathless region Lights.
+REGION_WAVE_REMAINING   = $80FC         ; src/c/director.c STATE_WAVE_REMAINING
 ; From the tick hook, for a live slot whose record is REGION_LIGHT_RECORD
 ; (light_slot names it): A = the tick's action - 0 nothing, 1-3 fire that
 ; weapon class - exactly what m3_path_tick returns. The run retires a slot by

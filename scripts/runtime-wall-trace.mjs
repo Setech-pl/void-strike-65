@@ -1996,6 +1996,12 @@ function summaryTraceEnvironment(inputDirectory, labels) {
     DFSUMMARY_SCORE_HEAVY: address(labels, "add_archetype_score_tail"),
     DFSUMMARY_SCORE_LIGHT: address(labels, "light_add_score"),
     DFSUMMARY_SCORE_DEBRIS: address(labels, "add_debris_score"),
+    // VS65-167: region_add_score's region branch (past its TXA / BNE, pinned in
+    // tests/region-lockbolt.test.mjs): a region Light's kill, which never
+    // enters light_add_score.
+    ...(labels.has("region_add_score") ? {
+      DFSUMMARY_SCORE_REGION: `0x${(labels.get("region_add_score") + 3).toString(16)}`,
+    } : {}),
     DFSUMMARY_PROJECTILE_ACTIVE: address(labels, "FIGHTER_PROJECTILE_ACTIVE"),
     DFSUMMARY_FRAME_COUNTER: address(labels, "frame_counter"),
     DFSUMMARY_STATS_SCAN: address(reader, "stats_scan"),

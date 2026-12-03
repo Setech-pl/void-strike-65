@@ -1,0 +1,375 @@
+// VS65-167 (overlays v2 P3, docs/plans/region-enemies-v1.md "Lockbolt"): the
+// first region enemy, region 1's run (levels 1-3), driven on the 6502 harness
+// through the real Light kernel and Director with the shipped
+// build/region-run-1.bin.
+//
+//   * the run: format 2, one look (the asset's), hooks; its C compiled in;
+//     every binding resolved against the compiled campaign level (L1 s4 w3,
+//     L2 s2 w2, L3 s4 w2), the level images untouched;
+//   * admission: the bound wave is claimed on arm (region record, look $C0,
+//     two members, the long spacing, M3 path dropped), the stock light_admit
+//     takes it, the first tick sets HP 3 and the score;
+//   * telegraph -> fire: it brakes onto its lane at the hold row, the tip
+//     blinks, then holds steady, and one LASER bolt leaves exactly when the
+//     difficulty's warning ends; the tip goes out with the shot;
+//   * kill: three basic hits, two survived, the third lethal; 20 points;
+//   * despawn: the exit climbs out of the top and retires the slot; one
+//     Lockbolt at a time over the whole wave; the wave lock lifts after both;
+//   * run absent (or disarmed) -> the wave flies as the level authors it;
+//   * disarm before the boss: region_disarm restores every hooked byte.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { Nmos6502 } from "../scripts/nmos6502.mjs";
+import { installRuntimeSegments } from "../scripts/runtime-image.mjs";
+import {
+  compileLevel, defaultHullAsset, LEVEL_CORE_ADDRESS, LEVEL_GEOMETRY_ADDRESS, LEVEL_PAYLOAD_ADDRESS,
+} from "../scripts/level-compiler.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const build = (name) => path.join(root, "build", name);
+function readLabels(file) {
+  const labels = new Map();
+  for (const line of fs.readFileSync(build(file), "utf8").split(/\r?\n/)) {
+    const match = /^al\s+([0-9a-f]+)\s+\.?([^\s]+)$/i.exec(line.trim());
+    if (match && !labels.has(match[2])) labels.set(match[2], Number.parseInt(match[1], 16));
+  }
+  return labels;
+}
+const labels = new Map();
+for (const file of ["void-strike-65.lbl", "encounter-director.lbl", "integration-glue.lbl",
+  "light-kernel.lbl", "weapon-roles.lbl", "l2.lbl"]) {
+  for (const [name, address] of readLabels(file)) if (!labels.has(name)) labels.set(name, address);
+}
+const L = (name) => {
+  const address = labels.get(name);
+  assert.ok(Number.isInteger(address), `missing label ${name}`);
+  return address;
+};
+const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
+const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/region-1.json"), "utf8"));
+const run1 = fs.readFileSync(build("region-run-1.bin"));
+const content = manifest.regionRuns.runs.find((run) => run.region === 1).content;
+
+const WINDOW = 0x0c00;
+const WINDOW_END = 0x1180;
+const ARM = 0x0c04;
+const ARMED_BYTE = 0xa5;
+const LOOKS = 0x0c08;
+const L2_VALID = 0x86b3;
+const LEVEL_ID = 0xa603;
+const WAVE_CURSOR = 0x80f7;
+const PAIR0 = 0x4400 + 120 * 8;
+const FN_INSTALL = 1;
+const REGION_LOOK = 0xc0;
+const LASER = 2;
+const LIGHT_POOL = [5, 6, 7, 8].map((slot) => 0x5400 + slot);
+const HOLD_Y = asset.holdY;
+const WARN = [asset.warnFrames.easy, asset.warnFrames.medium, asset.warnFrames.hard];
+const ARMED = content.armed;
+
+function call(memory, address, { a = 0, x = 0, y = 0 } = {}) {
+  const cpu = new Nmos6502(memory);
+  const stop = 0x7fff;
+  cpu.push((stop - 1) >> 8);
+  cpu.push((stop - 1) & 0xff);
+  Object.assign(cpu, { pc: address, a, x, y });
+  let window = 0;
+  for (let steps = 0; steps < 2_000_000 && cpu.pc !== stop; steps += 1) {
+    if (cpu.pc >= WINDOW && cpu.pc < WINDOW_END) window += 1;
+    cpu.step();
+  }
+  assert.equal(cpu.pc, stop, `$${address.toString(16)} did not return`);
+  return { a: cpu.a, cycles: cpu.cycles, window };
+}
+
+// Level 2's bound wave as a one-sector level: a Wingman wave first (row 32,
+// so the sector does not arm it), then the hunter Interceptors on their
+// swoop-return path - the WaveDef the binding names (index 1). Level 2's own
+// looks and paths.
+function level() {
+  const payload = JSON.parse(fs.readFileSync(path.join(root, "assets/levels/campaign-02.json"), "utf8")).payload;
+  return {
+    level: 2, hull: { length: 1, turrets: 3 }, payload,
+    sectors: [{ kind: "space", subtype: "swarm", rows: 512, lights: 3, archetypes: ["wingman", "interceptor"],
+      waves: [
+        { row: 32, archetype: "wingman", count: 1, spacing: 24, entry: 124 },
+        { row: 64, archetype: "interceptor", count: 4, spacing: 24, entry: 124, appearance: "hunter",
+          path: "swoop-return", mirror: true },
+      ] }],
+  };
+}
+
+// The fighter phase with L2 valid, region 1's run read and armed (or not),
+// INSTALL asked as the loader asks it, the Director opened on the sector; then
+// the cursor is put on the bound wave (index 1) and the Director arms it.
+function machine({ run = true, armed = true, difficulty = 1, id = 2 } = {}) {
+  const memory = new Uint8Array(0x10000);
+  installRuntimeSegments(memory, root);
+  memory.set(fs.readFileSync(build("content-module.bin")), 0x1180);
+  memory.set(fs.readFileSync(build("l2.bin")), 0x1900);
+  memory[L2_VALID] = 1;
+  memory[L("game_state")] = 6;
+  memory[L("DIFFICULTY_SETTING")] = difficulty;
+  const pages = compileLevel(level(), { hullAsset: defaultHullAsset(), file: "region-lockbolt.json" }).pages;
+  memory.set(pages.core, LEVEL_CORE_ADDRESS);
+  memory.set(pages.payload, LEVEL_PAYLOAD_ADDRESS);
+  memory.set(pages.geometry, LEVEL_GEOMETRY_ADDRESS);
+  memory[LEVEL_ID] = id;
+  for (let row = 0; row < 27; row += 1) {
+    const address = 0x8140 + row * 40;
+    memory[L("PLAYFIELD_ROW_LO") + row] = address & 0xff;
+    memory[L("PLAYFIELD_ROW_HI") + row] = address >> 8;
+  }
+  memory[L("player_x")] = 60;
+  memory[L("player_y")] = 200;
+  if (run) {
+    memory.set(run1, WINDOW);
+    if (armed) memory[ARM] = ARMED_BYTE;
+  }
+  const installed = call(memory, L("region_run_call"), { x: FN_INSTALL });
+  call(memory, L("director_init"));
+  memory[WAVE_CURSOR] = 1;
+  call(memory, L("_director_c_try_event"));
+  return { memory, installed };
+}
+
+let frameCounter = 0;
+function frame(memory) {
+  memory[L("frame_counter")] = (memory[L("frame_counter")] + 1) & 0xff;
+  return call(memory, L("light_update"));
+}
+const slot = (memory, name, index = 0) => memory[L(name) + index];
+const live = (memory) => [0, 1, 2, 3].filter((index) => memory[L("light_state") + index] !== 0);
+// The telegraph rows (armed.fromRow.., both glyphs) of the slot's pair.
+const tipBytes = (memory, index) => {
+  const k = (memory[L("_light_code") + index] & 7) >> 1;
+  const at = PAIR0 + 16 * k + ARMED.fromRow;
+  return [...memory.subarray(at, at + ARMED.rows), ...memory.subarray(at + 8, at + 8 + ARMED.rows)];
+};
+const tipOn = (memory, index) => {
+  const bytes = tipBytes(memory, index);
+  if (bytes.every((byte, i) => byte === ARMED.base[i])) return false;
+  assert.deepEqual(bytes, ARMED.armed, "the telegraph is the asset's");
+  return true;
+};
+const pool = (memory) => LIGHT_POOL.map((address) => memory[address]);
+
+// Fly one member from admission to its retirement, frame by frame.
+function flyMember(memory, index) {
+  const log = [];
+  for (let n = 0; n < 400; n += 1) {
+    const before = pool(memory);
+    frame(memory);
+    const fired = pool(memory).filter((value, i) => before[i] === 0 && value !== 0);
+    log.push({ n, state: slot(memory, "light_state", index), phase: slot(memory, "_light_burst_left", index),
+      x: slot(memory, "light_x", index), y: slot(memory, "light_y", index), tip: tipOn(memory, index), fired });
+    if (log.at(-1).state === 0) break;
+  }
+  return log;
+}
+
+test("region 1's run carries the Lockbolt: header, look, C, bindings resolved on the compiled levels", () => {
+  assert.deepEqual([...run1.subarray(0, 8)], [0x52, 0x47, 2, 1, 0, 1, 1, 0], "format 2, region 1, one look, hooks");
+  assert.deepEqual([...run1.subarray(LOOKS - WINDOW, LOOKS - WINDOW + 16)], content.look, "look 0 is the asset's");
+  assert.deepEqual(ARMED.base, [5, 6, 7, 13, 14, 15].map((i) => content.look[i]), "the telegraph's plain rows are the look's");
+  assert.ok(ARMED.armed.some((byte, i) => byte !== ARMED.base[i]), "armed differs");
+  // The binding names the wave as the build compiles each level.
+  assert.deepEqual(content.bindings.map(({ level, sector, wave, index }) => [level, sector, wave, index]),
+    [[1, 4, 3, 5], [2, 2, 2, 1], [3, 4, 2, 8]]);
+  for (const binding of content.bindings) {
+    assert.ok(binding.replaces.count >= asset.count, `level ${binding.level}: enough members`);
+  }
+  assert.ok(content.longestLifeFrames < asset.spacing, "spacing outlasts a life: one live at a time");
+  // The other regions stay empty (no looks, no hooks).
+  for (const region of [2, 3, 4]) {
+    assert.deepEqual([...fs.readFileSync(build(`region-run-${region}.bin`)).subarray(0, 8)],
+      [0x52, 0x47, 2, region, 0, 0, 0, 0]);
+  }
+  // Inside the window, under the dispatcher's tail.
+  const runLabels = readLabels("region-run-1.lbl");
+  assert.ok(runLabels.get("region_lockbolt_end") <= 0x117d);
+  assert.equal(content.cBytes + content.asmBytes, runLabels.get("region_lockbolt_end") - runLabels.get("region_lockbolt_asm"));
+});
+
+test("admission: the bound wave is claimed on arm and the stock admission takes a Lockbolt", () => {
+  const { memory, installed } = machine();
+  assert.equal(installed.a === undefined, false);
+  assert.equal(memory[L("region_hook_count")], 9, "INSTALL patched the nine site bytes");
+  assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
+  assert.equal(memory[L("_light_wave_look")], REGION_LOOK, "look 0");
+  assert.equal(memory[L("_light_wave_spacing_frames")], asset.spacing);
+  assert.equal(memory[L("_light_wave_remaining")], asset.count, "two members, not the WaveDef's four");
+  assert.equal(memory[L("_m3_armed_path")], 0xff, "the swoop-return path is dropped");
+  assert.equal(memory[L("_light_wave_lock")], 1);
+  frame(memory);
+  assert.deepEqual(live(memory), [0], "one admitted");
+  assert.equal(slot(memory, "_light_archetype"), 0);
+  assert.equal(slot(memory, "_light_hp"), asset.hp, "HP 3 on the first tick");
+  assert.equal(memory[L("region_light_score")], 0x20, "20 points, BCD");
+  assert.equal(memory[L("_m3_path_segment")], 0xff, "no M3 path segment");
+  assert.equal(slot(memory, "light_x"), content.bindings[1].lanes[0] - asset.entryOffset, "the left flank");
+  let installedLook = false;
+  for (let n = 0; n < 6 && !installedLook; n += 1) {
+    frame(memory);
+    installedLook = memory[L("_light_appearance_installed")] === REGION_LOOK;
+  }
+  assert.ok(installedLook, "the pair installed the region look");
+  assert.deepEqual([...memory.subarray(PAIR0, PAIR0 + 16)], content.look, "from the run's table");
+});
+
+test("telegraph -> fire: brake onto the lane, blink, steady, one LASER bolt as the warning ends", () => {
+  for (const difficulty of [0, 1, 2]) {
+    const { memory } = machine({ difficulty });
+    const log = flyMember(memory, 0);
+    const lane = content.bindings[1].lanes[0];
+    const hold = log.findIndex((entry) => entry.phase === 2);
+    assert.ok(hold > 0, "it reaches the warning");
+    assert.equal(log[hold].y, HOLD_Y, "at the hold row");
+    assert.equal(log[hold].x, lane, "on its lane");
+    assert.ok(hold <= 40, `the entry takes ${hold} frames`);
+    // Braking: 3 lines a frame above the brake row, then 1.
+    const steps = log.slice(1, hold).map((entry, i) => entry.y - log[i].y);
+    assert.ok(steps.includes(3) && steps.includes(1) && steps.every((step) => step === 3 || step === 1 || step === 0));
+    assert.ok(steps.lastIndexOf(3) < steps.indexOf(1), "fast, then slow: the brake");
+    // Until the shot the Lockbolt does not move.
+    const shot = log.findIndex((entry) => entry.fired.length > 0);
+    // The warning shows on the WARN frames hold+1 .. hold+N; the bolt leaves
+    // on the next frame (FIRE, with the frame's token free).
+    assert.equal(shot - hold, WARN[difficulty] + 1, `difficulty ${difficulty}: the bolt leaves as the warning ends`);
+    assert.ok(log.slice(hold, shot + 1).every((entry) => entry.x === lane && entry.y === HOLD_Y), "holds still");
+    assert.deepEqual(log[shot].fired.map((value) => value >> 3), [LASER], "one LASER bolt");
+    assert.equal(log.filter((entry) => entry.fired.length > 0).length, 1, "only one");
+    // The tip: blinks 4 on / 4 off, then steady for the last 8 frames, off with the shot.
+    const warn = log.slice(hold + 1, shot);
+    assert.equal(warn.length, WARN[difficulty]);
+    assert.ok(warn.slice(-8).every((entry) => entry.tip), "steady before the shot");
+    const blink = warn.slice(0, -8).map((entry) => entry.tip);
+    assert.ok(blink.includes(true) && blink.includes(false), "it blinks");
+    for (let i = 4; i < blink.length; i += 1) assert.notEqual(blink[i], blink[i - 4], "a 4-frame blink");
+    assert.equal(log[shot].tip, false, "the tip goes out with the shot");
+    assert.ok(log.slice(0, hold).every((entry) => !entry.tip), "no tip before the hold");
+    // Then the recoil and the exit: up and toward the left flank, retired off the top.
+    const after = log.slice(shot + 1);
+    assert.ok(after.slice(0, asset.recoil - 1).every((entry) => entry.y === HOLD_Y), "the recoil holds");
+    const exit = after.filter((entry) => entry.state !== 0 && entry.y < HOLD_Y);
+    assert.ok(exit.length > 0 && exit.every((entry, i) => i === 0 || entry.y === exit[i - 1].y - 2), "climbs 2 a frame");
+    assert.ok(exit.at(-1).x < lane, "back toward its flank");
+    assert.equal(log.at(-1).state, 0, "retired");
+    assert.ok(log.length <= content.longestLifeFrames, `life ${log.length} frames`);
+  }
+});
+
+test("the trace observer counts a region kill at region_add_score + 3: TXA, BNE, then the region branch", () => {
+  // scripts/runtime-wall-trace.mjs DFSUMMARY_SCORE_REGION
+  const memory = new Uint8Array(0x10000);
+  installRuntimeSegments(memory, root);
+  const at = L("region_add_score");
+  assert.deepEqual([memory[at], memory[at + 1]], [0x8a, 0xd0], "TXA / BNE @stock");
+  assert.deepEqual([memory[at + 3], memory[at + 4], memory[at + 5]],
+    [0xae, L("light_slot") & 0xff, L("light_slot") >> 8], "the region branch: LDX LIGHT_SLOT");
+});
+
+test("kill: the basic gun's three hits, two survived with the flash, the third lethal; 20 points", () => {
+  const { memory } = machine();
+  for (let n = 0; n < 50; n += 1) frame(memory);
+  memory[L("light_slot")] = 0;
+  assert.equal(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 1 survived");
+  assert.equal(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 2 survived");
+  assert.notEqual(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 3 lethal");
+  memory.set(fs.readFileSync(build("sector-reader.bin")), 0xa000);
+  memory[L("score_bcd_lo")] = 0;
+  memory[L("score_bcd_hi")] = 0;
+  call(memory, L("light_destroyed_score"));
+  assert.equal(memory[L("score_bcd_lo")], 0x20, "the slot's 20 BCD");
+});
+
+test("despawn: two members, alternating flanks, never two live; the wave lock lifts after both", () => {
+  const { memory } = machine();
+  const admitted = [];
+  let maxLive = 0;
+  for (let n = 0; n < 600 && memory[L("_light_wave_lock")] !== 0; n += 1) {
+    const before = live(memory);
+    frame(memory);
+    const now = live(memory);
+    maxLive = Math.max(maxLive, now.length);
+    for (const index of now) {
+      if (!before.includes(index) && slot(memory, "_light_archetype", index) === 0) {
+        admitted.push({ n, index, x: slot(memory, "light_x", index) });
+      }
+    }
+  }
+  assert.equal(memory[L("_light_wave_lock")], 0, "the wave finished");
+  assert.equal(maxLive, 1, "one Lockbolt at a time");
+  assert.equal(admitted.length, 2);
+  const [lanes] = [content.bindings[1].lanes];
+  assert.deepEqual(admitted.map((entry) => entry.x), [lanes[0] - asset.entryOffset, lanes[1] + asset.entryOffset],
+    "left flank, then right");
+  assert.ok(admitted[1].n - admitted[0].n >= asset.spacing, "the spacing between them");
+  assert.deepEqual(live(memory), []);
+});
+
+test("run absent or disarmed: the wave is the level's own (stock record, path, count)", () => {
+  for (const options of [{ run: false }, { armed: false }]) {
+    const { memory, installed } = machine(options);
+    assert.equal(installed.window, 0, "INSTALL never entered the window");
+    assert.equal(memory[L("region_hook_count")], 0);
+    assert.equal(memory[L("_light_wave_archetype")], 24, "the Interceptor record");
+    assert.notEqual(memory[L("_m3_armed_path")], 0xff, "its path");
+    assert.equal(memory[L("_light_wave_remaining")], 4, "its four members");
+    frame(memory);
+    assert.equal(slot(memory, "_light_archetype"), 24, "a stock hunter");
+  }
+  // Another level's id: the run is installed but claims nothing.
+  const { memory } = machine({ id: 4 });
+  assert.equal(memory[L("region_hook_count")], 9);
+  assert.equal(memory[L("_light_wave_archetype")], 24);
+  assert.equal(memory[L("_light_wave_remaining")], 4);
+});
+
+test("disarm before the boss: region_disarm puts every hooked byte back with a Lockbolt in flight", () => {
+  const { memory } = machine();
+  for (let n = 0; n < 60; n += 1) frame(memory);
+  assert.deepEqual(live(memory), [0]);
+  memory.set(fs.readFileSync(build("sector-reader.bin")), 0xa000);
+  const siteBytes = () => {
+    const sites = [];
+    for (let i = 0; i < memory[L("region_hook_count")]; i += 1) {
+      sites.push(memory[L("region_hook_sites_lo") + i] | (memory[L("region_hook_sites_hi") + i] << 8));
+    }
+    return sites;
+  };
+  const sites = siteBytes();
+  const saved = sites.map((_, i) => memory[L("region_hook_saved") + i]);
+  call(memory, L("region_disarm"));
+  assert.deepEqual(sites.map((address) => memory[address]), saved, "every site holds its stock byte again");
+  assert.equal(memory[L("region_hook_count")], 0);
+  assert.equal(memory[L2_VALID], 0, "and L2 is disarmed");
+});
+
+test("the Lockbolt tick's measured cost on the harness", () => {
+  const { memory } = machine({ difficulty: 2 });
+  const costs = { enter: 0, warn: 0, fire: 0, exit: 0 };
+  const phaseName = { 1: "enter", 2: "warn", 3: "fire", 4: "fire", 5: "exit" };
+  for (let n = 0; n < 200; n += 1) {
+    frame(memory);
+    if (slot(memory, "light_state") === 0 || slot(memory, "_light_archetype") !== 0) continue;
+    const phase = slot(memory, "_light_burst_left");
+    const copy = memory.slice();
+    copy[L("light_slot")] = 0;
+    const cycles = call(copy, L("_asm_m3_tick")).cycles;
+    costs[phaseName[phase]] = Math.max(costs[phaseName[phase]] ?? 0, cycles);
+  }
+  if (process.env.VS65_LOCKBOLT_COST_REPORT) {
+    fs.writeFileSync(process.env.VS65_LOCKBOLT_COST_REPORT, `${JSON.stringify({
+      method: "MEASURED _asm_m3_tick entry-through-RTS for a Lockbolt slot (cc2_valid, the tick hook, the veneer, the dispatcher, the C), worst per phase, no DMA",
+      cycles: costs,
+    }, null, 2)}\n`);
+  }
+  for (const [phase, cycles] of Object.entries(costs)) {
+    assert.ok(cycles > 0 && cycles < 600, `${phase}: ${cycles} cycles`);
+  }
+});

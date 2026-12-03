@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-167 overlays v2 P3: Lockbolt, the first region enemy, L1-L3, on the VS65-166 P2 core)
+Last update: 2026-12-03 (VS65-169 campaign enemies v2 T1: the region phase kit; the Lockbolt rewritten as kit data, gameplay identical, on the VS65-167 P3 candidate)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,6 +20,38 @@ the values below.
 
 ## Checkpoint
 
+### Campaign enemies v2 T1: the region phase kit (VS65-169) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-169-region-phase-kit` on the VS65-167 P3 candidate
+(`7a09c6b`). Owner decisions of 2026-12-03: a data-driven phase kit, per-level
+runs later (T2). As built:
+[overlays v2 §14](plans/overlays-v2.md#14-t1-as-built-vs65-169--the-region-phase-kit-the-lockbolt-as-data);
+the plan is `docs/plans/campaign-enemies-v2.md` on
+`docs/vs65-168-campaign-enemy-progression`.
+- **One C interpreter for every region Light** (`src/c/region-kit.c`, ASM
+  half `src/hybrid/region-kit.s`: veneer, generic telegraph); each type is
+  data from `assets/regions/region-N.json` (`scripts/region-content.mjs`): a
+  7-B record, 5 B a phase, 15 B of telegraph, a 16-B look, 5 B a binding. The
+  build simulates every type (one live at a time, columns on the playfield).
+  Optional verbs (player-column target, bottom exit) are compiled only into a
+  run that uses them; a test-only probe run uses every verb.
+- **The Lockbolt is a six-phase script with identical gameplay**: lockstep
+  against VS65-167's run on the 6502, 27/27 waves RAM-identical every frame
+  (token free, starved, late); VS65-167's nine Lockbolt tests pass;
+  36/36 campaign-win routes reach their summaries with frame counts and
+  peaks identical to VS65-167 (worst 32,253, 0 misses); the nine L1-L3 routes
+  are game-state-identical every frame (420 trace columns); L4-L12 = v0.5.1.
+- **Bytes**: region 1's run 1,098 of 1,405 B (307 free; VS65-167 862); a
+  further six-phase type 68 B + 5 per binding. Nothing resident; boot 97 + 110
+  = 207 sectors; cold boot 1,372 / 1,363 and START GAME 1,838 / 1,829 frames,
+  identical to VS65-167.
+- **Cycles**: kit tick (harness, worst per phase) enter 709, warn 631, fire
+  703, exit 475 (VS65-167 415 / 508 / 573 / 410); on the routes it costs
+  30-114 cycles of fence margin on Lockbolt frames (worst live margin 6,378),
+  none elsewhere. Spread 31,549, capital-960 31,873 (= VS65-167).
+**NEXT TASK:** owner smoke (the Lockbolt should play exactly as VS65-167's);
+then T2 (per-level runs) or T3 (length pass A), by owner decision.
+
 ### Overlays v2 P3: Lockbolt, region 1's first region enemy (VS65-167) — OWNER-SMOKE CANDIDATE
 
 Branch `feat/vs65-167-lockbolt-p3` on the VS65-166 P2 candidate (`9afa51c`).
@@ -27,6 +59,7 @@ Owner decision of 2026-12-03 14:39: Lockbolt as recommended. As built:
 [overlays v2 §13](plans/overlays-v2.md#13-p3-as-built-vs65-167--lockbolt-region-1s-first-region-enemy);
 player-facing: [enemies](enemies.md#lockbolt).
 - **Region 1's run only** (L1-L3): C behaviour (`src/c/region-lockbolt.c`,
+  now `src/c/region-kit.c` data since VS65-169,
   compiled into the run, no software stack), ASM telegraph write, asset
   `assets/regions/region-1.json`. Runs 2-4 stay empty. Run 1 uses 862 of
   1,405 B (543 free). Nothing resident; boot 97 + 110 = 207 sectors.
@@ -44,9 +77,8 @@ player-facing: [enemies](enemies.md#lockbolt).
   a Lockbolt live 29,617. Spread 31,549, capital-960 31,873. Boss curve L1-L3
   re-measured, identical to `docs/boss-curve.json`. Cold boot 1,372 / 1,363,
   START GAME to gameplay 1,838 / 1,829 (= v0.5.1).
-**NEXT TASK:** owner smoke of the Lockbolt on L1-L3 (plain and god ATRs in
-the task report); then the next region-1 candidate or regions 2-4, by owner
-decision.
+**NEXT TASK:** superseded by VS65-169 (above), which flies this Lockbolt
+from kit data with identical gameplay.
 
 ### Overlays v2 P2: shared resident core for region enemies (VS65-166) — OWNER-SMOKE CANDIDATE
 

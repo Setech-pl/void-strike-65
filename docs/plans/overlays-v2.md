@@ -830,3 +830,148 @@ content unchanged; the boot bytes that differ are the guard sums of region
 Harness only: the trace observer counts a region kill at
 `region_add_score` + 3 (`DFSUMMARY_SCORE_REGION`; the region branch skips
 `light_add_score`), pinned in `tests/region-lockbolt.test.mjs`.
+
+## 14. T1 as built (VS65-169) — the region phase kit; the Lockbolt as data
+
+Owner decisions of 2026-12-03 ([campaign enemies v2](campaign-enemies-v2.md),
+task T1, on branch `docs/vs65-168-campaign-enemy-progression`): a data-driven
+**phase kit** and, later (T2), per-level runs. This task rewrites §13's
+hand-written Lockbolt as kit data with **identical gameplay**; region 1's run
+still serves L1-L3 and runs 2-4 stay empty. An **OWNER-SMOKE CANDIDATE**.
+MEASURED on the normal build unless marked.
+
+### 14.1 The kit
+
+One C interpreter (`src/c/region-kit.c`, cc65 `-Oirs`, no software stack)
+flies every region Light of a run from generated data
+(`scripts/region-content.mjs` → `build/region-N-kit.h`):
+
+- **Type record** (7 B): HP, BCD score, look key `$C0 | n`, member count,
+  spacing, entry offset, first phase. Plus its look (16 B) and two 7-B
+  telegraph groups (glyph row + both glyphs' three rows, armed and plain) in
+  the ASM half.
+- **Phase** (5 B, structure of arrays): `dy`; lateral cadence (every 1/2/4
+  frames, at a chosen frame of the cycle) and target (the binding's lane for
+  the member's flank, the flank's playfield edge, or the player's column);
+  telegraph (blink 4/4 with the last 8 frames steady, or steady); end (after
+  N frames, once y >= row, hold at a ring row until on the target, fire a
+  weapon class with the frame's token within N frames, top exit, bottom
+  exit); argument (a number or a per-difficulty triple); keep the timer into
+  the next phase; next phase.
+- **Binding** (5 B): level, the Director's wave index, type, two lanes.
+- **Generic telegraph** (`src/hybrid/region-kit.s`, `region_kit_tip`): the
+  type's three rows into the ticked slot's pair, only on a change; unrolled.
+- **ABI veneer** (`region_tick` in the ASM half): copies the slot's phase,
+  column, row and timer into the C's statics with one slot index and back
+  after (cc65 reloads the index for every indexed access; MEASURED 157 cycles
+  in C, ~100 in the veneer).
+- **Optional verbs** compiled only into a run whose scripts use them
+  (`KIT_HAS_PLAYER`, `KIT_HAS_BOTTOM`): the player-column target (aimed as a
+  stock path aims, `(PLAYER_X + 6) & $FC`, clamped) and the bottom exit.
+  Region 1's run has neither.
+- **The build simulates every type** with the kit's reference model
+  (`simulateKitFlight`, frame for frame the C) on every binding, flank,
+  difficulty and three player columns, the token refused for each fire's
+  whole wait: every column stays on the playfield, every member retires, and
+  the spacing must exceed the longest life (one member live at a time). It
+  also refuses a hold off a ring row, a blink on an untimed phase, a top exit
+  that does not climb, an unknown phase, argument or weapon.
+
+A test-only **kit probe run** (`assets/regions/kit-probe.json` →
+`build/region-run-kit-probe.bin`, never on the disk) has two types whose
+scripts between them use every verb, both optional ones included.
+
+### 14.2 The Lockbolt script (`assets/regions/region-1.json`)
+
+| Phase | dy | Lateral | Telegraph | Ends | Next |
+| --- | ---: | --- | --- | --- | --- |
+| enter | +3 | lane, every 4th frame | — | y >= 40, timer kept | brake |
+| brake | +1 | lane, every 4th frame | — | hold at row 64 on the lane | warn |
+| warn | 0 | — | blink | `warn` frames (48 / 40 / 32) | fire |
+| fire | 0 | — | steady | LASER with the token, within 16 frames | recoil |
+| recoil | 0 | — | — | 12 frames | exit |
+| exit | -2 | flank edge, every 2nd frame (odd) | — | top exit (retired below row 26) | — |
+
+HP 3, 20 points, 2 members, spacing 160, entry 32 HPOS outside the lane; the
+same three bindings as §13.1. The build's simulated longest life is **134
+frames** (§13.2's closed-form bound was 135).
+
+### 14.3 Equivalence with §13 (MEASURED)
+
+- **Lockstep on the 6502**: VS65-167's `region-run-1.bin` and the kit's, each
+  in its own harness machine on this tree's resident image, through whole
+  claimed waves on all three bindings and difficulties, with the token free,
+  starved through both fire waits, and denied two frames in three: **27 of 27
+  cases RAM-identical every frame** outside the run window, the stack page and
+  the region slots' `light_burst_left` / `light_fire_timer` (the kit encodes
+  phase and timer differently; nothing else reads them for a region slot).
+- `tests/region-lockbolt.test.mjs` (VS65-167's nine tests) passes on the kit,
+  reading the tuning from the type; only the cost bound changed (§14.4).
+- `tests/region-kit.test.mjs`: the script under the reference model equals a
+  port of VS65-167's handler on 432 binding/flank/difficulty/token cases; the
+  6502 run equals the model frame for frame (column, row, liveness,
+  telegraph, shot) for both members of every binding and difficulty, token
+  free and starved; the probe's two types likewise at two player columns.
+- Natural routes: §14.5.
+
+### 14.4 Bytes and cycles (MEASURED)
+
+| Part | §13 (VS65-167) | Kit (VS65-169) |
+| --- | ---: | ---: |
+| Header 8 + look 16 | 24 | 24 |
+| P2 dispatch, `FN_LOOK`, `FN_INSTALL`, site tables | 157 | 157 |
+| ASM half (aliases, telegraph tables and write; kit: + veneer) | 58 | 159 |
+| C (kit: interpreter code 686 B + generated data 55 B + state 17 B) | 623 | 758 |
+| **Run 1 payload** (of 1,405) | **862** (543 free) | **1,098** (307 free) |
+
+Generated data per **further type**: 7 + 5 per phase + 15 telegraph + 16 look
+(+ 3 per new difficulty triple) — a six-phase type like the Lockbolt **68 B**,
+a three-phase one 53 B — plus **5 B per binding**. Fixed kit cost in a run:
+1,098 − 70 (the Lockbolt's data) − 16 (its look) = **1,012 B** with no
+optional verb.
+
+Tick, `_asm_m3_tick` entry to RTS on the harness, worst per phase (P2's
+dispatch included): **enter 709** (the brake's last frame loads two phases,
+the warning's through the difficulty table), **warn 631**, **fire 703**,
+**exit 475**; §13's handler 415 / 508 / 573 / 410. A tick without a phase
+change or telegraph write costs 474-532.
+
+MEASURED in a build with a second, six-phase type (a copy of the Lockbolt's
+script) added to region 1: run payload 1,098 → **1,166 B (+68)**; one more
+binding → 1,171 B (+5).
+
+### 14.5 Gates (MEASURED)
+
+- **Natural routes**: 36/36 campaign-win routes reach their summaries, 0
+  misses, frame counts and peak wall cycles **identical to VS65-167** in all
+  36 (worst 32,253, L3 PILOT); L4-L12 are therefore v0.5.1's. The nine L1-L3
+  routes, re-run on the parent with traces kept, are **game-state-identical
+  every frame**: 420 trace columns (every column but the timing ones) equal
+  on every row; Lockbolt-live frames 236 / 164-220 / 204 as before.
+- **Where the kit's cycles go**: on frames with a Lockbolt live the extra
+  tick time is absorbed before the line-238 fence wait: `wall_cycles` moves
+  within raster jitter (median 0, ±24), the worst fence margin on those
+  frames drops by **30-114 cycles** (to **6,378** at the tightest; GO >= 500),
+  and every route's own worst fence margin is unchanged.
+- **Quick check**: capital Spread NORMAL 31,549, capital-960 31,873 (=
+  VS65-167), 0 misses.
+- **Boot**: 97 + 110 = 207 sectors; the ATR differs from VS65-167's only in
+  region 1's run (sectors 752-760), its art run's loader (597, 606) and their
+  guard sums in the boot (16, 97, 192-193). Cold boot (SIO patch off)
+  1,372 / 1,363 host frames to the interactive menu, START GAME to gameplay
+  1,838 / 1,829, 319 reads: every milestone identical to VS65-167.
+- **One-Light ESTIMATE for later types**: the campaign's worst one-Light
+  scene (31,890, L7 PILOT, VS65-168) with the kit's worst tick instead of the
+  cheapest stock tick: 31,890 − 333 + 709 = **32,266** ≤ 32,568, if the tick
+  fell inside the wall window at all (on the Lockbolt's frames it did not).
+
+### 14.6 What T2 and the type tasks inherit
+
+- A type is data plus, when it needs a verb the kit lacks, a small kit
+  addition compiled only into the runs that use it (the `KIT_HAS_*`
+  pattern). Region 1 has 307 B free: four more six-phase types with a binding
+  each (73 B) fit.
+- The hit-disposition hook (T4) is not in the kit; shield types need it.
+- `tests/region-kit.test.mjs`'s 6502-vs-model comparison is the template for
+  every new type: fly each binding on every difficulty, token free and
+  starved, and compare frame for frame.

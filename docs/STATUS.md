@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-174 campaign enemies v2 T2: one region run per level, on integ/vs65-enemies-r1 - the VS65-169 kit, length pass A and the gauntlet)
+Last update: 2026-12-03 (VS65-178 gauntlet round 1 fixes: Lockbolt telegraph and engagement, steel stars, capsule supply after the capital, capture boss frames; on VS65-174)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,33 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Gauntlet round 1 fixes (VS65-178) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-178-gauntlet-r1-fixes` on VS65-174 (`6fc89dc`). Inputs: the
+round 1 critic (VS65-175, FAIL) and play tester (VS65-176, FAIL).
+- **Lockbolt look**: VS65-177's Split recipe (COLPF0 wingtips and core, COLPF1
+  body, no COLPF3 at rest) and a two-row barrel; the telegraph is a two-pixel
+  COLPF3 stripe through core, body and barrel (rows 3-7), blinking 4/4, steady
+  for the last 8. The kit writes five telegraph rows (was three): +24 B ASM,
+  +8 B data a type, in the run only; L1-L3 runs 1,108 of 1,405 B.
+- **Stars**: the steel pixel (COLPF1) in every space sector of every level, so
+  no hostile shot's bright head shares their colour. L3's laser look draws the
+  stock LASER's pixel (inside the Lockbolt's barrel; hit box unchanged).
+- **Lockbolt play** (P2): HP 2, recoil 20, lanes L1 112/136, L2 104/144: 7 of
+  18 natural encounters killed (was 1), damage 0.
+- **Levels** (P8/P4/P5/P7): L9-L11 get a Raider-pair rearguard before the
+  asteroid run (the capsule supply after the capital), L9's long battery ends
+  in Raiders and has no debris, asteroid runs L9 320, L10 752, L11 520, L12 560
+  rows; every level keeps +8 s on every difficulty.
+- **Gauntlet capture**: a Heavy context frame needs a drawn Heavy (the round 1
+  "missing Heavy" frames were a formation's first and last frames; the "noisy
+  L1 Heavy" was a debris rock); eight boss poses per flown route, all twelve
+  bosses.
+- Open (docs/balance-backlog.md): L7 ROOKIE/ACE droughts, L7 PILOT and L9 ACE
+  deaths, L11 ACE boss-entry hull 2/10, beam counts on L10/L11.
+**NEXT TASK:** gauntlet round 2 (fresh critic and play tester on this
+candidate), then owner smoke.
 
 ### Campaign enemies v2 T2: one region run per level (VS65-174) — OWNER-SMOKE CANDIDATE
 

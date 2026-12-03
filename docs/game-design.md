@@ -223,8 +223,9 @@ Broadside warnings, launch flashes, heavy projectiles, hull contact, and
 capital explosions are implemented. World, stars, debris, and both hulls keep
 their relative rates through sector transitions. Once the last capital row has
 left the screen, the ordinary full-width background still advances at the
-listed world rate. The starfield is one decorative layer of four small white
-stars moving one scanline per PAL frame in every sector; they occupy only empty
+listed world rate. The starfield is one decorative layer of four small stars in the allied steel
+(COLPF1; every sector since VS65-178, so no hostile shot's bright head shares
+their colour) moving one scanline per PAL frame in every sector; they occupy only empty
 cells, so hull, gondola and turret graphics always stay in front. No capital
 lifecycle state changes the physical scene cadence.
 

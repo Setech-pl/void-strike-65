@@ -178,7 +178,7 @@ on przeżyje, jego czerwone gondole na chwilę błyskają.
 Niektóre fale wysyłają Wingmany albo Interceptory z innymi oznaczeniami lub w
 innym kształcie. Broń i punkty pozostają te same, ale niektóre warianty
 wytrzymują więcej trafień. W pilocie poziomu 2 hunter ginie od dwóch trafień,
-a lancer od czterech. Kolor gwiazd też zmienia się między sektorami; pokazuje tylko, gdzie jesteś.
+a lancer od czterech. Gwiazdy są w każdym sektorze przygaszone, stalowoniebieskie, więc mała jasna kropka albo kreska to zawsze wrogi strzał.
 Bliskie gwiazdy przyspieszają też w każdej trójce poziomów: na pierwszym
 poziomie trójki płyną najwolniej, na trzecim najszybciej.
 

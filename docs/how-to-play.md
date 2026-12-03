@@ -174,7 +174,7 @@ and it survives, its red pods flash for a moment.
 Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
-The colour of the stars changes between sectors too; it only marks where you are.
+The stars are a dim steel blue in every sector, so a small bright dot or dash is always an enemy shot.
 The near stars also speed up within each group of three levels: the first level
 of a group scrolls them slowest, the third fastest.
 

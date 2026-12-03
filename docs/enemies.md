@@ -30,7 +30,7 @@ The bosses have [a page of their own](bosses.md).
 | [Bomber](#bomber) | Heavy | 4 | 50 | shells | the first sector, after the capital run |
 | [Wingman](#wingman) | Light | 1 | 5 | single pulse | escorting Raiders, in the swarm |
 | [Interceptor](#interceptor) | Light | 3 | 15 | laser bolt | the swarm, with Raiders, the boss escort |
-| [Lockbolt](#lockbolt) | Light | 3 | 20 | laser bolt | the swarm after the capital run (levels 1–3) |
+| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | the swarm after the capital run (levels 1–3) |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -156,28 +156,30 @@ not ram you: it holds above you and fires down.
 ### Lockbolt <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 The Blockade Breaker's lane gunner, the first enemy of its own region
-(levels 1–3): split steel wings, a red body with a white core and a white
-barrel pointing down. It does not chase you. It picks a lane, warns you, and
+(levels 1–3): white wingtips over a steel-blue chevron with a white core, and
+a long white barrel pointing down - the only light fighter with a stalk under
+its wings. It does not chase you. It picks a lane, warns you, and
 fires down it once.
 
-- **Hits to kill:** 3. When it survives a hit, it flashes.
+- **Hits to kill:** 2. When it survives a hit, it flashes.
 - **Points:** 20.
 - **Weapon:** one thin laser bolt, straight down its lane - the Interceptor's
   bolt, one tenth of your hull.
 - **Movement:**
   - It comes in from above on one flank, sliding sideways into its lane, and
     brakes hard just before it stops: three lines a frame, then one.
-  - On the lane it holds still. Its barrel turns into a thin white needle,
-    blinking, for 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE /
-    PILOT / ACE; for the last 8 frames the needle stays lit. The needle points
-    exactly down the column the bolt will take.
-  - Then it fires, holds a moment longer and climbs away diagonally back
-    toward its flank.
+  - On the lane it holds still. A hot red stripe lights up through its core
+    and barrel, blinking, for 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s)
+    on ROOKIE / PILOT / ACE; for the last 8 frames the stripe stays lit. The
+    stripe points exactly down the column the bolt will take.
+  - Then it fires, holds still for 20 frames (0.4 s) and climbs away
+    diagonally back toward its flank.
   - They come in twos, one from the left and one from the right, and never
     two at once.
-- **How to beat it:** leave its column while the needle blinks and come back
+- **How to beat it:** leave its column while the stripe blinks and come back
   once the bolt has passed - or stay under it and shoot first: the standard
-  gun lands its three hits during the warning.
+  gun lands its two hits during the warning, or while it holds after the
+  shot.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
 - **Where:** once a level on levels 1–3, in a swarm: level 1 after the

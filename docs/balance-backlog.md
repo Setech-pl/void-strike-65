@@ -308,3 +308,27 @@ questions for hardware: whether the warning is long enough on ACE to step
 out of the lane and back, whether the lanes should follow the player's
 column at the brake instead of being authored, whether 20 points is right
 for a target this exposed.
+
+## Gauntlet round 1 fixes (VS65-178, 2026-12-03) - open items for M8 hardware tuning
+
+Measured with the gauntlet's natural routes (sweep bot, life floor); trials and
+numbers in the VS65-178 report.
+- **Lockbolt** (assets/regions/types/lockbolt.json, bindings.json): HP 2,
+  recoil 20, lanes L1 112/136, L2 104/144, L3 108/140 (unchanged). 7 of 18
+  natural encounters killed (was 1), 11 escapes, bolt damage 0. ROOKIE still
+  kills none; L3 kills only on PILOT. Owner smoke decides whether HP 2 is too
+  soft for a human (the bot aims late).
+- **Capsule supply after the capital**: the natural routes never kill a
+  rearguard Bomber (4-5 HP), so L9-L11's rearguard is three Raider pairs. L7
+  has no rearguard (an elite sector cannot precede a swarm, and every L7 trial
+  added ~15 s on ROOKIE, more than L8's +8 s allows without lengthening L8-L12):
+  its ROOKIE/ACE droughts stay 78.4 / 68.7 s against 75.6 / 60.7.
+- **Length**: asteroid runs L9 320, L10 752, L11 520, L12 560 rows keep the +8 s
+  steps (min 8.6 s). Elite rows past the last wave and swarm rows past the last
+  wave add no time; asteroid rows add 8-19 s per 200 rows and lie inside the
+  drought window.
+- **Open**: L7 PILOT 6 deaths, 2 lethal beams (round 3: 4, 0); L9 ACE 9 deaths
+  (round 3: 7); L11 ACE enters its boss at 2/10 in every Raider-rearguard trial
+  (round 3: 3/10) and its boss rate rose; L10 takes one more beam on ROOKIE and
+  ACE. Candidates: the tester's laserWarning +8 frames on L7/L10 (a boss
+  change), or an approach-side repair cue.

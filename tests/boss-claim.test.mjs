@@ -99,7 +99,8 @@ test("only declared phase-exclusive segments reach the boss low-RAM claim", () =
       // VS65-157 (owner decision 2026-11-30, item 1): the region behaviour run
       // owns the menu window in the level phase - header/code from $0C00, its
       // entry JMP at the window's tail - and nothing past $117F.
-      const regionHome = /^region-run-[1-4]\.map$/.test(file) &&
+      // VS65-174: one run per level (region-run-l1..l12.map; per region before).
+      const regionHome = /^region-run-l([1-9]|1[0-2])\.map$/.test(file) &&
         ["REGION_RUN", "REGION_RUN_TAIL"].includes(name) && inside(from, to, [0x0c00, 0x1180]);
       if (regionHome && name === "REGION_RUN") assert.equal(from, 0x0c00);
       if (regionHome && name === "REGION_RUN_TAIL") assert.deepEqual([from, to], [0x117d, 0x1180]);

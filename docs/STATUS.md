@@ -40,7 +40,11 @@ core, then P3 Lockbolt (region 1); no hit-disposition hooks. As built:
   12,385 B); DMA-off timing table identical; 36/36 campaign-win routes and all
   63 release-trace sessions frame- and peak-identical (worst 32,241; trace max
   32,133; Spread 31,549; capital-960 31,876); L10 stress 8,067 / 7,310; cold
-  boot 1,372 / 1,363; strict release build `final-bound`.
+  boot 1,372 / 1,363. Strict release build `final-bound` with the candidate's
+  bound trace (task evidence); the committed `docs/runtime-wall-trace.json`
+  stays v0.5.1's, because binding it without `docs/media` (not committed in
+  a feature task) breaks the showcase binding tests - the release pass rebinds
+  both.
 - Installed-hook costs for P3 (harness, MEASURED): +13 cycles per free stock
   Light tick, +60 per unclaimed Light wave arm, +16 per payload-look install,
   +8 per stock Light kill; a region slot's dispatch 98 cycles around its

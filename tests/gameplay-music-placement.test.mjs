@@ -151,7 +151,7 @@ test("STARFIELD is smaller than before the move, and the room is still reserved"
   // which pack one byte worse: 1,750 -> 1,751, raw 2,039 unmoved; the packed
   // hard-gate margin 75 -> 74 B with them (a layout value, reported).
   // RE-PINNED 2026-11-18, M4-B initials: the old insert body (now veneer, letter drawer, zero pad) packs 1,322 -> 1,311 B.
-  assert.equal(starfield.packedBytes, 1025); // VS65-150: B + C pack STARFIELD to 1,315 B.
+  assert.equal(starfield.packedBytes, 1056); // VS65-166 P2: the region core's state and undo-list replay in C1's STARFIELD hole, +31 B (VS65-150: B + C, 1,025 B).
   assert.ok(starfield.packedTotalGate.hardGateMarginBytes >= 74,
     `packed hard-gate margin is ${starfield.packedTotalGate.hardGateMarginBytes} B`);
   assert.ok(starfield.reservedBytes - starfield.bytes >= 309,

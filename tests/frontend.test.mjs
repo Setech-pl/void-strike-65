@@ -588,7 +588,8 @@ test("menu PlayerFighter is charset-only, frontend PMG stays disabled, and gamep
 
   const frontendEntry = routine("enter_frontend_state");
   assert.match(frontendEntry,
-    /sta GRACTL[\s\S]+jsr (?:L2_DISARM|clear_pmg_graphics_latches)[\s\S]+jsr select_frontend_display/);
+    // VS65-166: region_disarm restores the region hooks, then jumps to L2_DISARM (blank, latches).
+    /sta GRACTL[\s\S]+jsr (?:region_disarm|L2_DISARM|clear_pmg_graphics_latches)[\s\S]+jsr select_frontend_display/);
   assert.doesNotMatch(frontendEntry, /lda #\$02[\s\S]+sta GRACTL/);
   assert.match(frontendEntry, /cpx #STATE_OPTIONS[\s\S]+cpx #STATE_MAIN_MENU[\s\S]+lda #\$80[\s\S]+sta NMIEN/);
   assert.equal(hardwareState.get("SIZEP0"), 1);
@@ -622,7 +623,7 @@ test("frontend entry clears stale player and missile graphics latches before DMA
   const clear = routine("clear_pmg_graphics_latches");
   assert.match(source, /GRAFP0\s*=\s*\$D00D/);
   assert.match(entry,
-    /sta DMACTL\s+sta GRACTL\s+jsr (?:L2_DISARM|clear_pmg_graphics_latches)[\s\S]+jsr select_frontend_display/,
+    /sta DMACTL\s+sta GRACTL\s+jsr (?:region_disarm|L2_DISARM|clear_pmg_graphics_latches)[\s\S]+jsr select_frontend_display/,
     "main frontend entry must clear PMG graphics latches while display DMA is blanked",
   );
   assert.match(pauseEntry,

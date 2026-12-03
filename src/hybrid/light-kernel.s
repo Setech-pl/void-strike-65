@@ -600,6 +600,12 @@ light_update:
 ; A payload look: key $80 | slot << 4, so its last byte is the level page's
 ; byte 16*slot+15 counted from one look BELOW the page - slot 1 copies bytes
 ; 15..0, slot 2 31..16, slot 3 47..32.
+; VS65-166 (overlays v2 P2): a region run's INSTALL replaces the EOR / TAY
+; with JSR region_look_hook (main), which returns here for a payload key and
+; past the copy, onto its JMP, for a region key ($C0 | n).
+; The two addresses are named after light_backing (a label here would end
+; this scope's cheap locals): region_site_look = @level_look, and
+; region_look_done = the JMP below, 13 B past the JSR's return address.
 @level_look:
     eor #($80|(LIGHT_GLYPH_BYTES-1)) ; = 16*slot + 15: the key's low nibble is 0
     tay
@@ -611,6 +617,7 @@ light_update:
     cpx LIGHT_CELL_END
     bne @level_glyph
     jmp @alive
+.assert light_backing - @level_look = 19 && light_backing - @level_glyph = 16, error, "region_site_look / region_look_done moved: fix their offsets from light_backing and REGION_KERNEL_LOOK_SKIP in src/main.s"
 
 ; VS65-33: light_top and light_cell_resolve_sanitized moved to the
 ; composite's tail for the column rule's render bytes. VS65-38 spent the three
@@ -622,6 +629,8 @@ light_update:
 ; mask (LIGHT_CODE_BIT5).
 light_backing:
 LIGHT_CODE_BIT5 = light_backing
+region_site_look = light_backing - 19   ; VS65-166: @level_look's EOR / TAY
+region_look_done = light_backing - 3    ; the install's JMP back to the contact test
     jsr resolve_effect_backing_below_interactive_debris
     jmp light_cell_resolve
 
@@ -741,6 +750,7 @@ light_cell_resolve:
     rts
 
 light_kernel_end:
+.export region_site_look, region_look_done, region_site_score
 
 ; Light smoothing R1 moved the kill path below out of the kernel: it is cold
 ; - a hit, a kill, a deferred break-up. VS65-33 keeps it resident in the
@@ -781,6 +791,7 @@ light_destroyed_score:
     ldx LIGHT_SLOT
     lda LIGHT_ARCHETYPE_OFFSET,x ; C names the selected Light record
     tax
+region_site_score = * + 1       ; VS65-166: a region run's INSTALL patches this operand
     jsr light_add_score          ; BROADSIDE pad; C-owned record value
     jsr SECTOR_READER_STATS_KILL ; M5a-S2: one kill, then update_score_display
     jmp play_hit_sound

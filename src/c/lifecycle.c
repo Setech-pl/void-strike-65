@@ -643,8 +643,9 @@ static void heavy_publish_profile(void);
 /* Claim this frame's expensive-event token. Returns 1 when the caller may go
  * ahead. The reset is lazy - whoever asks first on a new frame refills it -
  * which is what lets the kill path and the tick share one budget with no
- * frame-start hook and no ASM write (plan §2.5). */
-static uint8_t light_take_token(void)
+ * frame-start hook and no ASM write (plan §2.5). VS65-166: not static, so a
+ * region run's fire takes the same budget (the code is the same bytes). */
+uint8_t light_take_token(void)
 {
     if (light_token_frame != FRAME_COUNTER) {
         light_token_frame = FRAME_COUNTER;

@@ -128,7 +128,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
   // M6 fills resident padding and adds the world-row veneer to L2.
  // The M4 initials drawer saves 11 packed bytes in the initial block.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12354); // VS65-158 C1: executable menu leaves boot; 12,354 B content, 62-B envelope, 97 sectors.
+  assert.equal(m.transportCapacity.initialBootContentBytes,12385); // VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B).
   assert.equal(m.l2.usedBytes,1290+167+30+20+29); // Checked repair dock loader in the remaining L2 tail.
 });
 

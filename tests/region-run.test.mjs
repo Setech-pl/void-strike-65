@@ -140,8 +140,11 @@ test("four 11-sector region runs from sector 752, one per region, each the whole
     const image = runImage(run.region);
     const onDisk = Buffer.concat(sectorsOf(run).map((sector) => Buffer.from(atrSector(sector))));
     assert.deepEqual(onDisk, image, `region ${run.region}'s run on the disk is its link`);
-    assert.deepEqual([...image.subarray(0, 5)], [0x52, 0x47, 1, run.region, 0], "RG, format 1, region, unarmed");
-    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x05, 0x0c], "the tail's JMP to the dispatcher");
+    // VS65-166: format 2 - the look count and the hooks byte (both 0 in an
+    // empty run) and the look table before the dispatcher, now at $0C08.
+    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 2, run.region, 0, 0, 0, 0],
+      "RG, format 2, region, unarmed, no looks, no hooks");
+    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08, 0x0c], "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);
   }
   // Nothing else on the disk: the sectors before and after are the free tail.
@@ -203,8 +206,110 @@ test("START GAME on every level reads its region's run between L2 and L2_INIT an
     assert.deepEqual([...windowOf(run.memory)], [...armedImage(region)], `level ${level}: the window`);
     assert.equal(run.memory[l2Valid()], 1, `level ${level}: L2 valid`);
     assert.equal(run.windowFetches, 0, `level ${level}: code ran in the window during START GAME`);
+    // VS65-166: an empty run installs nothing - every hook site stock.
+    assert.equal(run.memory[label("main", "region_hook_count")], 0, `level ${level}: a hook installed`);
+    assert.equal(siteState(run.memory), "stock", `level ${level}: a hook site moved`);
     assert.deepEqual(ask(run.memory), { carry: false, a: region }, `level ${level}: the armed run answers`);
     assert.equal(ask(run.memory, 1).carry, true, `level ${level}: an unknown function`);
+  }
+});
+
+// VS65-166 (overlays v2 P2): a run that declares hooks - the test-only probe,
+// served under region 1's sectors with the loader told its fold - is asked to
+// INSTALL by the loader once L2 is valid, and only then executes; the boss
+// entry, GAME OVER and the next START GAME (after a level end, which does not
+// restore) put every patched byte back. The shipped runs declare none
+// (above: no window fetch at START GAME, tests/region-hooks.test.mjs).
+const hookSites = () => {
+  const word = (address) => [address & 0xff, address >> 8];
+  const main = (name) => label("main", name);
+  const look = label("kernel", "region_site_look");
+  return [
+    [label("director", "region_site_wave_arm"), word(label("director", "_m3_wave_arm")), word(main("region_wave_arm_hook"))],
+    [label("director", "region_site_tick"), word(label("director", "_m3_path_tick")), word(main("region_tick_hook"))],
+    [look, [0x49, 0x8f, 0xa8], [0x20, ...word(main("region_look_hook"))]],
+    [label("kernel", "region_site_score"), word(main("light_add_score")), word(main("region_add_score"))],
+  ];
+};
+const siteState = (memory) => {
+  const all = hookSites();
+  const now = all.flatMap(([address, stock]) => stock.map((_, i) => memory[address + i]));
+  if (now.every((byte, i) => byte === all.flatMap(([, stock]) => stock)[i])) return "stock";
+  if (now.every((byte, i) => byte === all.flatMap(([, , hook]) => hook)[i])) return "hooked";
+  return "mixed";
+};
+
+test("a run with hooks is installed by the loader after L2_INIT; every disarm path puts the bytes back", () => {
+  const probe = readBuild("region-run-probe.bin");
+  assert.equal(probe[6], 1, "the probe declares hooks");
+  const probeFold = guardFold(probe);
+  const served = (number) => {
+    const offset = number - runs[0].startSector;
+    return offset >= 0 && offset < 11
+      ? Buffer.from(probe.subarray(offset * SECTOR_BYTES, (offset + 1) * SECTOR_BYTES))
+      : Buffer.from(atrSector(number));
+  };
+  const foldOperand = loaderLabels(1).get("region_run_fold");
+  let early = 0;
+  const watch = (pc, cpu) => {
+    if (pc === LOADER) {
+      cpu.memory[foldOperand] = probeFold.lo;
+      cpu.memory[foldOperand + 2] = probeFold.hi;
+    }
+    if (pc >= WINDOW && pc < WINDOW_END && cpu.memory[l2Valid()] !== 1) early += 1;
+  };
+  const count = () => label("main", "region_hook_count");
+  const installed = () => {
+    const run = startLevel(2, { sectorOf: served, watch });
+    assert.equal(run.end, "start_gameplay");
+    assert.equal(early, 0, "the run executed before L2 was valid");
+    assert.ok(run.windowFetches > 0, "INSTALL ran");
+    assert.equal(run.memory[count()], 9);
+    assert.equal(siteState(run.memory), "hooked");
+    return run.memory;
+  };
+  // GAME OVER (enter_frontend_state).
+  {
+    const memory = installed();
+    callWithDrive(memory, label("main", "enter_game_over"));
+    assert.equal(siteState(memory), "stock", "GAME OVER");
+    assert.equal(memory[count()], 0);
+  }
+  // The boss entry, before its first read.
+  {
+    const memory = installed();
+    const gate = bossGateMemory();
+    for (const address of [label("main", "region_hook_count"), ...hookSites().flatMap(([site, stock]) =>
+      stock.map((_, i) => site + i))]) gate[address] = memory[address];
+    for (let i = 0; i < 27; i += 1) {
+      gate[label("main", "region_hook_sites_lo") + i] = memory[label("main", "region_hook_sites_lo") + i];
+    }
+    gate.set(windowOf(memory), WINDOW);
+    gate[l2Valid()] = 1;
+    assert.equal(siteState(gate), "hooked");
+    const entered = runBossEntry({
+      memory: gate,
+      onCommand: (_sector, cpu) => assert.equal(siteState(cpu.memory), "stock", "a boss read with a hook patched"),
+    });
+    assert.equal(entered.end, "main_loop");
+    assert.equal(siteState(entered.memory), "stock", "the boss entry");
+  }
+  // A level end does not restore; the next START GAME's loader does.
+  {
+    const memory = installed();
+    const drive = new Drive({ trig: fireLate });
+    const cpu = cpuOver(drive, memory);
+    cpu.sp = 0xf0;
+    cpu.pc = label("reader", "sector_reader_level_end");
+    assert.equal(runUntil(cpu, { summary: label("summary", "summary_level_end") }), "summary");
+    assert.equal(siteState(memory), "hooked", "the level end leaves them to the loader");
+    memory[campaign.get("_campaign_next")] = 4;
+    memory[LEVEL_BUFFER] = 0;
+    const next = startGame(memory);
+    assert.equal(next.end, "start_gameplay");
+    assert.equal(siteState(memory), "stock", "the next START GAME (an empty run)");
+    assert.equal(memory[count()], 0);
+    assert.equal(next.windowFetches, 0, "the empty run was not executed");
   }
 });
 

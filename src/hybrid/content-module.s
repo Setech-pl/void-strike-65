@@ -81,6 +81,7 @@ _asm_m3_wave_arm:
     sta _light_wave_archetype
     jsr cc2_valid
     bcc :+
+region_site_wave_arm = * + 1    ; VS65-166: a region run's INSTALL patches this operand
     jmp _m3_wave_arm
 :   rts
 cc2_void _asm_m3_admit, _m3_admit
@@ -88,11 +89,13 @@ cc2_void _asm_m3_escort, _m3_escort
 _asm_m3_tick:
     jsr cc2_valid
     bcc :+
+region_site_tick = * + 1        ; VS65-166: a region run's INSTALL patches this operand
     jmp _m3_path_tick
 :   lda #$FF
     ldx #0
     rts
 .export _asm_m3_reset, _asm_m3_wave_arm, _asm_m3_admit, _asm_m3_escort, _asm_m3_tick
+.export region_site_wave_arm, region_site_tick
 
 ; Existing checked L2/content validity and gameplay guard precedes every
 ; access. Fighter-only; invalid returns0 for ordinary fire, never L2 data.

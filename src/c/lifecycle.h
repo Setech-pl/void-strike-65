@@ -47,6 +47,8 @@ uint8_t enemy_c_light_hit(void);
  * in the window, which is why that wrapper is declared here too rather than
  * staying static. */
 uint8_t light_take_deferrable_token(void);
+/* VS65-166: the frame's expensive-event token itself, for a region run's fire. */
+uint8_t light_take_token(void);
 /* Live Light slots; the sector cut's hold asks it too (director.c). */
 uint8_t light_live_count(void);
 uint8_t enemy_c_heavy_breakup_claim(void);

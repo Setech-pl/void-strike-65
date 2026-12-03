@@ -2142,7 +2142,7 @@ enter_frontend_state:
     lda #$00
     sta DMACTL
     sta GRACTL
-    jsr L2_DISARM               ; GAME OVER/menu/quit: blank and invalidate L2
+    jsr region_disarm           ; GAME OVER/menu/quit: hooks back, blank, invalidate L2
     ldx game_state
     cpx #STATE_GAME_OVER
     beq @reload
@@ -6739,9 +6739,83 @@ music_voice_frame:
     sta MUSIC_VOICE_SCRATCH+1
     jmp music_voice_publish
 
+; VS65-166 (overlays v2 P2, docs/plans/region-enemies-v1.md §P2): the shared
+; resident core for region enemies, in three C1 holes. Its state and the
+; undo list's replay take the head of the 308-B STARFIELD hole (the rest stays
+; an empty c1_free_* reservation); the wave-arm hook takes PICKUP_CODE's 12-B
+; hole, the look, tick and score hooks and region_disarm its 73-B hole - the
+; pickup record is stored raw with sectors to spare, so they cost no transport
+; (the initial block keeps its 97 sectors). Nothing here runs unless a region
+; run's INSTALL patched its hook sites (REGION_RUN_FN_INSTALL): with an empty
+; or absent run - every run v0.5.1 ships - no site is patched, no hook is
+; reached, and every gameplay frame executes the v0.5.1 bytes (0 added
+; cycles). The sites, and what each hook adds to the stock path while
+; installed (MEASURED, tests/region-hooks.test.mjs):
+;   wave arm  _asm_m3_wave_arm's JMP _m3_wave_arm operand -> region_wave_arm_hook
+;             (behind cc2_valid: L2 valid, fighter/capital state)
+;   tick      _asm_m3_tick's JMP _m3_path_tick operand -> region_tick_hook
+;             (behind cc2_valid; +13 cycles per free stock Light tick)
+;   look      the kernel install's payload branch, EOR #$8F / TAY ->
+;             JSR region_look_hook (+16 cycles per payload-look install)
+;   score     light_destroyed_score's JSR light_add_score operand ->
+;             region_add_score (+8 cycles per stock Light kill)
+; Every entry into the window goes through region_run_call (L2 valid and the
+; run's arm byte, lesson L2). Lifetime: the run records every byte it patches
+; in the undo list below; region_disarm replays it before L2_DISARM (boss
+; entry, GAME OVER, menu, quit), and the loader replays it before every START
+; GAME's region read.
 .segment "STARFIELD"
+.ifdef ENEMY_LIGHT_TICK
+.include "region-run-abi.inc"
+REGION_HOOK_SITES = REGION_HOOK_SITE_BYTES
+REGION_LIGHT_SLOTS = 4          ; src/c/enemy-archetype.h LIGHT_SLOT_COUNT_ABI
+.assert REGION_LIGHT_RECORD = 0, error, "the tick hook's discriminator is a BEQ"
+.assert (REGION_LOOK_KEY & $3F) = 0 && REGION_RUN_LOOK_MAX = $0F, error, "a region look's key is $C0 | n, n < 16"
+.assert REGION_LIGHT_GLYPHS = CHARSET + WEAPON_PICKUP_GLYPH_BASE*8, error, "the run's look copy names the wrong glyphs"
+region_core:
+; The kill score of each slot whose record is REGION_LIGHT_RECORD, BCD. The
+; run writes it no later than the slot's first tick.
+region_light_score:
+    .res REGION_LIGHT_SLOTS, $00
+; The undo list: how many site bytes are patched, where, and what they held.
+region_hook_count:
+    .byte $00
+region_hook_sites_lo:
+    .res REGION_HOOK_SITES, $00
+region_hook_sites_hi:
+    .res REGION_HOOK_SITES, $00
+region_hook_saved:
+    .res REGION_HOOK_SITES, $00
+
+; Puts every patched byte back, newest first. Cold: the loader and
+; region_disarm call it. With nothing installed it costs a load and a branch.
+region_hooks_restore:
+    ldx region_hook_count
+    beq @done
+@site:
+    dex
+    lda region_hook_sites_lo,x
+    sta @write+1
+    lda region_hook_sites_hi,x
+    sta @write+2
+    lda region_hook_saved,x
+@write:
+    sta $FFFF
+    txa
+    bne @site
+    sta region_hook_count       ; A = 0: nothing installed
+@done:
+    rts
+region_core_end:
+.export region_core, region_core_end, region_light_score, region_hook_count
+.export region_hook_sites_lo, region_hook_sites_hi, region_hook_saved
+.export region_hooks_restore
+c1_free_music_tick:
+    .res 308-(region_core_end-region_core), $00
+.else
 c1_free_music_tick:
     .res 308, $00
+.endif
 c1_free_music_tick_end:
 music_player_end:
 
@@ -6925,16 +6999,109 @@ menu_star_tick:
 
 c1_menu_star_cycle_end:
 .segment "PICKUP_CODE"
+.ifdef ENEMY_LIGHT_TICK
+; VS65-166: the wave-arm hook (the overview is with the region core's state in
+; STARFIELD): the stock M3 arm, then the run's look at the wave the Director
+; is arming (REGION_RUN_FN_WAVE_ARM); a refused veneer is a stock wave.
+region_wave_arm_hook:
+    jsr M3_WAVE_ARM
+    ldx #REGION_RUN_FN_WAVE_ARM
+    jmp REGION_RUN_CALL
+region_wave_arm_hook_end:
+c1_free_menu_star_cycle:
+    .res MENU_STAR_CYCLE_FRAMES - (region_wave_arm_hook_end - region_wave_arm_hook), $00
+.else
+region_disarm = L2_DISARM
 c1_free_menu_star_cycle:
     .res MENU_STAR_CYCLE_FRAMES, $00
+.endif
 c1_free_menu_star_cycle_end:
 ; Persistent across menu generations, exactly as before C1. Reloading code
 ; must not reset the 48-frame twinkle phase.
 menu_star_frame:
     .byte $00
+.ifdef ENEMY_LIGHT_TICK
+; VS65-166: the region core's look, tick and score hooks and region_disarm
+; (the overview is with the core's state in STARFIELD).
+region_hooks:
+; The look hook, JSR'd from the kernel's install where a key with bit 7 set
+; is resolved. A = the pair's key, X = its last CHARSET byte (16k + 15). A
+; payload key ($90-$B0) gets the two instructions the JSR replaced and returns
+; into the kernel's payload copy. For a region key ($C0 | n) the run copies its
+; look n (REGION_RUN_FN_LOOK, Y = that byte) through the guarded veneer - a
+; refused call copies nothing and the pair keeps its bytes - and the return
+; address moves past the payload copy, onto the install's jump back.
+region_look_hook:
+    cmp #REGION_LOOK_KEY
+    bcs @region
+    eor #($80|(REGION_RUN_LOOK_BYTES-1))
+    tay
+    rts
+@region:
+    txa
+    tay
+    ldx #REGION_RUN_FN_LOOK
+    jsr REGION_RUN_CALL
+    pla
+    clc
+    adc #REGION_KERNEL_LOOK_SKIP
+    tay
+    pla
+    adc #$00
+    pha
+    tya
+    pha
+    rts
+
+; The tick hook, for every free Light's tick (light_slot set): a region
+; Light's record is the Raider's offset 0, which no stock Light carries, so a
+; stock slot pays the load, the untaken branch and the jump to the M3 path
+; tick. A region slot whose run does not answer is retired. The caller reads
+; A only (the M3 path tick's uint8_t).
+region_tick_hook:
+    ldy LIGHT_SLOT
+    lda LIGHT_ARCHETYPE_OFFSET,y
+    beq @region
+    jmp M3_PATH_TICK
+@region:
+    ldx #REGION_RUN_FN_TICK
+    jsr REGION_RUN_CALL          ; Y survives the veneer's refusal
+    bcc @done                    ; A = the run's action
+    lda #$00
+    sta LIGHT_STATE,y
+@done:
+    rts
+
+; The score hook, JSR'd from light_destroyed_score with X = the slot's
+; record: a region Light scores its slot's BCD, any other Light its record's.
+region_add_score:
+    txa
+    bne @stock
+    ldx LIGHT_SLOT
+    lda region_light_score,x
+    jmp score_add_bcd_low
+@stock:
+    jmp light_add_score
+
+; L2_DISARM with the region hooks restored first. The boss entry and every
+; frontend entry (GAME OVER, menu, quit) call this instead.
+region_disarm:
+    jsr region_hooks_restore
+    jmp L2_DISARM
+region_hooks_end:
+.export region_hooks, region_hooks_end, region_disarm, region_wave_arm_hook
+.export region_tick_hook, region_look_hook, region_add_score
+.assert region_hooks_end - region_hooks <= c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, error, "the region hooks outgrew PICKUP_CODE's C1 hole"
+.if region_hooks_end - region_hooks < c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES
+c1_free_menu_star_tick:
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - (region_hooks_end - region_hooks), $00
+c1_free_menu_star_tick_end:
+.endif
+.else
 c1_free_menu_star_tick:
     .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, $00
 c1_free_menu_star_tick_end:
+.endif
 .segment "STARFIELD"
 
 .assert * <= HUD_BOOSTER_BACKING, error, "starfield runtime overlaps BOOST HUD backing"
@@ -13893,7 +14060,7 @@ boss_enter_head:
     bpl @hud_cell
     jsr music_stop_gameplay
     jsr pause_silence_audio
-    jsr L2_DISARM              ; blanks first, disarms before any boss read
+    jsr region_disarm          ; hooks back; blanks first, disarms before any boss read
     lda #$00
     sta BOSS_ENTRY_LEVEL_BUFFER_MAGIC
     ; feat/boss-banners (the owner's smoke of 2026-10-18): no text screen any

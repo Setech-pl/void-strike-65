@@ -14,8 +14,9 @@
 ; summary_load_l2), after the level image and L2 have checked:
 ;
 ;   C=0                the run is absent (no behaviour, the game as before) or
-;                      it checked and is armed - either way L2_INIT has run and
-;                      its result is returned
+;                      it checked and is armed - either way L2_INIT has run
+;                      and succeeded, and (VS65-166) the run was asked to
+;                      install its hooks through the guarded veneer
 ;   C=1, A=status      the run did not read or check; L2_INIT has not run, so
 ;                      L2 stays invalid and the summary takes its failure path
 ;                      (the reader's failure screen, then the menu)
@@ -27,6 +28,14 @@
 ; Its overwrite after the START GAME (pause backup, attract, boss install)
 ; does not matter: nothing calls it again until the next START GAME, which
 ; reads the art run first.
+;
+; VS65-166 (overlays v2 P2): the hooks follow the same rule. Before anything
+; else the loader replays the resident undo list (region_hooks_restore), so a
+; level that ended without a disarm (the reader's level end) leaves no hook
+; patched into the next START GAME; after L2_INIT has made L2 valid, it asks
+; a run whose header says it has hooks - through region_run_call, the one
+; guarded way in - to INSTALL. An empty run (hooks byte 0) is never executed,
+; and an absent one (arm byte 0) is refused by the veneer: nothing is patched.
 
 .setcpu "6502"
 .include "region-run-abi.inc"
@@ -52,6 +61,7 @@ SR_BAD_IMAGE = 4                        ; the failure screen's WRONG DISK
 summary_region_load:
         lda #$00
         sta REGION_RUN_ARM              ; whatever is in the window is not armed
+        jsr region_hooks_restore        ; and no earlier START GAME's hook stays
 region_run_length = * + 1               ; the harness pokes 0 for "absent"
         lda #REGION_RUN_LENGTH          ; 0: no run for this region on this disk
         beq region_load_init
@@ -84,7 +94,15 @@ region_load_marker:
         lda #REGION_RUN_ARMED
         sta REGION_RUN_ARM
 region_load_init:
-        jmp L2_INIT                     ; content, roles, dock; L2 valid
+        jsr L2_INIT                     ; content, roles, dock; L2 valid
+        bcs region_load_failed          ; A = the reader's status
+        lda REGION_RUN_HOOKS_FLAG       ; an empty run is never executed
+        beq region_load_done
+        ldx #REGION_RUN_FN_INSTALL      ; through the veneer: absent -> C=1, nothing
+        jsr region_run_call
+region_load_done:
+        clc
+        rts
 region_load_bad:
         lda #SR_BAD_IMAGE
         sec

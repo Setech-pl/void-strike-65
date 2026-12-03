@@ -441,8 +441,8 @@
     {
       "kind": "space",
       "subtype": "elite",
-      "rows": 976,
-      "_": "Bomber battery: held Bombers from the left, armoured spine Raiders with spur escorts, Bombers from the right, armoured Raiders with looping barb Interceptors, then a Bomber wave from the left before the capital.",
+      "rows": 1128,
+      "_": "Bomber battery: held Bombers from the left, armoured spine Raiders with spur escorts, Bombers from the right, armoured Raiders with looping barb Interceptors, then a Bomber reinforcement wave ahead of the capital.",
       "archetypes": [
         "raider",
         "wingman",
@@ -514,11 +514,11 @@
           "afterCleared": true
         },
         {
-          "row": 584,
+          "row": 624,
           "archetype": "bomber",
-          "count": 2,
+          "count": 4,
           "spacing": 24,
-          "entry": 100,
+          "entry": 148,
           "afterCleared": true
         }
       ]
@@ -593,7 +593,7 @@
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 352,
+      "rows": 200,
       "_": "The late asteroid run: three score capsules, then the boss.",
       "hazards": {
         "debris": 1

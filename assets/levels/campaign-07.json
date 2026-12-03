@@ -1,7 +1,7 @@
 {
   "_": [
     "M7 region 3, level 7 (feat/m7-region3, VS65-32; docs/plans/m7-content.md §4 and §8).",
-    "The Spine region's approach. Owner sequence SPACE, SPACE, SPACE, capital (704 rows), swarm, elite rearguard, asteroid,",
+    "The Spine region's approach. Owner sequence SPACE, SPACE, SPACE, capital (704 rows), SPACE, asteroid,",
     "boss (the Siege Spine at tier 2). Three Lights at most per swarm (regions 1-2's measured cap).",
     "Region 3 shapes, none flown in regions 1-2: the stalk (a short tracking approach, a firing drop and a",
     "fan-out), the talon, the coil (down-out / up-back loops), the pincer, the stinger (a firing hover and a",
@@ -403,8 +403,8 @@
     {
       "kind": "space",
       "subtype": "elite",
-      "rows": 720,
-      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, and a held Bomber pair.",
+      "rows": 1024,
+      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, a held Bomber pair, then a Bomber reinforcement wave ahead of the capital.",
       "archetypes": [
         "raider",
         "wingman",
@@ -465,6 +465,14 @@
             "frames": 48
           },
           "afterCleared": true
+        },
+        {
+          "row": 560,
+          "archetype": "bomber",
+          "count": 3,
+          "spacing": 24,
+          "entry": 148,
+          "afterCleared": true
         }
       ]
     },
@@ -487,7 +495,7 @@
       "kind": "space",
       "subtype": "swarm",
       "rows": 456,
-      "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers ahead of the Bomber.",
+      "_": "Post-capital swarm: a quiet thorn glide opens (the capital pickup is often still live), rib talons, plain pincers from the left and barb stingers into the asteroid run.",
       "archetypes": [
         "wingman",
         "interceptor"
@@ -530,28 +538,6 @@
           "entry": 100,
           "path": "pincer",
           "mirror": true
-        }
-      ]
-    },
-    {
-      "kind": "space",
-      "subtype": "elite",
-      "rows": 192,
-      "_": "A Bomber holds the wake of the Spine capital through a debris field.",
-      "archetypes": ["bomber"],
-      "heavies": 2,
-      "hazards": {
-        "debris": 1,
-        "pickups": true
-      },
-      "waves": [
-        {
-          "row": 0,
-          "archetype": "bomber",
-          "count": 1,
-          "spacing": 24,
-          "entry": 100,
-          "afterCleared": true
         }
       ]
     },

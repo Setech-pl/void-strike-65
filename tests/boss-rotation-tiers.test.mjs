@@ -327,7 +327,7 @@ test("every tier stays defeatable: each level's boss falls when its last weapon 
   }
 });
 
-test("sector sequences: levels 1-3 SPACE SPACE CAPITAL SPACE BOSS; 4-6 three SPACE, capital, SPACE, asteroid, boss; 7-12 longer capitals", () => {
+test("campaign sector sequences keep the opening tutorial, late rearguards and longer capitals", () => {
   const hullAsset = defaultHullAsset();
   const letters = [];
   const rows = [];
@@ -340,8 +340,14 @@ test("sector sequences: levels 1-3 SPACE SPACE CAPITAL SPACE BOSS; 4-6 three SPA
     const image = readBuild(`level-${level.id}.bin`);
     assert.deepEqual(compiled.core, image.subarray(0x400, 0x500), `level ${level.id}: the built image is this sequence`);
   }
-  // Level 2 keeps its opening asteroid tutorial (M6) ahead of the sequence.
-  assert.deepEqual(letters, ["SSCSB", "ASSCSB", "SSCSB", ...Array(9).fill("SSSCSAB")]);
+  // Level 2 keeps its opening asteroid tutorial. L10 and L11 fly an
+  // additional elite rearguard between the post-capital swarm and asteroid run.
+  assert.deepEqual(letters, [
+    "SSCSB", "ASSCSB", "SSCSB",
+    "SSSCSAB", "SSSCSAB", "SSSCSAB",
+    "SSSCSAB", "SSSCSAB", "SSSCSAB",
+    "SSSCSSAB", "SSSCSSAB", "SSSCSAB",
+  ]);
   assert.deepEqual(rows.slice(0, 6), Array(6).fill(480));
   for (let index = 6; index < 12; index += 1) assert.ok(rows[index] > rows[index - 1], `level ${index + 1}'s capital is longer`);
   assert.equal(rows[11], 960);

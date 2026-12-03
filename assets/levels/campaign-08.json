@@ -577,7 +577,7 @@
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 200,
+      "rows": 352,
       "_": "The late asteroid run: three score capsules, then the boss.",
       "hazards": {
         "debris": 1

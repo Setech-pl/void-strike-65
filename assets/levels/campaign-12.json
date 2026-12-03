@@ -430,8 +430,8 @@
     {
       "kind": "space",
       "subtype": "elite",
-      "rows": 720,
-      "_": "Rampart battery: held Bombers from the left, armoured bastion Raiders with trident escorts, Bombers holding low from the right and armoured Raiders with looping halberd Interceptors into the capital.",
+      "rows": 1200,
+      "_": "Rampart battery: held Bombers from the left, armoured bastion Raiders with trident escorts, Bombers holding low from the right and armoured Raiders with looping halberd Interceptors, then a Bomber reinforcement wave ahead of the capital.",
       "archetypes": [
         "raider",
         "wingman",
@@ -500,6 +500,14 @@
             "frames": 48
           },
           "loops": 1,
+          "afterCleared": true
+        },
+        {
+          "row": 664,
+          "archetype": "bomber",
+          "count": 5,
+          "spacing": 24,
+          "entry": 148,
           "afterCleared": true
         }
       ]

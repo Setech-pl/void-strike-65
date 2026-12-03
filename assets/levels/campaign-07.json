@@ -292,7 +292,7 @@
     {
       "kind": "space",
       "subtype": "swarm",
-      "rows": 928,
+      "rows": 544,
       "_": "Spine approach: thorn stalkers track the ship and fan out, rib pincers cross straight after them (back-to-back), plain glides from the left, barb coils from the right and a thorn rake.",
       "archetypes": [
         "wingman",
@@ -403,8 +403,8 @@
     {
       "kind": "space",
       "subtype": "elite",
-      "rows": 720,
-      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, and a held Bomber pair.",
+      "rows": 1024,
+      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, a held Bomber pair, then a Bomber reinforcement wave ahead of the capital.",
       "archetypes": [
         "raider",
         "wingman",
@@ -464,6 +464,14 @@
             "row": 40,
             "frames": 48
           },
+          "afterCleared": true
+        },
+        {
+          "row": 560,
+          "archetype": "bomber",
+          "count": 3,
+          "spacing": 24,
+          "entry": 148,
           "afterCleared": true
         }
       ]

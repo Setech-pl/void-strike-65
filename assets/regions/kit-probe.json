@@ -1,6 +1,6 @@
 {
-  "_": "VS65-169 (campaign enemies v2 T1): TEST-ONLY content for the region phase kit, never on the disk. scripts/build.mjs links it as build/region-run-kit-probe.bin (region 1's header) and tests/region-kit.test.mjs flies it on the 6502 harness against the kit's reference model (scripts/region-content.mjs simulateKitFlight). Two types whose scripts between them use every verb the kit has: both optional ones (the player-column target, the bottom exit), the difficulty argument on a row, a cadence that matches a non-zero phase (the Lockbolt keeps its timer across a phase), a hold on the flank's edge, the blinking and the steady telegraph at a different glyph row from the Lockbolt's, a PULSE and a LASER fire, the top exit. Not tuned, not designed for play.",
-  "region": 1,
+  "_": "VS65-169 (campaign enemies v2 T1): TEST-ONLY content for the region phase kit, never on the disk. scripts/build.mjs links it as build/region-run-kit-probe.bin (level 2's header: its bindings are level 2's waves; VS65-174) and tests/region-kit.test.mjs flies it on the 6502 harness against the kit's reference model (scripts/region-content.mjs simulateKitFlight). Two types whose scripts between them use every verb the kit has: both optional ones (the player-column target, the bottom exit), the difficulty argument on a row, a cadence that matches a non-zero phase (the Lockbolt keeps its timer across a phase), a hold on the flank's edge, the blinking and the steady telegraph at a different glyph row from the Lockbolt's, a PULSE and a LASER fire, the top exit. Not tuned, not designed for play.",
+  "level": 2,
   "types": [
     {
       "name": "probe-dart",

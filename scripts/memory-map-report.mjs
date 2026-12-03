@@ -138,9 +138,9 @@ const SEGMENTS = {
   DIRECTOR_ABI: ["C/ASM ABI veneer and startup publishers", "resident"],
   DIRECTOR_C_LOW: ["low cc65 Director code", "resident"],
   REGION_VENEER: ["the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1", "resident"],
-  REGION_RUN: ["per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows", "level"],
-  REGION_RUN_TAIL: ["per-region behaviour run's entry JMP at the window's tail (VS65-157)", "level"],
-  SUMMARY_REGION: ["region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166)", "summary"],
+  REGION_RUN: ["per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows", "level"],
+  REGION_RUN_TAIL: ["per-level region run's entry JMP at the window's tail (VS65-157)", "level"],
+  SUMMARY_REGION: ["region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166)", "summary"],
   ENEMY_ARCHETYPE_DATA: ["C EnemyArchetype table", "resident"],
   HYBRID_C_EXT: ["cc65 extension: sector, lifecycle, Light", "resident"],
   DIRECTOR_C_PRE: ["cc65 Director RNG", "resident"],
@@ -555,8 +555,12 @@ function collectRows(build) {
   if (m.regionRuns) {
     const r = m.regionRuns;
     const hex4 = (value) => `$${value.toString(16).toUpperCase().padStart(4, "0")}`;
-    add(r.window.address, r.window.endExclusive - 1, "slot", `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector}) and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; free for content per region: ${r.runs.map((run) => `${run.region}: ${run.freeBytes ?? r.contentBytesPerRegion} B`).join(", ")}`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
-    add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
+    const perLevel = r.perLevel === true;
+    const runsText = perLevel
+      ? `per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (${r.sectors} sectors; levels 1-4 from sector ${r.baseSector}, 5-12 from ${r.highBaseSector})`
+      : `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector})`;
+    add(r.window.address, r.window.endExclusive - 1, "slot", `${runsText} and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; free for content per ${perLevel ? "level" : "region"}: ${r.runs.map((run) => `${run.level ?? run.region}: ${run.freeBytes ?? r.contentBytesPerRegion} B`).join(", ")}`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
+    add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157${perLevel ? "; VS65-174: picks one of its region's three level runs by the level image's id" : ""}): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
   }
   // VS65-166 (overlays v2 P2): the shared resident core for region enemies,
   // in three C1 holes (each hole's remainder stays a c1_free_* reservation).

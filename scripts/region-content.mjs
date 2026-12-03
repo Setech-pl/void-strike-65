@@ -1,5 +1,11 @@
 // VS65-169 (campaign enemies v2 T1): a region run's authored content, compiled
 // for the region phase kit (src/c/region-kit.c, src/hybrid/region-kit.s).
+// VS65-174 (T2): one run per level. The types are a shared library
+// (assets/regions/types/<name>.json, one type a file) and the bindings one
+// list (assets/regions/bindings.json); a level's run carries the types its
+// bindings name, in order of first binding (look key $C0 | n), and those
+// bindings - so a type comes back on any later level at the cost of its data
+// in that level's run.
 // VS65-167 built region 1's Lockbolt as a hand-written handler; the kit flies
 // it - and every later region type - from data:
 //
@@ -74,10 +80,39 @@ function lookRow(file, where, text) {
     .reduce((byte, pixel) => (byte << 2) | LIGHT_LOOK_PIXEL[pixel], 0));
 }
 
-export function loadRegionContent(rootDirectory, region, fileName = `region-${region}.json`) {
-  const file = path.join(rootDirectory, "assets", "regions", fileName);
+export const REGION_ASSETS = path.join("assets", "regions");
+
+// A self-contained content file (a level, its types and its bindings) - the
+// test-only kit probe (assets/regions/kit-probe.json).
+export function loadRegionContent(rootDirectory, fileName) {
+  const file = path.join(rootDirectory, REGION_ASSETS, fileName);
   if (!fs.existsSync(file)) return null;
   return { file, source: JSON.parse(fs.readFileSync(file, "utf8")) };
+}
+
+// Level `level`'s content from the library: its bindings (in the file's
+// order) and the types they name (in order of first binding). null when the
+// level binds nothing: its run is empty.
+export function loadLevelContent(rootDirectory, level) {
+  const bindingsFile = path.join(rootDirectory, REGION_ASSETS, "bindings.json");
+  const all = JSON.parse(fs.readFileSync(bindingsFile, "utf8")).bindings;
+  if (!Array.isArray(all)) fail("bindings.json", "bindings must be a list");
+  all.forEach((binding, index) => integer("bindings.json", `bindings[${index}].level`, binding.level, 1, 12));
+  const bindings = all.filter((binding) => binding.level === level);
+  if (bindings.length === 0) return null;
+  const names = [...new Set(bindings.map((binding) => binding.type))];
+  const types = names.map((name) => {
+    if (typeof name !== "string" || !/^[a-z][a-z0-9-]*$/.test(name)) {
+      fail("bindings.json", `level ${level} binds the type ${JSON.stringify(name)}; a type is a lower-case identifier`);
+    }
+    const file = path.join(rootDirectory, REGION_ASSETS, "types", `${name}.json`);
+    if (!fs.existsSync(file)) fail("bindings.json", `level ${level} binds ${name}, which has no types/${name}.json`);
+    const type = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (type.name !== name) fail(`types/${name}.json`, `name is ${JSON.stringify(type.name)}; the file is ${name}'s`);
+    return type;
+  });
+  return { file: path.join(path.dirname(bindingsFile), `level-${level}`), source: { level, types, bindings },
+    origin: `level ${level}'s bindings (assets/regions/bindings.json) and types (assets/regions/types/${names.join(", ")}.json)` };
 }
 
 // One type's look and telegraph rows.
@@ -257,10 +292,12 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
 // compiledLevels: level id -> compileLevel output, as the build links them.
 // strict: a binding that does not resolve fails the build (every campaign
 // build); a debug build whose level is another source drops it instead.
-export function compileRegionContent({ file, source }, region, compiledLevels, { strict = true } = {}) {
+// VS65-174: one level's run - every binding is that level's.
+export function compileRegionContent({ file, source, origin }, level, compiledLevels, { strict = true } = {}) {
   const name = path.basename(file);
-  if (source.region !== region) fail(name, `region is ${source.region}; the file is region ${region}'s`);
-  if (!Array.isArray(source.types) || source.types.length === 0) fail(name, "types must list the region's enemy types");
+  const from = origin ?? `assets/regions/${name}`;
+  if (source.level !== level) fail(name, `level is ${source.level}; the run is level ${level}'s`);
+  if (!Array.isArray(source.types) || source.types.length === 0) fail(name, "types must list the run's enemy types");
   if (source.types.length > MAX_LOOKS) fail(name, `at most ${MAX_LOOKS} types (one look key each)`);
   const diffArgs = [];
   const phases = [];
@@ -294,8 +331,8 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
   for (const [index, binding] of (source.bindings ?? []).entries()) {
     const where = `bindings[${index}]`;
     const type = typeByName.get(binding.type);
-    if (type === undefined) fail(name, `${where}.type ${JSON.stringify(binding.type)} is not a type of this region`);
-    const level = integer(name, `${where}.level`, binding.level, 1, 12);
+    if (type === undefined) fail(name, `${where}.type ${JSON.stringify(binding.type)} is not a type of this run`);
+    if (binding.level !== level) fail(name, `${where}.level is ${JSON.stringify(binding.level)}; the run is level ${level}'s`);
     const sector = integer(name, `${where}.sector`, binding.sector, 1, 16);
     const wave = integer(name, `${where}.wave`, binding.wave, 1, 20);
     const lanes = binding.lanes;
@@ -368,7 +405,7 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
   const hasPlayer = phases.some((phase) => ((phase.lat & LAT.target) >> 4) === TARGETS.player);
   const hasBottom = phases.some((phase) => (phase.end & END.kind) === ENDS.bottom);
   const header = [
-    "/* Generated by scripts/region-content.mjs from " + `assets/regions/${name} - do not edit. */`,
+    `/* Generated by scripts/region-content.mjs from ${from} - do not edit. */`,
     `#define KIT_RECORD ${REGION_LIGHT_RECORD}u`,
     `#define KIT_X_FIRST ${LIGHT_X_FIRST}u`,
     `#define KIT_X_LAST ${LIGHT_X_LAST}u`,
@@ -384,10 +421,9 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
     `#define KIT_TYPE_SPACING ${list(types.map((t) => t.spacing))}`,
     `#define KIT_TYPE_ENTRY ${list(types.map((t) => t.entryOffset))}`,
     `#define KIT_TYPE_FIRST ${list(types.map((t) => t.first))}`,
-    // An empty binding list still links: the search loop sees a level 0 that
-    // no level image carries.
+    // An empty binding list still links: the search loop sees a wave index
+    // 255 that no level arms. VS65-174: no level byte - a run is one level's.
     `#define KIT_BINDINGS ${emptyBindings ? 1 : bindings.length}u`,
-    `#define KIT_BIND_LEVEL ${list(emptyBindings ? [0] : bindings.map((b) => b.level))}`,
     `#define KIT_BIND_WAVE ${list(emptyBindings ? [0xff] : bindings.map((b) => b.index))}`,
     `#define KIT_BIND_TYPE ${list(emptyBindings ? [0] : bindings.map((b) => b.typeIndex))}`,
     `#define KIT_BIND_LANE ${list(emptyBindings ? [LIGHT_X_FIRST, LIGHT_X_FIRST] : bindings.flatMap((b) => b.lanes))}`,
@@ -403,7 +439,7 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
   ].join("\n");
   const hex = (bytes) => bytes.map((byte) => `$${byte.toString(16).toUpperCase().padStart(2, "0")}`).join(", ");
   const looks = [
-    `; Generated by scripts/region-content.mjs from assets/regions/${name} - do not edit.`,
+    `; Generated by scripts/region-content.mjs from ${from} - do not edit.`,
     ...types.flatMap((type) => [
       `; Look ${type.index} ($${type.lookKey.toString(16).toUpperCase()}), the ${type.name}: the left glyph's rows, then the right glyph's.`,
       `        .byte ${hex(type.look.slice(0, 8))}`,
@@ -412,7 +448,7 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
     "",
   ].join("\n");
   const tips = [
-    `; Generated by scripts/region-content.mjs from assets/regions/${name} - do not edit.`,
+    `; Generated by scripts/region-content.mjs from ${from} - do not edit.`,
     `KIT_TIP_ROWS = ${TIP_ROWS}`,
     `KIT_TIP_GROUP = ${TIP_GROUP}`,
     "; Per type: the offset of its armed group in kit_tip_bytes.",
@@ -426,7 +462,7 @@ export function compileRegionContent({ file, source }, region, compiledLevels, {
     ]),
     "",
   ].join("\n");
-  const dataBytes = types.length * 7 + (emptyBindings ? 5 : bindings.length * 5) + Math.max(1, diffArgs.length) +
+  const dataBytes = types.length * 7 + (emptyBindings ? 4 : bindings.length * 4) + Math.max(1, diffArgs.length) +
     phases.length * 5 + types.length * (1 + 2 * TIP_GROUP);
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips), kit,

@@ -485,10 +485,13 @@ consumers. [Linked proof and measurements](diagnostics/l2-phase-b/recovery/).
 
 ## Region behaviour run (overlays v2 P1, VS65-157, owner-smoke candidate)
 
-Each region has a checked 11-sector run in `$0C00-$117F`, read at every START
-GAME between L2 and L2 INIT ([overlays-v2 §10](plans/overlays-v2.md#10-p1-as-built-vs65-157)).
-It is where per-region enemy behaviour goes from P3 on: C handlers and their
-archetype data in the run, the existing renderer classes resident. The ABI:
+Each level (VS65-174, campaign enemies v2 T2; each region before) has a checked
+11-sector run in `$0C00-$117F`, read at every START GAME between L2 and L2 INIT
+([overlays-v2 §10](plans/overlays-v2.md#10-p1-as-built-vs65-157),
+[§15](plans/overlays-v2.md#15-t2-as-built-vs65-174--one-region-run-per-level)).
+It is where region enemy behaviour goes from P3 on: the phase kit's C
+interpreter and the data of the types that level binds in the run, the
+existing renderer classes resident. The ABI:
 
 * resident code enters it only through `region_run_call` (ASM, the low
   Director record): X = the run's function code; C=1 means no run is armed
@@ -497,7 +500,8 @@ archetype data in the run, the existing renderer classes resident. The ABI:
   dispatcher returns C=1 for a function the run does not implement;
 * the run is valid exactly while L2 is: `L2_DISARM` disarms both, and the
   run's own arm byte (`$0C04`) keeps the window shut over the menu data and
-  every boss image. P1 implements only the identity query (function 0).
+  every boss image. P1 implements only the identity query (function 0; the
+  run's level since VS65-174).
 
 A new region archetype stays `EnemyArchetype data + small C behaviour
 handler + existing renderer class`; its handler lives in the region run and is

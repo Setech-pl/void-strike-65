@@ -84,7 +84,7 @@ import {
   CORE_DEBUG_START_SECTOR_OFFSET,
 } from "./level-compiler.mjs";
 import {heavySmokeLevelSource} from './heavy-smoke-level.mjs';
-import { compileRegionContent, loadRegionContent } from "./region-content.mjs";
+import { compileRegionContent, loadLevelContent, loadRegionContent } from "./region-content.mjs";
 import {
   compileEnemyRoster,
   loadEnemyRosterDefinition,
@@ -739,10 +739,20 @@ const summaryArtBaseSector = 600;
 // fix (a)) cost 9 packed bytes in a reader record with 3 B of slack - one boot
 // sector more (MEASURED, VS65-157) - so the reader stays byte-identical.
 const behaviourRunBaseSector = 752;
-const behaviourRunCount = 4;
+// VS65-174 (campaign enemies v2 T2, owner decision 2026-12-03): one run per
+// level. Levels 1-4 take the four slots 752-795 the per-region runs had;
+// levels 5-12 follow the menu code's reservation (796-835) in the free tail,
+// 836-923. Every run is read whole (11 sectors), as before.
+const behaviourRunCount = 12;
+const behaviourRunLowCount = 4;
+const behaviourRunHighBaseSector = 836;
+const behaviourRunLevelsPerRegion = 3;
 const behaviourRunAddress = 0x0c00;
 const behaviourRunBytes = 0x0580;
 const REGION_RUN_SECTORS = behaviourRunBytes / 128;
+const behaviourRunStartSector = (level) => (level <= behaviourRunLowCount
+  ? behaviourRunBaseSector + (level - 1) * REGION_RUN_SECTORS
+  : behaviourRunHighBaseSector + (level - 1 - behaviourRunLowCount) * REGION_RUN_SECTORS);
 const regionRunAbiSource = fs.readFileSync(path.join(rootDirectory, "src", "hybrid", "region-run-abi.inc"));
 {
   const abi = regionRunAbiSource.toString("utf8");
@@ -751,7 +761,8 @@ const regionRunAbiSource = fs.readFileSync(path.join(rootDirectory, "src", "hybr
     return match === null ? null : match[1].startsWith("$") ? Number.parseInt(match[1].slice(1), 16) : Number(match[1]);
   };
   if (constant("REGION_RUN_ADDRESS") !== behaviourRunAddress || constant("REGION_RUN_BYTES") !== behaviourRunBytes ||
-    constant("REGION_RUN_COUNT") !== behaviourRunCount) {
+    constant("REGION_RUN_COUNT") !== behaviourRunCount ||
+    constant("REGION_RUN_LEVELS_PER_REGION") !== behaviourRunLevelsPerRegion) {
     throw new Error("VS65-157: src/hybrid/region-run-abi.inc and scripts/build.mjs disagree on the region run");
   }
 }
@@ -837,9 +848,11 @@ const diskLayout = Object.freeze({
   // M6 (journal §BG): the lance run's reservation.
   bossLanceBaseSector: BOSS_LANCE_BASE_SECTOR, bossLanceSectors: BOSS_LANCE_RUNS_SECTORS,
   bossDeathBaseSector: 720, bossDeathSectors: 32, atrSectors: 1040,
-  // VS65-157: the region behaviour runs' reservation.
+  // VS65-157: the region behaviour runs' reservation; VS65-174: one run per
+  // level, the first four from the base, the rest from the high base.
   regionRunBaseSector: behaviourRunBaseSector, regionRunSectors: REGION_RUN_SECTORS,
-  regionRunCount: behaviourRunCount,
+  regionRunCount: behaviourRunCount, regionRunLowCount: behaviourRunLowCount,
+  regionRunHighBaseSector: behaviourRunHighBaseSector,
   menuCodeBaseSector: 796, menuCodeReservedSectors: 40,
 });
 const diskIdentity = identityBlock(diskLayout);
@@ -3152,8 +3165,8 @@ async function build() {
   }
   const regionContentStrict = levelDebugId === null && !m3PathReview && !longCapital;
   // One run's content through cc65 into the kit's include (tag: build/ names).
-  const compileKitContent = async (content, region, tag) => {
-    const compiled = compileRegionContent(content, region, compiledLevels, { strict: regionContentStrict });
+  const compileKitContent = async (content, level, tag) => {
+    const compiled = compileRegionContent(content, level, compiledLevels, { strict: regionContentStrict });
     const cCompiled = await runWasmTool("cc65", {
       "/project/region-kit.c": fs.readFileSync(path.join(rootDirectory, "src", "c", "region-kit.c")),
       "/project/region-kit.h": compiled.header,
@@ -3186,31 +3199,35 @@ async function build() {
     "/project/build/region-kit-tips.inc": content.tips,
     "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
   });
+  // VS65-174 (T2): one run per level - the kit with the types that level
+  // binds (assets/regions/types/, assets/regions/bindings.json), or an empty
+  // run (identity only) for a level that binds nothing.
   const regionContents = new Map();
-  for (let region = 1; region <= behaviourRunCount; region += 1) {
-    const content = loadRegionContent(rootDirectory, region);
+  for (let level = 1; level <= behaviourRunCount; level += 1) {
+    const content = loadLevelContent(rootDirectory, level);
     if (content === null) continue;
-    regionContents.set(region, await compileKitContent(content, region, `region-${region}`));
+    regionContents.set(level, await compileKitContent(content, level, `region-l${level}`));
   }
   const behaviourRuns = [];
-  for (let region = 1; region <= behaviourRunCount; region += 1) {
-    const content = regionContents.get(region) ?? null;
+  for (let level = 1; level <= behaviourRunCount; level += 1) {
+    const content = regionContents.get(level) ?? null;
+    const region = Math.ceil(level / behaviourRunLevelsPerRegion);
     const module = await buildResidentModule({
       sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
       configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
-      stem: `region-run-${region}`,
-      defines: [`REGION_RUN_REGION=${region}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"])],
+      stem: `region-run-l${level}`,
+      defines: [`REGION_RUN_LEVEL=${level}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"])],
       includeDirectories: content === null ? [] : ["/cc65/asminc"],
       extraInputs: content === null ? regionRunInputs : kitRunInputs(content),
     });
     if (module.raw.length !== behaviourRunBytes) {
-      throw new Error(`VS65-157: region ${region}'s run is ${module.raw.length} B; the window is ${behaviourRunBytes}`);
+      throw new Error(`VS65-157: level ${level}'s run is ${module.raw.length} B; the window is ${behaviourRunBytes}`);
     }
     const runLabels = parseViceLabels(module.labels.toString("utf8"));
     const data = Buffer.from(module.raw);
     behaviourRuns.push({
-      region, name: `region-run-${region}`, file: `region-run-${region}.bin`,
-      startSector: behaviourRunBaseSector + (region - 1) * REGION_RUN_SECTORS,
+      level, region, name: `region-run-l${level}`, file: `region-run-l${level}.bin`,
+      startSector: behaviourRunStartSector(level),
       sectors: REGION_RUN_SECTORS, destination: behaviourRunAddress, data,
       fold: guardFold(data),
       // What P1 itself uses of the window: everything up to the last non-zero
@@ -3228,10 +3245,10 @@ async function build() {
         cBytes: runLabels.get("region_kit_end") - runLabels.get("region_kit_c"),
       },
     });
-    writeFile(path.join(buildDirectory, `region-run-${region}.bin`), data);
-    writeFile(path.join(buildDirectory, `region-run-${region}.map`), module.map);
-    writeFile(path.join(buildDirectory, `region-run-${region}.lbl`), module.labels);
-    writeFile(path.join(buildDirectory, `region-run-${region}.lst`), module.listing);
+    writeFile(path.join(buildDirectory, `region-run-l${level}.bin`), data);
+    writeFile(path.join(buildDirectory, `region-run-l${level}.map`), module.map);
+    writeFile(path.join(buildDirectory, `region-run-l${level}.lbl`), module.labels);
+    writeFile(path.join(buildDirectory, `region-run-l${level}.lst`), module.listing);
   }
   // The test-only probe (src/hybrid/region-probe.s): region 1's header,
   // the hooks and one minimal region Light. Never on the disk; the harness
@@ -3240,7 +3257,7 @@ async function build() {
     sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
     configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
     stem: "region-run-probe",
-    defines: ["REGION_RUN_REGION=1", "REGION_RUN_PROBE=1"],
+    defines: ["REGION_RUN_LEVEL=1", "REGION_RUN_PROBE=1"],
     extraInputs: regionRunInputs,
   });
   if (regionProbe.raw.length !== behaviourRunBytes) {
@@ -3253,12 +3270,12 @@ async function build() {
   // region 1's header and the phase kit with two types whose scripts use
   // every verb, the optional ones included. Never on the disk; the harness
   // flies it against the kit's reference model (tests/region-kit.test.mjs).
-  const kitProbeContent = await compileKitContent(loadRegionContent(rootDirectory, 1, "kit-probe.json"), 1, "region-kit-probe");
+  const kitProbeContent = await compileKitContent(loadRegionContent(rootDirectory, "kit-probe.json"), 2, "region-kit-probe");
   const kitProbe = await buildResidentModule({
     sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
     configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
     stem: "region-run-kit-probe",
-    defines: ["REGION_RUN_REGION=1", "REGION_RUN_KIT=1"],
+    defines: ["REGION_RUN_LEVEL=2", "REGION_RUN_KIT=1"],
     includeDirectories: ["/cc65/asminc"],
     extraInputs: kitRunInputs(kitProbeContent),
   });
@@ -3272,9 +3289,13 @@ async function build() {
     ...kitProbeContent.summary,
     payloadBytes: parseViceLabels(kitProbe.labels.toString("utf8")).get("__REGION_RUN_SIZE__"),
   }, null, 2)}\n`));
+  // VS65-174: levels 1-4 between the boss death's reservation and the menu
+  // code's (752-795), levels 5-12 after the menu code's (836 on), on the disk.
   if (behaviourRunBaseSector < 720 + 32 ||
+    behaviourRunStartSector(behaviourRunLowCount) + REGION_RUN_SECTORS > 796 ||
+    behaviourRunHighBaseSector < 796 + 40 ||
     behaviourRuns.at(-1).startSector + REGION_RUN_SECTORS - 1 > 1040) {
-    throw new Error("VS65-157: the region runs leave the free tail after the boss death's reservation");
+    throw new Error("VS65-174: the level runs leave their reservations (752-795, 836 to the disk's end)");
   }
   const levelDirectoryInclude = renderLevelDirectoryInclude(levelRuns);
   writeFile(path.join(buildDirectory, "level-directory.inc"), levelDirectoryInclude);
@@ -3924,33 +3945,44 @@ ${proc}`);
   }
   writeFile(path.join(buildDirectory, "summary-region-imports.inc"), summaryRegionImports);
   const summaryArtTailOffset = 744;
+  // VS65-174 (T2): each region's loader names its three levels' runs - the
+  // first sector and the expected fold of each - and picks one by the level
+  // image's id.
   const summaryRegionLoaders = [];
-  for (const run of behaviourRuns) {
+  for (let region = 1; region <= behaviourRunCount / behaviourRunLevelsPerRegion; region += 1) {
+    const levelRunsOfRegion = behaviourRuns.filter((run) => run.region === region);
+    if (levelRunsOfRegion.length !== behaviourRunLevelsPerRegion ||
+      levelRunsOfRegion.some((run, row) => run.level !== (region - 1) * behaviourRunLevelsPerRegion + row + 1) ||
+      levelRunsOfRegion.some((run) => run.sectors !== REGION_RUN_SECTORS)) {
+      throw new Error(`VS65-174: region ${region}'s loader does not name its three level runs in order`);
+    }
     const loader = await buildResidentModule({
       sourcePath: path.join(rootDirectory, "src", "hybrid", "summary-region.s"),
       configPath: path.join(rootDirectory, "cfg", "summary-region.cfg"),
-      stem: `summary-region-${run.region}`,
-      defines: [`REGION_RUN_REGION=${run.region}`, `REGION_RUN_FOLD=${(run.fold.hi << 8) | run.fold.lo}`,
-        `REGION_RUN_START=${run.startSector}`, `REGION_RUN_LENGTH=${run.sectors}`],
+      stem: `summary-region-${region}`,
+      defines: [`REGION_RUN_REGION=${region}`, `REGION_RUN_LENGTH=${REGION_RUN_SECTORS}`,
+        ...levelRunsOfRegion.flatMap((run, row) => [`REGION_RUN_START_${row}=${run.startSector}`,
+          `REGION_RUN_FOLD_${row}=${(run.fold.hi << 8) | run.fold.lo}`])],
       extraInputs: {
         "/project/build/region-run-abi.inc": regionRunAbiSource,
         "/project/build/summary-region-imports.inc": Buffer.from(summaryRegionImports),
       },
     });
-    const art = summaryArtRuns[run.region - 1];
-    if (art === undefined || art.region !== run.region || art.data.length !== SUMMARY_ART_SECTORS * 128 ||
+    const art = summaryArtRuns[region - 1];
+    if (art === undefined || art.region !== region || art.data.length !== SUMMARY_ART_SECTORS * 128 ||
       art.usedBytes > summaryArtTailOffset || summaryStagingAddress + summaryArtTailOffset !== 0x7af8 ||
       art.data.subarray(summaryArtTailOffset).some((byte) => byte !== 0) ||
       loader.raw.length > art.data.length - summaryArtTailOffset) {
-      throw new Error(`VS65-157: region ${run.region}'s loader (${loader.raw.length} B) does not fit ` +
+      throw new Error(`VS65-157: region ${region}'s loader (${loader.raw.length} B) does not fit ` +
         "its art run's free tail at offset 744");
     }
     loader.raw.copy(art.data, summaryArtTailOffset);
-    summaryRegionLoaders.push({ region: run.region, bytes: loader.raw.length,
-      capacityBytes: art.data.length - summaryArtTailOffset });
-    writeFile(path.join(buildDirectory, `summary-region-${run.region}.map`), loader.map);
-    writeFile(path.join(buildDirectory, `summary-region-${run.region}.lbl`), loader.labels);
-    writeFile(path.join(buildDirectory, `summary-region-${run.region}.lst`), loader.listing);
+    summaryRegionLoaders.push({ region, bytes: loader.raw.length,
+      capacityBytes: art.data.length - summaryArtTailOffset,
+      levels: levelRunsOfRegion.map((run) => run.level) });
+    writeFile(path.join(buildDirectory, `summary-region-${region}.map`), loader.map);
+    writeFile(path.join(buildDirectory, `summary-region-${region}.lbl`), loader.labels);
+    writeFile(path.join(buildDirectory, `summary-region-${region}.lst`), loader.listing);
   }
   // audit-hardening (AUD-02, owner Q3): the summary checks the two kinds of
   // run it reads with its own sector loop - each region's art, and each
@@ -5662,12 +5694,15 @@ ${proc}`);
     throw new Error("Assembled boot header has an unexpected init address");
   }
 
-  // VS65-157: the region runs own 752..795 and nothing else may reach them.
+  // VS65-157: the region runs own 752..795 and nothing else may reach them;
+  // VS65-174: and 836..923 (levels 5-12), after the menu code's reservation.
   for (const run of behaviourRuns) {
     for (const other of [...levelRuns.map((level) => ({ name: `level ${level.id}`, startSector: level.startSector,
       sectors: levelBufferSectors })), ...overlayRuns, ...summaryDiskRuns, ...bossDiskRuns,
     weaponRolesDiskRun, dockDiskRun, attractDiskRun,
     { name: "boss death reservation", startSector: 720, sectors: 32 },
+    { name: "menu code reservation", startSector: diskLayout.menuCodeBaseSector,
+      sectors: diskLayout.menuCodeReservedSectors },
     { name: "identity", startSector: identitySectorNumber, sectors: 1 },
     { name: "save record", startSector: saveRecordSector, sectors: 1 },
     ...behaviourRuns.filter((otherRun) => otherRun !== run)]) {
@@ -6212,24 +6247,28 @@ ${proc}`);
       summaryResidentFlag: sectorReaderLabels.get("sr_summary_resident"),
     },
     // M5a-S2 (docs/plans/m5-loading-boss.md §4.8): the level-summary screen.
-    // VS65-157 (overlays v2 P1): the per-region behaviour runs.
+    // VS65-157 (overlays v2 P1): the per-region behaviour runs; VS65-174
+    // (campaign enemies v2 T2): one per level since.
     regionRuns: {
       window: { address: behaviourRunAddress, endExclusive: behaviourRunAddress + behaviourRunBytes,
         bytes: behaviourRunBytes, phase: "level (fighter/capital); menu data + attract menu tail in the menu phase; boss charset + slot C in the boss phase" },
       sectors: REGION_RUN_SECTORS,
       baseSector: behaviourRunBaseSector,
-      header: { magic: "RG", format: 1, armAddress: behaviourRunAddress + 4, armedValue: 0xa5 },
+      highBaseSector: behaviourRunHighBaseSector,
+      perLevel: true,
+      header: { magic: "RG", format: 3, levelAddress: behaviourRunAddress + 3, armAddress: behaviourRunAddress + 4,
+        armedValue: 0xa5 },
       dispatchAddress: behaviourRunAddress + behaviourRunBytes - 3,
-      // VS65-167: free content room differs per region once a run ships
-      // content (region 1's Lockbolt); this is the emptiest run's.
+      // VS65-167: free content room differs per run once a run ships
+      // content (levels 1-3's Lockbolt); this is the emptiest run's.
       contentBytesPerRegion: Math.max(...behaviourRuns.map((run) => behaviourRunBytes - run.payloadBytes - run.tailBytes)),
       veneer: { address: directorLabels.get("region_run_call") ?? null,
         bytes: directorLabels.get("__REGION_VENEER_SIZE__") ?? null,
         record: "the merged low-C/GLUE cold record (DIRECTOR_C_LOW_RAM's last segment)" },
       loader: { address: 0x7af8, artTailOffset: 744, runs: summaryRegionLoaders },
       lookTable: { address: behaviourRunAddress + 8, bytesPerLook: 16, maxLooks: 15 },
-      runs: behaviourRuns.map(({ region, startSector, sectors, data, fold, payloadBytes, tailBytes, file, content }) => ({
-        region, startSector, sectors, bytes: data.length, payloadBytes, tailBytes,
+      runs: behaviourRuns.map(({ level, region, startSector, sectors, data, fold, payloadBytes, tailBytes, file, content }) => ({
+        level, region, startSector, sectors, bytes: data.length, payloadBytes, tailBytes,
         freeBytes: behaviourRunBytes - payloadBytes - tailBytes,
         fold: { lo: fold.lo, hi: fold.hi }, file, sha256: sha256(data), content })),
     },

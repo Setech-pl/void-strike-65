@@ -297,7 +297,8 @@ Owner smoke is pending.
 
 ## VS65-167 Lockbolt (region 1, L1-L3) - for M8 hardware tuning
 
-First values, set to read well, not tuned (assets/regions/region-1.json):
+First values, set to read well, not tuned (assets/regions/types/lockbolt.json
+since VS65-174; assets/regions/region-1.json before):
 HP 3 (the Interceptor's), 20 points, warning 48 / 40 / 32 frames on
 ROOKIE / PILOT / ACE, hold row 64 (the ship's top), recoil 12 frames, two
 members a wave 160 frames apart, lanes L1 100/144, L2 92/152, L3 108/140.

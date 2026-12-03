@@ -3,10 +3,11 @@
 ; ============================================================================
 ;
 ; Included by region-run.s under -D REGION_RUN_KIT (a run that ships region
-; enemies; today region 1's, the Lockbolt). The behaviour is C
+; enemies; today levels 1-3's, the Lockbolt). The behaviour is C
 ; (src/c/region-kit.c, compiled by the build into build/region-kit-c.inc,
 ; included below) driven by generated per-type data (build/region-kit.h, from
-; assets/regions/region-N.json via scripts/region-content.mjs). This half
+; the level's types and bindings, assets/regions/, via
+; scripts/region-content.mjs). This half
 ; names the resident addresses the C reads and writes and publishes the
 ; telegraph, which is a glyph write and so ASM's (AGENTS.md, C/ASM ownership).
 ;
@@ -30,7 +31,6 @@ _light_wave_look            = LIGHT_WAVE_LOOK
 _light_wave_spacing_frames  = LIGHT_WAVE_SPACING
 _region_wave_remaining      = REGION_WAVE_REMAINING
 _region_wave_index          = REGION_WAVE_INDEX
-_region_level_id            = REGION_LEVEL_ID
 _region_difficulty          = REGION_DIFFICULTY
 _m3_armed_path              = M3_ARMED_PATH
 _player_x                   = PLAYER_X

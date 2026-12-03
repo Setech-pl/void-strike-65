@@ -7,13 +7,15 @@
 //     VS65-167's src/c/region-lockbolt.c on every binding, flank and
 //     difficulty under any token pattern;
 //   * the 6502 run matches the reference model frame for frame (column, row,
-//     liveness, telegraph, shot) for both members of each of region 1's three
-//     bound waves on all difficulties, with the token free and starved;
+//     liveness, telegraph, shot) for both members of the bound wave of each of
+//     levels 1-3's runs (VS65-174: one run per level) on all difficulties,
+//     with the token free and starved;
 //   * the test-only kit probe run (assets/regions/kit-probe.json, two types,
 //     every verb including the optional player target and bottom exit)
 //     matches the model the same way;
 //   * a run compiles the optional verbs only when a script uses them;
-//   * the generator refuses scripts the kit cannot fly safely.
+//   * the generator refuses scripts the kit cannot fly safely, and a level's
+//     run takes only that level's bindings and the types they name (VS65-174).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +27,7 @@ import { installRuntimeSegments } from "../scripts/runtime-image.mjs";
 import {
   compileLevel, defaultHullAsset, LEVEL_CORE_ADDRESS, LEVEL_GEOMETRY_ADDRESS, LEVEL_PAYLOAD_ADDRESS,
 } from "../scripts/level-compiler.mjs";
-import { compileRegionContent, simulateKitFlight } from "../scripts/region-content.mjs";
+import { compileRegionContent, loadLevelContent, simulateKitFlight } from "../scripts/region-content.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const build = (name) => path.join(root, "build", name);
@@ -48,7 +50,10 @@ const L = (name) => {
   return address;
 };
 const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
-const region1 = manifest.regionRuns.runs.find((run) => run.region === 1);
+// VS65-174: levels 1-3's runs, the Lockbolt's - one binding each.
+const KIT_LEVELS = [1, 2, 3];
+const kitRuns = KIT_LEVELS.map((level) => manifest.regionRuns.runs.find((run) => run.level === level));
+const level1 = kitRuns[0];
 const probeSummary = JSON.parse(fs.readFileSync(build("region-run-kit-probe.json"), "utf8"));
 
 const WINDOW = 0x0c00;
@@ -249,9 +254,11 @@ function vs65167Lockbolt({ lanes, side, difficulty, token }) {
 }
 
 test("the Lockbolt script flies VS65-167's hand-written flight under any token pattern", () => {
-  const kit = kitOf(region1.content);
   let cases = 0;
-  for (let binding = 0; binding < kit.bindings.length; binding += 1) {
+  for (const run of kitRuns) {
+    const kit = kitOf(run.content);
+    assert.equal(kit.bindings.length, 1, `level ${run.level}: one binding`);
+    const binding = 0;
     for (const side of [0, 1]) {
       for (let difficulty = 0; difficulty < 3; difficulty += 1) {
         for (let seed = 0; seed < 24; seed += 1) {
@@ -270,31 +277,33 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
     }
   }
   assert.equal(cases, 432);
-  assert.equal(region1.content.types[0].longestLifeFrames, 134, "the token refused for the whole wait");
+  for (const run of kitRuns) {
+    assert.equal(run.content.types[0].longestLifeFrames, 134, `level ${run.level}: the token refused for the whole wait`);
+  }
 });
 
-test("region 1's run: the Lockbolt on the 6502 matches the model, every binding and difficulty", () => {
-  for (let binding = 0; binding < 3; binding += 1) {
+test("levels 1-3's runs: the Lockbolt on the 6502 matches the model, every level and difficulty", () => {
+  for (const run of kitRuns) {
+    assert.equal(run.content.bindings[0].level, run.level);
     for (let difficulty = 0; difficulty < 3; difficulty += 1) {
-      const { shots } = compareWave({ summary: region1.content, runFile: "region-run-1.bin", binding, difficulty,
-        label: `L${region1.content.bindings[binding].level} d${difficulty}` });
+      const { shots } = compareWave({ summary: run.content, runFile: `region-run-l${run.level}.bin`, binding: 0,
+        difficulty, label: `L${run.level} d${difficulty}` });
       assert.equal(shots, 2, "one bolt per member with the token free");
     }
   }
 });
 
-test("region 1's run: a starved token delays the bolt, a whole wait without one cancels it", () => {
-  const summary = region1.content;
+test("levels 1-3's runs: a starved token delays the bolt, a whole wait without one cancels it", () => {
   // Every token through both members' fire waits spent before the Lights
   // tick: no bolt.
   // (Admission takes a token too: the second member is admitted at 160.)
-  const { shots } = compareWave({ summary, runFile: "region-run-1.bin", binding: 1, difficulty: 2, label: "starved",
-    denyAt: (n) => (n >= 30 && n < 150) || (n >= 200 && n < 300) });
+  const { shots } = compareWave({ summary: kitRuns[1].content, runFile: "region-run-l2.bin", binding: 0, difficulty: 2,
+    label: "starved", denyAt: (n) => (n >= 30 && n < 150) || (n >= 200 && n < 300) });
   assert.equal(shots, 0, "no token through either fire wait: no shot");
   // L1 ROOKIE: the first member's fire opens on frame 85; two denied frames
   // delay its bolt, and the second member's whole wait is denied.
-  const partial = compareWave({ summary, runFile: "region-run-1.bin", binding: 0, difficulty: 0, label: "late",
-    denyAt: (n) => (n >= 84 && n < 86) || (n >= 200 && n < 300) });
+  const partial = compareWave({ summary: level1.content, runFile: "region-run-l1.bin", binding: 0, difficulty: 0,
+    label: "late", denyAt: (n) => (n >= 84 && n < 86) || (n >= 200 && n < 300) });
   assert.equal(partial.shots, 1, "the first member fires late, the second never");
 });
 
@@ -327,22 +336,48 @@ test("the kit probe (two types, every verb) matches the model on the 6502", () =
 });
 
 test("a run compiles only the verbs its scripts use; the run fits its window", () => {
-  assert.deepEqual(region1.content.kit.verbs, { player: false, bottom: false });
-  const c = fs.readFileSync(build("region-1-kit-c.s"), "utf8");
-  assert.doesNotMatch(c, /_player_x/, "no player target in region 1's run");
+  for (const run of kitRuns) {
+    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false });
+    const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
+    assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
+    assert.ok(run.payloadBytes <= WINDOW_BYTES);
+    // The generated data: 7 B a type, 5 a phase, 4 a binding (VS65-174: no
+    // level byte), 3 difficulty arguments, 15 of telegraph; 16 of look.
+    assert.equal(run.content.kit.dataBytes, 7 + 6 * 5 + 1 * 4 + 3 + 15);
+  }
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
-  assert.ok(region1.payloadBytes <= WINDOW_BYTES && probeSummary.payloadBytes <= WINDOW_BYTES);
-  // The generated data: 7 B a type, 5 a phase, 5 a binding, 15 of telegraph, 16 of look.
-  assert.equal(region1.content.kit.dataBytes, 7 + 6 * 5 + 3 * 5 + 3 + 15);
+  assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);
+  // The three runs are one kit: the same bytes but for the level (the
+  // header's byte and IDENTIFY's operand) and the binding's wave and lanes -
+  // nothing moves.
+  const images = KIT_LEVELS.map((level) => fs.readFileSync(build(`region-run-l${level}.bin`)));
+  const differing = (a, b) => [...a].map((byte, i) => (byte === b[i] ? -1 : i)).filter((i) => i >= 0);
+  for (const other of [1, 2]) {
+    assert.ok(differing(images[0], images[other]).length <= 2 + 3, `level ${other + 1}: more than the level and binding bytes differ`);
+    assert.equal(images[other][3], other + 1);
+  }
+});
+
+test("a level's run takes that level's bindings and the types they name, from the shared library", () => {
+  for (const level of KIT_LEVELS) {
+    const content = loadLevelContent(root, level);
+    assert.deepEqual(content.source.types.map((type) => type.name), ["lockbolt"]);
+    assert.deepEqual(content.source.bindings.map((binding) => binding.level), [level]);
+  }
+  for (let level = 4; level <= 12; level += 1) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
+  const content = loadLevelContent(root, 1);
+  const other = structuredClone(content.source);
+  other.bindings[0].level = 2;
+  assert.throws(() => compileRegionContent({ file: "level-1", source: other }, 1, new Map()), /the run is level 1's/);
+  assert.throws(() => compileRegionContent(content, 2, new Map()), /the run is level 2's/);
 });
 
 test("the generator refuses scripts the kit cannot fly safely", () => {
-  const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/region-1.json"), "utf8"));
+  const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/lockbolt.json"), "utf8"));
   const compile = (mutate) => {
-    const source = structuredClone(asset);
+    const source = { level: 1, types: [structuredClone(asset)], bindings: [] };
     mutate(source.types[0]);
-    source.bindings = [];
-    return () => compileRegionContent({ file: "region-1.json", source }, 1, new Map());
+    return () => compileRegionContent({ file: "level-1", source }, 1, new Map());
   };
   assert.doesNotThrow(compile(() => {}));
   assert.throws(compile((type) => { type.spacing = 120; }), /must exceed the longest life, 134 frames/);

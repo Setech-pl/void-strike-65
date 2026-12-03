@@ -76,7 +76,7 @@ async function typeRegistry(config, manifest) {
     }
     return types;
   }
-  const kit = manifest.regionRuns?.runs?.[0]?.content;
+  const kit = manifest.regionRuns?.runs?.find((run) => run.content)?.content;
   const lockbolt = kit?.types?.find((type) => type.name === "lockbolt");
   if (lockbolt) return { [lockbolt.lookKey]: { name: "Lockbolt", reveal: 1 } };
   const asset = path.join(config.source, "assets/regions/region-1.json");

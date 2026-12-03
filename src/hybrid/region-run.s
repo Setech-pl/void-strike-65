@@ -1,9 +1,10 @@
 ; ============================================================================
-; Void Strike 65 - one region's behaviour run (VS65-157 P1, VS65-166 P2)
+; Void Strike 65 - one level's behaviour run (VS65-157 P1, VS65-166 P2, VS65-174)
 ; ============================================================================
 ;
-; Assembled once per region with -D REGION_RUN_REGION=1..4 and linked to the
-; menu window at $0C00 (cfg/region-run.cfg). P1 built the plumbing - a header,
+; Assembled once per level with -D REGION_RUN_LEVEL=1..12 (VS65-174, campaign
+; enemies v2 T2; once per region before) and linked to the menu window at
+; $0C00 (cfg/region-run.cfg). P1 built the plumbing - a header,
 ; the identity query and the window-tail entry. P2 (format 2) adds the look
 ; count and the fixed look table to the header and, for a run that defines
 ; REGION_RUN_HOOKS, the three hook functions the resident core calls
@@ -19,17 +20,18 @@
 ; (src/hybrid/summary-region.s) sets, after the whole run has checked.
 ;
 ; -D REGION_RUN_KIT (VS65-167 P3, VS65-169 T1) is a run that ships region
-; enemies - today region 1's Lockbolt: the region phase kit, whose behaviour
-; is C (the build compiles src/c/region-kit.c into the run) driven by per-type
-; data generated from assets/regions/region-N.json. -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
+; enemies - today levels 1-3's Lockbolt: the region phase kit, whose behaviour
+; is C (the build compiles src/c/region-kit.c into the run) driven by the data
+; of the types the level binds (assets/regions/types/, assets/regions/
+; bindings.json; VS65-174). -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
 ; build/region-run-probe.bin, never on the disk): the hooks plus one minimal
 ; region Light, which the harness tests fly on stock waves.
 
 .setcpu "6502"
 .include "region-run-abi.inc"
 
-.ifndef REGION_RUN_REGION
-        .error "region-run.s needs -D REGION_RUN_REGION=1..4"
+.ifndef REGION_RUN_LEVEL
+        .error "region-run.s needs -D REGION_RUN_LEVEL=1..12"
 .endif
 .ifdef REGION_RUN_PROBE
 REGION_RUN_HOOKS = 1
@@ -48,7 +50,8 @@ REGION_RUN_HOOKS = 1
 region_run_header:
         .byte REGION_RUN_MAGIC_0, REGION_RUN_MAGIC_1
         .byte REGION_RUN_FORMAT
-        .byte REGION_RUN_REGION
+region_run_level:
+        .byte REGION_RUN_LEVEL          ; VS65-174: the loader checks it against the level's id
 region_run_arm:
         .byte $00                       ; never armed on the disk
 region_run_look_count:
@@ -90,7 +93,7 @@ region_run_dispatch:
 .endif
         cpx #REGION_RUN_FN_IDENTIFY
         bne @none
-        lda #REGION_RUN_REGION
+        lda #REGION_RUN_LEVEL
         clc
         rts
 @none:
@@ -206,7 +209,8 @@ region_run_entry:
 .assert region_run_looks_end - region_run_looks <= REGION_RUN_LOOK_MAX * REGION_RUN_LOOK_BYTES, error, "more region looks than keys"
 .assert (region_run_looks_end - region_run_looks) .mod REGION_RUN_LOOK_BYTES = 0, error, "a region look is 16 B"
 .assert region_run_entry = REGION_RUN_DISPATCH, error, "the region run's entry is not the window's tail"
-.assert REGION_RUN_REGION >= 1 && REGION_RUN_REGION <= REGION_RUN_COUNT, error, "no such region"
+.assert region_run_level = REGION_RUN_ADDRESS + REGION_RUN_HDR_LEVEL, error, "the region run's level byte moved"
+.assert REGION_RUN_LEVEL >= 1 && REGION_RUN_LEVEL <= REGION_RUN_COUNT, error, "no such level"
 .if .defined(REGION_RUN_KIT) && .defined(REGION_RUN_PROBE)
         .error "the probe and the kit are separate runs"
 .endif

@@ -1,9 +1,9 @@
 // VS65-167 (overlays v2 P3, docs/plans/region-enemies-v1.md "Lockbolt"): the
-// first region enemy, region 1's run (levels 1-3), driven on the 6502 harness
-// through the real Light kernel and Director with the shipped
-// build/region-run-1.bin.
+// first region enemy, on levels 1-3, driven on the 6502 harness through the
+// real Light kernel and Director with the shipped build/region-run-l2.bin
+// (VS65-174: one run per level; region 1's run before).
 //
-//   * the run: format 2, one look (the asset's), hooks; its C compiled in;
+//   * the runs: format 3, one look (the asset's), hooks; the C compiled in;
 //     every binding resolved against the compiled campaign level (L1 s4 w3,
 //     L2 s2 w2, L3 s4 w2), the level images untouched;
 //   * admission: the bound wave is claimed on arm (region record, look $C0,
@@ -22,7 +22,10 @@
 // (src/c/region-kit.c); these tests are VS65-167's, reading the tuning from
 // the type and its phase script, and they hold unchanged. The kit's own tests
 // (and the frame-for-frame comparison with the reference model) are in
-// tests/region-kit.test.mjs.
+// tests/region-kit.test.mjs. VS65-174 (T2): the same tests on level 2's own
+// run, whose one binding is the hunters' wave; a run's bindings are its own
+// level's, so "another level" is another level's run (the loader refuses a
+// run under another level's image: tests/region-run.test.mjs).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -56,13 +59,15 @@ const L = (name) => {
   return address;
 };
 const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
-const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/region-1.json"), "utf8"));
-const run1 = fs.readFileSync(build("region-run-1.bin"));
-const content = manifest.regionRuns.runs.find((run) => run.region === 1).content;
+const lockbolt = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/lockbolt.json"), "utf8"));
+const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
+const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
+const run2 = runImage(2);
+const content = runOf(2).content;
+const BOUND = 0;                         // level 2's run binds one wave: the hunters
 // VS65-169 (T1): the Lockbolt is the phase kit's type 0; its tuning lives in
 // the type and its phase script.
 const type = content.types[0];
-const lockbolt = asset.types[0];
 const phaseArg = (name) => lockbolt.phases.find((phase) => phase.name === name).arg;
 const PHASE = Object.fromEntries(Object.entries(type.phaseIndex).map(([name, index]) => [name, index + 1]));
 
@@ -115,10 +120,10 @@ function level() {
   };
 }
 
-// The fighter phase with L2 valid, region 1's run read and armed (or not),
+// The fighter phase with L2 valid, level 2's run read and armed (or not),
 // INSTALL asked as the loader asks it, the Director opened on the sector; then
 // the cursor is put on the bound wave (index 1) and the Director arms it.
-function machine({ run = true, armed = true, difficulty = 1, id = 2 } = {}) {
+function machine({ run = true, armed = true, difficulty = 1, id = 2, image = run2 } = {}) {
   const memory = new Uint8Array(0x10000);
   installRuntimeSegments(memory, root);
   memory.set(fs.readFileSync(build("content-module.bin")), 0x1180);
@@ -139,7 +144,7 @@ function machine({ run = true, armed = true, difficulty = 1, id = 2 } = {}) {
   memory[L("player_x")] = 60;
   memory[L("player_y")] = 200;
   if (run) {
-    memory.set(run1, WINDOW);
+    memory.set(image, WINDOW);
     if (armed) memory[ARM] = ARMED_BYTE;
   }
   const installed = call(memory, L("region_run_call"), { x: FN_INSTALL });
@@ -184,27 +189,30 @@ function flyMember(memory, index) {
   return log;
 }
 
-test("region 1's run carries the Lockbolt: header, look, C, bindings resolved on the compiled levels", () => {
-  assert.deepEqual([...run1.subarray(0, 8)], [0x52, 0x47, 2, 1, 0, 1, 1, 0], "format 2, region 1, one look, hooks");
-  assert.deepEqual([...run1.subarray(LOOKS - WINDOW, LOOKS - WINDOW + 16)], type.look, "look 0 is the asset's");
+test("levels 1-3's runs carry the Lockbolt: header, look, C, each its level's binding resolved on the compiled level", () => {
+  // The binding names the wave as the build compiles each level.
+  const expected = { 1: [1, 4, 3, 5], 2: [2, 2, 2, 1], 3: [3, 4, 2, 8] };
+  for (const level of [1, 2, 3]) {
+    const image = runImage(level);
+    const levelContent = runOf(level).content;
+    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 1, 1, 0], `format 3, level ${level}, one look, hooks`);
+    assert.deepEqual([...image.subarray(LOOKS - WINDOW, LOOKS - WINDOW + 16)], type.look, "look 0 is the asset's");
+    assert.deepEqual(levelContent.bindings.map(({ level: at, sector, wave, index }) => [at, sector, wave, index]),
+      [expected[level]]);
+    assert.ok(levelContent.bindings[0].replaces.count >= type.count, `level ${level}: enough members`);
+    // Inside the window, under the dispatcher's tail.
+    const runLabels = readLabels(`region-run-l${level}.lbl`);
+    assert.ok(runLabels.get("region_kit_end") <= 0x117d);
+    assert.equal(levelContent.cBytes + levelContent.asmBytes,
+      runLabels.get("region_kit_end") - runLabels.get("region_kit_asm"));
+  }
   assert.deepEqual(ARMED.base, [5, 6, 7, 13, 14, 15].map((i) => type.look[i]), "the telegraph's plain rows are the look's");
   assert.ok(ARMED.armed.some((byte, i) => byte !== ARMED.base[i]), "armed differs");
-  // The binding names the wave as the build compiles each level.
-  assert.deepEqual(content.bindings.map(({ level, sector, wave, index }) => [level, sector, wave, index]),
-    [[1, 4, 3, 5], [2, 2, 2, 1], [3, 4, 2, 8]]);
-  for (const binding of content.bindings) {
-    assert.ok(binding.replaces.count >= type.count, `level ${binding.level}: enough members`);
-  }
   assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
-  // The other regions stay empty (no looks, no hooks).
-  for (const region of [2, 3, 4]) {
-    assert.deepEqual([...fs.readFileSync(build(`region-run-${region}.bin`)).subarray(0, 8)],
-      [0x52, 0x47, 2, region, 0, 0, 0, 0]);
+  // Levels 4-12 stay empty (no looks, no hooks).
+  for (let level = 4; level <= 12; level += 1) {
+    assert.deepEqual([...runImage(level).subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0]);
   }
-  // Inside the window, under the dispatcher's tail.
-  const runLabels = readLabels("region-run-1.lbl");
-  assert.ok(runLabels.get("region_kit_end") <= 0x117d);
-  assert.equal(content.cBytes + content.asmBytes, runLabels.get("region_kit_end") - runLabels.get("region_kit_asm"));
 });
 
 test("admission: the bound wave is claimed on arm and the stock admission takes a Lockbolt", () => {
@@ -223,7 +231,7 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
   assert.equal(slot(memory, "_light_hp"), type.hp, "HP 3 on the first tick");
   assert.equal(memory[L("region_light_score")], 0x20, "20 points, BCD");
   assert.equal(memory[L("_m3_path_segment")], 0xff, "no M3 path segment");
-  assert.equal(slot(memory, "light_x"), content.bindings[1].lanes[0] - type.entryOffset, "the left flank");
+  assert.equal(slot(memory, "light_x"), content.bindings[BOUND].lanes[0] - type.entryOffset, "the left flank");
   let installedLook = false;
   for (let n = 0; n < 6 && !installedLook; n += 1) {
     frame(memory);
@@ -237,7 +245,7 @@ test("telegraph -> fire: brake onto the lane, blink, steady, one LASER bolt as t
   for (const difficulty of [0, 1, 2]) {
     const { memory } = machine({ difficulty });
     const log = flyMember(memory, 0);
-    const lane = content.bindings[1].lanes[0];
+    const lane = content.bindings[BOUND].lanes[0];
     const hold = log.findIndex((entry) => entry.phase === PHASE.warn);
     assert.ok(hold > 0, "it reaches the warning");
     assert.equal(log[hold].y, HOLD_Y, "at the hold row");
@@ -317,7 +325,7 @@ test("despawn: two members, alternating flanks, never two live; the wave lock li
   assert.equal(memory[L("_light_wave_lock")], 0, "the wave finished");
   assert.equal(maxLive, 1, "one Lockbolt at a time");
   assert.equal(admitted.length, 2);
-  const [lanes] = [content.bindings[1].lanes];
+  const [lanes] = [content.bindings[BOUND].lanes];
   assert.deepEqual(admitted.map((entry) => entry.x), [lanes[0] - type.entryOffset, lanes[1] + type.entryOffset],
     "left flank, then right");
   assert.ok(admitted[1].n - admitted[0].n >= type.spacing, "the spacing between them");
@@ -335,8 +343,9 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
     frame(memory);
     assert.equal(slot(memory, "_light_archetype"), 24, "a stock hunter");
   }
-  // Another level's id: the run is installed but claims nothing.
-  const { memory } = machine({ id: 4 });
+  // Another level's run (level 1's binds wave 5, not this wave 1): installed,
+  // it claims nothing.
+  const { memory } = machine({ image: runImage(1), id: 1 });
   assert.equal(memory[L("region_hook_count")], 9);
   assert.equal(memory[L("_light_wave_archetype")], 24);
   assert.equal(memory[L("_light_wave_remaining")], 4);

@@ -233,13 +233,21 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$0500-$0BFF` | 1,792 B | segment | `LEVEL_SUMMARY` — level-summary module (read at the first START GAME) | `session` | build/level-summary.map |
 | `$0500-$06FF` | 512 B | segment | `BOOT_SPLASH` — boot splash blob (ADR-003 hold, cassette sound, fade, loader_dli) | `splash` | build/void-strike-65.map |
 | `$0C00-$1FFF` | 5,120 B | slot | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation | `overlay` | manifest `boss.claim`, tests/boss-claim.test.mjs |
-| `$0C00-$117F` | 1,408 B | slot | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per region: 1: 307 B, 2: 1387 B, 3: 1387 B, 4: 1387 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
+| `$0C00-$117F` | 1,408 B | slot | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 329 B, 2: 329 B, 3: 329 B, 4: 1387 B, 5: 1387 B, 6: 1387 B, 7: 1387 B, 8: 1387 B, 9: 1387 B, 10: 1387 B, 11: 1387 B, 12: 1387 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
 | `$0C00-$1117` | 1,304 B | segment | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry | `menu` | build/void-strike-65.map |
-| `$0C00-$1049` | 1,098 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-1.map |
+| `$0C00-$1033` | 1,076 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l1.map |
+| `$0C00-$1033` | 1,076 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l2.map |
+| `$0C00-$1033` | 1,076 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l3.map |
 | `$0C00-$0FFF` | 1,024 B | slot | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) | `overlay` | manifest `boss.charset` |
-| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-2.map |
-| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-3.map |
-| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-4.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l10.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l11.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l12.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l4.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l5.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l6.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l7.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l8.map |
+| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l9.map |
 | `$1000-$19FF` | 2,560 B | slot | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage | `boss` `death` | manifest `boss.death`, cfg/boss-death.cfg |
 | `$1000-$17FF` | 2,048 B | slot | boss slot C: the C controller, run `boss-slot-c` (15 sectors) | `overlay` | manifest `boss.slotC` |
 | `$1000-$1524` | 1,317 B | segment | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) | `overlay` | build/boss.map |
@@ -249,10 +257,18 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$10B5-$10E4` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
 | `$10E5-$11F5` | 273 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
 | `$1118-$117F` | 104 B | segment | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint | `menu,` `attract` | build/attract-menu.map |
-| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-1.map |
-| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-2.map |
-| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-3.map |
-| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-4.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l1.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l10.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l11.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l12.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l2.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l3.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l4.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l5.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l6.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l7.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l8.map |
+| `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l9.map |
 | `$1180-$18FF` | 1,920 B | slot | checked content module; retained through pause/death, executable only in valid gameplay | `level` | manifest `contentModule` |
 | `$1180-$1751` | 1,490 B | segment | `MENU_CODE` — checked C1 menu/frontend executable run; reread after attract and gameplay | `menu` | build/void-strike-65.map |
 | `$1180` | 1 B | segment | `CONTENT_HEADER` — checked content entry header | `level` | build/encounter-director.map |
@@ -364,11 +380,11 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$7990-$7A81` | 242 B | transient | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) | `boss-entry` | manifest `boss.banner` |
 | `$7A48-$7A89` | 66 B | segment | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry | `boss-entry` | build/boss.map |
 | `$7A90-$7B89` | 250 B | segment | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list | `boss-entry` | build/boss.map |
-| `$7AF8-$7B8F` | 152 B | transient | region run loader (VS65-157): the summary art run's tail, 93 of 152 B, run once per START GAME between L2 and L2_INIT | `summary` | manifest `regionRuns.loader` |
-| `$7AF8-$7B54` | 93 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-1.map |
-| `$7AF8-$7B54` | 93 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-2.map |
-| `$7AF8-$7B54` | 93 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-3.map |
-| `$7AF8-$7B54` | 93 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-4.map |
+| `$7AF8-$7B8F` | 152 B | transient | region run loader (VS65-157; VS65-174: picks one of its region's three level runs by the level image's id): the summary art run's tail, 134 of 152 B, run once per START GAME between L2 and L2_INIT | `summary` | manifest `regionRuns.loader` |
+| `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-1.map |
+| `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-2.map |
+| `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-3.map |
+| `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-4.map |
 | `$7B8A-$7B99` | 16 B | segment | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk | `boss-entry` | build/boss.map |
 | `$7BD0-$7C71` | 162 B | segment | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers | `resident` | build/encounter-director.map |
 | `$7C72-$7EF5` | 644 B | segment | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) | `resident` | build/encounter-director.map |
@@ -578,13 +594,21 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | Range | Phases | Occupant |
 | --- | --- | --- |
 | `$0C00-$1FFF` | `overlay` | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation |
-| `$0C00-$117F` | `level` | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per region: 1: 307 B, 2: 1387 B, 3: 1387 B, 4: 1387 B |
+| `$0C00-$117F` | `level` | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 329 B, 2: 329 B, 3: 329 B, 4: 1387 B, 5: 1387 B, 6: 1387 B, 7: 1387 B, 8: 1387 B, 9: 1387 B, 10: 1387 B, 11: 1387 B, 12: 1387 B |
 | `$0C00-$1117` | `menu` | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry |
-| `$0C00-$1049` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
+| `$0C00-$1033` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$1033` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$1033` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$0FFF` | `overlay` | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) |
-| `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
-| `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
-| `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$1000-$19FF` | `boss` `death` | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage |
 | `$1000-$17FF` | `overlay` | boss slot C: the C controller, run `boss-slot-c` (15 sectors) |
 | `$1000-$1524` | `overlay` | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) |
@@ -594,10 +618,18 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$10B5-$10E4` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
 | `$10E5-$11F5` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen |
 | `$1118-$117F` | `menu,` `attract` | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint |
-| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
-| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
-| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
-| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-region behaviour run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
+| `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
 | `$1180-$18FF` | `level` | checked content module; retained through pause/death, executable only in valid gameplay |
 | `$1180-$1751` | `menu` | `MENU_CODE` — checked C1 menu/frontend executable run; reread after attract and gameplay |
 | `$1180` | `level` | `CONTENT_HEADER` — checked content entry header |
@@ -729,11 +761,11 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$7990-$7A81` | `boss-entry` | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) |
 | `$7A48-$7A89` | `boss-entry` | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry |
 | `$7A90-$7B89` | `boss-entry` | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list |
-| `$7AF8-$7B8F` | `summary` | region run loader (VS65-157): the summary art run's tail, 93 of 152 B, run once per START GAME between L2 and L2_INIT |
-| `$7AF8-$7B54` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
-| `$7AF8-$7B54` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
-| `$7AF8-$7B54` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
-| `$7AF8-$7B54` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
+| `$7AF8-$7B8F` | `summary` | region run loader (VS65-157; VS65-174: picks one of its region's three level runs by the level image's id): the summary art run's tail, 134 of 152 B, run once per START GAME between L2 and L2_INIT |
+| `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
+| `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
+| `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
+| `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7B8A-$7B99` | `boss-entry` | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk |
 | `$7BD0-$7C71` | `resident` | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers |
 | `$7C72-$7EF5` | `resident` | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) |
@@ -1109,11 +1141,27 @@ By topic: level summary 96%, unclassified 4%.
 
 By topic: Light enemies 93%, capital ship 4%, unclassified 2%.
 
-#### `REGION_RUN` `$0C00-$1049`, 1,098 B (build/region-run-1.map)
+#### `REGION_RUN` `$0C00-$1033`, 1,076 B (build/region-run-l1.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| (unlabelled head of region-run-1.o) | `$0C00` | 1,098 B | 100.0% | unclassified |
+| (unlabelled head of region-run-l1.o) | `$0C00` | 1,076 B | 100.0% | unclassified |
+
+By topic: unclassified 100%.
+
+#### `REGION_RUN` `$0C00-$1033`, 1,076 B (build/region-run-l2.map)
+
+| Item | Address | Size | Share | Topic |
+| --- | --- | ---: | ---: | --- |
+| (unlabelled head of region-run-l2.o) | `$0C00` | 1,076 B | 100.0% | unclassified |
+
+By topic: unclassified 100%.
+
+#### `REGION_RUN` `$0C00-$1033`, 1,076 B (build/region-run-l3.map)
+
+| Item | Address | Size | Share | Topic |
+| --- | --- | ---: | ---: | --- |
+| (unlabelled head of region-run-l3.o) | `$0C00` | 1,076 B | 100.0% | unclassified |
 
 By topic: unclassified 100%.
 
@@ -1487,7 +1535,9 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `L2` | 1,536 B | placement name | — | unclassified (100%) | not judged |
 | `LEVEL_SUMMARY` | 1,792 B | level summary | 96% | level summary (96%) | fits |
 | `LIGHT_KERNEL` | 822 B | Light enemies | 93% | Light enemies (93%) | fits |
-| `REGION_RUN` | 1,098 B | placement name | — | unclassified (100%) | not judged |
+| `REGION_RUN` | 1,076 B | placement name | — | unclassified (100%) | not judged |
+| `REGION_RUN` | 1,076 B | placement name | — | unclassified (100%) | not judged |
+| `REGION_RUN` | 1,076 B | placement name | — | unclassified (100%) | not judged |
 | `SECTOR_READER` | 1,528 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `MENU_CODE` | 1,490 B | placement name | — | frontend and HUD (60%) | not judged |

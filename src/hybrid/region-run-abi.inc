@@ -4,7 +4,9 @@
 ;
 ; docs/plans/overlays-v2.md §6.1 Option A with fix (a), owner decisions of
 ; 2026-11-30 (VS65-157 brief): one checked run per region, read into the menu
-; window $0C00-$117F at every START GAME behind the summary screen. Every link
+; window $0C00-$117F at every START GAME behind the summary screen. VS65-174
+; (campaign enemies v2 T2, owner decision 2026-12-03): one run per LEVEL, so a
+; region type can come back on any later level. Every link
 ; that touches the run includes this file: the run itself (region-run.s), its
 ; loader in the summary art run's tail (summary-region.s), the guarded
 ; veneer in the Director link (c-asm-abi.s) and the summary module.
@@ -16,26 +18,31 @@ REGION_RUN_ADDRESS   = $0C00
 REGION_RUN_BYTES     = $0580            ; 1,408 B: up to the content module at $1180
 REGION_RUN_SECTORS   = REGION_RUN_BYTES / 128   ; 11, read whole every START GAME
 
-; One run per region (owner decision 2), on the disk from sector 752, after the
-; boss death's reservation (720-751). The loader in each region's art run names
-; its run's start and length (-D REGION_RUN_START / REGION_RUN_LENGTH): the
-; design's level-directory ids 13-16 would cost the reader's record a boot
-; sector (VS65-157, MEASURED: +9 packed bytes against 3 B of slack).
-REGION_RUN_COUNT     = 4
+; One run per level (VS65-174; VS65-157 had one per region, owner decision 2):
+; levels 1-4 on the disk from sector 752, after the boss death's reservation
+; (720-751), levels 5-12 from sector 836, after the menu code's reservation
+; (796-835). The loader in each region's art run names its three levels' runs
+; (start sector and fold, a table indexed by the level image's id): the
+; design's level-directory ids would cost the reader's record a boot sector
+; (VS65-157, MEASURED: +9 packed bytes for four ids against 3 B of slack).
+REGION_RUN_COUNT     = 12
+REGION_RUN_LEVELS_PER_REGION = 3        ; one art run's loader names three levels
 
 ; The run's header (offsets from REGION_RUN_ADDRESS). Format 2 (VS65-166,
 ; overlays v2 P2) adds the look count and the fixed look table; the dispatcher
-; follows the table.
+; follows the table. Format 3 (VS65-174): byte 3 names the level (1..12) the
+; run belongs to, not the region; the loader checks it against the level
+; image's id.
 REGION_RUN_HDR_MAGIC   = 0              ; "RG"
 REGION_RUN_HDR_FORMAT  = 2              ; REGION_RUN_FORMAT
-REGION_RUN_HDR_REGION  = 3              ; 1..4
+REGION_RUN_HDR_LEVEL   = 3              ; 1..12
 REGION_RUN_HDR_ARM     = 4              ; 0 on the disk; REGION_RUN_ARMED once checked
 REGION_RUN_HDR_LOOKS   = 5              ; how many 16-B looks REGION_RUN_LOOKS holds (0..15)
 REGION_RUN_HDR_HOOKS   = 6              ; REGION_RUN_HAS_HOOKS: the loader asks it to INSTALL
 REGION_RUN_HDR_BYTES   = 8              ; byte 7 reserved (0)
 REGION_RUN_MAGIC_0     = 'R'
 REGION_RUN_MAGIC_1     = 'G'
-REGION_RUN_FORMAT      = 2
+REGION_RUN_FORMAT      = 3
 REGION_RUN_ARM         = REGION_RUN_ADDRESS + REGION_RUN_HDR_ARM
 REGION_RUN_ARMED       = $A5
 REGION_RUN_LOOK_COUNT  = REGION_RUN_ADDRESS + REGION_RUN_HDR_LOOKS
@@ -55,7 +62,7 @@ REGION_RUN_DISPATCH  = REGION_RUN_ADDRESS + REGION_RUN_BYTES - 3   ; $117D
 
 ; Dispatcher function codes (X). A run answers C=1 for any code it does not
 ; implement; an empty run implements only the identity query.
-REGION_RUN_FN_IDENTIFY  = 0             ; C=0, A = the region (1..4)
+REGION_RUN_FN_IDENTIFY  = 0             ; C=0, A = the level (1..12; VS65-174)
 ; VS65-166 (P2), the region-Light hooks. A run that implements them sets the
 ; header's hooks byte and answers INSTALL (once per START GAME, after L2_INIT,
 ; through region_run_call; the loader never calls a run whose byte is 0) by
@@ -113,6 +120,8 @@ REGION_LOOK_KEY         = $C0
 
 ; The loader rides in the tail of each region's summary art run, which the
 ; summary reads to $7810 earlier in the same START GAME (SUMMARY_STAGING).
+; VS65-174: it picks its level's run by the level image's id (REGION_LEVEL_ID,
+; read and checked before the loader runs).
 ; SUMMARY_ART_TAIL_OFFSET is the art run's fixed layout length (744 B); the
 ; build checks it against the art layout and the 896-B run.
 SUMMARY_ART_TAIL_OFFSET = 744

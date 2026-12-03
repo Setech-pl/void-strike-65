@@ -69,10 +69,11 @@ const main = (name) => {
 };
 
 // Level 1 rereads the checked phase modules, including its dock, on cache hits.
-// VS65-157: the region's behaviour run lands between L2 and its INIT.
-const checkedReloadSectors = (region = 1) => [
+// VS65-157: the region's behaviour run lands between L2 and its INIT
+// (VS65-174: the level's own run).
+const checkedReloadSectors = (level = 1) => [
   manifest.overlays.runs.find(run => run.name === "fighter-capital-l2"),
-  manifest.regionRuns.runs[region - 1],
+  manifest.regionRuns.runs.find(run => run.level === level),
   manifest.overlays.runs.find(run => run.name === "content-module"),
   manifest.weaponRoles,
   manifest.repairDock,

@@ -138,9 +138,21 @@ async function observerEnvironment(directory) {
       env[`VS65_G1_${key}`] = String(labels.get(symbol));
     }
   }
-  const lockbolt = parseViceLabels(await fs.readFile(path.join(directory, "region-run-1.lbl"), "utf8"));
-  env.VS65_G1_TIP = String(lockbolt.get("_region_kit_tip") ?? lockbolt.get("region_lockbolt_asm") ?? 0);
+  env.VS65_G1_TIP = String(await telegraphSymbol(directory, 1));
   return env;
+}
+
+// VS65-174: one region run per level; the kit's telegraph write in the run the
+// replayed level reads (0: an empty run, nothing to observe).
+async function telegraphSymbol(directory, level) {
+  const file = path.join(directory, `region-run-l${level}.lbl`);
+  const text = await fs.readFile(file, "utf8").catch((error) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (text === null) return 0;
+  const labels = parseViceLabels(text);
+  return labels.get("_region_kit_tip") ?? labels.get("region_lockbolt_asm") ?? 0;
 }
 
 export async function fly(context, route, hosts = []) {
@@ -156,6 +168,7 @@ export async function fly(context, route, hosts = []) {
   const status = await run(context.cwd, [...context.trace, `--only-session=${id}`, "--hit-trace", "--skip-boot-smoke"],
     path.join(dir, "route.log"), {
       ...context.env, ...extra, VS65_G1_LEVEL: String(level), VS65_G1_TRACE: dir,
+      VS65_G1_TIP: String(await telegraphSymbol(context.build, level)),
       VS65_G1_EVENTS: path.join(dir, "region.csv"), VS65_CAMPAIGN_WIN_DIFFICULTY: String(difficulty),
       ...(policy ? { VS65_G1_POLICY: policy } : {}),
       ...(route.dock ? { DFTRACE_DOCK_TRAVERSAL: "1" } : {}),

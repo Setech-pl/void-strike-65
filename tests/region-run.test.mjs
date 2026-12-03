@@ -2,11 +2,13 @@
 // behaviour run in the menu window $0C00-$117F, driven on the 6502 harness
 // against the built ATR.
 //
-//   * the disk and the links: four 11-sector runs from sector 752, their
-//     header, arm byte and window-tail entry, the loader in each art run's
-//     tail, the guarded veneer in the low Director record;
-//   * START GAME on every campaign level reads its region's run between L2 and
-//     L2_INIT, checks it and arms it; nothing executes in the window;
+//   * the disk and the links: twelve 11-sector runs, one per level (VS65-174,
+//     campaign enemies v2 T2; one per region before) - levels 1-4 from sector
+//     752, levels 5-12 from 836 - their header (the level byte), arm byte and
+//     window-tail entry, the loader in each region's art run tail with its
+//     three levels' table, the guarded veneer in the low Director record;
+//   * START GAME on every campaign level reads its own run between L2 and
+//     L2_INIT, checks it and arms it; only a run with hooks executes (INSTALL);
 //   * the lifetime (lesson L2): the boss entry, GAME OVER, EXIT and the
 //     level's end disarm it before anything lands in the window, and the menu
 //     window comes back intact; the attract demo runs with L2 valid over the
@@ -35,8 +37,12 @@ const LOADER = 0x7af8;
 const LEVEL_BUFFER = 0xa600;
 const SR_BAD_IMAGE = 4;
 const runs = manifest.regionRuns.runs;
-const runImage = (region) => readBuild(`region-run-${region}.bin`);
+const runOf = (level) => runs.find((run) => run.level === level);
+const runImage = (level) => readBuild(`region-run-l${level}.bin`);
 const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
+const KIT_LEVELS = [1, 2, 3];               // the Lockbolt's (assets/regions/bindings.json)
+const runSectors = new Set(runs.flatMap((run) => Array.from({ length: run.sectors }, (_, i) => run.startSector + i)));
+const readsARun = (drive) => drive.readSectors.some((sector) => runSectors.has(sector));
 const l2Valid = () => label("director", "l2_valid");
 const veneer = () => label("director", "region_run_call");
 const campaign = readLabels("campaign.lbl");
@@ -113,8 +119,8 @@ function callWithDrive(memory, address, { a = 0, x = 0, stops = {} } = {}) {
   return { end, cpu, drive, windowFetches };
 }
 
-const armedImage = (region) => {
-  const image = Uint8Array.from(runImage(region));
+const armedImage = (level) => {
+  const image = Uint8Array.from(runImage(level));
   image[ARM - WINDOW] = ARMED;
   return image;
 };
@@ -129,46 +135,59 @@ const flipped = (sector, offset) => (number) => {
 // The disk and the links
 // ---------------------------------------------------------------------------
 
-test("four 11-sector region runs from sector 752, one per region, each the whole window", () => {
-  const { window, sectors, baseSector } = manifest.regionRuns;
+test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 from 836, each the whole window", () => {
+  const { window, sectors, baseSector, highBaseSector } = manifest.regionRuns;
   assert.deepEqual([window.address, window.endExclusive, window.bytes], [WINDOW, WINDOW_END, 1408]);
   assert.equal(sectors, 11);
   assert.equal(baseSector, 752, "after the boss death's reservation, 720-751");
-  assert.deepEqual(runs.map(({ region, startSector, sectors: count, bytes }) => [region, startSector, count, bytes]),
-    [[1, 752, 11, 1408], [2, 763, 11, 1408], [3, 774, 11, 1408], [4, 785, 11, 1408]]);
+  assert.equal(highBaseSector, 836, "after the menu code's reservation, 796-835");
+  assert.deepEqual(runs.map(({ level, region, startSector, sectors: count, bytes }) => [level, region, startSector, count, bytes]),
+    Array.from({ length: 12 }, (_, i) => [i + 1, regionOfLevel(i + 1), i < 4 ? 752 + 11 * i : 836 + 11 * (i - 4), 11, 1408]));
   for (const run of runs) {
-    const image = runImage(run.region);
+    const image = runImage(run.level);
     const onDisk = Buffer.concat(sectorsOf(run).map((sector) => Buffer.from(atrSector(sector))));
-    assert.deepEqual(onDisk, image, `region ${run.region}'s run on the disk is its link`);
-    // VS65-166: format 2 - the look count and the hooks byte (both 0 in an
-    // empty run) and the look table before the dispatcher, now at $0C08.
-    // VS65-167 (P3): region 1's run ships the Lockbolt - one look, hooks.
-    assert.deepEqual([...image.subarray(0, 8)],
-      [0x52, 0x47, 2, run.region, 0, ...(run.region === 1 ? [1, 1] : [0, 0]), 0],
-      run.region === 1 ? "RG, format 2, region 1, unarmed, one look, hooks" : "RG, format 2, region, unarmed, no looks, no hooks");
+    assert.deepEqual(onDisk, image, `level ${run.level}'s run on the disk is its link`);
+    // Format 3 (VS65-174): byte 3 is the level; the look count and the hooks
+    // byte (both 0 in an empty run), then the look table before the
+    // dispatcher at $0C08. Levels 1-3 ship the Lockbolt - one look, hooks.
+    const kit = KIT_LEVELS.includes(run.level);
+    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [1, 1] : [0, 0]), 0],
+      kit ? "RG, format 3, the level, unarmed, one look, hooks" : "RG, format 3, the level, unarmed, no looks, no hooks");
+    assert.equal(run.content !== null, kit, `level ${run.level}: kit content`);
     // The dispatcher follows the look table (16 B a look).
     assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5], 0x0c],
       "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);
   }
-  // Nothing else on the disk: the sectors before and after are the free tail.
-  for (const sector of [751, 836]) assert.ok(atrSector(sector).every((byte) => byte === 0), `sector ${sector}`);
+  // Nothing else on the disk: the sectors around the runs are free.
+  for (const sector of [751, 819, 835, 924]) assert.ok(atrSector(sector).every((byte) => byte === 0), `sector ${sector}`);
+  assert.equal(atrSector(796).some((byte) => byte !== 0), true, "the menu data at 796");
 });
 
-test("the loader rides in each region's checked art run tail and names its own run", () => {
+test("the loader rides in each region's checked art run tail and names its three levels' runs", () => {
   assert.equal(manifest.regionRuns.loader.address, LOADER);
-  for (const run of runs) {
-    const art = manifest.levelSummary.art.runs[run.region - 1];
-    assert.equal(art.region, run.region);
+  for (let region = 1; region <= 4; region += 1) {
+    const art = manifest.levelSummary.art.runs[region - 1];
+    assert.equal(art.region, region);
     const data = Buffer.concat(sectorsOf(art).map((sector) => Buffer.from(atrSector(sector))));
-    const labels = loaderLabels(run.region);
+    const labels = loaderLabels(region);
     assert.equal(labels.get("summary_region_load"), LOADER);
+    const at = (address) => data[address - 0x7810];
     const tail = data.subarray(LOADER - 0x7810);
     assert.deepEqual([...tail.subarray(0, 5)], [0xa9, 0x00, 0x8d, 0x04, 0x0c], "lda #0 / sta ARM first");
-    assert.equal(data[labels.get("region_run_length") - 0x7810], 11, "the run's length");
-    assert.ok(manifest.regionRuns.loader.runs[run.region - 1].bytes <= 152);
+    assert.equal(at(labels.get("region_run_length")), 11, "the runs' length");
+    const loader = manifest.regionRuns.loader.runs[region - 1];
+    assert.ok(loader.bytes <= 152);
+    assert.deepEqual(loader.levels, [1, 2, 3].map((row) => (region - 1) * 3 + row));
+    for (let row = 0; row < 3; row += 1) {
+      const run = runOf((region - 1) * 3 + row + 1);
+      assert.equal(at(labels.get("region_start_lo") + row) | (at(labels.get("region_start_hi") + row) << 8),
+        run.startSector, `region ${region} row ${row}: level ${run.level}'s first sector`);
+      assert.deepEqual({ lo: at(labels.get("region_fold_lo") + row), hi: at(labels.get("region_fold_hi") + row) },
+        run.fold, `region ${region} row ${row}: level ${run.level}'s fold`);
+    }
     // The summary checks the art run, tail included, against its region's sum.
-    const sums = manifest.diskGuard.summaryArtSums[run.region - 1];
+    const sums = manifest.diskGuard.summaryArtSums[region - 1];
     const fold = guardFold(data);
     assert.equal(sums, `$${((fold.hi << 8) | fold.lo).toString(16).toUpperCase().padStart(4, "0")}`);
   }
@@ -188,7 +207,7 @@ test("the guarded veneer is the low Director record's last 17 B, inside the publ
 // START GAME
 // ---------------------------------------------------------------------------
 
-test("START GAME on every level reads its region's run between L2 and L2_INIT and arms it", () => {
+test("START GAME on every level reads its own run between L2 and L2_INIT and arms it", () => {
   const l2 = sectorsOf(overlayRun("fighter-capital-l2"));
   const content = sectorsOf(overlayRun("content-module"));
   for (let level = 1; level <= 12; level += 1) {
@@ -200,25 +219,25 @@ test("START GAME on every level reads its region's run between L2 and L2_INIT an
     assert.equal(run.end, "start_gameplay", `level ${level}`);
     assert.equal(run.memory[LEVEL_BUFFER + 3], level, `level ${level}'s image`);
     const read = run.drive.readSectors;
-    const own = sectorsOf(runs[region - 1]);
+    const own = sectorsOf(runOf(level));
     const at = read.indexOf(own[0]);
     assert.ok(at > 0, `level ${level} read no region run`);
     assert.deepEqual(read.slice(at - l2.length, at), l2, `level ${level}: L2 just before`);
-    assert.deepEqual(read.slice(at, at + own.length), own, `level ${level}: region ${region}'s run whole`);
+    assert.deepEqual(read.slice(at, at + own.length), own, `level ${level}: its own run whole`);
     assert.deepEqual(read.slice(at + own.length, at + own.length + content.length), content,
       `level ${level}: the content module just after`);
-    for (const other of runs.filter((entry) => entry.region !== region)) {
-      assert.ok(!read.includes(other.startSector), `level ${level} read region ${other.region}'s run`);
+    for (const other of runs.filter((entry) => entry.level !== level)) {
+      assert.ok(!read.includes(other.startSector), `level ${level} read level ${other.level}'s run`);
     }
     assert.equal(run.memory[l2Valid()], 1, `level ${level}: L2 valid`);
-    if (region === 1) {
-      // VS65-167 (P3): region 1's run ships the Lockbolt (VS65-169: as data
+    if (KIT_LEVELS.includes(level)) {
+      // VS65-167 (P3): levels 1-3's runs ship the Lockbolt (VS65-169: as data
       // for the phase kit), so the loader asks it to INSTALL once L2 is valid -
       // and only then does it execute. The install rewrites its own two
       // operands; nothing else in the window moves.
-      const differing = [...windowOf(run.memory)].map((byte, i) => (byte === armedImage(region)[i] ? -1 : i))
+      const differing = [...windowOf(run.memory)].map((byte, i) => (byte === armedImage(level)[i] ? -1 : i))
         .filter((i) => i >= 0);
-      const runLabels = readLabels("region-run-1.lbl");
+      const runLabels = readLabels(`region-run-l${level}.lbl`);
       assert.ok(differing.length <= 4 && differing.every((i) => WINDOW + i > runLabels.get("region_run_dispatch") &&
         WINDOW + i < runLabels.get("region_kit_asm")), `level ${level}: only INSTALL's operands`);
       assert.ok(run.windowFetches > 0, `level ${level}: INSTALL ran`);
@@ -226,20 +245,21 @@ test("START GAME on every level reads its region's run between L2 and L2_INIT an
       assert.equal(run.memory[label("main", "region_hook_count")], 9, `level ${level}: the hooks installed`);
       assert.equal(siteState(run.memory), "hooked", `level ${level}: every site hooked`);
     } else {
-      assert.deepEqual([...windowOf(run.memory)], [...armedImage(region)], `level ${level}: the window`);
+      assert.deepEqual([...windowOf(run.memory)], [...armedImage(level)], `level ${level}: the window`);
       assert.equal(run.windowFetches, 0, `level ${level}: code ran in the window during START GAME`);
       // VS65-166: an empty run installs nothing - every hook site stock.
       assert.equal(run.memory[label("main", "region_hook_count")], 0, `level ${level}: a hook installed`);
       assert.equal(siteState(run.memory), "stock", `level ${level}: a hook site moved`);
     }
-    assert.deepEqual(ask(run.memory), { carry: false, a: region }, `level ${level}: the armed run answers`);
-    // An unknown function (1, INSTALL, is region 1's since VS65-167).
+    assert.deepEqual(ask(run.memory), { carry: false, a: level }, `level ${level}: the armed run answers its level`);
+    // An unknown function (1, INSTALL, is the kit runs' since VS65-167).
     assert.equal(ask(run.memory, 7).carry, true, `level ${level}: an unknown function`);
   }
 });
 
-// VS65-166 (overlays v2 P2): a run that declares hooks - the test-only probe,
-// served under region 1's sectors with the loader told its fold - is asked to
+// VS65-166 (overlays v2 P2): a run that declares hooks - the test-only probe
+// (level 1's header), served under level 1's sectors with the loader told its
+// fold - is asked to
 // INSTALL by the loader once L2 is valid, and only then executes; the boss
 // entry, GAME OVER and the next START GAME (after a level end, which does not
 // restore) put every patched byte back. The shipped runs declare none
@@ -267,24 +287,25 @@ test("a run with hooks is installed by the loader after L2_INIT; every disarm pa
   const probe = readBuild("region-run-probe.bin");
   assert.equal(probe[6], 1, "the probe declares hooks");
   const probeFold = guardFold(probe);
+  assert.equal(probe[3], 1, "the probe is level 1's");
   const served = (number) => {
-    const offset = number - runs[0].startSector;
+    const offset = number - runOf(1).startSector;
     return offset >= 0 && offset < 11
       ? Buffer.from(probe.subarray(offset * SECTOR_BYTES, (offset + 1) * SECTOR_BYTES))
       : Buffer.from(atrSector(number));
   };
-  const foldOperand = loaderLabels(1).get("region_run_fold");
+  const loader = loaderLabels(1);
   let early = 0;
   const watch = (pc, cpu) => {
     if (pc === LOADER) {
-      cpu.memory[foldOperand] = probeFold.lo;
-      cpu.memory[foldOperand + 2] = probeFold.hi;
+      cpu.memory[loader.get("region_fold_lo")] = probeFold.lo;   // row 0: level 1
+      cpu.memory[loader.get("region_fold_hi")] = probeFold.hi;
     }
     if (pc >= WINDOW && pc < WINDOW_END && cpu.memory[l2Valid()] !== 1) early += 1;
   };
   const count = () => label("main", "region_hook_count");
   const installed = () => {
-    const run = startLevel(2, { sectorOf: served, watch });
+    const run = startLevel(1, { sectorOf: served, watch });
     assert.equal(run.end, "start_gameplay");
     assert.equal(early, 0, "the run executed before L2 was valid");
     assert.ok(run.windowFetches > 0, "INSTALL ran");
@@ -337,11 +358,33 @@ test("a run with hooks is installed by the loader after L2_INIT; every disarm pa
   }
 });
 
-test("the region run costs START GAME eleven sectors and nothing else", () => {
+test("the level's run costs START GAME eleven sectors and nothing else, on every level", () => {
   // MEASURED here in harness frames; the emulator figure is in the report.
-  const run = startLevel(2);
-  const before = run.drive.readSectors.filter((sector) => sector < 752 || sector > 795).length;
-  assert.equal(run.drive.readSectors.length - before, 11);
+  for (const level of [2, 5, 12]) {
+    const run = startLevel(level);
+    const own = run.drive.readSectors.filter((sector) => runSectors.has(sector));
+    assert.deepEqual(own, sectorsOf(runOf(level)), `level ${level}`);
+  }
+});
+
+test("a level id the art run does not name reads no run and plays as with the run absent", () => {
+  // A debug image's id outside its region's three (here 13 under region 4's
+  // loader): no read, nothing armed, L2_INIT as usual.
+  const first = startGame(coldMemory());
+  const memory = first.memory;
+  memory[campaign.get("_campaign_next")] = 12;
+  memory[LEVEL_BUFFER] = 0;
+  const run = startGame(memory, {
+    watch: (pc, cpu) => {
+      if (pc === LOADER) cpu.memory[LEVEL_BUFFER + 3] = 13;
+      if (pc === 0x1900) cpu.memory[LEVEL_BUFFER + 3] = 12;   // L2_INIT sees the real id
+    },
+  });
+  assert.equal(run.end, "start_gameplay");
+  assert.ok(!readsARun(run.drive), "a run was read");
+  assert.equal(memory[ARM], 0);
+  assert.equal(memory[l2Valid()], 1);
+  assert.equal(ask(memory).carry, true, "no region behaviour");
 });
 
 // ---------------------------------------------------------------------------
@@ -379,7 +422,7 @@ test("GAME OVER and EXIT disarm the run and bring the menu window back intact", 
     assert.equal(start.end, "start_gameplay");
     const memory = start.memory;
     memory[label("main", "game_state")] = 6;
-    assert.equal(ask(memory).a, 2, `${path}: armed in play`);
+    assert.equal(ask(memory).a, 4, `${path}: armed in play`);
     const run = path === "GAME OVER"
       ? callWithDrive(memory, label("main", "enter_game_over"))
       : callWithDrive(memory, label("main", "quit_gameplay_to_menu"),
@@ -403,14 +446,14 @@ test("the attract demo installs L2 over the menu window; the veneer stays shut",
   assert.equal(run.end, "returned");
   assert.equal(memory[l2Valid()], 1, "the demo's checked L2 install");
   assert.deepEqual([...windowOf(memory)], [...readBuild("menu-overlay.bin").subarray(0, WINDOW_END-WINDOW)], "the demo read a region run");
-  assert.ok(!run.drive.readSectors.some((sector) => sector >= 752 && sector <= 795));
+  assert.ok(!readsARun(run.drive));
   assert.equal(ask(memory).carry, true, "the veneer opens over the menu data");
 });
 
 test("the level's end disarms the run with L2 before the summary", () => {
   const start = startLevel(2);
   const memory = start.memory;
-  assert.equal(ask(memory).a, 1);
+  assert.equal(ask(memory).a, 2);
   const drive = new Drive({ trig: fireLate });
   const cpu = cpuOver(drive, memory);
   cpu.sp = 0xf0;
@@ -425,7 +468,8 @@ test("the level's end disarms the run with L2 before the summary", () => {
 // ---------------------------------------------------------------------------
 
 test("a damaged region run takes the failure screen (WRONG DISK) with L2 invalid; FIRE returns to an intact menu", () => {
-  for (const [sector, offset] of [[runs[0].startSector, 2], [runs[0].startSector + 6, 77], [runs[0].startSector + 10, 125]]) {
+  const own = runOf(3).startSector;
+  for (const [sector, offset] of [[own, 2], [own + 6, 77], [own + 10, 125], [own, 3]]) {
     const first = startGame(coldMemory());
     const memory = first.memory;
     memory[campaign.get("_campaign_next")] = 3;
@@ -448,30 +492,37 @@ test("a damaged region run takes the failure screen (WRONG DISK) with L2 invalid
   }
 });
 
-test("another region's run under this region's sectors is refused by the fold, and by the marker", () => {
-  const swapped = (number) => {
-    const offset = number - runs[0].startSector;
-    return offset >= 0 && offset < 11 ? Buffer.from(atrSector(runs[1].startSector + offset)) : Buffer.from(atrSector(number));
-  };
-  const byFold = startLevel(1, { sectorOf: swapped });
-  assert.equal(byFold.end, "failure");
-  assert.equal(byFold.cpu.a, SR_BAD_IMAGE);
-  // The marker: the loader told to expect region 2's fold still rejects it.
-  const fold = runs[1].fold;
-  const foldOperand = loaderLabels(1).get("region_run_fold"); // lda #<FOLD / ldy #>FOLD
-  const byMarker = startLevel(1, {
-    sectorOf: swapped,
-    watch: (pc, cpu) => {
-      if (pc !== LOADER) return;
-      assert.deepEqual([cpu.memory[foldOperand - 1], cpu.memory[foldOperand + 1]], [0xa9, 0xa0]);
-      cpu.memory[foldOperand] = fold.lo;
-      cpu.memory[foldOperand + 2] = fold.hi;
-    },
-  });
-  assert.equal(byMarker.end, "failure", "a run naming another region was armed");
-  assert.equal(byMarker.cpu.a, SR_BAD_IMAGE);
-  assert.notEqual(byMarker.memory[ARM], ARMED);
-  assert.equal(byMarker.memory[l2Valid()], 0);
+test("another level's run under this level's sectors is refused by the fold, and by the marker", () => {
+  // Level 2's run (the same kit and type as level 1's, another binding) and
+  // level 4's (an empty run) under level 1's sectors.
+  for (const other of [2, 4]) {
+    const swapped = (number) => {
+      const offset = number - runOf(1).startSector;
+      return offset >= 0 && offset < 11 ? Buffer.from(atrSector(runOf(other).startSector + offset))
+        : Buffer.from(atrSector(number));
+    };
+    const byFold = startLevel(1, { sectorOf: swapped });
+    assert.equal(byFold.end, "failure", `level ${other}'s run by the fold`);
+    assert.equal(byFold.cpu.a, SR_BAD_IMAGE);
+    // The marker: the loader told to expect the other run's fold still rejects
+    // it - its header names another level.
+    const fold = runOf(other).fold;
+    const loader = loaderLabels(1);
+    const byMarker = startLevel(1, {
+      sectorOf: swapped,
+      watch: (pc, cpu) => {
+        if (pc !== LOADER) return;
+        assert.deepEqual([cpu.memory[loader.get("region_fold_lo")], cpu.memory[loader.get("region_fold_hi")]],
+          [runOf(1).fold.lo, runOf(1).fold.hi], "row 0 holds level 1's fold");
+        cpu.memory[loader.get("region_fold_lo")] = fold.lo;
+        cpu.memory[loader.get("region_fold_hi")] = fold.hi;
+      },
+    });
+    assert.equal(byMarker.end, "failure", `a run naming level ${other} was armed`);
+    assert.equal(byMarker.cpu.a, SR_BAD_IMAGE);
+    assert.notEqual(byMarker.memory[ARM], ARMED);
+    assert.equal(byMarker.memory[l2Valid()], 0);
+  }
 });
 
 test("an absent run plays as before: no read, nothing armed, L2 valid; a stale armed run is disarmed", () => {
@@ -483,7 +534,7 @@ test("an absent run plays as before: no read, nothing armed, L2 valid; a stale a
   const length = loaderLabels(2).get("region_run_length");
   const run = startGame(memory, { watch: (pc, cpu) => { if (pc === LOADER) cpu.memory[length] = 0; } });
   assert.equal(run.end, "start_gameplay");
-  assert.ok(!run.drive.readSectors.some((sector) => sector >= 752 && sector <= 795), "an absent run was read");
+  assert.ok(!readsARun(run.drive), "an absent run was read");
   assert.equal(memory[ARM], 0, "the stale run stayed armed");
   assert.equal(memory[l2Valid()], 1);
   assert.equal(ask(memory).carry, true, "no region behaviour");

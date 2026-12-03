@@ -152,6 +152,7 @@ Each point adds 99 to the bonus.
 | Bomber | Heavy | Catamaran silhouette; sweeps its lane, stops, aims, looses torpedoes; 4/4/5 hits on ROOKIE/PILOT/ACE | 50 |
 | Wingman | Light | Flies in formation | 5 |
 | Interceptor | Light | Dives to a firing position above you, follows your column, fires its laser straight down when it is over you, backs off if you close in. In some waves it then climbs to the top of the screen, holds there and dives back for another pass (in level 1, twice) before it climbs away. Takes three hits | 15 |
+| Lockbolt | Light | Levels 1–3: brakes onto a lane, blinks a thin white needle down it, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while the needle blinks, or shoot first. Takes three hits | 20 |
 | Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
@@ -342,6 +343,7 @@ Remember which side you are on. And remember that the shell does not care.
 | Wingman | 5 |
 | Raider | 10 |
 | Interceptor | 15 |
+| Lockbolt | 20 |
 | Debris | 25 |
 | Bomber | 50 |
 | Boss module | 20-99 |

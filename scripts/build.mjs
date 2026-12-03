@@ -6186,7 +6186,9 @@ ${proc}`);
       baseSector: behaviourRunBaseSector,
       header: { magic: "RG", format: 1, armAddress: behaviourRunAddress + 4, armedValue: 0xa5 },
       dispatchAddress: behaviourRunAddress + behaviourRunBytes - 3,
-      contentBytesPerRegion: behaviourRunBytes - behaviourRuns[0].payloadBytes - behaviourRuns[0].tailBytes,
+      // VS65-167: free content room differs per region once a run ships
+      // content (region 1's Lockbolt); this is the emptiest run's.
+      contentBytesPerRegion: Math.max(...behaviourRuns.map((run) => behaviourRunBytes - run.payloadBytes - run.tailBytes)),
       veneer: { address: directorLabels.get("region_run_call") ?? null,
         bytes: directorLabels.get("__REGION_VENEER_SIZE__") ?? null,
         record: "the merged low-C/GLUE cold record (DIRECTOR_C_LOW_RAM's last segment)" },
@@ -6194,6 +6196,7 @@ ${proc}`);
       lookTable: { address: behaviourRunAddress + 8, bytesPerLook: 16, maxLooks: 15 },
       runs: behaviourRuns.map(({ region, startSector, sectors, data, fold, payloadBytes, tailBytes, file, content }) => ({
         region, startSector, sectors, bytes: data.length, payloadBytes, tailBytes,
+        freeBytes: behaviourRunBytes - payloadBytes - tailBytes,
         fold: { lo: fold.lo, hi: fold.hi }, file, sha256: sha256(data), content })),
     },
     // VS65-166 (overlays v2 P2): the shared resident core for region enemies.

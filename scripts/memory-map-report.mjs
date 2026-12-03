@@ -555,7 +555,7 @@ function collectRows(build) {
   if (m.regionRuns) {
     const r = m.regionRuns;
     const hex4 = (value) => `$${value.toString(16).toUpperCase().padStart(4, "0")}`;
-    add(r.window.address, r.window.endExclusive - 1, "slot", `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector}) and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; ${r.contentBytesPerRegion} B per region free for content`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
+    add(r.window.address, r.window.endExclusive - 1, "slot", `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector}) and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; free for content per region: ${r.runs.map((run) => `${run.region}: ${run.freeBytes ?? r.contentBytesPerRegion} B`).join(", ")}`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
     add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
   }
   // VS65-166 (overlays v2 P2): the shared resident core for region enemies,

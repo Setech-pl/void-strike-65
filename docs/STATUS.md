@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-166 overlays v2 P2: the shared resident core for region enemies, on v0.5.1)
+Last update: 2026-12-03 (VS65-167 overlays v2 P3: Lockbolt, the first region enemy, L1-L3, on the VS65-166 P2 core)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,34 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Overlays v2 P3: Lockbolt, region 1's first region enemy (VS65-167) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-167-lockbolt-p3` on the VS65-166 P2 candidate (`9afa51c`).
+Owner decision of 2026-12-03 14:39: Lockbolt as recommended. As built:
+[overlays v2 §13](plans/overlays-v2.md#13-p3-as-built-vs65-167--lockbolt-region-1s-first-region-enemy);
+player-facing: [enemies](enemies.md#lockbolt).
+- **Region 1's run only** (L1-L3): C behaviour (`src/c/region-lockbolt.c`,
+  compiled into the run, no software stack), ASM telegraph write, asset
+  `assets/regions/region-1.json`. Runs 2-4 stay empty. Run 1 uses 862 of
+  1,405 B (543 free). Nothing resident; boot 97 + 110 = 207 sectors.
+- **One replaced swarm wave per level**, bound at build time, level images
+  unchanged: L1 sector 4 (the crossing Wingmen, after the capital), L2
+  sector 2 (the hunter Interceptors of the first swarm), L3 sector 4 (the
+  needle Interceptors, after the capital). Two Lockbolts a wave, left then
+  right flank, one live at a time. With the run absent the stock wave flies.
+- Brakes onto an authored lane, a thin white needle in the bolt's column
+  blinks for 48 / 40 / 32 frames (steady for the last 8), one LASER bolt,
+  recoil, climbs out. HP 3, 20 points, Light contact and shot damage.
+- **Gates**: 36/36 campaign-win routes reach their summaries, 0 misses;
+  L4-L12 frame- and peak-identical to v0.5.1; L1-L3 frames change (listed in
+  the task report); worst 32,253 (L3 PILOT; v0.5.1 32,241); worst frame with
+  a Lockbolt live 29,617. Spread 31,549, capital-960 31,873. Boss curve L1-L3
+  re-measured, identical to `docs/boss-curve.json`. Cold boot 1,372 / 1,363,
+  START GAME to gameplay 1,838 / 1,829 (= v0.5.1).
+**NEXT TASK:** owner smoke of the Lockbolt on L1-L3 (plain and god ATRs in
+the task report); then the next region-1 candidate or regions 2-4, by owner
+decision.
 
 ### Overlays v2 P2: shared resident core for region enemies (VS65-166) — OWNER-SMOKE CANDIDATE
 

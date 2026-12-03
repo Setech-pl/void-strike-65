@@ -156,6 +156,7 @@ Każdy punkt dodaje 99 do premii.
 | Bomber | Ciężki | Sylwetka katamaranu; przeczesuje swój pas, zatrzymuje się, celuje, wypuszcza torpedy; 4/4/5 trafień na ROOKIE/PILOT/ACE | 50 |
 | Wingman | Lekki | Lata w formacji | 5 |
 | Interceptor | Lekki | Nurkuje na pozycję strzelecką nad tobą, trzyma się twojej kolumny, strzela laserem prosto w dół, gdy jest nad tobą, cofa się, gdy podlecisz. W niektórych falach wznosi się potem pod górną krawędź ekranu, zawisa tam i nurkuje z powrotem na kolejne przejście (na poziomie 1 dwa razy), zanim odleci w górę. Wytrzymuje dwa trafienia, ginie od trzeciego | 15 |
+| Lockbolt | Lekki | Poziomy 1–3: hamuje nad torem, miga wzdłuż niego cienką białą igłą, strzela tam raz laserem i odlatuje; dwa na falę, po jednym. Zejdź z jego kolumny, gdy igła miga, albo strzel pierwszy. Wytrzymuje dwa trafienia, ginie od trzeciego | 20 |
 | Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 1000 / 2000 / 3000 za pokonanie (poziomy 1-4 / 5-8 / 9-12) |
 
 Raider śledzi Twoją kolumnę w każdej klatce, choć w pionie porusza się co
@@ -349,6 +350,7 @@ pocisku.
 | Wingman | 5 |
 | Raider | 10 |
 | Interceptor | 15 |
+| Lockbolt | 20 |
 | Szczątki | 25 |
 | Bomber | 50 |
 | Moduł bossa | 20-99 |

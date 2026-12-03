@@ -294,3 +294,16 @@ at a time on the natural routes and the controlled cells:
   difficulties at once — the reason the best-paced variant cannot ship.
 
 Owner smoke is pending.
+
+## VS65-167 Lockbolt (region 1, L1-L3) - for M8 hardware tuning
+
+First values, set to read well, not tuned (assets/regions/region-1.json):
+HP 3 (the Interceptor's), 20 points, warning 48 / 40 / 32 frames on
+ROOKIE / PILOT / ACE, hold row 64 (the ship's top), recoil 12 frames, two
+members a wave 160 frames apart, lanes L1 100/144, L2 92/152, L3 108/140.
+Observed on the natural routes: the sweep bot often kills the first
+Lockbolt during its warning (three basic hits land while it holds). Open
+questions for hardware: whether the warning is long enough on ACE to step
+out of the lane and back, whether the lanes should follow the player's
+column at the brake instead of being authored, whether 20 points is right
+for a target this exposed.

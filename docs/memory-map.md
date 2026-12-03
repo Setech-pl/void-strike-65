@@ -233,10 +233,10 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$0500-$0BFF` | 1,792 B | segment | `LEVEL_SUMMARY` — level-summary module (read at the first START GAME) | `session` | build/level-summary.map |
 | `$0500-$06FF` | 512 B | segment | `BOOT_SPLASH` — boot splash blob (ADR-003 hold, cassette sound, fade, loader_dli) | `splash` | build/void-strike-65.map |
 | `$0C00-$1FFF` | 5,120 B | slot | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation | `overlay` | manifest `boss.claim`, tests/boss-claim.test.mjs |
-| `$0C00-$117F` | 1,408 B | slot | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; 1387 B per region free for content | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
+| `$0C00-$117F` | 1,408 B | slot | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per region: 1: 543 B, 2: 1387 B, 3: 1387 B, 4: 1387 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
 | `$0C00-$1117` | 1,304 B | segment | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry | `menu` | build/void-strike-65.map |
 | `$0C00-$0FFF` | 1,024 B | slot | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) | `overlay` | manifest `boss.charset` |
-| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-1.map |
+| `$0C00-$0F5D` | 862 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-1.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-2.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-3.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows | `level` | build/region-run-4.map |
@@ -578,10 +578,10 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | Range | Phases | Occupant |
 | --- | --- | --- |
 | `$0C00-$1FFF` | `overlay` | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation |
-| `$0C00-$117F` | `level` | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; 1387 B per region free for content |
+| `$0C00-$117F` | `level` | per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (11 sectors, from sector 752) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per region: 1: 543 B, 2: 1387 B, 3: 1387 B, 4: 1387 B |
 | `$0C00-$1117` | `menu` | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry |
 | `$0C00-$0FFF` | `overlay` | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) |
-| `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
+| `$0C00-$0F5D` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
 | `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
 | `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
 | `$0C00-$0C11` | `level` | `REGION_RUN` — per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows |
@@ -1109,6 +1109,14 @@ By topic: level summary 96%, unclassified 4%.
 
 By topic: Light enemies 93%, capital ship 4%, unclassified 2%.
 
+#### `REGION_RUN` `$0C00-$0F5D`, 862 B (build/region-run-1.map)
+
+| Item | Address | Size | Share | Topic |
+| --- | --- | ---: | ---: | --- |
+| (unlabelled head of region-run-1.o) | `$0C00` | 862 B | 100.0% | unclassified |
+
+By topic: unclassified 100%.
+
 #### `SECTOR_READER` `$A000-$A5F7`, 1,528 B (build/sector-reader.map)
 
 | Item | Address | Size | Share | Topic |
@@ -1479,6 +1487,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `L2` | 1,536 B | placement name | — | unclassified (100%) | not judged |
 | `LEVEL_SUMMARY` | 1,792 B | level summary | 96% | level summary (96%) | fits |
 | `LIGHT_KERNEL` | 822 B | Light enemies | 93% | Light enemies (93%) | fits |
+| `REGION_RUN` | 862 B | placement name | — | unclassified (100%) | not judged |
 | `SECTOR_READER` | 1,528 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `MENU_CODE` | 1,490 B | placement name | — | frontend and HUD (60%) | not judged |

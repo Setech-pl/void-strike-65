@@ -30,6 +30,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Bomber](#bomber) | Ciężki | 4 | 50 | pociski | pierwszy sektor, po przelocie korytarzem |
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
+| [Lockbolt](#lockbolt) | Lekki | 3 | 20 | strzał laserowy | rój po przelocie korytarzem (poziomy 1–3) |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -157,6 +158,38 @@ taranuje Cię: zawisa nad Tobą i strzela w dół.
 - **Gdzie:** trzy w roju po przelocie korytarzem, ustawiające się jeden nad
   drugim co dwa rzędy. Jeden leci z następną parą Raiderów. Podczas walki z
   bossem są [eskortą bossa](#eskorta-bossa).
+- **Co daje:** nic.
+
+### Lockbolt <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Strzelec torów Łamacza Blokady (Blockade Breaker), pierwszy przeciwnik
+własnego regionu (poziomy 1–3): rozdzielone stalowe skrzydła, czerwony
+kadłub z białym rdzeniem i biała lufa skierowana w dół. Nie goni Cię.
+Wybiera tor, ostrzega i strzela wzdłuż niego raz.
+
+- **Trafień do zniszczenia:** 3. Gdy przeżyje trafienie, błyska.
+- **Punkty:** 20.
+- **Broń:** jeden cienki strzał laserowy, prosto w dół jego toru - ten sam,
+  co u Interceptora, jedna dziesiąta kadłuba.
+- **Ruch:**
+  - Wlatuje z góry po jednej stronie, zsuwając się w bok na swój tor, i
+    mocno hamuje tuż przed zatrzymaniem: trzy linie na klatkę, potem jedna.
+  - Na torze stoi w miejscu. Jego lufa zamienia się w cienką białą igłę,
+    która miga przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
+    PILOT / ACE; przez ostatnie 8 klatek igła świeci stale. Igła wskazuje
+    dokładnie kolumnę, którą poleci strzał.
+  - Potem strzela, stoi jeszcze chwilę i odlatuje ukośnie w górę, z powrotem
+    na swoją stronę.
+  - Przylatują parami, jeden z lewej i jeden z prawej, nigdy dwa naraz.
+- **Jak go pokonać:** zejdź z jego kolumny, gdy igła miga, i wróć, gdy
+  strzał przeleci - albo zostań pod nim i strzel pierwszy: zwykłe działko
+  zdąży trafić trzy razy w trakcie ostrzeżenia.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** raz na poziom na poziomach 1–3, w roju: na poziomie 1 po
+  przelocie korytarzem (zamiast krzyżujących się Wingmanów), na poziomie 2 w
+  pierwszym roju (zamiast Interceptorów-łowców), na poziomie 3 po przelocie
+  korytarzem (zamiast Interceptorów-igieł).
 - **Co daje:** nic.
 
 ---

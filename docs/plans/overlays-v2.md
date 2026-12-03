@@ -732,3 +732,101 @@ region shot as it drops a stock one.
 7. The quick routes and the region's own levels (L2, L3) must be measured with
    the hooks installed: the stock-path costs above apply to every Light of an
    installed level.
+
+## 13. P3 as built (VS65-167) — Lockbolt, region 1's first region enemy
+
+Owner decision of 2026-12-03 14:39: Lockbolt as recommended in
+[region enemies v1](region-enemies-v1.md#lockbolt--lane-ambush) - it brakes
+and fires one laser into one committed, telegraphed lane; at most one live; it
+replaces one stock space wave; the basic weapon can beat it. Built on the P2
+hooks (§12) in **region 1's run only** (levels 1-3); runs 2-4 stay empty. An
+**OWNER-SMOKE CANDIDATE**. MEASURED on the normal build unless marked.
+
+### 13.1 Sources and build path
+
+| Part | File | Bytes in the run |
+| --- | --- | ---: |
+| Authored content: look, telegraph rows, tuning, bindings | `assets/regions/region-1.json` → `scripts/region-content.mjs` | look 16 |
+| Behaviour (claim, flight, telegraph decision, fire, retirement) | `src/c/region-lockbolt.c`, cc65 `-Oirs` | 623 (code 596, tables 15, state 12) |
+| ASM half: C aliases, the telegraph's glyph write | `src/hybrid/region-lockbolt.s` | 58 |
+| P2 hook dispatch, `FN_LOOK`, `FN_INSTALL`, site tables (every hooked run) | `src/hybrid/region-run.s` | 157 |
+| Header + dispatcher's identity path | `src/hybrid/region-run.s` | 8 |
+| **Run payload** | `build/region-run-1.bin` | **862** of 1,405 (543 B free; an empty run uses 18) |
+
+The **run-side C path** (§12.6 item 5): the build compiles the C with the
+header the asset generates, refuses any cc65 software-stack or zero-page
+helper (as for every resident C module), drops the `.importzp` lines and the
+`.import` lines the ASM half answers by alias (`_light_x = LIGHT_X`, ...;
+names from the generated `build/region-run-imports.inc`, three added: 
+`LIGHT_CODE`, `M3_ARMED_PATH`, `REGION_DIFFICULTY`) and includes the output in
+the run. An import nobody aliases fails the build.
+
+**Bindings** name a wave as the build compiles the level (sector and wave
+1-based; the campaign may add sectors to a level file, so level 2's first
+authored swarm is compiled sector 2) and must match the archetype and path
+they replace, a free Light wave of a space sector with at least the member
+count. Resolved to the Director's level-wide wave index at build time; a
+debug build whose level is another source drops a binding that no longer
+fits. **The level images are unchanged**: with the run absent or disarmed the
+wave flies as authored.
+
+| Level | Wave (compiled) | Index | Replaces | Lanes (left, right) |
+| --- | --- | ---: | --- | --- |
+| 1 | sector 4 wave 3 | 5 | 4 Wingmen, cross-weave (row 96), post-capital swarm | 100, 144 |
+| 2 | sector 2 wave 2 | 1 | 4 hunter Interceptors, swoop-return, opening swarm | 92, 152 |
+| 3 | sector 4 wave 2 | 8 | 4 needle Interceptors, scatter-dive, post-capital swarm | 108, 140 |
+
+### 13.2 Behaviour
+
+- **Claim** (`FN_WAVE_ARM`): region record 0, look `$C0`, **2 members**,
+  spacing 160 frames, and the armed M3 path dropped (`m3_armed_path` =
+  `$FF`). Two ABI additions to §12.3: the claim may write the member count
+  (`REGION_WAVE_REMAINING` = `$80FC`, `STATE_WAVE_REMAINING`, which the
+  Director loads into the stepper only after the hook - the build checks
+  `director.c` still defines it there) and drop the armed path, which makes a
+  pathed WaveDef claimable (§12.6 item 4 asked for pathless waves; L2 and L3
+  have none). A Light wave excludes every other Light wave and every Heavy
+  formation (the wave lock), so a Lockbolt flies with debris, capsules and
+  leftover shots only.
+- **Flight** (C, per slot: `light_burst_left` = phase, `light_fire_timer` =
+  timer, `light_loops` = flank): enter 32 HPOS outside its lane on its flank,
+  3 lines a frame then 1 from row 40 (the brake), one cell toward the lane
+  every 4th frame; hold at row 64 (a whole ring row: drawn from the pair, never
+  the shifted quad); **warn** 48 / 40 / 32 frames (ROOKIE / PILOT / ACE);
+  **fire** one LASER (weapon class 2) with the frame's token (no token within
+  16 frames: no shot); recoil 12; exit 2 lines a frame up, one cell toward its
+  flank every other frame, retired at the top. Longest life 135 frames <
+  spacing 160: one live at a time (test-enforced over a whole wave).
+- **Telegraph**: glyph rows 5-7 of its pair switch between the look's barrel
+  and a **one-pixel white needle in the bolt's column**, 4 frames each, then
+  armed for the last 8 frames; back on the fire frame. The bolt is the stock
+  LASER (steel trail, white head) and travels; the needle never leaves the
+  ship (the boss-laser lesson, VS65-160: the warning thin and unlike the shot).
+  Two drafts were rejected on Atari800 frames: a red tip under the barrel
+  (read as the body one pixel longer) and a 2-pixel white needle (wider than
+  the bolt).
+- **Class rules reused**: Light contact damage (3 / 5 / 7 tenths), the
+  Interceptor's LASER bolt (one tenth), HP 3 (the Interceptor's), the
+  survived-hit flash, the stock kill/breakup; 20 points through P2's per-slot
+  score.
+
+### 13.3 Cycles (MEASURED)
+
+- **Lockbolt tick**, `_asm_m3_tick` entry to RTS on the harness (P2's 98-cycle
+  dispatch included): enter 415, warn 508 (a telegraph toggle frame), fire
+  573, exit 410; a stock path tick is 333-437. The telegraph write is 6 glyph
+  bytes, only on a change.
+- **Natural routes**: the worst frame with a Lockbolt live is **29,617**
+  cycles (L3 ACE) over 18 Lockbolts in the nine L1-L3 routes, 0 misses; each
+  route's own worst frame lies elsewhere (L3 PILOT 32,253, v0.5.1 32,241).
+- Installed-hook costs (§12.2) now apply on L1-L3: +13 per free stock Light
+  tick, +60 per unclaimed Light wave arm, +8 per stock Light kill.
+
+### 13.4 What changed outside the run
+
+Nothing resident: the boot is 97 + 110 = 207 sectors, the initial block's
+content unchanged; the boot bytes that differ are the guard sums of region
+1's art run and run (the loader in the art tail names the run's fold).
+Harness only: the trace observer counts a region kill at
+`region_add_score` + 3 (`DFSUMMARY_SCORE_REGION`; the region branch skips
+`light_add_score`), pinned in `tests/region-lockbolt.test.mjs`.

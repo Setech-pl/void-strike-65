@@ -12,6 +12,17 @@ Rust-and-steel V shapes and split noses, alongside the existing plated/forked vi
 
 <img src="region-enemies-v1/breaker-lockbolt.png" width="96" height="48" alt="Lockbolt, split steel wings and a bright forward barrel">
 
+> **Built in VS65-167 (owner decision 2026-12-03 14:39), OWNER-SMOKE
+> CANDIDATE.** As built: [overlays v2 §13](overlays-v2.md#13-p3-as-built-vs65-167--lockbolt-region-1s-first-region-enemy).
+> Where the build departs from the sketch below, MEASURED: one bound wave on
+> each of L1, L2 and L3 (not L2 first), two members a wave from alternating
+> flanks onto authored lanes; the warning is a thin white needle in the
+> bolt's column on the ship (blink, then steady) rather than a lane cue;
+> the exit climbs back toward its flank. The run uses 862 B (16 look, 58 ASM,
+> 623 C, 157 P2 hook code, 8 header) - the C is about 3x the code estimate
+> below; the tick is 410-573 cycles with dispatch, inside the steady/event
+> envelope. Peak with a Lockbolt live on the natural routes 29,617.
+
 Crosses into an authored lane, brakes visibly, fires one straight LASER bolt down that lane and exits on a shallow diagonal, alternating lanes between appearances like Breaker's cannons. Leave the selected column during the hold and return fire once the bolt passes, or use Spread Shot to catch it during the crossing. Its aim is committed to a lane before firing, which creates a different dodge from Interceptor pursuit or a Raider pair's continuing bursts.
 
 - **Run, ESTIMATE 124–176 B code + 32–40 B data.** Three-phase C handler and bounded retirement. Data includes the 12 B archetype, 16 B glyph, 4–12 B for phase thresholds and wave bindings.

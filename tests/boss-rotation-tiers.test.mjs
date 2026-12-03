@@ -14,7 +14,7 @@ import {
   campaignBossModuleNames, campaignBossTier, compileLevel, defaultHullAsset, loadCampaign, loadLevelSource,
 } from "../scripts/level-compiler.mjs";
 import {
-  bossGateMemory, call, installLevelImage, label, manifest, nmi, placeBand, readBuild, root, runBossEntry, shootAt, visibleCells,
+  bossGateMemory, call, includeConstants, installLevelImage, label, manifest, nmi, placeBand, readBuild, root, runBossEntry, shootAt, visibleCells,
 } from "./boss-harness.mjs";
 
 const campaign = loadCampaign();
@@ -118,11 +118,14 @@ function checkedLaserInstall(memory, id, seedMaskedKind = false) {
   const shotState = lbl("laser_twin");
   const shotStateSize = lbl("boss_hostile_pos") - shotState + 1;
   const registersAndScratch = new Set([lbl("boss_record_x"), lbl("boss_column"), 0xd004, 0xd007, 0xd013, 0xd014]);
+  // RE-POINTED VS65-160: the install's reset loop also blanks the near star's
+  // glyph (code 1) in the region charset - 8 bytes, the divider row's frozen dot.
+  const nearStarGlyph = includeConstants("boss-layout.inc").get("BOSS_CHARSET") + 8;
   const inRange = (address, start, size) => address >= start && address < start + size;
   const allowed = (address) => inRange(address, 0x100, 0x100) ||
     inRange(address, missilePage, 0x100) ||
     inRange(address, slotD, slotDSize) || inRange(address, shotState, shotStateSize) ||
-    inRange(address, dst, 2) || registersAndScratch.has(address);
+    inRange(address, dst, 2) || inRange(address, nearStarGlyph, 8) || registersAndScratch.has(address);
   let entryStack = null;
   let calls = 0;
   let writes = 0;

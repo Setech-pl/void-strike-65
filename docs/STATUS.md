@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-01 (VS65-159 release v0.5.0: VS65-158 merged into `main`, tag `v0.5.0`)
+Last update: 2026-12-03 (VS65-160: v0.5.1 boss visual artifacts from the owner's hardware smoke, OWNER-SMOKE CANDIDATE)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,33 @@ the values below.
 ---
 
 ## Checkpoint
+
+### v0.5.1 boss visual artifacts (VS65-160) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-160-boss-visual-artifacts` on `v0.5.0` (`f3f6909`). The
+owner's hardware smoke of 2026-12-01; every artifact reproduced in the
+instrumented Atari800 first, the details in
+[boss-lasers §19](plans/boss-lasers.md#19-vs65-160-the-owners-hardware-smoke-of-v050-2026-12-01):
+- The warning is 1 colour clock, then 2 for its last two thirds; only the beam
+  is 4 clocks, violet `$46` from its first frame (the last third was the
+  beam's width in white / gold).
+- Missile slot 1 is M2: a lone laser no longer colours the VOID LANCE's
+  reticle (P1 / COLPM1); a cut-short warning gives its missile `$46` back.
+  Residual by hardware: two lasers at once (one of them on M1).
+- The divider row's near-star glyph is blank over the hull (a frozen star
+  point showed as a dot over the top beam).
+- Shot cells toggled by the b3 hit flash are restored (a grey 1-clock bar
+  stayed under the hull).
+- Not changed: the emitter's heat glyphs (E2) and the ship's green while a
+  lance is ready (journal §BI 3).
+
+No data change. Slot D 1,792/1,792 B, slot E 576/576 B (+1), boot
+97 + 110 = 207 sectors. 36/36 campaign-win routes frame- and
+peak-identical to v0.5.0, 0 misses, worst 32,241 (L3 PILOT); Spread 31,549,
+capital-960 31,876; L10 Citadel stress warn 8,067 / beam 7,310 <= 8,500
+(v0.5.0 8,071 / 7,306). Candidate ATRs, frame strips and the full-suite
+A/B/C are in the task report `~/Projects/cache/vs65/VS65-160.md`.
+**NEXT TASK:** owner smoke of the VS65-160 plain and god ATRs.
 
 ### Release v0.5.0 (VS65-159) — published pre-release
 

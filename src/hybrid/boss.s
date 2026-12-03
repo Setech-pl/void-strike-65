@@ -1970,6 +1970,8 @@ LASER_MAX_ON        = 2         ; S4b.1 (owner decision D3): lasers in a warning
 LASER_TONE_AUDF     = $18       ; + the warning's frames left: the pitch rises
 LASER_TONE_AUDC     = $A6       ; pure tone, volume 6
 LASER_ERASE_LINES   = 32        ; the column's erase, a frame (8 frames)
+BOSS_STAR_NEAR_POINT = 1        ; VS65-160: starfield.inc's STAR_NEAR_POINT (light-kernel.s asserts 1;
+                                ; tests/boss-visual-artifacts.test.mjs checks the build's value)
 
 .export laser_tier, laser_prepare, laser_frame, laser_publish, boss_laser_damage
 
@@ -2018,6 +2020,15 @@ laser_prepare:
     sta boss_laser_state,x
     sta boss_laser_edge,x
     sta boss_laser_hpos,x
+    ; VS65-160 (owner smoke 2026-12-01: a bright dot over the hull's top
+    ; beam): the install copies the starfield's codes into the region's
+    ; charset for the divider row, but the near star's point (code
+    ; STAR_NEAR_POINT) moves by rewriting its glyph in CHARSET only, so the
+    ; copy froze it on one line: a star crossing the divider stood still, in
+    ; the band's colours. Over the hull the divider shows no near star: its
+    ; 8 bytes, 2 x LASERS.
+    sta BOSS_CHARSET + BOSS_STAR_NEAR_POINT * 8,x
+    sta BOSS_CHARSET + BOSS_STAR_NEAR_POINT * 8 + LASERS,x
     dex
     bpl @reset
     ldx #(INTERCEPTOR_PROJECTILE_ACTIVE_LIMIT - 1)
@@ -2325,7 +2336,8 @@ laser_twin_off:
 laser_begin:
     lda #LASER_WARN
     sta boss_laser_state,x
-    sty laser_m
+    tya                                 ; VS65-160: Y on the stack (2 B for slot D)
+    pha
     ldy DIFFICULTY_SETTING
     lda LEVEL_PAYLOAD_BOSS_DEF + BOSS_DEF_LASER_WARNING,y
     sta boss_laser_timer,x
@@ -2333,7 +2345,8 @@ laser_begin:
     sbc #$01                            ; first frame, whatever its length
     and #(LASER_HEAT_FRAMES - 1)
     sta boss_laser_phase,x
-    ldy laser_m
+    pla
+    tay
     lda #$00
     sta boss_laser_fired,x
     sta boss_laser_ready,x
@@ -2432,6 +2445,7 @@ boss_shots_late:
     tya
     sta boss_shot_hi,x
     lda (dst_ptr),y
+    and #$7F                            ; VS65-160: a hit flash's toggled shot too
     sec
     sbc BOSS_T_SHOT_CODE
     cmp #BOSS_SHOT_CODES
@@ -2587,7 +2601,14 @@ b2_restore:
     lda #$00
     rts
 
-; X = a laser starting its warning: a free missile, M1 or M2, its pair bits. Keeps X.
+; X = a laser starting its warning: a free missile, the first slot first, its
+; pair bits. Keeps X; Y comes back as the slot + 1 (2 with none free), which
+; laser_admit's rotating loop counts with - unchanged since v0.5.0.
+; VS65-160 (owner smoke 2026-12-01, the ring changing colour with the laser):
+; slot 1 is M2, slot 2 M1 (b2_pair_*, B2_PUBLISH, laser_publish's colours).
+; The VOID LANCE's reticle and the torpedo's hull are P1, which shares COLPM1
+; with M1, so a lone laser takes M2 and the reticle keeps the beam's $46; M1
+; only while two lasers run at once.
 b2_take:
     ldy #$00
 :
@@ -2606,7 +2627,7 @@ b2_take:
     sta b2_three,x
     iny
     tya
-    sta b2_missile,x                    ; 1: M1, 2: M2
+    sta b2_missile,x                    ; 1: M2, 2: M1 (VS65-160)
     rts
 
 ; X = a laser going off: its missile off screen and free. Keeps X.
@@ -2622,9 +2643,9 @@ b2_free:
     rts
 
 b2_pair_one:
-    .byte $04, $10                      ; SIZEM: M1, M2 double
+    .byte $10, $04                      ; SIZEM: M2, M1 double (VS65-160: slot 1 is M2)
 b2_pair_three:
-    .byte $0C, $30                      ; SIZEM: M1, M2 quad
+    .byte $30, $0C                      ; SIZEM: M2, M1 quad
 
 
 ; Every frame, from UPDATE before the player's shots meet the band: the boss's
@@ -2746,23 +2767,24 @@ laser_warn:
     rts
 
 ; X = a running laser: its next frame's left edge (the DLI subtracts the band
-; position) and its SIZEM pair - the warning 1 / 2 clocks by 2-frame groups,
-; the beam 4. Keeps X.
+; position) and its SIZEM pair - the warning 1 / 2 clocks, the beam 4. Keeps X.
 laser_place:
     lda boss_laser_state,x
     cmp #LASER_BEAM
     beq @beam
     ; S4b.5 (owner decision F1): the warning line in its own missile's colour,
-    ; widening by thirds of the warning - 1, 2, then 4 colour clocks.
+    ; 1 colour clock for the warning's first third, then 2. VS65-160 (owner
+    ; smoke 2026-12-01: "the beam starts gold"): the last third was 4 clocks,
+    ; the beam's own width, so the warning's white/gold read as the beam;
+    ; only the beam is ever 4 clocks wide. The first third: frames left
+    ; t with t + floor(t / 2) >= the warning, i.e. 3t >= 2w as before; one
+    ; byte for any warning <= 170 frames.
     jsr laser_warn_colour
     lda boss_laser_timer,x
-    sta laser_t
-    asl
-    adc laser_t                         ; the frames left x 3 (C = 0: < 86)
+    lsr
+    clc
+    adc boss_laser_timer,x              ; t + floor(t / 2)
     ldy DIFFICULTY_SETTING
-    cmp LEVEL_PAYLOAD_BOSS_DEF + BOSS_DEF_LASER_WARNING,y
-    bcc @four                           ; the last third
-    sbc LEVEL_PAYLOAD_BOSS_DEF + BOSS_DEF_LASER_WARNING,y
     cmp LEVEL_PAYLOAD_BOSS_DEF + BOSS_DEF_LASER_WARNING,y
     bcs @thin                           ; the first third
     lda b2_one,x
@@ -2881,10 +2903,10 @@ laser_warn_colour:
     ; violet phase read as a live beam. White/gold = warning, violet = beam.
     lda boss_laser_timer,x
     and #$02
-    beq :+
+    beq @gold
     lda #$0E
-    bne laser_colour
-:
+    .byte $2C                           ; BIT abs: skips the gold (VS65-160: slot E's byte)
+@gold:
     lda #LASER_WARN_COLOUR
 ; A = a colour -> X's missile's, published by the band DLI. Keeps X.
 laser_colour:
@@ -2938,12 +2960,12 @@ laser_off:
 .ifdef BOSS_TWIN
     jsr laser_twin_off                  ; slot E: the other twin's turn next
 .endif
-    jsr b2_free
     lda boss_laser_state,x
     cmp #LASER_WARN
     bne :+
-    jsr laser_cool
+    jsr laser_cool                      ; VS65-160: before the missile is freed
 :
+    jsr b2_free
     lda #$00
     sta boss_laser_state,x
     sta boss_laser_edge,x
@@ -2996,7 +3018,12 @@ laser_cool:
     lda #BOSS_BED_AUDC
     sta AUDC3
 @done:
-    rts
+    ; VS65-160: the missile back in the beam's colour. A warning cut short (its
+    ; emitter destroyed, the player's death, the fight's end) left it white or
+    ; gold, and the free missile's register stayed so - with it the reticle's
+    ; and the torpedo's (P1 / P2 share COLPM1 / COLPM2).
+    lda #B2_COLOUR
+    jmp laser_colour
 
 ; Every beam on screen this frame (the HPOS the DLI published) against the
 ; player's ship - once a firing, the damage boss_def gives the difficulty
@@ -3121,6 +3148,7 @@ laser_hostile_shots:
     sta dst_ptr
     ldy #$00
     lda (dst_ptr),y
+    and #$7F                            ; VS65-160: as boss_shots_late's restore
     sec
     sbc boss_hostile_code
     cmp #BOSS_HOSTILE_SHOT_CODES
@@ -3242,7 +3270,8 @@ on:
     sta boss_laser_hpos+index
 .endmacro
 
-; M1 + index: its HPOS from its laser's edge, as LASER_PUBLISH computes it (A only).
+; Slot index's missile - M2 for 0, M1 for 1 (VS65-160) - its HPOS from its
+; laser's edge, as LASER_PUBLISH computes it (A only).
 .macro B2_PUBLISH index
     .local off, on
     lda b2_edge+index
@@ -3259,7 +3288,7 @@ on:
 off:
     lda #$00
 on:
-    sta HPOSM1+index
+    sta HPOSM2-index
 .endmacro
 laser_publish:
     LASER_PUBLISH 0
@@ -3268,10 +3297,10 @@ laser_publish:
     LASER_PUBLISH 3
     B2_PUBLISH 0
     B2_PUBLISH 1
-    lda b2_colour                       ; F1: the lines' own colours
-    sta COLPM1
+    lda b2_colour                       ; F1: the lines' own colours - slot 1's
+    sta COLPM2                          ; missile is M2 (VS65-160)
     lda b2_colour+1
-    sta COLPM2
+    sta COLPM1
     lda boss_laser_sizem
     sta SIZEM
 .ifdef BOSS_GRAVITY
@@ -3341,12 +3370,12 @@ laser_rr:           .res 1      ; S4b.1: the waiting order's cursor
 boss_laser_ready:   .res LASERS ; S4b.1: reloaded, waiting for a place (D3); bit 7: a first shot (S4b.4)
 boss_laser_shielded: .res LASERS ; S4b.4: covered at the install, its first shot still to come
 boss_laser_phase:   .res LASERS ; S4b.1: the heat's frame in 4, from the warning's start
-b2_missile:         .res LASERS ; B2: its missile, 1 / 2, 0 none
+b2_missile:         .res LASERS ; B2: its missile slot, 1 (M2) / 2 (M1), 0 none
 b2_one:             .res LASERS ; its missile's SIZEM pairs
 b2_three:           .res LASERS
 b2_owner:           .res 2      ; each missile's laser, $FF free
 b2_edge:            .res 2      ; its laser's edge, for the DLI
-b2_colour:          .res 2      ; F1: M1's / M2's colour, for the DLI
+b2_colour:          .res 2      ; F1: slot 1's (M2) / slot 2's (M1) colour, for the DLI
 boss_laser_reload_lo: .res LASERS
 boss_laser_reload_hi: .res LASERS
 boss_shots_admit_left: .res 1   ; AUD-04: meetings left this frame

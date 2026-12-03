@@ -302,11 +302,11 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4801-$4C6D` | 1,133 B | transient | packed pickup/collision + window streams held in the frontend charset | `boot` | src/main.s `WEAPON_PICKUP_COLD_STAGING`, manifest `residentCapacity.pickupRecordPackedBytes` |
 | `$4C00-$4E3F` | 576 B | slot | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved | `boss` `death` | src/hybrid/boss-death.s |
 | `$4C00-$4E3F` | 576 B | slot | boss slot E: read at the boss entry over the expanded hull maps (the capital's, rebuilt at every gameplay start), the boss sector only; run `boss-slot-e` (4 sectors) | `overlay` | manifest `boss.slotE`, cfg/boss.cfg |
-| `$4C00-$4DFE` | 511 B | segment | `BOSS_E_CODE` — boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only | `overlay` | build/boss.map |
+| `$4C00-$4DFF` | 512 B | segment | `BOSS_E_CODE` — boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only | `overlay` | build/boss.map |
 | `$4C00-$4D1F` | 288 B | state | expanded Allied hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector | `resident` | src/main.s `CAPITAL_HULL_RUNTIME_ALLIED` |
 | `$4D20-$4E3F` | 288 B | state | expanded Hostile hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector | `resident` | src/main.s `CAPITAL_HULL_RUNTIME_ENEMY` |
 | `$4D20-$4D36` | 23 B | segment | `DEATH_STATE` — boss breakup: C policy state over dead slot E | `boss` `death` | build/boss-death.map |
-| `$4DFF-$4E3E` | 64 B | segment | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk | `overlay` | build/boss.map |
+| `$4E00-$4E3F` | 64 B | segment | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk | `overlay` | build/boss.map |
 | `$4E3E-$503D` | 512 B | transient | boot splash blob in the initial block, copied to `$0500` | `boot` | manifest `transportCapacity.bootSplash` |
 | `$4E40-$4E6F` | 48 B | state | broadside slot state | `resident` | src/main.s `BROAD_STATE_BASE` |
 | `$4E70-$4ED0` | 97 B | state | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state | `resident` | src/main.s `DIFFICULTY_SETTING` |
@@ -665,11 +665,11 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4801-$4C6D` | `boot` | packed pickup/collision + window streams held in the frontend charset |
 | `$4C00-$4E3F` | `boss` `death` | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved |
 | `$4C00-$4E3F` | `overlay` | boss slot E: read at the boss entry over the expanded hull maps (the capital's, rebuilt at every gameplay start), the boss sector only; run `boss-slot-e` (4 sectors) |
-| `$4C00-$4DFE` | `overlay` | `BOSS_E_CODE` — boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only |
+| `$4C00-$4DFF` | `overlay` | `BOSS_E_CODE` — boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only |
 | `$4C00-$4D1F` | `resident` | expanded Allied hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector |
 | `$4D20-$4E3F` | `resident` | expanded Hostile hull map: built at every gameplay start, read by the capital's draw_hull_row; the boss's slot E holds this RAM in the boss sector |
 | `$4D20-$4D36` | `boss` `death` | `DEATH_STATE` — boss breakup: C policy state over dead slot E |
-| `$4DFF-$4E3E` | `overlay` | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk |
+| `$4E00-$4E3F` | `overlay` | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk |
 | `$4E3E-$503D` | `boot` | boot splash blob in the initial block, copied to `$0500` |
 | `$4E40-$4E6F` | `resident` | broadside slot state |
 | `$4E70-$4ED0` | `resident` | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state |
@@ -882,31 +882,31 @@ By topic: unclassified 90%, player, input and weapons 10%.
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `laser_prepare` | `$1916` | 249 B | 14.8% | unclassified |
+| `laser_prepare` | `$1916` | 255 B | 15.1% | unclassified |
 | `laser_publish` | `$1E9E` | 189 B | 11.2% | unclassified |
-| `laser_hostile_shots` | `$1DE6` | 153 B | 9.1% | Heavy, Raider and Interceptor |
-| `laser_frame` | `$1B91` | 144 B | 8.5% | unclassified |
-| `laser_place` | `$1C68` | 86 B | 5.1% | unclassified |
-| `laser_collide` | `$1D5A` | 84 B | 5.0% | unclassified |
-| `laser_rearm` | `$1A0F` | 76 B | 4.5% | unclassified |
-| `laser_warn` | `$1C21` | 71 B | 4.2% | unclassified |
-| `laser_cool` | `$1D21` | 57 B | 3.4% | unclassified |
-| `laser_first_shot` | `$1ABD` | 54 B | 3.2% | player, input and weapons |
-| `b2_prepare` | `$1B08` | 53 B | 3.1% | unclassified |
-| `laser_twin_off` | `$1A5B` | 51 B | 3.0% | unclassified |
-| `laser_off` | `$1CE5` | 46 B | 2.7% | unclassified |
+| `laser_hostile_shots` | `$1DE4` | 155 B | 9.2% | Heavy, Raider and Interceptor |
+| `laser_frame` | `$1B95` | 144 B | 8.5% | unclassified |
+| `laser_collide` | `$1D58` | 84 B | 5.0% | unclassified |
+| `laser_rearm` | `$1A15` | 76 B | 4.5% | unclassified |
+| `laser_place` | `$1C6C` | 76 B | 4.5% | unclassified |
+| `laser_warn` | `$1C25` | 71 B | 4.2% | unclassified |
+| `laser_cool` | `$1D1B` | 61 B | 3.6% | unclassified |
+| `laser_first_shot` | `$1AC1` | 54 B | 3.2% | player, input and weapons |
+| `b2_prepare` | `$1B0C` | 53 B | 3.1% | unclassified |
+| `laser_twin_off` | `$1A61` | 51 B | 3.0% | unclassified |
+| `laser_off` | `$1CDF` | 46 B | 2.7% | unclassified |
 | `boss_module_scored` | `$1F5B` | 40 B | 2.4% | frontend and HUD |
-| `laser_begin` | `$1A8E` | 39 B | 2.3% | unclassified |
-| `b2_take` | `$1B57` | 35 B | 2.1% | unclassified |
+| `laser_begin` | `$1A94` | 37 B | 2.2% | unclassified |
+| `b2_take` | `$1B5B` | 35 B | 2.1% | unclassified |
 | `boss_band_measure` | `$1E7F` | 31 B | 1.8% | unclassified |
-| `laser_erase_step` | `$1DCA` | 28 B | 1.7% | unclassified |
-| `b2_restore` | `$1B3D` | 26 B | 1.5% | unclassified |
-| `boss_shot_admit` | `$1DAE` | 25 B | 1.5% | player, input and weapons |
+| `laser_erase_step` | `$1DC8` | 28 B | 1.7% | unclassified |
+| `b2_restore` | `$1B41` | 26 B | 1.5% | unclassified |
+| `boss_shot_admit` | `$1DAC` | 25 B | 1.5% | player, input and weapons |
 | `laser_tier` | `$1900` | 22 B | 1.3% | unclassified |
-| `boss_nozzle_operand` | `$1CBE` | 22 B | 1.3% | unclassified |
-| `b2_free` | `$1B7A` | 19 B | 1.1% | unclassified |
-| `laser_exposed_module` | `$1AF6` | 18 B | 1.1% | unclassified |
-| `laser_killed` | `$1CD4` | 17 B | 1.0% | unclassified |
+| `boss_nozzle_operand` | `$1CB8` | 22 B | 1.3% | unclassified |
+| `b2_free` | `$1B7E` | 19 B | 1.1% | unclassified |
+| `laser_exposed_module` | `$1AFA` | 18 B | 1.1% | unclassified |
+| `laser_killed` | `$1CCE` | 17 B | 1.0% | unclassified |
 | 8 smaller items | — | 53 B | 3.1% | — |
 
 By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and weapons 5%, frontend and HUD 2%.

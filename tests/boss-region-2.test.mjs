@@ -507,7 +507,7 @@ test("the beams: a locked bay's from under its armour, a covered cannon's from u
         frame(memory);
         for (const laser of [0, 1]) {
           if (memory[lbl("boss_laser_state") + laser] !== 2) continue;
-          const bit = [0, 0x08, 0x20][memory[lbl("b2_missile") + laser]];
+          const bit = [0, 0x20, 0x08][memory[lbl("b2_missile") + laser]];   // RE-POINTED VS65-160: slot 1 is M2
           const locked = !exposed(memory, laser === 0 ? "cannon-l" : "cannon-r");
           const covered = slides(memory, laser) === 2;
           const under = locked || covered;

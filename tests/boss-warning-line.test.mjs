@@ -4,7 +4,9 @@
 // colour register (COLPM1 for M1, COLPM2 for M2; nothing else in the boss
 // sector uses them), white $0E and the beam's $46 by 2-frame groups - and it
 // widens from 1 to 2 to 4 colour clocks over thirds of the warning; when the
-// beam fires, $46 and four clocks. The lens heat and the rising tone stay
+// beam fires, $46 and four clocks. VS65-160 (owner smoke 2026-12-01: the beam
+// seemed to start gold): only the beam is four clocks - the warning is 1 clock
+// for its first third, then 2. The lens heat and the rising tone stay
 // (tests/boss-lasers*.test.mjs). RED on 55fe1a6, whose default build kept the
 // S4b.4 warning (no colour, a 1 / 2-clock pulse).
 import assert from "node:assert/strict";
@@ -53,8 +55,9 @@ function sequence() {
     const missile = memory[lbl("b2_missile") + laser];
     const writes = frame();
     if (missile !== 0) {
-      frames.push({ state, colour: writes.get(COLPM[missile - 1]) ?? null,
-        size: writes.has(SIZEM) ? (writes.get(SIZEM) >> (2 * missile)) & 3 : null });
+      // RE-POINTED VS65-160: missile slot 1 is M2, slot 2 M1 (hardware 3 - slot).
+      frames.push({ state, colour: writes.get(COLPM[2 - missile]) ?? null,
+        size: writes.has(SIZEM) ? (writes.get(SIZEM) >> (2 * (3 - missile))) & 3 : null });
     }
     if (state === BEAM && frames.filter((x) => x.state === BEAM).length >= 6) break;
   }
@@ -64,7 +67,7 @@ function sequence() {
 // the state that pass left - the state recorded at the start of frame f.
 const published = (frames, state) => frames.slice(1).filter((x) => x.state === state);
 
-test("F1, the default: the warning line flickers white and gold $1C (VS65-145; was $46) by 2-frame groups, widening 1 -> 2 -> 4 clocks; the beam $46, four clocks", () => {
+test("F1, the default: the warning line flickers white and gold $1C (VS65-145; was $46) by 2-frame groups, widening 1 -> 2 clocks (VS65-160; was 1 -> 2 -> 4); the beam $46, four clocks", () => {
   const frames = sequence();
   const warning = published(frames, WARN);
   assert.ok(warning.length >= 30, `${warning.length} warning frames`);
@@ -76,13 +79,11 @@ test("F1, the default: the warning line flickers white and gold $1C (VS65-145; w
   }
   const sizes = warning.map(({ size }) => size);
   assert.equal(sizes[0], 0, "the warning starts one colour clock wide");
-  assert.equal(sizes.at(-1), 3, "and ends four clocks wide");
-  assert.ok(sizes.includes(1), "through two clocks");
+  assert.equal(sizes.at(-1), 1, "and ends two clocks wide (VS65-160: never the beam's four)");
+  assert.ok(!sizes.includes(3), `a warning frame at the beam's width: ${sizes.join(" ")}`);
   assert.ok(sizes.every((size, i) => i === 0 || size >= sizes[i - 1]), `the line narrows: ${sizes.join(" ")}`);
-  for (const size of [0, 1, 3]) {
-    const share = sizes.filter((s) => s === size).length / sizes.length;
-    assert.ok(share > 0.25 && share < 0.42, `width ${size} is ${(share * 100).toFixed(0)}% of the warning, not a third`);
-  }
+  const thin = sizes.filter((s) => s === 0).length / sizes.length;
+  assert.ok(thin > 0.25 && thin < 0.42, `one clock for ${(thin * 100).toFixed(0)}% of the warning, not a third`);
   const beam = published(frames, BEAM);
   assert.ok(beam.length >= 4);
   for (const { colour, size } of beam) assert.deepEqual([colour, size], [0x46, 3], "the beam: $46, four clocks");

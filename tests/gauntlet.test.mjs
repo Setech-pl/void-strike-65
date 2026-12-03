@@ -104,6 +104,20 @@ test("metrics use boundary-inclusive drought, discrete deaths, and confirmed doc
   assert.equal(stats.weaponsCollected, 1);
 });
 
+test("length progression uses the active clock rather than the number of trace rows", () => {
+  const rows = Array.from({ length: 10 }, (_, frame) => row(frame, { boss_state: Number(frame >= 6) }));
+  const stats = summarize(natural[0], rows, [], {
+    id: "campaign-win-1",
+    boss_transitions: [{ stage: "defeat", trace_frame: 10, active_gameplay_frame: 8, fight_clock: 3 }],
+    level_summary: { level_end_summary: { level: 1 } },
+  }, { audits: [{ session: "campaign-win-1" }] }, 3, 0);
+  assert.equal(stats.frames, 10);
+  assert.equal(stats.activeFrames, 8);
+  assert.equal(stats.seconds, 0.16);
+  assert.equal(stats.flightSeconds, 0.10);
+  assert.equal(stats.fightSeconds, 0.06);
+});
+
 test("P1–P10 compare the registered cells and require direct bay repair", () => {
   const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0,
     bossDeathsPerMin: 0, laserHits: 0, bossEntry: { hull: 4 }, seconds: 60 + r.level * 8,

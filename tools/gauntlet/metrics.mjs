@@ -140,8 +140,9 @@ export function summarize(route, rows, events, session, timing, sectors, status)
   const play = rows.filter((row) => row.boss_entry !== 1);
   const fight = play.find((row) => row.boss_state >= 1);
   const defeat = session.boss_transitions?.find((event) => event.stage === "defeat");
-  const fightFrames = fight ? play.filter((r) => r.frame >= fight.frame &&
-    r.frame < (defeat?.trace_frame ?? Infinity)).length : 0;
+  const activeFrames = defeat?.active_gameplay_frame ?? play.length;
+  const fightFrames = defeat?.fight_clock ?? (fight ? play.filter((r) => r.frame >= fight.frame &&
+    r.frame < (defeat?.trace_frame ?? Infinity)).length : 0);
   const deaths = play.filter((r) => r.player_lives_after < r.player_lives);
   const bossDeaths = deaths.filter((r) => r.boss_state >= 1).length;
   const beams = play.filter((r) => r.laser_damage_calls && (
@@ -163,7 +164,7 @@ export function summarize(route, rows, events, session, timing, sectors, status)
   const allGaps = weaponFrames.length ? [
     weaponFrames[0], ...interiorGaps, bossSectorStart - weaponFrames.at(-1),
   ] : [bossSectorStart];
-  const roadFrames = play.filter((r) => r.frame < (entry?.frame ?? Infinity)).length;
+  const roadFrames = activeFrames - fightFrames;
   const stats = session.level_summary?.level_end_summary;
   const audit = timing.audits.find((entry) => entry.session === session.id);
   if (!audit) throw new Error(`Missing PAL timing audit for ${session.id}`);
@@ -171,8 +172,8 @@ export function summarize(route, rows, events, session, timing, sectors, status)
   const boostTotal = Object.values(boostFrames).reduce((a, b) => a + b, 0);
   return {
     ...route, status, complete: stats?.level === route.level,
-    frames: play.length, roadFrames, fightFrames,
-    flightSeconds: roadFrames / 50, fightSeconds: fightFrames / 50, seconds: play.length / 50,
+    frames: play.length, activeFrames, roadFrames, fightFrames,
+    flightSeconds: roadFrames / 50, fightSeconds: fightFrames / 50, seconds: activeFrames / 50,
     bossEntry: entry ? { frame: entry.frame, hull: entry.player_health } : null,
     deaths: deaths.length, bossDeaths, bossDeathsPerMin: fightFrames ? bossDeaths * 3000 / fightFrames : null,
     laserHits: beams.length, laserDeaths: beams.filter((r) => r.player_lives_after < r.player_lives).length,
@@ -292,7 +293,7 @@ export function markdown(report) {
   const lines = [
     "# Region enemy gauntlet metrics", "", `ATR SHA-256 \`${report.atrSha256}\``, "",
     "PAL replays at 50 Hz. The life-floor fixture permits deaths and respawns within one route.",
-    "Flight and total seconds count gameplay ticks. Fight seconds run from engagement to defeat.",
+    "Completed routes use the active gameplay and fight clocks at boss defeat. Trace frame counts remain available in the JSON.",
     "Whole-road drought includes the opening and tail. The longest interior gap is between weapon drops.",
     "Dock use counts completed traversals, with healed hull shown separately. Hull is in tenths.", "",
     "## Difficulty totals", "",

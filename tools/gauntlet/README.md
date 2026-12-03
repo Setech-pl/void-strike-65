@@ -43,7 +43,8 @@ Give the independent tester the ATRs, this usage, and the route tooling.
 timings, region stats, and P1–P10 outcomes. `metrics.md` provides the tables.
 The same input shape accepts Round 3's original `route-results.json` for
 comparison. The rate uses boss deaths divided by elapsed fight minutes and
-recomputes the previous rate from raw counts. Drought includes the entire
+recomputes the previous rate from raw counts. Progression uses the active
+gameplay clock at boss defeat, as in length pass A. Drought includes the entire
 road between start and the last sector, including the opening and tail.
 Interior gap measures only gaps between weapon drops. Boss-entry hull is
 sampled before the handoff. The PAL timing audit treats the boss-entry load

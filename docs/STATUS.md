@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-163 release v0.5.1: the VS65-162 candidate, tag `v0.5.1`, strict release build)
+Last update: 2026-12-03 (VS65-166 overlays v2 P2: the shared resident core for region enemies, on v0.5.1)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,34 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Overlays v2 P2: shared resident core for region enemies (VS65-166) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-166-region-enemy-core-p2` on `release/v0.5.1` (`b3036a5`),
+with the VS65-165 proposals merged. Owner decision of 2026-12-03 14:39: P2
+core, then P3 Lockbolt (region 1); no hit-disposition hooks. As built:
+[overlays v2 §12](plans/overlays-v2.md#12-p2-as-built-vs65-166--the-shared-resident-core-for-region-enemies).
+- **Resident core 143 B** in three C1 holes: state + undo-list replay in
+  STARFIELD (63 B), the wave-arm, look, tick and score hooks and
+  `region_disarm` in PICKUP_CODE's two holes (80 B). Four hook sites (9 bytes)
+  are patched only by a run's `FN_INSTALL` and restored at the boss entry,
+  every frontend entry and every START GAME.
+- **Region run format 2** (look count, hooks byte, looks at `$0C08`,
+  `FN_INSTALL/WAVE_ARM/TICK/LOOK`). The four shipped runs are empty: never
+  executed, nothing patched, **1,387 B per region** free. A test-only probe run
+  (`build/region-run-probe.bin`, not on the disk) flies region Lights on stock
+  waves in `tests/region-hooks.test.mjs`.
+- **Plays as v0.5.1**: 97 + 110 = 207 sectors (initial content 12,354 ->
+  12,385 B); DMA-off timing table identical; 36/36 campaign-win routes and all
+  63 release-trace sessions frame- and peak-identical (worst 32,241; trace max
+  32,133; Spread 31,549; capital-960 31,876); L10 stress 8,067 / 7,310; cold
+  boot 1,372 / 1,363; strict release build `final-bound`.
+- Installed-hook costs for P3 (harness, MEASURED): +13 cycles per free stock
+  Light tick, +60 per unclaimed Light wave arm, +16 per payload-look install,
+  +8 per stock Light kill; a region slot's dispatch 98 cycles around its
+  handler.
+**NEXT TASK:** owner smoke (should play exactly as v0.5.1), then P3 Lockbolt
+(region 1, Breaker) on these hooks.
 
 ### Release v0.5.1 (VS65-163) — published pre-release, not hardware-smoked
 

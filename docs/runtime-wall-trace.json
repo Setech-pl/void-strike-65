@@ -9,7 +9,7 @@
     "artifact_binding": "boot BIN and ATR SHA-256"
   },
   "determinism": {
-    "replay_fingerprint_sha256": "018731e78a56389baa88c5ec763f79e9e51ae025565ca48d8093534ff06d6a36",
+    "replay_fingerprint_sha256": "3860d55f9f1d77310c054c3359738e79dfd5ce58e9bdbb38ba702da21ad13ca1",
     "ordered_frames": 148936,
     "basis": "ordered decoded CSV rows from every required legal replay"
   },
@@ -17,23 +17,23 @@
     "void-strike-65-boot.bin": {
       "path": "dist/void-strike-65-boot.bin",
       "bytes": 26496,
-      "sha256": "959cfcdbd8c2ea5d094c0d3469353e80c1992f5a64aa369d6d20afd026968728"
+      "sha256": "7d82ec64b93beee48767a2d2535971b57bb25a1102c4aa359a08f1a809dd8fa5"
     },
     "void-strike-65.atr": {
       "path": "dist/void-strike-65.atr",
       "bytes": 133136,
-      "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+      "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
     },
     "void-strike-65-manifest.json": {
       "path": "dist/void-strike-65-manifest.json",
-      "bytes": 900605,
-      "sha256": "4e58017194efb6ec9f1abc64dae3b072d5a10228c63506efea0a0543621f5979"
+      "bytes": 902897,
+      "sha256": "5fe30bd0538aae8c6366c43147e11de4937d9342392eea96d8a5d589fe99ea4d"
     }
   },
   "artifact": {
     "path": "dist/void-strike-65.atr",
     "bytes": 133136,
-    "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+    "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
   },
   "emulator": {
     "name": "Atari800",
@@ -234,24 +234,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -307,7 +307,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -338,7 +338,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -369,7 +369,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3251934026,
-            "frontend_dlist_checksum": 180628123,
+            "frontend_dlist_checksum": 2106956329,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -400,7 +400,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 1313319516,
+            "frontend_dlist_checksum": 1304035626,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -583,24 +583,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -656,7 +656,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -687,7 +687,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -718,7 +718,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3251934026,
-            "frontend_dlist_checksum": 180628123,
+            "frontend_dlist_checksum": 2106956329,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -749,7 +749,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 1313319516,
+            "frontend_dlist_checksum": 1304035626,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -932,24 +932,24 @@
         "basic_enabled": true,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-pinned.cfg",
             "-nopatch",
             "-basic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -1005,7 +1005,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1036,7 +1036,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1067,7 +1067,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 217976128,
-            "frontend_dlist_checksum": 257333339,
+            "frontend_dlist_checksum": 2183661545,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1098,7 +1098,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 4104855057,
+            "frontend_dlist_checksum": 4095571167,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1281,24 +1281,24 @@
         "basic_enabled": true,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-pinned.cfg",
             "-nopatch",
             "-basic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -1354,7 +1354,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1385,7 +1385,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1416,7 +1416,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 217976128,
-            "frontend_dlist_checksum": 257333339,
+            "frontend_dlist_checksum": 2183661545,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1447,7 +1447,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 4104855057,
+            "frontend_dlist_checksum": 4095571167,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1632,24 +1632,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -1705,7 +1705,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1736,7 +1736,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1767,7 +1767,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3251934026,
-            "frontend_dlist_checksum": 180628123,
+            "frontend_dlist_checksum": 2106956329,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1798,7 +1798,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 1313319516,
+            "frontend_dlist_checksum": 1304035626,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -1992,24 +1992,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-trace/src/atari800",
           "arguments": [
             "-xe",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -2065,7 +2065,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -2096,7 +2096,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 2141790500,
+            "frontend_dlist_checksum": 2713019232,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -2127,7 +2127,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3251934026,
-            "frontend_dlist_checksum": 180628123,
+            "frontend_dlist_checksum": 2106956329,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -2158,7 +2158,7 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 1313319516,
+            "frontend_dlist_checksum": 1304035626,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
@@ -2387,36 +2387,36 @@
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "sha256": "a0fd9df6b53c04be6e57b58e6129073fcc03cda154f00aecfb8f4ee7af9055d8"
       },
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "sha256": "a0fd9df6b53c04be6e57b58e6129073fcc03cda154f00aecfb8f4ee7af9055d8"
       },
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "sha256": "a0fd9df6b53c04be6e57b58e6129073fcc03cda154f00aecfb8f4ee7af9055d8"
       },
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-162/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-166/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+          "sha256": "d24edc0f9b4a958ede51018092f7ff74e5c07e1a8f4e32aa34e9f9b1dee79650"
         },
         "sha256": "a0fd9df6b53c04be6e57b58e6129073fcc03cda154f00aecfb8f4ee7af9055d8"
       }
@@ -4138,7 +4138,7 @@
           "path": "build/runtime-wall-trace/capital-engines-first-150.csv",
           "rows": 150,
           "bytes": 7922,
-          "sha256": "5a4774d1ca3d69462d875134bc4707a6b948edab20e4335a5190301d520e9379"
+          "sha256": "f92ab2adf86ca581f53ad81059783bf9cd90a2e1ed31d5fa23dd64e3c5254c22"
         }
       },
       "measured_frames": 1800,
@@ -4876,7 +4876,7 @@
               "pending": 0,
               "dma": 62,
               "l2_valid": 1,
-              "cycles": 27398
+              "cycles": 27410
             },
             "entry": 6016,
             "display": 6017,
@@ -4999,7 +4999,7 @@
               "pending": 0,
               "dma": 62,
               "l2_valid": 1,
-              "cycles": 27398
+              "cycles": 27410
             },
             "entry": 6146,
             "display": 6147,
@@ -5122,7 +5122,7 @@
               "pending": 0,
               "dma": 62,
               "l2_valid": 1,
-              "cycles": 27398
+              "cycles": 27410
             },
             "entry": 6183,
             "display": 6184,
@@ -5282,7 +5282,7 @@
               "pending": 0,
               "dma": 62,
               "l2_valid": 1,
-              "cycles": 27410
+              "cycles": 27398
             },
             "entry": 6183,
             "display": 6184,

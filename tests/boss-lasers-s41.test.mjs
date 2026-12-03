@@ -351,7 +351,8 @@ test("S4b.3: the beam's centre is the emitter core's centre, from the module dat
       if (st !== WARN && st !== BEAM) continue;
       const m = fixture.modules[moduleOf(memory, i)];
       const core = m.x * 4 + m.width * 2;              // the colour clock between the two core cells
-      const pair = (memory[lbl("boss_laser_sizem")] >> (2 * memory[lbl("b2_missile") + i])) & 3;   // its missile's pair (B2)
+      // RE-POINTED VS65-160: missile slot 1 is M2, slot 2 M1 (hardware 3 - slot).
+      const pair = (memory[lbl("boss_laser_sizem")] >> (2 * (3 - memory[lbl("b2_missile") + i]))) & 3;   // its missile's pair (B2)
       // RE-POINTED 2026-10-07 (M5b-S4b.5, owner decision F1, flicker the
       // default): the warning's last third is four clocks wide too, so the width
       // is the pair's (0 / 1 / 3 -> 1 / 2 / 4), not the state's. The centre

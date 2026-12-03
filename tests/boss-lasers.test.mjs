@@ -257,8 +257,9 @@ test("the warning reads: the emitter's bottom cell heats, the line widens from o
   for (let frame = 0; frame < 24; frame += 1) {
     const { writes } = update(memory);
     cells.push(memory[cellAddress]);
-    // RE-POINTED (B2): the SIZEM pair of the laser's missile, M1 or M2.
-    sizes.push((memory[lbl("boss_laser_sizem")] >> (2 * memory[lbl("b2_missile") + i])) & 3);
+    // RE-POINTED (B2): the SIZEM pair of the laser's missile, M1 or M2
+    // (VS65-160: slot 1 is M2, slot 2 M1 - hardware 3 - slot).
+    sizes.push((memory[lbl("boss_laser_sizem")] >> (2 * (3 - memory[lbl("b2_missile") + i]))) & 3);
     tones.push(...writesTo(writes, AUDF3));
     channel2 += writesTo(writes, AUDF2).length + writesTo(writes, AUDC2).length;
   }
@@ -283,7 +284,7 @@ test("the warning reads: the emitter's bottom cell heats, the line widens from o
   assert.equal(channel2, 0, "the warning touched channel 2 (the music's lead)");
   framesIn(memory, i, WARN);
   assert.equal(memory[cellAddress], intact, "the emitter's cell did not get its look back");
-  assert.equal((memory[lbl("boss_laser_sizem")] >> (2 * memory[lbl("b2_missile") + i])) & 3, 3, "the beam is not quad width");
+  assert.equal((memory[lbl("boss_laser_sizem")] >> (2 * (3 - memory[lbl("b2_missile") + i]))) & 3, 3, "the beam is not quad width");
 });
 
 test("a beam damages the player once per firing: MEDIUM 10 units, EASY 5", () => {
@@ -412,8 +413,9 @@ test("the band DLI places M1 / M2 from their lasers' edges, never M0 / M3, and p
   const edges = [p + 16 + 50, p + 16 + 120, 0, p + 4];
   const expected = [50 + 48, 120 + 48, 0, 0];
   edges.forEach((edge, i) => setLaser(memory, "edge", i, edge));
-  memory[lbl("b2_edge")] = edges[1];                  // M1 held by laser 1
-  memory[lbl("b2_edge") + 1] = edges[0];              // M2 by laser 0
+  // RE-POINTED VS65-160: slot 1 is M2, slot 2 M1.
+  memory[lbl("b2_edge")] = edges[0];                  // slot 1, M2, held by laser 0
+  memory[lbl("b2_edge") + 1] = edges[1];              // slot 2, M1, by laser 1
   memory[lbl("boss_laser_sizem")] = 0x3c;
   memory[main("loader_dli_phase")] = 0;
   const phase0 = [], phase1 = [];

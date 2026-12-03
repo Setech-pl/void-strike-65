@@ -1398,7 +1398,7 @@ the field shows, or share the players by band zone.
 * **Missiles:** M1 / M2 in COLPM1 / COLPM2 = `$46`, set in the boss sector,
   restored on leaving. PRIOR is not written in the boss sector.
 * **Assignment:** each running laser (at most two) takes M1 or M2 when its
-  warning starts and frees it when it ends.
+  warning starts and frees it when it ends (VS65-160: M2 first, §19).
 * **The column:** written once at the install, from the lens core's line 3
   down to the playfield's end. The warning's pulse and the beam start at the
   core.
@@ -1638,7 +1638,8 @@ choice. The owner's answers on the variants (2026-10-07) are built here.
   line flickers, in its own missile's colour register (COLPM1 / COLPM2):
   white `$0E` and the beam's `$46`, alternating every 2 frames. It widens from
   1 to 2 to 4 colour clocks by thirds of the warning. The beam is `$46` at four
-  clocks. Variant (b), the ramp, is removed with its code, its state and the
+  clocks. (Superseded: since VS65-145 white / gold, since VS65-160 1 then 2
+  clocks, never 4 — §19.) Variant (b), the ramp, is removed with its code, its state and the
   `--warning-variant` flag. The lens heat and the rising tone are unchanged.
 * **F2, then the band flash removed (a further change to decision C).** Nothing
   flashes the band's colours: not a hit, not a stage change, not a module's
@@ -1726,3 +1727,57 @@ The ATR is `bd5c5c2d…`. `main` `1a3c8bf` is in brackets.
 | Bot deaths, whole run (in the fight) | 1 (1) / 5 (3) / 5 (3) (2 (0) / 6 (0) / 6 (0)) | the same; lives held at 3 |
 | Slot E's ways out | pause: the fight resumes, no rebuild; game over and RESET: one rebuild, then 256 capital rows drawn from it; 0 dirty reads in 55 replays | `slot-e-*` |
 | Non-boss frames | identical to the S4b.4 candidate in all 65 shared sessions on every common column. After the boss, 2 sessions (`capital-muzzle-ring-2-sweep-fire4`, 1,758 rows; `debris-effects-2-sweep-fire4`, 759 rows) shift their clocks and host frames by 8 frames, the entry's load (237 → 245); nothing else differs | CSV comparison |
+
+## 19. VS65-160: the owner's hardware smoke of v0.5.0 (2026-12-01)
+
+Four boss-fight artifacts, reproduced in the instrumented Atari800 before any
+change (report `~/Projects/cache/vs65/VS65-160.md`, frame strips beside it):
+
+* **The warning was the beam (supersedes F1's widths, §18.1).** The warning's
+  last third was 4 colour clocks — the beam's width — in white / gold (since
+  VS65-145), so the beam seemed to start gold for up to a third of the
+  warning. The warning is now **1 colour clock for its first third, then 2**;
+  only the beam is 4 clocks, in `$46` from its first frame. `laser_place`
+  decides the third as `t + floor(t / 2) >= w` (frames left `t`, warning
+  `w`): the same boundary as `3t >= 2w`, one byte for warnings up to 170
+  frames, 11 B shorter than the old two-threshold test.
+* **The reticle took the warning's colours.** The VOID LANCE's reticle and the
+  torpedo's hull are P1, which shares COLPM1 with M1, and a lone laser always
+  took M1. The missile slots are swapped in hardware: **slot 1 is M2, slot 2
+  M1** (`b2_pair_one` / `b2_pair_three`, `B2_PUBLISH`, `laser_publish`'s
+  colour stores; 0 B). `b2_take`'s order is untouched on purpose: its Y comes
+  back as the slot + 1 and `laser_admit`'s rotating loop counts with it, so
+  taking M2 first by reordering the scan admitted a second ready laser a
+  frame earlier (MEASURED: L8 PILOT 10,027 -> 10,026 frames; with the
+  swap all 36 campaign-win routes are frame-identical to v0.5.0). M1 is used only
+  while two lasers run at once (D3), the one case the hardware cannot
+  separate (MEASURED on L10: 54 of 794 reticle frames, was 102). The
+  torpedo's flame and blast (P2) can now flicker white / gold during a lone
+  warning. A warning cut short (its emitter destroyed, the player's death,
+  the fight's end) left its missile's colour white or gold; `laser_cool` now
+  gives it `$46` back, and `laser_off` cools before it frees the missile.
+* **A dot above the hull.** The install copies the starfield's codes 0-6 into
+  the region charset for the divider row, which is drawn under the band's
+  CHBASE and palette. The near star's point moves by rewriting its glyph in
+  CHARSET only, so the copy froze it: a star crossing the divider stood on its
+  first line in the band's COLPF0. `laser_prepare`'s reset loop blanks that
+  glyph (`BOSS_STAR_NEAR_POINT`, two stores a step); the far stars are static
+  glyphs and stay.
+* **A grey bar left under the hull.** The b3 hit flash toggles bit 7 of every
+  non-blank cell of the struck module's rectangle, a player's shot drawn there
+  by `boss_shots_late` too. The next restore did not recognise the toggled
+  code, dropped the cell's record, and the flash's toggle back left the shot
+  glyph standing until a draw covered the cell (MEASURED on L4: 106 frames).
+  Both restores (`boss_shots_late`, `laser_hostile_shots`) compare the code
+  without bit 7.
+
+Not changed: the emitter's heat glyphs beside the lens during the warning
+(S4b.4, decision E2) and the ship's green while a lance is ready (journal
+§BI 3, `LANCE_READY_COLOUR`).
+
+Bytes: slot D 1,792 / 1,792 (`laser_place` −10, `laser_begin` −2 by
+keeping its Y on the stack; `laser_cool` +4, the glyph blank +6, the boss
+shots' restore +2); slot E 576 / 576 (+2 for the player shots' restore, −1
+in `laser_warn_colour`'s BIT skip). Boot 97 + 110 = 207 sectors, unchanged.
+Cycles: the warning's `laser_place` is shorter, a restore +2 a cell; MEASURED
+L10 Citadel stress warn 8,071 -> 8,067, beam 7,306 -> 7,310.

@@ -609,3 +609,126 @@ raster passes all 40 checkpoints on both trees. That comparison does not
 promote a new owner pin. The canonical task report and final raw test audit
 are `/Users/marcinkrzetowski/Projects/cache/vs65/VS65-158.md` and its sibling
 `VS65-158/` evidence directory.
+
+## 12. P2 as built (VS65-166) — the shared resident core for region enemies
+
+Owner decision of 2026-12-03 14:39 ([region enemies v1](region-enemies-v1.md)
+§P2 and §P3): build the P2 core, then P3 Lockbolt in region 1; no shield or
+weapon-resistance candidate now, so **no hit-disposition hook**. This is an
+**OWNER-SMOKE CANDIDATE**; no run ships content, so the game plays as v0.5.1.
+Figures are MEASURED on the normal build unless marked ESTIMATE.
+
+### 12.1 What exists
+
+| Part | Where | Bytes | Notes |
+| --- | --- | ---: | --- |
+| Core state + undo list replay | STARFIELD `$58F4-$5932` (head of `c1_free_music_tick`) | 63 | `region_light_score` (4), `region_hook_count` (1), `region_hook_sites_lo/_hi`, `region_hook_saved` (9 each), `region_hooks_restore` (31) |
+| Wave-arm hook | PICKUP_CODE `$8880-$8887` (head of `c1_free_menu_star_cycle`) | 8 | `region_wave_arm_hook` |
+| Look, tick, score hooks + disarm | PICKUP_CODE `$888D-$88D4` (`c1_free_menu_star_tick`, 72 of 73 B) | 72 | `region_look_hook` 27, `region_tick_hook` 24, `region_add_score` 15, `region_disarm` 6 |
+| **Resident total** | three C1 holes | **143** | 1,454 → 1,311 B of C1 holes left (STARFIELD 245 + 29, PICKUP 4 + 1, the rest untouched) |
+| Run format 2 | header `$0C00-$0C07`, looks from `$0C08` | — | `"RG"`, format **2**, region, arm, **look count** (`$0C05`), **hooks byte** (`$0C06`), reserved; looks 16 B each; dispatcher follows |
+| Loader | art-run tail `$7AF8` | 93 of 152 | + replay of the undo list first, + INSTALL after `L2_INIT` for a run whose hooks byte is set |
+| Probe run (tests only) | `build/region-run-probe.bin` | 215 payload | never on the disk; hooks + one look + a minimal region Light |
+
+Transport: the pickup record is stored raw with sectors to spare, so the 80 B
+of hooks there cost no sector (raw 1,133 → 1,211 of 1,259 B, still 10
+sectors). Only the core state and its replay pack into the initial block:
+content 12,354 → **12,385 B**, envelope 62 → 31 B, still **97 + 110 = 207**
+boot sectors. The four shipped runs are format 2 with no looks and no hooks
+(18 B of header and dispatcher): **1,387 B per region** free for content.
+
+### 12.2 The hooks
+
+Each hook sits behind a site the run's INSTALL patches; with nothing installed
+every site holds its v0.5.1 bytes and no hook is reachable.
+
+| Site (patched bytes) | Hook | Stock path cost while installed (MEASURED, harness) |
+| --- | --- | ---: |
+| `_asm_m3_wave_arm`'s `JMP _m3_wave_arm` operand (2) | `region_wave_arm_hook`: stock `_m3_wave_arm`, then `region_run_call` X=`FN_WAVE_ARM` | +60 cycles per Light wave arm the run does not claim |
+| `_asm_m3_tick`'s `JMP _m3_path_tick` operand (2) | `region_tick_hook`: slot record 0 → `region_run_call` X=`FN_TICK`, else `JMP _m3_path_tick` | **+13 cycles per free stock Light per frame** |
+| the kernel install's payload branch `EOR #$8F / TAY` (3) | `JSR region_look_hook`: key `$C0 \| n` → `FN_LOOK`, then skips the payload copy; other keys return into it | +16 cycles per payload-look install |
+| `light_destroyed_score`'s `JSR light_add_score` operand (2) | `region_add_score`: record 0 → `region_light_score[slot]`, else `light_add_score` | +8 cycles per stock Light kill |
+
+The wave-arm and tick sites are only reached behind `cc2_valid` (L2 valid,
+fighter/capital state); the look and score hooks enter the window only through
+`region_run_call` (L2 valid **and** the arm byte). **Discriminator:** a region
+Light's `light_archetype` is the Raider's offset **0**, which the level
+compiler never puts into a Light slot (Light waves and escorts are Light-class
+records); admission itself is the stock `light_admit` (ceiling, free slot,
+token, appearance pair, pool), so the region costs no new admission path.
+
+### 12.3 What a region run provides (API)
+
+A run that implements hooks assembles `region-run.s` with `REGION_RUN_HOOKS`
+(the generated `build/region-run-imports.inc` names every resident address)
+and answers, X = function, through the dispatcher at `$117D`:
+
+| Code | Called by | In | Out / duty |
+| --- | --- | --- | --- |
+| `FN_IDENTIFY` 0 | tests | — | C=0, A = region |
+| `FN_INSTALL` 1 | the loader, after `L2_INIT`, via `region_run_call` | — | patch the 9 site bytes, recording each in the undo list (the shared `region_install`); C=0 |
+| `FN_WAVE_ARM` 2 | wave-arm hook, every Light wave the Director arms | `REGION_WAVE_INDEX` (`$80F7`, the cursor, not yet advanced), `REGION_LEVEL_ID` (`$A603`) | to claim the wave: `light_wave_archetype` = 0, `light_wave_look` = `$C0 \| n`; may set `light_wave_spacing_frames`. Entry and count stay the WaveDef's |
+| `FN_TICK` 3 | tick hook, each frame, each region slot (`light_slot`) | the slot | A = 0 or a weapon class (1 PULSE, 2 LASER) to fire; retire = `light_state[slot]` = 0 and A = 0. On the slot's first tick (`light_burst_left` = 0, written by `light_admit`) set `light_hp` and `region_light_score[slot]` (BCD). Take `light_take_token` (exported, same bytes) before firing |
+| `FN_LOOK` 4 | look hook, when the kernel installs a region key | Y = the pair's last byte past `REGION_LIGHT_GLYPHS` (16k + 15) | copy look n (16 B) down to 16k, C=0; a look it does not have: C=1, nothing copied |
+
+The run owns, per region slot: `light_x`, `light_y`, `light_hp`,
+`light_fire_timer`, `light_burst_left`, `light_loops`, and any state it keeps
+in its own window RAM (which every START GAME rereads). The kernel keeps the
+pair key, the deferred-token install, the quad generator, contact, hits, the
+kill (breakup, sound, kill stat) and the shot pool; a full pool drops a
+region shot as it drops a stock one.
+
+### 12.4 Lifetime (lesson L2)
+
+- **Install**: only a run's `FN_INSTALL`, asked by the loader through
+  `region_run_call` after `L2_INIT` succeeded, and only when the run's hooks
+  byte is set. An empty run is never executed at START GAME (as in P1); an
+  absent run is refused by the arm byte.
+- **Undo list**: every patched byte is recorded with its previous value in
+  resident RAM, so the restore never needs the run (the boss and the menu
+  overwrite the window after the disarm).
+- **Restore**: `region_disarm` (= replay, then `L2_DISARM`) replaces the two
+  resident `L2_DISARM` calls - the boss entry before its first read, and
+  `enter_frontend_state` (GAME OVER, menu, pause QUIT, EXIT). The loader
+  replays the list first at every START GAME, which covers the reader's level
+  end (it calls `$8656` directly and is byte-identical). A second replay is a
+  no-op.
+- **Guards**: L2 invalid → the M3 veneers refuse before any hook; the arm byte
+  gone (window overwritten) → `region_run_call` refuses: a region slot retires,
+  a region look copies nothing, the wave stays stock. No path reads or runs the
+  window otherwise (test-enforced).
+
+### 12.5 Cycles
+
+- **Empty or absent run (every shipped run): 0 added cycles per gameplay
+  frame.** No site is patched; the gameplay instruction stream is v0.5.1's.
+  Cold paths only: `region_disarm`'s empty replay (+22 cycles at the boss
+  entry and frontend entry, display off) and the loader's replay call.
+- **Installed (P3 onward)**, per stock object: the four figures in §12.2.
+  Per region Light tick, MEASURED: **98 cycles** from `_asm_m3_tick`'s entry
+  to the handler and back - 29 of them `cc2_valid` and its branch, which every
+  free Light already pays, 69 the hook's region branch, `region_run_call` and
+  the dispatcher. The handler's own work comes on top. The design's 45-75
+  cycle range for checked dispatch/ABI holds for the 69 (P3 should count it in
+  its stress arithmetic).
+
+### 12.6 What P3 (Lockbolt) must respect
+
+1. Region slots carry record offset 0; never call stock per-record code for
+   them (`light_reload` reads the Raider's pauses).
+2. Write `region_light_score[slot]` and `light_hp` on the first tick
+   (`light_burst_left` = 0); a hit cannot land before it (collisions run before
+   `light_update`, where the admission and the first tick happen).
+3. Fire through the return value only, after `light_take_token`; never write
+   the shot pool.
+4. Claim only Light waves without an M3 path (`wave_path` = `$FF`); a pathed
+   wave would also give the slot an M3 path segment. Validate the binding at
+   build time.
+5. Keep the hooks byte set only when INSTALL is implemented; keep looks
+   `n < look count`; keep the run's state in the window or in the slot fields.
+6. Any new resident byte, or a fifth site, needs its own costing: the C1 holes
+   used here are 72/73 and 8/12 B full; STARFIELD's hole has 245 B left, and
+   its bytes pack into the initial block (19 B of free envelope today).
+7. The quick routes and the region's own levels (L2, L3) must be measured with
+   the hooks installed: the stock-path costs above apply to every Light of an
+   installed level.

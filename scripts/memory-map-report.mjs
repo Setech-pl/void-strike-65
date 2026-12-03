@@ -138,9 +138,9 @@ const SEGMENTS = {
   DIRECTOR_ABI: ["C/ASM ABI veneer and startup publishers", "resident"],
   DIRECTOR_C_LOW: ["low cc65 Director code", "resident"],
   REGION_VENEER: ["the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1", "resident"],
-  REGION_RUN: ["per-region behaviour run (VS65-157): header, arm byte, dispatcher; P2/P3 content follows", "level"],
+  REGION_RUN: ["per-region behaviour run (VS65-157; format 2, VS65-166): header, arm byte, look count, hooks byte, look table, dispatcher; P3 content follows", "level"],
   REGION_RUN_TAIL: ["per-region behaviour run's entry JMP at the window's tail (VS65-157)", "level"],
-  SUMMARY_REGION: ["region run loader in the summary art run's tail (VS65-157), run once per START GAME", "summary"],
+  SUMMARY_REGION: ["region run loader in the summary art run's tail (VS65-157), run once per START GAME; replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166)", "summary"],
   ENEMY_ARCHETYPE_DATA: ["C EnemyArchetype table", "resident"],
   HYBRID_C_EXT: ["cc65 extension: sector, lifecycle, Light", "resident"],
   DIRECTOR_C_PRE: ["cc65 Director RNG", "resident"],
@@ -557,6 +557,14 @@ function collectRows(build) {
     const hex4 = (value) => `$${value.toString(16).toUpperCase().padStart(4, "0")}`;
     add(r.window.address, r.window.endExclusive - 1, "slot", `per-region behaviour run (VS65-157, owner decision 2026-11-30): read whole (${r.sectors} sectors, from sector ${r.baseSector}) and checked at every START GAME behind the summary; arm byte at ${hex4(r.header.armAddress)}, entry JMP at ${hex4(r.dispatchAddress)}; entered only through \`region_run_call\` while L2 is valid and the run armed; ${r.contentBytesPerRegion} B per region free for content`, "level", "manifest `regionRuns`, tests/region-run.test.mjs");
     add(r.loader.address, r.loader.address + r.loader.runs[0].capacityBytes - 1, "transient", `region run loader (VS65-157): the summary art run's tail, ${Math.max(...r.loader.runs.map((run) => run.bytes))} of ${r.loader.runs[0].capacityBytes} B, run once per START GAME between L2 and L2_INIT`, "summary", "manifest `regionRuns.loader`");
+  }
+  // VS65-166 (overlays v2 P2): the shared resident core for region enemies,
+  // in three C1 holes (each hole's remainder stays a c1_free_* reservation).
+  if (m.regionHooks) {
+    const h = m.regionHooks;
+    add(h.core.address, h.core.endExclusive - 1, "segment", "region core (VS65-166): each region Light slot's kill score, the hooks' undo list and its replay, `region_hooks_restore`; head of C1's STARFIELD hole", "resident", "manifest `regionHooks.core`, tests/region-hooks.test.mjs");
+    add(h.waveArm.address, h.waveArm.address + h.waveArm.bytes - 1, "segment", "region core (VS65-166): the wave-arm hook (the stock M3 arm, then the run's FN_WAVE_ARM); head of C1's 12-B PICKUP_CODE hole", "resident", "manifest `regionHooks.waveArm`");
+    add(h.hooks.address, h.hooks.endExclusive - 1, "segment", "region core (VS65-166): the look, tick and score hooks and `region_disarm`; C1's 73-B PICKUP_CODE hole", "resident", "manifest `regionHooks.hooks`, tests/region-hooks.test.mjs");
   }
   // M5b-S4a-i (owner answer Q-B5): the boss's claim and its three homes.
   add(m.boss.claim.start, m.boss.claim.endExclusive - 1, "slot", "phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation", "overlay", "manifest `boss.claim`, tests/boss-claim.test.mjs");

@@ -125,6 +125,32 @@ The upper per-region subtotals are **470 / 590 / 556 / 574 B** respectively if b
 
 ## P2 · shared resident work
 
+> **Built in VS65-166 (owner decision 2026-12-03 14:39: P2 core, no hit
+> disposition).** The as-built API, lifetime rules and costs are
+> [overlays v2 §12](overlays-v2.md#12-p2-as-built-vs65-166--the-shared-resident-core-for-region-enemies).
+> Where the build departs from the sketch below, MEASURED:
+>
+> - **Placement.** 143 B, not 212-288: state and the undo list's replay in
+>   STARFIELD's hole (63 B), the four hooks and the disarm in PICKUP_CODE's
+>   two holes (80 B). CODE, STARFIELD and ENTITY_CODE bytes pack into the
+>   initial block - a 199-B single block in STARFIELD made it 98 sectors - while
+>   the pickup record is stored raw with room, so the boot stays 97 + 110.
+> - **Stock-path cost.** 0 cycles with an empty or absent run: the hooks are
+>   patched in by the run's INSTALL and restored at every disarm, not tested in
+>   the stock tick. Once a run installs them, a free stock Light's tick pays
+>   +13 cycles (not the sketch's 5): the discriminator is the slot's existing
+>   record offset (0, the Raider's, never a Light's), one load and branch in the
+>   hook rather than in the shared tick code that every level would pay for.
+> - **State.** 4 resident bytes (each slot's kill score); a run keeps its phase
+>   and timers in the slot's own fields (`light_burst_left` is 0 on the
+>   admission frame) or in its window RAM, which every START GAME rereads.
+> - **Appearance.** The kernel keeps the pair key, the deferred-token install
+>   and the quad generator; for a region key (`$C0 | n`) the run copies its 16
+>   bytes through the guarded veneer (`FN_LOOK`).
+> - **Binding.** The sidecar is the run's own `FN_WAVE_ARM`, joined on wave
+>   arm by level id and wave index; the level image is unchanged. The shipped
+>   runs bind nothing.
+
 Use the checked P1 entry at `$117D` via the existing 17 B `region_run_call`, with the L2-valid/armed guard before any use of run memory. Start with one region's art lookup, as in the overlay plan. Verify the resident hooks on stock waves before activating a P3 handler. The common path for a stock Light should add at most 5 cycles per live Light, using the existing slot's discriminator within current tick/collision code, with no separate idle scan. Qualify this with listing and measured stock paths, including page placement. Region C owns gameplay phase/timing, attack decisions and score and damage policy. ASM owns publishing, the hot hit path, effect scheduling and ABI transport.
 
 | Resident hook | ESTIMATE linked B | Proposed fitting hole on C1 | Contract |

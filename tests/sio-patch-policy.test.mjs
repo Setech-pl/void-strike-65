@@ -84,12 +84,20 @@ test("the committed evidence: real-SIO boot smoke with stage 2 clean, pinned pat
   const manifest = JSON.parse(read("dist", "void-strike-65-manifest.json"));
   const bootName = "void-strike-65-boot.bin";
   const recordedBoot = report.artifacts[bootName];
-  // The committed v0.4.0 run used a 101-sector initial block. Use the live
-  // manifest's extension size only when it describes the recorded boot BIN.
-  const extensionSectors = manifest.artifacts[bootName].sha256 === recordedBoot.sha256
+  // Use the live manifest's extension size only when it describes the
+  // recorded boot BIN. Otherwise (a candidate whose boot changed, before the
+  // release pass rebinds the trace) the report does not say how the recorded
+  // boot split into initial and extension sectors - the old fallback assumed
+  // v0.4.0's 101-sector initial block, which v0.5.1's 97-sector trace broke
+  // (VS65-166) - so every recorded stage-2 run must read the same count, below
+  // the recorded boot's whole size.
+  const live = manifest.artifacts[bootName].sha256 === recordedBoot.sha256;
+  const firstSession = report.boot_smoke.sessions[0]?.stage2;
+  const extensionSectors = live
     ? manifest.transportCapacity.extensionSectors
-    : recordedBoot.bytes / 128 - 101;
-  assert.ok(extensionSectors > 0);
+    : firstSession.siov_reads / firstSession.runs;
+  assert.ok(Number.isInteger(extensionSectors) && extensionSectors > 0 &&
+    extensionSectors < recordedBoot.bytes / 128);
   assert.match(report.emulator.sio_mode, /SIO patch on, pinned/);
   assert.ok(report.emulator.model_arguments.includes("-config"));
   assert.ok(!report.emulator.model_arguments.includes("-nopatch"));

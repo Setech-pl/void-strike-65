@@ -10,42 +10,15 @@ Ta strona jest dla graczy. Opisuje zasady gry, a nie kod.
 
 ## Stan gry
 
-Gra nie jest skończona. Aktualne wydanie to **v0.3.0**, wydanie
-przedpremierowe przetestowane na prawdziwym Atari 65XE. To poziom 1 zakończony
-bossem, potem podsumowanie poziomu i powrót do menu. Ta strona opisuje całą grę
-tak, jak została zaprojektowana, więc części tego, co niżej, nie ma w v0.3.0.
+Aktualne wydanie **v0.5.0** to wersja przedpremierowa przetestowana na
+prawdziwym Atari 65XE. Zawiera całą kampanię: dwanaście poziomów, cztery
+regiony i czterech bossów. Po ostatnim podsumowaniu pojawia się VICTORY,
+a następnie GAME OVER. Wynik, który trafia do TOP SCORES, można podpisać
+trzema literami.
 
-**W v0.3.0**
-
-- Lot w otwartej przestrzeni.
-- Przelot korytarzem.
-- Cztery typy przeciwników: Raider, Bomber, Wingman, Interceptor
-  ([Przeciwnicy](enemies.pl.md)).
-- Rój lekkich myśliwców po przelocie korytarzem.
-- Niszczalne szczątki.
-- Kapsuły z ulepszeniami.
-- Boss poziomu 1, Blockade Breaker, z banerem ładowania
-  ([Bossowie](bosses.pl.md)).
-- Podsumowanie poziomu. Twój najlepszy wynik na poziomie zapisuje się na dysku
-  gry.
-- Trzy poziomy trudności.
-
-**Po v0.3.0, w następnym wydaniu**
-
-- Naciśnij SPACJĘ w menu głównym, aby obejrzeć krótki pokaz lotu. Dowolny klawisz, ruch joysticka lub FIRE kończy pokaz i przywraca menu. Aby rozpocząć grę, naciśnij ponownie FIRE na START GAME.
-
-- VOID LANCE, ciężki strzał na walki z bossami ([niżej](#void-lance)).
-- Purpurowy krzyż ratunkowy dający dodatkowe życie ([niżej](#ulepszenia)).
-
-**Przyjdzie z kampanią**
-
-- Poziomy od 2 do 12: kampania na dwanaście poziomów.
-- Pozostali trzej bossowie: Void Citadel, Siege Spine i Bastion. Są już
-  zbudowani i pojawią się, gdy dojdą prowadzące do nich poziomy.
-- Start od najdalszego osiągniętego poziomu.
-
-Opis poniżej obejmuje projekt kampanii oraz role czasowych boosterów
-z wersji próbnej M6. VOID LANCE i role boosterów powstały po v0.3.0.
+Naciśnij SPACJĘ w menu głównym, aby obejrzeć krótki pokaz lotu.
+Dowolny klawisz, ruch joysticka lub FIRE przywraca menu. Aby zacząć grę,
+naciśnij ponownie FIRE na START GAME.
 
 ## Co to za gra
 
@@ -73,7 +46,7 @@ kończą lot po trafieniu we fragment lub kadłub któregoś z okrętów. Wieży
 strzelają z obu kadłubów.
 
 Na poziomach 1, 2, 5, 8 i 11 wypatruj wnęki naprawczej po lewej stronie, w kadłubie
-sojuszniczego okrętu; podświetlone pasy serwisowe biegną wzdłuż jej tylnej ściany i obramowują wlot od góry i od dołu. Wleć do niej całym myśliwcem i wróć do korytarza, zanim
+sojuszniczego okrętu; bursztynowe pasy serwisowe oświetlają tylną ścianę oraz górną i dolną krawędź wlotu. Wleć do niej całym myśliwcem i wróć do korytarza, zanim
 wnęka Cię minie. Pierwszy pełny przelot przywraca 20% HULL, maksymalnie do pełna.
 
 Przy dolnej krawędzi przytrzymaj DÓŁ, aby zwolnić przelot korytarzem do połowy
@@ -140,24 +113,38 @@ trafienie liczy się tak samo. Opancerzony Raider i Bomber wytrzymują na ACE
 o jedno trafienie więcej; szturmowy Raider nadal ginie od jednego, a
 Interceptor od trzech.
 
-Zmiana poziomu trudności kasuje zapamiętany postęp.
-
 ## Postęp
 
-Gra zapamiętuje najdalszy osiągnięty poziom i pozwala od niego zacząć.
-
-Trzyma to w pamięci do wyłączenia zasilania. Nie zapisuje na dysk. Tak samo jest
-z tabelą wyników.
+START GAME zaczyna kampanię od poziomu 1. Po podsumowaniu naciśnij FIRE,
+aby przejść do następnego poziomu. Tabela TOP SCORES pozostaje w pamięci
+do wyłączenia zasilania.
 
 HUD pokazuje pięciocyfrowy wynik kampanii, który zatrzymuje się na **99 999**.
 Podsumowanie poziomu pokazuje punkty doliczone na tym poziomie, aż do limitu
 kampanii. Najlepszy wynik każdego poziomu zapisuje się na dysku.
 
-Podsumowanie daje też poziomowi ocenę S, A, B albo C. Każda z trzech miar daje
-do dwóch punktów progu: celność (25% i 50%), czas walki z bossem (każdy
-poziom ma własne dwa limity) i stracone życia (jedno, żadne). Sześć punktów to
-S, cztery lub pięć to A, dwa lub trzy to B. Każdy punkt progu dodaje 99 do
-premii.
+Podsumowanie daje ocenę S, A, B lub C. Za celność co najmniej 25% lub 50%
+dostajesz odpowiednio jeden lub dwa punkty. Za najwyżej jedno stracone życie
+dostajesz jeden punkt, za zero strat dwa. Czas liczy się od rozpoczęcia walki
+z bossem do zniszczenia ostatniego wymaganego modułu. Limity w tabeli są w sekundach.
+
+| Poziom | 1 punkt | 2 punkty |
+| --- | ---: | ---: |
+| 1 | 32 | 22 |
+| 2 | 35 | 25 |
+| 3 | 32 | 27 |
+| 4 | 38 | 27 |
+| 5 | 41 | 31 |
+| 6 | 50 | 35 |
+| 7 | 56 | 43 |
+| 8 | 57 | 45 |
+| 9 | 44 | 41 |
+| 10 | 54 | 39 |
+| 11 | 62 | 61 |
+| 12 | 68 | 56 |
+
+Sześć punktów daje S, cztery lub pięć A, dwa lub trzy B, a zero lub jeden C.
+Każdy punkt dodaje 99 do premii.
 
 ## Przeciwnicy
 
@@ -231,7 +218,7 @@ typu uzupełnia ładunek, a inny typ zastępuje dotychczasowy. Licznik zatrzymuj
 się podczas pauzy i między poziomami. Pozostały ładunek przechodzi na kolejny
 poziom, a utrata życia usuwa aktywny booster.
 
-**Purpurowy krzyż ratunkowy** daje dodatkowe życie, maksymalnie do **ośmiu**,
+**Krzyż ratunkowy w kolorze magenta** daje dodatkowe życie, maksymalnie do **ośmiu**,
 bez zmiany aktywnego boostera. Pojawia się tylko w otwartej przestrzeni:
 każda zwykła kapsuła ma jedną szansę na cztery, że będzie LIFE, dopóki jedna
 nie pojawi się na tym poziomie. Jeśli wcześniej jej nie było, pojawia się

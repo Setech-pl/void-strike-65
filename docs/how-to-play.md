@@ -10,41 +10,14 @@ This page is for players. It describes the rules of the game, not the code.
 
 ## Status
 
-The game is not finished. The current release is **v0.3.0**, a pre-release
-tested on a real Atari 65XE. It is level 1, ending on its boss, then the level
-summary and back to the menu. This page describes the whole design, so some of
-what follows is not in v0.3.0.
+The current pre-release, **v0.5.0**, was tested on a real Atari 65XE.
+It includes the full campaign across twelve levels, four regions and four
+bosses. The last level summary is followed by VICTORY and GAME OVER.
+If your result makes the TOP SCORES table, you can enter three initials.
 
-**In v0.3.0**
-
-- Open-space flight.
-- The capital run.
-- Four enemy types: Raider, Bomber, Wingman, Interceptor
-  ([Enemies](enemies.md)).
-- The light-fighter swarm after the capital run.
-- Destructible debris.
-- Pickup capsules.
-- The boss of level 1, the Blockade Breaker, with its loading banner
-  ([Bosses](bosses.md)).
-- The level summary. Your best score on the level is saved to the game's disk.
-- Three difficulties.
-
-**After v0.3.0, in the next release**
-
-- Press SPACE in the main menu for a short flight demo. Any key, joystick movement, or FIRE returns to the menu. Use a fresh FIRE press on START GAME to play.
-
-- The VOID LANCE, a heavy shot for boss fights ([below](#the-void-lance)).
-- The magenta rescue-cross capsule, giving one extra life ([below](#upgrades)).
-
-**Coming with the campaign**
-
-- Levels 2 to 12: the twelve-level campaign.
-- The other three bosses: the Void Citadel, the Siege Spine and the Bastion.
-  They are built and arrive when the levels that reach them are added.
-- Starting from the furthest level you reached.
-
-The descriptions below include the campaign design and the M6 candidate's
-timed booster roles. The VOID LANCE and those roles follow v0.3.0.
+Press SPACE in the main menu for a short flight demo. Any key, joystick
+movement or FIRE returns to the menu. Use a fresh FIRE press on START GAME
+to play.
 
 ## What it is
 
@@ -71,7 +44,7 @@ shots end when they enter a fragment or either capital hull. Turrets work from
 either hull.
 
 In levels 1, 2, 5, 8 and 11, look for the recessed repair bay on the allied hull at the left:
-lit service stripes run along its back wall and frame its mouth above and below.
+amber service stripes light the back wall and the top and bottom edges of the opening.
 Fly your whole fighter into the recess and back out into the corridor while
 it is alongside you. The first complete pass restores 20% HULL, up to full.
 
@@ -136,24 +109,37 @@ their lasers hit. It does not change the damage you do: every hit of yours
 counts the same. Armoured Raiders and Bombers take one extra hit on ACE;
 assault Raiders still take one hit and Interceptors three.
 
-Changing difficulty clears remembered progress.
-
 ## Progress
 
-The game remembers the furthest level you reached and lets you start there.
-
-This is held in memory until the machine is switched off. It is not written to
-disk. The same is true of the score table.
+START GAME begins at level 1. Press FIRE on the level summary to continue to
+the next level. The TOP SCORES table stays in memory until power off.
 
 The HUD shows your five-digit campaign score. It stops at **99,999**.
 The level summary shows the points credited on that level, up to the
 campaign limit. Your best credited score for each level is saved to disk.
 
-The summary also grades the level S, A, B or C. Each of three scores earns
-up to two tier points: accuracy (25% and 50%), the boss fight's time (each
-level has its own two limits) and lives lost (one, none). Six points make an
-S, four or five an A, two or three a B. Every tier point adds 99 to the
-bonus.
+The summary grades each level S, A, B or C. Accuracy of at least 25% or 50%
+earns one or two points, respectively. Losing at most one life earns one
+point, and losing none earns two. The timer runs from the start of the boss
+fight until the last required module is destroyed. The table gives the time limits in seconds.
+
+| Level | 1 point | 2 points |
+| --- | ---: | ---: |
+| 1 | 32 | 22 |
+| 2 | 35 | 25 |
+| 3 | 32 | 27 |
+| 4 | 38 | 27 |
+| 5 | 41 | 31 |
+| 6 | 50 | 35 |
+| 7 | 56 | 43 |
+| 8 | 57 | 45 |
+| 9 | 44 | 41 |
+| 10 | 54 | 39 |
+| 11 | 62 | 61 |
+| 12 | 68 | 56 |
+
+Six points earn S, four or five A, two or three B, and zero or one C.
+Each point adds 99 to the bonus.
 
 ## Enemies
 

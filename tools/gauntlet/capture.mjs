@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { upscalePng } from "../../scripts/critic/capture.mjs";
 import { fly, run, sha256 } from "./replay.mjs";
-import { readReplay, regionObservations } from "./metrics.mjs";
+import { heavyVisible, readReplay, regionObservations } from "./metrics.mjs";
 
 const phases = ["enter", "telegraph", "fire", "exit", "hit", "death"];
 
 export function selectPictures(rows, events) {
   const byFrame = new Map(rows.map((row) => [row.frame, row]));
-  const heavyRows = rows.filter((row) => row.live_heavy_formation);
+  const heavyRows = rows.filter(heavyVisible);
   const selected = [];
   const { encounters } = regionObservations(rows, events);
   for (const [index, e] of encounters.entries()) {
@@ -29,6 +29,43 @@ export function selectPictures(rows, events) {
   return selected;
 }
 
+// VS65-178 (gauntlet round 1, item 6): the boss fight, once per route. The
+// entry banner, the fight 40 frames in, the first laser warning (12 frames in)
+// and beam (4 frames in), the first boss part destroyed (2 frames after), the
+// first hull hit, the fight's midpoint and its last frame before the defeat.
+// A lane's two bits of laser_states are 1 while it warns and 2 while it fires.
+export const bossPhases = ["boss-entry", "boss-engage", "boss-warning", "boss-beam", "boss-part-kill",
+  "boss-hit", "boss-midfight", "boss-defeat"];
+
+export function bossPictures(rows, session) {
+  const byFrame = new Map(rows.map((row) => [row.frame, row]));
+  const fight = rows.filter((row) => row.boss_entry !== 1 && row.boss_state >= 1);
+  if (!fight.length) return [];
+  const lane = (row, value) => [0, 1, 2, 3].some((k) => ((row.laser_states >> (2 * k)) & 3) === value);
+  const entry = rows.filter((row) => row.boss_entry === 1 && row.next_start_host_frame > 0);
+  const defeat = session.boss_transitions?.find((event) => event.stage === "defeat")?.trace_frame;
+  const last = fight.filter((row) => defeat === undefined || row.frame < defeat).at(-1);
+  const partKill = fight.find((row, i) => i > 0 && row.boss_alive < fight[i - 1].boss_alive);
+  const poses = {
+    "boss-entry": entry.length ? entry[Math.floor(entry.length * 3 / 4)].frame : undefined,
+    "boss-engage": fight[Math.min(40, fight.length - 1)].frame,
+    "boss-warning": fight.find((row) => lane(row, 1))?.frame + 12,
+    "boss-beam": fight.find((row) => lane(row, 2))?.frame + 4,
+    "boss-part-kill": partKill?.frame + 2,
+    "boss-hit": fight.find((row) => row.player_health_after < row.player_health)?.frame,
+    "boss-midfight": fight[Math.floor(fight.length / 2)].frame,
+    "boss-defeat": last?.frame,
+  };
+  const selected = [];
+  for (const [phase, frame] of Object.entries(poses)) {
+    const row = byFrame.get(frame);
+    if (row && row.next_start_host_frame > 0) {
+      selected.push({ look: "boss", encounter: 0, phase, host: row.next_start_host_frame });
+    }
+  }
+  return selected;
+}
+
 function shotName(dir, host) {
   return path.join(dir, `raster-host${host}.png`);
 }
@@ -39,7 +76,7 @@ export async function captureRoute(context, route, out, types, repeat) {
   if (replay.status !== 0 || session.level_summary?.level_end_summary?.level !== route.level) {
     throw new Error(`Incomplete natural replay ${route.tag} at ${replay.dir}/route.log`);
   }
-  const pictures = selectPictures(rows, events);
+  const pictures = [...selectPictures(rows, events), ...bossPictures(rows, session)];
   if (!pictures.length) return [];
   const hosts = [...new Set(pictures.map(({ host }) => host))].sort((a, b) => a - b);
   const replayed = await fly(context, route, hosts);
@@ -55,15 +92,22 @@ export async function captureRoute(context, route, out, types, repeat) {
   }
   for (const p of pictures) {
     const type = (types[p.look]?.name ?? `look-${p.look}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
-    const file = `${type}-${route.tag}-enc${p.encounter}-${p.phase}-h${p.host}.png`;
+    const file = p.look === "boss" ? `${route.tag}-${p.phase}-h${p.host}.png`
+      : `${type}-${route.tag}-enc${p.encounter}-${p.phase}-h${p.host}.png`;
     const png = await fs.readFile(shotName(replayed.dir, p.host));
     await fs.writeFile(path.join(out, file), upscalePng(png));
   }
   return pictures;
 }
 
+export function bossCoverage(pictures) {
+  const observed = new Set(pictures.filter((p) => p.look === "boss").map((p) => p.phase));
+  return { pictures: pictures.filter((p) => p.look === "boss").length,
+    missing: bossPhases.filter((phase) => !observed.has(phase)) };
+}
+
 export function phaseCoverage(pictures) {
-  const byLook = Map.groupBy(pictures, (p) => p.look);
+  const byLook = Map.groupBy(pictures.filter((p) => p.look !== "boss"), (p) => p.look);
   return Object.fromEntries([...byLook].map(([look, entries]) => {
     const observed = new Set(entries.map((p) => p.phase));
     return [look, { pictures: entries.length, missing: phases.filter((phase) => !observed.has(phase)),

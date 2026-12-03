@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { captureRoute, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
+import { bossCoverage, captureRoute, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
 import { fixtures, gates, markdown, natural, readReplay, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
 import { fly, prepare, publishOutput, quickRoutes, readJson, repo } from "./gauntlet/replay.mjs";
 
@@ -19,7 +19,9 @@ const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=D
   --verify-repeat   Replay each selected region raster twice and verify PNG identity
   --help            Show this help
 
-Capture writes an image-only folder. Round 3 includes the stock poses.
+Capture writes an image-only folder: the region poses of every difficulty of a
+level with region enemies and the boss fight of every route it flies (every
+other level's PILOT route too). Round 3 includes the stock poses.
 Metrics writes metrics.json and metrics.md. Rounds 2–3 include the alternate
 play-review fixtures, and every metrics run includes both quick timing routes.
 `;
@@ -148,7 +150,9 @@ async function main() {
     console.log(`ATR ${context.digest}`);
     if (config.mode === "capture") {
       const levels = regionRouteLevels(context.manifest);
-      const routes = levels ? natural.filter((route) => levels.has(route.level)) : natural;
+      // Every difficulty of a level with region enemies; every other level's
+      // PILOT route for its boss (VS65-178: the boss frames, all twelve bosses).
+      const routes = levels ? natural.filter((route) => levels.has(route.level) || route.difficulty === 1) : natural;
       const pictures = await pool(routes, config.jobs, async (route) => {
         const selected = await captureRoute(context, route, output, types, config["verify-repeat"]);
         console.log(`${route.tag}: ${selected.length} pictures`);
@@ -156,7 +160,9 @@ async function main() {
       });
       const coverage = phaseCoverage(pictures.flat());
       console.log(JSON.stringify(coverage));
-      if (Object.values(coverage).some(({ missing }) => missing.length) ||
+      const bosses = bossCoverage(pictures.flat());
+      console.log(JSON.stringify({ boss: bosses }));
+      if (Object.values(coverage).some(({ missing }) => missing.length) || bosses.missing.length ||
           Object.keys(types).some((look) => coverage[look] === undefined)) process.exitCode = 1;
       if (config.round === 3) await legacyPoses(context, path.join(output, "classic"));
     } else {

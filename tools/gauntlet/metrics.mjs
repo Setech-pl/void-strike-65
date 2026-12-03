@@ -18,7 +18,17 @@ export const fixtures = [
 
 const columns = ("frame next_start_host_frame player_health player_health_after player_lives player_lives_after " +
   "boss_entry boss_state laser_damage_calls director_sector wall_cycles slot1_state slot1_type pickup_state " +
-  "pickup_booster_state live_heavy_formation").split(" ");
+  "pickup_booster_state live_heavy_formation laser_states boss_alive enemy_hpos1 enemy_hpos2 " +
+  "enemy_pmg_rows1 enemy_pmg_rows2").split(" ");
+
+// VS65-178 (critic round 1 F4/F5): a live Heavy formation is not a drawn Heavy.
+// Its first frame publishes no PMG rows yet and its last ones run off the
+// playfield (HPOS < 48), so a picture must show a member: PMG rows published
+// and its left edge well inside the playfield (HPOS 64-176).
+export function heavyVisible(row) {
+  return Boolean(row.live_heavy_formation) && [1, 2].some((n) => row[`enemy_pmg_rows${n}`] >= 8 &&
+    row[`enemy_hpos${n}`] >= 64 && row[`enemy_hpos${n}`] <= 176);
+}
 
 export function parseRows(text) {
   const lines = text.trimEnd().split(/\r?\n/);
@@ -85,7 +95,7 @@ export function regionObservations(rows, events) {
         }
         stats.peak = Math.max(stats.peak, row.wall_cycles);
         encounter.lastLive = row.frame;
-        if (row.live_heavy_formation && e.y >= 24) encounter.poses.heavy ??= row.frame;
+        if (heavyVisible(row) && e.y >= 24) encounter.poses.heavy ??= row.frame;
         if (e.y >= 24 && e.phase === "enter") encounter.poses.enter ??= row.frame;
         if (e.phase === "warn" && e.armed) encounter.poses.telegraph ??= row.frame;
         if (e.phase === "exit") encounter.poses.exit ??= row.frame;

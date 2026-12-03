@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
+import { bossCoverage, bossPictures, phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
 import { fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
 import { publishOutput, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
 
@@ -11,6 +11,7 @@ const row = (frame, overrides = {}) => ({
   player_health: 8, player_health_after: 8, player_lives: 3, player_lives_after: 3,
   wall_cycles: 28000, laser_damage_calls: 0, live_heavy_formation: 0,
   slot1_state: 0, slot1_type: 0, pickup_state: 0, pickup_booster_state: 0,
+  laser_states: 0, boss_alive: 0, enemy_hpos1: 0, enemy_hpos2: 0, enemy_pmg_rows1: 0, enemy_pmg_rows2: 0,
   ...overrides,
 });
 
@@ -46,12 +47,37 @@ live,7,2,192,1,28,0
 });
 
 test("critic takes the completed PAL raster, records Heavy context and exposes missing phases", () => {
-  const rows = [row(0), row(1, { live_heavy_formation: 1 }), row(2)];
+  const drawn = { live_heavy_formation: 1, enemy_hpos1: 100, enemy_pmg_rows1: 13 };
+  const rows = [row(0), row(1, drawn), row(2)];
   const pictures = selectPictures(rows, parseEvents("live,1,0,192,1,25,0\nlive,2,0,192,5,25,0"));
   assert.deepEqual(pictures.map(({ phase, host }) => [phase, host]), [["heavy", 102], ["enter", 102], ["exit", 103]]);
   assert.deepEqual(phaseCoverage(pictures)[192], {
     pictures: 3, missing: ["telegraph", "fire", "hit", "death"], concurrentHeavy: true, heavyContext: false,
   });
+});
+
+test("a Heavy context frame shows a drawn Heavy, not a formation entering or leaving (VS65-178)", () => {
+  const events = parseEvents("live,10,0,192,1,25,0\nlive,11,0,192,5,25,0");
+  // Flagged but not drawn: the formation's first frame (no PMG rows) and its
+  // last (off the playfield's left edge), both nearer than the drawn frame.
+  const rows = [row(4, { live_heavy_formation: 1, enemy_hpos1: 100, enemy_pmg_rows1: 13 }),
+    row(8, { live_heavy_formation: 1, enemy_hpos1: 4, enemy_pmg_rows1: 13 }),
+    row(9, { live_heavy_formation: 1, enemy_hpos2: 120 }), row(10), row(11)];
+  const heavy = selectPictures(rows, events).filter(({ phase }) => phase === "context-heavy");
+  assert.deepEqual(heavy.map(({ host }) => host), [105]);
+});
+
+test("the critic sees the boss fight: entry, engage, warning, beam, part kill, hit, midpoint, defeat", () => {
+  const rows = [row(0, { boss_entry: 1 }), row(1, { boss_entry: 1 }),
+    ...Array.from({ length: 80 }, (_, i) => row(2 + i, { boss_state: 1, boss_alive: i >= 60 ? 6 : 7,
+      laser_states: i >= 50 && i < 60 ? 2 << 2 : i >= 20 && i < 50 ? 1 << 2 : 0,
+      ...(i === 70 ? { player_health_after: 7 } : {}) }))];
+  const pictures = bossPictures(rows, { boss_transitions: [{ stage: "defeat", trace_frame: 81 }] });
+  assert.deepEqual(pictures.map(({ phase, host }) => [phase, host - 101]), [
+    ["boss-entry", 1], ["boss-engage", 42], ["boss-warning", 34], ["boss-beam", 56],
+    ["boss-part-kill", 64], ["boss-hit", 72], ["boss-midfight", 42], ["boss-defeat", 80]]);
+  assert.deepEqual(bossCoverage(pictures), { pictures: 8, missing: [] });
+  assert.deepEqual(bossPictures([row(0), row(1)], {}), []);
 });
 
 test("kit phase numbers distinguish brake and recoil from telegraph and escape", () => {

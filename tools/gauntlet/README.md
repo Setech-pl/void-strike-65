@@ -19,8 +19,9 @@ node tools/gauntlet.mjs metrics --source=/path/to/candidate --atr=/path/to/candi
 Omit `--source` to build this checkout, or `--atr` to use the disk the command
 builds. Choose a new output directory for each run. Metrics flies all 36
 natural routes. Capture flies all three difficulties on levels with region
-enemies, using the build's bindings, and sweeps all 36 if the bindings are
-unavailable. Set `--jobs` to control concurrency.
+enemies, using the build's bindings, plus every other level's PILOT route for
+its boss, and sweeps all 36 if the bindings are unavailable. Set `--jobs` to
+control concurrency.
 
 ## Graphics critic
 
@@ -30,7 +31,14 @@ visible entry, armed telegraph, emitted shot, exit, hit flash, and the first
 breakup frame. PNGs show the 336 × 240 PAL viewport at 3× nearest neighbour.
 Context frames show the lead-in, aftermath, and the type with a
 Heavy when the route actually overlaps them. A separate Heavy context frame
-shows the nearest formation when there is no overlap. The command reports
+shows the nearest formation when there is no overlap. A Heavy frame needs a
+drawn member (PMG rows published, left edge at HPOS 64-176), not just a live
+formation: VS65-178 found that the formation's first frame (nothing drawn yet)
+and last (off the playfield) read as a missing Heavy, and a debris rock as one.
+Every flown route also gets its boss fight as `L<n>-D<d>-boss-<pose>-h<host>.png`:
+the entry banner, the fight 40 frames in, the first laser warning and beam, the
+first part destroyed, the first hull hit, the midpoint and the last frame
+before the defeat. The command exits nonzero when a boss pose is missing. The command reports
 missing phases on stdout and exits nonzero when an encountered type has an
 unobserved phase. `--verify-repeat` independently renders the same host frames
 again and compares their PNG hashes. Round 3 adds the existing stock critic

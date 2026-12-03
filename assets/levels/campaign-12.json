@@ -602,8 +602,8 @@
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 200,
-      "_": "The late asteroid run: three score capsules, then the boss.",
+      "rows": 560,
+      "_": "The late asteroid run: three score capsules, then the boss. VS65-178: 200 -> 560 rows, the +8 s over level 11 after its rearguard and longer run (gauntlet round 1); it also moved L12 ACE's boss fight back under round 3's death rate.",
       "hazards": {
         "debris": 1
       },

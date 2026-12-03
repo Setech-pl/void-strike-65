@@ -5,7 +5,7 @@
     "Pressure by width and count: a six-wave opening swarm of six-member groups that alternates flank",
     "sweeps from both edges with pistons, hairpins, forks and recalls, then two Heavy sectors back to back",
     "into the capital (the W2 rule keeps a swarm from following them). After the capital a calm return:",
-    "quiet scatters and boomerangs, one firing hairpin group and a Bomber rearguard.",
+    "quiet scatters and boomerangs, one firing hairpin group and a Raider rearguard (VS65-178; a Bomber until then).",
     "Skins: the 2-HP visor, the 3-HP halberd and the 3-HP tower; the bright-red crenellated armoured",
     "Raider; doubled-slug PULSE and tied-rail LASER. Islands: the z-girder replaces the module wreck; the",
     "capital flies the tight weave.",
@@ -619,8 +619,9 @@
       "kind": "space",
       "subtype": "elite",
       "rows": 160,
-      "_": "A Bomber rearguard in the debris before the asteroid run.",
-      "archetypes": ["bomber"],
+      "_": "Raiders rearguard in the debris before the asteroid run. VS65-178 (gauntlet round 1, P8): Raiders with Wingman escorts instead of the Bomber, the one weapon-capsule supply after the capital (a capsule needs three qualifying Heavy or debris kills; the swarm's Lights never count, and the natural routes did not kill the Bomber).",
+      "archetypes": ["raider", "wingman"],
+      "lights": 1,
       "heavies": 2,
       "hazards": {
         "debris": 1,
@@ -629,19 +630,21 @@
       "waves": [
         {
           "row": 0,
-          "archetype": "bomber",
-          "count": 1,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 3,
           "spacing": 24,
-          "entry": 148,
-          "afterCleared": true
+          "entry": 124
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 200,
-      "_": "The late asteroid run: three score capsules, then the boss.",
+      "rows": 520,
+      "_": "The late asteroid run: three score capsules, then the boss. VS65-178: 200 -> 520 rows, so the level keeps its +8 s over level 10 after the gauntlet round 1 changes (asteroid rows are the length lever that leaves the fight and the supply alone).",
       "hazards": {
         "debris": 1
       },

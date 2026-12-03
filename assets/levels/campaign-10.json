@@ -600,8 +600,9 @@
       "kind": "space",
       "subtype": "elite",
       "rows": 160,
-      "_": "A Bomber guards the entrance to the asteroid run through the debris.",
-      "archetypes": ["bomber"],
+      "_": "Raiders guard the entrance to the asteroid run through the debris. VS65-178 (gauntlet round 1, P8): Raiders with Wingman escorts instead of the Bomber, the one weapon-capsule supply after the capital (a capsule needs three qualifying Heavy or debris kills; the swarm's Lights never count, and the natural routes did not kill the Bomber).",
+      "archetypes": ["raider", "wingman"],
+      "lights": 1,
       "heavies": 2,
       "hazards": {
         "debris": 1,
@@ -610,19 +611,21 @@
       "waves": [
         {
           "row": 0,
-          "archetype": "bomber",
-          "count": 1,
+          "members": [
+            "raider",
+            "wingman"
+          ],
+          "count": 3,
           "spacing": 24,
-          "entry": 148,
-          "afterCleared": true
+          "entry": 124
         }
       ]
     },
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 432,
-      "_": "The late asteroid run: three score capsules, then the boss.",
+      "rows": 752,
+      "_": "The late asteroid run: three score capsules, then the boss. VS65-178: 432 -> 752 rows, so the level keeps its +8 s over level 9 after the gauntlet round 1 changes (asteroid rows are the length lever that leaves the fight and the supply alone).",
       "hazards": {
         "debris": 1
       },

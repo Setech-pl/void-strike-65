@@ -26,8 +26,8 @@
     },
     "_armed": "VS65-178 (critic F1/F8): the telegraph is a hot stripe, rows 3-7, two pixels (4 colour clocks) wide and centred: the white core, the body's centre and the barrel turn hostile red (R, COLPF3, the hostile attribute the region pair is published with), a colour the resting Lockbolt does not wear. It blinks 4 frames on / 4 off, then holds steady for the last 8, and goes in on the shot's frame. The kit writes five rows since VS65-178 (KIT_TIP_ROWS). The shot leaves column 3, inside the barrel (light_kernel @emit: LIGHT_X + 2, the LASER's pixel; L3's laser look moved to the same pixel). History: VS65-167's needle (rows 5-7, one white pixel, no colour change) read as 6 changed pixels at play scale (critic round 1); a red tip before it read as the body one pixel longer."
   },
-  "hp": 3,
-  "_hp": "The Interceptor's durability (docs/enemies.md): the basic gun lands three hits in the hold.",
+  "hp": 2,
+  "_hp": "VS65-178 (gauntlet round 1, P2): 3 -> 2. With 3 (the Interceptor's durability) the natural routes killed 1 of 18 Lockbolts; with 2, central lanes and the longer recoil, 7 of 18 (39 %), damage unchanged at 0-1 tenths a level.",
   "score": 20,
   "count": 2,
   "spacing": 160,
@@ -84,7 +84,8 @@
     {
       "name": "recoil",
       "end": "frames",
-      "arg": 12
+      "arg": 20,
+      "_": "VS65-178 (gauntlet round 1, P2): 12 -> 20 frames stationary after the shot, a window to answer it; the build's simulated longest life stays under the 160-frame spacing."
     },
     {
       "name": "exit",

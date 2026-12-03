@@ -38,7 +38,9 @@ export function parseRows(text) {
   });
 }
 
-export function parseEvents(text) {
+const legacyPhases = { 1: "enter", 2: "warn", 5: "exit" };
+
+export function parseEvents(text, phases = {}) {
   return text.trim().split(/\r?\n/).filter(Boolean).map((line) => {
     const [kind, ...fields] = line.split(",");
     if (!["live", "hit", "kill", "death", "fire", "bolt", "contact", "dock", "heal"].includes(kind) ||
@@ -46,7 +48,8 @@ export function parseEvents(text) {
       throw new Error(`Invalid region trace event: ${line}`);
     }
     const [frame, slot, look, value, y, armed] = fields.map(Number);
-    return { kind, frame, slot, look, value, y, armed: Boolean(armed) };
+    const phase = kind === "live" ? (phases[look] ?? legacyPhases)[value] : undefined;
+    return { kind, frame, slot, look, value, phase, y, armed: Boolean(armed) };
   });
 }
 
@@ -83,9 +86,9 @@ export function regionObservations(rows, events) {
         stats.peak = Math.max(stats.peak, row.wall_cycles);
         encounter.lastLive = row.frame;
         if (row.live_heavy_formation && e.y >= 24) encounter.poses.heavy ??= row.frame;
-        if (e.y >= 24 && e.value === 1) encounter.poses.enter ??= row.frame;
-        if (e.value === 2 && e.armed) encounter.poses.telegraph ??= row.frame;
-        if (e.value === 5) encounter.poses.exit ??= row.frame;
+        if (e.y >= 24 && e.phase === "enter") encounter.poses.enter ??= row.frame;
+        if (e.phase === "warn" && e.armed) encounter.poses.telegraph ??= row.frame;
+        if (e.phase === "exit") encounter.poses.exit ??= row.frame;
       } else if (e.kind === "bolt" || e.kind === "contact") {
         stats[e.kind + "Hull"] += e.value & 255;
         stats.deathsCaused += e.value >> 8;
@@ -194,7 +197,7 @@ export async function readReplay(replay) {
   ]).catch((error) => { throw new Error(`${id}: ${error.message}\n${dir}/route.log`); });
   const session = focused.sessions.find((s) => s.id === id);
   if (!session) throw new Error(`Missing focused session ${id} in ${dir}`);
-  return { rows: parseRows(csv), events: parseEvents(region), session, timing };
+  return { rows: parseRows(csv), events: parseEvents(region, replay.phases), session, timing };
 }
 
 export function totals(routes) {

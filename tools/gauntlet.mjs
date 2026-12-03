@@ -65,7 +65,7 @@ async function pool(items, jobs, task) {
   return results;
 }
 
-async function typeRegistry(config) {
+async function typeRegistry(config, manifest) {
   if (config.types) {
     const types = await readJson(config.types);
     for (const [key, type] of Object.entries(types)) {
@@ -76,6 +76,9 @@ async function typeRegistry(config) {
     }
     return types;
   }
+  const kit = manifest.regionRuns?.runs?.[0]?.content;
+  const lockbolt = kit?.types?.find((type) => type.name === "lockbolt");
+  if (lockbolt) return { [lockbolt.lookKey]: { name: "Lockbolt", reveal: 1 } };
   const asset = path.join(config.source, "assets/regions/region-1.json");
   const content = await readJson(asset).catch((error) => {
     if (error.code === "ENOENT") return null;
@@ -134,7 +137,6 @@ async function metrics(config, context, types, output) {
 async function main() {
   const config = options(process.argv.slice(2));
   if (!config) { console.log(help); return; }
-  const types = await typeRegistry(config);
   const scratch = path.join(repo, ".cache");
   await fs.mkdir(scratch, { recursive: true });
   const work = await fs.mkdtemp(path.join(scratch, "gauntlet-"));
@@ -142,6 +144,7 @@ async function main() {
   try {
     await fs.mkdir(output);
     const context = await prepare(work, config.source, config.emulator, config.atr && path.resolve(config.atr));
+    const types = await typeRegistry(config, context.manifest);
     console.log(`ATR ${context.digest}`);
     if (config.mode === "capture") {
       const levels = regionRouteLevels(context.manifest);

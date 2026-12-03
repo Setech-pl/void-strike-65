@@ -139,7 +139,7 @@ async function observerEnvironment(directory) {
     }
   }
   const lockbolt = parseViceLabels(await fs.readFile(path.join(directory, "region-run-1.lbl"), "utf8"));
-  env.VS65_G1_TIP = String(lockbolt.get("region_lockbolt_asm") ?? 0);
+  env.VS65_G1_TIP = String(lockbolt.get("_region_kit_tip") ?? lockbolt.get("region_lockbolt_asm") ?? 0);
   return env;
 }
 
@@ -160,7 +160,11 @@ export async function fly(context, route, hosts = []) {
       ...(policy ? { VS65_G1_POLICY: policy } : {}),
       ...(route.dock ? { DFTRACE_DOCK_TRAVERSAL: "1" } : {}),
     }, { allowFailure: true });
-  return { dir, id, status };
+  const content = context.manifest.regionRuns?.runs
+    ?.find((run) => run.content?.bindings?.some((binding) => binding.level === level))?.content;
+  const phases = Object.fromEntries((content?.types ?? []).map(({ lookKey, phaseIndex }) =>
+    [lookKey, Object.fromEntries(Object.entries(phaseIndex).map(([name, index]) => [index + 1, name]))]));
+  return { dir, id, status, phases };
 }
 
 export async function publishOutput(staging, output) {

@@ -36,6 +36,8 @@ _m3_armed_path              = M3_ARMED_PATH
 _player_x                   = PLAYER_X
 _light_take_token           = LIGHT_TAKE_TOKEN
 
+.export _region_kit_tip         ; native gauntlet telegraph observer
+
 region_kit_asm:
 ; The telegraph rows per type and KIT_TIP_* (scripts/region-content.mjs).
         .include "region-kit-tips.inc"

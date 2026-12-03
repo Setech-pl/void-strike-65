@@ -62,9 +62,9 @@ counts as use with zero healing.
 The built-in registry describes Lockbolt. Pass `--types` to name additional
 look keys and declare which ones P2 should assess. For example, contents
 `{"192":{"name":"Lockbolt","reveal":1}}` register one new type at level 1.
-The image observer uses Lockbolt's slot phase encoding. Extend the phase
-mapping in the observer or selector when a new behaviour uses a different
-encoding. Source builds with mismatched native observer anchors fail early.
+The image selector reads kit phase names from the build manifest, with a
+fallback for the original Lockbolt encoding. Source builds with mismatched
+native observer anchors fail early.
 
 A fresh critic and tester run each round independently. Rounds 2 and 3 add
 pickup hunts, beam dodges, and scripted dock traversals. Both PASS outcomes

@@ -54,6 +54,20 @@ test("critic takes the completed PAL raster, records Heavy context and exposes m
   });
 });
 
+test("kit phase numbers distinguish brake and recoil from telegraph and escape", () => {
+  const events = parseEvents(`
+live,0,0,192,1,25,0
+live,1,0,192,2,64,1
+live,2,0,192,3,64,1
+live,3,0,192,5,64,0
+live,4,0,192,6,62,0
+`, { 192: { 1: "enter", 2: "brake", 3: "warn", 5: "recoil", 6: "exit" } });
+  const rows = Array.from({ length: 6 }, (_, frame) => row(frame));
+  const { encounters } = regionObservations(rows, events);
+  assert.deepEqual(encounters[0].poses, { enter: 0, telegraph: 2, exit: 4 });
+  assert.equal(encounters[0].outcome, "escape");
+});
+
 test("critic route selection follows the bound level IDs, with a full-sweep fallback", () => {
   const manifest = { regionRuns: { runs: [{ content: { bindings: [{ level: 2 }, { level: 3 }] } }, {}] } };
   assert.deepEqual(regionRouteLevels(manifest), new Set([2, 3]));

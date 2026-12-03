@@ -14,7 +14,7 @@
   ],
   "level": 3,
   "seed": 131,
-  "stars": "white",
+  "stars": "steel",
   "look": {"highlight": 62, "steel": 138},
   "nebula": 0,
   "boss": 1,
@@ -121,14 +121,15 @@
       },
       {
         "class": "laser",
+        "_": "VS65-178 (critic F7): the bolt's pixel is the cell's second (the stock LASER's, fighter-weapons.json), so it leaves the Lockbolt's barrel and every emitter's centre; the shot's hit box (LIGHT_X + 2, 2 HPOS) is unchanged. It was the first pixel, one to the left.",
         "rows": [
-          "01000000",
-          "01000000",
-          "10000000",
-          "01000000",
-          "01000000",
-          "10000000",
-          "01000000",
+          "00010000",
+          "00010000",
+          "00100000",
+          "00010000",
+          "00010000",
+          "00100000",
+          "00010000",
           "00000000"
         ]
       }
@@ -333,7 +334,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -387,7 +388,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -472,7 +473,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {

@@ -104,22 +104,30 @@ _region_kit_tip:
         clc
         adc kit_tip_bytes,x             ; + the type's first telegraph row
         tay
-        lda kit_tip_bytes+1,x           ; unrolled: KIT_TIP_ROWS = 3
-        sta REGION_LIGHT_GLYPHS,y
-        lda kit_tip_bytes+2,x
+        lda kit_tip_bytes+1,x           ; unrolled: KIT_TIP_ROWS = 5
+        sta REGION_LIGHT_GLYPHS,y       ; (VS65-178: 3 -> 5, a stripe through
+        lda kit_tip_bytes+2,x           ; the body and the barrel, not a tip)
         sta REGION_LIGHT_GLYPHS+1,y
         lda kit_tip_bytes+3,x
         sta REGION_LIGHT_GLYPHS+2,y
         lda kit_tip_bytes+4,x
-        sta REGION_LIGHT_GLYPHS+8,y
+        sta REGION_LIGHT_GLYPHS+3,y
         lda kit_tip_bytes+5,x
-        sta REGION_LIGHT_GLYPHS+9,y
+        sta REGION_LIGHT_GLYPHS+4,y
         lda kit_tip_bytes+6,x
+        sta REGION_LIGHT_GLYPHS+8,y
+        lda kit_tip_bytes+7,x
+        sta REGION_LIGHT_GLYPHS+9,y
+        lda kit_tip_bytes+8,x
         sta REGION_LIGHT_GLYPHS+10,y
+        lda kit_tip_bytes+9,x
+        sta REGION_LIGHT_GLYPHS+11,y
+        lda kit_tip_bytes+10,x
+        sta REGION_LIGHT_GLYPHS+12,y
         rts
 kit_tip_at:
         .byte $00
-.assert KIT_TIP_ROWS = 3, error, "the telegraph write is unrolled for three rows"
+.assert KIT_TIP_ROWS = 5, error, "the telegraph write is unrolled for five rows"
 .assert KIT_TIP_GROUP = 1 + 2 * KIT_TIP_ROWS, error, "a telegraph group is the row and both glyphs' rows"
 
 region_kit_c:

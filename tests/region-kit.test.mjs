@@ -343,7 +343,7 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     assert.ok(run.payloadBytes <= WINDOW_BYTES);
     // The generated data: 7 B a type, 5 a phase, 4 a binding (VS65-174: no
     // level byte), 3 difficulty arguments, 15 of telegraph; 16 of look.
-    assert.equal(run.content.kit.dataBytes, 7 + 6 * 5 + 1 * 4 + 3 + 15);
+    assert.equal(run.content.kit.dataBytes, 7 + 6 * 5 + 1 * 4 + 3 + 23);
   }
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
   assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);

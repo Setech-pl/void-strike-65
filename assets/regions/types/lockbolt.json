@@ -3,26 +3,28 @@
   "name": "lockbolt",
   "_": "Brakes onto an authored lane, telegraphs with a thin white needle in the bolt's column, fires one LASER bolt, recoils and climbs out (docs/enemies.md#lockbolt). The script is VS65-167's hand-written flight, frame for frame (tests/region-kit.test.mjs).",
   "look": {
-    "_": "From docs/plans/region-enemies-v1/breaker-lockbolt.png (mockup colours: steel S, hostile red R, white W). Split steel wings, a red body with a white core, the white barrel forward (down). Rows 5-7 are the barrel the telegraph rewrites.",
+    "_": "VS65-178 (gauntlet round 1, critic F1/F3/F13): VS65-177's Split recipe (docs/plans/region-colours-and-bomber-variants.md on docs/vs65-177: W = COLPF0, S = COLPF1, no COLPF3 at rest), so hue alone separates it from the hostile-red Light bodies (the V-wing), and the wingtips are the bright register. One silhouette change: the barrel is two rows long (rows 6-7), a stalk under the chevron that no stock Light has. VS65-167's look (steel S wingtips, red R body, white W core and barrel; docs/plans/region-enemies-v1/breaker-lockbolt.png) is in git history.",
     "rows": [
-      ".S....S.",
-      ".RS..SR.",
-      ".RRSSRR.",
-      "..RWWR..",
-      "..RRRR..",
-      "...RR...",
+      ".W....W.",
+      ".SW..WS.",
+      ".SSWWSS.",
+      "..SWWS..",
+      "..SSSS..",
+      "...SS...",
       "...WW...",
-      "........"
+      "...WW..."
     ],
     "armed": {
-      "fromRow": 5,
+      "fromRow": 3,
       "rows": [
-        "...WR...",
-        "...W....",
-        "...W...."
+        "..SRRS..",
+        "..SRRS..",
+        "...RR...",
+        "...RR...",
+        "...RR..."
       ]
     },
-    "_armed": "The telegraph (VS65-167 brief: warning thin, the shot a distinct colour from frame one; VS65-160's boss-laser lesson): rows 5-7 while armed - the barrel narrows into a three-row white needle one pixel (2 colour clocks) wide, in the column the bolt leaves from, blinking 4 frames on / 4 off, then steady for the last 8. It never leaves the ship, and it carries no steel: the bolt (fighter-weapons.json LASER) is a steel trail over a white head that travels. A red tip (first draft) read on Atari800 only as the body one pixel longer; a 2-pixel white needle (second) read well but was wider than the bolt."
+    "_armed": "VS65-178 (critic F1/F8): the telegraph is a hot stripe, rows 3-7, two pixels (4 colour clocks) wide and centred: the white core, the body's centre and the barrel turn hostile red (R, COLPF3, the hostile attribute the region pair is published with), a colour the resting Lockbolt does not wear. It blinks 4 frames on / 4 off, then holds steady for the last 8, and goes in on the shot's frame. The kit writes five rows since VS65-178 (KIT_TIP_ROWS). The shot leaves column 3, inside the barrel (light_kernel @emit: LIGHT_X + 2, the LASER's pixel; L3's laser look moved to the same pixel). History: VS65-167's needle (rows 5-7, one white pixel, no colour change) read as 6 changed pixels at play scale (critic round 1); a red tip before it read as the body one pixel longer."
   },
   "hp": 3,
   "_hp": "The Interceptor's durability (docs/enemies.md): the basic gun lands three hits in the hold.",

@@ -13,7 +13,7 @@
   ],
   "level": 4,
   "seed": 141,
-  "stars": "white",
+  "stars": "steel",
   "look": {"highlight": 14, "steel": 134},
   "nebula": 0,
   "boss": 1,
@@ -283,7 +283,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -333,7 +333,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -376,7 +376,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -456,7 +456,7 @@
         "pickups": true
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "waves": [
         {
@@ -500,7 +500,7 @@
         "debris": 1
       },
       "look": {
-        "stars": "white"
+        "stars": "steel"
       },
       "bonusPickups": [
         {

@@ -47,7 +47,7 @@ const SECTOR_KIND_SPACE = 0;
 const DIFFICULTIES = ["easy", "medium", "hard"];
 // The telegraph rewrites this many glyph rows (src/hybrid/region-kit.s); a
 // blinking telegraph holds steady for the last KIT_STEADY_FRAMES of its phase.
-export const TIP_ROWS = 3;
+export const TIP_ROWS = 5;
 export const TIP_GROUP = 1 + 2 * TIP_ROWS;
 export const KIT_STEADY_FRAMES = 8;
 const MAX_LOOKS = 15;

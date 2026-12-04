@@ -105,6 +105,12 @@ export function parseCsv(text) {
 // region's colour (critic round 0 row 9, owner 2026-11-22) colpm1 no longer
 // tells the armoured formation from the assault one; the trace has no armour
 // flag, so the formation's admission row decides it for the whole formation.
+// VS65-185: the Bomber is no longer the one Heavy in hue C - each region's
+// Bomber wears its own ramp (campaign.json regions[].bomber), and a formation
+// is admitted at full HP, so its admission row shows the ramp's full colour
+// (its flash, +4, can equal another region's hue: Spine $66 + 4 = $6A).
+const BOMBER_COLOURS = new Set(JSON.parse(fs.readFileSync(new URL("../../assets/levels/campaign.json", import.meta.url), "utf8"))
+  .regions.map((region) => Number.parseInt(region.bomber.slice(1), 16)));
 export function annotateRows(rows) {
   let armoured = 0;
   let live = false;
@@ -112,7 +118,7 @@ export function annotateRows(rows) {
     const now = Number(row.live_heavy_formation) === 1;
     if (now && !live) {
       armoured = Math.max(Number(row.enemy_member0_hp), Number(row.enemy_member1_hp)) >= 2 &&
-        Number(row.colpm1) >> 4 !== 0xc ? 1 : 0;
+        !BOMBER_COLOURS.has(Number(row.colpm1)) ? 1 : 0;
     }
     live = now;
     row.heavy_armoured = String(now ? armoured : 0);

@@ -278,7 +278,7 @@
       "ready": {
         "source": "rows",
         "where": {
-          "colpm1": 154,
+          "colpm1": 74,
           "heavy_armoured": 1,
           "live_heavy_formation": 1,
           "heavy_members_live": [
@@ -319,7 +319,7 @@
       "ready": {
         "source": "rows",
         "where": {
-          "colpm1": 234,
+          "colpm1": 42,
           "heavy_armoured": 1,
           "live_heavy_formation": 1,
           "heavy_members_live": [

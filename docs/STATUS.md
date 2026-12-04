@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-04 (VS65-181 gauntlet round 2 fixes: Lockbolt warning by shape, bright live boss beam, post-capital rams, gauntlet P2/P5; on VS65-178)
+Last update: 2026-12-04 (VS65-184 aggressive-bot frame overruns: the capital island contact looks the hull row up once per character row; the aggressive routes join the P1 frame gate; on VS65-181)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Aggressive-bot frame overruns (VS65-184) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-184-aggressive-frame-overrun` on VS65-181 (`de4858f`). Input:
+the VS65-183 play tester's aggressive bot over the PAL hard gate on capital
+frames ([diagnostics](diagnostics/vs65-184-aggressive-frames.md)).
+- **Cause**: the L2 island contact looked the hull row and its interval up on
+  each of the ship's 15 scanlines (12.5-13.9k wall cycles with the ship held
+  over an island; a ring-rotate frame on top reached 33,550). Pre-existing:
+  the released v0.5.1 overruns on the same L8 frames, first exposed by
+  VS65-134 (capital contact damage 1/2/2: the ship survives over the
+  islands); VS65-166 to VS65-181 only add L2-D2.
+- **Fix** (`src/hybrid/l2.s`): one lookup per character row, reused for its
+  scanlines; byte-neutral inside L2's pins (2 B left free before
+  `l2_dock_boundary`), 0 gameplay change (400,000-case linked A/B, 692,064
+  oracle cases, the 36 aggressive routes frame-for-frame identical).
+  Aggressive set worst 33,550 -> 32,071; worst `l2_contact` 14,085 -> 9,151
+  CPU cycles.
+- **Gate**: the gauntlet flies the 36 aggressive cells
+  (`boss-aim-careless-aggressive`) in every metrics run and P1 times them.
+**NEXT TASK:** owner smoke (capital sectors), then the VS65-181 owner
+decisions (boss curve, L7 drought).
 
 ### Gauntlet round 2 fixes (VS65-181) — OWNER-SMOKE CANDIDATE, owner decision pending
 

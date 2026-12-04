@@ -216,9 +216,9 @@ function compareWave({ summary, runFile, binding, difficulty, playerX = 60, deny
 // VS65-167's region-1.json): the flight the kit's Lockbolt script must keep.
 // VS65-178 (gauntlet round 1, P2): the recoil is 20 frames (was 12), the one
 // change to the flight; lanes come from the bindings.
-function vs65167Lockbolt({ lanes, side, difficulty, token }) {
+function vs65167Lockbolt({ lanes, side, difficulty, token, recoil = 20 }) {
   const WARN = [48, 40, 32];
-  const RECOIL = 20;
+  const RECOIL = recoil; // VS65-178: 20; VS65-181: L1 tunes it to 12
   let lane = lanes[side];
   let x = side === 0 ? lane - 32 : lane + 32;
   let y = 0;
@@ -270,7 +270,8 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
           const p = seed === 0 ? 1 : seed === 1 ? 0 : random();
           const tokens = Array.from({ length: 256 }, () => random() < p);
           const token = (n) => tokens[n];
-          const old = vs65167Lockbolt({ lanes: kit.bindings[binding].lanes, side, difficulty, token });
+          const recoil = run.content.phases[run.content.types[0].phaseIndex.recoil].arg;
+          const old = vs65167Lockbolt({ lanes: kit.bindings[binding].lanes, side, difficulty, token, recoil });
           const now = simulateKitFlight(kit, { type: 0, binding, side, difficulty, token });
           const pick = (e) => `${e.x},${e.y},${e.tip},${e.fire},${e.state}`;
           assert.deepEqual(now.map(pick), old.map(pick), `binding ${binding} side ${side} difficulty ${difficulty} seed ${seed}`);
@@ -280,8 +281,9 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
     }
   }
   assert.equal(cases, 432);
+  // VS65-178: recoil +8 (142); VS65-181: L1's tune puts its recoil back to 12 (134).
   for (const run of kitRuns) {
-    assert.equal(run.content.types[0].longestLifeFrames, 142, `level ${run.level}: the token refused for the whole wait`); // VS65-178: recoil +8
+    assert.equal(run.content.types[0].longestLifeFrames, run.level === 1 ? 134 : 142, `level ${run.level}: the token refused for the whole wait`);
   }
 });
 
@@ -357,8 +359,8 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   const images = KIT_LEVELS.map((level) => fs.readFileSync(build(`region-run-l${level}.bin`)));
   const differing = (a, b) => [...a].map((byte, i) => (byte === b[i] ? -1 : i)).filter((i) => i >= 0);
   for (const other of [1, 2]) {
-    // VS65-181 (owner default 1): + L1's tuned HP byte (its binding's tune, HP 3).
-    assert.ok(differing(images[0], images[other]).length <= 2 + 3 + 1, `level ${other + 1}: more than the level, binding and tune bytes differ`);
+    // VS65-181 (owner default 1): + L1's tuned HP and recoil bytes (its binding's tune).
+    assert.ok(differing(images[0], images[other]).length <= 2 + 3 + 2, `level ${other + 1}: more than the level, binding and tune bytes differ`);
     assert.equal(images[other][3], other + 1);
   }
 });

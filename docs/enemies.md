@@ -161,25 +161,28 @@ a long white barrel pointing down - the only light fighter with a stalk under
 its wings. It does not chase you. It picks a lane, warns you, and
 fires down it once.
 
-- **Hits to kill:** 2. When it survives a hit, it flashes.
+- **Hits to kill:** 3 on level 1, 2 on levels 2–3. When it survives a hit,
+  it flashes.
 - **Points:** 20.
 - **Weapon:** one thin laser bolt, straight down its lane - the Interceptor's
   bolt, one tenth of your hull.
 - **Movement:**
   - It comes in from above on one flank, sliding sideways into its lane, and
     brakes hard just before it stops: three lines a frame, then one.
-  - On the lane it holds still. A hot red stripe lights up through its core
-    and barrel, blinking, for 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s)
-    on ROOKIE / PILOT / ACE; for the last 8 frames the stripe stays lit. The
-    stripe points exactly down the column the bolt will take.
+  - On the lane it holds still and arms: its wingtips flare out, a hot red
+    stripe runs the whole height of the ship and the barrel grows a bright
+    shroud and two prongs at the muzzle - the Y-shaped ship becomes an X with
+    a long red gun. It flicks between the two shapes for 48 / 40 / 32 frames
+    (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE; for the last 8 frames
+    it stays armed. The red barrel points exactly down the column the bolt
+    will take.
   - Then it fires, holds still for 20 frames (0.4 s) and climbs away
     diagonally back toward its flank.
   - They come in twos, one from the left and one from the right, and never
     two at once.
-- **How to beat it:** leave its column while the stripe blinks and come back
-  once the bolt has passed - or stay under it and shoot first: the standard
-  gun lands its two hits during the warning, or while it holds after the
-  shot.
+- **How to beat it:** leave its column while it flicks and come back once
+  the bolt has passed - or stay under it and shoot first: the standard gun
+  lands its hits during the warning, or while it holds after the shot.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
 - **Where:** once a level on levels 1–3, in a swarm: level 1 after the

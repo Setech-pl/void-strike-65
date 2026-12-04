@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-03 (VS65-178 gauntlet round 1 fixes: Lockbolt telegraph and engagement, steel stars, capsule supply after the capital, capture boss frames; on VS65-174)
+Last update: 2026-12-04 (VS65-181 gauntlet round 2 fixes: Lockbolt warning by shape, bright live boss beam, post-capital rams, gauntlet P2/P5; on VS65-178)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,33 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Gauntlet round 2 fixes (VS65-181) — OWNER-SMOKE CANDIDATE, owner decision pending
+
+Branch `feat/vs65-181-gauntlet-r2-fixes` on VS65-178 (`0a4ceee`). Inputs: the
+round 2 critic (VS65-179, FAIL) and play tester (VS65-180, FAIL); owner
+defaults of 2026-12-04 ([decisions](decisions/2026-12-04-gauntlet-round-2-defaults.md)).
+- **Lockbolt warning** (G1): the armed look is the whole cell and another
+  silhouette - wingtips flare, a full-height red barrel stripe, a bright shroud
+  and muzzle prongs (the Y becomes an X) - blinking 4/4 against the resting
+  look. The kit writes 8 rows (L1-L3 runs 1,156 of 1,405 B; tick warn 712 /
+  fire 794 cycles, was 631 / 703).
+- **Live boss beam** (G2): `$4A` (was `$46`), 4.2:1 over the damage flash
+  (was 1.9:1); `$46` stays the idle missile and reticle colour. 0 B.
+- **Post-capital rams** (F1/F3): the 7-tenth hits after the capital respawn
+  were the swarm's first wave falling through the centre lane: L9/L10 openers
+  enter at 100, L11's scatter has 5 members; L9's rearguard has no debris (its
+  ACE death was a rock). L10/L11 ACE reach the boss at 8 / 10 (were 1 / 2).
+- **Gauntlet** (owner defaults 1-2): P2's kill share counts from L2; P5 lets
+  beam hits fall. L1's Lockbolt: HP 3, recoil 12, lanes 80/168 (a binding
+  `tune`).
+- **Not fixed**: L7's drought (F2; no rearguard met the +8 s steps and the
+  Spine curve together) and the boss curve (`boss-order-scale` fails as on
+  VS65-178: every Lockbolt on L1 moves the tier-1 band, and the curve committed
+  since VS65-167 never covered it - its hash now does). P4 L7 PILOT, P5 7 cells,
+  P8 L7 ROOKIE/ACE. Repair-bay cue skipped (dock overlay 469/471 B).
+**NEXT TASK:** owner decision on the boss curve (boss re-tune vs no Lockbolt
+on L1) and L7's drought, then gauntlet round 3 / owner smoke.
 
 ### Gauntlet round 1 fixes (VS65-178) — OWNER-SMOKE CANDIDATE
 
@@ -44,8 +71,7 @@ round 1 critic (VS65-175, FAIL) and play tester (VS65-176, FAIL).
   bosses.
 - Open (docs/balance-backlog.md): L7 ROOKIE/ACE droughts, L7 PILOT and L9 ACE
   deaths, L11 ACE boss-entry hull 2/10, beam counts on L10/L11.
-**NEXT TASK:** gauntlet round 2 (fresh critic and play tester on this
-candidate), then owner smoke.
+**NEXT TASK:** superseded by VS65-181 (above).
 
 ### Campaign enemies v2 T2: one region run per level (VS65-174) — OWNER-SMOKE CANDIDATE
 

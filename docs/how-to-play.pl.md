@@ -156,7 +156,7 @@ Każdy punkt dodaje 99 do premii.
 | Bomber | Ciężki | Sylwetka katamaranu; przeczesuje swój pas, zatrzymuje się, celuje, wypuszcza torpedy; 4/4/5 trafień na ROOKIE/PILOT/ACE | 50 |
 | Wingman | Lekki | Lata w formacji | 5 |
 | Interceptor | Lekki | Nurkuje na pozycję strzelecką nad tobą, trzyma się twojej kolumny, strzela laserem prosto w dół, gdy jest nad tobą, cofa się, gdy podlecisz. W niektórych falach wznosi się potem pod górną krawędź ekranu, zawisa tam i nurkuje z powrotem na kolejne przejście (na poziomie 1 dwa razy), zanim odleci w górę. Wytrzymuje dwa trafienia, ginie od trzeciego | 15 |
-| Lockbolt | Lekki | Poziomy 1–3: hamuje nad torem, miga wzdłuż niego cienką białą igłą, strzela tam raz laserem i odlatuje; dwa na falę, po jednym. Zejdź z jego kolumny, gdy igła miga, albo strzel pierwszy. Wytrzymuje dwa trafienia, ginie od trzeciego | 20 |
+| Lockbolt | Lekki | Poziomy 1–3: hamuje nad torem, przeskakuje w kształt X z czerwoną lufą skierowaną wzdłuż niego, strzela tam raz laserem i odlatuje; dwa na falę, po jednym. Zejdź z jego kolumny, gdy przeskakuje, albo strzel pierwszy. Ginie od trzech trafień na poziomie 1, od dwóch na poziomach 2–3 | 20 |
 | Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 1000 / 2000 / 3000 za pokonanie (poziomy 1-4 / 5-8 / 9-12) |
 
 Raider śledzi Twoją kolumnę w każdej klatce, choć w pionie porusza się co
@@ -243,7 +243,7 @@ Lasera nie da się uniknąć, kiedy już padnie strzał — ale sam się zapowia
 Działo nagrzewa się z narastającym dźwiękiem przez co najmniej 0,8 s na ROOKIE,
 0,64 s na PILOT i 0,5 s na ACE (Blockade Breaker ostrzega na PILOT przez
 1,7 s), a jego linia migocze bielą i złotem. To jest czas na zejście z linii.
-Potem na sekundę zapala się jednolity fioletowy promień: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE. Trafia raz na strzał:
+Potem na sekundę zapala się jednolity, jasnofioletowy promień: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE. Trafia raz na strzał:
 w chwili zetknięcia, a jeśli przed chwilą trafiło Cię coś innego — zaraz po
 tym, jak minie pół sekundy ochrony po tamtym trafieniu.
 

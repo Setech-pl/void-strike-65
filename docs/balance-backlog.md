@@ -332,3 +332,35 @@ numbers in the VS65-178 report.
   (round 3: 3/10) and its boss rate rose; L10 takes one more beam on ROOKIE and
   ACE. Candidates: the tester's laserWarning +8 frames on L7/L10 (a boss
   change), or an approach-side repair cue.
+
+## Gauntlet round 2 fixes (VS65-181, 2026-12-04) - open items for M8 hardware tuning
+
+Measured with the gauntlet's natural routes (sweep bot, life floor); trials in
+the VS65-181 report.
+- **Post-capital rams**: one Light contact costs 7 tenths on ACE. Right after a
+  capital respawn the swarm's first wave fell through the centre lane on L9
+  (spur pincers), L10 and L11 (the quiet scatter) and rammed the ship (10 -> 3).
+  L9 and L10 openers enter at 100 instead of 124; L11's scatter has 5 members
+  (was 6). The tester's proposed fix (the second opener to row 120) changed
+  nothing: the Light lock already arms it after the first wave.
+- **L9 rearguard**: the ACE death there was a debris rock (7 tenths), not the
+  Raiders; the sector has no debris now and ACE gets its capsule.
+- **L7 drought (F2) not fixed**: a swarm sector cannot carry Raiders, so the
+  only rearguard is an elite sector cut from the swarm's last 160 rows. It
+  fixes the droughts (62 / 52 / 58 s), but its extra road capsule shifts the
+  boss sector's capsule cycle: the ROOKIE Spine fight grows 38.5 -> 47-53 s on
+  the bot and the curve's L7 EASY 95.1 -> 108.4 s. No asteroid length (152-248
+  rows, 8 tried) met L7 ROOKIE's +8 s window below L8 and the tier-2 curve
+  together; lengthening L8 pushes L9 and L10 out of their windows. Reverted.
+- **L1 Lockbolt** (owner default 1): HP 3, recoil 12 and lanes 80/168 on L1
+  only (a binding tune); P2's kill share counts from L2. Every Lockbolt on L1
+  moves the tier-1 curve out of band (owner decision pending).
+- **Boss curve**: the curve committed at VS65-174/178 never covered the
+  Lockbolt (its input hash ignored region content; fixed in VS65-181). The
+  VS65-178 curve breaks nine bands (L1, L9 E, L11 E/H, L12 vs L11 and L8 H,
+  the tier-1 danger); the test showed two. A boss re-tune is the lever.
+- **Still open**: P5 on L3 ROOKIE, L9 ROOKIE and L10 (all difficulties): one
+  beam hit more than round 3 on the non-dodging bot (the dodging fixture takes
+  none). Citadel and Bastion cannot be finished without aiming (owner default 3,
+  accepted). Repair bays: no natural route finds one (0/144); an entry cue does
+  not fit (see the VS65-181 report).

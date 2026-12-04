@@ -152,7 +152,7 @@ Each point adds 99 to the bonus.
 | Bomber | Heavy | Catamaran silhouette; sweeps its lane, stops, aims, looses torpedoes; 4/4/5 hits on ROOKIE/PILOT/ACE | 50 |
 | Wingman | Light | Flies in formation | 5 |
 | Interceptor | Light | Dives to a firing position above you, follows your column, fires its laser straight down when it is over you, backs off if you close in. In some waves it then climbs to the top of the screen, holds there and dives back for another pass (in level 1, twice) before it climbs away. Takes three hits | 15 |
-| Lockbolt | Light | Levels 1–3: brakes onto a lane, blinks a thin white needle down it, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while the needle blinks, or shoot first. Takes three hits | 20 |
+| Lockbolt | Light | Levels 1–3: brakes onto a lane, flicks into an X with a red barrel down it, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while it flicks, or shoot first. Dies to three hits on level 1, two on levels 2–3 | 20 |
 | Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
@@ -236,7 +236,7 @@ enemies. It also has a laser.
 The laser cannot be dodged once fired — but it announces itself. The gun heats
 with a rising tone for at least 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on
 ACE (the Blockade Breaker warns for 1.7 s on PILOT), its line flickering white
-and gold. That is the time to leave the line. Then the solid violet beam lights
+and gold. That is the time to leave the line. Then the solid, bright violet beam lights
 for one second: it costs
 half your hull on ROOKIE and all of it on PILOT and ACE. It strikes once per
 firing: the moment it touches you, or, if another hit has just landed, as soon

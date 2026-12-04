@@ -168,23 +168,28 @@ strzałą z białym rdzeniem i długa biała lufa skierowana w dół - jedyny le
 myśliwiec z trzonem pod skrzydłami. Nie goni Cię.
 Wybiera tor, ostrzega i strzela wzdłuż niego raz.
 
-- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska.
+- **Trafień do zniszczenia:** 3 na poziomie 1, 2 na poziomach 2–3. Gdy
+  przeżyje trafienie, błyska.
 - **Punkty:** 20.
 - **Broń:** jeden cienki strzał laserowy, prosto w dół jego toru - ten sam,
   co u Interceptora, jedna dziesiąta kadłuba.
 - **Ruch:**
   - Wlatuje z góry po jednej stronie, zsuwając się w bok na swój tor, i
     mocno hamuje tuż przed zatrzymaniem: trzy linie na klatkę, potem jedna.
-  - Na torze stoi w miejscu. Przez jego rdzeń i lufę zapala się gorący
-    czerwony pas, który miga przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s)
-    na ROOKIE / PILOT / ACE; przez ostatnie 8 klatek pas świeci stale. Pas
+  - Na torze stoi w miejscu i się uzbraja: końcówki skrzydeł rozchylają się
+    na boki, przez całą wysokość statku biegnie gorący czerwony pas, a lufa
+    dostaje jasną osłonę i dwa zęby u wylotu - statek w kształcie litery Y
+    zmienia się w X z długim czerwonym działem. Przeskakuje między tymi
+    kształtami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
+    PILOT / ACE; przez ostatnie 8 klatek zostaje uzbrojony. Czerwona lufa
     wskazuje dokładnie kolumnę, którą poleci strzał.
   - Potem strzela, stoi jeszcze 20 klatek (0,4 s) i odlatuje ukośnie w górę,
     z powrotem na swoją stronę.
   - Przylatują parami, jeden z lewej i jeden z prawej, nigdy dwa naraz.
-- **Jak go pokonać:** zejdź z jego kolumny, gdy pas miga, i wróć, gdy
-  strzał przeleci - albo zostań pod nim i strzel pierwszy: zwykłe działko
-  zdąży trafić dwa razy w trakcie ostrzeżenia albo gdy stoi po strzale.
+- **Jak go pokonać:** zejdź z jego kolumny, gdy przeskakuje między
+  kształtami, i wróć, gdy strzał przeleci - albo zostań pod nim i strzel
+  pierwszy: zwykłe działko zdąży trafić w trakcie ostrzeżenia albo gdy stoi
+  po strzale.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.
 - **Gdzie:** raz na poziom na poziomach 1–3, w roju: na poziomie 1 po

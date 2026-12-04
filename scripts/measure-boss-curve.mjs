@@ -74,6 +74,14 @@ function levelRoute(entry, campaignData, read) {
   const region = campaignData.regions.find((region) => region.key === entry.region);
   // Level-wide inputs (hull, paths, seed, etc.) also feed the flown sectors.
   const inputs = { ...level, bossDef: source.bossDef, region, starts, sectors: sectors.slice(starts[0]) };
+  // VS65-181: the region enemies the level's run flies (its bindings and the
+  // types they name, as tuned for the level) - a Lockbolt on a flown sector
+  // moves the arrival state (VS65-178's L1 curve) like the sector's own waves.
+  const bindings = read("assets/regions/bindings.json").bindings.filter((b) => b.level === entry.id);
+  if (bindings.length) {
+    inputs.regionEnemies = { bindings, types: [...new Set(bindings.map((b) => b.type))]
+      .map((name) => read(`assets/regions/types/${name}.json`)) };
+  }
   return { cell, inputs };
 }
 const campaignData = campaign();

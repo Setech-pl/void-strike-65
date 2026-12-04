@@ -147,7 +147,7 @@ test("length progression uses the active clock rather than the number of trace r
 test("P1–P10 compare the registered cells and require direct bay repair", () => {
   const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0,
     bossDeathsPerMin: 0, laserHits: 0, bossEntry: { hull: 4 }, seconds: 60 + r.level * 8,
-    wholeRoadDroughtFrames: 100, summary: { grade: "B" }, region: r.level === 1
+    wholeRoadDroughtFrames: 100, summary: { grade: "B" }, region: r.level <= 2
       ? { 192: { encounters: 2, kills: 1, escapes: 1, contactHull: 0, boltHull: 1, deathsCaused: 0 } } : {} }));
   const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }],
     region: { 192: { escapes: 3, killShare: 0.5 } },
@@ -160,6 +160,37 @@ test("P1–P10 compare the registered cells and require direct bay repair", () =
   report.alternate[0].dockHull = 0;
   assert.deepEqual(evaluate(), ["FAIL", "PASS", "PASS", "PASS", "PASS", "PASS", "PASS", "FAIL", "PASS", "FAIL"]);
   assert.equal(gates(report).find((r) => r.id === "P4").result, "SKIP");
+});
+
+// VS65-181 (owner defaults 1 and 2 of 2026-12-04).
+test("P2 needs no kill on the reveal level and counts the kill share from the next level; P5 lets beam hits fall", () => {
+  const cell = (encounters, kills, escapes) => ({ 192: { encounters, kills, escapes, contactHull: 0, boltHull: 0, deathsCaused: 0 } });
+  const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0,
+    bossDeathsPerMin: 0, fightFrames: 3000, bossDeaths: 0, laserHits: 1, bossEntry: { hull: 4 },
+    seconds: 60 + r.level * 8, wholeRoadDroughtFrames: 100, summary: { grade: "B" },
+    region: r.level === 1 ? cell(2, 0, 2) : r.level <= 3 ? cell(2, 1, 1) : {} }));
+  const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }],
+    region: { 192: { escapes: 8, killShare: 6 / 18 } }, alternate: [] };
+  const previous = structuredClone(report);
+  const result = (id) => gates(report, { previous, reveal: { 192: 1 } }).find((r) => r.id === id).result;
+  // No L1 kill, L2-L3 kill half: PASS (the old gate failed the missing L1 PILOT kill).
+  assert.equal(result("P2"), "PASS");
+  // L2-L3 kill 1 in 12 (8 %): FAIL, whatever L1 does.
+  for (const r of current.filter((r) => r.level >= 2 && r.level <= 3)) r.region = cell(2, r.level === 2 && r.difficulty === 0 ? 1 : 0, 2);
+  current.filter((r) => r.level === 1).forEach((r) => { r.region = cell(2, 2, 0); });
+  assert.equal(result("P2"), "FAIL");
+  // An encounter missing on the reveal level: FAIL.
+  for (const r of current.filter((r) => r.level >= 2 && r.level <= 3)) r.region = cell(2, 1, 1);
+  current[0].region = {};
+  assert.equal(result("P2"), "FAIL");
+  current[0].region = cell(2, 0, 2);
+  assert.equal(result("P2"), "PASS");
+  // P5: fewer beam hits pass, more fail.
+  assert.equal(result("P5"), "PASS");
+  current[5].laserHits = 0;
+  assert.equal(result("P5"), "PASS");
+  current[5].laserHits = 2;
+  assert.equal(result("P5"), "FAIL");
 });
 
 test("missing trace columns, corrupt events and ambiguous native anchors fail explicitly", () => {

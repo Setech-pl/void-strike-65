@@ -68,6 +68,13 @@ Contact damage is attributed to the Light slot that called the gate. Dock
 use and healing come from the dock routine, so a traversal at full hull
 counts as use with zero healing.
 
+P2 asks that a type's reveal level meets it on every difficulty; its kill
+share (25-90 %, with at least one escape) counts from the next level that flies
+it, so no kill is required on the reveal level (owner default of 2026-12-04,
+VS65-181: L1's Lockbolt is tuned for the tier-1 boss curve). P5 fails a cell
+whose boss death rate rises by more than 0.5 a minute or whose beam hits rise;
+fewer beam hits pass (VS65-181; the gate wanted the same count before).
+
 The built-in registry describes Lockbolt. Pass `--types` to name additional
 look keys and declare which ones P2 should assess. For example, contents
 `{"192":{"name":"Lockbolt","reveal":1}}` register one new type at level 1.

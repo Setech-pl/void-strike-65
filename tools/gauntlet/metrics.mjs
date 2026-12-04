@@ -261,13 +261,20 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
   return [
     check("P1", "PAL frame and miss gate", complete && report.quick.length === 2 &&
       timings.every((r) => r.overHard === 0 && r.misses === 0), `${current.length} natural + ${report.quick.length} quick routes`),
-    check("P2", "Reveal coverage and campaign kill share", complete && revealEntries.length ? revealEntries.every(([look, level]) => {
+    // VS65-181 (owner default 1 of 2026-12-04): the reveal level must meet the
+    // type on every difficulty, but no kill is required there; the kill share
+    // (and an escape) counts from the next level that flies it - L2 for the
+    // Lockbolt - so the reveal can be tuned for the tier-1 boss curve. A type
+    // flown on its reveal level only is judged there.
+    check("P2", "Reveal coverage and kill share from the next level", complete && revealEntries.length ? revealEntries.every(([look, level]) => {
       const sameLevel = current.filter((r) => r.level === level);
-      const stats = report.region[look];
+      const later = current.filter((r) => r.level > level && r.region[look]?.encounters > 0);
+      const window = later.length ? later : sameLevel;
+      const sum = (key) => window.reduce((n, r) => n + (r.region[look]?.[key] ?? 0), 0);
+      const share = sum("encounters") ? sum("kills") / sum("encounters") : 0;
       return sameLevel.every((r) => r.region[look]?.encounters > 0) &&
-        sameLevel.some((r) => r.difficulty === 1 && r.region[look]?.kills > 0) &&
-        stats?.escapes > 0 && stats.killShare >= 0.25 && stats.killShare <= 0.90;
-    }) : null, "Requires the new look keys and reveal levels"),
+        sum("escapes") > 0 && share >= 0.25 && share <= 0.90;
+    }) : null, "Reveal level met on every difficulty; kill share 25-90 % from the next level"),
     check("P3", "Region damage and ROOKIE deaths", complete ? current.every((r) => {
       const limit = [2, Infinity, 4][r.difficulty];
       return Object.values(r.region).every((s) => s.boltHull + s.contactHull <= limit &&
@@ -275,10 +282,12 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
     }) : null),
     check("P4", "Deaths against previous round", comparable ? paired.every(([r, p]) => r.deaths <= p.deaths + 1) &&
       currentTotals.every((r, i) => r.deaths <= prevTotals[i].deaths + 3) : null),
+    // VS65-181 (owner default 2 of 2026-12-04): beam hits may fall; a cell
+    // fails only when it takes more beams than before (was: exactly as many).
     check("P5", "Boss death rate and beam hits", comparable && !bossChanged ? paired.every(([r, p]) =>
       Number.isFinite(deathRate(r)) && Number.isFinite(deathRate(p)) &&
-      deathRate(r) <= deathRate(p) + 0.5 && r.laserHits === p.laserHits) : null,
-    bossChanged ? "Boss change declared" : "Per cell; rate increase at most 0.5/min"),
+      deathRate(r) <= deathRate(p) + 0.5 && r.laserHits <= p.laserHits) : null,
+    bossChanged ? "Boss change declared" : "Per cell; rate increase at most 0.5/min, beam hits not above"),
     check("P6", "Hull at boss entry", comparable ? paired.every(([r, p]) => r.bossEntry && p.bossEntry &&
       (r.bossEntry.hull >= 3 || p.bossEntry.hull < 3)) &&
       medianOf(current) >= medianOf(compared) - 1 : null),

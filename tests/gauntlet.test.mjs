@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { bossCoverage, bossPictures, phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
-import { fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
+import { aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
 import { publishOutput, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
 
 const row = (frame, overrides = {}) => ({
@@ -150,6 +150,7 @@ test("P1–P10 compare the registered cells and require direct bay repair", () =
     wholeRoadDroughtFrames: 100, summary: { grade: "B" }, region: r.level <= 2
       ? { 192: { encounters: 2, kills: 1, escapes: 1, contactHull: 0, boltHull: 1, deathsCaused: 0 } } : {} }));
   const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }],
+    aggressive: aggressive.map((r) => ({ ...r, overHard: 0, misses: 0 })),
     region: { 192: { escapes: 3, killShare: 0.5 } },
     alternate: fixtures.filter((r) => r.dock).map((r) => ({ ...r, dockHull: 2 })) };
   const previous = structuredClone(report);
@@ -216,4 +217,27 @@ test("gauntlet publishes a staged folder without replacing existing output", asy
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+// VS65-184: the aggressive-bot routes that overran the PAL gate are timed by P1.
+test("P1 times the 36 aggressive-bot routes and the harness knows their policy", async () => {
+  assert.equal(aggressive.length, 36);
+  assert.deepEqual(aggressive.map((r) => `L${r.level}-D${r.difficulty}`), natural.map((r) => r.tag));
+  assert.ok(aggressive.every((r) => r.policy === aggressivePolicy && r.tag === `agg-L${r.level}-D${r.difficulty}`));
+  const header = await fs.readFile(path.join(repo, "scripts/atari800-wall-trace.h"), "utf8");
+  assert.ok(aggressivePolicy.startsWith("boss-aim-careless-"), "the fight takes the rail guns first");
+  assert.equal(header.split('strstr(dftrace_policy, "-aggressive") != NULL').length - 1, 2,
+    "the native harness steers the aggressive road sweep and holds its mid-screen line");
+  const clean = (r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0, bossDeathsPerMin: 0, laserHits: 0,
+    bossEntry: { hull: 4 }, seconds: 60 + r.level * 8, wholeRoadDroughtFrames: 100, summary: { grade: "B" }, region: {} });
+  const report = { natural: natural.map(clean), quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }],
+    aggressive: aggressive.map(clean), region: {}, alternate: [] };
+  const p1 = () => gates(report).find((r) => r.id === "P1");
+  assert.equal(p1().result, "PASS");
+  assert.match(p1().note, /36 natural \+ 36 aggressive \+ 2 quick/);
+  report.aggressive[22].overHard = 6;          // agg-L8-D1 at 33,550 before the fix
+  assert.equal(p1().result, "FAIL");
+  report.aggressive[22].overHard = 0;
+  report.aggressive.pop();
+  assert.equal(p1().result, "FAIL", "a missing aggressive route cannot pass");
 });

@@ -18,7 +18,12 @@ node tools/gauntlet.mjs metrics --source=/path/to/candidate --atr=/path/to/candi
 
 Omit `--source` to build this checkout, or `--atr` to use the disk the command
 builds. Choose a new output directory for each run. Metrics flies all 36
-natural routes. Capture flies all three difficulties on levels with region
+natural routes, and the same 36 cells with the aggressive bot
+(`boss-aim-careless-aggressive`: the road sweep at HPOS 78-170, 56 frames a
+side, the ship held at mid-screen Y 146-153 on the road and in the fight, the
+rail guns first). P1 times the aggressive routes with the natural and quick
+ones: VS65-183 found this profile over the PAL gate on capital sectors (the
+island contact), and VS65-184 registered it so the gate cannot regress. Capture flies all three difficulties on levels with region
 enemies, using the build's bindings, plus every other level's PILOT route for
 its boss, and sweeps all 36 if the bindings are unavailable. Set `--jobs` to
 control concurrency.

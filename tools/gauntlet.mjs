@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { bossCoverage, captureRoute, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
-import { fixtures, gates, markdown, natural, readReplay, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
+import { aggressive, fixtures, gates, markdown, natural, readReplay, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
 import { fly, prepare, publishOutput, quickRoutes, readJson, repo } from "./gauntlet/replay.mjs";
 
 const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=DIR --out=DIR [options]
@@ -23,7 +23,8 @@ Capture writes an image-only folder: the region poses of every difficulty of a
 level with region enemies and the boss fight of every route it flies (every
 other level's PILOT route too). Round 3 includes the stock poses.
 Metrics writes metrics.json and metrics.md. Rounds 2–3 include the alternate
-play-review fixtures, and every metrics run includes both quick timing routes.
+play-review fixtures, and every metrics run includes both quick timing routes
+and the 36 aggressive-bot routes that P1 times with them (VS65-184).
 `;
 
 function options(args) {
@@ -97,7 +98,8 @@ function nextStep(report, critic) {
 }
 
 async function metrics(config, context, types, output) {
-  const routes = [...natural, ...(config.round >= 2 ? fixtures : [])];
+  const alternate = config.round >= 2 ? fixtures : [];
+  const routes = [...natural, ...alternate, ...aggressive];
   const levels = path.join(context.cwd, "assets/levels");
   const campaign = await readJson(path.join(levels, "campaign.json"));
   const sectorCounts = new Map(await Promise.all(campaign.levels.map(async (level) => {
@@ -124,7 +126,8 @@ async function metrics(config, context, types, output) {
   const [results, quick] = work.map((result) => result.value);
   const naturalResults = results.slice(0, natural.length);
   const report = { version: 1, round: config.round, atrSha256: context.digest, types,
-    natural: naturalResults, alternate: results.slice(natural.length), quick,
+    natural: naturalResults, alternate: results.slice(natural.length, natural.length + alternate.length),
+    aggressive: results.slice(natural.length + alternate.length), quick,
     totals: totals(naturalResults), region: typeTotals(naturalResults) };
   const previous = config.previous ? await readJson(config.previous) : null;
   const reveal = Object.fromEntries(Object.entries(types).filter(([, t]) => t.reveal).map(([k, t]) => [k, t.reveal]));
@@ -133,6 +136,7 @@ async function metrics(config, context, types, output) {
   await fs.writeFile(path.join(output, "metrics.json"), JSON.stringify(report, null, 2) + "\n");
   await fs.writeFile(path.join(output, "metrics.md"), markdown(report) + `\nGauntlet disposition \`${report.next}\`\n`);
   if (report.gates[0].result !== "PASS" || naturalResults.some((r) => r.status !== 0) ||
+      report.aggressive.some((r) => r.status !== 0) ||
       quick.some((r) => r.status !== 0)) process.exitCode = 1;
 }
 

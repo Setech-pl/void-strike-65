@@ -6,6 +6,15 @@ export const difficulties = ["ROOKIE", "PILOT", "ACE"];
 export const natural = Array.from({ length: 12 }, (_, i) =>
   difficulties.map((_, difficulty) => ({ level: i + 1, difficulty, tag: `L${i + 1}-D${difficulty}` }))).flat();
 
+// VS65-184: the VS65-183 play tester's aggressive profile on all 36 cells -
+// the road sweep wider and faster (HPOS 78-170, 56 frames a side), the ship
+// held at mid-screen (Y 146-153), the rail guns first in the fight. Its
+// capital frames exceeded the PAL gate (worst 33,550 here); P1 times it.
+export const aggressivePolicy = "boss-aim-careless-aggressive";
+export const aggressive = natural.map(({ level, difficulty }) => ({
+  level, difficulty, tag: `agg-L${level}-D${difficulty}`, policy: aggressivePolicy,
+}));
+
 export const fixtures = [
   ...[1, 4, 8, 12].map((level) => [level, 1, "hunt", "hunt"]),
   [9, 0, "dodge", "boss-aim-dodge"], [10, 1, "dodge", "boss-aim-dodge"],
@@ -255,12 +264,16 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
   const revealEntries = Object.entries(reveal);
   const currentTotals = totals(current), prevTotals = totals(compared);
   const medianOf = (routes) => median(routes.map((r) => r.bossEntry?.hull).filter(Number.isFinite));
-  const timings = [...current, ...report.quick];
+  // VS65-184: the aggressive routes are timed with the natural and quick ones.
+  const aggressiveTimings = report.aggressive ?? [];
+  const timings = [...current, ...aggressiveTimings, ...report.quick];
   // Round 3's stored rate divided by 100. Recompute from the source counts.
   const deathRate = (r) => r.fightFrames > 0 ? 3000 * r.bossDeaths / r.fightFrames : r.bossDeathsPerMin;
   return [
     check("P1", "PAL frame and miss gate", complete && report.quick.length === 2 &&
-      timings.every((r) => r.overHard === 0 && r.misses === 0), `${current.length} natural + ${report.quick.length} quick routes`),
+      aggressiveTimings.length === aggressive.length &&
+      timings.every((r) => r.overHard === 0 && r.misses === 0),
+      `${current.length} natural + ${aggressiveTimings.length} aggressive + ${report.quick.length} quick routes`),
     // VS65-181 (owner default 1 of 2026-12-04): the reveal level must meet the
     // type on every difficulty, but no kill is required there; the kill share
     // (and an escape) counts from the next level that flies it - L2 for the
@@ -332,6 +345,11 @@ export function markdown(report) {
     "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
   for (const [look, r] of Object.entries(report.region)) {
     lines.push(`| ${report.types[look]?.name ?? `Look ${look}`} | ${r.encounters} | ${r.kills} | ${r.escapes} | ${r.unresolved} | ${r.shots} | ${r.boltHull} | ${r.contactHull} | ${r.deathsCaused} | ${r.medianKillFrames ?? "—"} | ${r.peak} |`);
+  }
+  if (report.aggressive?.length) {
+    lines.push("", "## Aggressive routes (P1 timing)", "", "| Route | Complete | Deaths | Peak | Over 32,568 | Misses |",
+      "|---|---|---:|---:|---:|---:|");
+    for (const r of report.aggressive) lines.push(`| ${r.tag} | ${r.complete ? "yes" : "no"} | ${r.deaths} | ${r.peak} | ${r.overHard} | ${r.misses} |`);
   }
   if (report.alternate.length) {
     lines.push("", "## Alternate fixtures", "", "| Route | Complete | Deaths | Beam hits | Capsules collected | Dock uses / hull |",

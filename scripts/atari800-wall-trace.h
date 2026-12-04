@@ -4689,6 +4689,19 @@ static void dftrace_set_gameplay_input(unsigned frame)
         if ((strcmp(dftrace_policy, "l2-brake") == 0 || strcmp(dftrace_policy,"l2-matrix-brake")==0) && capital &&
             (local < 256u || (local >= 384u && local < 640u))) stick &= ~2u;
     }
+	else if (strncmp(dftrace_policy, "boss-aim", 8) == 0 &&
+		strstr(dftrace_policy, "-aggressive") != NULL) {
+		/* VS65-184: the VS65-183 play tester's aggressive profile - the road
+		 * sweep wider (HPOS 78-170) and faster (56 frames a side) than the
+		 * plain sweep; the ship is held at mid-screen below (Y 146-153). */
+		int target_right = ((frame / 56u) & 1u) == 0;
+		stick = target_right ? (x < 170u ? 0x07u : 0x0fu) :
+			(x > 78u ? 0x0bu : 0x0fu);
+		if (y > 153u)
+			stick &= 0x0eu;
+		else if (y < 146u)
+			stick &= 0x0du;
+	}
 	else if (strcmp(dftrace_policy, "sweep") == 0 ||
 		strcmp(dftrace_policy, "broadside-proof") == 0 ||
 		strcmp(dftrace_policy, "sweep-boss-wide") == 0 ||
@@ -4898,6 +4911,18 @@ static void dftrace_set_gameplay_input(unsigned frame)
 	 * (MEASURED: 0 shots, the fight never progressed). */
 	/* M6 stage 1b (the owner's rule after the smoke of e8d9488): the lance
 	 * shuts the gate while it charges - the release would cancel the charge. */
+	/* VS65-184: the aggressive profile holds the ship at mid-screen (Y
+	 * 146-153) on the road and in the fight, whatever the branch above
+	 * steered horizontally (MEASURED: this reproduces the VS65-183 tester's
+	 * L2/L8 routes frame for frame). */
+	if (strncmp(dftrace_policy, "boss-aim", 8) == 0 &&
+		strstr(dftrace_policy, "-aggressive") != NULL) {
+		stick |= 0x03u;
+		if (y > 153u)
+			stick &= 0x0eu;
+		else if (y < 146u)
+			stick &= 0x0du;
+	}
 	if (strncmp(dftrace_policy, "boss-aim", 8) == 0 && dftrace_fire_gate != 0u &&
 		MEMORY_mem[dftrace_fire_gate] == 0u &&
 		!(dftrace_lance_charge != 0u && MEMORY_mem[dftrace_lance_charge] != 0u))

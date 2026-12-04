@@ -681,7 +681,7 @@
     "hpScale": {
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
       "easy": 1,
-      "medium": 1,
+      "medium": 1.25,
       "hard": 1.5
     },
     "laserDamage": {

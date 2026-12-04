@@ -38,7 +38,7 @@ PILOT / ACE. Neither hurts while the Shield is up or you are still blinking
 after a respawn.
 
 **Friend and foe colours.** Your side is blue and white: your ship, the
-allied capital hull and the stars, with your shots in mint. No enemy wears
+allied capital hull and the stars, with your shots in cyan. No enemy wears
 blue. Every enemy except the Bomber wears its region's colour: rose-red on
 levels 1–3 (the Breaker region), violet on 4–6 (the Citadel), magenta on 7–9
 (the Spine) and rust on 10–12 (the Bastion). That covers the Raiders, the
@@ -177,10 +177,9 @@ it once.
 - **Movement:**
   - It comes in from above on one flank, sliding sideways into its lane, and
     brakes hard just before it stops: three lines a frame, then one.
-  - On the lane it holds still and arms. Its wingtips flare out, a bright
-    stripe runs the whole height of the ship, and the barrel grows a bright
-    shroud and two prongs at the muzzle. The dark Y becomes a bright X, the
-    brightest thing it ever shows. It flicks between the two shapes for 48 /
+  - On the lane it holds still and arms. The wingtips open wide and the
+    barrel splits into two prongs with a dark channel between them. It flicks
+    between the two silhouettes for 48 /
     40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE, and
     stays armed for the last 8 frames. The bright barrel points exactly down
     the column the bolt will take.
@@ -299,7 +298,7 @@ colour, is the enemy's.
 - **Neither can be destroyed**, and nor can their turrets. Fly around them.
 - **Both fire `BROADSIDE` shells, and both hit you.** Your own side's fire is
   as dangerous as the enemy's. A shell has its side's colour with a white
-  head: the enemy's in the region's colour, your own side's in mint. A turret warns for half a second (25 frames)
+  head: the enemy's in the region's colour, your own side's in cyan. A turret warns for half a second (25 frames)
   and flashes for 4 frames before it fires.
 - A shell, or flying into a hull, costs **two tenths** of your hull.
 - Level 1's hull has 10 / 15 / 20 turret stations, depending on difficulty.

@@ -15,7 +15,7 @@ const measures = measure(state);
 
 test("no enemy Light, region type, Heavy or hostile shot draws a pixel in the ally's hues, on any level", () => {
   for (const level of state.levels) {
-    for (const sprite of level.enemies.filter((s) => s.kind !== "hull")) {
+    for (const sprite of level.enemies) {
       const colours = spriteColours(sprite, level.palette).flat().filter((v) => v !== null);
       const blue = colours.filter((v) => FRIENDLY_HUES.includes(v >> 4));
       assert.deepEqual(blue, [], `L${level.id} ${sprite.name}: ${blue.map((v) => `$${v.toString(16)}`).join(" ")}`);
@@ -33,17 +33,16 @@ test("every enemy is dominated by a hostile hue: the region's COLPF3, the Raider
       // A Bomber at 1 HP shows the critical orange-red $28 (hue 2): hostile too.
       assert.ok(e.hostile >= 0.5, `L${m.level} ${e.name}: ${Math.round(e.hostile * 100)} % hostile (${e.colours.join(" ")})`);
     }
-    // The enemy capital keeps two steel seam pixels in its accent glyph (the
-    // hull styles' art, VS65-58): the mass is the region's hue.
+    // The enemy capital's mass uses the region hue, with its own rim highlights.
     const hull = m.enemies.find((e) => e.kind === "hull");
-    assert.ok(hull.hostile >= 0.7 && hull.friendly <= 0.02, `L${m.level} enemy capital: ${JSON.stringify(hull)}`);
+    assert.ok(hull.hostile >= 0.7 && hull.friendly === 0, `L${m.level} enemy capital: ${JSON.stringify(hull)}`);
   }
 });
 
-test("the friendly side keeps its colours: the allied steel in hue 8, the player's shots mint, the ship white", () => {
+test("the friendly side keeps its colours: the allied steel in hue 8, the player's shots cyan, the ship white", () => {
   for (const level of state.levels) {
     assert.equal(level.palette[2] >> 4, 8, `L${level.id}: the allied steel`);
-    assert.equal(level.palette[3], 0xae, `L${level.id}: the player's mint`);
+    assert.equal(level.palette[3], 0x9e, `L${level.id}: the player's cyan`);
     assert.ok(HOSTILE_HUES.includes(level.palette[4] >> 4), `L${level.id}: COLPF3 is the region's hostile hue`);
     // COLPF0 is the level's highlight, which enemies wear as accents: never the ally's hue.
     assert.ok(!FRIENDLY_HUES.includes(level.palette[1] >> 4), `L${level.id}: the highlight $${level.palette[1].toString(16)}`);
@@ -67,12 +66,12 @@ test("each region's Bomber is its own hostile hue, apart from its region's Light
   for (let i = 1; i < bombers.length; i += 1) assert.ok(atari800PalDistance(bombers[i - 1], bombers[i]) >= 55);
 });
 
-test("hostile shots are hostile-hue bodies with a highlight tip, never the player's mint or the allied steel", () => {
+test("hostile shots are hostile-hue bodies with a highlight tip, never the player's cyan or the allied steel", () => {
   for (const m of measures) {
     for (const shot of m.shots) {
       assert.equal(shot.blue, 0, `L${m.level} ${shot.name}`);
       assert.ok(shot.hostile >= 50, `L${m.level} ${shot.name}: ${shot.hostile} % hostile`);
-      assert.ok(shot.toMint >= 60, `L${m.level} ${shot.name}: ${shot.toMint} from the mint`);
+      assert.ok(shot.toMint >= 60, `L${m.level} ${shot.name}: ${shot.toMint} from the cyan`);
     }
   }
 });

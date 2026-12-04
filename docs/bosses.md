@@ -74,7 +74,7 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
 - **Points.** Every module scores when destroyed. Defeating the boss adds a
   bonus of **1,000 points** on its first appearance, **2,000** on its second and
   **3,000** on its third, paid on the level summary.
-- **The VOID LANCE.** 25 s into every fight your ship turns green: hold Fire and
+- **The VOID LANCE.** 25 s into every fight your ship dims slightly: hold Fire and
   the joystick forward for 1 s and its beam destroys the module above you
   (never the core, nor what your shots cannot hurt); a miss keeps the lance.
   The banner's last line says how: `VOID LANCE - HOLD FIRE+FORWARD`

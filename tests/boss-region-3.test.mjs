@@ -113,6 +113,9 @@ test("the art rule: every damage stage of every region 3 module has colour-3 pix
     "......P.B.PP", "....PGGP.GGP", "PG.GGGPGGGGP", "PPPPPPP.PPPP",
     ".PGGPGGGGGP.", ".PGGG.PGGGP.", "..PPGGGGPP..", "....PPPP....",
   ];
+  // The draft's G pixels are published with the hostile trim, like P.
+  // This keeps selector 1 available for cyan player shots.
+  const publishedRight = right.map((row) => row.replaceAll("G", "P"));
   const slot = (memory, name) => {
     const module = region3.modules[index(name)];
     return Array.from({ length: 24 }, (_, y) => Array.from({ length: 12 }, (_, x) => {
@@ -132,7 +135,7 @@ test("the art rule: every damage stage of every region 3 module has colour-3 pix
       assert.equal(hp(memory, name), 0, `${name}: kill reached the generator`);
       for (let f = 0; f < 60; f++) frame(memory);
       for (const dead of [first, ...(name === other ? [other] : [])]) {
-        assert.deepEqual(slot(memory, dead), dead === "gen-r" ? right : right.map((row) => [...row].reverse().join("")),
+        assert.deepEqual(slot(memory, dead), dead === "gen-r" ? publishedRight : publishedRight.map((row) => [...row].reverse().join("")),
           `${dead}: destroyed slot must show variant B3 plate beam, rail, collar and wreck`);
       }
       if (name === first) assert.deepEqual(slot(memory, other), living, "the surviving generator keeps its art");
@@ -141,7 +144,7 @@ test("the art rule: every damage stage of every region 3 module has colour-3 pix
       for (let c = module.x; c < module.x + 3; c++) assert.equal(mapOf(memory, c), 0xff, "link adds no hitbox");
     }
   }
-  assert.deepEqual([...region3.tables.slice(BOSS_TABLE.palette, BOSS_TABLE.palette + 4)], [12, 102, 40, 4]);
+  assert.deepEqual([...region3.tables.slice(BOSS_TABLE.palette, BOSS_TABLE.palette + 4)], [0x9e, 102, 40, 4]);
   assert.ok(manifest.boss.slotF.blocks[2].bytes - 353 <= 159, "B3 exceeds its 159-byte remaining F budget");
 });
 
@@ -155,8 +158,9 @@ test("the palette reads as the enemy on levels 7-9: no hull, trim or field colou
     return (h * 60 + 360) % 360;
   };
   const ally = hue(0x84);                           // levels 7-9's allied steel (assets/levels)
-  const palette = [0, 1, 2, 3].map((i) => region3.tables[BOSS_TABLE.palette + i]);
-  for (const [i, value] of palette.entries()) {
+  assert.equal(region3.tables[BOSS_TABLE.palette], 0x9e, "COLPF0 is the friendly shot's cyan");
+  for (const i of [1, 2, 3]) {
+    const value = region3.tables[BOSS_TABLE.palette + i];
     const h = hue(value);
     if (h === null) continue;
     const distance = Math.min(Math.abs(h - ally), 360 - Math.abs(h - ally));

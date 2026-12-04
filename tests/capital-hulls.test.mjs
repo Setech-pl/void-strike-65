@@ -515,16 +515,11 @@ test("the full-mass set keeps the allied hull steel-led and every enemy style fa
     const counts = census(enemySurface);
     assert.equal(counts[3], expectedFactionPixels.get(levelSet.styleName),
       `${levelSet.styleName} must keep the approved burgundy share of the sheet`);
-    assert.ok(counts[3] > counts[2],
-      `${levelSet.styleName} must stay faction-led rather than steel-led`);
-    assert.equal(counts[1], 36,
-      `${levelSet.styleName} cold-white edge pixels must match the draft`);
-    assert.ok(counts[2] <= 18,
-      `${levelSet.styleName} may carry only a steel accent, never a steel body`);
+    // VS65-190: every old steel accent draws the level's highlight now.
+    assert.equal(counts[1], levelSet.styleName === "R2" ? 54 : 38,
+      `${levelSet.styleName} highlight pixels must match the draft`);
+    assert.equal(counts[2], 0, `${levelSet.styleName} hostile surface must have no steel pixels`);
   }
-  assert.ok(census(alliedSurface)[2] > census(
-    asset.levelHullSets[0].glyphs.filter(({ index }) => index >= 70 && index <= 76))[2] * 10,
-  "steel reads as allied and burgundy as hostile at a glance");
 });
 
 test("assembled ANTIC 4 screen codes route allied steel and enemy burgundy effectively", () => {

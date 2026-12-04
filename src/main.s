@@ -653,7 +653,7 @@ GAMEPLAY_COLPF1 = GAMEPLAY_COLPF1_OVERRIDE
 .endif
 ; Plasma FX (docs/plans/plasma-fx.md §14, owner decision 2026-10-06): COLPF2
 ; is the player's side - the shots, the allied hull details, the capital core
-; and the sector-4 sky's stars - in mint $AE (assets/graphics/fighter-
+; and the sector-4 sky's stars - in cyan $9E (assets/graphics/fighter-
 ; weapons.json), reversing decision U's yellow $1E. --player-colour=<hex>
 ; still builds $1E / $9E / $AE as review variants. The capsule, the band's
 ; in-band shot and COLPF3 (the S4b lasers) are not part of it.
@@ -674,9 +674,8 @@ PLAYER_NORMAL_HULL_COLOR = $0E
 ; this byte is visible only on the broadside missile M3 and on the player
 ; explosion's outer mask inside a capital sector.
 PLAYER_NORMAL_ENGINE_COLOR = $28
-; VS65-148 (critic 147 F1): the Shield pulse's half is light blue $8C
-; (134,178,234; 9.3:1 on black), not the dark steel $84 (1.8:1).
-PLAYER_SHIELD_HULL_COLOR = $8C
+; The Shield pulse uses a neutral luminance change on the white fighter.
+PLAYER_SHIELD_HULL_COLOR = $0A
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 1-2): the
 ; pickup capsule is one P3 image and owns COLPM3 for the whole of OPEN, so a
 ; booster mark can never wear an enemy's colour again. The colour is GOLD $1C,
@@ -4029,6 +4028,7 @@ profile_gameplay_dli_hud_end = *
 ; M5b-S3: pure constants the boss overlay link reads from the label file.
 .export SCREEN, GAMEPLAY_DIVIDER_SCREEN, HUD_CHARSET, HUD_COLPF1, HUD_COLPF2
 .export GAMEPLAY_COLPF0, GAMEPLAY_COLPF2, GAMEPLAY_COLPF3, FIGHTER_EXPLOSION_ENEMY_SLOT
+.export BROAD_DEATH_TIMER, PLAYER_DEATH_FLASH_FRAMES, SHARED_FIGHTER_EXPLOSION_TOTAL
 .export STATE_GAMEPLAY, PLAYER_Y_MIN
 ; VS65-16: the PMG row bases (logical Y, one line above the page) for the
 ; boss, lance and boss-death links.
@@ -8740,9 +8740,8 @@ init_broadside:
 @copy_shell_glyphs:
     lda CAPITAL_SHELL_GLYPH_SOURCE,x
     sta CHARSET+CAPITAL_SHELL_LEFT_GLYPH*8,x
-    ; VS65-185: the head is the body's low bits two pixels on - %11 and %01
-    ; pixels become %01 - so a hostile-hue body still gets its white head.
-    and #$55
+    ; The nose keeps the body's faction selector when shifted left.
+    and #$3F
     asl
     asl
     sta CHARSET+CAPITAL_SHELL_RIGHT_GLYPH*8,x
@@ -13885,8 +13884,7 @@ light_glyph:
 ; VS65-185 (owner smoke 2026-12-04: "the enemy was meant to be purple and the
 ; friendly blue; now they are two shades of blue"): the arms were steel COLPF1,
 ; the allied capital's blue; they are the hostile hue now, so the whole X reads
-; as the enemy and a survived hit's flash (bit 7 cleared: %11 shows COLPF2)
-; lights the whole ship, not four pods. The Wingman stays solid hostile; the
+; as the enemy. A survived hit uses the common hostile impact streak. The Wingman stays solid hostile; the
 ; Interceptor is told apart by its X and its six highlight pixels.
 light_interceptor_glyph:
     .byte $70,$F0,$3C,$0D,$3C,$F0,$70,$00

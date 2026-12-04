@@ -46,10 +46,10 @@ const DIFFICULTY = main("DIFFICULTY_SETTING");
 const METER = lance.meterFrames;                                // EASY, MEDIUM, HARD
 const COLPM0 = 0xd012, AUDF3 = 0xd204, AUDC3 = 0xd205;
 const READY = lbl("lance_ready");
-// Journal §BI 2: the ship's colour for a charge frame - the ready green at 0,
+// Journal §BI 2: the ship's colour for a charge frame - the ready neutral at 0,
 // then src/hybrid/lance.s's lance_ramp by (charge + 7) / 8.
 // The 50-frame charge's ramp (journal §BL, the owner's pick after the smoke of e8d9488).
-const RAMP = [0xca, 0xc4, 0xc6, 0xc6, 0xc8, 0xca, 0xcc, 0xce];
+const RAMP = [0x0c, 0x06, 0x08, 0x08, 0x0a, 0x0a, 0x0c, 0x0e];
 const rampColour = (charge) => RAMP[(charge + 7) >> 3];
 const SHOT_AUDF = 0x10, SHOT_AUDC = 0x8a;                          // the discharge (journal §BI 2)
 const BED_AUDF = 0x68, BED_AUDC = 0x22;                             // the boss's engine bed on channel 3
@@ -870,7 +870,7 @@ test("M6 (decision BG 1): the meter resets at the boss entry - a full meter left
 // lance is ready, off the frame it is spent (the beam's first), off while
 // the ship is dying and after the fight; the cue on channel 3 on every change
 // to on (none with the sound off).
-test("M6 (decisions BG 4, BI 2): the readiness indicator (the ship green; its charge ramp) and its cue follow readiness exactly", () => {
+test("M6 (decisions BG 4, BI 2): the readiness indicator (the ship's neutral charge ramp) and its cue follow readiness exactly", () => {
   const { memory } = fight(1, { ready: false });
   const sound = main("sound_enabled");
   memory[sound] = 1;
@@ -909,11 +909,11 @@ test("M6 (decisions BG 4, BI 2): the readiness indicator (the ship green; its ch
   memory[main("player_y")] -= 3;
   check(frame("moved"), { on: true, change: false, label: "the ship moved" });
   // A booster's release writes the white (src/main.s's
-  // restore_player_fighter_normal_colors) - the next ready frame is green.
+  // restore_player_fighter_normal_colors) - the next ready frame uses the ready luminance.
   call(memory, main("restore_player_fighter_normal_colors"));
   assert.equal(memory[COLPM0], 0x0e);
   check(frame("released"), { on: true, change: false, label: "after a booster's release" });
-  assert.equal(memory[COLPM0], 0xca);
+  assert.equal(memory[COLPM0], 0x0c);
   // Dying: off; alive again: on, with the cue.
   memory[main("PLAYER_LIFECYCLE")] = 1;
   check(frame("dying"), { on: false, change: true, label: "dying" });
@@ -956,12 +956,12 @@ test("M6 (decisions BG 4, BI 2): the readiness indicator (the ship green; its ch
 // ready green, from the steel's (4) to near-white over the charge - one
 // COLPM0 write a frame, the table's - and snaps back to the green the frame
 // the gesture is released; a dry shot leaves it green, a kill white.
-test("M6 (decision BI 2): the charge's ramp - the green from luminance 4 to near-white, never down, one write a frame; the green again on a release; the shot's colour", () => {
+test("M6 (decision BI 2): the charge's ramp - neutral luminance from 6 to E, never down, one write a frame; neutral white again on release; the shot's colour", () => {
   for (const where of ["target", "empty"]) {
     const { memory } = fight();
     standUnder(memory, where === "target" ? targetColumn(memory) : emptyColumns(memory)[0]);
     tick(memory);
-    assert.equal(memory[COLPM0], 0xca, `${where}: ready, not charging: the green`);
+    assert.equal(memory[COLPM0], 0x0c, `${where}: ready, not charging: neutral luminance C`);
     // Released part-way (frame 40): the green that very frame; held again:
     // the ramp from its start.
     hold(memory);
@@ -969,7 +969,7 @@ test("M6 (decision BI 2): the charge's ramp - the green from luminance 4 to near
     assert.equal(memory[COLPM0], rampColour(40));
     hold(memory, false);
     tick(memory);
-    assert.equal(memory[COLPM0], 0xca, `${where}: the snap back on the release frame`);
+    assert.equal(memory[COLPM0], 0x0c, `${where}: the snap back on the release frame`);
     hold(memory);
     const seen = [];
     for (let f = 1; f <= CHARGE; f += 1) {
@@ -983,19 +983,19 @@ test("M6 (decision BI 2): the charge's ramp - the green from luminance 4 to near
     }
     // The bounds: the green's hue throughout, from the steel's luminance to
     // near-white, never darker frame to frame.
-    assert.equal(seen[0], 0xc4, "the first charge frame: luminance 4 (the steel's, $84)");
-    assert.equal(seen.at(-1), 0xce, "the last: near-white");
-    assert.ok(seen.every((c) => (c & 0xf0) === 0xc0 && (c & 0x0f) >= 4 && (c & 0x0f) <= 0x0e), "outside the green's 4..E");
+    assert.equal(seen[0], 0x06, "the first charge frame: neutral luminance 6");
+    assert.equal(seen.at(-1), 0x0e, "the last: near-white");
+    assert.ok(seen.every((c) => (c & 0xf0) === 0x00 && (c & 0x0f) >= 6 && (c & 0x0f) <= 0x0e), "outside the neutral 6..E ramp");
     assert.ok(seen.every((c, k) => k === 0 || c >= seen[k - 1]), "the ramp went down");
-    assert.equal(new Set(seen).size, 6, "six luminances: 4, 6, 8, A, C, E");
+    assert.equal(new Set(seen).size, 5, "five luminances: 6, 8, A, C, E");
     // The fire frame: the green (journal §BL 5: the lance is spent at the
     // kill); after the torpedo: a kill the white, a miss the green.
     assert.equal(memory[lbl("lance_beam")], where === "target" ? 1 : 0);
-    assert.equal(memory[COLPM0], where === "target" ? 0xca : rampColour(CHARGE), `${where}: launch or wait colour`);
+    assert.equal(memory[COLPM0], where === "target" ? 0x0c : rampColour(CHARGE), `${where}: launch or wait colour`);
     hold(memory, false);
     tick(memory);
     for (let f = 0; f < 400 && memory[lbl("lance_beam")] !== 0; f += 1) tick(memory);
-    assert.equal(memory[COLPM0], where === "target" ? 0x0e : 0xca, `${where}: the colour after the torpedo`);
+    assert.equal(memory[COLPM0], where === "target" ? 0x0e : 0x0c, `${where}: the colour after the torpedo`);
   }
 });
 

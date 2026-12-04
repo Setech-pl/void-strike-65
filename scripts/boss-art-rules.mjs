@@ -33,7 +33,8 @@ export function regionRules(regionNumber, region) {
   const ally = hueDegrees(regionNumber <= 2 ? 0x88 : 0x84);
   const rows = (region.rowPalette.proposed ?? region.rowPalette.rows).map((colours, row) => {
     const flash = Math.round(atari800PalDistance(colours[2], colours[3]));
-    const allyDegrees = colours.map((value) => {
+    // COLPF0 is the friendly shot's bank. Test only the boss art registers.
+    const allyDegrees = colours.slice(1).map((value) => {
       const h = hueDegrees(value);
       return h === null ? null : Math.round(Math.min(Math.abs(h - ally), 360 - Math.abs(h - ally)));
     });

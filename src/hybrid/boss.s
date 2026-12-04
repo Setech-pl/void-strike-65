@@ -396,7 +396,7 @@ boss_dli:
     sta WSYNC
     lda #>BOSS_CHARSET
     sta CHBASE
-    lda BOSS_T_PALETTE                  ; the region's (S4b.5: no band flash)
+    lda BOSS_T_PALETTE                  ; cyan in-band player shots
     sta COLPF0
     lda BOSS_T_PALETTE+1
     sta COLPF1
@@ -1958,7 +1958,7 @@ HPOSM2              = $D006
 HPOSM3              = $D007
 COLPM1              = $D013
 COLPM2              = $D014
-B2_COLOUR           = $46       ; the missiles' idle colour (as below the band before); the reticle's and torpedo's
+B2_COLOUR           = GAMEPLAY_COLPF2 ; reticle and torpedo when the respective missile is idle
 ; VS65-181 (gauntlet round 2, critic G2): the live beam is bright violet. At $46
 ; it sank into the player-damage flash (COLBK $42, PLAYER_DAMAGE_FLASH_COLOR) -
 ; about 1.9:1 on L6 and L11 - and read darker than its own white / gold
@@ -2025,7 +2025,6 @@ laser_prepare:
     sta LASER_MISSILES_PAGE,y
     iny
     bne @plane
-    sta boss_laser_sizem
     sta boss_laser_erase
     sta boss_laser_done
     sta laser_rr
@@ -2035,8 +2034,7 @@ laser_prepare:
     ldx #(LASERS - 1)
 @reset:
     sta boss_laser_state,x
-    sta boss_laser_edge,x
-    sta boss_laser_hpos,x
+    sta b2_missile,x                    ; laser_all_off sets the edges and HPOS
     ; VS65-160 (owner smoke 2026-12-01: a bright dot over the hull's top
     ; beam): the install copies the starfield's codes into the region's
     ; charset for the divider row, but the near star's point (code
@@ -2584,11 +2582,6 @@ b2_prepare:
     sta b2_edge+1
     sta HPOSM0
     sta HPOSM3
-    ldx #(LASERS - 1)
-:
-    sta b2_missile,x
-    dex
-    bpl :-
     lda #$FF
     sta b2_owner
     sta b2_owner+1
@@ -2624,7 +2617,7 @@ b2_restore:
 ; VS65-160 (owner smoke 2026-12-01, the ring changing colour with the laser):
 ; slot 1 is M2, slot 2 M1 (b2_pair_*, B2_PUBLISH, laser_publish's colours).
 ; The VOID LANCE's reticle and the torpedo's hull are P1, which shares COLPM1
-; with M1, so a lone laser takes M2 and the reticle keeps the beam's $46; M1
+; with M1, so a lone laser takes M2 and the reticle keeps its friendly cyan; M1
 ; only while two lasers run at once.
 b2_take:
     ldy #$00
@@ -2691,6 +2684,11 @@ laser_admit_operand := * + 1
     bne @leaving
     lda PLAYER_LIFECYCLE
     beq @fight
+    ; Freeze the last published beams behind the first six death-flash
+    ; frames. Collision is off while DYING and the ordinary reset follows.
+    lda BROAD_DEATH_TIMER
+    cmp #(SHARED_FIGHTER_EXPLOSION_TOTAL - PLAYER_DEATH_FLASH_FRAMES)
+    bcs @rts
     lda LASER_PLAYER_LIVES
     beq @leaving
     jmp laser_all_off                   ; a death with a life left: held
@@ -2701,6 +2699,8 @@ laser_admit_operand := * + 1
     rts
 @fight:
     jsr laser_collide
+    lda PLAYER_LIFECYCLE               ; a lethal collision preserves this raster
+    bne @rts
     lda #$00
     sta boss_laser_sizem
     ldx #(LASERS - 1)
@@ -3035,7 +3035,7 @@ laser_cool:
     lda #BOSS_BED_AUDC
     sta AUDC3
 @done:
-    ; VS65-160: the missile back in the beam's colour. A warning cut short (its
+    ; VS65-160: the missile back to the idle colour. A warning cut short (its
     ; emitter destroyed, the player's death, the fight's end) left it white or
     ; gold, and the free missile's register stayed so - with it the reticle's
     ; and the torpedo's (P1 / P2 share COLPM1 / COLPM2).

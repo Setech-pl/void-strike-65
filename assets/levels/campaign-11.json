@@ -706,19 +706,19 @@
     "laserDamage": {
       "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
       "easy": 5,
-      "medium": 10,
+      "medium": 5,
       "hard": 10
     },
     "laserWarning": {
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
       "easy": 40,
-      "medium": 40,
-      "hard": 25
+      "medium": 85,
+      "hard": 32
     },
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 400,
-      "medium": 180,
+      "medium": 200,
       "hard": 150
     }
   }

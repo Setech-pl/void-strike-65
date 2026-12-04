@@ -200,7 +200,7 @@ test("every module cell is staged (a lens-only emitter: its lens): cracked = cod
     let value = 0;
     for (let px = 0; px < 4; px += 1) {
       const index = image.indices[(r * 8 + line) * image.width + c * 4 + px];
-      value = (value << 2) | [0, 1, 2, 3, 3][index];
+      value = (value << 2) | [0, 2, 2, 3, 3][index];
     }
     return value;
   });

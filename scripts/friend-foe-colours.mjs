@@ -83,6 +83,12 @@ export function model(read = reader(), { legacy = false } = {}) {
   const bindings = read.json("assets/regions/bindings.json").bindings;
   const glyph = [...byteRows(mainSource, "light_glyph", 16), ...byteRows(mainSource, "light_interceptor_glyph", 16)];
   const playerShape = byteRows(mainSource, "player_shape", 16);
+  const cyan = weapons.player_fighter.colourValue;
+  const shield = Number.parseInt(/^PLAYER_SHIELD_HULL_COLOR = \$(\w+)/m.exec(mainSource)[1], 16);
+  const shellBody = byteRows(read.text("src/integration-glue.s"), "capital_shell_glyph_source", 8);
+  const shellNoseMask = Number.parseInt(/sta CHARSET\+CAPITAL_SHELL_LEFT_GLYPH\*8,x[^]*?and #\$(\w+)/.exec(mainSource)[1], 16);
+  const shell = pairPixels([...shellBody, ...shellBody.map((r) => ((r & shellNoseMask) << 2) & 255)]);
+  const usesImpactStreak = /lda #\$FE +; shell pair/.test(read.text("src/hybrid/light-kernel.s"));
   // Pixel letters of an enemy look: S drew COLPF1 until VS65-185 (legacy).
   const letter = { ".": 0, W: 1, S: legacy ? 2 : 3, R: 3 };
   const look = (rows) => rows.map((row) => [...row].map((c) => letter[c]));
@@ -98,7 +104,7 @@ export function model(read = reader(), { legacy = false } = {}) {
     const region = campaign.regions.find((r) => r.key === entry.region);
     const colour = (v) => typeof v === "string" ? parseInt(v.slice(1), 16) : v;
     const pf3 = colour(source.payload.heavyLook.colour);
-    const palette = [0x00, source.look?.highlight ?? 0x0e, source.look?.steel ?? region.steel, 0xae, pf3];
+    const palette = [0x00, source.look?.highlight ?? 0x0e, source.look?.steel ?? region.steel, cyan, pf3];
     // [COLBK, COLPF0, COLPF1, COLPF2, COLPF3]; Light/hostile pixel v shows
     // palette[v === 3 ? 4 : v] (the hostile attribute), allied %11 palette[3].
     const bomber = legacy ? [0xc0, 0x28, 0xc6, 0xc8, 0xc8, 0xc8] : bomberRamp(colour(region.bomber));
@@ -110,6 +116,8 @@ export function model(read = reader(), { legacy = false } = {}) {
     for (const binding of bindings.filter((b) => b.level === entry.id)) {
       light(`${binding.type} rest`, look(lockbolt.look.rows), "region");
       light(`${binding.type} armed`, look(lockbolt.look.armed.rows), "region");
+      if (usesImpactStreak) light(`${binding.type} impact`, shell, "region");
+      else enemies.push({ name: `${binding.type} impact`, kind: "allied", pixels: look(lockbolt.look.rows) });
     }
     const overrides = Object.fromEntries((source.payload.weapons ?? []).map((w) => [w.class, w.rows]));
     for (const id of ["pulse", "laser", "bomber"]) {
@@ -125,13 +133,19 @@ export function model(read = reader(), { legacy = false } = {}) {
     const hullGlyphs = style.glyphs.filter((g) => g.pixels.join("").replace(/0/g, "").length > 0).slice(0, 5);
     enemies.push({ name: "enemy capital", kind: "hull", pixels: Array.from({ length: 8 }, (_, row) =>
       hullGlyphs.flatMap((g) => [...g.pixels[row]].map(Number))) });
+    const turret = (side, kind, glyphs) => ({ name: `${side} turret`, kind,
+      pixels: Array.from({ length: 8 }, (_, row) => glyphs.flatMap((g) => [...g.pixels[row]].map(Number))) });
+    enemies.push(turret("enemy", "hull", hulls.core.enemyTurret));
+    enemies.push({ name: "enemy BROADSIDE", kind: "shell", pixels: shell });
     const allied = hulls.allied.glyphs.slice(0, 5);
     const friendly = [
       { name: "player", kind: "pmg", width: 2, pixels: pmg(playerShape), colour: 0x0e },
-      { name: "shield", kind: "pmg", width: 2, pixels: pmg(playerShape), colour: 0x8c },
+      { name: "shield", kind: "pmg", width: 2, pixels: pmg(playerShape), colour: shield },
       { name: "player shot", kind: "allied", pixels: Array.from({ length: 8 }, (_, r) => [0, r % 4 < 2 ? 3 : 0, 0, 0]) },
       { name: "allied capital", kind: "allied", pixels: Array.from({ length: 8 }, (_, row) =>
         allied.flatMap((g) => [...g.pixels[row]].map(Number))) },
+      turret("allied", "allied", hulls.core.alliedTurret),
+      { name: "allied BROADSIDE", kind: "allied", pixels: shell },
       { name: "star", kind: "allied", pixels: [[0, 0, 0], [0, 2, 0], [0, 0, 0]] },
     ];
     return { id: entry.id, region: entry.region, boss: entry.boss, palette, bomber, enemies, friendly };
@@ -167,7 +181,7 @@ export const contrast = (a, b) => {
 // --- the measures -------------------------------------------------------------
 export function measure(state) {
   return state.levels.map((level) => {
-    const friendlyColours = [level.palette[2], level.palette[3], 0x8c];
+    const friendlyColours = [level.palette[2], level.palette[3]];
     const enemies = level.enemies.map((sprite) => {
       const values = spriteColours(sprite, level.palette).flat().filter((v) => v !== null);
       const share = (name) => values.filter((v) => family(v) === name).length / values.length;
@@ -196,7 +210,7 @@ export function measure(state) {
     // share of its pixels in the hostile hue (critic round 3 M2 measured the
     // white head against the mint, 1.12:1 - the head is COLPF0, unchanged).
     const shots = enemies.filter((e) => e.kind === "shot").map((e) => ({ name: e.name,
-      toMint: Math.round(rgbDistance(e.mean, atari800PalRgb(0xae))),
+      toMint: Math.round(rgbDistance(e.mean, atari800PalRgb(level.palette[3]))),
       body: e.colours, hostile: Math.round(100 * e.hostile), blue: Math.round(100 * e.friendly) }));
     const bomber = level.bomber[5];
     return {
@@ -307,9 +321,9 @@ export function board(after, before, measures, { captures = null, baseCaptures =
 }
 
 function markdown(after, before) {
-  const lines = ["# VS65-185 friend/foe colour measures", "",
-    "Atari800 PAL palette. Family by hue nibble: 2-6 hostile, 7-B friendly (allied steel, mint), 0 neutral, 1 amber (the capsule's gold), C-E green.",
-    "`blue %` = share of the sprite's lit pixels in the friendly family; `to friend` = RGB distance of the sprite's mean colour to the nearest friendly colour (level steel, mint $AE, shield $8C); pairs = same-level Light types (mean-colour RGB distance / silhouette difference %).", ""];
+  const lines = ["# Friend/foe colour measures", "",
+    "Atari800 PAL palette. Family by hue nibble: 2-6 hostile, 7-B friendly (allied steel and player fire), 0 neutral, 1 amber (the capsule's gold), C-E green.",
+    "`blue %` = share of the sprite's lit pixels in the friendly family; `to friend` = RGB distance of the sprite's mean colour to the nearest friendly colour (level steel, player fire, Shield pulse); pairs = same-level Light types (mean-colour RGB distance / silhouette difference %).", ""];
   lines.push("| L | PF0 | PF1 | PF3 before -> after | Bomber before -> after | worst enemy blue % before -> after | min Light pair colour after | bolts: RGB to mint / hostile % / blue %, before -> after | Bomber to own region | Bomber to critical |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   after.forEach((a, i) => {
@@ -469,7 +483,8 @@ export const LASERS = Object.freeze({
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = new Map(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, "").split("="); return [k, v ?? true]; }));
   const after = model();
-  const before = args.has("base") ? model(reader(args.get("base")), { legacy: true }) : null;
+  const base = args.has("base") ? reader(args.get("base")) : null;
+  const before = base ? model(base, { legacy: !base.text("src/main.s").includes("no enemy wears it") }) : null;
   const afterMeasures = measure(after), beforeMeasures = before ? measure(before) : null;
   if (args.has("out")) {
     const out = path.resolve(String(args.get("out")));

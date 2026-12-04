@@ -150,9 +150,9 @@ test("the missile plane the lasers write is main's PMG_BASE + $300", () => {
 // fifth-player beam's band segment was the hull's COLPF3, so the beam read as
 // starting at the band's edge): the install writes M1's and M2's columns once,
 // from the emitter's lens core (its bottom cell's line 3) to the ring's last
-// line, sets COLPM1 / COLPM2 to $46 and never writes PRIOR.
+// line, sets COLPM1 / COLPM2 to $9E and never writes PRIOR.
 const B2_LINE = (m) => 24 + (m.row + m.height - 1) * 8 + 3;
-test("B2: the install writes M1's and M2's columns from the lens core, COLPM1 / COLPM2 $46, PRIOR untouched", () => {
+test("B2: the install writes M1's and M2's columns from the lens core, COLPM1 / COLPM2 $9E, PRIOR untouched", () => {
   const memory = entered();
   const writes = [];
   const hooks = { write: (address, value) => { writes.push([address, value]); return undefined; } };
@@ -160,7 +160,7 @@ test("B2: the install writes M1's and M2's columns from the lens core, COLPM1 / 
   call(memory, lbl("laser_tier"), { hooks });
   call(memory, lbl("laser_prepare"), { hooks });
   assert.deepEqual(writesTo(writes, PRIOR), [], "the install wrote PRIOR");
-  assert.deepEqual([writesTo(writes, 0xd013), writesTo(writes, 0xd014)], [[0x46], [0x46]], "COLPM1 / COLPM2");
+  assert.deepEqual([writesTo(writes, 0xd013), writesTo(writes, 0xd014)], [[0x9e], [0x9e]], "COLPM1 / COLPM2");
   // RE-POINTED feat/boss-r1-twin-lasers (layout L2): slot 1 holds the twin
   // cannons - emitter-l laser 0, emitter-r laser 1 (slot 2's, which region 1
   // never uses); their lenses on one line.
@@ -495,7 +495,7 @@ function leftAsGameplay(memory, writes, what) {
 // and quit cleanup below still require restored colours and erased columns.
 
 
-test("leaving by the last death: the column erased, COLPM1 / COLPM2 restored, PRIOR never written", () => {
+test("last-life damage: the beam stays through the death flash, then the column is erased, COLPM1 / COLPM2 restored, PRIOR never written", () => {
   const memory = laserFixture(1);
   memory[HULL_COLOUR()] = 0x96;
   alive(memory, { lives: 1 });
@@ -507,7 +507,15 @@ test("leaving by the last death: the column erased, COLPM1 / COLPM2 restored, PR
   damageCalls(memory, 3, () => { memory[main("player_x")] = laser(memory, "hpos", i) - 2; });
   assert.equal(memory[LIFECYCLE], PLAYER_DYING);
   assert.equal(memory[LIVES], 0);
+  const lastHitTimer = memory[main("BROAD_DEATH_TIMER")];
+  const flashFrames = main("PLAYER_DEATH_FLASH_FRAMES");
   const all = [];
+  for (let frame = 1; frame <= flashFrames; frame += 1) {
+    memory[main("BROAD_DEATH_TIMER")] = lastHitTimer - frame;
+    update(memory);
+    assert.equal(laser(memory, "state", i), BEAM, `death flash frame ${frame}`);
+  }
+  memory[main("BROAD_DEATH_TIMER")] = lastHitTimer - flashFrames - 2;
   for (let frame = 0; frame < 20; frame += 1) all.push(...update(memory).writes);
   leftAsGameplay(memory, all, "the last death");
 });

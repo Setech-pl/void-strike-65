@@ -33,7 +33,7 @@ const MISSILES = 0x3b00;                           // PMG_BASE + $300 (pinned in
 const LIFECYCLE = main("PLAYER_LIFECYCLE");
 const COOLDOWN = main("BROAD_DAMAGE_COOLDOWN");
 const RELOAD = { easy: 300, medium: 225, hard: 150 };
-const WARNING = { easy: 40, medium: 32, hard: 25 };
+const WARNING = { easy: 40, medium: 32, hard: 32 };
 const DIFFICULTIES = ["easy", "medium", "hard"];
 
 let entry = null;

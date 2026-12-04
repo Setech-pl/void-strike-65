@@ -175,7 +175,7 @@ Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
 The stars are a dim steel blue in every sector, so a small bright dot or dash is always a shot.
-Your side is blue and white, and your shots are mint. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust), with bright tips. An enemy shot is a short dash in that colour with a bright head.
+Your fighter is white. Player fire and allied broadside shells are cyan. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust), with bright tips. An enemy shot is a short dash in that colour with a bright head.
 The near stars also speed up within each group of three levels: the first level
 of a group scrolls them slowest, the third fastest.
 
@@ -298,7 +298,7 @@ Every boss fight gives you one heavy shot: the VOID LANCE. Every boss's loading
 banner reminds you how to fire it: `VOID LANCE - HOLD FIRE+FORWARD`.
 
 - **Ready.** 25 s into the fight (about 19 s on ROOKIE, 31 s on ACE) your ship
-  turns green and a tone sounds. A mark under the boss shows where the lance
+  dims slightly and a tone sounds. A mark under the boss shows where the lance
   will strike: a full crosshair over a module it can destroy, a hollow mark
   over anything else.
 - **Charge.** Hold Fire and push the joystick forward for 1 s (50 PAL frames).

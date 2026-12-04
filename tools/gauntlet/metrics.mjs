@@ -262,7 +262,11 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
   const comparable = complete && compared.length === 36 && paired.every(([, p]) => p);
   const check = (id, name, test, note) => ({ id, name, result: test == null ? "SKIP" : test ? "PASS" : "FAIL", note });
   const revealEntries = Object.entries(reveal);
-  const currentTotals = totals(current), prevTotals = totals(compared);
+  // VS65-190 owner decision: 14 deaths is the new L12 ACE finale reference.
+  // P5 still uses the original comparison data for boss deaths and beam hits.
+  const deathReference = (route) => route.level === 12 && route.difficulty === 2 ? 14 : route.deaths;
+  const currentTotals = totals(current);
+  const prevTotals = totals(compared.map((route) => ({ ...route, deaths: deathReference(route) })));
   const medianOf = (routes) => median(routes.map((r) => r.bossEntry?.hull).filter(Number.isFinite));
   // VS65-184: the aggressive routes are timed with the natural and quick ones.
   const aggressiveTimings = report.aggressive ?? [];
@@ -292,7 +296,7 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
       return Object.values(r.region).every((s) => s.boltHull + s.contactHull <= limit &&
         (r.difficulty !== 0 || s.deathsCaused === 0));
     }) : null),
-    check("P4", "Deaths against previous round", comparable ? paired.every(([r, p]) => r.deaths <= p.deaths + 1) &&
+    check("P4", "Deaths against previous round", comparable ? paired.every(([r, p]) => r.deaths <= deathReference(p) + 1) &&
       currentTotals.every((r, i) => r.deaths <= prevTotals[i].deaths + 3) : null),
     // VS65-181 (owner default 2 of 2026-12-04): beam hits may fall; a cell
     // fails only when it takes more beams than before (was: exactly as many).

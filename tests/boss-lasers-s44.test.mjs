@@ -26,7 +26,7 @@ const draftOf = () => loadBossRegionDraft(bossRegionDirectory(root, 1));
 const region1 = compileBossRegion(draftOf());
 const LASERS = 4, OFF = 0, WARN = 1, BEAM = 2;
 const RELOAD = [300, 225, 150];
-const WARNING = [40, 32, 25];
+const WARNING = [40, 32, 32];
 // RE-POINTED feat/boss-r1-twin-lasers (layout L2): region 1's slot-1 emitter
 // is the left twin, emitter-l, behind plate-c; the laser fixture keeps it as
 // its "emitter".

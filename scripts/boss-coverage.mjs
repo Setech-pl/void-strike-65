@@ -54,7 +54,7 @@ const BEAM_HIT = Object.freeze({ low: -3, high: 15 });  // h - x
 const BEAM_EDGE_MIN = 48 - BAND_ORIGIN_HPOS;
 const BEAM_EDGE_LIMIT = 48 + 40 * 4 - BAND_ORIGIN_HPOS - 4;
 export const DIFFICULTIES = Object.freeze(["easy", "medium", "hard"]);
-const LASER_DEFAULTS = Object.freeze({ warning: { easy: 40, medium: 32, hard: 25 },
+const LASER_DEFAULTS = Object.freeze({ warning: { easy: 40, medium: 32, hard: 32 },
   reload: { easy: 300, medium: 225, hard: 150 } });
 
 // The band position, frame by frame, over one drift cycle (boss_motion).

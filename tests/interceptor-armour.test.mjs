@@ -143,14 +143,14 @@ test("F1: a survived hit flashes that Interceptor's two cells for three frames, 
   };
   const hit = run(true);
   const control = run(false);
-  const flashed = hit.frames.map(({ slot0, code0 }) => slot0[0] === (code0 & 0x7f));
+  const impact = [0xfe, 0xff];
+  const flashed = hit.frames.map(({ slot0 }) => slot0[0] === impact[0]);
   // The hit lands in the frame's collision pass, before the update shifts the
   // pattern and the publish draws: the hit frame and the next two.
   assert.deepEqual(flashed, [false, true, true, true, false, false, false, false],
-    "slot 0's cells, bit 7 cleared on exactly three frames from the hit");
+    "slot 0 draws the hostile impact pair on exactly three frames from the hit");
   for (const [index, { slot0, slot1, code0, code1, hp0 }] of hit.frames.entries()) {
-    const clear = flashed[index] ? 0x7f : 0xff;
-    assert.deepEqual(slot0, [code0 & clear, (code0 + 1) & clear], `frame ${index}: slot 0`);
+    assert.deepEqual(slot0, flashed[index] ? impact : [code0, code0 + 1], `frame ${index}: slot 0`);
     assert.deepEqual(slot1, [code1, code1 + 1], `frame ${index}: slot 1 never flashes`);
     assert.equal(hp0, index >= 1 ? HIT_POINTS - 1 : HIT_POINTS);
   }

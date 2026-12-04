@@ -142,12 +142,14 @@ test("E4: the memory map names the look tail's home", () => {
 // accepted "as in Phase A" in decision AV, 2026-10-16): the pin is the new
 // art's. Was "7a6e3ecb50e36775", "9715cceab101a455", "f19b7963e55e7044",
 // "7e12604cb9a89a69", "f2bc89a173432c20", "7a6e3ecb50e36775" (main 6d27ad9).
-const S4B_FINAL_OUTSIDE_EMITTER = ["f9d50c9d19320ee7", "e130dbf1e53024fe", "aace1c6f35bf439f",
-  "5ffcc25ec79f376e", "c2ea44c751bb23c0", "f9d50c9d19320ee7"];
+// VS65-190: old highlights use the hostile trim so cyan COLPF0 belongs
+// exclusively to player shots. The six pose hashes cover the same cells.
+const S4B_FINAL_OUTSIDE_EMITTER = ["26c4b2dd03f25f51", "feb15d1a58e03256", "e9890d41791918b7",
+  "9f9ea0e247574258", "ba37540cd86fdf9b", "26c4b2dd03f25f51"];
 const emitterCell = (c, r) => (((c >= 21 && c <= 23) || (c >= 41 && c <= 43)) && r >= 1 && r <= 3) ||
   (((c >= 12 && c <= 14) || (c >= 50 && c <= 52)) && r >= 1 && r <= 3);
 
-test("E4: region 1's band renders pixel-identical to the owner's chosen band (l2b1) outside the cannons' cells", () => {
+test("E4: region 1's band retains its pinned trim and silhouette outside the cannons' cells", () => {
   const digests = bossPanelRegisters(region1).map((registers) => {
     const hash = crypto.createHash("sha256");
     for (let y = 0; y < 64; y += 1) {

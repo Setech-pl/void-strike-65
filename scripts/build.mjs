@@ -2304,6 +2304,7 @@ async function build() {
     ? regionOneDraft : bossLaserFixtureDraft(regionOneDraft, laserFixtureTier);
   const compileRegion = (draft) => compileBossRegion(draft,
     { themeImage: bossThemeImage,
+      shotColour: playerColourValue ?? fighterWeaponsAsset.player_fighter.colourValue,
       shotGlyphs: bossShotGlyphsFrom(fighterWeaponsAsset.glyphs.player_fighter),
       hostileShotGlyphs: bossHostileShotGlyphsFrom(fighterWeaponsAsset.hostileWeaponVisuals[0]) });
   const regionOne = compileRegion(regionOneSource);
@@ -4183,6 +4184,7 @@ ${proc}`);
       "frame_counter", "FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_X",
       "FIGHTER_PROJECTILE_Y", "FIGHTER_PROJECTILE_FREE", "FIGHTER_EXPLOSION_TIMER",
       "FIGHTER_PROJECTILE_PREV_Y", "FIGHTER_PROJECTILE_LIFETIME", "BROAD_DAMAGE_COOLDOWN",
+      "BROAD_DEATH_TIMER", "PLAYER_DEATH_FLASH_FRAMES",
       "FIGHTER_EXPLOSION_ENEMY_SLOT", "CAPITAL_EXPLOSION_SOUND_TIMER",
       "score_add_bcd_low", "play_hit_sound", "dst_ptr", "ACTIVE_GAMEPLAY_FRAME_LO",
       "world_scroll_rates", "hull_scroll_rates", "resume_gameplay_dli_lo_operand",

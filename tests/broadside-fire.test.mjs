@@ -765,11 +765,10 @@ test("assembled isolated BROADSIDE slot is one connected object across a 100-fra
   // (sanitize_dynamic_near_backing), so a row holding it can never be restored
   // byte-exactly.
   const base = Uint8Array.from({ length: 40 }, (_, index) => 2 + (index & 7));
-  // VS65-185 (the owner's friend/foe rule): a %11 body - COLPF3 (the region's
-  // hue) on the enemy hull's shells, COLPF2 (mint) on the allied hull's - and
-  // the white head. VS65-50 had a steel body ($2A/$AA), the allied blue.
+  // Both halves use selector 3, giving enemy shells the region's COLPF3 and
+  // allied shells the cyan COLPF2.
   const glyphBytes = [0x00, 0x3f, 0xff, 0xff, 0xff, 0xff, 0x3f, 0x00,
-    0x00, 0x54, 0x54, 0x54, 0x54, 0x54, 0x54, 0x00];
+    0x00, 0xfc, 0xfc, 0xfc, 0xfc, 0xfc, 0xfc, 0x00];
 
   for (const owner of [0, 1]) {
     const memory = createLinkedRuntimeMemory();

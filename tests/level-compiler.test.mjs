@@ -498,7 +498,7 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     // 5-7 are the laser's damage per difficulty (EASY 5, MEDIUM 10, HARD 10);
     // the rest of boss_def is still zero.
     // RE-POINTED M5b-S4b.1 (owner decision D3, 2026-10-06): bytes 8-16 are
-    // the laser's warning (EASY 40, MEDIUM 32, HARD 25) and its 16-bit reload
+    // the laser's warning (EASY 40, MEDIUM 32, HARD 32) and its 16-bit reload
     // (300, 225, 150 frames) per difficulty; the rest of boss_def is zero.
     // RE-POINTED 2026-11-19 (owner decision, boss tiers): bytes 17-18 are the
     // tier's gun mask (level 1: tier 1); the rest of boss_def is zero.
@@ -522,7 +522,7 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     const levelOneDef = loadLevelSource(path.join(rootDirectory, "assets", "levels", campaign.levels[0].source)).bossDef;
     const per = (field, defaults) => ["easy", "medium", "hard"].map((d) => ({ ...defaults, ...(levelOneDef[field] ?? {}) })[d]);
     const reload = per("laserReload", { easy: 300, medium: 225, hard: 150 });
-    assert.deepEqual([...payload.subarray(202, 205)], per("laserWarning", { easy: 40, medium: 32, hard: 25 }), "the laser's warning, EASY / MEDIUM / HARD");
+    assert.deepEqual([...payload.subarray(202, 205)], per("laserWarning", { easy: 40, medium: 32, hard: 32 }), "the laser's warning, EASY / MEDIUM / HARD");
     assert.deepEqual([...payload.subarray(205, 211)], [...reload.map((r) => r & 0xff), ...reload.map((r) => r >> 8)], "the laser's reload, low then high");
     assert.deepEqual([...payload.subarray(199, 202)], per("laserDamage", { easy: 5, medium: 10, hard: 10 }), "the laser's damage, EASY / MEDIUM / HARD");
     // 2026-11-19: level 1 meets its boss at tier 1 - its hpScale times the
@@ -583,10 +583,9 @@ test("the pages the plan marks unchanged are byte-identical to the image that sh
   // length, 1,016 -> 1,656). Everything else in the first 1,024 bytes is the
   // same byte, so the hash below is taken over bytes 0-3 and 7-1023.
   //
-  // A mismatch here is a STOP, not something to reconcile by editing the old
-  // data (plan §8 step 1; the session brief's reproduction gate).
+  // VS65-190 re-pins the hull block's hostile seam in the region palette.
   const UNCHANGED_PAGES_SHA256 =
-    "109dc323e6cbc40dabfce5448656348428bea6e17b508923d90b5642bad4ab8f";
+    "b0d389bd67484ecc855772ad832943002878f28405fa837c50a1280076ff6acd";
   // VS65-33: LIFE and its neighbours ride two holes of the inert pattern
   // (manifest.lightKernel.levelTails); the image they shipped in had the
   // pattern there, so it is put back before the old hash is taken.

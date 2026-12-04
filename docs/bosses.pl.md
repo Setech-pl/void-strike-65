@@ -77,7 +77,7 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
 - **Punkty.** Każdy moduł daje punkty, gdy zostanie zniszczony. Pokonanie
   bossa dodaje premię: **1000 punktów** przy pierwszym spotkaniu, **2000** przy
   drugim i **3000** przy trzecim, wypłacaną na podsumowaniu poziomu.
-- **VOID LANCE.** Po 25 s każdej walki Twój myśliwiec robi się zielony: trzymaj
+- **VOID LANCE.** Po 25 s każdej walki Twój myśliwiec lekko przygasa: trzymaj
   Fire i joystick do przodu przez 1 s, a jej promień zniszczy moduł nad Tobą
   (nigdy rdzeń ani to, czego nie ranią Twoje strzały); pudło zostawia lancę.
   Ostatnia linia banera mówi, jak: `VOID LANCE - HOLD FIRE+FORWARD`

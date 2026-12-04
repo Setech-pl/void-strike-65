@@ -236,7 +236,7 @@ light_publish:
     tya
     ora LIGHT_SLOT_SAVE         ; a row starts on an even code, so ora adds
     eor (dst_ptr),y             ; a lower layer that overwrote it owns it now;
-    asl                         ; bit 7 aside - the hit flash clears it
+    asl                         ; compare the glyph index independent of the bank
     bne :+
     lda LIGHT_BACKING0,x
     sta (dst_ptr),y
@@ -305,14 +305,13 @@ light_publish:
     tax                          ; the pair's quad: two rows
     dec LIGHT_STRADDLE_LEFT
 @shape:
-    ; feat/interceptor-armour: a survived hit draws the slot's cells with bit
-    ; 7 cleared on the frames bit 7 of LIGHT_FLASH is set - colour 3 shows
-    ; COLPF2 there, not the hostile COLPF3.
+    ; VS65-190: a survived hit draws a short impact streak using the existing
+    ; hostile shell pair. The pose changes without borrowing friendly COLPF2.
     lda LIGHT_FLASH,y
     asl
     txa
     bcc :+
-    eor #$80
+    lda #$FE                     ; shell pair 126/127 with the hostile attribute
 :
     sta LIGHT_SLOT_SAVE          ; incremented per cell, on into the lower row
     lda LIGHT_X,y                ; Y = LIGHT_SLOT still: light_top loaded it
@@ -394,8 +393,8 @@ light_publish:
     cpy #(LIGHT_SLOT_COUNT+1)
     bcs @slot_done               ; that was a lower row
     lda LIGHT_SLOT_SAVE          ; the next code: a pair's +2 is $7A-$7E,
-    asl                          ; a quad's +2 below $78 (bit 7 aside)
-    cmp #((LIGHT_SCREEN_CODE+2)<<1)&$FF
+    eor #$80                     ; impact pair wraps to $00, then sorts as $80
+    cmp #((LIGHT_SCREEN_CODE+2)^$80)
     bcs @slot_done               ; a pair: one row
     iny
     iny
@@ -406,9 +405,6 @@ light_publish:
     ; The body is past a relative branch's reach (fix (a)), so it ends in a
     ; jump to the loop head.
     jmp @render_next
-    ; VS65-38: the byte light_update's head gave back, so its loops keep the
-    ; addresses R1 measured them at.
-    .res 1, $EA
 
 ; After entity/effect simulation, once per SLOT: C decides motion and fire,
 ; ASM performs the PairShot emission, the glyph install and the contact test.
@@ -659,8 +655,8 @@ region_look_done = light_backing - 3    ; the install's JMP back to the contact 
 ; up 112 B it did, +1 cycle on every captured cell
 ; (MEASURED natively). The local rts is layout-proof and one cycle under both.
 light_cell_resolve:
-    ; feat/interceptor-armour: a flashing Light's cells carry bit 7 clear.
-    ; Light smoothing R1: the quads (52-55, 96-99, 104-107) are Light codes
+    ; The hit streak uses the shell pair. As elsewhere, the owner is resolved
+    ; by the screen address. Light smoothing R1: the quads (52-55, 96-99, 104-107) are Light codes
     ; too. Below the lowest is still the common case, one compare as before.
     cmp #LIGHT_QUAD_CODE_LOWEST
     bcs :+
@@ -675,7 +671,7 @@ light_cell_resolve:
     bit LIGHT_CODE_BIT5
     beq @out
     pha
-    and #$7F                     ; bit 7 aside - the hit flash clears it
+    and #$7F                     ; compare glyph indices
     cmp #(LIGHT_SCREEN_CODE & $7F)
     bcs @light                   ; the pairs (126/127 are the capital's shell)
     eor #LIGHT_QUAD_CODE_PAIR0   ; the three quads differ from it only in

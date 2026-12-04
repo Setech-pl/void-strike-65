@@ -263,7 +263,7 @@ test("a shot in a column under gun-4 flies through its empty recess to the canno
   }
 });
 
-test("the shot keeps the playfield shot's colour as closely as the band allows: light steel (COLPF0)", () => {
+test("the in-band player shot uses the friendly cyan through COLPF0", () => {
   const memory = fortress(32);
   assert.equal(shotCodes.size, 4, "the region has no in-band shot codes");
   for (const code of shotCodes) {

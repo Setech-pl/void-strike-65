@@ -46,6 +46,7 @@ export function bossPictures(rows, session) {
   const defeat = session.boss_transitions?.find((event) => event.stage === "defeat")?.trace_frame;
   const last = fight.filter((row) => defeat === undefined || row.frame < defeat).at(-1);
   const partKill = fight.find((row, i) => i > 0 && row.boss_alive < fight[i - 1].boss_alive);
+  const beamDeath = fight.find((row) => row.laser_damage_calls && row.player_lives_after < row.player_lives);
   const poses = {
     "boss-entry": entry.length ? entry[Math.floor(entry.length * 3 / 4)].frame : undefined,
     "boss-engage": fight[Math.min(40, fight.length - 1)].frame,
@@ -53,6 +54,7 @@ export function bossPictures(rows, session) {
     "boss-beam": fight.find((row) => lane(row, 2))?.frame + 4,
     "boss-part-kill": partKill?.frame + 2,
     "boss-hit": fight.find((row) => row.player_health_after < row.player_health)?.frame,
+    "boss-beam-impact": beamDeath?.frame + 2,
     "boss-midfight": fight[Math.floor(fight.length / 2)].frame,
     "boss-defeat": last?.frame,
   };

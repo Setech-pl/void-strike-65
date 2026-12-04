@@ -142,7 +142,7 @@ test("the art rule: every damage stage of every region 4 module has colour-3 pix
   });
 });
 
-test("the palette reads as the enemy on its levels: no colour register near the ally steel's hue", () => {
+test("the palette reads as the enemy on its levels: no boss art register near the ally steel's hue", () => {
   assert.ok(hasDraft);
   const hue = (value) => {
     const [r, g, b] = atariPalRegisterToRgb(value).map((c) => c / 255);
@@ -152,7 +152,9 @@ test("the palette reads as the enemy on its levels: no colour register near the 
     return (h * 60 + 360) % 360;
   };
   const ally = hue(ALLY);
-  [0, 1, 2, 3].map((i) => region4.tables[BOSS_TABLE.palette + i]).forEach((value, i) => {
+  assert.equal(region4.tables[BOSS_TABLE.palette], 0x9e, "COLPF0 is the friendly shot's cyan");
+  [1, 2, 3].forEach((i) => {
+    const value = region4.tables[BOSS_TABLE.palette + i];
     const h = hue(value);
     if (h === null) return;
     const distance = Math.min(Math.abs(h - ally), 360 - Math.abs(h - ally));

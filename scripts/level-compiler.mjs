@@ -876,7 +876,7 @@ export const BOSS_DEF_LASER_RELOAD_OFFSET = 11;
 // set bit is a module (in table order) that starts destroyed; boss_c_init reads
 // it once at the install. 0 on tiers 2 and 3 and on every debug route.
 export const BOSS_DEF_GUN_MASK_OFFSET = 17;
-export const BOSS_LASER_WARNING_DEFAULTS = Object.freeze({ easy: 40, medium: 32, hard: 25 });
+export const BOSS_LASER_WARNING_DEFAULTS = Object.freeze({ easy: 40, medium: 32, hard: 32 });
 export const BOSS_LASER_RELOAD_DEFAULTS = Object.freeze({ easy: 300, medium: 225, hard: 150 });
 export const BOSS_LASER_DAMAGE_DEFAULTS = Object.freeze({ easy: 5, medium: 10, hard: 10 });
 export const BOSS_HP_SCALES = Object.freeze({ 0.5: -2, 0.75: -1, 1: 0, 1.25: 1, 1.5: 2 });

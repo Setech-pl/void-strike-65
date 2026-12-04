@@ -37,10 +37,10 @@ const STAR_NEAR_POINT = Number(/^STAR_NEAR_POINT\s*=\s*(\d+)/m.exec(readBuild("s
 
 const lbl = (name) => label("boss", name);
 const main = (name) => mainAddress(name);
-const LASERS = 4, WARN = 1, BEAM = 2, BEAM_COLOUR = 0x46;
+const LASERS = 4, WARN = 1, BEAM = 2, IDLE_COLOUR = 0x9e;
 // VS65-181 (critic G2): the live beam is $4A; $46 stays the missiles' idle colour.
 // VS65-185 (critic round 3 M1/m2: the beam the brightest state): $4C.
-const LIVE_BEAM_COLOUR = 0x4c;
+const LIVE_IDLE_COLOUR = 0x4c;
 const COLPM1 = 0xd013, COLPM2 = 0xd014, HPOSM1 = 0xd005, HPOSM2 = 0xd006;
 
 let entry = null;
@@ -80,11 +80,11 @@ test("1: every warning frame is 1 or 2 colour clocks wide at every difficulty; o
     memory[lbl("boss_laser_sizem")] = 0;
     call(memory, lbl("laser_place"), { x: laser });
     assert.equal((memory[lbl("boss_laser_sizem")] >> (2 * (3 - missile))) & 3, 3, "the beam: four clocks");
-    assert.equal(memory[lbl("b2_colour") + missile - 1], LIVE_BEAM_COLOUR, "the beam: $4A from its first frame");
+    assert.equal(memory[lbl("b2_colour") + missile - 1], LIVE_IDLE_COLOUR, "the beam: $4A from its first frame");
   }
 });
 
-test("2: a lone laser's line is M2, so the reticle's P1 / COLPM1 keeps the beam's $46; a cut-short warning gives the colour back", () => {
+test("2: a lone laser's line is M2, so the reticle's P1 / COLPM1 keeps its cyan colour; a cut-short warning gives the colour back", () => {
   const memory = fortress();
   const laser = [...Array(LASERS).keys()].find((i) => memory[lbl("boss_laser_module") + i] !== 0xff);
   // What the band DLI's phase 0 publishes: COLPM1 / COLPM2, HPOSM1 / HPOSM2.
@@ -93,7 +93,7 @@ test("2: a lone laser's line is M2, so the reticle's P1 / COLPM1 keeps the beam'
     call(memory, lbl("laser_publish"), { hooks: { write: (at, v) => { writes.set(at, v); return undefined; } } });
     return writes;
   };
-  assert.equal(publish().get(COLPM1), BEAM_COLOUR, "COLPM1 at the install");
+  assert.equal(publish().get(COLPM1), IDLE_COLOUR, "COLPM1 at the install");
   call(memory, lbl("laser_begin"), { x: laser });
   assert.equal(memory[lbl("b2_missile") + laser], 1, "the first free slot, as v0.5.0 (laser_admit counts with its Y)");
   const line = new Set();
@@ -101,20 +101,20 @@ test("2: a lone laser's line is M2, so the reticle's P1 / COLPM1 keeps the beam'
     memory[lbl("boss_laser_timer") + laser] = t;
     call(memory, lbl("laser_place"), { x: laser });
     const writes = publish();
-    assert.equal(writes.get(COLPM1), BEAM_COLOUR, `COLPM1 - the reticle's and the torpedo hull's colour - at t=${t}`);
+    assert.equal(writes.get(COLPM1), IDLE_COLOUR, `COLPM1 - the reticle's and the torpedo hull's colour - at t=${t}`);
     assert.equal(writes.get(HPOSM1), 0, "M1 is off");
     assert.notEqual(writes.get(HPOSM2), 0, "the line is M2");
     line.add(writes.get(COLPM2));
   }
   // VS65-185: the flicker pair is dark amber $16 / amber $1A (was white / gold).
   assert.deepEqual([...line].sort((a, b) => a - b), [0x16, 0x1a], "the warning itself still flickers in its two ambers, on M2");
-  // The emitter destroyed mid-warning (laser_killed -> laser_off): M2 free and $46 again.
+  // The emitter destroyed mid-warning (laser_killed -> laser_off): M2 free and cyan again.
   memory[lbl("boss_laser_timer") + laser] = 5;
   call(memory, lbl("laser_place"), { x: laser });
-  assert.notEqual(publish().get(COLPM2), BEAM_COLOUR);
+  assert.notEqual(publish().get(COLPM2), IDLE_COLOUR);
   call(memory, lbl("laser_off"), { x: laser });
   assert.equal(memory[lbl("b2_owner")], 0xff, "M2 free");
-  assert.equal(publish().get(COLPM2), BEAM_COLOUR, "a warning cut short leaves no white / gold behind");
+  assert.equal(publish().get(COLPM2), IDLE_COLOUR, "a warning cut short leaves no white / gold behind");
   // A second laser while M2 is busy still gets M1 (D3: two at once).
   const second = [...Array(LASERS).keys()].find((i) => i !== laser);
   call(memory, lbl("laser_begin"), { x: laser });

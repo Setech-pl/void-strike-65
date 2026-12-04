@@ -1085,8 +1085,15 @@ function resolveBossHangar(source, modules, escortAfter) {
 // The conversion
 // ---------------------------------------------------------------------------
 
+// COLPF0 belongs to friendly in-band shots. Convert selector 1 in hostile
+// glyphs to the row's trim (COLPF1), preserving their masks and bank bits.
+function bossTrimRow(byte) {
+  const highlights = byte & ~(byte >> 1) & 0x55;
+  return byte ^ (highlights | (highlights << 1));
+}
+
 export function compileBossRegion(draft, { themeImage = null, shotGlyphs = draft.shotGlyphs ?? null,
-  hostileShotGlyphs = draft.hostileShotGlyphs ?? null } = {}) {
+  hostileShotGlyphs = draft.hostileShotGlyphs ?? null, shotColour = draft.shotColour ?? 0x9e } = {}) {
   const { layout, images } = draft;
   if (layout?.formatVersion !== BOSS_FORMAT_VERSION) {
     fail(`unsupported formatVersion ${JSON.stringify(layout?.formatVersion)} (expected ${BOSS_FORMAT_VERSION})`);
@@ -1102,6 +1109,7 @@ export function compileBossRegion(draft, { themeImage = null, shotGlyphs = draft
   const palette = layout.palette ?? {};
   const paletteBytes = ["colpf0", "colpf1", "colpf2", "colpf3"].map((key) =>
     integerIn(palette[key], 0, 255, `palette.${key}`));
+  paletteBytes[0] = integerIn(shotColour, 0, 255, "shotColour");
   // S4b.5 (owner decision of 2026-10-07): the band never flashes, so a region
   // carries no flash step; an old palette.flashLuma is refused, not ignored.
   if (palette.flashLuma !== undefined) fail("palette.flashLuma: the band flash was removed (S4b.5)");
@@ -1424,8 +1432,7 @@ export function compileBossRegion(draft, { themeImage = null, shotGlyphs = draft
   });
   plain.forEach((bytes, i) => glyphs.set(bytes, (plainBase + i) * 8));
   if (nozzlesInRun) nozzlePhases.forEach((phases, side) => glyphs.set(phases[0].bytes, (nozzleBase + side) * 8));
-  // The in-band shot (decision M): the playfield shot's colour-3 pixels in
-  // COLPF0, the band colour closest to it (plan §5.16.5 answer 2).
+  // The in-band player shot uses COLPF0, assigned to the friendly shot hue.
   if (shotGlyphs !== null) {
     if (shotGlyphs.length !== BOSS_SHOT_CODES || shotGlyphs.some((rows) => rows?.length !== 8)) {
       fail(`the shot glyphs are ${BOSS_SHOT_CODES} glyphs of 8 rows`);
@@ -1539,6 +1546,16 @@ export function compileBossRegion(draft, { themeImage = null, shotGlyphs = draft
   }
   let nozzleTailOffset = tail.length;
   if (nozzlePhasesInTail) for (const phases of nozzlePhases) for (const phase of phases) tail.push(...phase.bytes);
+  // Keep the glyph numbering and all occupied cells fixed. Remap only the
+  // published pixels, including looks uploaded after the initial install.
+  for (let code = BOSS_FIRST_CODE; code < codeCount; code += 1) {
+    if (code >= shotCode && code < shotCode + BOSS_SHOT_CODES) continue;
+    const start = code * 8;
+    glyphs.set(glyphs.subarray(start, start + 8).map(bossTrimRow), start);
+  }
+  if (nozzlePhasesInTail) {
+    for (let i = nozzleTailOffset; i < tail.length; i += 1) tail[i] = bossTrimRow(tail[i]);
+  }
   // Decisions M and O: per column the row a shot stops on when no module
   // stands in it - the lowest non-blank cell that is no module's and not a
   // girder's see-through cell - packed a nibble a column (the row + 1; 0 =
@@ -1756,7 +1773,7 @@ export function compileBossRegion(draft, { themeImage = null, shotGlyphs = draft
     muzzle: plainCode(muzzleRef),
     heat: heatRefs.map(plainCode),
     blasts: blastRefs.map(plainCode),
-    nozzle: { codes: [nozzleBase, nozzleBase + 1], phases: nozzlePhases.map((phases) => phases.map((p) => p.bytes)) },
+    nozzle: { codes: [nozzleBase, nozzleBase + 1], phases: nozzlePhases.map((phases) => phases.map((p) => p.bytes.map(bossTrimRow))) },
     modules: modules.map((module) => ({ name: module.name, kind: module.kindName, x: module.x,
       row: module.row, width: module.width, height: module.height, hp: module.hp,
       thresholds: bossThresholds(module.hp), slot: module.slot, reload: module.reload,
@@ -1792,7 +1809,7 @@ export function compileBossRegion(draft, { themeImage = null, shotGlyphs = draft
     field: field === null ? null : {
       row: field.row, framesPerPhase: field.framesPerPhase,
       code: plainCode({ index: plainIndex(field.phases[0]), bank: field.phases[0].bank ?? 0 }),
-      phases: field.phases.map((phase) => phase.bytes),
+      phases: field.phases.map((phase) => phase.bytes.map(bossTrimRow)),
       halves: field.halves.map((half) => ({ from: half.from, to: half.to,
         generators: half.generators.map((name) => modules.find((m) => m.name === name).index) })),
     },

@@ -29,7 +29,7 @@
 ;                leave while it is on). Written on the change and again on
 ;                every ready frame with no torpedo: the resident booster code
 ;                writes the white at a pickup or a release and a Shield pulses
-;                COLPM0 - the green comes back the frame after. While the
+;                COLPM0 - the ready luminance returns the frame after. While the
 ;                charge builds that frame's colour is lance_ramp's (journal
 ;                §BI 2). On every change to on, the readiness cue on channel 3,
 ;                given back to the engine bed by boss_frame_timers.
@@ -98,10 +98,8 @@ LANCE_P2_PAGE   = PLAYER2 + PMG_Y_SHIFT
 .assert <LANCE_P1_PAGE = 0 && <LANCE_P2_PAGE = 0, error, "the lance's planes are pages"
 LANCE_COLPM0    = $D012
 LANCE_HULL_COLOUR = $0E                 ; src/main.s PLAYER_NORMAL_HULL_COLOR
-; Decision BG 4 (C): green, hue $C - two PAL hue steps (48 degrees) from the
-; nearest colour of the boss sector (hue $A, the player's shots; hue $E, the
-; Citadel's and the Bastion's bands) and four from the ally steel's hue $8.
-LANCE_READY_COLOUR = $CA
+; Readiness dims the white hull slightly. Charge changes luminance only.
+LANCE_READY_COLOUR = $0C
 LANCE_CUE_AUDF  = $0C                   ; above every laser warning's pitch ($18 + timer)
 LANCE_CUE_AUDC  = $A8                   ; pure tone, volume 8
 LANCE_CUE_FRAMES = 16
@@ -120,8 +118,8 @@ LANCE_SHOT_AUDC = $8A                   ; no other boss sound is noise (the tick
 ; look. The hull in P1 a spindle, TORPEDO_HULL rows: two-row tips one colour
 ; clock wide (the nose, the stern) and a three-clock body; right behind its
 ; stern, with no gap, the flame in P2, one clock wide, its length pulsing between TORPEDO_FLAME_SHORT and _LONG rows (0.8 / 1.2
-; of the hull) two frames each; the explosion a ring. All in the lasers' colour
-; (COLPM1 / COLPM2, never written here). One line a frame, so each frame only
+; of the hull) two frames each; the explosion a ring. The idle missile colours are friendly cyan. Active
+; lasers share COLPM1 / COLPM2 with the torpedo planes. One line a frame, so each frame only
 ; the rows that change are written: the hull's ends and slopes, the flame's top
 ; and its end (torpedo_flight); the whole torpedo on its first frame.
 ; ---------------------------------------------------------------------------
@@ -257,9 +255,9 @@ lance_aim:
     pha
     ; The ship's colour, again every ready frame (a booster's pickup or
     ; release writes the hull's white, src/main.s; a Shield pulses it): the
-    ; ready green, or the charge's ramp (journal §BI 2) - lance_ramp by
+    ; ready luminance, or the charge ramp (journal §BI 2) - lance_ramp by
     ; (lance_charge + 7) / 8, so the first charge frame already shows it and
-    ; a release or the fire frame (lance_charge 0) is the green again.
+    ; a release or the fire frame (lance_charge 0) returns to the ready luminance.
     lda _lance_charge
     clc
     adc #$07
@@ -573,11 +571,9 @@ lance_sound:
 lance_shape:    .byte $18, $18, $00, $C3, $C3, $00, $18, $18
 ; (The hollow mark is the crosshair with rows 0 and 7 cleared and 3, 4 at
 ; $42: rows 2 and 5 are empty in both - the fire frame clears the other six.)
-; The charge's ramp (journal §BI 2), by (lance_charge + 7) / 8: 0 not
-; charging - the ready green; then the green's luminance from the steel's
-; (4, frames 1-8) to near-white ($CE, frames 49-50: the 50-frame charge,
-; journal §BL), quickening at the end.
-lance_ramp:     .byte LANCE_READY_COLOUR, $C4, $C6, $C6, $C8, $CA, $CC, $CE
+; The charge's ramp, indexed by (lance_charge + 7) / 8. Entry zero marks
+; readiness. The charge brightens from $06 to $0E over fifty frames.
+lance_ramp:     .byte LANCE_READY_COLOUR, $06, $08, $08, $0A, $0A, $0C, $0E
 .assert (LANCE_CHARGE_FRAMES - 1 + 7) / 8 < 8, error, "lance_ramp: an entry for every charge frame"
 ; ---------------------------------------------------------------------------
 ; Slot H (journal §BL, the owner's answer of 2026-10-21): the lance's second

@@ -58,9 +58,9 @@
     "widthHpos": 1,
     "heightScanlines": 2,
     "colourRegister": "COLPF2",
-    "colourValue": 174,
+    "colourValue": 158,
     "rapidFireColourRegister": "COLPF2",
-    "rapidFireColourValue": 174
+    "rapidFireColourValue": 158
   },
   "sharedFighterExplosion": {
     "frameDurationFrames": 4,

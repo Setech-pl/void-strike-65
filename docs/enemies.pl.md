@@ -38,7 +38,7 @@ ROOKIE / PILOT / ACE. Ani jedno, ani drugie nie szkodzi, gdy działa tarcza
 (Shield) albo jeszcze migasz po odrodzeniu.
 
 **Kolory swoich i wrogów.** Twoja strona jest niebiesko-biała: Twój statek,
-sojuszniczy kadłub okrętu liniowego i gwiazdy, a Twoje strzały są miętowe.
+sojuszniczy kadłub okrętu liniowego i gwiazdy, a Twoje strzały są błękitne.
 Żaden przeciwnik nie nosi niebieskiego. Każdy przeciwnik oprócz Bombera nosi
 kolor swojego regionu: różowoczerwony na poziomach 1–3 (region Breakera),
 fioletowy na 4–6 (Cytadela), purpurowy na 7–9 (Kręgosłup) i rdzawy na 10–12
@@ -181,11 +181,9 @@ ostrzega i strzela wzdłuż niego raz.
 - **Ruch:**
   - Wlatuje z góry po jednej stronie, zsuwając się w bok na swój tor, i
     mocno hamuje tuż przed zatrzymaniem: trzy linie na klatkę, potem jedna.
-  - Na torze stoi w miejscu i się uzbraja. Końcówki skrzydeł rozchylają się
-    na boki, przez całą wysokość statku biegnie jasny pas, a lufa dostaje
-    jasną osłonę i dwa zęby u wylotu. Ciemne Y zmienia się w jasne X,
-    najjaśniejsze, jakie kiedykolwiek pokazuje. Przeskakuje między tymi
-    kształtami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
+  - Na torze stoi w miejscu i się uzbraja. Skrzydła szeroko się rozchylają,
+    a lufa rozdziela się na dwa zęby z ciemną szczeliną pośrodku.
+    Przeskakuje między tymi sylwetkami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
     PILOT / ACE, a przez ostatnie 8 klatek zostaje uzbrojony. Jasna lufa
     wskazuje dokładnie kolumnę, którą poleci strzał.
   - Potem strzela, stoi jeszcze 20 klatek (0,4 s) i odlatuje ukośnie w górę,
@@ -311,7 +309,7 @@ wroga.
 - **Oba strzelają salwami `BROADSIDE` i oba Cię trafiają.** Ogień Twojej
   strony jest tak samo groźny jak ogień wroga. Pocisk ma kolor swojej strony
   i biały czubek: wrogi jest w kolorze regionu, a pocisk Twojej strony
-  miętowy. Wieżyczka ostrzega przez pół
+  błękitny. Wieżyczka ostrzega przez pół
   sekundy (25 klatek) i błyska przez 4 klatki, zanim wystrzeli.
 - Pocisk albo wlecenie w kadłub zabiera **dwie dziesiąte** Twojego kadłuba.
 - Kadłub na poziomie 1 ma 10 / 15 / 20 stanowisk wieżyczek, zależnie od

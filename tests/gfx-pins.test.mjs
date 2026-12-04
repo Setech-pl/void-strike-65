@@ -38,25 +38,27 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 
 // Identical at main 343d55e (2026-10-09) and e660d0b (2026-10-16), MEASURED by
 // building both.
+// VS65-190: the material pins include cyan fire and the hostile capital's
+// new trim. The level payload includes the ACE warning of 32 frames.
 const ART = Object.freeze({
   "enemy-roster.inc": "ab0c01e3b21489e807756ed23b7fe0cd117ec7d8445386031d61aab15d45c3fa", // VS65-113 (owner 2026-11-26, finer Heavy detail): the Bomber body row only (was 98feca26).
-  "capital-hulls.inc": "a37fd98dc2c69fb6850275b133ab6d64739fac6a84fe6a51c3c397045a6b0ddb", // VS65-58: larger warning spans and closer engine phase luminances.
+  "capital-hulls.inc": "b7bf309bb5605cd7289acf91e8064b41be80254d837f9b6056daf5ac3d4239b7", // VS65-58: larger warning spans and closer engine phase luminances.
   "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "1b0ad6742bcb72e03796f199c7955676d0784bcaed2c7601a9b4a4a110d8831d", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a one-row highlight tip, no steel %10 (was 23466d6e).
+  "fighter-weapons.inc": "727ec70641e781d117c586671eef44f9a70c7ff003d969470812a7cce4379406", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a one-row highlight tip, no steel %10 (was 23466d6e).
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "302722f628ac7c816d5263580fb7f4847e6e10313bf19d4c88c9b0c3e7cb4ae3", // VS65-121 (owner request, critic round 6): 4x2 menu emblem, four-line rules, thicker hint slash
   "loader-screen.inc": "33d4b84377685b500bf3637fadcc592e20a7f867b21bf51c4bebaeab3f67e2ba", // VS65-122: menu-face logo, plated bow, shaded hull, star, footer glyphs and $DC.
   "loader-display-list.inc": "2255125d0ce2fe716da39b33bedcd188d2cc25bbbbef9e869149acbc6e32dc1a",
   "menu-stars.inc": "1b30e470ad9fd0285b4307a5939d0638d116b5807ffc07eef96132b38824d34c",
-  "hull-style-R1.bin": "41aea2b5da3b8bb300aa4c8e2b2bfdcae3bd3b80175ceef17f8e4bf04a6eeaa3",
-  "hull-style-R2.bin": "5d27060aa1fe04b4a844bad858957336dc48e152b52cc5d00693a8967b791f0e",
-  "hull-style-R3.bin": "6ecd32d2e5812b8efd0235d3133dc261687a2c0b02535941f9359a808531408a",
-  "hull-style-R4.bin": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1",
-  "level-hull-block.bin": "1980bf5f2476dc4994dfa03bd62da7fbd1b339ca2aa99d12d2ed68a1a804f3aa", // VS65-132 (owner palette table 2026-11-26): level 1's allied steel $88 -> $86, byte 2 only (was e9e39ec1).
-  "level-payload.bin": "e97cf1960818bfef9ab1be2318ad611af3091a08b299aa619c49cabe5bb038f5", // VS65-185 (owner 2026-12-04, the friend/foe rule and the Bomber colours): level 1's look bytes 0-15 (the flight-lead's S pixels draw the hostile register) and look-block bytes 215-220 (the Breaker Bomber ramp $50 $28 $56 $58 $58 $58) only (was 0fe2396c). VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
-  "level-summary-art-1.bin": "238d7b9ae9cb97209c785e9583063a6b1706dd269a282eadc4b638fd937be859", // VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
+  "hull-style-R1.bin": "13db28346136c3d03978f15c190776f51b13ea73420b28927f8ee4aa34d445d3",
+  "hull-style-R2.bin": "48fc4a6409a3eee8515084fc623085c59c3be1a4ff257ee4d6c8624fcf69422b",
+  "hull-style-R3.bin": "d563df679c4e3e73650dbd0f76924a1563d3921566fe12db819a737e0b91d419",
+  "hull-style-R4.bin": "52a051b1fe1a386465659bbe4996c68743e22bfa966f5252935f2e913c7a9519",
+  "level-hull-block.bin": "bf96a15be731275bff1be7ade3fe1516ed4bfab4d30c832c38e0cf4eaa019ba3", // VS65-132 (owner palette table 2026-11-26): level 1's allied steel $88 -> $86, byte 2 only (was e9e39ec1).
+  "level-payload.bin": "8ce514c35a3bf2653d0e83e2b6581faff995aca3ca7c161d92a3ac7952c41e8b", // VS65-185 (owner 2026-12-04, the friend/foe rule and the Bomber colours): level 1's look bytes 0-15 (the flight-lead's S pixels draw the hostile register) and look-block bytes 215-220 (the Breaker Bomber ramp $50 $28 $56 $58 $58 $58) only (was 0fe2396c). VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
+  "level-summary-art-1.bin": "c0238dd9322bed50f5989f6f13d9c7e9dcdf3405129530028a2e510fa2e0ce07", // VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
   "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
 
@@ -101,12 +103,12 @@ test("the Light glyphs: the Wingman's and the Interceptor's two cells, byte for 
     `the Light glyphs changed: ${REPIN}`);
 });
 
-test("the Light hit flash clears bit 7 of the slot's own codes for 3 frames and touches no colour register (decision AN 1)", () => {
+test("the Light hit flash draws the hostile impact pair for three frames and touches no colour register", () => {
   const kernel = source("hybrid/light-kernel.s");
   assert.match(kernel, /^LIGHT_FLASH_PATTERN = %01110000$/m);
   // VS65-27 (light smoothing R1): the code drawn is the pair or its quad (X).
-  assert.match(kernel, /lda LIGHT_FLASH,y\n\s+asl\n\s+txa\n\s+bcc :\+\n\s+eor #\$80\n:\n\s+sta LIGHT_SLOT_SAVE/,
-    "the render draws the slot's code with bit 7 cleared while the flash's bit 7 is set");
+  assert.match(kernel, /lda LIGHT_FLASH,y\n\s+asl\n\s+txa\n\s+bcc :\+\n\s+lda #\$FE[^\n]*\n:\n\s+sta LIGHT_SLOT_SAVE/,
+    "the renderer draws the hostile impact pair while the flash bit is set");
   assert.match(kernel, /asl LIGHT_FLASH,x\n\s+jsr ENEMY_LIGHT_TICK/, "one shift a frame, before the render");
   // %01110000 shifted once a frame before the render: bit 7 set on three.
   let flash = 0b01110000;
@@ -118,11 +120,11 @@ test("the Light hit flash clears bit 7 of the slot's own codes for 3 frames and 
 
 // --- 3. the gameplay DLI ------------------------------------------------------------
 
-test("the gameplay DLI's charsets and palette: CHARSET $4400 / HUD $5000, PF0 $0E, PF2 $AE, PF3 $46, HUD $0E / $00", () => {
+test("the gameplay DLI's charsets and palette: CHARSET $4400 / HUD $5000, PF0 $0E, PF2 $9E, PF3 $46, HUD $0E / $00", () => {
   assert.equal(label("main", "CHARSET"), 0x4400);
   assert.equal(label("main", "HUD_CHARSET"), 0x5000);
   assert.equal(label("main", "GAMEPLAY_COLPF0"), 0x0e);
-  assert.equal(label("main", "GAMEPLAY_COLPF2"), 0xae);
+  assert.equal(label("main", "GAMEPLAY_COLPF2"), 0x9e);
   assert.equal(label("main", "GAMEPLAY_COLPF3"), 0x46);
   assert.equal(label("main", "HUD_COLPF1"), 0x0e);
   assert.equal(label("main", "HUD_COLPF2"), 0x00);

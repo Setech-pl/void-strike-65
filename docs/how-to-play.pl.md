@@ -179,7 +179,7 @@ Niektóre fale wysyłają Wingmany albo Interceptory z innymi oznaczeniami lub w
 innym kształcie. Broń i punkty pozostają te same, ale niektóre warianty
 wytrzymują więcej trafień. W pilocie poziomu 2 hunter ginie od dwóch trafień,
 a lancer od czterech. Gwiazdy są w każdym sektorze przygaszone, stalowoniebieskie, więc mała jasna kropka albo kreska to zawsze strzał.
-Twoja strona jest niebiesko-biała, a Twoje strzały są miętowe. Przeciwnicy nigdy nie noszą niebieskiego: każdy przeciwnik, razem z wrogimi strzałami, ma kolor swojego regionu (różowoczerwony, fioletowy, purpurowy albo rdzawy) z jasnymi czubkami. Wrogi strzał to krótka kreska w tym kolorze z jasnym czubkiem.
+Twój myśliwiec jest biały. Twoje pociski i pociski sojuszniczych okrętów są błękitne. Przeciwnicy nigdy nie noszą niebieskiego: każdy przeciwnik, razem z wrogimi strzałami, ma kolor swojego regionu (różowoczerwony, fioletowy, purpurowy albo rdzawy) z jasnymi czubkami. Wrogi strzał to krótka kreska w tym kolorze z jasnym czubkiem.
 Bliskie gwiazdy przyspieszają też w każdej trójce poziomów: na pierwszym
 poziomie trójki płyną najwolniej, na trzecim najszybciej.
 
@@ -305,7 +305,7 @@ każdego bossa przypomina, jak go oddać: `VOID LANCE - HOLD FIRE+FORWARD`
 (trzymaj Fire i joystick do przodu).
 
 - **Gotowa.** Po 25 s walki (ok. 19 s na ROOKIE, 31 s na ACE) Twój myśliwiec
-  robi się zielony i rozlega się dźwięk. Znacznik pod bossem pokazuje, gdzie
+  lekko przygasa i rozlega się dźwięk. Znacznik pod bossem pokazuje, gdzie
   uderzy lanca: pełny celownik nad modułem, który może zniszczyć, pusty
   znacznik nad czymkolwiek innym.
 - **Ładowanie.** Trzymaj Fire i joystick do przodu przez 1 s (50 klatek PAL).

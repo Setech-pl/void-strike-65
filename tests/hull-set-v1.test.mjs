@@ -38,8 +38,9 @@ const SURFACE_CODES = [59, 60, 61, 62, 63, 64, 65, 70, 71, 72, 73, 74, 75, 76];
 // charset the level blocks never touch, so their indices and bytes are a pin,
 // not a value this generator may re-derive.
 const CORE_INDICES = [66, 67, 68, 69, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89];
+// VS65-190: the hostile turret keeps its code and uses the region colour.
 const CORE_BYTES_SHA256 =
-  "d69cd026534d199101a8473373b6dc2e7f57878dc71b12ac23f885f8d1d5eb6a"; // VS65-58: enemy engine phase art.
+  "1e3ef3f66f1bc026f73e360b724914b427c15231ee7d0f2cfb9a79b8b357317d"; // VS65-58: enemy engine phase art.
 
 const DRAFT_REGIONS = new Map([
   ["R1", "R1-slab"],

@@ -635,12 +635,12 @@
       "_": "M5b-S4b.1 (owner decision D3, 2026-10-06): an emitter's warning in frames before its beam, per difficulty. Placeholder; M8 tunes it.",
       "easy": 56,
       "medium": 32,
-      "hard": 25
+      "hard": 32
     },
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 150,
-      "medium": 308,
+      "medium": 275,
       "hard": 135
     }
   }

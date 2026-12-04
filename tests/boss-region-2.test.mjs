@@ -278,7 +278,7 @@ test("locked and open read apart: a locked bay is the locked doors' barred glyph
 // RE-POINTED feat/boss-order-scale (decision AX 1): the Bastion's levels are
 // 10-12, the ally steel $84 there (the same hue as $88).
 const ALLY = LEVEL <= 8 ? 0x88 : 0x84;
-test("the palette reads as the enemy on its levels: no colour register near the ally steel's hue", () => {
+test("the palette reads as the enemy on its levels: no boss art register near the ally steel's hue", () => {
   assert.ok(hasDraft);
   const hue = (value) => {
     const [r, g, b] = atariPalRegisterToRgb(value).map((c) => c / 255);
@@ -288,7 +288,9 @@ test("the palette reads as the enemy on its levels: no colour register near the 
     return (h * 60 + 360) % 360;
   };
   const ally = hue(ALLY);
-  [0, 1, 2, 3].map((i) => region2.tables[BOSS_TABLE.palette + i]).forEach((value, i) => {
+  assert.equal(region2.tables[BOSS_TABLE.palette], 0x9e, "COLPF0 is the friendly shot's cyan");
+  [1, 2, 3].forEach((i) => {
+    const value = region2.tables[BOSS_TABLE.palette + i];
     const h = hue(value);
     if (h === null) return;
     const distance = Math.min(Math.abs(h - ally), 360 - Math.abs(h - ally));

@@ -222,10 +222,8 @@ export function loadFighterWeaponsDefinition(sourcePath) {
     definition.player_fighter.spreadShotLateralPeriodFrames === 2,
   "Spread Shot side projectiles must move one HPOS unit every two active frames");
   invariant(definition.player_fighter.colourRegister === "COLPF2" &&
-    definition.player_fighter.colourValue === 0xae,
-  // Plasma FX (docs/plans/plasma-fx.md §14, owner decision 2026-10-06): mint
-  // $AE, reversing decision U's yellow $1E.
-  "PlayerFighter projectiles must use the player side's mint through COLPF2=$AE");
+    definition.player_fighter.colourValue === 0x9e,
+  "PlayerFighter projectiles must use the player side's cyan through COLPF2=$9E");
   invariant(definition.player_fighter.rapidFireColourRegister === definition.player_fighter.colourRegister &&
     definition.player_fighter.rapidFireColourValue === definition.player_fighter.colourValue,
   "Rapid Fire projectiles must remain in the PlayerFighter's COLPF2 bank");

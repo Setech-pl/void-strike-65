@@ -14,7 +14,8 @@
 //   * phases: dy, lateral cadence and target, telegraph, how the phase ends,
 //     its argument and the next phase (the encoding is region-kit.c's);
 //   * bindings: which compiled wave of which level a type claims, and its
-//     two lanes (left member, right member).
+//     two lanes (left member, right member); optionally a tune of the type's
+//     HP and phase arguments for that level's copy (VS65-181, tuneType).
 //
 // A binding names a wave by level, sector and wave (1-based, sectors as the
 // build compiles the level: the campaign may add one before the authored
@@ -47,7 +48,9 @@ const SECTOR_KIND_SPACE = 0;
 const DIFFICULTIES = ["easy", "medium", "hard"];
 // The telegraph rewrites this many glyph rows (src/hybrid/region-kit.s); a
 // blinking telegraph holds steady for the last KIT_STEADY_FRAMES of its phase.
-export const TIP_ROWS = 5;
+// VS65-181 (gauntlet round 2, critic G1): the whole cell, so the armed look
+// can change the silhouette, not only recolour a stripe (VS65-178: 5 rows).
+export const TIP_ROWS = 8;
 export const TIP_GROUP = 1 + 2 * TIP_ROWS;
 export const KIT_STEADY_FRAMES = 8;
 const MAX_LOOKS = 15;
@@ -109,10 +112,36 @@ export function loadLevelContent(rootDirectory, level) {
     if (!fs.existsSync(file)) fail("bindings.json", `level ${level} binds ${name}, which has no types/${name}.json`);
     const type = JSON.parse(fs.readFileSync(file, "utf8"));
     if (type.name !== name) fail(`types/${name}.json`, `name is ${JSON.stringify(type.name)}; the file is ${name}'s`);
-    return type;
+    return tuneType(type, level, bindings.filter((binding) => binding.type === name));
   });
   return { file: path.join(path.dirname(bindingsFile), `level-${level}`), source: { level, types, bindings },
     origin: `level ${level}'s bindings (assets/regions/bindings.json) and types (assets/regions/types/${names.join(", ")}.json)` };
+}
+
+// VS65-181 (gauntlet round 2, owner default 1): a level's run carries its own
+// copy of each type it binds, so a binding may tune that copy for its level -
+// `"tune": { "hp": 3, "phases": { "recoil": { "arg": 12 } } }` - at no cost
+// in bytes or cycles (the same fields, other values). Every binding of the
+// type on the level must give the same tune.
+export function tuneType(type, level, bindings) {
+  const tunes = bindings.map((binding) => JSON.stringify(binding.tune ?? null));
+  if (new Set(tunes).size > 1) fail("bindings.json", `level ${level} tunes ${type.name} differently in two bindings`);
+  const tune = bindings[0]?.tune;
+  if (tune === undefined) return type;
+  if (typeof tune !== "object" || tune === null || Object.keys(tune).some((key) => !["hp", "phases"].includes(key))) {
+    fail("bindings.json", `level ${level}'s ${type.name} tune may set hp and phases only`);
+  }
+  const tuned = structuredClone(type);
+  if (tune.hp !== undefined) tuned.hp = tune.hp;
+  for (const [phaseName, fields] of Object.entries(tune.phases ?? {})) {
+    const phase = tuned.phases.find((p) => p.name === phaseName);
+    if (phase === undefined) fail("bindings.json", `level ${level}'s ${type.name} tune names no phase ${phaseName}`);
+    if (Object.keys(fields).some((key) => key !== "arg")) {
+      fail("bindings.json", `level ${level}'s ${type.name} tune of ${phaseName} may set arg only`);
+    }
+    phase.arg = fields.arg;
+  }
+  return tuned;
 }
 
 // One type's look and telegraph rows.
@@ -131,15 +160,23 @@ function compileLook(name, where, lookSource, needsTelegraph) {
     const plain = [...look.subarray(0, TIP_ROWS), ...look.subarray(8, 8 + TIP_ROWS)];
     return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed: plain, base: plain } };
   }
-  const fromRow = integer(name, `${where}.look.armed.fromRow`, armedSource.fromRow, 0, 8 - TIP_ROWS);
-  if (!Array.isArray(armedSource.rows) || armedSource.rows.length !== TIP_ROWS) {
-    fail(name, `${where}.look.armed.rows must be ${TIP_ROWS} rows`);
+  // VS65-181: an armed span of any rows from fromRow; the telegraph writes the
+  // whole cell, the look's own rows around the span.
+  const span = armedSource.rows;
+  if (!Array.isArray(span) || span.length < 1 || span.length > TIP_ROWS) {
+    fail(name, `${where}.look.armed.rows must be 1-${TIP_ROWS} rows`);
   }
-  const armedRows = armedSource.rows.map((text, i) => lookRow(name, `${where}.look.armed.rows[${i}]`, text));
-  const armed = [...armedRows.map(([left]) => left), ...armedRows.map(([, right]) => right)];
-  const base = [...armedRows.map((_, i) => look[fromRow + i]), ...armedRows.map((_, i) => look[8 + fromRow + i])];
+  const fromRow = integer(name, `${where}.look.armed.fromRow`, armedSource.fromRow, 0, TIP_ROWS - span.length);
+  const armedLook = Buffer.from(look);
+  span.forEach((text, i) => {
+    const [left, right] = lookRow(name, `${where}.look.armed.rows[${i}]`, text);
+    armedLook[fromRow + i] = left;
+    armedLook[8 + fromRow + i] = right;
+  });
+  const armed = [...armedLook.subarray(0, TIP_ROWS), ...armedLook.subarray(8, 8 + TIP_ROWS)];
+  const base = [...look.subarray(0, TIP_ROWS), ...look.subarray(8, 8 + TIP_ROWS)];
   if (armed.every((byte, i) => byte === base[i])) fail(name, `${where}.look.armed changes nothing`);
-  return { look, armed: { fromRow, rows: TIP_ROWS, armed, base } };
+  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base } };
 }
 
 // One type's phase script -> encoded phases (indices relative to the type).

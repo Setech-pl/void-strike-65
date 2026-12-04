@@ -86,5 +86,6 @@ test("F1, the default: the warning line flickers white and gold $1C (VS65-145; w
   assert.ok(thin > 0.25 && thin < 0.42, `one clock for ${(thin * 100).toFixed(0)}% of the warning, not a third`);
   const beam = published(frames, BEAM);
   assert.ok(beam.length >= 4);
-  for (const { colour, size } of beam) assert.deepEqual([colour, size], [0x46, 3], "the beam: $46, four clocks");
+  // VS65-181 (critic G2): the live beam $4A (was $46), bright over the damage flash.
+  for (const { colour, size } of beam) assert.deepEqual([colour, size], [0x4a, 3], "the beam: $4A, four clocks");
 });

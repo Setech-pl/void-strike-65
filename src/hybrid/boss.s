@@ -1958,7 +1958,13 @@ HPOSM2              = $D006
 HPOSM3              = $D007
 COLPM1              = $D013
 COLPM2              = $D014
-B2_COLOUR           = $46       ; the beam's colour (as below the band before)
+B2_COLOUR           = $46       ; the missiles' idle colour (as below the band before); the reticle's and torpedo's
+; VS65-181 (gauntlet round 2, critic G2): the live beam is bright violet. At $46
+; it sank into the player-damage flash (COLBK $42, PLAYER_DAMAGE_FLASH_COLOR) -
+; about 1.9:1 on L6 and L11 - and read darker than its own white / gold
+; warning. $4A keeps the hue and the four clocks, and stands 8 luminance steps
+; above the flash and black alike. Only laser_place's beam store reads it.
+B2_BEAM_COLOUR      = $4A
 LASER_WARN_COLOUR   = $1C       ; VS65-145: the warning's flicker partner (gold), never the beam's
 B2_COLUMN_BITS      = $28       ; M1's and M2's left bits: quad width, four clocks
 B2_CORE_LINE        = 3         ; the beam leaves the lens core: its cell's line 3
@@ -2795,7 +2801,7 @@ laser_place:
     tay
     beq @size
 @beam:
-    lda #B2_COLOUR                      ; the beam: $46, four clocks
+    lda #B2_BEAM_COLOUR                 ; the beam: $4A (VS65-181; was $46), four clocks
     jsr laser_colour
 @four:
     lda b2_three,x

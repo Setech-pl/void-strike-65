@@ -1,7 +1,7 @@
 {
   "_file": "VS65-174 (campaign enemies v2 T2): one region enemy type of the phase kit (src/c/region-kit.c), shared by every level run that binds it (assets/regions/bindings.json). VS65-167 (overlays v2 P3) built the Lockbolt; VS65-169 (T1) rewrote it as kit data. A type is a look with its telegraph rows, HP, kill score, the wave's member count and spacing, the entry offset and a phase script; scripts/region-content.mjs documents the fields and compiles the type into each run that binds it.",
   "name": "lockbolt",
-  "_": "Brakes onto an authored lane, telegraphs with a thin white needle in the bolt's column, fires one LASER bolt, recoils and climbs out (docs/enemies.md#lockbolt). The script is VS65-167's hand-written flight, frame for frame (tests/region-kit.test.mjs).",
+  "_": "Brakes onto an authored lane, telegraphs by flaring into an X with a red barrel (VS65-181; a thin white needle in the bolt's column before VS65-178), fires one LASER bolt, recoils and climbs out (docs/enemies.md#lockbolt). The script is VS65-167's hand-written flight, frame for frame (tests/region-kit.test.mjs).",
   "look": {
     "_": "VS65-178 (gauntlet round 1, critic F1/F3/F13): VS65-177's Split recipe (docs/plans/region-colours-and-bomber-variants.md on docs/vs65-177: W = COLPF0, S = COLPF1, no COLPF3 at rest), so hue alone separates it from the hostile-red Light bodies (the V-wing), and the wingtips are the bright register. One silhouette change: the barrel is two rows long (rows 6-7), a stalk under the chevron that no stock Light has. VS65-167's look (steel S wingtips, red R body, white W core and barrel; docs/plans/region-enemies-v1/breaker-lockbolt.png) is in git history.",
     "rows": [
@@ -15,16 +15,19 @@
       "...WW..."
     ],
     "armed": {
-      "fromRow": 3,
+      "fromRow": 0,
       "rows": [
+        "W..RR..W",
+        ".W.RR.W.",
+        ".SSRRSS.",
         "..SRRS..",
         "..SRRS..",
-        "...RR...",
-        "...RR...",
-        "...RR..."
+        "..WRRW..",
+        "..WRRW..",
+        ".W.RR.W."
       ]
     },
-    "_armed": "VS65-178 (critic F1/F8): the telegraph is a hot stripe, rows 3-7, two pixels (4 colour clocks) wide and centred: the white core, the body's centre and the barrel turn hostile red (R, COLPF3, the hostile attribute the region pair is published with), a colour the resting Lockbolt does not wear. It blinks 4 frames on / 4 off, then holds steady for the last 8, and goes in on the shot's frame. The kit writes five rows since VS65-178 (KIT_TIP_ROWS). The shot leaves column 3, inside the barrel (light_kernel @emit: LIGHT_X + 2, the LASER's pixel; L3's laser look moved to the same pixel). History: VS65-167's needle (rows 5-7, one white pixel, no colour change) read as 6 changed pixels at play scale (critic round 1); a red tip before it read as the body one pixel longer."
+    "_armed": "VS65-181 (gauntlet round 2, critic G1, owner: 'unmistakable by shape and motion as well as colour'): the armed look is the whole cell and another silhouette. The wingtips flare out to the cell's edges, the hot stripe (R, COLPF3, the hostile attribute the region pair is published with) runs the full height through the ship, the barrel grows a bright shroud (rows 5-6) and two prongs at the muzzle (row 7) - the Y-shaped ship becomes an X with a long red barrel. It blinks 4 frames on / 4 off against the resting look, so the ship visibly flaps and the barrel pumps, then holds steady for the last 8, and goes in on the shot's frame. The kit writes eight rows since VS65-181 (KIT_TIP_ROWS). The shot leaves column 3, inside the barrel (light_kernel @emit: LIGHT_X + 2, the LASER's pixel). History: VS65-178's five-row stripe (rows 3-7, a hue change inside the same outline) read as a brief tint at play scale (critic round 2 G1); VS65-167's needle (rows 5-7, one white pixel) as 6 changed pixels."
   },
   "hp": 2,
   "_hp": "VS65-178 (gauntlet round 1, P2): 3 -> 2. With 3 (the Interceptor's durability) the natural routes killed 1 of 18 Lockbolts; with 2, central lanes and the longer recoil, 7 of 18 (39 %), damage unchanged at 0-1 tenths a level.",

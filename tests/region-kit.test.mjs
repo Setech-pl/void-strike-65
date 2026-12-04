@@ -27,7 +27,7 @@ import { installRuntimeSegments } from "../scripts/runtime-image.mjs";
 import {
   compileLevel, defaultHullAsset, LEVEL_CORE_ADDRESS, LEVEL_GEOMETRY_ADDRESS, LEVEL_PAYLOAD_ADDRESS,
 } from "../scripts/level-compiler.mjs";
-import { compileRegionContent, loadLevelContent, simulateKitFlight } from "../scripts/region-content.mjs";
+import { compileRegionContent, loadLevelContent, simulateKitFlight, tuneType } from "../scripts/region-content.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const build = (name) => path.join(root, "build", name);
@@ -345,8 +345,9 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
     assert.ok(run.payloadBytes <= WINDOW_BYTES);
     // The generated data: 7 B a type, 5 a phase, 4 a binding (VS65-174: no
-    // level byte), 3 difficulty arguments, 15 of telegraph; 16 of look.
-    assert.equal(run.content.kit.dataBytes, 7 + 6 * 5 + 1 * 4 + 3 + 23);
+    // level byte), 3 difficulty arguments, 2 x 17 of telegraph (VS65-181: the
+    // whole cell, 8 rows; VS65-178's 5 rows were 2 x 11 + 1); 16 of look.
+    assert.equal(run.content.kit.dataBytes, 7 + 6 * 5 + 1 * 4 + 3 + 35);
   }
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
   assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);
@@ -356,9 +357,23 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   const images = KIT_LEVELS.map((level) => fs.readFileSync(build(`region-run-l${level}.bin`)));
   const differing = (a, b) => [...a].map((byte, i) => (byte === b[i] ? -1 : i)).filter((i) => i >= 0);
   for (const other of [1, 2]) {
-    assert.ok(differing(images[0], images[other]).length <= 2 + 3, `level ${other + 1}: more than the level and binding bytes differ`);
+    // VS65-181 (owner default 1): + L1's tuned HP byte (its binding's tune, HP 3).
+    assert.ok(differing(images[0], images[other]).length <= 2 + 3 + 1, `level ${other + 1}: more than the level, binding and tune bytes differ`);
     assert.equal(images[other][3], other + 1);
   }
+});
+
+// VS65-181 (owner default 1): a binding's tune changes its level's copy of the
+// type only - L1's Lockbolt has HP 3, L2-L3's the type's 2.
+test("a binding's tune sets its level's HP and phase arguments; two bindings of a level must agree", () => {
+  assert.deepEqual(KIT_LEVELS.map((level) => loadLevelContent(root, level).source.types[0].hp), [3, 2, 2]);
+  const type = { name: "probe", hp: 2, phases: [{ name: "recoil", arg: 20 }] };
+  const tuned = tuneType(type, 1, [{ type: "probe", tune: { hp: 4, phases: { recoil: { arg: 12 } } } }]);
+  assert.deepEqual([tuned.hp, tuned.phases[0].arg, type.hp, type.phases[0].arg], [4, 12, 2, 20]);
+  assert.equal(tuneType(type, 1, [{ type: "probe" }]), type);
+  assert.throws(() => tuneType(type, 1, [{ tune: { hp: 3 } }, { tune: { hp: 4 } }]), /differently/);
+  assert.throws(() => tuneType(type, 1, [{ tune: { score: 3 } }]), /hp and phases only/);
+  assert.throws(() => tuneType(type, 1, [{ tune: { phases: { warn: { arg: 9 } } } }]), /no phase warn/);
 });
 
 test("a level's run takes that level's bindings and the types they name, from the shared library", () => {

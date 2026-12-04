@@ -38,6 +38,8 @@ const STAR_NEAR_POINT = Number(/^STAR_NEAR_POINT\s*=\s*(\d+)/m.exec(readBuild("s
 const lbl = (name) => label("boss", name);
 const main = (name) => mainAddress(name);
 const LASERS = 4, WARN = 1, BEAM = 2, BEAM_COLOUR = 0x46;
+// VS65-181 (critic G2): the live beam is $4A; $46 stays the missiles' idle colour.
+const LIVE_BEAM_COLOUR = 0x4a;
 const COLPM1 = 0xd013, COLPM2 = 0xd014, HPOSM1 = 0xd005, HPOSM2 = 0xd006;
 
 let entry = null;
@@ -77,7 +79,7 @@ test("1: every warning frame is 1 or 2 colour clocks wide at every difficulty; o
     memory[lbl("boss_laser_sizem")] = 0;
     call(memory, lbl("laser_place"), { x: laser });
     assert.equal((memory[lbl("boss_laser_sizem")] >> (2 * (3 - missile))) & 3, 3, "the beam: four clocks");
-    assert.equal(memory[lbl("b2_colour") + missile - 1], BEAM_COLOUR, "the beam: $46 from its first frame");
+    assert.equal(memory[lbl("b2_colour") + missile - 1], LIVE_BEAM_COLOUR, "the beam: $4A from its first frame");
   }
 });
 

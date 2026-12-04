@@ -83,7 +83,10 @@ region_tick:
 ; so pair k's glyphs start 16k bytes past REGION_LIGHT_GLYPHS. Only this slot
 ; wears the pair: the kernel hands a pair to one look, and one member of a
 ; region wave is live at a time. Called only when the state changes (C's
-; tip()).
+; tip()). VS65-181 (critic G1): all eight rows, so the armed look changes the
+; silhouette. Unrolled (96 B; VS65-178's five rows were 60 B): a loop was
+; 25 B but put the warn tick at 820 cycles; unrolled it costs ~55 more than
+; five rows did (ESTIMATE 16 x 9 cycles for the stores, ~185 a call).
 _region_kit_tip:
         ldx _rk_type
         ldy kit_tip_group,x             ; the type's armed group
@@ -104,30 +107,17 @@ _region_kit_tip:
         clc
         adc kit_tip_bytes,x             ; + the type's first telegraph row
         tay
-        lda kit_tip_bytes+1,x           ; unrolled: KIT_TIP_ROWS = 5
-        sta REGION_LIGHT_GLYPHS,y       ; (VS65-178: 3 -> 5, a stripe through
-        lda kit_tip_bytes+2,x           ; the body and the barrel, not a tip)
-        sta REGION_LIGHT_GLYPHS+1,y
-        lda kit_tip_bytes+3,x
-        sta REGION_LIGHT_GLYPHS+2,y
-        lda kit_tip_bytes+4,x
-        sta REGION_LIGHT_GLYPHS+3,y
-        lda kit_tip_bytes+5,x
-        sta REGION_LIGHT_GLYPHS+4,y
-        lda kit_tip_bytes+6,x
-        sta REGION_LIGHT_GLYPHS+8,y
-        lda kit_tip_bytes+7,x
-        sta REGION_LIGHT_GLYPHS+9,y
-        lda kit_tip_bytes+8,x
-        sta REGION_LIGHT_GLYPHS+10,y
-        lda kit_tip_bytes+9,x
-        sta REGION_LIGHT_GLYPHS+11,y
-        lda kit_tip_bytes+10,x
-        sta REGION_LIGHT_GLYPHS+12,y
+.repeat KIT_TIP_ROWS, row
+        lda kit_tip_bytes+1+row,x       ; the left glyph's rows
+        sta REGION_LIGHT_GLYPHS+row,y
+.endrepeat
+.repeat KIT_TIP_ROWS, row
+        lda kit_tip_bytes+1+KIT_TIP_ROWS+row,x ; the right glyph's rows
+        sta REGION_LIGHT_GLYPHS+8+row,y
+.endrepeat
         rts
 kit_tip_at:
         .byte $00
-.assert KIT_TIP_ROWS = 5, error, "the telegraph write is unrolled for five rows"
 .assert KIT_TIP_GROUP = 1 + 2 * KIT_TIP_ROWS, error, "a telegraph group is the row and both glyphs' rows"
 
 region_kit_c:

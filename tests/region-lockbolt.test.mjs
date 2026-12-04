@@ -206,7 +206,9 @@ test("levels 1-3's runs carry the Lockbolt: header, look, C, each its level's bi
     assert.equal(levelContent.cBytes + levelContent.asmBytes,
       runLabels.get("region_kit_end") - runLabels.get("region_kit_asm"));
   }
-  assert.deepEqual(ARMED.base, [3, 4, 5, 6, 7, 11, 12, 13, 14, 15].map((i) => type.look[i]), "the telegraph's plain rows are the look's");
+  // VS65-181: the telegraph writes the whole cell (rows 0-7 of both glyphs).
+  assert.deepEqual(ARMED.base, type.look, "the telegraph's plain rows are the look's");
+  assert.equal(ARMED.fromRow, 0);
   assert.ok(ARMED.armed.some((byte, i) => byte !== ARMED.base[i]), "armed differs");
   assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
   // Levels 4-12 stay empty (no looks, no hooks).
@@ -397,7 +399,10 @@ test("the Lockbolt tick's measured cost on the harness", () => {
   // the kit measures 709 / 631 / 703 / 475 (the brake's last frame loads two
   // phases, the warning's through the difficulty table). The bound is the
   // kit's, with headroom; frames are gated by the native routes.
+  // VS65-181 (critic G1): the telegraph writes the whole cell (8 rows, was 5):
+  // MEASURED 708 / 712 / 794 / 474 (VS65-178: 709 / 631 / 703 / 475); the
+  // bound 760 -> 860 for the two telegraph phases.
   for (const [phase, cycles] of Object.entries(costs)) {
-    assert.ok(cycles > 0 && cycles < 760, `${phase}: ${cycles} cycles`);
+    assert.ok(cycles > 0 && cycles < 860, `${phase}: ${cycles} cycles`);
   }
 });

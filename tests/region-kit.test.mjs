@@ -51,9 +51,9 @@ const L = (name) => {
 };
 const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
 // VS65-174: levels 1-3's runs, the Lockbolt's - one binding each.
-const KIT_LEVELS = [1, 2, 3];
+// VS65-185 (owner decision 2026-12-04): no Lockbolt on L1; levels 2-3's.
+const KIT_LEVELS = [2, 3];
 const kitRuns = KIT_LEVELS.map((level) => manifest.regionRuns.runs.find((run) => run.level === level));
-const level1 = kitRuns[0];
 const probeSummary = JSON.parse(fs.readFileSync(build("region-run-kit-probe.json"), "utf8"));
 
 const WINDOW = 0x0c00;
@@ -280,10 +280,11 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
       }
     }
   }
-  assert.equal(cases, 432);
-  // VS65-178: recoil +8 (142); VS65-181: L1's tune puts its recoil back to 12 (134).
+  assert.equal(cases, 288); // VS65-185: two runs (L2, L3) x 2 sides x 3 difficulties x 24 seeds
+  // VS65-178: recoil +8 (142). VS65-181's L1 tune (recoil 12, 134) left with
+  // the L1 binding (VS65-185).
   for (const run of kitRuns) {
-    assert.equal(run.content.types[0].longestLifeFrames, run.level === 1 ? 134 : 142, `level ${run.level}: the token refused for the whole wait`);
+    assert.equal(run.content.types[0].longestLifeFrames, 142, `level ${run.level}: the token refused for the whole wait`);
   }
 });
 
@@ -302,13 +303,17 @@ test("levels 1-3's runs: a starved token delays the bolt, a whole wait without o
   // Every token through both members' fire waits spent before the Lights
   // tick: no bolt.
   // (Admission takes a token too: the second member is admitted at 160.)
-  const { shots } = compareWave({ summary: kitRuns[1].content, runFile: "region-run-l2.bin", binding: 0, difficulty: 2,
+  const { shots } = compareWave({ summary: kitRuns[0].content, runFile: "region-run-l2.bin", binding: 0, difficulty: 2,
     label: "starved", denyAt: (n) => (n >= 30 && n < 150) || (n >= 200 && n < 300) });
   assert.equal(shots, 0, "no token through either fire wait: no shot");
-  // L1 ROOKIE: the first member's fire opens on frame 85; two denied frames
-  // delay its bolt, and the second member's whole wait is denied.
-  const partial = compareWave({ summary: level1.content, runFile: "region-run-l1.bin", binding: 0, difficulty: 0,
-    label: "late", denyAt: (n) => (n >= 84 && n < 86) || (n >= 200 && n < 300) });
+  // L3 ROOKIE (L1's run is empty since VS65-185): two denied frames at the
+  // first member's fire opening delay its bolt, and the second member's whole
+  // wait is denied. The model names the opening frame (L1's was 85).
+  const LATE_FIRE_FRAME = simulateKitFlight(kitOf(kitRuns[1].content),
+    { type: 0, binding: 0, side: 0, difficulty: 0, token: () => true }).findIndex((entry) => entry.fire !== 0);
+  assert.ok(LATE_FIRE_FRAME > 0 && LATE_FIRE_FRAME < 199, `the first bolt at frame ${LATE_FIRE_FRAME}`);
+  const partial = compareWave({ summary: kitRuns[1].content, runFile: "region-run-l3.bin", binding: 0, difficulty: 0,
+    label: "late", denyAt: (n) => (n >= LATE_FIRE_FRAME - 1 && n < LATE_FIRE_FRAME + 1) || (n >= 200 && n < 300) });
   assert.equal(partial.shots, 1, "the first member fires late, the second never");
 });
 
@@ -358,17 +363,17 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   // nothing moves.
   const images = KIT_LEVELS.map((level) => fs.readFileSync(build(`region-run-l${level}.bin`)));
   const differing = (a, b) => [...a].map((byte, i) => (byte === b[i] ? -1 : i)).filter((i) => i >= 0);
-  for (const other of [1, 2]) {
-    // VS65-181 (owner default 1): + L1's tuned HP and recoil bytes (its binding's tune).
-    assert.ok(differing(images[0], images[other]).length <= 2 + 3 + 2, `level ${other + 1}: more than the level, binding and tune bytes differ`);
-    assert.equal(images[other][3], other + 1);
-  }
+  // VS65-185: no tuned binding left (L1's went with it), so only the level and
+  // the binding's wave and lanes differ.
+  assert.ok(differing(images[0], images[1]).length <= 2 + 3, "level 3: more than the level and binding bytes differ");
+  assert.deepEqual(images.map((image) => image[3]), KIT_LEVELS);
 });
 
 // VS65-181 (owner default 1): a binding's tune changes its level's copy of the
-// type only - L1's Lockbolt has HP 3, L2-L3's the type's 2.
+// type only. VS65-185: the only tuned binding was L1's, which is gone; L2-L3
+// fly the type's HP 2.
 test("a binding's tune sets its level's HP and phase arguments; two bindings of a level must agree", () => {
-  assert.deepEqual(KIT_LEVELS.map((level) => loadLevelContent(root, level).source.types[0].hp), [3, 2, 2]);
+  assert.deepEqual(KIT_LEVELS.map((level) => loadLevelContent(root, level).source.types[0].hp), [2, 2]);
   const type = { name: "probe", hp: 2, phases: [{ name: "recoil", arg: 20 }] };
   const tuned = tuneType(type, 1, [{ type: "probe", tune: { hp: 4, phases: { recoil: { arg: 12 } } } }]);
   assert.deepEqual([tuned.hp, tuned.phases[0].arg, type.hp, type.phases[0].arg], [4, 12, 2, 20]);
@@ -384,12 +389,12 @@ test("a level's run takes that level's bindings and the types they name, from th
     assert.deepEqual(content.source.types.map((type) => type.name), ["lockbolt"]);
     assert.deepEqual(content.source.bindings.map((binding) => binding.level), [level]);
   }
-  for (let level = 4; level <= 12; level += 1) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
-  const content = loadLevelContent(root, 1);
+  for (const level of [1, 4, 5, 6, 7, 8, 9, 10, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
+  const content = loadLevelContent(root, 2);
   const other = structuredClone(content.source);
-  other.bindings[0].level = 2;
-  assert.throws(() => compileRegionContent({ file: "level-1", source: other }, 1, new Map()), /the run is level 1's/);
-  assert.throws(() => compileRegionContent(content, 2, new Map()), /the run is level 2's/);
+  other.bindings[0].level = 3;
+  assert.throws(() => compileRegionContent({ file: "level-2", source: other }, 2, new Map()), /the run is level 2's/);
+  assert.throws(() => compileRegionContent(content, 3, new Map()), /the run is level 3's/);
 });
 
 test("the generator refuses scripts the kit cannot fly safely", () => {

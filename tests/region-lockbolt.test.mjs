@@ -191,8 +191,9 @@ function flyMember(memory, index) {
 
 test("levels 1-3's runs carry the Lockbolt: header, look, C, each its level's binding resolved on the compiled level", () => {
   // The binding names the wave as the build compiles each level.
-  const expected = { 1: [1, 4, 3, 5], 2: [2, 2, 2, 1], 3: [3, 4, 2, 8] };
-  for (const level of [1, 2, 3]) {
+  // VS65-185 (owner decision 2026-12-04): no Lockbolt on L1; it debuts on L2.
+  const expected = { 2: [2, 2, 2, 1], 3: [3, 4, 2, 8] };
+  for (const level of [2, 3]) {
     const image = runImage(level);
     const levelContent = runOf(level).content;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 1, 1, 0], `format 3, level ${level}, one look, hooks`);
@@ -345,9 +346,9 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
     frame(memory);
     assert.equal(slot(memory, "_light_archetype"), 24, "a stock hunter");
   }
-  // Another level's run (level 1's binds wave 5, not this wave 1): installed,
+  // Another level's run (level 3's binds wave 8, not this wave 1): installed,
   // it claims nothing.
-  const { memory } = machine({ image: runImage(1), id: 1 });
+  const { memory } = machine({ image: runImage(3), id: 3 });
   assert.equal(memory[L("region_hook_count")], 9);
   assert.equal(memory[L("_light_wave_archetype")], 24);
   assert.equal(memory[L("_light_wave_remaining")], 4);

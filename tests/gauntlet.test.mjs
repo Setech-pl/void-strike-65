@@ -163,28 +163,32 @@ test("P1–P10 compare the registered cells and require direct bay repair", () =
   assert.equal(gates(report).find((r) => r.id === "P4").result, "SKIP");
 });
 
-// VS65-181 (owner defaults 1 and 2 of 2026-12-04).
-test("P2 needs no kill on the reveal level and counts the kill share from the next level; P5 lets beam hits fall", () => {
+// VS65-181 (owner defaults 1 and 2 of 2026-12-04); VS65-185 (owner decision
+// 2026-12-04: the Lockbolt leaves L1, "P2 counts from L2").
+test("P2 counts the kill share from the reveal level on; P5 lets beam hits fall", () => {
   const cell = (encounters, kills, escapes) => ({ 192: { encounters, kills, escapes, contactHull: 0, boltHull: 0, deathsCaused: 0 } });
   const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0,
     bossDeathsPerMin: 0, fightFrames: 3000, bossDeaths: 0, laserHits: 1, bossEntry: { hull: 4 },
     seconds: 60 + r.level * 8, wholeRoadDroughtFrames: 100, summary: { grade: "B" },
-    region: r.level === 1 ? cell(2, 0, 2) : r.level <= 3 ? cell(2, 1, 1) : {} }));
+    region: r.level >= 2 && r.level <= 3 ? cell(2, 1, 1) : {} }));
   const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }],
     region: { 192: { escapes: 8, killShare: 6 / 18 } }, alternate: [] };
   const previous = structuredClone(report);
-  const result = (id) => gates(report, { previous, reveal: { 192: 1 } }).find((r) => r.id === id).result;
-  // No L1 kill, L2-L3 kill half: PASS (the old gate failed the missing L1 PILOT kill).
+  const result = (id) => gates(report, { previous, reveal: { 192: 2 } }).find((r) => r.id === id).result;
+  // L2-L3 kill half: PASS.
   assert.equal(result("P2"), "PASS");
-  // L2-L3 kill 1 in 12 (8 %): FAIL, whatever L1 does.
-  for (const r of current.filter((r) => r.level >= 2 && r.level <= 3)) r.region = cell(2, r.level === 2 && r.difficulty === 0 ? 1 : 0, 2);
-  current.filter((r) => r.level === 1).forEach((r) => { r.region = cell(2, 2, 0); });
+  // The reveal level counts: L2 kills all, L3 none - 6 of 12, PASS; L2 none
+  // and L3 one in six (8 %): FAIL.
+  for (const r of current.filter((r) => r.level >= 2 && r.level <= 3)) r.region = cell(2, r.level === 2 ? 2 : 0, r.level === 2 ? 0 : 2);
+  assert.equal(result("P2"), "PASS");
+  for (const r of current.filter((r) => r.level >= 2 && r.level <= 3)) r.region = cell(2, r.level === 3 && r.difficulty === 0 ? 1 : 0, 2);
   assert.equal(result("P2"), "FAIL");
   // An encounter missing on the reveal level: FAIL.
   for (const r of current.filter((r) => r.level >= 2 && r.level <= 3)) r.region = cell(2, 1, 1);
-  current[0].region = {};
+  const reveal = current.find((r) => r.level === 2);
+  reveal.region = {};
   assert.equal(result("P2"), "FAIL");
-  current[0].region = cell(2, 0, 2);
+  reveal.region = cell(2, 1, 1);
   assert.equal(result("P2"), "PASS");
   // P5: fewer beam hits pass, more fail.
   assert.equal(result("P5"), "PASS");

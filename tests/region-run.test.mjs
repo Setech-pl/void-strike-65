@@ -40,7 +40,8 @@ const runs = manifest.regionRuns.runs;
 const runOf = (level) => runs.find((run) => run.level === level);
 const runImage = (level) => readBuild(`region-run-l${level}.bin`);
 const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
-const KIT_LEVELS = [1, 2, 3];               // the Lockbolt's (assets/regions/bindings.json)
+// VS65-185 (owner decision 2026-12-04): no Lockbolt on L1 - it debuts on L2.
+const KIT_LEVELS = [2, 3];                  // the Lockbolt's (assets/regions/bindings.json)
 const runSectors = new Set(runs.flatMap((run) => Array.from({ length: run.sectors }, (_, i) => run.startSector + i)));
 const readsARun = (drive) => drive.readSectors.some((sector) => runSectors.has(sector));
 const l2Valid = () => label("director", "l2_valid");

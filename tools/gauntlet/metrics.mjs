@@ -274,20 +274,19 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
       aggressiveTimings.length === aggressive.length &&
       timings.every((r) => r.overHard === 0 && r.misses === 0),
       `${current.length} natural + ${aggressiveTimings.length} aggressive + ${report.quick.length} quick routes`),
-    // VS65-181 (owner default 1 of 2026-12-04): the reveal level must meet the
-    // type on every difficulty, but no kill is required there; the kill share
-    // (and an escape) counts from the next level that flies it - L2 for the
-    // Lockbolt - so the reveal can be tuned for the tier-1 boss curve. A type
-    // flown on its reveal level only is judged there.
-    check("P2", "Reveal coverage and kill share from the next level", complete && revealEntries.length ? revealEntries.every(([look, level]) => {
+    // VS65-181 (owner default 1 of 2026-12-04) let L1's tuned reveal go
+    // without a kill. VS65-185 (owner decision 2026-12-04 06:55: "Lockbolt
+    // removed from L1 ... P2 counts from L2"): the reveal level must meet the
+    // type on every difficulty, and the kill share (and an escape) counts from
+    // the reveal level on - L2 and L3 for the Lockbolt.
+    check("P2", "Reveal coverage and kill share from the reveal level", complete && revealEntries.length ? revealEntries.every(([look, level]) => {
       const sameLevel = current.filter((r) => r.level === level);
-      const later = current.filter((r) => r.level > level && r.region[look]?.encounters > 0);
-      const window = later.length ? later : sameLevel;
+      const window = current.filter((r) => r.level >= level && r.region[look]?.encounters > 0);
       const sum = (key) => window.reduce((n, r) => n + (r.region[look]?.[key] ?? 0), 0);
       const share = sum("encounters") ? sum("kills") / sum("encounters") : 0;
       return sameLevel.every((r) => r.region[look]?.encounters > 0) &&
         sum("escapes") > 0 && share >= 0.25 && share <= 0.90;
-    }) : null, "Reveal level met on every difficulty; kill share 25-90 % from the next level"),
+    }) : null, "Reveal level met on every difficulty; kill share 25-90 % from the reveal level on"),
     check("P3", "Region damage and ROOKIE deaths", complete ? current.every((r) => {
       const limit = [2, Infinity, 4][r.difficulty];
       return Object.values(r.region).every((s) => s.boltHull + s.contactHull <= limit &&

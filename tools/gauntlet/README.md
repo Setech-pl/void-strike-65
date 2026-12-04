@@ -73,16 +73,17 @@ Contact damage is attributed to the Light slot that called the gate. Dock
 use and healing come from the dock routine, so a traversal at full hull
 counts as use with zero healing.
 
-P2 asks that a type's reveal level meets it on every difficulty; its kill
-share (25-90 %, with at least one escape) counts from the next level that flies
-it, so no kill is required on the reveal level (owner default of 2026-12-04,
-VS65-181: L1's Lockbolt is tuned for the tier-1 boss curve). P5 fails a cell
+P2 asks that a type's reveal level (the first level whose run flies it: L2
+for the Lockbolt since VS65-185) meets it on every difficulty; its kill share
+(25-90 %, with at least one escape) counts from the reveal level on (owner
+decision of 2026-12-04: "P2 counts from L2"; VS65-181 had counted from the
+level after L1's tuned reveal). P5 fails a cell
 whose boss death rate rises by more than 0.5 a minute or whose beam hits rise;
 fewer beam hits pass (VS65-181; the gate wanted the same count before).
 
 The built-in registry describes Lockbolt. Pass `--types` to name additional
 look keys and declare which ones P2 should assess. For example, contents
-`{"192":{"name":"Lockbolt","reveal":1}}` register one new type at level 1.
+`{"192":{"name":"Lockbolt","reveal":2}}` register one new type at level 2.
 The image selector reads kit phase names from the build manifest, with a
 fallback for the original Lockbolt encoding. Source builds with mismatched
 native observer anchors fail early.

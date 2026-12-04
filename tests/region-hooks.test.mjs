@@ -189,7 +189,9 @@ test("every shipped run is format 3; levels 4-12 have no looks and refuse INSTAL
   // VS65-167 (P3), VS65-174 (one run per level): levels 1-3's runs ship the
   // Lockbolt - one look, hooks - and install (tests/region-lockbolt.test.mjs);
   // wave 0 of this level is no binding of theirs, so the wave stays stock.
-  for (let level = 1; level <= 3; level += 1) {
+  // VS65-185 (owner decision 2026-12-04): level 1's run is empty - the
+  // Lockbolt debuts on level 2.
+  for (let level = 2; level <= 3; level += 1) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 1, 1, 0], `level ${level}: one look, hooks`);
     const { memory, installed } = machine({ run: level });
@@ -198,7 +200,7 @@ test("every shipped run is format 3; levels 4-12 have no looks and refuse INSTAL
     assert.deepEqual(siteBytes(memory), hookBytes());
     assert.equal(memory[L("_light_wave_archetype")], 24, "the row-0 wave stays an Interceptor wave");
   }
-  for (let level = 4; level <= 12; level += 1) {
+  for (const level of [1, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0], `level ${level}'s header: no looks, no hooks`);
     const { memory, installed } = machine({ run: level });

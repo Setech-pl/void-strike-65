@@ -79,9 +79,11 @@ async function typeRegistry(config, manifest) {
     }
     return types;
   }
-  const kit = manifest.regionRuns?.runs?.find((run) => run.content)?.content;
-  const lockbolt = kit?.types?.find((type) => type.name === "lockbolt");
-  if (lockbolt) return { [lockbolt.lookKey]: { name: "Lockbolt", reveal: 1 } };
+  // VS65-185 (owner decision 2026-12-04): the reveal is the first level whose
+  // run flies the type - L2 for the Lockbolt since it left L1.
+  const runs = (manifest.regionRuns?.runs ?? []).filter((run) => run.content?.types?.some((type) => type.name === "lockbolt"));
+  const lockbolt = runs[0]?.content.types.find((type) => type.name === "lockbolt");
+  if (lockbolt) return { [lockbolt.lookKey]: { name: "Lockbolt", reveal: Math.min(...runs.map((run) => run.level)) } };
   const asset = path.join(config.source, "assets/regions/region-1.json");
   const content = await readJson(asset).catch((error) => {
     if (error.code === "ENOENT") return null;

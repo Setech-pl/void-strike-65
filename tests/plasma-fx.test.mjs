@@ -140,11 +140,13 @@ test("enemy break-ups draw no COLPF2 pixel: every code they publish is inverse",
   }
 });
 
-test("the background flash of a Heavy kill and of the player's death: 6 frames, two strong, a dark-blue fade, black", () => {
+test("the background flash of a Heavy kill and of the player's death: 6 frames, one dark ember fade, black", () => {
   // B1.1 item e. Was (B1): $1E $3C $1C $38 $1A $34 (Heavy), $1E $3C $1C $3C $38 $34 (death). VS65-51: a kill stays black.
+  // VS65-185 (critic round 3 m4: four full-field colours on four frames): the
+  // death is $34 $34 $32 $32, then black (was $1E $3C $82 $80).
   for (const [slot, expected] of [
     [1, [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]],
-    [0, [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]],
+    [0, [0x34, 0x34, 0x32, 0x32, 0x00, 0x00]],
   ]) {
     const h = nativeRoutineHarness({ root });
     const timers = h.label("FIGHTER_EXPLOSION_TIMER");

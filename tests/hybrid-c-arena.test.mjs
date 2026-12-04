@@ -146,7 +146,7 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // B packed, still 6 sectors (28 B spare).
   // feat/interceptor-standoff (owner answer Q3): + director_c_arm_wave, 719
   // -> 740 B packed, still 6 sectors (7 B spare).
-  assert.deepEqual([record.packedLength, record.sectorCount], [701,6]); // VS65-50: the arena record packs 1 B shorter
+  assert.deepEqual([record.packedLength, record.sectorCount], [699,6]); // VS65-50: the arena record packs 1 B shorter. VS65-185: bomber_colour reads the level's ramp (an address, not the 6-B table): 2 B shorter packed, still 6 sectors
   // Death-frame deferral (2026-09-17): player_dying_tick adds 18 B to ENTITY_CODE.
   // Debris score (2026-09-18): add_debris_score plus its call adds 21 B to
   // ENTITY_CODE; BROADSIDE, the arena and the sector counts are unchanged.

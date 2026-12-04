@@ -245,7 +245,7 @@ export function loadEnemyRosterDefinition(filePath) {
 // Heavy looks are data profiles, never another archetype or PMG allocation.
 // The existing Raider renderer/collision frame is 14 rows; two storage rows
 // are zero padding so every source still has a 16-byte stride.
-export function compileHeavyLook(look) {
+export function compileHeavyLook(look, { legacy = true } = {}) {
   invariant(look && typeof look === "object" && !Array.isArray(look),
     "heavy look must be an object with rows and colour");
   const rows = bytesFromRows(look.rows, 14, "heavy look");
@@ -259,8 +259,12 @@ export function compileHeavyLook(look) {
   // Atari hues 2-6 (orange-red to violet) - R1 rose $3A, R2 violet $6A, R3
   // magenta $4A, R4 rust $2A (campaign.json regions[].hue). The R3 teal $9x
   // sat between the allied steel and the player's mint, and the R4 olive $Ex
-  // in no enemy family; hue 1 is the pickup capsule's gold.
-  invariant(Number.isInteger(colour) && [2, 3, 4, 5, 6].includes(colour >> 4) &&
+  // in no enemy family; hue 1 is the pickup capsule's gold. A level file may
+  // still name the old region hue ($9x, $Ex: L7's, which VS65-186's branch
+  // owns): applyCampaignLevel replaces it with the region's before the build
+  // compiles a campaign level, and asserts the result (legacy: false there).
+  const hues = legacy ? [2, 3, 4, 5, 6, 9, 14] : [2, 3, 4, 5, 6];
+  invariant(Number.isInteger(colour) && hues.includes(colour >> 4) &&
     (colour & 1) === 0 && (colour & 15) >= 4 && (colour & 15) <= 12,
     "heavy look colour must be a hostile hue $2x-$6x (even, $x4-$xC): never the ally's colours or the capsule's gold");
   return Buffer.from([...rows, 0, 0, colour]);

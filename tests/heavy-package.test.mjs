@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import {machine,L,run} from '../scripts/measure-population-harness.mjs';
+import {LEVEL_PAYLOAD_ADDRESS,LEVEL_LOOK_BOMBER_RAMP_OFFSET} from '../scripts/level-compiler.mjs';
+// VS65-185: the Bomber's ramp is the level's (look bytes 2-7); its full-HP entry names the hue.
+const BOMBER_FULL=LEVEL_PAYLOAD_ADDRESS+LEVEL_LOOK_BOMBER_RAMP_OFFSET+5;
 
 // Production entry points and renderer, not a model of the new gate.
 function call(m,name,x=0) {
@@ -97,11 +100,11 @@ test('M3-H armoured authored hold and surviving-hit dodge retain Y and the stop'
   for(let f=0;f<6;f++){a.memory[0x86]=f;a.memory[L('ENEMY_TARGET_SLOT')]=0;call(a,'heavy_member_update',0);assert.equal(a.memory[L('ENEMY_Y')],60);}
   assert.equal(a.memory[L('ENEMY_X')],88);
 });
-test('M3-H Bomber flying hit dodges, authored stop survives hit, and flash stays in hue C',()=>{
+test('M3-H Bomber flying hit dodges, authored stop survives hit, and flash stays in its ramp hue',()=>{
   for(const held of [false,true]) {
     const m=formation({bomber:true,motion:held?0x36:0,difficulty:2});const v=m.memory;
     v[L('ENEMY_Y')]=held?72:60;v[L('ENEMY_X')]=80;v[L('player_x')]=160;v[L('ENEMY_HP')]--;
-    for(let f=0;f<6;f++){v[0x86]=f;v[L('ENEMY_TARGET_SLOT')]=0;call(m,'heavy_member_update',0);assert.equal(v[L('ENEMY_Y')],held?72:60);assert.equal(v[0xd013]&0xf0,0xc0);}
+    for(let f=0;f<6;f++){v[0x86]=f;v[L('ENEMY_TARGET_SLOT')]=0;call(m,'heavy_member_update',0);assert.equal(v[L('ENEMY_Y')],held?72:60);assert.equal(v[0xd013]&0xf0,v[BOMBER_FULL]&0xf0);assert.notEqual(v[BOMBER_FULL],0);}
     assert.equal(v[L('ENEMY_X')],68);
     if(held){for(let f=6;f<96;f++){v[0x86]=f;v[L('ENEMY_TARGET_SLOT')]=0;call(m,'heavy_member_update',0);assert.equal(v[L('ENEMY_Y')],72);}}
   }

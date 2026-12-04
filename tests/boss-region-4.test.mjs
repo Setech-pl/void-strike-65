@@ -286,8 +286,10 @@ test("the signals: the core pulses every 16 frames and the column shows exactly 
     if (memory[lbl("boss_mflash_m")] === core && memory[lbl("boss_mflash_timer")] === 3 && before !== core) asks += 1;
     if (memory[columnGlyph()] !== 0) {
       shown += 1;
-      assert.ok(memory.subarray(columnGlyph(), columnGlyph() + 8)
-        .every(value => value === memory[columnGlyph()]), "the column is solid through the glyph");
+      // VS65-185 (critic round 3 M1): a dotted guide - rows 0 and 4 only (was solid).
+      const guide = memory[columnGlyph()];
+      assert.deepEqual([...memory.subarray(columnGlyph(), columnGlyph() + 8)], [guide, 0, 0, 0, guide, 0, 0, 0],
+        "the guide is dotted through the glyph");
     }
   }
   assert.ok(asks >= 5 && asks <= 6, `${asks} pulses in 96 frames`);

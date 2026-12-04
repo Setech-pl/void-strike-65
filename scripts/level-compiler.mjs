@@ -463,6 +463,13 @@ export function applyCampaignLevel(source, entry, file,
     source = { ...source, payload: { ...source.payload,
       heavyLook: { ...source.payload.heavyLook, colour: campaignRegion.hue } } };
   }
+  if (source.payload?.heavyLook !== undefined) {
+    try {
+      compileHeavyLook(source.payload.heavyLook, { legacy: false });
+    } catch (error) {
+      fail({ file }, `campaign level ${entry.id}`, `the composed heavy look: ${error.message}`);
+    }
+  }
   if (campaignRegion?.bomber !== undefined) {
     source = { ...source, look: { ...source.look, bomber: campaignRegion.bomber } };
   }

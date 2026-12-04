@@ -50,9 +50,11 @@ test("REV-M7-01: a dedicated campaign source serves only its own level; every re
 
 test("REV-M7-02: W2 holds on the composed campaign route, in levels:check and in the build", () => {
   const file = sourceFile("campaign-07.json");
-  // Raw source order S S E C S A B passes; the composed E S C S S A B does not.
-  const entry = { ...campaign.levels[6], sectors: [2, 0, 3, 1, 4, "asteroid", 6] };
-  assert.throws(() => compiler.checkCampaignLevel(loadLevelSource(file), entry, file, { hullAsset, bosses }),
+  const source = loadLevelSource(file);
+  // Keep the terminal boss even when L7 gains a sector. The opening E S pair violates W2.
+  const bossSector = source.sectors.length - 1;
+  const entry = { ...campaign.levels[6], sectors: [2, 0, 3, 1, 4, "asteroid", bossSector] };
+  assert.throws(() => compiler.checkCampaignLevel(source, entry, file, { hullAsset, bosses }),
     /campaign level 7: swarm sector 1 directly after elite sector 0/);
   for (const level of campaign.levels) {
     const levelFile = sourceFile(level.source);

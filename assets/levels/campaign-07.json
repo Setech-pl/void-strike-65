@@ -1,7 +1,7 @@
 {
   "_": [
     "M7 region 3, level 7 (feat/m7-region3, VS65-32; docs/plans/m7-content.md §4 and §8).",
-    "The Spine region's approach. Owner sequence SPACE, SPACE, SPACE, capital (704 rows), SPACE, asteroid,",
+    "The Spine region's approach. Sequence SPACE, SPACE, SPACE, capital (704 rows), swarm, elite rearguard, asteroid,",
     "boss (the Siege Spine at tier 2). Three Lights at most per swarm (regions 1-2's measured cap).",
     "Region 3 shapes, none flown in regions 1-2: the stalk (a short tracking approach, a firing drop and a",
     "fan-out), the talon, the coil (down-out / up-back loops), the pincer, the stinger (a firing hover and a",
@@ -9,7 +9,7 @@
     "so waves cross the field from both sides instead of growing from the centre.",
     "Skins: thorned spine looks - the thorn, the 2-HP rib and the 3-HP barb - with the region's chevron PULSE",
     "and vertebra LASER; the scarlet ridged armoured Raider. Islands: the spine spur replaces the module wreck.",
-    "Shapes and composition only; tempo and HP are M8's (docs/balance-backlog.md)."
+    "VS65-186 moves the last reinforcement into a Raider rearguard and tunes the Siege Spine on L7."
   ],
   "level": 7,
   "seed": 171,
@@ -403,8 +403,8 @@
     {
       "kind": "space",
       "subtype": "elite",
-      "rows": 1024,
-      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, a held Bomber pair, then a Bomber reinforcement wave ahead of the capital.",
+      "rows": 840,
+      "_": "Heavy sector: assault Raiders with thorn escorts from the left, Bombers from the right once clear, armoured spine Raiders with looping rib Interceptors, then a held Bomber pair ahead of the capital.",
       "archetypes": [
         "raider",
         "wingman",
@@ -464,14 +464,6 @@
             "row": 40,
             "frames": 48
           },
-          "afterCleared": true
-        },
-        {
-          "row": 560,
-          "archetype": "bomber",
-          "count": 3,
-          "spacing": 24,
-          "entry": 148,
           "afterCleared": true
         }
       ]
@@ -543,6 +535,36 @@
     },
     {
       "kind": "space",
+      "subtype": "elite",
+      "rows": 160,
+      "_": "Two Raider formations between the post-capital swarm and the asteroid run. Their kills contribute to the ordinary weapon capsule counter.",
+      "archetypes": [
+        "raider",
+        "wingman",
+        "interceptor",
+        "bomber"
+      ],
+      "lights": 1,
+      "heavies": 2,
+      "hazards": {
+        "debris": 0,
+        "pickups": true
+      },
+      "look": {
+        "stars": "steel"
+      },
+      "waves": [
+        {
+          "row": 0,
+          "archetype": "raider",
+          "count": 2,
+          "spacing": 24,
+          "entry": 124
+        }
+      ]
+    },
+    {
+      "kind": "space",
       "subtype": "asteroid",
       "rows": 200,
       "_": "The late asteroid run: three score capsules, then the boss.",
@@ -601,7 +623,7 @@
       "_": "M5b-S4a-i (owner answer Q-B3): every module's hit points x 3/4 on EASY, x 1 on MEDIUM, x 5/4 on HARD (quarters: 0.5, 0.75, 1, 1.25 or 1.5). Placeholder; M8 tunes it.",
       "easy": 0.75,
       "medium": 1,
-      "hard": 1
+      "hard": 1.25
     },
     "laserDamage": {
       "_": "M5b-S4b (owner decision Q5, 2026-10-06): a laser beam's damage in hull units (the player has 10), at most once per firing. Placeholder; M8 tunes it.",
@@ -618,7 +640,7 @@
     "laserReload": {
       "_": "M5b-S4b.1 (owner decision D3): frames from an emitter's beam ending (or the boss sector starting) to its next warning, per difficulty; at most two lasers warn or fire at once. Placeholder; M8 tunes it.",
       "easy": 150,
-      "medium": 300,
+      "medium": 308,
       "hard": 135
     }
   }

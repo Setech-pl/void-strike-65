@@ -148,11 +148,15 @@ prow_edge_codes:
 ; BROADSIDE init derives the right half into the otherwise-free glyph 127.
 integration_capital_shell_overlap:
 capital_shell_glyph_source:
-    ; VS65-50 (critic round 0): white/steel only, never pixel value %11, so
-    ; neither hull's shell wears the player's mint COLPF2 (or COLPF3 red): a
-    ; steel body and tail ($AA/$2A: .SSS / SSSS) and, in the derived right
-    ; half, a white head ($54: WWW.). Was $3E/$7F, a mint body.
-    .byte $00,$2A,$AA,$AA,$AA,$AA,$2A,$00
+    ; VS65-185 (the owner's friend/foe rule, 2026-12-04): the body and tail
+    ; are pixel value %11 ($3F/$FF: .RRR / RRRR), so each hull's shell wears
+    ; its side's colour - the enemy hull's shells (hostile attribute) COLPF3,
+    ; the region's hue; the allied hull's COLPF2, the player's mint - and the
+    ; derived right half (init_broadside: AND #$55, ASL, ASL) is the white
+    ; head ($54: WWW.), the same silhouette as before. VS65-50 had made the
+    ; body steel ($AA/$2A), so on levels 1-6 the enemy's shells wore the
+    ; allied blue; before that it was $3E/$7F, a mint body.
+    .byte $00,$3F,$FF,$FF,$FF,$FF,$3F,$00
 
 render_capital_shell_overlay:
 capital_shell_draw_begin:

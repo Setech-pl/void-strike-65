@@ -1,10 +1,10 @@
 {
   "levelsPerRegion": 3,
   "regions": [
-    {"key": "breaker", "hullStyle": 1, "summaryArt": 1, "steel": 136},
-    {"key": "citadel", "hullStyle": 2, "summaryArt": 2, "steel": 136},
-    {"key": "spine", "hullStyle": 3, "summaryArt": 3, "steel": 132},
-    {"key": "bastion", "hullStyle": 4, "summaryArt": 4, "steel": 132}
+    {"key": "breaker", "hue": "$3A", "hullStyle": 1, "summaryArt": 1, "steel": 136, "bomber": "$58"},
+    {"key": "citadel", "hue": "$6A", "hullStyle": 2, "summaryArt": 2, "steel": 136, "bomber": "$46"},
+    {"key": "spine", "hue": "$4A", "hullStyle": 3, "summaryArt": 3, "steel": 132, "bomber": "$66"},
+    {"key": "bastion", "hue": "$2A", "hullStyle": 4, "summaryArt": 4, "steel": 132, "bomber": "$48"}
   ],
   "_bosses": "Owner decision 2026-11-19 (replaces the one-boss-per-region rule of 2026-10-23): a different boss every level, by level number, cycling the four regional bosses in region order - level N meets regions[(N - 1) % 4]'s boss (Breaker, Citadel, Spine, Bastion) at tier floor((N - 1) / 4) + 1. The region (enemy hull style, summary art, steel) stays per three levels. The runtime picks the boss run from the level id the same way (src/main.s boss_enter_head); each level states its boss and tier here and the compiler checks the rule.",
   "bossTiers": [

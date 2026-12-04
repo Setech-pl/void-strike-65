@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import path from 'node:path';
 import {machine, L, run} from '../scripts/measure-population-harness.mjs';
-import {compileLevelFile, HEAVY_LOOK_OFFSET, LEVEL_PAYLOAD_ADDRESS} from '../scripts/level-compiler.mjs';
+import fs from 'node:fs';
+import {HEAVY_LOOK_OFFSET, LEVEL_PAYLOAD_ADDRESS, LEVEL_LOOK_BOMBER_RAMP_OFFSET} from '../scripts/level-compiler.mjs';
 import {root, manifest, nmi, runBossEntry, label, mainAddress} from './boss-harness.mjs';
 
 // Critic round 0 row 9 (owner decision 2026-11-22, option (a)): one hue per
@@ -10,7 +11,12 @@ import {root, manifest, nmi, runBossEntry, label, mainAddress} from './boss-harn
 // non-Bomber Heavy wears it (plain and armoured Raider, Heavy Interceptor),
 // and so does COLPF3 - the Lights, and with them the enemy capital hull and
 // its rotor pods. The Bomber keeps its green HP ramp.
-const REGION_HUE = {breaker: 0x3a, citadel: 0x6a, spine: 0x9a, bastion: 0xea};
+// VS65-185 (owner 2026-12-04, the friend/foe rule): the hues are the region's
+// (campaign.json regions[].hue) and all hostile - R3's teal $9A sat between the
+// allied steel and the player's mint, R4's olive $EA in no enemy family. The
+// Bomber wears its region's own ramp (regions[].bomber), never the region hue.
+const REGION_HUE = {breaker: 0x3a, citadel: 0x6a, spine: 0x4a, bastion: 0x2a};
+const campaign = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'levels', 'campaign.json'), 'utf8'));
 const COLOUR = LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET + 16;
 const COLPF3 = 0xd019, COLPM1 = 0xd013, COLPM2 = 0xd014;
 
@@ -18,11 +24,18 @@ test('every campaign level carries its region hue, one hue per region', () => {
   const levels = manifest.campaign.levels;
   assert.equal(levels.length, 12);
   for (const level of levels) {
-    const file = path.join(root, 'assets', 'levels', `campaign-${String(level.id).padStart(2, '0')}.json`);
-    const colour = compileLevelFile(file).payload[HEAVY_LOOK_OFFSET + 16];
+    // The built image: the build's composition, where the region's hue
+    // replaces the level file's own (applyCampaignLevel).
+    const image = fs.readFileSync(path.join(root, 'build', `level-${level.id}.bin`));
+    const payload = image.subarray(manifest.levelDef.payloadImageOffset, manifest.levelDef.payloadImageOffset + 256);
+    const colour = payload[HEAVY_LOOK_OFFSET + 16];
     assert.equal(colour, REGION_HUE[level.region], `level ${level.id} (${level.region}): $${colour.toString(16)}`);
+    const ramp = [...payload.subarray(LEVEL_LOOK_BOMBER_RAMP_OFFSET, LEVEL_LOOK_BOMBER_RAMP_OFFSET + 6)];
+    const bomber = Number.parseInt(campaign.regions.find((r) => r.key === level.region).bomber.slice(1), 16);
+    assert.deepEqual(ramp, [bomber & 0xf0, 0x28, bomber - 2, bomber, bomber, bomber], `level ${level.id}: its region's Bomber ramp`);
   }
   assert.equal(new Set(Object.values(REGION_HUE).map((v) => v >> 4)).size, 4, 'four distinct hues');
+  assert.ok(Object.values(REGION_HUE).every((v) => [2, 3, 4, 5, 6].includes(v >> 4)), 'every region hue is hostile');
 });
 
 function call(m, name, {x = 0, a = 0} = {}) {
@@ -42,7 +55,7 @@ function admitted(offset, colour, {armoured = false} = {}) {
   return m;
 }
 
-test('every non-Bomber Heavy wears the level colour; the Bomber keeps its green', () => {
+test('every non-Bomber Heavy wears the level colour; the Bomber its region ramp, never that colour', () => {
   for (const colour of Object.values(REGION_HUE)) {
     for (const [name, offset, armoured] of [['Raider', 0, false], ['armoured Raider', 0, true], ['Heavy Interceptor', 24, false]]) {
       const m = admitted(offset, colour, {armoured});
@@ -50,7 +63,9 @@ test('every non-Bomber Heavy wears the level colour; the Bomber keeps its green'
       assert.equal(m.memory[COLPM2], colour, `${name}: COLPM2`);
     }
     const bomber = admitted(36, colour);
-    assert.equal(bomber.memory[COLPM1] >> 4, 0xc, `the Bomber's hue: $${bomber.memory[COLPM1].toString(16)}`);
+    const full = bomber.memory[LEVEL_PAYLOAD_ADDRESS + LEVEL_LOOK_BOMBER_RAMP_OFFSET + 5];
+    assert.equal(bomber.memory[COLPM1], full, `the Bomber publishes the level ramp's full-HP entry: $${bomber.memory[COLPM1].toString(16)}`);
+    assert.ok([3, 4, 5, 6].includes(full >> 4), `the Bomber's hue is hostile: $${full.toString(16)}`);
   }
 });
 

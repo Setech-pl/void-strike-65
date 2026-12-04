@@ -56,11 +56,13 @@ const OFFSET_WINGMAN = 12;
 const OFFSET_INTERCEPTOR = 24;
 const WINGMAN_ART = [0xf0, 0xfc, 0x3f, 0x0f, 0x0f, 0x03, 0x03, 0x00,
   0x0f, 0x3f, 0xfc, 0xf0, 0xf0, 0xc0, 0xc0, 0x00];
-const INTERCEPTOR_ART = [0xf0, 0xe0, 0x28, 0x09, 0x28, 0xe0, 0xf0, 0x00,
-  0x0f, 0x0b, 0x28, 0x60, 0x28, 0x0b, 0x0f, 0x00];
+// VS65-185: hostile arms, highlight rotor tips and hub (was steel arms).
+const INTERCEPTOR_ART = [0x70, 0xf0, 0x3c, 0x0d, 0x3c, 0xf0, 0x70, 0x00,
+  0x0d, 0x0f, 0x3c, 0x70, 0x3c, 0x0f, 0x0d, 0x00];
 // fighter-weapons.json, the shipped defaults (classes 1-3, then the BOMBER phase).
-const DEFAULT_PULSE = [0xa0, 0x50, 0x50, 0x00, 0xa0, 0x50, 0x50, 0x00]; // VS65-50: two white rows a pulse
-const DEFAULT_LASER = [0x20, 0x20, 0x20, 0x10, 0x10, 0x10, 0x10, 0x00];
+// VS65-185: hostile-hue bodies, highlight tips (VS65-50: steel tail, white rows).
+const DEFAULT_PULSE = [0xf0, 0xf0, 0x50, 0x00, 0xf0, 0xf0, 0x50, 0x00];
+const DEFAULT_LASER = [0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x10, 0x00];
 
 // Eight characters per row, left cell then right cell: . black, W white
 // (COLPF0), S steel (COLPF1), R hostile red (COLPF3 under the hostile bit).
@@ -68,7 +70,9 @@ const LOOK_A = ["R......R", "RW....WR", ".RW..WR.", "..RWWR..",
   "..RWWR..", ".RW..WR.", "RW....WR", "........"];
 const LOOK_B = ["...RR...", "..RSSR..", ".RS..SR.", "RS.WW.SR",
   "RS.WW.SR", ".RS..SR.", "..RSSR..", "........"];
-const PIXEL = { ".": 0, W: 1, S: 2, R: 3 };
+// VS65-185 (the owner's friend/foe rule): an enemy look's S draws the hostile
+// register like R; the allied steel (%10) never appears in enemy art.
+const PIXEL = { ".": 0, W: 1, S: 3, R: 3 };
 function lookBytes(rows) {
   const cell = (row, half) => [...row.slice(half * 4, half * 4 + 4)]
     .reduce((byte, character) => (byte << 2) | PIXEL[character], 0);
@@ -76,7 +80,10 @@ function lookBytes(rows) {
 }
 const PULSE_LOOK = ["00000000", "10000000", "01000000", "00000000",
   "00100000", "00010000", "00000000", "00000000"];
-const maskBytes = (rows) => rows.map((row) => Number.parseInt(row, 2));
+// VS65-185: a hostile shot's steel pixel (%10) compiles to the hostile %11.
+const steelToHostile = (value) => [0, 2, 4, 6].reduce((out, shift) =>
+  ((value >> shift) & 3) === 2 ? out | (3 << shift) : out, value);
+const maskBytes = (rows) => rows.map((row) => steelToHostile(Number.parseInt(row, 2)));
 
 function swarmLevel({ appearance = "beta", skies = ["white", "steel", "yellow"] } = {}) {
   return {
@@ -181,8 +188,10 @@ test("T13: the compiler refuses every out-of-range payload value", () => {
     "BOMBER carries a second phase a 9-B record cannot");
   rejects(edit((s) => { s.payload.weapons.push({ class: "pulse", rows: PULSE_LOOK }); }),
     /pulse/, "two looks for one class");
-  rejects(edit((s) => { s.payload.weapons[0].rows = ["11000000", ...PULSE_LOOK.slice(1)]; }),
-    /%11/, "pixel value %11");
+  // VS65-185: %11 is the hostile hue now (a hostile shot is published with
+  // bit 7); a steel %10 compiles to it, so neither is refused.
+  assert.equal(compile(edit((s) => { s.payload.weapons[0].rows = ["11000000", ...PULSE_LOOK.slice(1)]; }))
+    .pages.payload[PAYLOAD_OFFSET.weaponGlyph], 0xc0, "pixel value %11 is the hostile hue");
   rejects(edit((s) => { s.payload.weapons[0].rows = ["00001000", ...PULSE_LOOK.slice(1)]; }),
     /high nibble/, "a pixel past the two-colour-clock cell");
   rejects(edit((s) => { s.payload.weapons.push({ class: "laser", rows: PULSE_LOOK },

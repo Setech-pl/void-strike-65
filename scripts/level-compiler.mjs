@@ -102,6 +102,26 @@ export const PAYLOAD_BLOCK_BYTES = Object.freeze({
 });
 export const LEVEL_LOOK_STAR_STEP_OFFSET = PAYLOAD_OFFSET.look + 1;
 export const LEVEL_LOOK_DEFAULT_HIGHLIGHT = 0x0e;
+// VS65-185 (owner smoke 2026-12-04: "the green Bomber fits nothing"): the
+// Bomber's HP ramp is level data, look bytes 2-7, indexed by HP 0-5 as the
+// table src/c/lifecycle.c read before: [hue, critical, damaged, full, full,
+// full]. The level's region (campaign.json regions[].bomber) names the full-HP
+// colour; HP 2 is two luminance steps darker and HP 1 the shared critical
+// orange-red. bomber_colour() adds the +4 flash/charge, so the full colour's
+// luminance stays at or below 8 (12 at most, never spilling its hue).
+export const LEVEL_LOOK_BOMBER_RAMP_OFFSET = PAYLOAD_OFFSET.look + 2;
+export const BOMBER_RAMP_BYTES = 6;
+export const BOMBER_CRITICAL_COLOUR = 0x28;
+export const BOMBER_FLASH_LUMA = 4;
+// Friend/foe rule (VS65-185, owner 2026-12-04): every enemy colour lies in the
+// hostile hue family - Atari hues 2-6 (orange-red, red, magenta, purple,
+// violet) - and never in the ally's (hues 7-B: the steel blue, the mint shots),
+// the green/olive hues C-E, or hue 1, the pickup capsule's gold (owner
+// decision 2026-09-28: a pickup must never read as an enemy).
+export const HOSTILE_HUES = Object.freeze([2, 3, 4, 5, 6]);
+export function bomberRamp(full) {
+  return [full & 0xf0, BOMBER_CRITICAL_COLOUR, full - 2, full, full, full];
+}
 export const HEAVY_LOOK_BYTES = 17;
 export const HEAVY_LOOK_OFFSET = PAYLOAD_OFFSET.hullParams;
 export const LIGHT_HP_OFFSET = HEAVY_LOOK_OFFSET + HEAVY_LOOK_BYTES;
@@ -121,7 +141,16 @@ export const LIGHT_LOOK_BYTES = 16;
 export const WAVE_FLAG_APPEARANCE_MASK = 0x03;
 // One row is eight ANTIC 4 pixels, four per cell. A Light's screen code
 // carries the hostile bit, so %11 is the hostile red COLPF3.
-export const LIGHT_LOOK_PIXEL = Object.freeze({ ".": 0, W: 1, S: 2, R: 3 });
+// VS65-185 (owner smoke 2026-12-04, the friend/foe rule): an enemy never wears
+// the ally's colour, and COLPF1 is the allied steel (the allied capital hull,
+// the stars). Every look compiled here is enemy art - a level's Light
+// appearances and the region types (scripts/region-content.mjs) - so S, the
+// structure pixel that drew steel blue until VS65-185, now draws the hostile
+// register (COLPF3, the region's hue), like R. W stays COLPF0, the level's
+// highlight. Authored files keep their S/R detail; the hostile family is the
+// compiler's, so no level (L7's included, VS65-186's branch) can bring the
+// ally's blue back (tests/friend-foe-colours.test.mjs).
+export const LIGHT_LOOK_PIXEL = Object.freeze({ ".": 0, W: 1, S: 3, R: 3 });
 // Two weapon looks of 9 B: eight glyph rows, then the weapon_class they
 // replace. The ninth byte is the TARGET CLASS, not design-4.6 §1.1's step
 // period - a level look is not a speed (plan §8.3 item 5, a §10 departure).
@@ -423,6 +452,20 @@ export function applyCampaignLevel(source, entry, file,
     source = { ...source, level: entry.id, sectors: [openingSector, ...source.sectors] };
   }
   if (repairDock !== undefined) source = { ...source, repairDock };
+  // VS65-185 (owner 2026-12-04, the friend/foe rule): the region names its
+  // enemies' colours - `hue`, the hostile hue every non-Bomber Heavy wears and
+  // director_init publishes as COLPF3 (the Lights, the enemy capital, the
+  // hostile shots' body), and `bomber`, the Bomber's full-HP colour. The
+  // region's hue replaces the level's own heavyLook colour, so one byte per
+  // region keeps all three levels on one palette.
+  const campaignRegion = campaign.regions?.find((r) => r.key === entry.region);
+  if (campaignRegion?.hue !== undefined && source.payload?.heavyLook !== undefined) {
+    source = { ...source, payload: { ...source.payload,
+      heavyLook: { ...source.payload.heavyLook, colour: campaignRegion.hue } } };
+  }
+  if (campaignRegion?.bomber !== undefined) {
+    source = { ...source, look: { ...source.look, bomber: campaignRegion.bomber } };
+  }
   if (lateAsteroid && entry.id === lateAsteroidStart.level) {
     const { sector } = lateAsteroidStart;
     if (source.sectors[sector]?.kind !== "space" || source.sectors[sector + 1]?.kind !== "boss") {
@@ -729,7 +772,8 @@ function lightLookBytes(context, where, rows) {
   for (const [row, text] of rows.entries()) {
     if (typeof text !== "string" || !/^[.WSR]{8}$/.test(text)) {
       fail(context, where, `row ${row} is ${JSON.stringify(text)}; a row is eight pixels, ` +
-        "each . (black), W (white), S (steel) or R (hostile red)");
+        "each . (black), W (the level's highlight), S (structure) or R (hostile): S and R both " +
+        "draw the region's hostile hue (VS65-185)");
     }
     for (const half of [0, 1]) {
       bytes[half * 8 + row] = [...text.slice(half * 4, half * 4 + 4)]
@@ -893,7 +937,7 @@ function compileLevelLook(look, context) {
     fail(context, null, "look must be an object");
   }
   for (const field of Object.keys(look)) {
-    if (field !== "highlight" && field !== "steel") fail(context, null, `unknown look field ${field}`);
+    if (field !== "highlight" && field !== "steel" && field !== "bomber") fail(context, null, `unknown look field ${field}`);
   }
   if (look.highlight !== undefined) {
     block[0] = requireInteger(context, null, "look.highlight", look.highlight, 0, 255) ^
@@ -909,6 +953,23 @@ function compileLevelLook(look, context) {
     if ((steel & 0xf0) !== ALLIED_STEEL_HUE) {
       fail(context, null, `look.steel is $${steel.toString(16)}; the allied steel keeps hue 8 ($80-$8F)`);
     }
+  }
+  // VS65-185: the region's Bomber (applyCampaignLevel copies regions[].bomber
+  // in). A level outside the campaign keeps zeros: test fixtures only.
+  if (look.bomber !== undefined) {
+    const full = typeof look.bomber === "string" && /^[$][0-9A-Fa-f]{2}$/.test(look.bomber)
+      ? Number.parseInt(look.bomber.slice(1), 16)
+      : requireInteger(context, null, "look.bomber", look.bomber, 0, 255);
+    if (!HOSTILE_HUES.includes(full >> 4)) {
+      fail(context, null, `look.bomber is $${full.toString(16)}; an enemy wears a hostile hue (2-6): never the ally's, never the capsule's gold`);
+    }
+    if ((full & 0x0f) < 4 || (full & 0x0f) > 8 || (full & 1)) {
+      fail(context, null, `look.bomber is $${full.toString(16)}; the full-HP luminance is 4-8, so HP 2 and the +${BOMBER_FLASH_LUMA} flash stay in its hue`);
+    }
+    if ((full >> 4) === (BOMBER_CRITICAL_COLOUR >> 4)) {
+      fail(context, null, `look.bomber is $${full.toString(16)}; it shares the critical colour's hue`);
+    }
+    Buffer.from(bomberRamp(full)).copy(block, LEVEL_LOOK_BOMBER_RAMP_OFFSET - PAYLOAD_OFFSET.look);
   }
   return block;
 }
@@ -1566,6 +1627,7 @@ export function renderLevelDefCHeader() {
   // (Q-B3): the hit-point scale, one byte a difficulty.
   lines.push("", "/* boss_def, payload page */",
     `#define LEVEL_HEAVY_LOOK_COLOUR_ADDRESS 0x${(LEVEL_PAYLOAD_ADDRESS + HEAVY_LOOK_OFFSET + 16).toString(16).toUpperCase()}u`,
+    `#define LEVEL_BOMBER_RAMP_ADDRESS 0x${(LEVEL_PAYLOAD_ADDRESS + LEVEL_LOOK_BOMBER_RAMP_OFFSET).toString(16).toUpperCase()}u`,
     `#define LEVEL_BOSS_DEF_ADDRESS   0x${(LEVEL_PAYLOAD_ADDRESS + PAYLOAD_OFFSET.bossDef)
       .toString(16).toUpperCase()}u`,
     "#define BOSS_DEF_BONUS_LO        0u",

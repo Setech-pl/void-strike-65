@@ -205,17 +205,26 @@ extern uint8_t wave_path[20];
  * allied faction colour on both hull styles. The frontend/loader greens ($D8,
  * $D0) are hue D on screens gameplay never shares.
  *   HP 5/4/3 -> $C8   HP 2 -> $C6   HP 1 -> orange-red $28 (owner 2026-10-31)
- * HULL_COLOUR_BOMBER is the full-HP entry, published to COLPM1/COLPM2 when
- * the formation is admitted; bomber_colour() derives the rest per tick. The
- * cost is zero: only the value of this constant changes. */
+ *
+ * VS65-185 (owner smoke 2026-12-04: "the green Bomber colour fits nothing";
+ * the friend/foe rule - every enemy in the hostile hue family): the ramp is
+ * LEVEL data, the look block's bytes 2-7 (LEVEL_BOMBER_RAMP_ADDRESS, indexed
+ * by HP 0-5 exactly as the table here was), compiled from the region's
+ * campaign.json `bomber` colour by scripts/level-compiler.mjs, which also
+ * proves what the assertion below proved for the green ramp: full luminance
+ * <= 8, so the +4 flash/charge stays in its hue, and the critical orange-red
+ * $28 at HP 1. Breaker purple $58, Citadel dark magenta $46, Spine dark
+ * violet $66, Bastion magenta $48 - each apart from its region's Lights,
+ * Raiders and capital hull, and none in the pickup capsule's gold hue.
+ * enemy_c_heavy_look_colour publishes the full-HP entry at admission. The 6-B
+ * table left the window (-6 B); the reads are the same indexed loads. */
 #ifndef BOMBER_HULL_HUE_OVERRIDE
-#define BOMBER_HULL_HUE          0xC0u
+#define BOMBER_RAMP_ENTRY(hp)    U8_AT(LEVEL_BOMBER_RAMP_ADDRESS + (hp))
 #else
 /* --bomber-hull=red review variant only. Never reaches dist/, no gate consults
- * it; it exists so the owner can hold the rejected fallback against green on
- * real hardware, over the burgundy enemy capital hull, in one sitting. */
+ * it; it exists so the owner can hold the rejected fallback against the
+ * level ramp on real hardware, over the enemy capital hull, in one sitting. */
 #define BOMBER_HULL_HUE          BOMBER_HULL_HUE_OVERRIDE
-#endif
 #pragma rodata-name (push, "HYBRID_C_WINDOW_LOOK")
 /* Critical hue is a table entry, with the same +4 flash/charge priority. */
 #define BOMBER_CRITICAL_COLOUR  0x28u
@@ -224,7 +233,14 @@ static const uint8_t bomber_hull_ramp[6] = {
     BOMBER_HULL_HUE | 8u, BOMBER_HULL_HUE | 8u, BOMBER_HULL_HUE | 8u
 };
 #pragma rodata-name (pop)
+#define BOMBER_RAMP_ENTRY(hp)    bomber_hull_ramp[hp]
 #define HULL_COLOUR_BOMBER       (BOMBER_HULL_HUE | 0x08u)
+#endif
+#ifndef HULL_COLOUR_BOMBER
+/* The admission record's value; enemy_c_heavy_look_colour replaces it with
+ * the level ramp's full-HP entry before ASM publishes it. */
+#define HULL_COLOUR_BOMBER       0x00u
+#endif
 #define HEAVY_PROFILE_BYTES      9u
 #define HEAVY_SLOT_STATE_LAST    11u
 /* Bomber lane sweep (owner decision 20). X is the left edge of a 32-HPOS QUAD
@@ -332,16 +348,17 @@ typedef char enemy_archetype_must_remain_twelve_bytes[
     sizeof(EnemyArchetype) == 12u ? 1 : -1
 ];
 
-/* The Bomber ramp is added to without clamping: prove at compile time that the
- * brightest combination still lies inside the Bomber's hue. */
+/* The Bomber ramp is added to without clamping. The level compiler proves
+ * the level ramp (look.bomber, VS65-185); the review variant's table here. */
+#ifdef BOMBER_HULL_HUE_OVERRIDE
 typedef char bomber_hull_ramp_must_stay_inside_its_hue[
-    (HULL_COLOUR_BOMBER == (BOMBER_HULL_HUE | 8u)) &&
-    (HULL_COLOUR_BOMBER + BOMBER_FLASH_LUMA) < (BOMBER_HULL_HUE + 0x10u) &&
-    (HULL_COLOUR_BOMBER + BOMBER_CHARGE_LUMA) < (BOMBER_HULL_HUE + 0x10u) &&
+    ((BOMBER_HULL_HUE | 8u) + BOMBER_FLASH_LUMA) < (BOMBER_HULL_HUE + 0x10u) &&
+    ((BOMBER_HULL_HUE | 8u) + BOMBER_CHARGE_LUMA) < (BOMBER_HULL_HUE + 0x10u) &&
     (BOMBER_CRITICAL_COLOUR & 0x0Fu) <= 8u &&
     ((BOMBER_CRITICAL_COLOUR + BOMBER_FLASH_LUMA) & 0xF0u) == 0x20u &&
     ((BOMBER_CRITICAL_COLOUR + BOMBER_CHARGE_LUMA) & 0xF0u) == 0x20u ? 1 : -1
 ];
+#endif
 
 /* Roadmap 4.6 step 2: the escort schedule, the entry-column cycle and the
  * per-difficulty spacing table are all WaveDef fields now. The two counters
@@ -1683,7 +1700,7 @@ static void bomber_turn(void)
 static void bomber_colour(void)
 {
     heavy_index = ENEMY_HP_0_ADDRESS[HEAVY_SLOT];
-    heavy_member_colour = bomber_hull_ramp[heavy_index];
+    heavy_member_colour = BOMBER_RAMP_ENTRY(heavy_index);
     if (heavy_index != (heavy_member_aux & BOMBER_HP_MASK)) {
         heavy_member_aux = (uint8_t)(heavy_index | (BOMBER_FLASH_FRAMES << 4));
         if (heavy_index <= 2u) {
@@ -1934,11 +1951,13 @@ void enemy_c_heavy_look_colour(void)
     /* Critic round 0 row 9 (owner decision 2026-11-22, option (a)): one hue
      * per region. Every Heavy drawn with the Raider art - the plain and the
      * armoured Raider, the Heavy Interceptor - wears the level's colour, its
-     * region's hue; the Bomber (shape 2) keeps its green HP ramp. Shape 0 is
-     * tested as zero: the same bytes and cycles as the armour test it
-     * replaces. */
+     * region's hue. Shape 0 is tested as zero: the same bytes and cycles as
+     * the armour test it replaces. VS65-185: the Bomber (shape 2, the only
+     * other Heavy art) wears its region's ramp from admission on. */
     if (ENEMY_ARCHETYPE == ROSTER_SHAPE_RAIDER) {
         heavy_hull_colour = U8_AT(LEVEL_HEAVY_LOOK_COLOUR_ADDRESS);
+    } else {
+        heavy_hull_colour = BOMBER_RAMP_ENTRY(5u);
     }
 }
 #pragma code-name (pop)

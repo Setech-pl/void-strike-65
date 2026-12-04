@@ -143,7 +143,13 @@ test("level look block: boss_def keeps its 19 read bytes, each campaign look is 
     assert.equal(look[0], (source.look?.highlight ?? 0x0e) ^ 0x0e, `level ${id}'s look[0] is not its highlight`);
     const starByte = LEVEL_LOOK_STAR_STEP_OFFSET - PAYLOAD_OFFSET.look;
     assert.equal(look[starByte], 1 + (id - 1) % 3, `level ${id} near-star parameter`);
-    assert.ok(look.subarray(1).every((byte, index) => index + 1 === starByte || byte === 0),
+    // VS65-185: look bytes 2-7 are the region's Bomber ramp (HP 0-5).
+    const campaign = JSON.parse(readText("assets/levels/campaign.json"));
+    const region = campaign.regions.find((r) => r.key === campaign.levels[id - 1].region);
+    const full = Number.parseInt(region.bomber.slice(1), 16);
+    assert.deepEqual([...look.subarray(2, 8)], [full & 0xf0, 0x28, full - 2, full, full, full],
+      `level ${id}'s Bomber ramp`);
+    assert.ok(look.subarray(8).every((byte) => byte === 0),
       `level ${id}'s other reserved look bytes are not zero`);
   }
 });
@@ -503,6 +509,8 @@ test("T2: build/level-1.bin is 16 sectors with the LevelDef and island pages whe
     assert.equal(pathBytes, 36, "level 1 authors three distinct paths");
     const reserved = Buffer.from(payload);
     reserved[LEVEL_LOOK_STAR_STEP_OFFSET] = 0;
+    // VS65-185: look bytes 2-7 (payload 215-220) are the Breaker's Bomber ramp.
+    reserved.fill(0, 215, 221);
     const outside = Buffer.concat([reserved.subarray(16, 48), payload.subarray(48 + pathBytes, 162),
       reserved.subarray(179,184), reserved.subarray(213)]);
     assert.equal(Buffer.compare(outside, Buffer.alloc(outside.length)), 0,

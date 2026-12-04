@@ -60,13 +60,17 @@ const SALVO_SHELLS = 2;
 // Re-pinned 2026-09-23 from hue 8 (blue). 4.5d's $88 was byte-identical to
 // GAMEPLAY_COLPF1, the allied steel, so the Bomber wore the allied capital
 // hull's own colour and read as friendly at the owner's hardware smoke.
-// Red was the fallback and was not taken: the enemy capital hull is burgundy.
-const BOMBER_HUE = 0xc0;
+// VS65-185 (owner smoke 2026-12-04: "the green Bomber colour fits nothing"):
+// the ramp is level data from the region's campaign.json `bomber` colour. The
+// harness runs level 1's image: the Breaker's purple $58.
+const campaign = JSON.parse(fs.readFileSync(path.join(root, "assets/levels/campaign.json"), "utf8"));
+const BREAKER_BOMBER = Number.parseInt(campaign.regions.find((r) => r.key === "breaker").bomber.slice(1), 16);
+const BOMBER_HUE = BREAKER_BOMBER & 0xf0;
 // src/main.s GAMEPLAY_COLPF1 and its darker second-half level steps: the
 // values the Bomber must not land on.
 const ALLIED_STEEL = [0x88, 0x8a, 0x86, 0x84];
 // Owner 2026-10-31: the final surviving HP changes hue, within the same table.
-const HULL_AT = (hp) => [0xc0,0x28,0xc6,0xc8,0xc8,0xc8][hp];
+const HULL_AT = (hp) => [BOMBER_HUE, 0x28, BREAKER_BOMBER - 2, BREAKER_BOMBER, BREAKER_BOMBER, BREAKER_BOMBER][hp];
 const CHARGE_AT = (hp) => HULL_AT(hp) + 4;
 const FLASH_AT = (hp) => HULL_AT(hp) + 4;
 const HULL = HULL_AT(4);
@@ -454,26 +458,28 @@ test("charge telegraph and hit flash: per-member COLPM, Raider formations untouc
     ramp.push([hp, base, charged[COLPM1], flashed[COLPM1]]);
   }
   assert.deepEqual(ramp, [
-    [5, 0xc8, 0xcc, 0xcc],
-    [4, 0xc8, 0xcc, 0xcc],
-    [3, 0xc8, 0xcc, 0xcc],
-    [2, 0xc6, 0xca, 0xca],
+    [5, 0x58, 0x5c, 0x5c],
+    [4, 0x58, 0x5c, 0x5c],
+    [3, 0x58, 0x5c, 0x5c],
+    [2, 0x56, 0x5a, 0x5a],
     [1, 0x28, 0x2c, 0x2c],
   ]);
   assert.ok(ramp.every(([hp, ...colours]) => colours.every((c) =>
-    (c&0xf0)===(hp===1?0x20:0xc0)&&(c&15)<=12)),
+    (c&0xf0)===(hp===1?0x20:BOMBER_HUE)&&(c&15)<=12)),
     "flash/charge never spill hue or exceed luminance 12");
-  assert.ok(ramp.every(([, base]) => base !== 0x44 && base !== 0x24),
-    "the Bomber no longer shares the Raider red family");
+  // VS65-185: the region's Raiders, Lights and capital hull wear its hue
+  // (level 1: rose $3A); the Bomber never does.
+  assert.ok(ramp.every(([hp, base]) => hp === 1 || (base & 0xf0) !== 0x30),
+    "the Bomber never shares its region's hue");
   // The reason for the 2026-09-23 re-pin: not one value of the ramp, charge or
   // flash included, may collide with the allied steel the player's own side
-  // wears, and none may sit in the hostile red family the capital hull uses.
+  // wears. VS65-185: nor with the capital hull it flies over (level 1: $3x).
   assert.ok(ramp.every(([, ...colours]) =>
     colours.every((c) => !ALLIED_STEEL.includes(c))),
     "no Bomber colour lands on the allied steel");
-  assert.ok(ramp.every(([, ...colours]) =>
-    colours.every((c) => (c & 0xf0) !== 0x80 && (c & 0xf0) !== 0x40)),
-    "the Bomber hull leaves both the allied steel hue and the hostile red hue");
+  assert.ok(ramp.every(([hp, ...colours]) =>
+    colours.every((c) => (c & 0xf0) !== 0x80 && (hp === 1 || (c & 0xf0) !== 0x30))),
+    "the Bomber hull leaves both the allied steel hue and its region's hue");
   // A hit (HP 4 -> 3) flashes the member for 6 ticks, over the charge colour,
   // Healthy HP3..5 share a base; holes distinguish the low-HP thresholds.
   const hit = attackRun(1, (image, frame) => { if (frame === 5) image[L("ENEMY_HP")] = 3; }).frames;
@@ -585,15 +591,24 @@ test("placement contract: H9 spawn is in the Director window and the Bomber tick
 // and fails the moment they share a hue again — a hostile Heavy may not wear
 // the colour of the player's own side. It also holds the build's per-level
 // steel steps and the --allied-steel review override to the same rule.
-test("the Bomber hull hue is green and never collides with the allied steel", () => {
-  const hue = /#define\s+BOMBER_HULL_HUE\s+0x([0-9a-fA-F]{2})u/.exec(lifecycleSource);
-  assert.ok(hue, "src/c/lifecycle.c must state the Bomber hull hue");
-  assert.equal(Number.parseInt(hue[1], 16), 0xc0, "the Bomber hull hue is C (green)");
-  // The full-HP entry is derived from the hue, not written twice, so the
-  // --bomber-hull review variant cannot drift from the shipped default.
+// VS65-185 (owner smoke 2026-12-04: "the green Bomber colour fits nothing"):
+// the hue is the region's (campaign.json regions[].bomber), a hostile hue apart
+// from the region's own; src/c/lifecycle.c reads the level's ramp.
+test("every region's Bomber is a hostile hue apart from its region's and never collides with the allied steel", () => {
+  assert.match(lifecycleSource, /#define BOMBER_RAMP_ENTRY\(hp\)\s+U8_AT\(LEVEL_BOMBER_RAMP_ADDRESS \+ \(hp\)\)/,
+    "the default build reads the level's ramp");
+  // The review variant's ramp is still derived from its hue, not written twice.
   assert.match(lifecycleSource,
     /#define\s+HULL_COLOUR_BOMBER\s+\(BOMBER_HULL_HUE \| 0x08u\)/,
-    "HULL_COLOUR_BOMBER is derived from BOMBER_HULL_HUE");
+    "HULL_COLOUR_BOMBER is derived from BOMBER_HULL_HUE in the review variant");
+  const bombers = campaign.regions.map((r) => Number.parseInt(r.bomber.slice(1), 16));
+  const hues = campaign.regions.map((r) => Number.parseInt(r.hue.slice(1), 16));
+  assert.deepEqual(bombers, [0x58, 0x46, 0x66, 0x48], "Breaker purple, Citadel dark magenta, Spine dark violet, Bastion magenta");
+  bombers.forEach((bomber, region) => {
+    assert.ok([3, 4, 5, 6].includes(bomber >> 4), `region ${region + 1}: a hostile hue, not the critical's or the capsule's`);
+    assert.notEqual(bomber >> 4, hues[region] >> 4, `region ${region + 1}: the Bomber wears its region's hue`);
+  });
+  const hue = [, BOMBER_HUE.toString(16)];
 
   const mainSource = fs.readFileSync(path.join(root, "src/main.s"), "utf8");
   const steel = /^GAMEPLAY_COLPF1 = \$([0-9A-Fa-f]{2})$/m.exec(mainSource);

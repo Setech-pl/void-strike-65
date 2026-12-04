@@ -44,7 +44,7 @@ const ART = Object.freeze({
   "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "23466d6eceeb3ae9af7b214db61f927f42c43d9a1a62f44e25818a944c050528", // VS65-83: three redrawn player death phases and a narrower white core.
+  "fighter-weapons.inc": "9c21673bdd077ce8e624718814b93bb3000c0a24eb6fe449442b74f09d3f18fd", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a highlight tip, no steel %10 (was 23466d6e).
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "302722f628ac7c816d5263580fb7f4847e6e10313bf19d4c88c9b0c3e7cb4ae3", // VS65-121 (owner request, critic round 6): 4x2 menu emblem, four-line rules, thicker hint slash
   "loader-screen.inc": "33d4b84377685b500bf3637fadcc592e20a7f867b21bf51c4bebaeab3f67e2ba", // VS65-122: menu-face logo, plated bow, shaded hull, star, footer glyphs and $DC.
@@ -55,7 +55,7 @@ const ART = Object.freeze({
   "hull-style-R3.bin": "6ecd32d2e5812b8efd0235d3133dc261687a2c0b02535941f9359a808531408a",
   "hull-style-R4.bin": "19d564fffe4e85f94b6f1453a1f72060b275440db425174d366d5a4579d103b1",
   "level-hull-block.bin": "1980bf5f2476dc4994dfa03bd62da7fbd1b339ca2aa99d12d2ed68a1a804f3aa", // VS65-132 (owner palette table 2026-11-26): level 1's allied steel $88 -> $86, byte 2 only (was e9e39ec1).
-  "level-payload.bin": "0fe2396c535c69f4e8a6e075060215fc0def6a5c5e7ffe9e3ddf3d3b12205078", // VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
+  "level-payload.bin": "e97cf1960818bfef9ab1be2318ad611af3091a08b299aa619c49cabe5bb038f5", // VS65-185 (owner 2026-12-04, the friend/foe rule and the Bomber colours): level 1's look bytes 0-15 (the flight-lead's S pixels draw the hostile register) and look-block bytes 215-220 (the Breaker Bomber ramp $50 $28 $56 $58 $58 $58) only (was 0fe2396c). VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
   "level-summary-art-1.bin": "238d7b9ae9cb97209c785e9583063a6b1706dd269a282eadc4b638fd937be859", // VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
   "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
@@ -93,9 +93,11 @@ test("the Light glyphs: the Wingman's and the Interceptor's two cells, byte for 
   const from = label("main", "light_glyph") - base;
   assert.equal(label("main", "light_glyph_end") - label("main", "light_glyph"), 32);
   assert.equal(label("main", "light_interceptor_glyph") - label("main", "light_glyph"), 16);
+  // VS65-185 (owner smoke 2026-12-04: the friend/foe rule): the Interceptor's
+  // arms are the hostile hue, its rotor tips and hub the highlight; no steel.
   assert.equal(image.subarray(from, from + 32).toString("hex"),
     "f0fc3f0f0f0303000f3ffcf0f0c0c000" + // Wingman, cells 120 / 121
-    "f0e0280928e0f0000f0b2860280b0f00", // Interceptor
+    "70f03c0d3cf070000d0f3c703c0f0d00", // Interceptor (was f0e0280928e0f0000f0b2860280b0f00)
     `the Light glyphs changed: ${REPIN}`);
 });
 

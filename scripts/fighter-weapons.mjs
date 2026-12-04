@@ -75,14 +75,27 @@ function hostileWeaponStepPeriods(visuals) {
   return periods;
 }
 
+// VS65-185 (owner smoke 2026-12-04, the friend/foe rule; critic round 3 M2:
+// L1's white bolts read like the player's mint shots, 1.12:1): hostile fire
+// wears the hostile hue. A hostile shot is always published with bit 7 (the
+// hostile attribute), so its %11 pixels show COLPF3, the region's hue, and its
+// %01 pixels COLPF0, the level's highlight (the leading tip). %10 would show
+// COLPF1, the allied steel, so a steel pixel compiles to %11 - a level look
+// authored before VS65-185 keeps its shape and loses the ally's blue.
+export function steelToHostile(value) {
+  let out = value;
+  for (const shift of [0, 2, 4, 6]) {
+    if (((value >> shift) & 3) === 2) out |= 3 << shift;
+  }
+  return out;
+}
+
 export function hostileWeaponGlyphRows(rows, name) {
   invariant(Array.isArray(rows) && rows.length === 8, `${name} must contain 8 rows`);
-  const values = rows.map((mask, row) => binaryMask(mask, `${name}[${row}]`));
+  const values = rows.map((mask, row) => steelToHostile(binaryMask(mask, `${name}[${row}]`)));
   values.forEach((value, row) => {
     invariant((value & 0x0f) === 0,
       `${name}[${row}] must stay in the high nibble (two colour clocks)`);
-    invariant((value & 0xc0) !== 0xc0 && (value & 0x30) !== 0x30,
-      `${name}[${row}] must not use pixel value %11`);
   });
   invariant(values.some((value) => value !== 0), `${name} must draw at least one pixel`);
   return values;

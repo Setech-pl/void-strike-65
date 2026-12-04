@@ -42,8 +42,14 @@ test("the capsule's colour is a hue no enemy and no allied object wears", () => 
   // fighter space (docs/plans/pickup-colour.md §1.1), so this is that screen.
   const raider = parseInt(/#define HULL_COLOUR_RAIDER\s+0x([0-9a-f]{2})u/
     .exec(lifecycle)[1], 16);
-  const bomberHue = parseInt(/#define BOMBER_HULL_HUE\s+0x([0-9a-f]{2})u/i
-    .exec(lifecycle)[1], 16);
+  // VS65-185 (owner 2026-12-04, the friend/foe rule): the Bomber's ramp and the
+  // enemy accents (COLPF3, the Raiders' hull) are the region's
+  // (campaign.json regions[].bomber / .hue), patched per level.
+  const campaign = JSON.parse(fs.readFileSync(path.join(root, "assets", "levels", "campaign.json"), "utf8"));
+  const regionColours = campaign.regions.flatMap((r) => [
+    [`${r.key} Bomber hull COLPM1/2`, parseInt(r.bomber.slice(1), 16)],
+    [`${r.key} enemy accents COLPF3 and Raider hull`, parseInt(r.hue.slice(1), 16)],
+  ]);
   const pulse = parseInt(/^ENEMY_PULSE_COLOR = \$([0-9A-F]{2})$/m.exec(roster)[1], 16);
   const alliedSteel = constant("GAMEPLAY_COLPF1");
   // GAMEPLAY_COLPF3 is INTERCEPTOR_PROJECTILE_COLOR: the enemy accents the
@@ -54,10 +60,11 @@ test("the capsule's colour is a hue no enemy and no allied object wears", () => 
 
   const forbidden = new Map([
     ["Heavy Raider hull COLPM1/2", raider],
-    ["Heavy Bomber hull COLPM1/2", bomberHue],
+
     ["hostile pulse / Interceptor projectile", pulse],
     ["enemy accents COLPF3 (Wingman wing, Interceptor pods)", enemyAccent],
     ["allied steel COLPF1", alliedSteel],
+    ...regionColours,
   ]);
   for (const [who, colour] of forbidden) {
     assert.notEqual(hue(boostColour), hue(colour),

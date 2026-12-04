@@ -313,12 +313,15 @@ test("PlayerFighter glyphs and the assembled Interceptor glyph builder match aut
     new Uint8Array(bankBytes).fill(0xa5));
   assert.deepEqual([...memory.subarray(bank, bank + bankBytes)], [...interceptorBytes],
     "assembled builder matches the authored model");
+  // VS65-185 (the owner's friend/foe rule; critic round 3 M2): the hostile hue
+  // (%11, COLPF3 under the hostile attribute) is the body and the highlight
+  // (%01, COLPF0) the leading tip; no steel (%10, the allied COLPF1).
   assert.deepEqual(weapons.hostileWeaponVisuals.map((rows) => [...rows]), [
-    [0xa0, 0x50, 0x50, 0x00, 0xa0, 0x50, 0x50, 0x00], // VS65-50: each pulse a steel row over two white rows
-    [0x20, 0x20, 0x20, 0x10, 0x10, 0x10, 0x10, 0x00],
-    [0x20, 0x80, 0xa0, 0x50, 0x50, 0x50, 0x50, 0x00],
-    [0x80, 0x20, 0xa0, 0x50, 0x50, 0x50, 0x50, 0x00],
-  ], "PULSE white/steel tracer, LASER thin white/steel bolt, BOMBER torpedo and its exhaust phase");
+    [0xf0, 0xf0, 0x50, 0x00, 0xf0, 0xf0, 0x50, 0x00], // each pulse two hostile rows led by a highlight row
+    [0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x10, 0x00],
+    [0x30, 0xc0, 0xf0, 0xf0, 0xf0, 0x50, 0x50, 0x00],
+    [0xc0, 0x30, 0xf0, 0xf0, 0xf0, 0x50, 0x50, 0x00],
+  ], "PULSE tracer, LASER thin bolt, BOMBER torpedo and its exhaust phase: hostile body, highlight tip");
   // 4.5d: visual 4 is the BOMBER animation phase, not a weapon_class.
   assert.equal(weapons.hostileWeaponAnimated, true);
   assert.deepEqual(weapons.hostileWeaponStepPeriodFrames, [1, 1, 2, 2]);
@@ -329,7 +332,7 @@ test("PlayerFighter glyphs and the assembled Interceptor glyph builder match aut
       const left = [...weapons.hostileWeaponVisuals[cls]];
       assert.deepEqual(rows, glyph < 10 ? left : left.map((value) => value >> 4));
       assert.equal(rows.some((value) => [0, 2, 4, 6].some((shift) =>
-        ((value >> shift) & 3) === 3)), false, "no %11 pixels: never red or yellow");
+        ((value >> shift) & 3) === 2)), false, "no %10 pixels: never the allied steel (VS65-185)");
     } else {
       assert.deepEqual(rows, Array(8).fill(0xa5), `glyph ${90 + glyph} untouched`);
     }
@@ -405,9 +408,9 @@ test("hostile screen code follows weapon_class, not the emitter, and keeps the g
   assert.deepEqual({ effectiveGlyph, glyphAddress: CHARSET_BASE_ADDRESS + effectiveGlyph * 8 },
     { effectiveGlyph: 101, glyphAddress: 0x4728 });
   assert.deepEqual([...generated.subarray(11 * 8, 12 * 8)],
-    [0x02, 0x02, 0x02, 0x01, 0x01, 0x01, 0x01, 0x00]);
+    [0x03, 0x03, 0x03, 0x03, 0x03, 0x01, 0x01, 0x00]);
   assert.equal(screenByte >>> 7, 1,
-    "bit 7 keeps the hostile attribute; the %11-free glyphs stay white/steel under it");
+    "bit 7 keeps the hostile attribute: the glyphs' %11 body shows COLPF3, the region's hue (VS65-185)");
   // Projectile colour is a glyph property: the global COLPF3 is not changed.
   assert.equal(weapons.interceptor.colourRegister, "COLPF3");
   assert.equal(weapons.interceptor.colourValue, 0x46);

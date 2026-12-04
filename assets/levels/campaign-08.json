@@ -13,7 +13,7 @@
   "level": 8,
   "seed": 181,
   "stars": "steel",
-  "look": {"highlight": 158, "steel": 136},
+  "look": {"highlight": 46, "steel": 136},
   "nebula": 0,
   "boss": 1,
   "pickupPolicy": 3,
@@ -39,7 +39,7 @@
   },
   "payload": {
     "heavyLook": {
-      "colour": "$9A",
+      "colour": "$4A",
       "rows": [
         "00111100",
         "01111110",

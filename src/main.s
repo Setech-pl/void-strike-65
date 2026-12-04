@@ -8736,6 +8736,10 @@ init_broadside:
 @copy_shell_glyphs:
     lda CAPITAL_SHELL_GLYPH_SOURCE,x
     sta CHARSET+CAPITAL_SHELL_LEFT_GLYPH*8,x
+    ; VS65-185: the head is the body's low bits two pixels on - %11 and %01
+    ; pixels become %01 - so a hostile-hue body still gets its white head.
+    and #$55
+    asl
     asl
     sta CHARSET+CAPITAL_SHELL_RIGHT_GLYPH*8,x
     dex
@@ -8750,6 +8754,7 @@ init_broadside:
     sta MUZZLE_VISIBLE_ROW,x
     sta MUZZLE_SCREEN_LO,x
     sta MUZZLE_SCREEN_HI,x
+    sta BROAD_TURRET_FIRED,x    ; VS65-185: was its own loop (-5 B, the shell head's +3)
     dex
     bpl @clear_muzzles
     ldx #(BROAD_STATE_END-BROAD_STATE_BASE)-1
@@ -8757,11 +8762,6 @@ init_broadside:
     sta BROAD_STATE_BASE,x
     dex
     bpl @clear_state
-    ldx #(CAPITAL_HULL_TURRET_COUNT-1)
-@clear_turrets:
-    sta BROAD_TURRET_FIRED,x
-    dex
-    bpl @clear_turrets
     ldx #(BROADSIDE_SLOT_COUNT-1)
 @clear_flash:
     sta BROAD_FLASH_TIMER,x
@@ -8808,7 +8808,7 @@ publish_broadside_missile_sizes:
     sta BROAD_MISSILE_SIZES
     sta SIZEM
     rts
-    .res 2,$00                 ; preserve the following resident addresses
+    .res 4,$00                 ; preserve the following resident addresses (VS65-185: +2)
 
 .segment "BROADSIDE"
 update_player_death:
@@ -13857,7 +13857,9 @@ boot_chunk_manifest_end:
 ; Light art: Wingman then Interceptor, 16 bytes each (left cell, right cell),
 ; contiguous at the ENTITY_CODE tail so the kernel's install reads both through
 ; one indexed operand without a page crossing. Codes stay 120|$80 / 121|$80, so
-; bit pattern %11 is COLPF3 (hostile red); %01 COLPF0 white, %10 COLPF1 steel.
+; bit pattern %11 is COLPF3 (the region's hostile hue); %01 COLPF0 (the level's
+; highlight). %10 would be COLPF1, the allied steel: no enemy wears it
+; (VS65-185, the owner's friend/foe rule of 2026-12-04).
 ; They stay in THIS link (step 1b): they are art, not kernel, and ENTITY_CODE
 ; is where the art tables of every other class live.
 .segment "ENTITY_CODE"
@@ -13866,19 +13868,25 @@ boot_chunk_manifest_end:
 light_glyph:
     .byte $F0,$FC,$3F,$0F,$0F,$03,$03,$00
     .byte $0F,$3F,$FC,$F0,$F0,$C0,$C0,$00
-; Interceptor: X/quad silhouette, steel arms, red corner rotor pods, white
-; hub (. black, S steel, R red, W white; left cell | right cell):
+; Interceptor: X/quad silhouette in the hostile hue, highlight rotor tips and
+; hub (. black, R hostile COLPF3, W highlight COLPF0; left cell | right cell):
+;   W R . . | . . R W
 ;   R R . . | . . R R
-;   R S . . | . . S R
-;   . S S . | . S S .
-;   . . S W | W S . .
-;   . S S . | . S S .
-;   R S . . | . . S R
+;   . R R . | . R R .
+;   . . R W | W R . .
+;   . R R . | . R R .
 ;   R R . . | . . R R
+;   W R . . | . . R W
 ;   . . . . | . . . .
+; VS65-185 (owner smoke 2026-12-04: "the enemy was meant to be purple and the
+; friendly blue; now they are two shades of blue"): the arms were steel COLPF1,
+; the allied capital's blue; they are the hostile hue now, so the whole X reads
+; as the enemy and a survived hit's flash (bit 7 cleared: %11 shows COLPF2)
+; lights the whole ship, not four pods. The Wingman stays solid hostile; the
+; Interceptor is told apart by its X and its six highlight pixels.
 light_interceptor_glyph:
-    .byte $F0,$E0,$28,$09,$28,$E0,$F0,$00
-    .byte $0F,$0B,$28,$60,$28,$0B,$0F,$00
+    .byte $70,$F0,$3C,$0D,$3C,$F0,$70,$00
+    .byte $0D,$0F,$3C,$70,$3C,$0F,$0D,$00
 light_glyph_end:
 LIGHT_GLYPH_BYTES_MAIN = 16
 .assert light_interceptor_glyph - light_glyph = LIGHT_GLYPH_BYTES_MAIN, error, "Light art tables must be contiguous"

@@ -254,11 +254,15 @@ export function compileHeavyLook(look) {
   const colour = typeof look.colour === "string" && /^\$[0-9a-f]{2}$/i.test(look.colour)
     ? Number.parseInt(look.colour.slice(1), 16) : look.colour;
   // Critic round 0 row 9 (owner decision 2026-11-22): the colour is the
-  // region's hue - R1 $3x, R2 $6x, R3 $9x, R4 $Ex, an even luminance $x4-$xC
-  // (adjustable within the hue) - or the old hostile red $44/$46/$48.
-  invariant(Number.isInteger(colour) && ([0x44,0x46,0x48].includes(colour) ||
-    ([0x3,0x6,0x9,0xe].includes(colour >> 4) && (colour & 1) === 0 && (colour & 15) >= 4 && (colour & 15) <= 12)),
-    "heavy look colour must be a region hue $3x/$6x/$9x/$Ex (even, $x4-$xC) or hostile red $44/$46/$48");
+  // region's hue, an even luminance $x4-$xC (adjustable within the hue).
+  // VS65-185 (owner 2026-12-04, the friend/foe rule): any hostile-family hue,
+  // Atari hues 2-6 (orange-red to violet) - R1 rose $3A, R2 violet $6A, R3
+  // magenta $4A, R4 rust $2A (campaign.json regions[].hue). The R3 teal $9x
+  // sat between the allied steel and the player's mint, and the R4 olive $Ex
+  // in no enemy family; hue 1 is the pickup capsule's gold.
+  invariant(Number.isInteger(colour) && [2, 3, 4, 5, 6].includes(colour >> 4) &&
+    (colour & 1) === 0 && (colour & 15) >= 4 && (colour & 15) <= 12,
+    "heavy look colour must be a hostile hue $2x-$6x (even, $x4-$xC): never the ally's colours or the capsule's gold");
   return Buffer.from([...rows, 0, 0, colour]);
 }
 

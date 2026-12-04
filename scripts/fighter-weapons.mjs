@@ -90,9 +90,24 @@ export function steelToHostile(value) {
   return out;
 }
 
+// The highlight (%01, COLPF0) is only the leading tip: within each run of
+// drawn rows (a pulse; shots fall down the screen) the last row keeps its %01
+// pixels and every earlier row draws them in the hostile hue. A level look
+// authored white-first (VS65-50's rule) keeps its shape and becomes a
+// hostile-hue bolt with a bright head.
+export function leadingTipOnly(values) {
+  return values.map((value, row) => {
+    const leading = value !== 0 && (row === values.length - 1 || values[row + 1] === 0);
+    if (leading) return value;
+    let out = value;
+    for (const shift of [0, 2, 4, 6]) if (((value >> shift) & 3) === 1) out |= 3 << shift;
+    return out;
+  });
+}
+
 export function hostileWeaponGlyphRows(rows, name) {
   invariant(Array.isArray(rows) && rows.length === 8, `${name} must contain 8 rows`);
-  const values = rows.map((mask, row) => steelToHostile(binaryMask(mask, `${name}[${row}]`)));
+  const values = leadingTipOnly(rows.map((mask, row) => steelToHostile(binaryMask(mask, `${name}[${row}]`))));
   values.forEach((value, row) => {
     invariant((value & 0x0f) === 0,
       `${name}[${row}] must stay in the high nibble (two colour clocks)`);

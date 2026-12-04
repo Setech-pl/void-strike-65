@@ -318,9 +318,9 @@ test("PlayerFighter glyphs and the assembled Interceptor glyph builder match aut
   // (%01, COLPF0) the leading tip; no steel (%10, the allied COLPF1).
   assert.deepEqual(weapons.hostileWeaponVisuals.map((rows) => [...rows]), [
     [0xf0, 0xf0, 0x50, 0x00, 0xf0, 0xf0, 0x50, 0x00], // each pulse two hostile rows led by a highlight row
-    [0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x10, 0x00],
-    [0x30, 0xc0, 0xf0, 0xf0, 0xf0, 0x50, 0x50, 0x00],
-    [0xc0, 0x30, 0xf0, 0xf0, 0xf0, 0x50, 0x50, 0x00],
+    [0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x00],
+    [0x30, 0xc0, 0xf0, 0xf0, 0xf0, 0xf0, 0x50, 0x00],
+    [0xc0, 0x30, 0xf0, 0xf0, 0xf0, 0xf0, 0x50, 0x00],
   ], "PULSE tracer, LASER thin bolt, BOMBER torpedo and its exhaust phase: hostile body, highlight tip");
   // 4.5d: visual 4 is the BOMBER animation phase, not a weapon_class.
   assert.equal(weapons.hostileWeaponAnimated, true);
@@ -408,7 +408,7 @@ test("hostile screen code follows weapon_class, not the emitter, and keeps the g
   assert.deepEqual({ effectiveGlyph, glyphAddress: CHARSET_BASE_ADDRESS + effectiveGlyph * 8 },
     { effectiveGlyph: 101, glyphAddress: 0x4728 });
   assert.deepEqual([...generated.subarray(11 * 8, 12 * 8)],
-    [0x03, 0x03, 0x03, 0x03, 0x03, 0x01, 0x01, 0x00]);
+    [0x03, 0x03, 0x03, 0x03, 0x03, 0x03, 0x01, 0x00]);
   assert.equal(screenByte >>> 7, 1,
     "bit 7 keeps the hostile attribute: the glyphs' %11 body shows COLPF3, the region's hue (VS65-185)");
   // Projectile colour is a glyph property: the global COLPF3 is not changed.

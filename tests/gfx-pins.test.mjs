@@ -44,7 +44,7 @@ const ART = Object.freeze({
   "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "9c21673bdd077ce8e624718814b93bb3000c0a24eb6fe449442b74f09d3f18fd", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a highlight tip, no steel %10 (was 23466d6e).
+  "fighter-weapons.inc": "1b0ad6742bcb72e03796f199c7955676d0784bcaed2c7601a9b4a4a110d8831d", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a one-row highlight tip, no steel %10 (was 23466d6e).
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "302722f628ac7c816d5263580fb7f4847e6e10313bf19d4c88c9b0c3e7cb4ae3", // VS65-121 (owner request, critic round 6): 4x2 menu emblem, four-line rules, thicker hint slash
   "loader-screen.inc": "33d4b84377685b500bf3637fadcc592e20a7f867b21bf51c4bebaeab3f67e2ba", // VS65-122: menu-face logo, plated bow, shaded hull, star, footer glyphs and $DC.

@@ -62,7 +62,7 @@ const INTERCEPTOR_ART = [0x70, 0xf0, 0x3c, 0x0d, 0x3c, 0xf0, 0x70, 0x00,
 // fighter-weapons.json, the shipped defaults (classes 1-3, then the BOMBER phase).
 // VS65-185: hostile-hue bodies, highlight tips (VS65-50: steel tail, white rows).
 const DEFAULT_PULSE = [0xf0, 0xf0, 0x50, 0x00, 0xf0, 0xf0, 0x50, 0x00];
-const DEFAULT_LASER = [0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x10, 0x00];
+const DEFAULT_LASER = [0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x00];
 
 // Eight characters per row, left cell then right cell: . black, W white
 // (COLPF0), S steel (COLPF1), R hostile red (COLPF3 under the hostile bit).
@@ -80,10 +80,10 @@ function lookBytes(rows) {
 }
 const PULSE_LOOK = ["00000000", "10000000", "01000000", "00000000",
   "00100000", "00010000", "00000000", "00000000"];
-// VS65-185: a hostile shot's steel pixel (%10) compiles to the hostile %11.
-const steelToHostile = (value) => [0, 2, 4, 6].reduce((out, shift) =>
-  ((value >> shift) & 3) === 2 ? out | (3 << shift) : out, value);
-const maskBytes = (rows) => rows.map((row) => steelToHostile(Number.parseInt(row, 2)));
+// VS65-185: a hostile shot's steel pixel (%10) compiles to the hostile %11,
+// and its highlight (%01) stays only on the leading row of each run of rows.
+import { leadingTipOnly, steelToHostile } from "../scripts/fighter-weapons.mjs";
+const maskBytes = (rows) => leadingTipOnly(rows.map((row) => steelToHostile(Number.parseInt(row, 2))));
 
 function swarmLevel({ appearance = "beta", skies = ["white", "steel", "yellow"] } = {}) {
   return {

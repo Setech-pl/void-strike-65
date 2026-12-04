@@ -71,8 +71,10 @@ test("F1, the default: the warning line flickers white and gold $1C (VS65-145; w
   const frames = sequence();
   const warning = published(frames, WARN);
   assert.ok(warning.length >= 30, `${warning.length} warning frames`);
-  assert.ok(warning.every(({ colour }) => colour === 0x0e || colour === 0x1c),
-    `only white and gold $1C: ${warning.map(({ colour }) => colour).join(" ")}`);
+  // VS65-185 (critic round 3 M1/m2, owner: the warning below the beam): dark
+  // amber $16 and amber $1A (was white $0E and gold $1C).
+  assert.ok(warning.every(({ colour }) => colour === 0x16 || colour === 0x1a),
+    `only dark amber $16 and amber $1A: ${warning.map(({ colour }) => colour).join(" ")}`);
   assert.ok(warning.every(({ colour }) => colour !== 0x46), "VS65-145: a warning frame never wears the beam's $46");
   for (let i = 2; i < warning.length; i += 1) {
     if (i % 2 === 0) assert.notEqual(warning[i].colour, warning[i - 2].colour, `the colour holds at ${i}`);
@@ -87,5 +89,6 @@ test("F1, the default: the warning line flickers white and gold $1C (VS65-145; w
   const beam = published(frames, BEAM);
   assert.ok(beam.length >= 4);
   // VS65-181 (critic G2): the live beam $4A (was $46), bright over the damage flash.
-  for (const { colour, size } of beam) assert.deepEqual([colour, size], [0x4a, 3], "the beam: $4A, four clocks");
+  // VS65-185: $4C, the brightest state of the laser (8.7:1 on black, warning 6.2:1).
+  for (const { colour, size } of beam) assert.deepEqual([colour, size], [0x4c, 3], "the beam: $4C, four clocks");
 });

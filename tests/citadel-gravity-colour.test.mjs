@@ -5,7 +5,12 @@ import {bossLevel, call, label, nmi, runBossEntry} from "./boss-harness.mjs";
 const boss = name => label("boss", name);
 const main = name => label("main", name);
 
-test("Citadel gravity draws a white ANTIC core and violet edges with unblended ship occlusion", () => {
+// VS65-185 (critic round 3 M1: the idle column was the brightest object on the
+// field, so the warning and the beam read darker): the guide is a two-clock
+// violet COLPF3 dash on glyph rows 0 and 4 ($3C), the other rows black. It was a
+// white COLPF0 core with violet edges ($D7) on all eight rows.
+const GUIDE = [0x3c, 0, 0, 0, 0x3c, 0, 0, 0];
+test("Citadel gravity draws a dotted violet guide with unblended ship occlusion", () => {
   const entry = runBossEntry({prepare(memory) { memory[0xa603] = bossLevel(4); }});
   assert.equal(entry.end, "main_loop");
   const memory = entry.memory;
@@ -42,7 +47,7 @@ test("Citadel gravity draws a white ANTIC core and violet edges with unblended s
     memory[0xd012] = shipColour;
     memory[boss("boss_m0_hpos")] = 124;
     call(memory, boss("boss_m0_publish"), {hooks});
-    assert.deepEqual([...memory.slice(glyph, glyph + 8)], Array(8).fill(0xd7));
+    assert.deepEqual([...memory.slice(glyph, glyph + 8)], GUIDE);
   }
   assert.deepEqual(registers, [[0xd01b, 1]], "foreground PMG only while the beam is lit");
   registers.length = 0;

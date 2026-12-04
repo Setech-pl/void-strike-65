@@ -1964,8 +1964,19 @@ B2_COLOUR           = $46       ; the missiles' idle colour (as below the band b
 ; about 1.9:1 on L6 and L11 - and read darker than its own white / gold
 ; warning. $4A keeps the hue and the four clocks, and stands 8 luminance steps
 ; above the flash and black alike. Only laser_place's beam store reads it.
-B2_BEAM_COLOUR      = $4A
-LASER_WARN_COLOUR   = $1C       ; VS65-145: the warning's flicker partner (gold), never the beam's
+; VS65-185 (critic round 3 M1/m2, owner: "warning < lethal beam, the beam the
+; brightest"): $4C. The beam was still darker than its warning (pink 5.6:1 on
+; black against the warning's white 13.7:1 and gold 9.1:1), so danger dimmed
+; as it escalated. Now the beam is the brightest state of every laser - 8.7:1
+; on black, 6.4:1 over the damage flash (was 4.2:1) - and the warning flickers
+; in two ambers below it.
+B2_BEAM_COLOUR      = $4C
+; VS65-185: the warning's flicker pair is amber $1A (6.2:1 on black) and dark
+; amber $16 (2.7:1), both below the beam. It was white $0E / gold $1C (VS65-145:
+; never the beam's hue) - the white phase was the brightest pixel on screen and
+; the gold the pickup capsule's (critic round 3 m5).
+LASER_WARN_COLOUR   = $1A       ; VS65-145: the warning's flicker partner, never the beam's
+LASER_WARN_DIM_COLOUR = $16     ; VS65-185: the other flicker phase (was white $0E)
 B2_COLUMN_BITS      = $28       ; M1's and M2's left bits: quad width, four clocks
 B2_CORE_LINE        = 3         ; the beam leaves the lens core: its cell's line 3
 LASER_PLAYER_LIVES  = PLAYER_LIFECYCLE + 1
@@ -2910,7 +2921,7 @@ laser_warn_colour:
     lda boss_laser_timer,x
     and #$02
     beq @gold
-    lda #$0E
+    lda #LASER_WARN_DIM_COLOUR          ; VS65-185: dark amber (was white $0E)
     .byte $2C                           ; BIT abs: skips the gold (VS65-160: slot E's byte)
 @gold:
     lda #LASER_WARN_COLOUR
@@ -4356,8 +4367,13 @@ field_state_end:
 ;   for the core - the frame's one module draw, bit 7 of the core's cells for
 ;   its 3 frames - unless a hit's flash is waiting or showing;
 ; * the gravity column uses one ANTIC 4 cell per row on the stationary axis.
-;   Its white centre uses COLPF0, its edges COLPF3. The phase-0 DLI changes
-;   only the glyph bitmap, so projectile backing remains valid across blinks.
+;   VS65-185 (critic round 3 M1): it is a dim guide - a two-clock COLPF3
+;   (the Citadel ring's violet) dash on one scanline in four - never brighter
+;   than the axis's warning or its beam. It was a solid white COLPF0 core with
+;   violet COLPF3 edges, the brightest object on the field for the whole
+;   fight, so the warning (a recolour of that bar) and the beam read darker
+;   than the idle guide. The phase-0 DLI changes only the glyph bitmap, so
+;   projectile backing remains valid across blinks.
 ; Both spires fallen: the pull, the pulse and the column stop at once.
 ; ===========================================================================
 .ifdef BOSS_GRAVITY
@@ -4527,14 +4543,17 @@ gravity_render_prepare:
     .res 4,$EA                          ; keep the DLI publisher's placement
 
 ; Phase 0 is above the boss band, before ANTIC fetches any affected row.
-; The previous visibility lives in the glyph itself. $D7 = violet / white /
-; white / violet (one colour clock per pixel in ANTIC 4).
+; The previous visibility lives in the glyph itself. VS65-185: $3C = black /
+; violet / violet / black (one colour clock per pixel in ANTIC 4) on glyph rows
+; 0 and 4, the other six rows stay 0 (gravity_render_prepare clears them): a
+; dotted two-clock guide. Was $D7 (violet / white / white / violet) on all 8.
+GRAVITY_GUIDE       = $3C
 gravity_render:
     lda boss_m0_hpos
     beq :+
-    lda #$D7
+    lda #GRAVITY_GUIDE
 :
-    cmp GRAVITY_GLYPH_ADDR + 7
+    cmp GRAVITY_GLYPH_ADDR
     beq @done
     ; With the column lit, the ship passes in front of it. PRIOR 0
     ; would OR the two colours on every overlapping pixel.
@@ -4545,9 +4564,8 @@ gravity_render:
 :
     sta PRIOR
     pla
-    .repeat 8, row
-        sta GRAVITY_GLYPH_ADDR + row
-    .endrepeat
+    sta GRAVITY_GLYPH_ADDR
+    sta GRAVITY_GLYPH_ADDR + 4
 @done:
     rts
 

@@ -2169,12 +2169,10 @@ export function readExplosionFlashRuntimeState(
   // Plasma FX decision 3 (docs/plans/plasma-fx.md): both flashes last 6 frames.
   requireLength("enemy fighter flash table", enemyStored, 6);
   requireLength("player death flash table", playerStored, 6);
-  // Plasma FX B1.1 item e: two strong frames, a dark-blue fade, then black.
+  // Plasma FX B1.1 item e; VS65-185 (critic round 3 m4): a dark ember fade, then black.
   const colorNames = [
-    "FLASH_YELLOW_BRIGHT",
-    "FLASH_RED_BRIGHT",
-    "FLASH_BLUE_DARK",
-    "FLASH_BLUE_NIGHT",
+    "FLASH_EMBER",
+    "FLASH_EMBER_DIM",
   ];
   const colors = Object.fromEntries(colorNames.map((name) => [name, requireValue(constants, name)]));
   const baseColor = requireValue(constants, "GAMEPLAY_BACKGROUND_COLOR");

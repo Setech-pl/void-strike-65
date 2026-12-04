@@ -688,13 +688,17 @@ PICKUP_BOOST_COLOUR = $1C
 .else
 PICKUP_BOOST_COLOUR = PICKUP_BOOST_COLOUR_OVERRIDE
 .endif
-FLASH_YELLOW_BRIGHT = $1E
-FLASH_RED_BRIGHT = $3C
-FLASH_BLUE_DARK = $82
-FLASH_BLUE_NIGHT = $80
+; VS65-185 (critic round 3 m4, owner: "full-screen flashes blinking too
+; fast"): the death flash is one dark ember that fades - $34 for two frames,
+; $32 for two, then black: one rise and one fall, no bright frame. It was
+; yellow $1E, salmon $3C, navy $82, $80 on four consecutive frames: four
+; full-field luminance changes in 80 ms, the strobe the critic saw on L1, L8
+; and L12, and a navy (the ally's hue) on the player's own death.
+FLASH_EMBER = $34
+FLASH_EMBER_DIM = $32
 ; Plasma FX (decision 3, B1.1 item e, B1.2): the background flash of the
-; player's death lasts 6 frames, stepped: two strong frames, a short dark-blue
-; fade, then black. VS65-51 (critic round 0 row 3, owner decision 2026-11-21):
+; player's death lasts 6 frames, stepped (VS65-185: a dark ember fade, above;
+; was two strong frames and a short dark-blue fade), then black. VS65-51 (critic round 0 row 3, owner decision 2026-11-21):
 ; a Heavy kill (and a boss module, which shares it) no longer flashes the
 ; background - its 6-frame profile is all black, so the ship and enemy fire
 ; stay visible; the local hit flash and the break-up are the kill's feedback.
@@ -8371,8 +8375,8 @@ enemy_fighter_flash_colors:
     .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
     .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR
 player_death_flash_colors:
-    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_BLUE_NIGHT
-    .byte FLASH_BLUE_DARK,FLASH_RED_BRIGHT,FLASH_YELLOW_BRIGHT
+    .byte GAMEPLAY_BACKGROUND_COLOR,GAMEPLAY_BACKGROUND_COLOR,FLASH_EMBER_DIM
+    .byte FLASH_EMBER_DIM,FLASH_EMBER,FLASH_EMBER
 flash_color_tables_end:
     ; Plasma FX: update_transient_effects reads slots 1-4 only (the core never
     ; moves), so each table's slot-0 byte is the byte before it. That pays for

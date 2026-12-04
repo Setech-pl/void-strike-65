@@ -39,20 +39,20 @@ function linkedBytes(label, length) {
 // RE-POINTED 2026-10-05, plasma FX decision 3 and B1.1 item e (docs/plans/
 // plasma-fx.md): both profiles - a Heavy kill (and a boss module), the player's
 // death - last 6 frames, stepped: two strong frames, a dark-blue fade
-// (FLASH_BLUE_DARK $82, FLASH_BLUE_NIGHT $80), then black; VS65-51 (owner 2026-11-21): the kill's 6 frames are all black. Was: a 4-frame
+// (FLASH_BLUE_DARK $82, FLASH_BLUE_NIGHT $80; VS65-185: a dark ember $34/$32), then black; VS65-51 (owner 2026-11-21): the kill's 6 frames are all black. Was: a 4-frame
 // enemy profile and a 6-frame yellow/red death profile. Every assertion below
 // still runs, against the stepped profiles.
 test("named PAL colours and linked tables define the exact two fighter profiles", () => {
+  // VS65-185 (critic round 3 m4: the death flash strobed yellow / salmon /
+  // navy on consecutive frames): one dark ember, $34 then $32, then black.
   assert.deepEqual(runtime.colors, {
-    FLASH_YELLOW_BRIGHT: 0x1e,
-    FLASH_RED_BRIGHT: 0x3c,
-    FLASH_BLUE_DARK: 0x82,
-    FLASH_BLUE_NIGHT: 0x80,
+    FLASH_EMBER: 0x34,
+    FLASH_EMBER_DIM: 0x32,
   });
   assert.equal(runtime.baseColor, 0x00);
   assert.equal(runtime.playerDamageColor, 0x42);
   assert.deepEqual(runtime.enemySequence, [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
-  assert.deepEqual(runtime.playerSequence, [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]);
+  assert.deepEqual(runtime.playerSequence, [0x34, 0x34, 0x32, 0x32, 0x00, 0x00]);
   assert.deepEqual(linkedBytes("enemy_fighter_flash_colors", 6), [...runtime.enemySequence].reverse());
   assert.deepEqual(linkedBytes("player_death_flash_colors", 6), [...runtime.playerSequence].reverse());
   assert.equal([...runtime.enemySequence, ...runtime.playerSequence].includes(0x84), false);
@@ -185,9 +185,10 @@ test("owner previews and frame trace are deterministic source-derived evidence",
   const comparisonB = createExplosionFlashComparisonPreview(source);
   assert.deepEqual(nativeA, nativeB);
   assert.deepEqual(comparisonA, comparisonB);
+  // VS65-185: two named death-flash colours (was four), so two rows fewer.
   assert.deepEqual(inspectPng(nativeA), {
     width: 960,
-    height: 1456,
+    height: 1248,
     colorType: 2,
     bitDepth: 8,
     chunkTypes: ["IHDR", "IDAT", "IEND"],
@@ -204,5 +205,5 @@ test("owner previews and frame trace are deterministic source-derived evidence",
   assert.deepEqual(trace.slice(1, 8).map((line) => line.split(",")[3]),
     ["$00", "$00", "$00", "$00", "$00", "$00", "$00"]);
   assert.deepEqual(trace.slice(8).map((line) => line.split(",")[3]),
-    ["$1E", "$3C", "$82", "$80", "$00", "$00", "$00"]);
+    ["$34", "$34", "$32", "$32", "$00", "$00", "$00"]);
 });

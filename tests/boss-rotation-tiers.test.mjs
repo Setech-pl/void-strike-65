@@ -340,13 +340,12 @@ test("campaign sector sequences keep the opening tutorial, late rearguards and l
     const image = readBuild(`level-${level.id}.bin`);
     assert.deepEqual(compiled.core, image.subarray(0x400, 0x500), `level ${level.id}: the built image is this sequence`);
   }
-  // Level 2 keeps its opening asteroid tutorial. L9 (VS65-178), L10 and L11
-  // fly an additional elite rearguard between the post-capital swarm and
-  // asteroid run.
+  // Level 2 keeps its opening asteroid tutorial. L7, L9, L10 and L11 fly an
+  // elite rearguard between the post-capital swarm and asteroid run.
   assert.deepEqual(letters, [
     "SSCSB", "ASSCSB", "SSCSB",
     "SSSCSAB", "SSSCSAB", "SSSCSAB",
-    "SSSCSAB", "SSSCSAB", "SSSCSSAB",
+    "SSSCSSAB", "SSSCSAB", "SSSCSSAB",
     "SSSCSSAB", "SSSCSSAB", "SSSCSAB",
   ]);
   assert.deepEqual(rows.slice(0, 6), Array(6).fill(480));

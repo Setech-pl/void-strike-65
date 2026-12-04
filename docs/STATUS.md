@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-04 (VS65-184 aggressive-bot frame overruns: the capital island contact looks the hull row up once per character row; the aggressive routes join the P1 frame gate; on VS65-181)
+Last update: 2026-12-04 (VS65-185 friend/foe colours: no enemy wears the ally's blue, hostile region hues, Bomber colours per region, boss laser brightness order; the Lockbolt off L1; on VS65-184)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,38 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Friend/foe colours, Lockbolt off L1 (VS65-185) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-185-readability-colours` on VS65-184 (`cb01c51`). Inputs:
+the owner's smoke of 2026-12-04 09:38 (the friend/foe rule, the Bomber's
+green), the owner's decisions of 06:55 (no Lockbolt on L1) and the round 3
+graphics critic (VS65-182). [Decision](decisions/2026-12-04-friend-foe-colours.md),
+[plan and measures](plans/friend-foe-colours.md).
+- **Why L1's enemies were blue**: VS65-178's Lockbolt Split recipe drew its
+  body in `COLPF1`, the allied steel `$86`, the colour the allied capital and,
+  since VS65-178, the stars wear; the stock X-fighter's arms, the level looks'
+  `S` pixels and every hostile shot's tail were the same register.
+- **Rule**: no enemy sprite draws `COLPF1` (the compiler draws an enemy look's
+  `S` and a hostile shot's `%10` in `COLPF3`); hostile shots are a region-hue
+  body with a one-row highlight tip; region hues rose `$3A`, violet `$6A`,
+  magenta `$4A` (was teal), rust `$2A` (was olive) from campaign.json; L5/L8/L11
+  highlights out of the ally's hues. Largest enemy blue share 50-100 % -> 1 %
+  (two enemy-capital seam pixels). `tests/friend-foe-colours.test.mjs`.
+- **Bomber**: per-region ramp in level look bytes 2-7 - purple `$58`, dark
+  magenta `$46`, dark violet `$66`, magenta `$48`; HP 2 darker, critical `$28`.
+  Window look segment size unchanged.
+- **Lockbolt**: off L1 (L1 run empty, L1 curve 52.5 / 61.2 / 70.7 s);
+  region-hue body, bright X when armed; its hit flash shows again.
+- **Boss lasers**: warning `$16`/`$1A`, beam `$4C` (brightest); the Citadel's
+  gravity guide a dim dotted violet line (was white, brighter than the beam).
+  Death flash: one dark ember fade (was a 4-colour strobe).
+- **Gameplay**: 33 of 36 natural routes and 33 of 36 curve cells identical
+  frame for frame; only L1 moves (no Lockbolt). Worst frame 32,253 (natural),
+  0 misses. `boss-order-scale` still fails its inherited L9/L11/L12 bands (L1
+  holds); P5 fails on L1 ROOKIE only (beam hits 1 -> 2, the pre-Lockbolt value).
+**NEXT TASK:** owner smoke (L1 colours, the Bombers, the Citadel guide, the
+allied shells now mint), then the boss re-tune of L9/L11/L12.
 
 ### Aggressive-bot frame overruns (VS65-184) — OWNER-SMOKE CANDIDATE
 

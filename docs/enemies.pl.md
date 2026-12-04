@@ -30,20 +30,24 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Bomber](#bomber) | Ciężki | 4 | 50 | pociski | pierwszy sektor, po przelocie korytarzem |
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
-| [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój po przelocie korytarzem (poziomy 1–3) |
+| [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2–3 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
 ROOKIE / PILOT / ACE. Ani jedno, ani drugie nie szkodzi, gdy działa tarcza
 (Shield) albo jeszcze migasz po odrodzeniu.
 
-**Kolory regionów.** Każdy przeciwnik oprócz Bombera nosi kolor swojego
-regionu: różowoczerwony na poziomach 1–3 (region Breakera), fioletowy na 4–6
-(Cytadela), morski na 7–9 (Kręgosłup) i oliwkowy na 10–12 (Bastion). Dotyczy
-to Raiderów, kolorowych części lekkich myśliwców i wrogiego kadłuba okrętu
-liniowego; kształty oraz białe i stalowe detale są takie, jak opisano niżej.
-Obrazy na tej stronie pochodzą sprzed kolorów regionów, w dawnej ciemnej
-czerwieni.
+**Kolory swoich i wrogów.** Twoja strona jest niebiesko-biała: Twój statek,
+sojuszniczy kadłub okrętu liniowego i gwiazdy, a Twoje strzały są miętowe.
+Żaden przeciwnik nie nosi niebieskiego. Każdy przeciwnik oprócz Bombera nosi
+kolor swojego regionu: różowoczerwony na poziomach 1–3 (region Breakera),
+fioletowy na 4–6 (Cytadela), purpurowy na 7–9 (Kręgosłup) i rdzawy na 10–12
+(Bastion). Dotyczy to Raiderów, lekkich myśliwców, wrogiego kadłuba okrętu
+liniowego i wrogich strzałów. Jasne detale przeciwników (końcówki skrzydeł,
+kabiny, czubek strzału) mają kolor wyróżnienia poziomu: biały albo blady,
+ciepły odcień. Bomber ma w każdym regionie własny kolor (niżej). Obrazy na tej
+stronie pochodzą sprzed tych kolorów: lekkie myśliwce mają na nich jeszcze
+stalowoniebieskie części, a Bomber jest zielony.
 
 ---
 
@@ -80,16 +84,17 @@ Opancerzona odmiana traci widoczny fragment jednego skrzydła przy 2 i 1 HP; Rai
 
 ### Bomber
 
-<img src="media/enemies/bomber.png" width="480" alt="Bomber: zielony katamaran, dwa kadłuby połączone mostkiem">
+<img src="media/enemies/bomber.png" width="480" alt="Bomber: katamaran, dwa kadłuby połączone mostkiem (obraz w dawnej zieleni)">
 
 <img src="media/enemies/bomber-attack-run.gif" width="640" alt="Sześć sekund poziomu 1: para Bomberów przeczesuje swoje pasy, hamuje i wystrzeliwuje pociski">
 
 Ciężki bombowiec o sylwetce katamaranu (dwa kadłuby, jeden mostek), więc nigdy
-nie wygląda jak duży Raider. Jest zielony, a tego koloru nie nosi nic innego w
-tej bitwie.
+nie wygląda jak duży Raider. Każdy region daje mu własny kolor, nigdy ten,
+który noszą jego Raidery i lekkie myśliwce: fioletowo-purpurowy na poziomach
+1–3, ciemnoamarantowy na 4–6, ciemnofioletowy na 7–9 i amarantowy na 10–12.
 
-- **Trafień do zniszczenia:** 4 / 4 / 5. Przy 2 HP zielony kadłub ciemnieje;
-  przy 1 HP staje się pomarańczowoczerwony. Błyska przy przeżytym trafieniu
+- **Trafień do zniszczenia:** 4 / 4 / 5. Przy 2 HP kadłub ciemnieje; przy
+  1 HP staje się pomarańczowoczerwony. Błyska przy przeżytym trafieniu
   i traci widoczny fragment jednego boku przy 2 i 1 HP.
 - **Punkty:** 50.
 - **Broń:** nalot. Bomber zatrzymuje się, jego kadłub rozjaśnia się na 20
@@ -131,13 +136,13 @@ Mały myśliwiec eskorty.
 
 ### Interceptor
 
-<img src="media/enemies/interceptor.png" width="360" alt="Interceptor: mały myśliwiec z czerwonymi gondolami wirników na stalowych ramionach">
+<img src="media/enemies/interceptor.png" width="360" alt="Interceptor: mały myśliwiec w kształcie X (obraz z dawnymi stalowymi ramionami)">
 
 Najszybsza rzecz na ekranie i jedyny przeciwnik, który lata w górę. Nie
-taranuje Cię: zawisa nad Tobą i strzela w dół.
+taranuje Cię: zawisa nad Tobą i strzela w dół. To X w kolorze regionu z
+jasnymi końcówkami wirników i jasną piastą.
 
-- **Trafień do zniszczenia:** 3. Gdy przeżyje trafienie, jego gondole
-  na chwilę błyskają.
+- **Trafień do zniszczenia:** 3. Gdy przeżyje trafienie, na chwilę błyska.
 - **Punkty:** 15.
 - **Broń:** cienki strzał laserowy, prosto w dół i tylko wtedy, gdy jest w
   Twojej kolumnie. Między strzałami czeka 40 / 31 / 20 klatek, co daje jeden,
@@ -163,25 +168,25 @@ taranuje Cię: zawisa nad Tobą i strzela w dół.
 ### Lockbolt <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 Strzelec torów Łamacza Blokady (Blockade Breaker), pierwszy przeciwnik
-własnego regionu (poziomy 1–3): białe końcówki skrzydeł nad stalowoniebieską
-strzałą z białym rdzeniem i długa biała lufa skierowana w dół - jedyny lekki
-myśliwiec z trzonem pod skrzydłami. Nie goni Cię.
-Wybiera tor, ostrzega i strzela wzdłuż niego raz.
+własnego regionu. Pojawia się po raz pierwszy na poziomie 2; na poziomie 1 są
+tylko zwykli przeciwnicy. To strzała w kolorze regionu z jasnymi końcówkami
+skrzydeł i jasną kabiną oraz z długą lufą skierowaną w dół. Jest jedynym
+lekkim myśliwcem z trzonem pod skrzydłami. Nie goni Cię. Wybiera tor,
+ostrzega i strzela wzdłuż niego raz.
 
-- **Trafień do zniszczenia:** 3 na poziomie 1, 2 na poziomach 2–3. Gdy
-  przeżyje trafienie, błyska.
+- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska.
 - **Punkty:** 20.
 - **Broń:** jeden cienki strzał laserowy, prosto w dół jego toru - ten sam,
   co u Interceptora, jedna dziesiąta kadłuba.
 - **Ruch:**
   - Wlatuje z góry po jednej stronie, zsuwając się w bok na swój tor, i
     mocno hamuje tuż przed zatrzymaniem: trzy linie na klatkę, potem jedna.
-  - Na torze stoi w miejscu i się uzbraja: końcówki skrzydeł rozchylają się
-    na boki, przez całą wysokość statku biegnie gorący czerwony pas, a lufa
-    dostaje jasną osłonę i dwa zęby u wylotu - statek w kształcie litery Y
-    zmienia się w X z długim czerwonym działem. Przeskakuje między tymi
+  - Na torze stoi w miejscu i się uzbraja. Końcówki skrzydeł rozchylają się
+    na boki, przez całą wysokość statku biegnie jasny pas, a lufa dostaje
+    jasną osłonę i dwa zęby u wylotu. Ciemne Y zmienia się w jasne X,
+    najjaśniejsze, jakie kiedykolwiek pokazuje. Przeskakuje między tymi
     kształtami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
-    PILOT / ACE; przez ostatnie 8 klatek zostaje uzbrojony. Czerwona lufa
+    PILOT / ACE, a przez ostatnie 8 klatek zostaje uzbrojony. Jasna lufa
     wskazuje dokładnie kolumnę, którą poleci strzał.
   - Potem strzela, stoi jeszcze 20 klatek (0,4 s) i odlatuje ukośnie w górę,
     z powrotem na swoją stronę.
@@ -192,8 +197,7 @@ Wybiera tor, ostrzega i strzela wzdłuż niego raz.
   po strzale.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.
-- **Gdzie:** raz na poziom na poziomach 1–3, w roju: na poziomie 1 po
-  przelocie korytarzem (zamiast krzyżujących się Wingmanów), na poziomie 2 w
+- **Gdzie:** raz na poziom na poziomach 2–3, w roju: na poziomie 2 w
   pierwszym roju (zamiast Interceptorów-łowców), na poziomie 3 po przelocie
   korytarzem (zamiast Interceptorów-igieł).
 - **Co daje:** nic.
@@ -215,13 +219,13 @@ broń i punktację archetypu.
 W kampanii poziom 2 wysyła huntery (dwa trafienia), escorty i lancery (trzy
 trafienia), a poziom 3 dodaje dwa nowe wyglądy: split-wing, czyli Wingman w
 kształcie litery V rozciętej pośrodku, oraz needle, czyli Interceptor w
-kształcie wąskiej strzałki ze stalowymi statecznikami (dwa trafienia); jego
+kształcie wąskiej strzałki z pełnymi statecznikami (dwa trafienia); jego
 lancery wytrzymują cztery. Na obu poziomach fale rozchodzą się wachlarzem,
 przecinają i wznoszą, a na ekranie są najwyżej trzy lekkie maszyny naraz.
 Poziomy 2 i 3 mają też własne wyglądy opancerzonego Raidera (płytowy i
 widlasty) oraz własne oznaczenia pocisków.
 
-Poziomy 4–6, czyli region Cytadeli, mają kanciaste, opancerzone stalą
+Poziomy 4–6, czyli region Cytadeli, mają kanciaste, opancerzone
 oznaczenia. Sentry to kwadratowa skrzynia z białym rdzeniem (dwa trafienia).
 Picket to widlasta eskorta. Warden to pusty w środku romb-twierdza (trzy
 trafienia). Guard to mur w kształcie litery H (dwa lub trzy trafienia).
@@ -236,8 +240,8 @@ opancerzony Raider wygląda jak twierdza.
 Poziomy 7–9, czyli region Kręgosłupa, mają oznaczenia z kolcami i żebrami.
 Thorn to Wingman najeżony kolcami ze wszystkich stron. Rib to kolumna białych
 żeber (dwa lub trzy trafienia). Barb to zadziorny grot (trzy trafienia). Spur
-ma stalowe ostrogi na końcach skrzydeł i z tyłu (dwa trafienia). Carapace to
-szeroki stalowy pancerz (cztery trafienia). Niektóre grupy na chwilę
+ma ostrogi na końcach skrzydeł i z tyłu (dwa trafienia). Carapace to
+szeroki pancerz (cztery trafienia). Niektóre grupy na chwilę
 namierzają twój statek, zanim rozejdą się wachlarzem. Inne schodzą pętlami,
 zawisają i strzelają, a potem nurkują, robią płaski zryw w bok i nurkują
 z powrotem w poprzek ekranu albo odskakują w bok i strzelając, wracają powoli.
@@ -267,23 +271,24 @@ przelocie korytarzem na poziomie 1: nosi je pierwsza kolumna trzech Wingmanów.
 
 ### Wingman: escort <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
-<img src="media/enemies/wingman-escort.png" width="360" alt="Wingman escort: czerwone V ze stalową wewnętrzną krawędzią">
+<img src="media/enemies/wingman-escort.png" width="360" alt="Wingman escort: czerwone V (obraz z dawną stalową wewnętrzną krawędzią)">
 
-V ze stalową wewnętrzną krawędzią. Eskortuje Bombery na poziomie 2.
+V z pełną wewnętrzną krawędzią w kolorze regionu. Eskortuje Bombery na
+poziomie 2.
 
 ### Interceptor: hunter <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
-<img src="media/enemies/interceptor-hunter.png" width="360" alt="Interceptor hunter: czerwone ramiona, białe gondole wirników i stalowa piasta">
+<img src="media/enemies/interceptor-hunter.png" width="360" alt="Interceptor hunter: czerwone ramiona i białe gondole wirników (obraz z dawną stalową piastą)">
 
-Interceptor w innych barwach: ramiona w kolorze regionu, białe gondole wirników,
-stalowa piasta. Lata w rojach poziomu 2.
+Interceptor w innych barwach: ramiona i piasta w kolorze regionu, jasne
+gondole wirników. Lata w rojach poziomu 2.
 
 ### Interceptor: lancer <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
-<img src="media/enemies/interceptor-lancer.png" width="360" alt="Interceptor lancer: grot w kształcie latawca z czerwonym obrysem, stalowym kadłubem i białym rdzeniem">
+<img src="media/enemies/interceptor-lancer.png" width="360" alt="Interceptor lancer: grot w kształcie latawca z czerwonym obrysem i białym rdzeniem (obraz z dawnym stalowym kadłubem)">
 
-Inny kształt: grot w kształcie latawca, obrys w kolorze regionu, stalowy kadłub, biały
-rdzeń. Lata w rojach poziomu 2.
+Inny kształt: grot w kształcie latawca w kolorze regionu z jasnym rdzeniem.
+Lata w rojach poziomu 2.
 
 <img src="media/enemies/swarm.gif" width="640" alt="Siedem sekund roju na poziomie 1: kolumna Wingmanów flight-lead, potem trzy Interceptory ustawiające się nad myśliwcem i zawracające pod górną krawędź ekranu">
 
@@ -304,7 +309,9 @@ wroga.
 
 - **Żadnego nie da się zniszczyć**, ich wieżyczek też nie. Omijaj je.
 - **Oba strzelają salwami `BROADSIDE` i oba Cię trafiają.** Ogień Twojej
-  strony jest tak samo groźny jak ogień wroga. Wieżyczka ostrzega przez pół
+  strony jest tak samo groźny jak ogień wroga. Pocisk ma kolor swojej strony
+  i biały czubek: wrogi jest w kolorze regionu, a pocisk Twojej strony
+  miętowy. Wieżyczka ostrzega przez pół
   sekundy (25 klatek) i błyska przez 4 klatki, zanim wystrzeli.
 - Pocisk albo wlecenie w kadłub zabiera **dwie dziesiąte** Twojego kadłuba.
 - Kadłub na poziomie 1 ma 10 / 15 / 20 stanowisk wieżyczek, zależnie od

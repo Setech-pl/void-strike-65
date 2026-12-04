@@ -14,19 +14,38 @@ official affiliation or endorsement.
   bit, and `PLAYER3` belongs to the pickup capsule now. `COLPM3`'s warm `$28`
   remains the idle `COLPM3` value in capital. The player explosion uses the
   register for its warm outer mask.
+- **Friend and foe (owner rule of 2026-12-04, VS65-185,
+  [decision](decisions/2026-12-04-friend-foe-colours.md),
+  [plan and measures](plans/friend-foe-colours.md)).** The player ship (white
+  `COLPM0`), friendly objects (the allied steel `COLPF1`, blue hue 8; the stars)
+  and the player's shots (mint `COLPF2`) keep the friendly family. Every enemy
+  uses a hostile hue family - Atari hues 2-6, orange-red to violet - on every
+  level palette; two enemy types may differ in shade, never fall into the
+  friendly blue. Hue 1 is the pickup capsule's gold and no enemy wears it.
+  `tests/friend-foe-colours.test.mjs` holds the rule on the shipped data.
 - Hostile machinery uses dark metal and its **region's hue** (critic round 0
   row 9, owner decision 2026-11-22, option (a); `OWNER-SMOKE CANDIDATE`; in the
   Citadel fight the ring's `COLPF3` is forced to violet `$6A` by the owner's
   decision of 2026-11-25, which overrides row 9 there): one
   hue per region - R1 Breaker (levels 1-3) rose-red `$3A`, R2 Citadel (4-6)
-  violet `$6A`, R3 Spine (7-9) teal `$9A`, R4 Bastion (10-12) olive `$EA`. The
-  level's heavy-look colour byte carries it; every non-Bomber Heavy (plain and
-  armoured Raider, Heavy Interceptor) wears it in `COLPM1`/`COLPM2`, and
-  `director_init` publishes it as the gameplay DLI's `COLPF3` (the Lights, the
-  enemy capital hull and its rotor pods, the boss ring under the band). The
-  Bomber keeps its green HP ramp. Until then the hull accents were
-  burgundy/red (`$44`/`$46`) in every region. Hostile weapon visuals belong to
-  the weapon class, not to the hull colour (owner decision 19).
+  violet `$6A`, R3 Spine (7-9) magenta `$4A`, R4 Bastion (10-12) rust `$2A`
+  (VS65-185: R3 was teal `$9A`, between the allied steel and the mint, and R4
+  olive `$EA`, in no enemy family). campaign.json `regions[].hue` is the
+  source and the compiler writes it into each level's heavy-look colour byte;
+  every non-Bomber Heavy (plain and armoured Raider, Heavy Interceptor) wears
+  it in `COLPM1`/`COLPM2`, and `director_init` publishes it as the gameplay
+  DLI's `COLPF3` (the Lights, the enemy capital hull and its rotor pods, enemy
+  shots, the boss ring under the band). The Bomber wears its region's own ramp
+  (below). Until then the hull accents were burgundy/red (`$44`/`$46`) in
+  every region. Hostile weapon visuals belong to the weapon class, not to the
+  hull colour (owner decision 19); their body is the level's hostile hue
+  (VS65-185).
+- **Enemy art never draws `COLPF1`.** An enemy Light look has two colours:
+  `R` (`COLPF3`, the region's hue) and `W` (`COLPF0`, the level's highlight,
+  white or a warm tint, never the ally's hue: L5 `$5E`, L8 `$2E`, L11 `$3E`
+  since VS65-185). The level compiler draws a look's `S` pixel - steel until
+  VS65-185 - in the hostile register like `R`, so no level file can bring the
+  ally's blue back.
 - Damage uses short, local flashes and fragments; it must not repaint the global
   palette or obscure the HUD.
 - Pixel shapes favor readable mass, panel rhythm, and negative space over tiny
@@ -134,26 +153,30 @@ shot and sound when he does not, so both are kept; neither is redundant.
 Hostile projectile colour and shape are properties of the EnemyArchetype
 `weapon_class`, independent of the emitter's hull colour (owner decision 19,
 `OWNER-SMOKE CANDIDATE` roadmap 4.4c). Each class is one authored one-cell
-glyph in `assets/graphics/fighter-weapons.json` (`hostileWeaponVisuals`) drawn
-only in white `COLPF0` and steel `COLPF1`, never pixel value `%11`, so neither
-the player's colour nor the hull red appears in hostile fire and the global
-palette is untouched:
+glyph in `assets/graphics/fighter-weapons.json` (`hostileWeaponVisuals`).
+**VS65-185 (the friend/foe rule; critic round 3 M2: L1's white bolts read
+1.12:1 against the player's mint):** a hostile shot is always published with
+the hostile attribute, so its `%11` pixels show `COLPF3` - the level's hostile
+hue - and its `%01` pixels `COLPF0`, the highlight. The body is `%11` and the
+highlight is only the leading tip: the compiler keeps `%01` on the last row of
+each run of drawn rows and draws the rest `%11`, and draws a `%10` (`COLPF1`,
+the allied steel) as `%11`. The shape stays the class's:
 
-- `PULSE` (Raider, Light Wingman): white/steel tracer pulse — the accepted
-  two-pulse 2-HPOS footprint, each pulse a steel tail above two white leading
-  rows (one row until VS65-50, too small and too dark in the critic's round 0);
-- `LASER` (Interceptor): a single thin 1-HPOS bolt, steel trail and white head;
-- `BOMBER` (Bomber, roadmap 4.5b candidate): a heavy shell, steel caps above
-  and below a white five-row core, 2 HPOS wide; it falls at half the speed of
-  the other classes.
+- `PULSE` (Raider, Light Wingman): the two-pulse 2-HPOS tracer, each pulse
+  two hostile rows led by a highlight row;
+- `LASER` (Interceptor): a single thin 1-HPOS bolt, a six-row hostile body and
+  a highlight head;
+- `BOMBER` (Bomber, roadmap 4.5b candidate): a heavy shell, 2 HPOS wide, a
+  flickering hostile exhaust and hull and a highlight nose; it falls at half
+  the speed of the other classes.
 
-A level's own shot marks (`payload.weapons`) obey the same rule, and since
-VS65-50 (critic round 0, OWNER-SMOKE CANDIDATE) white is the larger share of
-every mark: the steel is `$84` on levels 7-12, a navy that disappears on
-black, so a mark drawn mostly in steel read as a dark hole. The capital
-BROADSIDE shell (glyphs 126/127) joins the family: a steel body and tail and a
-white head, no `%11` pixel. Until VS65-50 its body was `%11`, so the allied
-hull's shells wore the player's mint `$AE` and the enemy hull's the hull red.
+A level's own shot marks (`payload.weapons`) obey the same rule (VS65-50's
+white-first marks compile to hostile bodies with a bright head). The capital
+BROADSIDE shell (glyphs 126/127) is a `%11` body and tail and a white head
+(VS65-185): the enemy hull's shells show `COLPF3`, the allied hull's `COLPF2`,
+the player's mint (both still hurt the player). VS65-50 had made the body
+steel, so the enemy's shells wore the allied blue on levels 1-6; before that
+it was `%11`, as now.
 
 Spread Shot side projectiles must be identified by their symmetric fan geometry,
 not by borrowing a Hostile weapon look.
@@ -223,20 +246,24 @@ two eight-frame phases and the half-white bright phase.
   15 then 19 cumulative bitmap pixels. Collision bounds stay unchanged.
   The source triples are `heavyDamage` in the same JSON;
   `node scripts/heavy-damage-preview.mjs` renders intact/stage1/stage2.
-  Bomber HP1..5 colours are `$28/$C6/$C8/$C8/$C8`: orange-red at 1 HP,
-  green otherwise, with the existing mutually exclusive +4 flash/charge.
-  Base luminance never exceeds 8; flash/charge never exceeds 12 or spills hue.
+  Bomber HP1..5 colours are the region's ramp (VS65-185; level look bytes
+  2-7 from campaign.json `regions[].bomber`): orange-red `$28` at 1 HP, the
+  full colour two luminance steps darker at 2 HP, the full colour at 3-5 HP -
+  Breaker purple `$58`, Citadel dark magenta `$46`, Spine dark violet `$66`,
+  Bastion magenta `$48`; never its region's hue, the capsule's gold or the
+  ally's. The mutually exclusive +4 flash/charge stays. Base luminance never
+  exceeds 8; flash/charge never exceeds 12 or spills hue (the compiler checks
+  it). Until VS65-185 the ramp was green `$C6/$C8` in every region.
 - **Light Wingman** — small 2x1 character enemy in the gameplay charset, glyphs
   120-121, installed at runtime in colour 3 with the hostile bit. It allocates
   no PMG player.
 - **Interceptor** (`OWNER-SMOKE CANDIDATE`, roadmap 4.4b visual identity) —
   Light renderer class, so a character enemy with no PMG player, sharing glyphs
   120-121 with the Wingman; `light_update` installs the art of the selected
-  archetype. It is an X/quad silhouette in three colours of the same hostile
-  cells: steel `COLPF1` arms, `COLPF3` corner rotor pods in the region's hue
-  and a white `COLPF0` hub. The Wingman stays a one-colour swept wing in the
-  region's hue,
-  so the two read apart by silhouette and by colour mass. Since roadmap 4.4c
+  archetype. It is an X/quad silhouette in the region's hue (`COLPF3`) with
+  highlight (`COLPF0`) rotor tips and hub (VS65-185: the arms were steel
+  `COLPF1`, the allied blue). The Wingman stays a one-colour swept wing in the
+  region's hue, so the two read apart by silhouette and by the X's highlights. Since roadmap 4.4c
   the Interceptor fires the thin `LASER` bolt and the Wingman the `PULSE`
   tracer (see the weapon colours above).
 

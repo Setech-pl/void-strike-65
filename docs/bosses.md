@@ -48,9 +48,10 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
     on it.
   - A module flashes on a hit it survives. A destroyed module leaves a wreck.
 - **Guns** fire pulse shots straight down. Each costs a tenth of your hull.
-- **Laser cannons warn before they fire.** The cannon's muzzle heats and a
-  rising tone plays, by default for 0.8 / 0.64 / 0.5 s. Then the beam burns
-  straight down for one second. A beam costs half your hull on ROOKIE and the
+- **Laser cannons warn before they fire.** The cannon's muzzle heats, a thin
+  line flickers in two shades of amber and a rising tone plays, by default
+  for 0.8 / 0.64 / 0.5 s. Then the beam burns straight down for one second, a
+  solid pink column, brighter than the warning. A beam costs half your hull on ROOKIE and the
   whole hull on PILOT and ACE. A cannon reloads, by default, for 6 / 4.5 / 3 s.
   Some levels change these (see *Every level's boss* below). Leave the column
   while it warns.
@@ -154,13 +155,13 @@ drifts slowly across the screen and back.
 screen, the whole ship in view, with a black void core at its centre.
 
 - **Signature: the gravity well.** While either of the two spires at its
-  ends stands, your ship is pulled sideways toward the white column under the
-  core. The core pulses while it pulls. You are faster than the pull, but you
+  ends stands, your ship is pulled sideways toward the dotted violet line
+  under the core. The core pulses while it pulls. You are faster than the pull, but you
   must keep steering against it.
-- **The column is no refuge.** The core's lens fires its own laser straight
-  down it, and the column flickers while the shot warms up. The lens fires
+- **The line is no refuge.** The core's lens fires its own laser straight
+  down it, and the line flickers while the shot warms up. The lens fires
   even while the spires protect it.
-- **Destroy both spires** and the pull, the pulse and the column stop at once.
+- **Destroy both spires** and the pull, the pulse and the line stop at once.
   Then the lens and the core can be hit.
 - **From its second appearance (level 6)** the laser cannon left of the core
   fires too. It stands so close that its beam meets the lens's, leaving no gap
@@ -181,10 +182,12 @@ screen, the whole ship in view, with a black void core at its centre.
 | Core | 1 | 29 | 99 |
 | Armour plate | 4 | 11 | 20-30 |
 
-> The gravity column is a still beam with a white core and violet edges
-> (owner decision 2026-11-25, beam variant A). The two images below were
-> captured before that change and show the earlier white S-wave; they are
-> regenerated with the next media refresh.
+> The gravity column is a dim dotted violet line (VS65-185, the owner's
+> round-3 rule that the warning and the beam are the brightest states). It
+> was a still beam with a white core and violet edges (owner decision
+> 2026-11-25, beam variant A), brighter than the laser's own warning. The two
+> images below were captured earlier still and show the white S-wave; they
+> are regenerated with the next media refresh.
 
 <img src="media/bosses/citadel-gravity.png" width="640" alt="The Void Citadel with the white gravity column hanging from its core down toward the fighter (earlier look)">
 

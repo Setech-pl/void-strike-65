@@ -51,9 +51,10 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
     wrak.
 - **Działa** strzelają impulsami prosto w dół. Każdy zabiera jedną dziesiątą
   kadłuba.
-- **Działa laserowe ostrzegają przed strzałem.** Wylot działa się nagrzewa, a
-  narastający dźwięk gra, domyślnie przez 0,8 / 0,64 / 0,5 s. Potem promień
-  pali prosto w dół przez sekundę. Promień zabiera połowę kadłuba na ROOKIE i
+- **Działa laserowe ostrzegają przed strzałem.** Wylot działa się nagrzewa,
+  cienka linia migocze dwoma odcieniami bursztynu, a narastający dźwięk gra,
+  domyślnie przez 0,8 / 0,64 / 0,5 s. Potem promień pali prosto w dół przez
+  sekundę: jednolita różowa kolumna, jaśniejsza od ostrzeżenia. Promień zabiera połowę kadłuba na ROOKIE i
   cały kadłub na PILOT i ACE. Działo przeładowuje się domyślnie 6 / 4,5 / 3 s.
   Niektóre poziomy to zmieniają (zobacz *Boss każdego poziomu* niżej). Zejdź z
   kolumny, póki ostrzega.
@@ -157,13 +158,13 @@ wojenny, który powoli dryfuje przez ekran tam i z powrotem.
 cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
 
 - **Znak rozpoznawczy: studnia grawitacyjna.** Dopóki stoi choć jedna z dwóch
-  iglic na jej końcach, Twój statek jest ściągany w bok, ku białej kolumnie
-  pod rdzeniem. Rdzeń pulsuje, kiedy ściąga. Jesteś szybszy od tego ciągu,
+  iglic na jej końcach, Twój statek jest ściągany w bok, ku kropkowanej
+  fioletowej linii pod rdzeniem. Rdzeń pulsuje, kiedy ściąga. Jesteś szybszy od tego ciągu,
   ale musisz cały czas sterować przeciw niemu.
-- **W kolumnie nie da się przeczekać.** Soczewka rdzenia strzela własnym
-  laserem prosto w dół wzdłuż niej, a kolumna migocze, kiedy strzał się
+- **Na linii nie da się przeczekać.** Soczewka rdzenia strzela własnym
+  laserem prosto w dół wzdłuż niej, a linia migocze, kiedy strzał się
   nagrzewa. Soczewka strzela także wtedy, gdy chronią ją iglice.
-- **Zniszcz obie iglice**, a ciąg, pulsowanie i kolumna znikną od razu.
+- **Zniszcz obie iglice**, a ciąg, pulsowanie i linia znikną od razu.
   Dopiero wtedy da się trafić soczewkę i rdzeń.
 - **Od drugiego spotkania (poziom 6)** strzela też działo laserowe na lewo od
   rdzenia. Stoi tak blisko, że jego promień styka się z promieniem soczewki i
@@ -183,10 +184,12 @@ cały okręt widać naraz, z czarnym rdzeniem pustki pośrodku.
 | Rdzeń | 1 | 29 | 99 |
 | Płyta pancerna | 4 | 11 | 20-30 |
 
-> Kolumna grawitacji to nieruchomy promień z białym rdzeniem i fioletowymi
-> krawędziami (decyzja właściciela z 25.11.2026, wariant A promienia). Dwa
-> obrazy poniżej powstały przed tą zmianą i pokazują dawną białą falę S;
-> zostaną odświeżone przy następnym odświeżeniu mediów.
+> Kolumna grawitacji to przygaszona, kropkowana fioletowa linia (VS65-185,
+> zasada właściciela z rundy 3: ostrzeżenie i promień są najjaśniejsze). Była
+> to nieruchoma wiązka z białym rdzeniem i fioletowymi krawędziami (decyzja
+> właściciela z 25.11.2026, wariant A promienia), jaśniejsza od samego
+> ostrzeżenia lasera. Dwa obrazy poniżej powstały jeszcze wcześniej i pokazują
+> białą falę S; zostaną odświeżone przy następnym odświeżeniu mediów.
 
 <img src="media/bosses/citadel-gravity.png" width="640" alt="Void Citadel z białą kolumną grawitacji zwisającą z rdzenia w dół, ku myśliwcowi (dawny wygląd)">
 

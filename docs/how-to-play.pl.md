@@ -156,7 +156,7 @@ Każdy punkt dodaje 99 do premii.
 | Bomber | Ciężki | Sylwetka katamaranu; przeczesuje swój pas, zatrzymuje się, celuje, wypuszcza torpedy; 4/4/5 trafień na ROOKIE/PILOT/ACE | 50 |
 | Wingman | Lekki | Lata w formacji | 5 |
 | Interceptor | Lekki | Nurkuje na pozycję strzelecką nad tobą, trzyma się twojej kolumny, strzela laserem prosto w dół, gdy jest nad tobą, cofa się, gdy podlecisz. W niektórych falach wznosi się potem pod górną krawędź ekranu, zawisa tam i nurkuje z powrotem na kolejne przejście (na poziomie 1 dwa razy), zanim odleci w górę. Wytrzymuje dwa trafienia, ginie od trzeciego | 15 |
-| Lockbolt | Lekki | Poziomy 1–3: hamuje nad torem, przeskakuje w kształt X z czerwoną lufą skierowaną wzdłuż niego, strzela tam raz laserem i odlatuje; dwa na falę, po jednym. Zejdź z jego kolumny, gdy przeskakuje, albo strzel pierwszy. Ginie od trzech trafień na poziomie 1, od dwóch na poziomach 2–3 | 20 |
+| Lockbolt | Lekki | Poziomy 2–3: hamuje nad torem, przeskakuje w jasne X z lufą skierowaną wzdłuż toru, strzela tam raz laserem i odlatuje; dwa na falę, po jednym. Zejdź z jego kolumny, gdy przeskakuje, albo strzel pierwszy. Ginie od dwóch trafień | 20 |
 | Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 1000 / 2000 / 3000 za pokonanie (poziomy 1-4 / 5-8 / 9-12) |
 
 Raider śledzi Twoją kolumnę w każdej klatce, choć w pionie porusza się co
@@ -169,7 +169,7 @@ Raider zaczynający z 2 HP po trafieniu przechodzi od razu do ostatniego wygląd
 uszkodzeń. Dziury zostają podczas lotu, postoju i uniku; pole trafień się nie zmienia.
 Przeżyte trafienie może dodać dziury także podczas odlotu.
 
-Zielony kadłub Bombera ciemnieje przy 2 HP, a przy 1 HP staje się pomarańczowoczerwony. Rozjaśnia się, gdy Bomber hamuje, by celować, i ciemnieje po powrocie
+Kadłub Bombera ciemnieje przy 2 HP, a przy 1 HP staje się pomarańczowoczerwony; jego kolor zależy od regionu (fioletowo-purpurowy, ciemnoamarantowy, ciemnofioletowy albo amarantowy) i nigdy nie jest kolorem pozostałych przeciwników tego regionu. Rozjaśnia się, gdy Bomber hamuje, by celować, i ciemnieje po powrocie
 do lotu. Po przeżytym trafieniu Bomber przez sześć klatek robi unik w bok,
 bez zmiany wysokości. Trafienie podczas zaplanowanego postoju nie skraca
 tego postoju. Zwykły Interceptor ginie od trzeciego trafienia: gdy twój strzał go trafi, a
@@ -178,7 +178,8 @@ on przeżyje, jego czerwone gondole na chwilę błyskają.
 Niektóre fale wysyłają Wingmany albo Interceptory z innymi oznaczeniami lub w
 innym kształcie. Broń i punkty pozostają te same, ale niektóre warianty
 wytrzymują więcej trafień. W pilocie poziomu 2 hunter ginie od dwóch trafień,
-a lancer od czterech. Gwiazdy są w każdym sektorze przygaszone, stalowoniebieskie, więc mała jasna kropka albo kreska to zawsze wrogi strzał.
+a lancer od czterech. Gwiazdy są w każdym sektorze przygaszone, stalowoniebieskie, więc mała jasna kropka albo kreska to zawsze strzał.
+Twoja strona jest niebiesko-biała, a Twoje strzały są miętowe. Przeciwnicy nigdy nie noszą niebieskiego: każdy przeciwnik, razem z wrogimi strzałami, ma kolor swojego regionu (różowoczerwony, fioletowy, purpurowy albo rdzawy) z jasnymi czubkami. Wrogi strzał to krótka kreska w tym kolorze z jasnym czubkiem.
 Bliskie gwiazdy przyspieszają też w każdej trójce poziomów: na pierwszym
 poziomie trójki płyną najwolniej, na trzecim najszybciej.
 
@@ -242,8 +243,9 @@ przeciwników. Ma też laser.
 Lasera nie da się uniknąć, kiedy już padnie strzał — ale sam się zapowiada.
 Działo nagrzewa się z narastającym dźwiękiem przez co najmniej 0,8 s na ROOKIE,
 0,64 s na PILOT i 0,5 s na ACE (Blockade Breaker ostrzega na PILOT przez
-1,7 s), a jego linia migocze bielą i złotem. To jest czas na zejście z linii.
-Potem na sekundę zapala się jednolity, jasnofioletowy promień: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE. Trafia raz na strzał:
+1,7 s), a jego linia migocze dwoma odcieniami bursztynu. To jest czas na
+zejście z linii. Potem na sekundę zapala się jednolity różowy promień,
+najjaśniejsze, co laser pokazuje: zabiera połowę kadłuba na ROOKIE, a cały na PILOT i ACE. Trafia raz na strzał:
 w chwili zetknięcia, a jeśli przed chwilą trafiło Cię coś innego — zaraz po
 tym, jak minie pół sekundy ochrony po tamtym trafieniu.
 
@@ -260,10 +262,11 @@ dwoma laserami naraz.
 Void Citadel nie dryfuje: wisi nieruchomo na środku
 ekranu, cały okręt widać naraz. Ma studnię grawitacyjną. Dopóki stoi choć
 jedna z dwóch iglic na jego końcach, Twój statek jest ściągany w bok, ku
-białej kolumnie pod jego czarnym rdzeniem — rdzeń pulsuje, kiedy ściąga.
+kropkowanej fioletowej linii pod jego czarnym rdzeniem — rdzeń pulsuje,
+kiedy ściąga.
 Zawsze jesteś szybszy od tego ciągu, ale musisz cały czas sterować przeciw
 niemu. W kolumnie nie da się przeczekać: rdzeń strzela własnym laserem prosto
-w dół, wzdłuż niej (kolumna migocze, kiedy strzał się nagrzewa), a od poziomu
+w dół, wzdłuż niej (linia migocze, kiedy strzał się nagrzewa), a od poziomu
 6 strzela też działo laserowe na lewo od rdzenia, tak blisko, że jego promień
 styka się z promieniem rdzenia: obok rdzenia nie ma luki, z której dałoby się
 go ostrzeliwać. Zniszcz obie iglice, a ciąg, pulsowanie i kolumna znikną od

@@ -152,7 +152,7 @@ Each point adds 99 to the bonus.
 | Bomber | Heavy | Catamaran silhouette; sweeps its lane, stops, aims, looses torpedoes; 4/4/5 hits on ROOKIE/PILOT/ACE | 50 |
 | Wingman | Light | Flies in formation | 5 |
 | Interceptor | Light | Dives to a firing position above you, follows your column, fires its laser straight down when it is over you, backs off if you close in. In some waves it then climbs to the top of the screen, holds there and dives back for another pass (in level 1, twice) before it climbs away. Takes three hits | 15 |
-| Lockbolt | Light | Levels 1–3: brakes onto a lane, flicks into an X with a red barrel down it, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while it flicks, or shoot first. Dies to three hits on level 1, two on levels 2–3 | 20 |
+| Lockbolt | Light | Levels 2–3: brakes onto a lane, flicks into a bright X with its barrel down the lane, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while it flicks, or shoot first. Dies to two hits | 20 |
 | Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
@@ -165,7 +165,7 @@ Raider starting with 2 HP jumps straight to the last damage look after a hit.
 Holes stay visible through flight, stops and dodges; hit boxes stay the same.
 A surviving hit can add holes during departure, too.
 
-The Bomber's green hull darkens at 2 HP and turns orange-red at 1 HP. It brightens when braking to aim and dims when its sweep
+The Bomber's hull darkens at 2 HP and turns orange-red at 1 HP; its colour depends on the region (purple, dark magenta, dark violet or magenta) and never matches the other enemies of that region. It brightens when braking to aim and dims when its sweep
 resumes. A surviving hit makes it dodge sideways for six frames; its height
 stays fixed during the dodge. A hit during an authored stop does not shorten
 that stop. A standard Interceptor takes three hits: when one of your shots hits it
@@ -174,7 +174,8 @@ and it survives, its red pods flash for a moment.
 Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
-The stars are a dim steel blue in every sector, so a small bright dot or dash is always an enemy shot.
+The stars are a dim steel blue in every sector, so a small bright dot or dash is always a shot.
+Your side is blue and white, and your shots are mint. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust), with bright tips. An enemy shot is a short dash in that colour with a bright head.
 The near stars also speed up within each group of three levels: the first level
 of a group scrolls them slowest, the third fastest.
 
@@ -235,8 +236,8 @@ enemies. It also has a laser.
 
 The laser cannot be dodged once fired — but it announces itself. The gun heats
 with a rising tone for at least 0.8 s on ROOKIE, 0.64 s on PILOT and 0.5 s on
-ACE (the Blockade Breaker warns for 1.7 s on PILOT), its line flickering white
-and gold. That is the time to leave the line. Then the solid, bright violet beam lights
+ACE (the Blockade Breaker warns for 1.7 s on PILOT), its line flickering in
+two shades of amber. That is the time to leave the line. Then the solid pink beam, the brightest thing the laser shows, lights
 for one second: it costs
 half your hull on ROOKIE and all of it on PILOT and ACE. It strikes once per
 firing: the moment it touches you, or, if another hit has just landed, as soon
@@ -256,10 +257,10 @@ two lasers at once.
 The Void Citadel does not drift: it hangs still in
 the middle of the screen, the whole ship in view. It has a gravity well. While
 either of the two spires at its ends stands, your ship is pulled sideways
-towards the white column under its black core — the core pulses while it
-pulls. You are always faster than the pull, but you must keep steering
+towards the dotted violet line under its black core — the core pulses while
+it pulls. You are always faster than the pull, but you must keep steering
 against it. The column is no place to rest: the core fires its own laser
-straight down it (the column flickers as the shot warms up), and from level 6
+straight down it (the line flickers as the shot warms up), and from level 6
 the laser cannon left of the core fires too, so close that its beam meets the
 core's: there is no gap beside the core to shoot it from. Destroy both spires
 and the pull, the pulse and the column stop at once — then the core's lens and

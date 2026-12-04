@@ -30,19 +30,24 @@ The bosses have [a page of their own](bosses.md).
 | [Bomber](#bomber) | Heavy | 4 | 50 | shells | the first sector, after the capital run |
 | [Wingman](#wingman) | Light | 1 | 5 | single pulse | escorting Raiders, in the swarm |
 | [Interceptor](#interceptor) | Light | 3 | 15 | laser bolt | the swarm, with Raiders, the boss escort |
-| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | the swarm after the capital run (levels 1–3) |
+| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2–3 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
 PILOT / ACE. Neither hurts while the Shield is up or you are still blinking
 after a respawn.
 
-**Region colours.** Every enemy except the Bomber wears its region's colour:
-rose-red on levels 1–3 (the Breaker region), violet on 4–6 (the Citadel), teal
-on 7–9 (the Spine) and olive on 10–12 (the Bastion). It covers the Raiders,
-the coloured parts of the Light fighters and the enemy capital hull; the shapes
-and the white and steel details stay as described below. The pictures on this
-page were captured before the region colours, in the old dark red.
+**Friend and foe colours.** Your side is blue and white: your ship, the
+allied capital hull and the stars, with your shots in mint. No enemy wears
+blue. Every enemy except the Bomber wears its region's colour: rose-red on
+levels 1–3 (the Breaker region), violet on 4–6 (the Citadel), magenta on 7–9
+(the Spine) and rust on 10–12 (the Bastion). That covers the Raiders, the
+light fighters, the enemy capital hull and enemy shots. The bright details on
+enemies (wingtips, cockpits, the tip of a shot) are the level's highlight
+colour, white or a pale warm tint. The Bomber has its own colour in each
+region (below). The pictures on this page were captured before these colours:
+in them the light fighters still have steel-blue parts, and the Bomber is
+green.
 
 ---
 
@@ -76,14 +81,16 @@ last damage look after its first surviving hit.
 
 ### Bomber
 
-<img src="media/enemies/bomber.png" width="480" alt="The Bomber: a green catamaran with two hulls joined by a bridge">
+<img src="media/enemies/bomber.png" width="480" alt="The Bomber: a catamaran with two hulls joined by a bridge (captured in its old green)">
 
 <img src="media/enemies/bomber-attack-run.gif" width="640" alt="Six seconds of level 1: a Bomber pair sweeping their lanes, braking and firing shells">
 
 A heavy bomber with a catamaran silhouette (two hulls, one bridge), so it never
-reads as a big Raider. It is green, a colour nothing else in the battle wears.
+reads as a big Raider. Each region gives it its own colour, never the one its
+Raiders and light fighters wear: purple on levels 1–3, dark magenta on 4–6,
+dark violet on 7–9 and magenta on 10–12.
 
-- **Hits to kill:** 4 / 4 / 5. At 2 HP the green hull gets darker; at 1 HP it
+- **Hits to kill:** 4 / 4 / 5. At 2 HP the hull gets darker; at 1 HP it
   turns orange-red. It flashes on a surviving hit and loses a visible piece
   of one side at 2 and 1 HP.
 - **Points:** 50.
@@ -125,12 +132,13 @@ A small escort fighter.
 
 ### Interceptor
 
-<img src="media/enemies/interceptor.png" width="360" alt="The Interceptor: a small fighter with red rotor pods on steel arms">
+<img src="media/enemies/interceptor.png" width="360" alt="The Interceptor: a small X-shaped fighter (captured with its old steel arms)">
 
 The fastest thing on the screen, and the only enemy that flies upward. It does
-not ram you: it holds above you and fires down.
+not ram you: it holds above you and fires down. It is an X in the region's
+colour with bright rotor tips and a bright hub.
 
-- **Hits to kill:** 3. When it survives a hit, its pods flash for a moment.
+- **Hits to kill:** 3. When it survives a hit, it flashes for a moment.
 - **Points:** 15.
 - **Weapon:** a thin laser bolt, fired straight down and only when it is in
   your column. Between bolts it waits 40 / 31 / 20 frames, which comes to one,
@@ -155,27 +163,27 @@ not ram you: it holds above you and fires down.
 
 ### Lockbolt <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
-The Blockade Breaker's lane gunner, the first enemy of its own region
-(levels 1–3): white wingtips over a steel-blue chevron with a white core, and
-a long white barrel pointing down - the only light fighter with a stalk under
-its wings. It does not chase you. It picks a lane, warns you, and
-fires down it once.
+The Blockade Breaker's lane gunner, the first enemy of its own region. It
+first appears on level 2; level 1 has only the standard enemies. It is a
+chevron in the region's colour with bright wingtips and a bright cockpit, and
+a long barrel pointing down. It is the only light fighter with a stalk under
+its wings. It does not chase you. It picks a lane, warns you, and fires down
+it once.
 
-- **Hits to kill:** 3 on level 1, 2 on levels 2–3. When it survives a hit,
-  it flashes.
+- **Hits to kill:** 2. When it survives a hit, it flashes.
 - **Points:** 20.
 - **Weapon:** one thin laser bolt, straight down its lane - the Interceptor's
   bolt, one tenth of your hull.
 - **Movement:**
   - It comes in from above on one flank, sliding sideways into its lane, and
     brakes hard just before it stops: three lines a frame, then one.
-  - On the lane it holds still and arms: its wingtips flare out, a hot red
-    stripe runs the whole height of the ship and the barrel grows a bright
-    shroud and two prongs at the muzzle - the Y-shaped ship becomes an X with
-    a long red gun. It flicks between the two shapes for 48 / 40 / 32 frames
-    (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE; for the last 8 frames
-    it stays armed. The red barrel points exactly down the column the bolt
-    will take.
+  - On the lane it holds still and arms. Its wingtips flare out, a bright
+    stripe runs the whole height of the ship, and the barrel grows a bright
+    shroud and two prongs at the muzzle. The dark Y becomes a bright X, the
+    brightest thing it ever shows. It flicks between the two shapes for 48 /
+    40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE, and
+    stays armed for the last 8 frames. The bright barrel points exactly down
+    the column the bolt will take.
   - Then it fires, holds still for 20 frames (0.4 s) and climbs away
     diagonally back toward its flank.
   - They come in twos, one from the left and one from the right, and never
@@ -185,8 +193,7 @@ fires down it once.
   lands its hits during the warning, or while it holds after the shot.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
-- **Where:** once a level on levels 1–3, in a swarm: level 1 after the
-  capital run (instead of the crossing Wingmen), level 2 in the opening
+- **Where:** once a level on levels 2–3, in a swarm: level 2 in the opening
   swarm (instead of the hunter Interceptors), level 3 after the capital run
   (instead of the needle Interceptors).
 - **Drops:** nothing.
@@ -205,13 +212,13 @@ and award the same points.
 
 In the campaign, level 2 sends hunters (two hits), escorts and lancers (three
 hits), and level 3 adds two new looks: the split-wing Wingman, a V split
-down the middle, and the needle Interceptor, a narrow dart with steel fins
+down the middle, and the needle Interceptor, a narrow dart with solid fins
 (two hits); its lancers take four. Both levels fly fanning, crossing and
 climbing routes with at most three Lights at once. Levels 2 and 3 also give
 the armoured Raider its own plated and forked looks, and their shots their own
 marks.
 
-Levels 4–6, the Citadel region, change to blocky, steel-plated markings. The
+Levels 4–6, the Citadel region, change to blocky, plated markings. The
 sentry is a square box with a white core (two hits). The picket is a forked
 escort. The warden is a hollow diamond keep (three hits). The guard is an
 H-shaped wall (two or three hits). The bulwark is a crenellated rampart (four
@@ -224,9 +231,9 @@ looks like a keep.
 
 Levels 7–9, the Spine region, carry thorned, ribbed markings. The thorn is a
 Wingman with spikes on every side. The rib is a column of white ribs (two or
-three hits). The barb is a hooked arrowhead (three hits). The spur has steel
+three hits). The barb is a hooked arrowhead (three hits). The spur has
 spurs at its wingtips and trailing legs (two hits). The carapace is a broad
-steel shell (four hits). Some groups lock onto your ship for a moment before
+armoured shell (four hits). Some groups lock onto your ship for a moment before
 they fan out. Others coil down in loops, hover and fire before they plunge,
 dash out flat and dive back across the screen, or snap sideways and drift
 back while firing. Groups come in from the left, the centre and the right.
@@ -253,25 +260,24 @@ level 1's capital run: the first column of three Wingmen wears it.
 
 ### Wingman: escort <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
-<img src="media/enemies/wingman-escort.png" width="360" alt="The escort Wingman: the red V with a steel inner edge">
+<img src="media/enemies/wingman-escort.png" width="360" alt="The escort Wingman: the red V (captured with its old steel inner edge)">
 
-The V with a steel inner edge. It escorts the Bombers of level 2.
+The V with a solid inner edge in the region's colour. It escorts the Bombers
+of level 2.
 
 ### Interceptor: hunter <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
-<img src="media/enemies/interceptor-hunter.png" width="360" alt="The hunter Interceptor: red arms, white rotor pods and a steel hub">
+<img src="media/enemies/interceptor-hunter.png" width="360" alt="The hunter Interceptor: red arms and white rotor pods (captured with its old steel hub)">
 
-The Interceptor recoloured: arms in the region's colour, white rotor pods, a
-steel hub. It flies
-in level 2's swarms.
+The Interceptor recoloured: arms and hub in the region's colour, bright rotor
+pods. It flies in level 2's swarms.
 
 ### Interceptor: lancer <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
-<img src="media/enemies/interceptor-lancer.png" width="360" alt="The lancer Interceptor: a kite-shaped dart with a red outline, steel body and white core">
+<img src="media/enemies/interceptor-lancer.png" width="360" alt="The lancer Interceptor: a kite-shaped dart with a red outline and white core (captured with its old steel body)">
 
-A different shape: a kite-shaped dart, an outline in the region's colour,
-steel body, white core. It
-flies in level 2's swarms.
+A different shape: a kite-shaped dart in the region's colour with a bright
+core. It flies in level 2's swarms.
 
 <img src="media/enemies/swarm.gif" width="640" alt="Seven seconds of level 1's swarm: a column of flight-lead Wingmen, then three Interceptors stacking above the fighter and looping to the top of the screen">
 
@@ -292,7 +298,8 @@ colour, is the enemy's.
 
 - **Neither can be destroyed**, and nor can their turrets. Fly around them.
 - **Both fire `BROADSIDE` shells, and both hit you.** Your own side's fire is
-  as dangerous as the enemy's. A turret warns for half a second (25 frames)
+  as dangerous as the enemy's. A shell has its side's colour with a white
+  head: the enemy's in the region's colour, your own side's in mint. A turret warns for half a second (25 frames)
   and flashes for 4 frames before it fires.
 - A shell, or flying into a hull, costs **two tenths** of your hull.
 - Level 1's hull has 10 / 15 / 20 turret stations, depending on difficulty.

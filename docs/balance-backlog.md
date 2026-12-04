@@ -364,3 +364,21 @@ the VS65-181 report.
   none). Citadel and Bastion cannot be finished without aiming (owner default 3,
   accepted). Repair bays: no natural route finds one (0/144); an entry cue does
   not fit (see the VS65-181 report).
+
+## Friend/foe colours and the Lockbolt off L1 (VS65-185, 2026-12-04) - for M8
+
+- **L1 Lockbolt removed** (owner decision 06:55): L1 flies stock enemies; its
+  crossing weave is authored again. The L1 tier-1 curve is back in band
+  (52.5 / 61.2 / 70.7 s, boss fire 4.1 a minute on MEDIUM). The Lockbolt's
+  numbers on L2-L3 (HP 2, recoil 20, lanes 104/144 and 108/140) are
+  VS65-178's; P2 counts its kill share from L2.
+- **Boss curve, still out of band** (the same values as VS65-181, measured
+  again): L9 M 94.2 s (target 105.8 +- 10.6, and not above L5's 95.6), L11 E
+  114.7 / M 142.6 s (targets 103.0 / 128.8, +- 10 %), tier 3 HARD L12 164.8
+  not above L11 168.3 and L8 165.4, tier 3 danger L11 6.9 below L10 7.2. A
+  boss re-tune of L9, L11 and L12 (VS65-181 option (a)) is the lever.
+- **P5 on L1 ROOKIE**: beam hits 1 -> 2, the pre-Lockbolt round-3 value; the
+  boss rate 2.75 -> 2.67. The L1 roads differ from VS65-181 only by the
+  Lockbolt's absence.
+- **Colours** carry no balance change: the other 33 natural routes and the 33
+  other curve cells are identical frame for frame to VS65-181 / VS65-184.

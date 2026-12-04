@@ -382,3 +382,19 @@ the VS65-181 report.
   Lockbolt's absence.
 - **Colours** carry no balance change: the other 33 natural routes and the 33
   other curve cells are identical frame for frame to VS65-181 / VS65-184.
+
+## Enemies integration r2 (VS65-187, 2026-12-04) - for M8
+
+- **Boss curve back in band** (216 replays, every `boss-order-scale` clause):
+  L9 MEDIUM hpScale 1.25 (104.3 s), L11 EASY laserReload 400 (104.7 s), L11
+  MEDIUM hpScale 1 with laserReload 180 (127.7 s, boss fire 10.1/min), L12 HARD
+  hpScale 1.5 (191.6 s, 1.3 s under the band top). L11 MEDIUM did not move with
+  reload alone (180-225: 141.9-145.1 s), nor with warning 48 or beam damage 7.
+- **Cost on the natural bot**: L12 ACE deaths 12 -> 14 (fight 74.1 -> 87.1 s,
+  beams 1 -> 3), L11 PILOT 8 -> 9 (beams 3 -> 4). L12 HARD at HP 1.5 with beam
+  damage 7 or warning 40 / reload 225 still gave 14 deaths. Shortening L11 HARD
+  instead (reload 225, 160.2 s) with L12 HARD at HP 1.25 / reload 90 (166.2 s)
+  passes the curve but raises L11 ACE deaths 7 -> 11 and breaks the +8 s step
+  (L11 ACE 6.2 s past L10). Hardware smoke decides whether the final HARD fight
+  is too long.
+

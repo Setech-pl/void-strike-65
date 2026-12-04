@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-04 (VS65-185 friend/foe colours: no enemy wears the ally's blue, hostile region hues, Bomber colours per region, boss laser brightness order; the Lockbolt off L1; on VS65-184)
+Last update: 2026-12-04 (VS65-187 integration r2: VS65-185 colours + VS65-186 L7 weapon supply; L9/L11/L12 boss data closes the inherited boss-curve bands)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,24 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Enemies integration r2 (VS65-187) — OWNER-SMOKE CANDIDATE
+
+Branch `integ/vs65-enemies-r2`: VS65-185 (`21ee387`) with VS65-186
+(`4aaa655`) merged; the only conflict was `docs/boss-curve.json`, re-measured.
+- **Boss data** (L9-L12 bossDef only): L9 MEDIUM hpScale 1 -> 1.25; L11 EASY
+  laserReload 300 -> 400; L11 MEDIUM hpScale 1.25 -> 1 and laserReload
+  225 -> 180; L12 HARD hpScale 1.25 -> 1.5.
+- **Curve** (216 replays): L9 M 94.2 -> 104.3 s, L11 E 114.7 -> 104.7 s,
+  L11 M 142.6 -> 127.7 s (boss fire 6.9 -> 10.1/min, above L10's 7.2),
+  L12 H 164.8 -> 191.6 s (above L11 168.3 and L8 165.4; band top 192.9).
+  `boss-order-scale` passes every clause; every other cell is unchanged.
+- **Gauntlet** (36 natural + 36 aggressive): 0 misses, worst 32,253; P7
+  (+8 s) and P8 pass; L7 keeps VS65-186's result. P4 fails on L12 ACE only
+  (deaths 12 -> 14: the longer tier-3 HARD Bastion on the natural bot); P5
+  fails on the tuned cells (L11 PILOT, L12 ACE) and VS65-186's L7 ROOKIE.
+**NEXT TASK:** owner smoke (plain and god ATRs), owner decision on the L12
+ACE deaths (P4).
 
 ### Friend/foe colours, Lockbolt off L1 (VS65-185) — OWNER-SMOKE CANDIDATE
 

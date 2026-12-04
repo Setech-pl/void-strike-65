@@ -3,7 +3,7 @@ import {sweep} from '../scripts/island-edge-sweep.mjs';
 import {passage} from '../scripts/island-edge-passage.mjs';
 test('exact island contact matches every rendered-mask sweep case',()=>{
  const result=sweep({output:'build/island-edge-test-sweep.json'});
- assert.equal(result.total,692064);
+ assert.equal(result.total,692064);assert.ok(result.maxCpu<=9151,`VS65-184 row cache: worst l2_contact ${result.maxCpu} CPU cycles (14,085 with a lookup per scanline)`);
  assert.equal(result.falseNegative,0);assert.equal(result.falsePositive,0);
  assert.equal(result.minPositive,2,'one ANTIC 4 pixel occupies two hires pixels');
  for(const side of ['plate-left','plate-right','neck-left','neck-right']){

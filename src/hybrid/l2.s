@@ -31,40 +31,34 @@ l2_original_row:
     lda corridor_phase
     sta HULL_DRAW_ROW_LO
     jmp draw_hull_row+5
+l2_zero:
+    lda #0
+    rts
 
 ; Row interval (HPOS half-open) and recipe index, from full X:A coordinate.
 ; At most one indexed lookup; no scan over fragments. Negative rows reject.
+; VS65-184: the same lookup in 12 fewer bytes (they move l2_commit_row ahead
+; of the pinned l2_contact, see below).
 l2_interval:
     cpx #4
-    bcc :+
-    lda #0
-    rts
-:
-    sta l2_work
+    bcs l2_zero
+    lsr
+    lsr
+    lsr
+    sta l2_work                     ; row low byte / 8
     txa
     asl
     asl
     asl
     asl
     asl
-    sta l2_index
-    lda l2_work
-    lsr
-    lsr
-    lsr
-    ora l2_index
+    ora l2_work
     tax
     cpx #CAPITAL_HULL_SECTOR_MODULE_COUNT
-    bcc :+
-    lda #0
-    rts
-:
+    bcs l2_zero
     lda L2_LOOKUP,x
-    bne :+
-    rts
-:
-    sec
-    sbc #1
+    beq l2_zero
+    sbc #0                          ; carry clear (cpx): the tag is entry - 1
     sta l2_tag
     and #7
     tay
@@ -75,7 +69,6 @@ l2_interval:
     lsr
     lsr
     lsr
-    tay
     and #3
     tay
     lda l2_recipe_offsets,y
@@ -128,6 +121,16 @@ l2_roles_fold:
     lda #<WEAPON_ROLES_EXPECTED_FOLD
     ldy #>WEAPON_ROLES_EXPECTED_FOLD
     jmp CONTENT_GUARD_COMPARE
+; VS65-184: moved ahead of l2_contact (pinned $19CC by build.mjs) so the
+; island contact's row cache fits before the pinned l2_dock_boundary.
+l2_commit_row:
+    ldy #39
+@copy:
+    lda PREPARED_HULL_ROW,y
+    sta GAMEPLAY_DIVIDER_SCREEN,y
+    dey
+    bpl @copy
+    rts
 l2_contact:
     lda player_x
     cmp #168
@@ -147,6 +150,13 @@ l2_contact:
     clc
     rts
 
+; VS65-184: the hull row and its interval depend only on the character row
+; (screen line / 8), so they are computed on the first scanline and where the
+; glyph row wraps to 0, and reused for the other scanlines of that character
+; row: at most 3 lookups for the 15 scanlines instead of 15. Same results and
+; side effects (visible_hull_sector_row's scratch writes depend on the row
+; alone). MEASURED: the aggressive bot's capital frames reached 33,550
+; cycles with 15 lookups (docs/diagnostics/vs65-184-aggressive-frames.md).
 l2_island_contact:
     lda #0
     sta l2_sprite_row
@@ -156,23 +166,31 @@ l2_island_contact:
     adc l2_sprite_row
     sec
     sbc #BROADSIDE_SCREEN_TOP
-    pha
+    tay
     and #7
     sta l2_glyph_row
-    pla
+    beq @fresh                      ; a new character row
+    lda l2_sprite_row
+    bne @cached                     ; the previous scanline's character row
+@fresh:
+    tya
     lsr
     lsr
     lsr
     jsr visible_hull_sector_row
-    bcs @next_row
+    lda #0
+    bcs @store                      ; no visible hull row: no interval
     tya
     jsr l2_interval
+@store:
+    sta l2_row_interval
+@cached:
+    lda l2_row_interval
     beq @next_row
     lda player_x
     cmp l2_right
     bcs @next_row
-    clc
-    adc #(PLAYER_VISIBLE_WIDTH_HPOS-1)
+    adc #(PLAYER_VISIBLE_WIDTH_HPOS-1) ; carry clear: player_x < l2_right
     cmp l2_left
     bcc @next_row
     ldx l2_sprite_row
@@ -188,9 +206,10 @@ l2_island_contact:
     inc l2_pixel_x
     jsr l2_solid_pixel
     bne @hit
-    dec l2_pixel_x
+    beq @second                     ; Z set: always (the pair's second HPOS)
 @next_bit:
     inc l2_pixel_x
+@second:
     inc l2_pixel_x
     asl l2_sprite_bits
     bne @pixel
@@ -248,11 +267,9 @@ l2_draw_call:
     tay
     lda l2_right
     sec
-    sbc #48
+    sbc #52                         ; = (right-48)/4-1 exactly: right >= 88
     lsr
     lsr
-    sec
-    sbc #1
     sta l2_end_column
     ldx l2_recipe
     lda l2_recipes+2,x
@@ -284,15 +301,7 @@ l2_draw_call:
     sta (dst_ptr),y
 @done:
     rts
-
-l2_commit_row:
-    ldy #39
-@copy:
-    lda PREPARED_HULL_ROW,y
-    sta GAMEPLAY_DIVIDER_SCREEN,y
-    dey
-    bpl @copy
-    rts
+    .res 2, $00                     ; VS65-184: free, never executed (dock veneer pin)
 
 l2_dock_boundary:
     lda allied_collision_boundaries,y
@@ -317,6 +326,9 @@ l2_left: .byte 0
 l2_right: .byte 0
 l2_end_column: .byte 0
 l2_fill: .byte 0
+; VS65-184: the island contact's cached row result. l2_fill is l2_draw_row's
+; own scratch, written before each use there; the two never interleave.
+l2_row_interval = l2_fill
 .include "l2-c.inc"
 l2_space:
     ldx DIFFICULTY_SETTING

@@ -558,10 +558,11 @@
       "waves": [
         {
           "row": 0,
+          "_": "VS65-181 (gauntlet round 2 play F1): entry 124 -> 100. The scatter's fourth member drifted back in across the centre lane at the bottom and rammed the ACE ship just after its capital respawn (10 -> 3, f6267); the second opener was not involved.",
           "archetype": "wingman",
           "count": 6,
           "spacing": 20,
-          "entry": 124,
+          "entry": 100,
           "appearance": "trident",
           "path": "disperse",
           "mirror": true

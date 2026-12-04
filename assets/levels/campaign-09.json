@@ -562,10 +562,11 @@
       "waves": [
         {
           "row": 0,
+          "_": "VS65-181 (gauntlet round 2 play F3): entry 124 -> 100. From 124 the pincers fell straight down at HPOS 92 and 148, the edges of the centre lane, and two of them rammed the ACE ship just after its capital respawn (10 -> 3 -> 0, f6619 / f6809).",
           "archetype": "wingman",
           "count": 6,
           "spacing": 20,
-          "entry": 124,
+          "entry": 100,
           "appearance": "spur",
           "path": "pincer",
           "mirror": true
@@ -597,12 +598,12 @@
       "kind": "space",
       "subtype": "elite",
       "rows": 160,
-      "_": "Raiders with Wingman escorts in the debris before the asteroid run. VS65-178 (gauntlet round 1, P8): Raiders with Wingman escorts instead of the Bomber, the one weapon-capsule supply after the capital (a capsule needs three qualifying Heavy or debris kills; the swarm's Lights never count, and the natural routes did not kill the Bomber).",
+      "_": "Raiders with Wingman escorts in the debris before the asteroid run. VS65-178 (gauntlet round 1, P8): Raiders with Wingman escorts instead of the Bomber, the one weapon-capsule supply after the capital (a capsule needs three qualifying Heavy or debris kills; the swarm's Lights never count, and the natural routes did not kill the Bomber). VS65-181 (gauntlet round 2 play F3): no debris - the ACE death here was a rock (7 tenths, f7361), not the Raiders; without it ACE gets the capsule too.",
       "archetypes": ["raider", "wingman"],
       "lights": 1,
       "heavies": 2,
       "hazards": {
-        "debris": 1,
+        "debris": 0,
         "pickups": true
       },
       "look": {

@@ -576,8 +576,9 @@
       "waves": [
         {
           "row": 0,
+          "_": "VS65-181 (gauntlet round 2 play F1): count 6 -> 5. The scatter's third member drifted back in across the centre lane at the bottom and rammed the ACE ship just after its capital respawn (10 -> 3, f6587); the second opener was not involved and entry 100 did not move the ram. With five the ACE ship reaches the boss at 10/10; three also fixed it but shortened PILOT below L10 + 8 s.",
           "archetype": "wingman",
-          "count": 6,
+          "count": 5,
           "spacing": 20,
           "entry": 124,
           "appearance": "visor",

@@ -186,7 +186,7 @@ it once.
     40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE, and
     stays armed for the last 8 frames. The bright barrel points exactly down
     the column the bolt will take.
-  - Then it fires, holds still for 20 frames (0.4 s) and climbs away
+  - Then it fires, holds still for 28 frames (about 0.6 s) and climbs away
     diagonally back toward its flank.
   - They come in twos, one from the left and one from the right, and never
     two at once.
@@ -210,25 +210,29 @@ its centre. (On level 4, whose highlight is white, it is drawn in the region's
 colour alone - an enemy never wears your white.) It dips in, fires once and
 backs away.
 
-- **Hits to kill:** 2. When it survives a hit, it flashes - for a single frame
-  while its pod is out, so its warning stays readable.
+- **Hits to kill:** 2. When it survives a hit, it flashes. While it is armed
+  the flash keeps the armed shape - its shoulders flare for one frame and the
+  lance and claws stay - so its warning never drops out.
 - **Points:** 20.
 - **Weapon:** one pulse, the Wingman's shot - one tenth of your hull.
 - **Movement:**
   - It dips in diagonally from above on one flank, two lines a frame, and
     stops short of its lane.
-  - Then it hovers and arms: a bright pod drops into the gap between its hulls
-    down to the bottom row and the bows flare out, so the open catamaran
-    becomes a closed trident. While the pod flicks in and out for 48 / 40 / 32
-    frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE it sidles the last
-    two cells into its lane; the pod stays out for the last 8 frames.
-  - Then it fires straight down and at once backs off diagonally toward the
-    edge it came from, one line a frame, and climbs out of the top.
+  - Then it hovers and arms, and its whole body flips: the wide hulls swing
+    forward into three long prongs - two claws and a bright centre lance -
+    reaching down to its lowest line, with only a narrow spine left on top.
+    Top-heavy at rest, bottom-heavy armed. For 48 / 40 / 32 frames (about
+    1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the claws snap in and out and
+    the lance's muzzle flares while it sidles the last two cells into its
+    lane; it holds still, fully armed, for the last 8 frames.
+  - Then it fires straight down and at once backs off toward the edge it came
+    from: one line a frame, drifting sideways only one cell every fourth
+    frame, so it stays close to its lane as it climbs out of the top.
   - They come in twos, one from the left and one from the right, and never two
     at once.
-- **How to beat it:** step out of its column while the pod flicks - or line up
+- **How to beat it:** step out of its column while it is armed - or line up
   under it and shoot: the standard gun lands both hits during the hover, and
-  the slow withdrawal is a second chance to catch it.
+  the slow, steep withdrawal is the moment to punish it.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
 - **Where:** once a level, in a swarm: level 3 in the opening swarm (instead of

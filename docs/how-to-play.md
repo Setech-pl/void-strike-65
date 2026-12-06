@@ -153,7 +153,7 @@ Each point adds 99 to the bonus.
 | Wingman | Light | Flies in formation | 5 |
 | Interceptor | Light | Dives to a firing position above you, follows your column, fires its laser straight down when it is over you, backs off if you close in. In some waves it then climbs to the top of the screen, holds there and dives back for another pass (in level 1, twice) before it climbs away. Takes three hits | 15 |
 | Lockbolt | Light | Levels 2–3: brakes onto a lane, flicks into a bright X with its barrel down the lane, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while it flicks, or shoot first. Dies to two hits | 20 |
-| Scuttle | Light | Levels 3, 4 and 6: a small twin-hulled ship that dips in from a flank, hovers while a bright pod flicks out between its hulls, fires one pulse straight down and backs away diagonally to the same edge; two per wave, one at a time. Step out of its column, or shoot it during the hover or the withdrawal. Dies to two hits | 20 |
+| Scuttle | Light | Levels 3, 4 and 6: a small twin-hulled ship that dips in from a flank, hovers while its body flips into three long prongs (two claws and a bright lance), fires one pulse straight down and backs away steeply toward the same edge; two per wave, one at a time. Step out of its column, or shoot it during the hover or the withdrawal. Dies to two hits | 20 |
 | Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
@@ -176,7 +176,7 @@ Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
 The stars are a dim steel blue in every sector, so a small bright dot or dash is always a shot.
-Your fighter is white. Player fire and allied broadside shells are cyan. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust), with bright tips. An enemy shot is a short dash in that colour with a bright head.
+Your fighter is white. Player fire, allied broadside shells and the allied turrets' charging glow are cyan; an enemy turret charges in gold. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust), with bright tips. An enemy shot is a short dash in that colour with a bright head.
 The near stars also speed up within each group of three levels: the first level
 of a group scrolls them slowest, the third fastest.
 

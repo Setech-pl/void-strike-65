@@ -190,8 +190,8 @@ ostrzega i strzela wzdłuż niego raz.
     Przeskakuje między tymi sylwetkami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
     PILOT / ACE, a przez ostatnie 8 klatek zostaje uzbrojony. Jasna lufa
     wskazuje dokładnie kolumnę, którą poleci strzał.
-  - Potem strzela, stoi jeszcze 20 klatek (0,4 s) i odlatuje ukośnie w górę,
-    z powrotem na swoją stronę.
+  - Potem strzela, stoi jeszcze 28 klatek (ok. 0,6 s) i odlatuje ukośnie w
+    górę, z powrotem na swoją stronę.
   - Przylatują parami, jeden z lewej i jeden z prawej, nigdy dwa naraz.
 - **Jak go pokonać:** zejdź z jego kolumny, gdy przeskakuje między
   kształtami, i wróć, gdy strzał przeleci - albo zostań pod nim i strzel
@@ -214,26 +214,30 @@ ze szczeliną przez środek. (Na poziomie 4, którego wyróżnienie jest białe,
 rysowany jest tylko kolorem regionu - wróg nigdy nie nosi Twojej bieli.)
 Zanurkuje, strzeli raz i się wycofa.
 
-- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska - gdy ma
-  wysuniętą gondolę, tylko przez jedną klatkę, więc jego ostrzeżenie pozostaje
-  czytelne.
+- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska. Gdy jest
+  uzbrojony, błysk zachowuje uzbrojony kształt - przez jedną klatkę rozbłyskują
+  barki, a lanca i szpony zostają - więc jego ostrzeżenie nigdy nie znika.
 - **Punkty:** 20.
 - **Broń:** jeden impuls, ten sam co u Wingmana - jedna dziesiąta kadłuba.
 - **Ruch:**
   - Nurkuje ukośnie z góry po jednej stronie, dwie linie na klatkę, i
     zatrzymuje się tuż przed swoim torem.
-  - Potem zawisa i się uzbraja: jasna gondola opada w szczelinę między
-    kadłubami aż do dolnego rzędu, a dzioby rozchylają się, więc otwarty
-    katamaran zmienia się w zamknięty trójząb. Gondola wysuwa się i chowa przez
-    48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE, a on w
-    tym czasie przesuwa się o ostatnie dwie komórki na swój tor; przez ostatnie
-    8 klatek gondola zostaje wysunięta.
-  - Potem strzela prosto w dół i od razu cofa się ukośnie w stronę krawędzi, z
-    której przyleciał, jedną linię na klatkę, i wylatuje górą.
+  - Potem zawisa i się uzbraja, a całe jego ciało się odwraca: szerokie
+    kadłuby obracają się do przodu w trzy długie zęby - dwa szpony i jasną
+    lancę pośrodku - sięgające jego najniższej linii, a u góry zostaje tylko
+    wąski grzbiet. W spoczynku ciężki u góry, uzbrojony - u dołu. Przez
+    48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE szpony
+    zaciskają się i rozchylają, a wylot lancy rozbłyskuje, gdy przesuwa się o
+    ostatnie dwie komórki na swój tor; przez ostatnie 8 klatek stoi w pełni
+    uzbrojony.
+  - Potem strzela prosto w dół i od razu cofa się w stronę krawędzi, z której
+    przyleciał: jedną linię na klatkę, przesuwając się w bok tylko o jedną
+    komórkę co czwartą klatkę, więc wznosząc się ku górnej krawędzi, zostaje
+    blisko swojego toru.
   - Przylatują parami, jeden z lewej i jeden z prawej, nigdy dwa naraz.
-- **Jak go pokonać:** zejdź z jego kolumny, gdy gondola miga - albo ustaw się
-  pod nim i strzelaj: zwykłe działko zdąży trafić dwa razy, gdy wisi, a powolny
-  odwrót daje drugą szansę.
+- **Jak go pokonać:** zejdź z jego kolumny, gdy jest uzbrojony - albo ustaw
+  się pod nim i strzelaj: zwykłe działko zdąży trafić dwa razy, gdy wisi, a
+  powolny, stromy odwrót to moment, by go ukarać.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.
 - **Gdzie:** raz na poziom, w roju: na poziomie 3 w pierwszym roju (zamiast

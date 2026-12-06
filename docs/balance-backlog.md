@@ -430,3 +430,16 @@ the VS65-181 report.
   layout change. Owner options: accept, nudge L4 ROOKIE's boss, or give P7
   a tolerance for one bot death. Hardware smoke should
   judge L7 MEDIUM's long warning and L12 ACE's half-hull beam.
+- **VS65-195 (Scuttle, L3 reveal, L4/L6 recurrence)**: HP 2, 20 points,
+  warning 48 / 40 / 32 frames, one stock PULSE. Natural routes: 7 of 18
+  killed (39 %), 2 hull tenths (L6), no death. P7 passes again (smallest
+  step ROOKIE 9.36 s; the L3 ROOKIE knife-edge of VS65-194 moved with the
+  route). Route divergence from the new wave, not the Scuttle's own damage
+  (0 tenths on those cells), fails P6 and P8 on L3 PILOT (boss entry hull
+  10 -> 2, no road weapon) and P5 on L3 ACE, L4 ROOKIE, L4 PILOT, L6 PILOT
+  (beam hits +1 each; L4 ROOKIE had 0). Seven alternative placements were
+  flown (L3 s1 w1/w3, s4 w1/w3; L4 s1 w2/w3, s2 w2, s5 w2; L6 s1 w2/w3,
+  s2 w1/w3); none was clean on any level, and the only L3 option without the
+  P6/P8 cell (s1 w3) had no PILOT kill. The Lockbolt's share fell to 3 of 12
+  (25 %, the P2 floor; L3 PILOT/ACE take 3 bolt tenths). Judge on hardware:
+  the hover length, the withdrawal's kill window and the L4 all-violet look.

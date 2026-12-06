@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-06 (VS65-194 on VS65-192: the VOID LANCE stays cyan on L8/L10, frozen laser warnings bright, the armed Lockbolt's one-frame hit streak)
+Last update: 2026-12-06 (VS65-195 on VS65-194: the Scuttle, a second region enemy - L3's reveal, back on L4 and L6)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Scuttle, the L3 reveal (VS65-195) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-195-scuttle` on VS65-194 (`9095284`). Plan: campaign
+enemies v2 T5; design: [region enemies v1](plans/region-enemies-v1.md)
+"Scuttle". [As built](plans/overlays-v2.md#16-t5-as-built-vs65-195--the-scuttle-the-second-region-type).
+- **Type** (`assets/regions/types/scuttle.json`, kit data only): a twin-hulled
+  catamaran in the region's hue with bright ports; dips in diagonally from its
+  flank, hovers while a bright pod fills its hollow centre (48 / 40 / 32
+  frames, sidling into its lane), fires one stock PULSE and backs off
+  diagonally to the same edge. HP 2, 20 points, two a wave, one live.
+- **Where**: L3 opening swarm (s1 w2), L4 second swarm (s2 w1), L6 after the
+  capital (s5 w2), each in place of a stock wave of the same Light class.
+  Runs: L3 1,266 / 1,405 B, L4 and L6 1,174 B.
+- **White rule**: on a white-highlight level (L4) the generator draws the
+  type's highlight pixels in the hostile hue (`look.onWhiteHighlight`).
+- **Gauntlet**: 0 misses, worst 32,169; P1-P4, P7 (smallest step 9.36 s),
+  P9, P10 pass; P5 (4 cells), P6 and P8 (L3 PILOT) fail from route
+  divergence ([balance notes](balance-backlog.md)). Boss curve re-measured:
+  only L6's three cells move; `boss-order-scale` passes.
+**NEXT TASK:** owner smoke (plain and god ATRs); then T6 (Spire) or the
+owner's choice.
 
 ### Torpedo colour, frozen warnings, armed Lockbolt hit (VS65-194) — OWNER-SMOKE CANDIDATE
 

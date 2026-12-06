@@ -31,6 +31,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
 | [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2–3 |
+| [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -201,6 +202,44 @@ ostrzega i strzela wzdłuż niego raz.
 - **Gdzie:** raz na poziom na poziomach 2–3, w roju: na poziomie 2 w
   pierwszym roju (zamiast Interceptorów-łowców), na poziomie 3 po przelocie
   korytarzem (zamiast Interceptorów-igieł).
+- **Co daje:** nic.
+
+### Scuttle <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Statek zaopatrzeniowy Łamacza Blokady (Blockade Breaker), drugi przeciwnik
+własnego regionu. Pojawia się po raz pierwszy na poziomie 3 i wraca na
+poziomach 4 i 6. To mały katamaran: dwa kadłuby w kolorze regionu połączone
+mostkiem, z pustym środkiem i jasnymi dyszami. Jest jedynym lekkim myśliwcem
+ze szczeliną przez środek. (Na poziomie 4, którego wyróżnienie jest białe,
+rysowany jest tylko kolorem regionu - wróg nigdy nie nosi Twojej bieli.)
+Zanurkuje, strzeli raz i się wycofa.
+
+- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska - gdy ma
+  wysuniętą gondolę, tylko przez jedną klatkę, więc jego ostrzeżenie pozostaje
+  czytelne.
+- **Punkty:** 20.
+- **Broń:** jeden impuls, ten sam co u Wingmana - jedna dziesiąta kadłuba.
+- **Ruch:**
+  - Nurkuje ukośnie z góry po jednej stronie, dwie linie na klatkę, i
+    zatrzymuje się tuż przed swoim torem.
+  - Potem zawisa i się uzbraja: jasna gondola opada w szczelinę między
+    kadłubami aż do dolnego rzędu, a dzioby rozchylają się, więc otwarty
+    katamaran zmienia się w zamknięty trójząb. Gondola wysuwa się i chowa przez
+    48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE, a on w
+    tym czasie przesuwa się o ostatnie dwie komórki na swój tor; przez ostatnie
+    8 klatek gondola zostaje wysunięta.
+  - Potem strzela prosto w dół i od razu cofa się ukośnie w stronę krawędzi, z
+    której przyleciał, jedną linię na klatkę, i wylatuje górą.
+  - Przylatują parami, jeden z lewej i jeden z prawej, nigdy dwa naraz.
+- **Jak go pokonać:** zejdź z jego kolumny, gdy gondola miga - albo ustaw się
+  pod nim i strzelaj: zwykłe działko zdąży trafić dwa razy, gdy wisi, a powolny
+  odwrót daje drugą szansę.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** raz na poziom, w roju: na poziomie 3 w pierwszym roju (zamiast
+  Interceptorów z pętlą), na poziomie 4 w drugim roju (zamiast Interceptorów z
+  hakiem), na poziomie 6 po przelocie korytarzem (zamiast Interceptorów
+  wyłamujących się).
 - **Co daje:** nic.
 
 ---

@@ -31,6 +31,7 @@ The bosses have [a page of their own](bosses.md).
 | [Wingman](#wingman) | Light | 1 | 5 | single pulse | escorting Raiders, in the swarm |
 | [Interceptor](#interceptor) | Light | 3 | 15 | laser bolt | the swarm, with Raiders, the boss escort |
 | [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2–3 |
+| [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -197,6 +198,43 @@ it once.
 - **Where:** once a level on levels 2–3, in a swarm: level 2 in the opening
   swarm (instead of the hunter Interceptors), level 3 after the capital run
   (instead of the needle Interceptors).
+- **Drops:** nothing.
+
+### Scuttle <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A Blockade Breaker service ship, the second enemy of the region's own. It
+first appears on level 3 and comes back on levels 4 and 6. It is a small
+catamaran: two hulls in the region's colour joined by a bridge, with a hollow
+middle and bright engine ports. It is the only light fighter with a gap down
+its centre. (On level 4, whose highlight is white, it is drawn in the region's
+colour alone - an enemy never wears your white.) It dips in, fires once and
+backs away.
+
+- **Hits to kill:** 2. When it survives a hit, it flashes - for a single frame
+  while its pod is out, so its warning stays readable.
+- **Points:** 20.
+- **Weapon:** one pulse, the Wingman's shot - one tenth of your hull.
+- **Movement:**
+  - It dips in diagonally from above on one flank, two lines a frame, and
+    stops short of its lane.
+  - Then it hovers and arms: a bright pod drops into the gap between its hulls
+    down to the bottom row and the bows flare out, so the open catamaran
+    becomes a closed trident. While the pod flicks in and out for 48 / 40 / 32
+    frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE it sidles the last
+    two cells into its lane; the pod stays out for the last 8 frames.
+  - Then it fires straight down and at once backs off diagonally toward the
+    edge it came from, one line a frame, and climbs out of the top.
+  - They come in twos, one from the left and one from the right, and never two
+    at once.
+- **How to beat it:** step out of its column while the pod flicks - or line up
+  under it and shoot: the standard gun lands both hits during the hover, and
+  the slow withdrawal is a second chance to catch it.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter.
+- **Where:** once a level, in a swarm: level 3 in the opening swarm (instead of
+  the loop-back Interceptors), level 4 in the second swarm (instead of the
+  hook-climb Interceptors), level 6 after the capital run (instead of the
+  breach-recoil Interceptors).
 - **Drops:** nothing.
 
 ---

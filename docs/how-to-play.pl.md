@@ -157,6 +157,7 @@ Każdy punkt dodaje 99 do premii.
 | Wingman | Lekki | Lata w formacji | 5 |
 | Interceptor | Lekki | Nurkuje na pozycję strzelecką nad tobą, trzyma się twojej kolumny, strzela laserem prosto w dół, gdy jest nad tobą, cofa się, gdy podlecisz. W niektórych falach wznosi się potem pod górną krawędź ekranu, zawisa tam i nurkuje z powrotem na kolejne przejście (na poziomie 1 dwa razy), zanim odleci w górę. Wytrzymuje dwa trafienia, ginie od trzeciego | 15 |
 | Lockbolt | Lekki | Poziomy 2–3: hamuje nad torem, przeskakuje w jasne X z lufą skierowaną wzdłuż toru, strzela tam raz laserem i odlatuje; dwa na falę, po jednym. Zejdź z jego kolumny, gdy przeskakuje, albo strzel pierwszy. Ginie od dwóch trafień | 20 |
+| Scuttle | Lekki | Poziomy 3, 4 i 6: mały dwukadłubowiec, który nurkuje z boku, zawisa, gdy między kadłubami miga jasna gondola, strzela raz impulsem prosto w dół i cofa się ukośnie do tej samej krawędzi; dwa na falę, po jednym. Zejdź z jego kolumny albo zestrzel go, gdy wisi lub się wycofuje. Ginie od dwóch trafień | 20 |
 | Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 1000 / 2000 / 3000 za pokonanie (poziomy 1-4 / 5-8 / 9-12) |
 
 Raider śledzi Twoją kolumnę w każdej klatce, choć w pionie porusza się co
@@ -358,6 +359,7 @@ pocisku.
 | Raider | 10 |
 | Interceptor | 15 |
 | Lockbolt | 20 |
+| Scuttle | 20 |
 | Szczątki | 25 |
 | Bomber | 50 |
 | Moduł bossa | 20-99 |

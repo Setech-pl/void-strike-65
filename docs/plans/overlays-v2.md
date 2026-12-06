@@ -1087,3 +1087,72 @@ owner's hardware path, has no seek.
 - Each level's run has its own room: L1-L3 1,076 of 1,405 B (329 free) with
   the Lockbolt; L4-L12 1,387 free before the kit's fixed ~1,000 B.
 - The loader has 18 B left in each art-run tail (134 of 152 B).
+
+## 16. T5 as built (VS65-195) — the Scuttle, the second region type
+
+Owner brief of 2026-12-06 ([campaign enemies v2](campaign-enemies-v2.md) §3
+reveal table, §5 T5): the Scuttle ([region enemies v1](region-enemies-v1.md),
+"Scuttle") is **L3's reveal** and recurs on **L4 and L6**. It is pure kit data
+(`assets/regions/types/scuttle.json`): no kit verb, no resident byte, no
+loader change. An **OWNER-SMOKE CANDIDATE**. MEASURED on the normal build
+unless marked.
+
+### 16.1 The type
+
+- **Look**: a catamaran, two hostile-hue hulls (`R`, COLPF3) and a bridge, a
+  hollow centre, bright engine ports (`W`, the level's highlight): 26 R / 6 W,
+  81 % hostile (the `WRW` recipe of [friend/foe colours](friend-foe-colours.md)
+  §5). The armed cell drops a pod into the gap down to row 7 and flares the
+  bows: the open catamaran becomes a closed trident (+10 lit pixels), a change
+  of silhouette, not of colour.
+- **New generator field `look.onWhiteHighlight: "R"`** (owner rule: never the
+  player's white): in a run whose level highlight has hue 0 (white or grey -
+  L4 of the Scuttle's levels), every `W` pixel of the look and the armed rows
+  is compiled as `R`. `scripts/region-content.mjs` reads the highlight from
+  the compiled level image (`levelHighlight`); the manifest records
+  `highlightAsHostile`. 0 run bytes (other values in the same tables).
+- **Script** (four phases): `enter` dy +2 with one cell toward the lane every
+  4th frame to row 64 (the hover row, a whole ring row) - a diagonal that
+  stops two cells short; `warn` blinks the pod 48 / 40 / 32 frames (the
+  Lockbolt's triple, shared in L3's run) while it sidles the last two cells
+  into its lane; `fire` one PULSE (weapon class 1, the Wingman's shot, stock
+  damage) with the frame's token, none within 16 frames; `exit` dy -1 with one
+  cell toward the flank's edge every other frame, retired at the top.
+  HP 2, 20 points, two members 140 frames apart (longest life 138: one live).
+- The warning lengths start the blink dark (`(arg >> 2) & 1 = 0`): with
+  44 / 36 / 28 the pod's first glyph write landed on the dip's last frame,
+  which already loads two phases (929 harness cycles).
+- A survived hit while the pod shows streaks for one frame (VS65-194's kit
+  rule), three otherwise (`tests/region-scuttle.test.mjs`).
+
+### 16.2 Bindings and bytes (MEASURED)
+
+| Level | Wave (compiled) | Replaces | Lanes | Run B of 1,405 | Free |
+| ---: | --- | --- | --- | ---: | ---: |
+| 3 | s1 w2 (index 1), the opening swarm | Interceptor `loop-back` ×3 | 96 / 152 | 1,266 (+82; Lockbolt + Scuttle) | 139 |
+| 4 | s2 w1 (index 3), the second swarm | Interceptor `hook-climb` ×4 | 88 / 160 | 1,174 | 231 |
+| 6 | s5 w2 (index 12), after the capital | Interceptor `breach-recoil` ×4 | 100 / 148 | 1,174 | 231 |
+
+L3's binding is listed after the Lockbolt's, so the Lockbolt keeps `$C0` and
+the Scuttle is `$C1` there; on L4 and L6 it is `$C0`. The gauntlet tools key
+region statistics per type, campaign-wide (`regionTypeKeys`: Lockbolt 192,
+Scuttle 193). A type in a run: 7 B record + 4 × 5 B phases + 4 B binding +
+35 B telegraph + 16 B look; the C grows 31 B on L3 (two-entry tables). Boot
+97 + 110 sectors, disk and loader unchanged.
+
+### 16.3 Cycles and gates (MEASURED)
+
+- **Tick** (`_asm_m3_tick` entry to RTS on the harness, worst over L3/L4/L6):
+  enter 704, warn 799, fire 813, exit 483 (Lockbolt 708 / 712 / 794 / 474).
+- **Gauntlet** (36 natural + 36 aggressive + quick): 0 misses, worst natural
+  32,169, aggressive 32,061; quick capital Spread NORMAL 31,539, capital-960
+  31,876. Worst frame with a Scuttle live 29,711 (L6 ACE).
+- **Scuttle on the natural routes**: met twice on all nine L3/L4/L6 cells;
+  7 kills of 18 (39 %), 11 escapes, 11 pulses, 2 hull tenths in all (L6), no
+  death; median admission-to-kill 52 frames.
+
+### 16.4 What the next type tasks inherit
+
+- L3's run has 139 B left, L4's and L6's 231 B (a second type ~80 B each).
+- `look.onWhiteHighlight` serves any later type that must avoid white on
+  L4, L7, L9, L10 and L12.

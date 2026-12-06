@@ -1226,3 +1226,113 @@ misses, worst 32,169 / 32,061; +8 s (smallest 9.36 s); boss curve
 re-measured (L3 M/H, L6 moved), `boss-order-scale` 8/8. Open P-cells (route
 divergence, [balance notes](../balance-backlog.md)): P8 L3 PILOT, P5 L3 ACE,
 P8 L4 ACE.
+
+## 18. T4 as built (VS65-202) — the hit-disposition hook
+
+Owner decisions of 2026-12-03 ([campaign enemies v2](campaign-enemies-v2.md)
+§3.3, §7 item 4; [decision](../decisions/2026-12-03-hit-hook-and-blocked-shots.md)):
+Shutter, Sever and Gatekeeper get a hit hook, and a shot blocked by a shield
+counts as a miss for accuracy. This task builds the hook and the kit's two
+dispositions; no enemy uses them yet (T7 Shutter is the first). An
+**OWNER-SMOKE CANDIDATE**; the game plays as VS65-198. MEASURED on the normal
+build unless marked.
+
+### 18.1 The site and the resident hook
+
+- **Site**: light_shot's `JSR WEAPON_ROLES_LIGHT_HIT` operand
+  (`region_site_hit` = `light_shot` + 76, asserted in the kernel: a global
+  label inside light_shot would fence its cheap locals), the kernel's
+  confirmed hit of a player PairShot on a live Light. It is the only path by
+  which a shot damages a Light (the other caller of `enemy_light_hit` is body
+  contact, which the hook does not touch).
+- **Install-only**, with P2's discipline (§12.4): a run patches it in its
+  INSTALL only when it assembles with `REGION_RUN_HIT` (the build defines it
+  for a level whose types have a shield phase or the Spread cap), records the
+  two bytes in the resident undo list (now 11 bytes: 9 + 2, `REGION_HOOK_SITE_BYTES`)
+  and every disarm (boss entry, frontend, the next START GAME) puts them back.
+  A run without it installs the nine P2 bytes it always had. **No shipped run
+  sets it**: light_shot keeps its stock bytes on every level (test-enforced).
+- **`region_hit_hook`** (27 B, BROADSIDE's C1 hole at `$5E10`: an extension
+  record with 102 B of room, so no boot sector and no transport sector; the
+  hole is resident in every phase). Entered like `WEAPON_ROLES_LIGHT_HIT`: A
+  the shot's Spread tags, X the shot, Y the slot. A stock slot pays a push,
+  the record load, the untaken branch, a pull and the jump; a region slot
+  (record 0) asks the run through `region_run_call` (`REGION_RUN_FN_HIT` = 5).
+  A refused call (the run gone) is a plain stock hit with no Spread bonus.
+
+### 18.2 The kit's disposition
+
+- **Data**: a phase's `"shield": true` (`ph_end` bit 7, the last free bit of
+  the phase encoding) absorbs player shots for that phase; a type's
+  `"spreadCap": true` makes a Spread hit on a member at full HP deal one
+  point (`KIT_TYPE_CAP` holds the capped type's full HP, 0 otherwise - never
+  a live Light's HP).
+- **C decides, ASM executes**: the run's veneer (`region-kit.s`
+  `region_hit`) loads the slot's phase and the shot's Spread tags into the C
+  statics; `region_c_hit` leaves the tags the stock hit may use (0: a plain
+  hit) or `$FF` (absorb). The veneer then calls `WEAPON_ROLES_LIGHT_HIT` with
+  those tags (the Spread bonus, the shot spent, the hit stat,
+  `enemy_light_hit`), or spends the shot itself and returns 0: no damage, no
+  hit stat (`stats_light_hit` is not reached, so accuracy counts the shot as
+  a miss - owner decision), and the kernel's survived-hit flash.
+- **Reference model**: `kitHitDisposition` in `scripts/region-content.mjs`;
+  compiled only into a run that uses a shield or a cap (`KIT_HAS_HIT`,
+  `KIT_HAS_SHIELD`, `KIT_HAS_CAP`).
+- **Test-only hit probe** (`assets/regions/hit-probe.json` →
+  `build/region-run-hit-probe.bin`, never on the disk): one type (drop,
+  closed and shielded 24 frames, open, PULSE, climb) with both verbs;
+  `tests/region-hit-hook.test.mjs` shoots it through the real light_shot.
+
+### 18.3 Bytes (MEASURED)
+
+| Item | Bytes |
+| --- | ---: |
+| `region_hit_hook` (BROADSIDE, `$5E10-$5E2A`) | 27 |
+| Undo list 9 → 11 entries (STARFIELD region core 63 → 69 B) | +6 |
+| **Resident total** (region core, hooks, wave arm, hit hook) | 143 → **176** |
+| BROADSIDE record (packed, of 44 sectors) | 5,484 → 5,509 (102 B room) |
+| Initial block content / envelope | 12,384 → 12,383 / 33; 97 sectors |
+| Boot + transport sectors | 97 + 111 = **208** (unchanged) |
+| Cold boot, frontend (BASIC off / on) | **1,376 / 1,367** host frames (unchanged); START GAME → gameplay f3,396 |
+| Shipped runs L2 / L3 / L4 / L6 | 1,184 / 1,357 / 1,263 / 1,263 B (unchanged; two INSTALL operand bytes differ) |
+| A run with the disposition | **+107 B** (veneer 44, C 48 + 2, dispatcher 7, site table 6); hit probe 1,279 B vs 1,172 B for the same type without it |
+
+The plan's estimates were 20-30 B resident (27 + 6 for the undo list) and
+60-100 B of run (107).
+
+### 18.4 Cycles
+
+- **Harness** (light_shot entry to RTS, the shot on a live Light, HP 3):
+  stock hit 241 (basic) / 263 (Spread). Installed, a **stock** Light's hit is
+  the stock hit plus **16** (+8 more on a kill: P2's score hook), result and
+  RAM byte-identical. A **region** hit: absorbed **351** (+110), normal
+  **426** (+185), a capped Spread hit **426** (+163 over a stock Spread hit).
+  Hit frames only; 0 on every shipped level.
+- **Native, the worst one-Light level** (L7, where VS65-168 measured the
+  campaign's worst one-Light scene, 31,890): a scratch build with the probe
+  type bound on L7's opening swarm (s1 w2), its 3 natural and 3 aggressive
+  routes: 0 misses, 0 frames over 32,568; the natural bot lands 4 hits on the
+  type per route, 2 of them absorbed; the worst frame with a hit on it
+  **28,639** (absorbed 28,600), with the type live 29,491; the routes' own
+  worst frames 31,877 / 32,184 / 32,121 lie elsewhere.
+- **ESTIMATE, the worst case**: a whole Spread volley (three shots) landing on
+  a region Light in one frame of the worst one-Light scene: 31,890 + 3 × 185
+  = 32,445 ≤ 32,568 - and light_shot runs in the PairShot scan before the
+  line-238 fence, where VS65-169 saw the kit's extra cycles absorbed (fence
+  margin, not wall cycles).
+
+### 18.5 Equivalence and gates (MEASURED)
+
+- **RAM lockstep**: VS65-198's build and this one, each in its own harness
+  machine, every Lockbolt and Scuttle binding (L2, L3 ×2, L4, L6) × 3
+  difficulties × token free / starved / late, with a PairShot fired through
+  light_shot at the live member every 23rd frame (basic and Spread
+  alternately): **45/45 waves identical after every frame** (18,735 frames,
+  72 hits), outside the run window, the stack page, the region core and the
+  65 bytes that differ between the two images before any frame (boot-time
+  packed-stream tables, one byte of the boot-only loader bitmap, the moved
+  `region_hooks_restore`, the hook and `region_disarm`'s operand).
+- **Gauntlet** (36 natural + 36 aggressive + 2 quick routes): every route's
+  metrics **identical** to VS65-198's (72/72); 0 misses, worst 32,169 /
+  32,061, quick 31,539 / 31,876; P1-P9 pass against VS65-198 (P10 is a round-2
+  fixture).

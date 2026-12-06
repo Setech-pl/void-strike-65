@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-06 (VS65-198 on VS65-195: Scuttle gauntlet round 1 - armed pose, allied broadside cap, lanes)
+Last update: 2026-12-07 (VS65-202 on VS65-198: the hit-disposition hook, campaign enemies v2 T4)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,31 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Hit-disposition hook (VS65-202, T4) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-202-hit-disposition-hook` on VS65-198 (`4d71a48`). Plan:
+campaign enemies v2 §3.3 / §5 T4; owner decisions of 2026-12-03 (Shutter,
+Sever, Gatekeeper get the hook; a blocked shot is a miss for accuracy:
+[decision](decisions/2026-12-03-hit-hook-and-blocked-shots.md)).
+[As built](plans/overlays-v2.md#18-t4-as-built-vs65-202--the-hit-disposition-hook).
+- **Resident**: `region_hit_hook` (27 B) in BROADSIDE's C1 hole at `$5E10`,
+  reached only through light_shot's `JSR WEAPON_ROLES_LIGHT_HIT` operand, an
+  install-only site with the P2 undo discipline (undo list 9 -> 11 bytes,
+  +6 B). Boot 97 + 111 = 208 sectors, cold boot 1,376 / 1,402 (unchanged).
+- **Kit**: a phase's `"shield": true` absorbs player shots (spent, no damage,
+  no hit stat, the survived-hit flash); a type's `"spreadCap": true` makes
+  its first Spread hit at full HP deal one point. C decides
+  (`region_c_hit`), the run's veneer executes; compiled only into a run that
+  uses either (+107 B of run, MEASURED on the test-only hit probe).
+- **No gameplay change**: no shipped type uses it, light_shot keeps its stock
+  bytes on every level; Lockbolt and Scuttle waves RAM-identical to VS65-198
+  (45/45 lockstep cases) and all 72 gauntlet routes identical to VS65-198's.
+- **Cycles** (harness, light_shot entry to RTS): a region hit +110 absorbed,
+  +185 normal, +163 capped Spread over the stock hit; a stock Light's hit
+  +16 while installed (0 on every shipped level).
+**NEXT TASK:** owner smoke (no visible change expected); then T6 (Spire) or
+T7 (Shutter, the hook's first user).
 
 ### Scuttle gauntlet round 1 (VS65-198) — OWNER-SMOKE CANDIDATE
 
@@ -41,8 +66,8 @@ critic VS65-196 (G1 major, G2 minor), play tester VS65-197 (P5/P6/P8).
   P8 L3 PILOT, P5 L3 ACE, P8 L4 ACE ([balance notes](balance-backlog.md)).
   Runs L3 1,357, L4/L6 1,263 of 1,405 B. Boss curve re-measured,
   `boss-order-scale` passes.
-**NEXT TASK:** owner smoke (plain and god ATRs) and the owner's call on the
-three open cells; then T6 (Spire) or the owner's choice.
+**NEXT TASK:** superseded by VS65-202 (the hit hook on top); the owner's
+call on the three open cells still stands.
 
 ### Scuttle, the L3 reveal (VS65-195) — OWNER-SMOKE CANDIDATE
 

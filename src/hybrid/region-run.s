@@ -26,6 +26,12 @@
 ; bindings.json; VS65-174). -D REGION_RUN_PROBE builds the test-only probe (src/hybrid/region-probe.s,
 ; build/region-run-probe.bin, never on the disk): the hooks plus one minimal
 ; region Light, which the harness tests fly on stock waves.
+; -D REGION_RUN_HIT (VS65-202, campaign enemies v2 T4) is a kit run whose types
+; block or cap shots (a shield phase, a Spread cap): it also patches the hit
+; site (light_shot's JSR WEAPON_ROLES_LIGHT_HIT operand -> the resident
+; region_hit_hook) and answers REGION_RUN_FN_HIT (region-kit.s region_hit).
+; No shipped run before T7 does; the test-only hit probe
+; (assets/regions/hit-probe.json) does.
 
 .setcpu "6502"
 .include "region-run-abi.inc"

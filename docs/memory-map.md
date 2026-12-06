@@ -1,5 +1,23 @@
 # Current memory map
 
+## Hit-disposition hook — VS65-202 (2026-12-07)
+
+MEASURED from the build. No boot sector, no transport sector, no pinned
+address moves.
+
+| Range | Bytes | Owner | Phase |
+| --- | ---: | --- | --- |
+| `$5E10-$5E2A` | 27 | `region_hit_hook` (campaign enemies v2 T4): the region core's hit hook, at the head of BROADSIDE's 93-B C1 hole `c1_free_handle_options_input_resident` (66 B left, `$5E2B-$5E6C`). Reached only through light_shot's `JSR` operand (`region_site_hit` = `light_shot` + 76, `$36C2`), which a run with a shield phase or a capped type patches; no shipped run does | `resident` (BROADSIDE) |
+| `$58F4-$5938` | 69 (+6) | region core: the undo list holds 11 site bytes (was 9), so `region_hook_sites_hi` / `region_hook_saved` / `region_hooks_restore` move 2 / 4 / 6 B; `c1_free_music_tick` starts at `$5939` (239 B, was 245) | `resident` (STARFIELD) |
+| region runs L2/L3/L4/L6 | 0 | unchanged sizes (1,184 / 1,357 / 1,263 / 1,263 B); two operand bytes of each INSTALL differ (the moved undo list) | `level` |
+| test-only `region-run-hit-probe.bin` | 1,279 | never on the disk: the kit with one shield / Spread-cap type; the disposition is **+107 B** of run (ASM veneer 44, C 48 + state and table 2, dispatcher 7, site table 6) against the same type without it (1,172 B) | — |
+
+The BROADSIDE record packs to **5,509 B** of 44 sectors (5,611; was 5,484,
+102 B of room left); the initial block's content 12,384 -> **12,383 B**
+(envelope 33), still 97 sectors; total 208 sectors. Boot smoke: cold-boot
+frontend **1,376** / 1,367 host frames (BASIC off / on), START GAME to
+gameplay f3,396 - identical to VS65-198.
+
 ## Scuttle warning frames, allied broadside cap — VS65-198 (2026-12-06)
 
 MEASURED from the build. One more transport sector (the BROADSIDE record);

@@ -9646,11 +9646,15 @@ update_engine_animation:
 copy_engine_animation_phase:
     lda ENGINE_ANIMATION_PHASE
     bne @bright
-    lda #$BE                    ; allied steel|mint|mint|steel nozzle streaks
-    ldy #$96                    ; enemy steel|white|white|steel
+    ; VS65-192 (critic VS65-191 G2, owner friend/foe rule): the enemy's
+    ; streaks drew steel COLPF1 ($96), the allied blue, and the allied pulse
+    ; COLPF0, the hostile trim on six levels ($D7). Each side now keeps to its
+    ; own registers (assets/graphics/capital-hulls.json animationFrames).
+    lda #$BE                    ; allied steel|cyan|cyan|steel nozzle streaks
+    ldy #$D7                    ; enemy hostile|highlight|highlight|hostile
     bne @values
 @bright:
-    lda #$D7                    ; both: hull side|white|white|hull side (allied %11 = mint)
+    lda #$FF                    ; both: the side's own colour, solid (allied cyan, enemy hostile; no hole)
     tay
 @values:
     sta BROAD_WORK_VALUE

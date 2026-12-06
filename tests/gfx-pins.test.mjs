@@ -42,7 +42,7 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // new trim. The level payload includes the ACE warning of 32 frames.
 const ART = Object.freeze({
   "enemy-roster.inc": "ab0c01e3b21489e807756ed23b7fe0cd117ec7d8445386031d61aab15d45c3fa", // VS65-113 (owner 2026-11-26, finer Heavy detail): the Bomber body row only (was 98feca26).
-  "capital-hulls.inc": "9252501ad5824dcf7d865c4622fbfe913a15fcb89e288764c9fd3204e0fd433b", // VS65-58: larger warning spans and closer engine phase luminances. VS65-192 (owner friend/foe rule, critic VS65-191 G2/G3): the allied edge and turret trim cyan, both engine pulses out of the other side's colours (was b7bf309b).
+  "capital-hulls.inc": "aaed55638d052c55d94287a920d756c0e55931652b2a3677a534baf3ad4921f3", // VS65-58: larger warning spans and closer engine phase luminances. VS65-192 (owner friend/foe rule, critic VS65-191 G2/G3): the allied edge and turret trim cyan, both engine pulses out of the other side's colours (was b7bf309b).
   "entity-effects.inc": "3bae896548885d3b829d6913c96e72b9962e4bc7f53da423c6b95912797cec90", // VS65-105: the generated include carries the two redrawn truss-fragment phases. VS65-192 (critic VS65-191 G1): the debris steel selector is the hostile one (was 0866e46c).
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.

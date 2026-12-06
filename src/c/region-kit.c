@@ -35,7 +35,8 @@
  *              after arg frames, 4 retire before moving when y < arg (top
  *              exit), 5 retire before moving when y >= arg (bottom exit);
  *              bit 5 arg indexes kit_diff_arg[arg + difficulty]; bit 6 the
- *              timer keeps counting into the next phase;
+ *              timer keeps counting into the next phase; bit 7 (VS65-202,
+ *              KIT_HAS_SHIELD) the phase absorbs player shots;
  *   ph_arg[p]  frames, a row, or a kit_diff_arg triple;
  *   ph_next[p] the next phase.
  * The telegraph is evaluated after a transition, on the new phase: the tip
@@ -102,6 +103,7 @@ extern void __fastcall__ region_kit_tip(unsigned char on);
 #define END_BOTTOM    5u
 #define END_BY_DIFFICULTY 0x20u
 #define END_KEEP_TIMER    0x40u
+#define END_SHIELD        0x80u
 
 #define CELL_HPOS     4u
 #define M3_NO_PATH    255u
@@ -124,6 +126,11 @@ static const unsigned char type_first[KIT_TYPES] = { KIT_TYPE_FIRST };
  * while armed (region_kit_tip's A: 0 the look, 2 pulse, 3 hit). */
 static const unsigned char type_off[KIT_TYPES] = { KIT_TYPE_OFF };
 static const unsigned char type_hit[KIT_TYPES] = { KIT_TYPE_HIT };
+#endif
+#if KIT_HAS_CAP
+/* VS65-202: a type's full HP if its Spread hit at full HP deals one point,
+ * else 0. */
+static const unsigned char type_cap[KIT_TYPES] = { KIT_TYPE_CAP };
 #endif
 static const unsigned char bind_wave[KIT_BINDINGS] = { KIT_BIND_WAVE };
 static const unsigned char bind_type[KIT_BINDINGS] = { KIT_BIND_TYPE };
@@ -155,6 +162,13 @@ unsigned char rk_y;
 unsigned char rk_timer;
 unsigned char rk_side;
 unsigned char rk_fire;
+#if KIT_HAS_HIT
+/* VS65-202: region_c_hit's in and out (the ASM veneer region_hit): the shot's
+ * Spread tags in; out, the tags the stock hit may use (0: a plain hit) or
+ * KIT_ABSORB, the shot absorbed. */
+#define KIT_ABSORB 0xFFu
+unsigned char rk_spread;
+#endif
 /* The phase's bytes (load()) and its target column. */
 static unsigned char rk_lat;
 static unsigned char rk_end;
@@ -380,3 +394,35 @@ void region_c_tick(void)
         light_flash[light_slot] = rk_i;
     }
 }
+
+#if KIT_HAS_HIT
+/* REGION_RUN_FN_HIT (VS65-202, campaign enemies v2 T4; owner decision
+ * 2026-12-03), behind the ASM veneer (region-kit.s region_hit), which loads
+ * rk_phase (the hit slot's phase, 255 before its first tick) and rk_spread
+ * (the shot's Spread tags) and then executes what this leaves in rk_spread:
+ * KIT_ABSORB - a shield phase - spends the shot with no damage and no hit
+ * stat (a blocked shot is a miss for accuracy); anything else is the stock
+ * hit with those tags, which a capped type's member at full HP has dropped to
+ * 0 (its first Spread hit deals one point). The disposition is policy, so it
+ * is C; the shot and the stat are the kernel's. The wave's type is rk_type:
+ * one region wave flies at a time (the wave lock), and only its members can
+ * be hit. */
+void region_c_hit(void)
+{
+#if KIT_HAS_CAP
+    /* type_cap: the type's full HP if it is capped, else 0 (never a live
+     * Light's HP). */
+    rk_i = type_cap[rk_type];
+    if (light_hp[light_slot] == rk_i) {
+        rk_spread = 0u;
+    }
+#endif
+#if KIT_HAS_SHIELD
+    if (rk_phase < KIT_PHASES) {
+        if ((ph_end[rk_phase] & END_SHIELD) != 0u) {
+            rk_spread = KIT_ABSORB;
+        }
+    }
+#endif
+}
+#endif

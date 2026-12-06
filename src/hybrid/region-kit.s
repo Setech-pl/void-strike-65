@@ -74,6 +74,38 @@ region_tick:
         lda _rk_fire
         rts
 
+; REGION_RUN_FN_HIT (VS65-202, campaign enemies v2 T4), in a run with a shield
+; phase or a capped type (-D REGION_RUN_HIT; the C's KIT_HAS_HIT): from the
+; resident hit hook for a player PairShot on a region slot - LIGHT_SLOT the
+; slot (also in Y: region_run_call keeps it), LIGHT_SLOT_SAVE the shot. The C
+; decides (region_c_hit); this executes it: rk_spread = $FF absorbs the shot -
+; spent, no hit stat (a miss for accuracy), no damage, A = 0 so the kernel
+; shows the survived-hit flash; any other value is the stock hit
+; (weapon_roles_light_hit) with those Spread tags. C=0, A = the hit's return.
+.ifdef REGION_RUN_HIT
+region_hit:
+        ldx LIGHT_SLOT_SAVE
+        lda FIGHTER_PROJECTILE_ACTIVE,x
+        and #REGION_SPREAD_TAGS
+        sta _rk_spread
+        ldx LIGHT_BURST_LEFT,y          ; the phase + 1; 0 before the first tick
+        dex
+        stx _rk_phase
+        jsr _region_c_hit
+        ldx LIGHT_SLOT_SAVE
+        ldy LIGHT_SLOT
+        lda _rk_spread                  ; Z from the tags it allows
+        bmi @absorb                     ; KIT_ABSORB
+        jsr WEAPON_ROLES_LIGHT_HIT
+        clc
+        rts
+@absorb:
+        lda #$00
+        sta FIGHTER_PROJECTILE_ACTIVE,x ; the shot is spent
+        clc                             ; A = 0: survived, the flash
+        rts
+.endif
+
 ; The generic telegraph: KIT_TIP_ROWS glyph rows of both glyphs of the ticked
 ; slot's pair, from the claimed type's row, by the tip state in A: 0 as the
 ; type's look has them, 1 armed, 2 the armed pulse frame, 3 the armed hit frame

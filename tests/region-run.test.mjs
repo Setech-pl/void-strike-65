@@ -354,7 +354,7 @@ test("a run with hooks is installed by the loader after L2_INIT; every disarm pa
     const gate = bossGateMemory();
     for (const address of [label("main", "region_hook_count"), ...hookSites().flatMap(([site, stock]) =>
       stock.map((_, i) => site + i))]) gate[address] = memory[address];
-    for (let i = 0; i < 27; i += 1) {
+    for (let i = 0; i < label("main", "region_hooks_restore") - label("main", "region_hook_sites_lo"); i += 1) {
       gate[label("main", "region_hook_sites_lo") + i] = memory[label("main", "region_hook_sites_lo") + i];
     }
     gate.set(windowOf(memory), WINDOW);

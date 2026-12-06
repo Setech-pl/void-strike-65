@@ -340,7 +340,7 @@ test("levels 1-3's runs: a starved token delays the bolt, a whole wait without o
 });
 
 test("the kit probe (two types, every verb) matches the model on the 6502", () => {
-  assert.deepEqual(probeSummary.kit.verbs, { player: true, bottom: true, frames: false });
+  assert.deepEqual(probeSummary.kit.verbs, { player: true, bottom: true, frames: false, hit: false, shield: false, cap: false });
   for (let binding = 0; binding < probeSummary.bindings.length; binding += 1) {
     for (let difficulty = 0; difficulty < 3; difficulty += 1) {
       for (const playerX of [60, 180]) {
@@ -372,7 +372,7 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     // VS65-198: the armed frames (pulse, hit) only where a type has them - the
     // Scuttle's runs (L3, L4, L6); L2's C is the Lockbolt-only kit.
     const framed = run.content.types.filter((type) => type.armed.pulse).length;
-    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: framed > 0 });
+    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: framed > 0, hit: false, shield: false, cap: false });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
     assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
     assert.ok(run.payloadBytes <= WINDOW_BYTES);

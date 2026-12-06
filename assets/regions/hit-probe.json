@@ -1,0 +1,83 @@
+{
+  "_": "VS65-202 (campaign enemies v2 T4): TEST-ONLY content for the hit-disposition hook, never on the disk. scripts/build.mjs links it as build/region-run-hit-probe.bin (level 2's header and waves, like the kit probe) and tests/region-hit-hook.test.mjs shoots it through the kernel's light_shot on the 6502 harness. One type, probe-shutter: a shield phase (player shots absorbed - spent, no damage, no hit stat: the owner's decision of 2026-12-03 that a blocked shot is a miss for accuracy) and the Spread cap (spreadCap: a Spread hit on a member at full HP deals one point). Not tuned, not designed for play; no shipped type uses either yet (Shutter, Sever and Gatekeeper will).",
+  "level": 2,
+  "types": [
+    {
+      "name": "probe-shutter",
+      "_": "VS65-202 (T4), test only: drops to row 56 on its lane, closes (the armed rows, steady) and absorbs shots for 24 frames, opens, fires a PULSE and climbs out. HP 3; spreadCap.",
+      "look": {
+        "rows": [
+          "..SRRS..",
+          ".SRWWRS.",
+          "SR.RR.RS",
+          "SR.RR.RS",
+          ".SRRRRS.",
+          "..R..R..",
+          "........",
+          "........"
+        ],
+        "armed": {
+          "fromRow": 1,
+          "rows": [
+            ".SRRRRS.",
+            "SRRRRRRS",
+            "SRRRRRRS",
+            ".SRRRRS."
+          ]
+        }
+      },
+      "hp": 3,
+      "score": 25,
+      "count": 2,
+      "spacing": 120,
+      "entryOffset": 8,
+      "spreadCap": true,
+      "phases": [
+        {
+          "name": "in",
+          "dy": 2,
+          "lateral": {
+            "every": 2,
+            "to": "lane"
+          },
+          "end": "hold",
+          "arg": 56
+        },
+        {
+          "name": "shut",
+          "telegraph": "steady",
+          "shield": true,
+          "end": "frames",
+          "arg": 24
+        },
+        {
+          "name": "fire",
+          "end": "fire",
+          "weapon": "pulse",
+          "arg": 8
+        },
+        {
+          "name": "out",
+          "dy": -2,
+          "end": "top"
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "type": "probe-shutter",
+      "level": 2,
+      "sector": 5,
+      "wave": 1,
+      "replaces": {
+        "archetype": "wingman",
+        "path": "high-arc"
+      },
+      "lanes": [
+        100,
+        148
+      ]
+    }
+  ]
+}

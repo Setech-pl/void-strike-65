@@ -185,6 +185,11 @@ light_shot:
     bcs @next
     lda FIGHTER_PROJECTILE_ACTIVE,x
     and #$70                     ; all three existing Spread launch tags
+    ; VS65-202 (T4): a run whose types block or cap shots patches this JSR's
+    ; operand (region_site_hit, below light_shot: a global label here would
+    ; fence this scope's cheap locals); region_hit_hook in main asks the run
+    ; for a region slot (REGION_RUN_FN_HIT).
+@hit_site:
     jsr WEAPON_ROLES_LIGHT_HIT   ; consumes the slot and tail-calls the hit stat
     jsr light_hit_landed
     ldx LIGHT_SLOT_SAVE
@@ -202,6 +207,7 @@ light_shot:
     jsr entity_player_fighter_projectile_target
     ldx LIGHT_SLOT_SAVE
     rts
+.assert @hit_site - light_shot = 75, error, "region_site_hit moved: fix its offset from light_shot"
 
 ; L1 page-cross placement: 29 bytes put the publish and update hot loops
 ; on the same branch-cross profile as the $B478 baseline. Light smoothing
@@ -626,6 +632,7 @@ light_update:
 light_backing:
 LIGHT_CODE_BIT5 = light_backing
 region_site_look = light_backing - 19   ; VS65-166: @level_look's EOR / TAY
+region_site_hit = light_shot + 75 + 1   ; VS65-202: @hit_site's JSR operand
 region_look_done = light_backing - 3    ; the install's JMP back to the contact test
     jsr resolve_effect_backing_below_interactive_debris
     jmp light_cell_resolve
@@ -746,7 +753,7 @@ light_cell_resolve:
     rts
 
 light_kernel_end:
-.export region_site_look, region_look_done, region_site_score
+.export region_site_look, region_look_done, region_site_score, region_site_hit
 
 ; Light smoothing R1 moved the kill path below out of the kernel: it is cold
 ; - a hit, a kill, a deferred break-up. VS65-33 keeps it resident in the

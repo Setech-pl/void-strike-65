@@ -172,10 +172,10 @@ test("the core lives in three C1 holes; its sites hold their v0.5.1 bytes in the
   assert.equal(L("region_hooks"), 0x888d, "after menu_star_frame, which stays where it was");
   assert.equal(L("menu_star_frame"), 0x888c);
   assert.ok(L("region_hooks_end") <= 0x88d6);
-  const { core, hooks, waveArm, residentBytes } = manifest.regionHooks;
+  const { core, hooks, waveArm, hitHook, residentBytes } = manifest.regionHooks;
   assert.equal(core.bytes, L("region_core_end") - L("region_core"));
   assert.equal(hooks.bytes, L("region_hooks_end") - L("region_hooks"));
-  assert.equal(residentBytes, core.bytes + hooks.bytes + waveArm.bytes);
+  assert.equal(residentBytes, core.bytes + hooks.bytes + waveArm.bytes + hitHook.bytes); // VS65-202: + the hit hook
   const memory = new Uint8Array(0x10000);
   installRuntimeSegments(memory, root);
   assert.deepEqual(siteBytes(memory), stockBytes(), "every site holds its stock byte");

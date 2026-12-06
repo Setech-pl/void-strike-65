@@ -74,7 +74,13 @@ REGION_RUN_FN_INSTALL   = 1             ; C=0 installed; C=1 nothing to install
 ; the kernel install's EOR / TAY (3, becomes JSR region_look_hook) and the kill
 ; score's JSR operand (2). region_look_hook moves its return address this far
 ; past the JSR's, onto the install's JMP (asserted in src/hybrid/light-kernel.s).
-REGION_HOOK_SITE_BYTES  = 9
+; VS65-202 (campaign enemies v2 T4): a run whose types block or cap shots
+; (REGION_RUN_FN_HIT) patches two more - light_shot's JSR WEAPON_ROLES_LIGHT_HIT
+; operand. The resident undo list holds REGION_HOOK_SITE_BYTES; a run records
+; REGION_HOOK_BASE_SITE_BYTES, or all of them with the hit site.
+REGION_HOOK_BASE_SITE_BYTES = 9
+REGION_HOOK_HIT_SITE_BYTES  = 2
+REGION_HOOK_SITE_BYTES  = REGION_HOOK_BASE_SITE_BYTES + REGION_HOOK_HIT_SITE_BYTES
 REGION_KERNEL_LOOK_SKIP = 13
 ; From the wave-arm hook, after the stock M3 arm, for every LIGHT wave the
 ; Director arms while installed: the wave's index is REGION_WAVE_INDEX (the
@@ -106,6 +112,19 @@ REGION_RUN_FN_TICK      = 3
 ; answers C=0; C=1 (no such look) copies nothing. Either way the hook then
 ; skips the kernel's payload copy.
 REGION_RUN_FN_LOOK      = 4
+; VS65-202 (T4): the hit disposition. From the resident hit hook
+; (region_hit_hook, which a run with REGION_RUN_HIT installs over light_shot's
+; JSR WEAPON_ROLES_LIGHT_HIT), when a player PairShot hits a live slot whose
+; record is REGION_LIGHT_RECORD: LIGHT_SLOT = the slot, LIGHT_SLOT_SAVE = the
+; shot's slot. The run disposes of the shot - the stock hit
+; (WEAPON_ROLES_LIGHT_HIT with X = the shot, Y = the slot and A = the Spread
+; tags it allows: 0 makes a Spread hit a plain one) or an absorbed one (the
+; shot's FIGHTER_PROJECTILE_ACTIVE cleared, no hit stat, HP unchanged) - and
+; answers C=0 with A = enemy_light_hit's return (0 for an absorbed shot: the
+; kernel shows its survived-hit flash). A refused call is the stock hit with
+; no Spread bonus.
+REGION_RUN_FN_HIT       = 5
+REGION_SPREAD_TAGS      = $70           ; light_shot's AND: the three Spread launch tags
 REGION_LIGHT_GLYPHS     = $4400 + 120 * 8   ; CHARSET + the Light pairs' first glyph (asserted in main)
 
 ; A region Light's record: the slot's light_archetype is the Raider's offset,

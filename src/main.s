@@ -1979,8 +1979,48 @@ handle_options_input_resident:
 ; resident and owns its input (initials, then FIRE to the menu). TOP SCORES can
 ; open before START and keeps the resident FIRE-back body.
 .segment "BROADSIDE"
+.ifdef ENEMY_LIGHT_TICK
+; VS65-202 (campaign enemies v2 T4, owner decision 2026-12-03): the region
+; core's hit hook, at the head of BROADSIDE's C1 hole - BROADSIDE ships in an
+; extension record with sector room, so it costs no boot sector, and the hole
+; is resident in every phase. A run whose types block or cap shots
+; (REGION_RUN_FN_HIT) patches light_shot's JSR WEAPON_ROLES_LIGHT_HIT operand
+; to here and records it in the undo list like the other hooks; no shipped
+; run before T7 does, so light_shot keeps its stock bytes (0 cycles). JSR'd
+; with A = the shot's Spread tags (Z from them), X = the shot, Y = the slot,
+; exactly as WEAPON_ROLES_LIGHT_HIT is; returns enemy_light_hit's A. A stock
+; slot pays a push, the record load, the untaken branch, a pull and the jump
+; (+16 cycles per stock Light hit while installed). A region slot (record 0,
+; as the tick hook's discriminator) asks the run, which disposes of the shot
+; (REGION_RUN_FN_HIT): the stock hit, a Spread hit capped to a plain one, or
+; the shot absorbed - spent with no hit stat (owner: a blocked shot is a miss
+; for accuracy) and no damage, A = 0 for the survived-hit flash. A refused
+; call (the run gone) is a plain stock hit.
+region_hit_hook:
+    pha
+    lda LIGHT_ARCHETYPE_OFFSET,y
+    beq @region
+    pla                          ; Z from the tags again
+    jmp WEAPON_ROLES_LIGHT_HIT
+@region:
+    pla
+    ldx #REGION_RUN_FN_HIT
+    jsr REGION_RUN_CALL          ; Y survives the veneer's refusal
+    bcc @done                    ; A = the run's hit return
+    ldx LIGHT_SLOT_SAVE          ; the shot
+    lda #$00                     ; no Spread bonus
+    jmp WEAPON_ROLES_LIGHT_HIT
+@done:
+    rts
+region_hit_hook_end:
+.export region_hit_hook, region_hit_hook_end
+.assert REGION_LIGHT_RECORD = 0, error, "the hit hook's discriminator is a BEQ"
+c1_free_handle_options_input_resident:
+    .res 93 - (region_hit_hook_end - region_hit_hook), $00
+.else
 c1_free_handle_options_input_resident:
     .res 93, $00
+.endif
 c1_free_handle_options_input_resident_end:
 .segment "CODE"
 handle_game_over_input:

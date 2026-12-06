@@ -3132,6 +3132,13 @@ async function build() {
       ["REGION_DIFFICULTY", "DIFFICULTY_SETTING", labels],
       // VS65-169 (T1): the kit's player-column target.
       ["PLAYER_X", "player_x", labels],
+      // VS65-202 (T4): the hit site, its hook, and what the run's hit
+      // disposition reads (the shot) and calls (the stock hit).
+      ["REGION_SITE_HIT", "region_site_hit", regionKernelLabels],
+      ["REGION_HIT_HOOK", "region_hit_hook", labels],
+      ["LIGHT_SLOT_SAVE", "light_slot_save", directorLabels],
+      ["FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_ACTIVE", labels],
+      ["WEAPON_ROLES_LIGHT_HIT", "WEAPON_ROLES_LIGHT_HIT", weaponRolesAbi],
     ].map(([constant, name, link]) => {
       const address = link.get(name);
       if (!Number.isInteger(address)) throw new Error(`VS65-166: the region runs' ${name} is not linked`);
@@ -3217,7 +3224,8 @@ async function build() {
       sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
       configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
       stem: `region-run-l${level}`,
-      defines: [`REGION_RUN_LEVEL=${level}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"])],
+      defines: [`REGION_RUN_LEVEL=${level}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"]),
+        ...(content?.summary.kit.verbs.hit ? ["REGION_RUN_HIT=1"] : [])],
       includeDirectories: content === null ? [] : ["/cc65/asminc"],
       extraInputs: content === null ? regionRunInputs : kitRunInputs(content),
     });
@@ -3276,7 +3284,7 @@ async function build() {
     sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
     configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
     stem: "region-run-kit-probe",
-    defines: ["REGION_RUN_LEVEL=2", "REGION_RUN_KIT=1"],
+    defines: ["REGION_RUN_LEVEL=2", "REGION_RUN_KIT=1", ...(kitProbeContent.summary.kit.verbs.hit ? ["REGION_RUN_HIT=1"] : [])],
     includeDirectories: ["/cc65/asminc"],
     extraInputs: kitRunInputs(kitProbeContent),
   });
@@ -3289,6 +3297,33 @@ async function build() {
   writeFile(path.join(buildDirectory, "region-run-kit-probe.json"), Buffer.from(`${JSON.stringify({
     ...kitProbeContent.summary,
     payloadBytes: parseViceLabels(kitProbe.labels.toString("utf8")).get("__REGION_RUN_SIZE__"),
+  }, null, 2)}\n`));
+  // VS65-202 (T4): the test-only hit probe (assets/regions/hit-probe.json):
+  // level 2's header and the kit with one type that has a shield phase and
+  // the Spread cap, so the run installs the hit site. Never on the disk; the
+  // harness shoots it through light_shot (tests/region-hit-hook.test.mjs).
+  const hitProbeContent = await compileKitContent(loadRegionContent(rootDirectory, "hit-probe.json"), 2, "region-hit-probe");
+  if (!hitProbeContent.summary.kit.verbs.hit) throw new Error("VS65-202: the hit probe has no shield phase or capped type");
+  const hitProbe = await buildResidentModule({
+    sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
+    configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
+    stem: "region-run-hit-probe",
+    defines: ["REGION_RUN_LEVEL=2", "REGION_RUN_KIT=1", "REGION_RUN_HIT=1"],
+    includeDirectories: ["/cc65/asminc"],
+    extraInputs: kitRunInputs(hitProbeContent),
+  });
+  if (hitProbe.raw.length !== behaviourRunBytes) {
+    throw new Error(`VS65-202: the hit probe run is ${hitProbe.raw.length} B; the window is ${behaviourRunBytes}`);
+  }
+  const hitProbeLabels = parseViceLabels(hitProbe.labels.toString("utf8"));
+  writeFile(path.join(buildDirectory, "region-run-hit-probe.bin"), hitProbe.raw);
+  writeFile(path.join(buildDirectory, "region-run-hit-probe.lbl"), hitProbe.labels);
+  writeFile(path.join(buildDirectory, "region-run-hit-probe.lst"), hitProbe.listing);
+  writeFile(path.join(buildDirectory, "region-run-hit-probe.json"), Buffer.from(`${JSON.stringify({
+    ...hitProbeContent.summary,
+    payloadBytes: hitProbeLabels.get("__REGION_RUN_SIZE__"),
+    asmBytes: hitProbeLabels.get("region_kit_c") - hitProbeLabels.get("region_kit_asm"),
+    cBytes: hitProbeLabels.get("region_kit_end") - hitProbeLabels.get("region_kit_c"),
   }, null, 2)}\n`));
   // VS65-174: levels 1-4 between the boss death's reservation and the menu
   // code's (752-795), levels 5-12 after the menu code's (836 on), on the disk.
@@ -6289,22 +6324,34 @@ ${proc}`);
           hole: "c1_free_menu_star_tick (73 B)", holds: "the look, tick and score hooks and region_disarm" },
         waveArm: { address: labels.get("region_wave_arm_hook"), bytes: 8, segment: "PICKUP_CODE",
           hole: "c1_free_menu_star_cycle (12 B)" },
-        residentBytes: (end - core) + (hooksEnd - hooks) + 8,
+        // VS65-202 (campaign enemies v2 T4): the hit hook, in BROADSIDE's C1
+        // hole (an extension record with sector room: no boot sector).
+        hitHook: { address: labels.get("region_hit_hook"), endExclusive: labels.get("region_hit_hook_end"),
+          bytes: labels.get("region_hit_hook_end") - labels.get("region_hit_hook"), segment: "BROADSIDE",
+          hole: "c1_free_handle_options_input_resident (93 B)",
+          installedBy: "a run with a shield phase or a capped type (REGION_RUN_HIT)" },
+        residentBytes: (end - core) + (hooksEnd - hooks) + 8 +
+          (labels.get("region_hit_hook_end") - labels.get("region_hit_hook")),
+        undoListBytes: labels.get("region_hook_sites_hi") - labels.get("region_hook_sites_lo"),
         entries: Object.fromEntries(["region_light_score", "region_hook_count", "region_hook_sites_lo",
           "region_hook_sites_hi", "region_hook_saved", "region_hooks_restore", "region_disarm",
-          "region_look_hook", "region_wave_arm_hook", "region_tick_hook", "region_add_score"]
+          "region_look_hook", "region_wave_arm_hook", "region_tick_hook", "region_add_score", "region_hit_hook"]
           .map((name) => [name, labels.get(name)])),
         sites: [
           site("region_site_wave_arm", directorLabels, 2, "_asm_m3_wave_arm's JMP _m3_wave_arm operand"),
           site("region_site_tick", directorLabels, 2, "_asm_m3_tick's JMP _m3_path_tick operand"),
           site("region_site_look", regionKernelLabels, 3, "the kernel install's EOR #$8F / TAY -> JSR region_look_hook"),
           site("region_site_score", regionKernelLabels, 2, "light_destroyed_score's JSR light_add_score operand"),
+          // VS65-202: only a run with REGION_RUN_HIT patches it.
+          site("region_site_hit", regionKernelLabels, 2, "light_shot's JSR WEAPON_ROLES_LIGHT_HIT operand (hit runs only)"),
         ],
         disarmCallers: ["enter_frontend_state", "the boss entry (before its first read)"],
         installedBy: "the run's REGION_RUN_FN_INSTALL, asked by the loader through region_run_call after L2_INIT",
         shippedRunsInstall: false,
         probe: { file: "region-run-probe.bin", bytes: regionProbe.raw.length, onDisk: false,
           payloadBytes: parseViceLabels(regionProbe.labels.toString("utf8")).get("__REGION_RUN_SIZE__") },
+        hitProbe: { file: "region-run-hit-probe.bin", bytes: hitProbe.raw.length, onDisk: false,
+          payloadBytes: hitProbeLabels.get("__REGION_RUN_SIZE__") },
       };
     })(),
     levelSummary: {

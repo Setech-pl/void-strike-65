@@ -86,6 +86,12 @@ region_run_dispatch:
         clc
         rts
 @not_arm:
+.ifdef REGION_RUN_HIT
+        cpx #REGION_RUN_FN_HIT          ; VS65-202: on a hit frame only
+        bne @not_hit
+        jmp region_hit                  ; C=0, A = the hit's return
+@not_hit:
+.endif
         cpx #REGION_RUN_FN_LOOK
         beq region_look
         cpx #REGION_RUN_FN_INSTALL
@@ -163,31 +169,51 @@ region_install:
 @write:
         sta $FFFF
         inx
-        cpx #REGION_HOOK_SITE_BYTES
+        cpx #(region_site_hi - region_site_lo)
         bne @site
         stx REGION_HOOK_COUNT
         clc
         rts
 
-; The nine site bytes and what the run writes there.
+; The nine site bytes and what the run writes there; VS65-202: two more - the
+; hit site - in a run whose types block or cap shots (REGION_RUN_HIT), so a
+; level without one keeps light_shot's stock bytes (0 cycles).
 region_site_lo:
         .byte <REGION_SITE_WAVE_ARM, <(REGION_SITE_WAVE_ARM+1)
         .byte <REGION_SITE_TICK, <(REGION_SITE_TICK+1)
         .byte <REGION_SITE_LOOK, <(REGION_SITE_LOOK+1), <(REGION_SITE_LOOK+2)
         .byte <REGION_SITE_SCORE, <(REGION_SITE_SCORE+1)
+.ifdef REGION_RUN_HIT
+        .byte <REGION_SITE_HIT, <(REGION_SITE_HIT+1)
+.endif
 region_site_hi:
         .byte >REGION_SITE_WAVE_ARM, >(REGION_SITE_WAVE_ARM+1)
         .byte >REGION_SITE_TICK, >(REGION_SITE_TICK+1)
         .byte >REGION_SITE_LOOK, >(REGION_SITE_LOOK+1), >(REGION_SITE_LOOK+2)
         .byte >REGION_SITE_SCORE, >(REGION_SITE_SCORE+1)
+.ifdef REGION_RUN_HIT
+        .byte >REGION_SITE_HIT, >(REGION_SITE_HIT+1)
+.endif
 region_site_new:
         .byte <REGION_WAVE_ARM_HOOK, >REGION_WAVE_ARM_HOOK
         .byte <REGION_TICK_HOOK, >REGION_TICK_HOOK
         .byte $20, <REGION_LOOK_HOOK, >REGION_LOOK_HOOK     ; JSR
         .byte <REGION_ADD_SCORE, >REGION_ADD_SCORE
+.ifdef REGION_RUN_HIT
+        .byte <REGION_HIT_HOOK, >REGION_HIT_HOOK
+.endif
 region_site_end:
-.assert region_site_hi - region_site_lo = REGION_HOOK_SITE_BYTES, error, "the run's site table and the resident undo list disagree"
-.assert region_site_end - region_site_new = REGION_HOOK_SITE_BYTES, error, "the run's site table and the resident undo list disagree"
+.ifdef REGION_RUN_HIT
+REGION_RUN_SITE_BYTES = REGION_HOOK_SITE_BYTES
+.else
+REGION_RUN_SITE_BYTES = REGION_HOOK_BASE_SITE_BYTES
+.endif
+.assert region_site_hi - region_site_lo = REGION_RUN_SITE_BYTES, error, "the run's site table and the resident undo list disagree"
+.assert region_site_end - region_site_new = REGION_RUN_SITE_BYTES, error, "the run's site table and the resident undo list disagree"
+.assert REGION_RUN_SITE_BYTES <= REGION_HOOK_SITE_BYTES, error, "the run patches more bytes than the undo list holds"
+.endif
+.if .defined(REGION_RUN_HIT) && !.defined(REGION_RUN_KIT)
+        .error "REGION_RUN_HIT is the kit's (region-kit.s region_hit)"
 .endif
 
 .ifdef REGION_RUN_PROBE

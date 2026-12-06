@@ -13,6 +13,9 @@
 //     member count and spacing, the entry offset and a phase script;
 //   * phases: dy, lateral cadence and target, telegraph, how the phase ends,
 //     its argument and the next phase (the encoding is region-kit.c's);
+//     VS65-202 (T4): `"shield": true` - the phase absorbs player shots;
+//   * VS65-202 (T4): a type's `"spreadCap": true` - a Spread hit on a member
+//     at full HP deals one point (the first-Spread-hit resistance);
 //   * bindings: which compiled wave of which level a type claims, and its
 //     two lanes (left member, right member); optionally a tune of the type's
 //     HP and phase arguments for that level's copy (VS65-181, tuneType).
@@ -60,7 +63,7 @@ const MAX_LIFE = 255;
 export const LAT = { cadence: 0x03, match: 0x0c, target: 0x30, blink: 0x40, steady: 0x80 };
 export const TARGETS = { none: 0, lane: 1, flank: 2, player: 3 };
 export const ENDS = { frames: 0, passY: 1, hold: 2, fire: 3, top: 4, bottom: 5 };
-export const END = { kind: 0x07, weapon: 0x18, byDifficulty: 0x20, keepTimer: 0x40 };
+export const END = { kind: 0x07, weapon: 0x18, byDifficulty: 0x20, keepTimer: 0x40, shield: 0x80 };
 const WEAPONS = { pulse: 1, laser: 2, bomber: 3 };
 const CADENCE = { 1: 0, 2: 1, 4: 3 };
 
@@ -293,6 +296,9 @@ function compilePhases(name, where, source, diffArgs) {
       fail(name, `${at}: a blinking telegraph needs a timed phase (end frames)`);
     }
     if (phase.keepTimer === true) end |= END.keepTimer;
+    // VS65-202 (T4): the phase blocks player shots (kitHitDisposition).
+    if (phase.shield === true) end |= END.shield;
+    else if (phase.shield !== undefined && phase.shield !== false) fail(name, `${at}.shield must be true or false`);
     const isExit = kind === ENDS.top || kind === ENDS.bottom;
     const nextName = phase.next ?? (isExit ? phase.name : phases[i + 1]?.name);
     if (!index.has(nextName)) fail(name, `${at}.next ${JSON.stringify(nextName)} is not a phase of this type`);
@@ -378,6 +384,21 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
   return log;
 }
 
+// VS65-202 (T4): the hit disposition, exactly as src/c/region-kit.c
+// region_c_hit and the run's veneer (region-kit.s region_hit) decide it, for a
+// player shot on a member of `type` in phase `phase` (light_burst_left - 1;
+// 255 before its first tick) with `hp` left and the shot's Spread tags
+// `spread` (light_shot's AND #$70). "absorb": the shot is spent, no damage,
+// no hit stat (owner decision 2026-12-03: a blocked shot is a miss for
+// accuracy); otherwise the stock hit with these tags - 0 makes a Spread hit
+// a plain one-point hit (weapon_roles_light_hit).
+export function kitHitDisposition(kit, { type, phase, hp, spread }) {
+  const t = kit.types[type];
+  if (phase < kit.phases.length && (kit.phases[phase].end & END.shield) !== 0) return { absorb: true, spread: 0 };
+  if (t.spreadCap && hp === t.hp) return { absorb: false, spread: 0 };
+  return { absorb: false, spread };
+}
+
 // compiledLevels: level id -> compileLevel output, as the build links them.
 // strict: a binding that does not resolve fails the build (every campaign
 // build); a debug build whose level is another source drops it instead.
@@ -413,6 +434,13 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
       entryOffset, first, phaseCount: encoded.length, highlightAsHostile: noWhite,
       phaseIndex: Object.fromEntries([...index].map(([key, value]) => [key, value + first])),
       look: [...look], armed,
+      // VS65-202 (T4): a Spread hit at full HP deals one point.
+      spreadCap: (() => {
+        if (typeSource.spreadCap !== undefined && typeof typeSource.spreadCap !== "boolean") {
+          fail(name, `${where}.spreadCap must be true or false`);
+        }
+        return typeSource.spreadCap === true;
+      })(),
     };
   });
   if (phases.length > 255) fail(name, "more than 255 phases");
@@ -497,6 +525,12 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   // VS65-198: the armed frames (pulse, hit) are compiled only into a run with
   // a type that has them; every other run's C is unchanged.
   const hasFrames = types.some((t) => t.armed.pulse !== null && t.armed.pulse !== undefined);
+  // VS65-202 (T4): the hit disposition (src/c/region-kit.c region_c_hit, the
+  // resident hit hook's site) only in a run with a shield phase or a capped
+  // type; every other run installs the nine P2 site bytes it had.
+  const hasShield = phases.some((phase) => (phase.end & END.shield) !== 0);
+  const hasCap = types.some((t) => t.spreadCap);
+  const hasHit = hasShield || hasCap;
   const groupsOf = (t) => 2 + (t.armed.pulse ? 1 : 0) + (t.armed.hit ? 1 : 0);
   const groupAt = types.map((_, i) => types.slice(0, i).reduce((n, t) => n + groupsOf(t) * TIP_GROUP, 0));
   const tipBytes = types.reduce((n, t) => n + groupsOf(t) * TIP_GROUP, 0);
@@ -511,6 +545,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_HAS_PLAYER ${hasPlayer ? 1 : 0}`,
     `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
     `#define KIT_HAS_FRAMES ${hasFrames ? 1 : 0}`,
+    `#define KIT_HAS_HIT ${hasHit ? 1 : 0}`,
+    `#define KIT_HAS_SHIELD ${hasShield ? 1 : 0}`,
+    `#define KIT_HAS_CAP ${hasCap ? 1 : 0}`,
     `#define KIT_TYPES ${types.length}u`,
     `#define KIT_TYPE_HP ${list(types.map((t) => t.hp))}`,
     `#define KIT_TYPE_SCORE ${types.map((t) => hexByte(t.scoreBcd)).join(",")}`,
@@ -524,6 +561,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     // 3 the hit frame).
     `#define KIT_TYPE_OFF ${list(types.map((t) => (t.armed.pulse ? 2 : 0)))}`,
     `#define KIT_TYPE_HIT ${list(types.map((t) => (t.armed.hit ? 3 : 0)))}`,
+    // VS65-202: a capped type's full HP (its Spread hit at full HP deals one
+    // point), else 0 - never a live Light's HP.
+    `#define KIT_TYPE_CAP ${list(types.map((t) => (t.spreadCap ? t.hp : 0)))}`,
     // An empty binding list still links: the search loop sees a wave index
     // 255 that no level arms. VS65-174: no level byte - a run is one level's.
     `#define KIT_BINDINGS ${emptyBindings ? 1 : bindings.length}u`,
@@ -569,15 +609,16 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     "",
   ].join("\n");
   const dataBytes = types.length * 7 + (emptyBindings ? 4 : bindings.length * 4) + Math.max(1, diffArgs.length) +
-    phases.length * 5 + types.length * (1 + (hasFrames ? 2 : 0)) + tipBytes;
+    phases.length * 5 + types.length * (1 + (hasFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes;
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips), kit,
     summary: {
       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
-        dataBytes, lookBytes: types.length * 16, verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames } },
+        dataBytes, lookBytes: types.length * 16,
+        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap } },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
-        look, armed, longestLifeFrames, highlightAsHostile }) => ({ name: typeName, lookKey, hp, score, count, spacing,
-        entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, look, armed })),
+        look, armed, longestLifeFrames, highlightAsHostile, spreadCap }) => ({ name: typeName, lookKey, hp, score, count,
+        spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed })),
       phases: phases.map(({ name: phaseName, dy, lat, end, arg, next }) => ({ name: phaseName, dy, lat, end, arg, next })),
       diffArgs,
       bindings,

@@ -36,7 +36,7 @@
 ;   the reticle  one 8 x 8 mark on P1 in the lasers' colour (decision BD 1;
 ;                COLPM1 is never written here), on one line a fight, right
 ;                under the band's last shown row, drawn at every readiness
-;                (P1 single width; P2 too, the torpedo's): over a target the
+;                (P1 single width, the torpedo's too): over a target the
 ;                crosshair at the module's centre, following the band's
 ;                drift; over none the hollow mark at the ship's column. A
 ;                change of mark rewrites the four rows they differ in. Dark on
@@ -178,6 +178,11 @@ torpedo_count:  .res 1                  ; the explosion's frames left; the exhau
 lance_fire_hold: .res 1                 ; the ordinary fire's frames off after the launch (journal §BL)
 torpedo_anim:   .res 1                  ; the flame's pulse (low 2 bits); bit 7: the first flight frame
 lance_zp_end:
+; VS65-194: slot D's two missile colours (boss.s b2_colour, .globalzp there),
+; in the reservation's last two bytes - slot D's RAM is full and the band DLI
+; reads them every frame (a byte and a cycle shorter each). Past lance_zp_end:
+; the install's clear leaves them to b2_prepare, which sets both.
+b2_colour:      .res 2                  ; F1: slot 1's (M2) / slot 2's (M1) colour, for the DLI
 
 .segment "LANCE_CODE"
 
@@ -248,8 +253,15 @@ lance_aim:
     tax
     tay
     jsr laser_exposed_module            ; A: its exposed bit, X kept (past the table for the
-    bne @aim                            ; others: src/c/lance.c refuses them)
-    ldx #$FF                            ; covered: no target
+    beq @none                           ; others: src/c/lance.c refuses them)
+    ; VS65-194 (critic VS65-193 G7): no lock while a laser holds M1 - its
+    ; warning or beam colours COLPM1, the torpedo's register - so a charged
+    ; lance waits (lance.c §BO, the hollow mark) and launches the frame M1 is
+    ; free; laser_admit's bias then keeps M1 free until the torpedo's end.
+    lda b2_owner+1                      ; bit 7: M1 free
+    bmi @aim
+@none:
+    ldx #$FF                            ; covered (or M1 taken): no target
 @aim:
     stx _lance_module                   ; the target (src/c/lance.c); the torpedo's once fired
     lda LANCE_STICK0                    ; the gesture: FIRE and the stick up, both held (0)
@@ -518,8 +530,9 @@ lance_indicate:
     sta lance_y
 @draw:
     lda #$00
-    sta LANCE_SIZEP1                    ; the reticle's and the torpedo's planes single width
-    sta LANCE_SIZEP2                    ; (gameplay's players are double, src/main.s)
+    sta LANCE_SIZEP1                    ; the reticle's and the torpedo's plane single width
+                                        ; (gameplay's players are double, src/main.s; VS65-194:
+                                        ; P2 is no longer the lance's since VS65-192)
     jsr lance_reticle
     ldx #LANCE_CUE_AUDF
     ldy #LANCE_CUE_AUDC

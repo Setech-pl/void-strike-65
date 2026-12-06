@@ -295,7 +295,7 @@ export function lightCoverage(rows, sectors) {
 // patched store operands); and the OS ROM's RAM clear, which every RESET runs
 // again (RESET is a cold start).
 export function windowTailWriteClause(watches, { labels, readerAddress, readerEnd, lanceAddress, lanceCodeEnd, runBytes,
-  page = null, zeroPage = null, scoreState = null }) {
+  page = null, zeroPage = null, scoreState = null, laserColours = null }) {
   const copyStart = labels.get("copy_hud_charset");
   const copyEnd = [...labels.values()].filter((address) => address > copyStart).reduce((a, b) => Math.min(a, b), 0x10000);
   const violations = [];
@@ -380,7 +380,13 @@ export function windowTailWriteClause(watches, { labels, readerAddress, readerEn
       const scoreWrite = scoreState !== null &&
         writer.min_address === scoreState.address && writer.max_address === scoreState.address &&
         scoreState.writers.some(([start, end]) => writer.pc >= start && writer.pc < end);
+      // VS65-194: the reservation's last two bytes are slot D's missile
+      // colours (b2_colour), written only by slot D's and slot E's code.
+      const colourWrite = laserColours !== null &&
+        writer.min_address >= laserColours.address && writer.max_address < laserColours.end &&
+        laserColours.writers.some(([start, end]) => writer.pc >= start && writer.pc < end);
       const kind = writer.pc >= 0xc000 ? "the OS's RAM clear"
+        : colourWrite ? "the lasers' missile colours"
         : lanceCode && inState ? "the lance's state"
           : writer.pc >= zeroPage.installStart && writer.pc < zeroPage.installEnd && inState ? "the boss install's clear"
             : scoreWrite ? "the leading score digit" : null;
@@ -393,7 +399,7 @@ export function windowTailWriteClause(watches, { labels, readerAddress, readerEn
         violations.push({ session: watch.session, message: `$${writer.pc.toString(16)} wrote the zero page's $B6-$FF ` +
           `${writer.count} times (frames ${writer.first_frame}-${writer.last_frame}, ` +
           `$${writer.min_address.toString(16)}-$${writer.max_address.toString(16)}), ` +
-          "outside the OS clear, the lance's state owners or the leading score digit's owners" });
+          "outside the OS clear, the lance's state owners, the lasers' colour owners or the leading score digit's owners" });
       }
     }
     if ((zp.overflow ?? 0) > 0) {

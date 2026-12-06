@@ -310,7 +310,9 @@ banner reminds you how to fire it: `VOID LANCE - HOLD FIRE+FORWARD`.
   destroys it, whatever hits it has left. It never targets the core, armour,
   a shield or a powered field that your ordinary shots cannot hurt. While the
   torpedo and its blast are on screen, the boss starts at most one laser at a
-  time.
+  time. While a second laser (one the boss started while another was on) is
+  warning or firing, the mark stays hollow and a full charge waits; the torpedo
+  launches as soon as that laser ends.
 - **Wait for a lock.** Over empty space or an ineligible module, a full charge
   waits while you keep holding Fire and forward. Line up with a full crosshair
   to launch, or release to cancel. The lance meter stays full until a kill;

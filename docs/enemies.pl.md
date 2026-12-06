@@ -175,7 +175,8 @@ skierowane w dół z jasnym wylotem lufy. Jest jedynym lekkim myśliwcem ze
 skrzydłami w postaci prostej belki. Nie goni Cię. Wybiera tor,
 ostrzega i strzela wzdłuż niego raz.
 
-- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska.
+- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska - gdy jest
+  uzbrojony, tylko przez jedną klatkę, więc jego ostrzeżenie pozostaje czytelne.
 - **Punkty:** 20.
 - **Broń:** jeden cienki strzał laserowy, prosto w dół jego toru - ten sam,
   co u Interceptora, jedna dziesiąta kadłuba.

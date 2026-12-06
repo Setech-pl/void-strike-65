@@ -6712,6 +6712,12 @@ function main() {
         end: manifest.boss.lance.zeroPage.address + manifest.boss.lance.zeroPage.bytes,
         installStart: boss.get("__BOSS_INSTALL_RUN__") ?? boss.get("__BOSS_INSTALL_LOAD__"),
         installEnd: (boss.get("__BOSS_INSTALL_RUN__") ?? boss.get("__BOSS_INSTALL_LOAD__")) + (boss.get("__BOSS_INSTALL_SIZE__") ?? 0) },
+      // VS65-194: slot D's two missile colours in the lance's reservation.
+      laserColours: boss.get("b2_colour") === undefined || boss.get("b2_colour") >= 0x100 ? null : {
+        address: boss.get("b2_colour"), end: boss.get("b2_colour") + 2,
+        writers: ["D", "E"].map((slot) => [boss.get(`__BOSS_${slot}_CODE_RUN__`),
+          boss.get(`__BOSS_${slot}_CODE_RUN__`) + boss.get(`__BOSS_${slot}_CODE_SIZE__`)]),
+      },
       scoreState: {
         address: labels.get("score_bcd_top"),
         writers: [

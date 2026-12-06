@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-06 (VS65-192 friend/foe final fixes on VS65-190: debris, capital trim, Lockbolt, laser warning, VOID LANCE colour; the last four P5 cells)
+Last update: 2026-12-06 (VS65-194 on VS65-192: the VOID LANCE stays cyan on L8/L10, frozen laser warnings bright, the armed Lockbolt's one-frame hit streak)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,27 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Torpedo colour, frozen warnings, armed Lockbolt hit (VS65-194) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-194-l6-warning-lance-colour` on VS65-192 (`50327f3`). Input:
+the graphics critic VS65-193 (G1, G7 major; G2 minor).
+- **VOID LANCE colour** (G7, pink on L8/L10): a beam that ran its course left
+  `$4C` on its missile, so after a two-laser spell M1 - and COLPM1, the
+  torpedo's and the reticle's register - stayed pink. `laser_off` now gives
+  every freed missile the idle cyan back. A charged lance takes no lock while
+  a laser holds M1 (hollow mark, the charge waits) and launches the frame M1
+  is free; `laser_admit`'s bias keeps M1 free from there to the blast's end.
+- **Frozen warnings** (G1, L6): the death flash's frozen frames (and the
+  lethal impact's) hold a dark-phase warning at the bright amber `$1A`;
+  beams keep their colour.
+- **Lockbolt** (G2, L3): while the armed telegraph shows, a survived hit
+  draws its streak for one frame (was three), so the warning stays readable.
+- Bytes: `b2_colour` moved into the lance's zero-page reservation
+  (`$00C4-$00C5`); slot D 2 B free and slot E 0 B as before, lance run
+  766/768 B. [Memory map](memory-map.md).
+**NEXT TASK:** owner smoke (plain and god ATRs); then Scuttle (owner,
+2026-12-06).
 
 ### Friend/foe final fixes and the last P5 cells (VS65-192) — OWNER-SMOKE CANDIDATE
 
@@ -45,8 +66,7 @@ VS65-191 (G1-G5) and VS65-190's four P5 cells.
 - **Boss data** (P5): L7 EASY reload 250, L7 MEDIUM warning 85 / reload 360,
   L9 EASY reload 330, L12 HARD beam damage 5; curve re-measured, every
   `boss-order-scale` clause passes. [Balance notes](balance-backlog.md).
-**NEXT TASK:** owner smoke (plain and god ATRs); a fresh critic and tester
-round on this candidate.
+**NEXT TASK:** superseded by VS65-194 (critic VS65-193's fixes on top).
 
 ### Enemies integration r2 (VS65-187) — OWNER-SMOKE CANDIDATE
 

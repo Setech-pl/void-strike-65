@@ -170,7 +170,8 @@ bright tips, a bright sight, and a long stock pointing down with a bright
 muzzle. It is the only light fighter with a straight bar for wings. It does not chase you. It picks a lane, warns you, and fires down
 it once.
 
-- **Hits to kill:** 2. When it survives a hit, it flashes.
+- **Hits to kill:** 2. When it survives a hit, it flashes - for a single frame
+  while it is armed, so its warning stays readable.
 - **Points:** 20.
 - **Weapon:** one thin laser bolt, straight down its lane - the Interceptor's
   bolt, one tenth of your hull.

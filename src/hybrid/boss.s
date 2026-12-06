@@ -1959,6 +1959,8 @@ HPOSM3              = $D007
 COLPM1              = $D013
 COLPM2              = $D014
 B2_COLOUR           = GAMEPLAY_COLPF2 ; reticle and torpedo when the respective missile is idle
+.assert B2_COLOUR >= $80, error, "B2_COLOUR doubles as b2_owner's free mark (bit 7, b2_take's bmi)"
+.globalzp b2_colour                     ; VS65-194: in LANCE_ZP (lance.s), declared before slot D's uses
 ; VS65-181 (gauntlet round 2, critic G2): the live beam is bright violet. At $46
 ; it sank into the player-damage flash (COLBK $42, PLAYER_DAMAGE_FLASH_COLOR) -
 ; about 1.9:1 on L6 and L11 - and read darker than its own white / gold
@@ -2591,10 +2593,9 @@ b2_prepare:
     sta b2_edge+1
     sta HPOSM0
     sta HPOSM3
-    lda #$FF
+    lda #B2_COLOUR                      ; VS65-194: bit 7 set, so also b2_owner's "free"
     sta b2_owner
     sta b2_owner+1
-    lda #B2_COLOUR
     sta COLPM1
     sta COLPM2
     sta b2_colour                       ; F1: the DLI publishes these
@@ -2649,18 +2650,6 @@ b2_take:
     sta b2_missile,x                    ; 1: M2, 2: M1 (VS65-160)
     rts
 
-; X = a laser going off: its missile off screen and free. Keeps X.
-b2_free:
-    ldy b2_missile,x
-    beq :+
-    lda #$FF
-    sta b2_owner-1,y
-    lda #$00
-    sta b2_edge-1,y
-    sta b2_missile,x
-:
-    rts
-
 b2_pair_one:
     .byte $10, $04                      ; SIZEM: M2, M1 double (VS65-160: slot 1 is M2)
 b2_pair_three:
@@ -2697,19 +2686,34 @@ laser_admit_operand := * + 1
     ; frames. Collision is off while DYING and the ordinary reset follows.
     lda BROAD_DEATH_TIMER
     cmp #(SHARED_FIGHTER_EXPLOSION_TOTAL - PLAYER_DEATH_FLASH_FRAMES)
-    bcs @rts
+    bcs @frozen
     lda LASER_PLAYER_LIVES
     beq @leaving
     jmp laser_all_off                   ; a death with a life left: held
 @leaving:
     jsr laser_all_off
     jmp laser_erase_step
+@frozen:
+    ; VS65-194 (critic VS65-193 G1, L6: the second warning sank to 1.5:1 on
+    ; the ember flash): a warning frozen in its dark phase is held at the
+    ; bright amber for the frozen frames - the dark amber is the only
+    ; producer of LASER_WARN_DIM_COLOUR (lance_warn_dim); beams and the idle
+    ; cyan keep theirs. From the lethal collision's frame on (below).
+    ldx #$01
+:   lda b2_colour,x
+    cmp #LASER_WARN_DIM_COLOUR
+    bne @kept
+    lda #LASER_WARN_COLOUR
+    sta b2_colour,x
+@kept:
+    dex
+    bpl :-
 @rts:
     rts
 @fight:
     jsr laser_collide
     lda PLAYER_LIFECYCLE               ; a lethal collision preserves this raster
-    bne @rts
+    bne @frozen                         ; (its warnings bright, VS65-194)
     lda #$00
     sta boss_laser_sizem
     ldx #(LASERS - 1)
@@ -2990,8 +2994,22 @@ laser_off:
     bne :+
     jsr laser_cool                      ; VS65-160: before the missile is freed
 :
-    jsr b2_free
+    ; Its missile off screen and free (was b2_free). VS65-194 (critic VS65-193
+    ; G7, the VOID LANCE pink on L8 / L10): the free missile goes back to the
+    ; idle cyan here, whatever state the laser left - a beam that ran its
+    ; course kept $4C on its missile, so after a two-laser spell M1 stayed
+    ; pink and with it COLPM1: the reticle and the torpedo (P1). The idle
+    ; colour has bit 7 set, which is b2_owner's "free" (b2_take's bmi).
+    ldy b2_missile,x
+    beq :+
+    lda #B2_COLOUR
+    sta b2_owner-1,y
+    sta b2_colour-1,y
     lda #$00
+    sta b2_edge-1,y
+:
+    lda #$00
+    sta b2_missile,x
     sta boss_laser_state,x
     sta boss_laser_edge,x
     sta boss_laser_hpos,x
@@ -3043,12 +3061,10 @@ laser_cool:
     lda #BOSS_BED_AUDC
     sta AUDC3
 @done:
-    ; VS65-160: the missile back to the idle colour. A warning cut short (its
-    ; emitter destroyed, the player's death, the fight's end) left it white or
-    ; gold, and the free missile's register stayed so - with it the reticle's
-    ; and the torpedo's (P1 / P2 share COLPM1 / COLPM2).
-    lda #B2_COLOUR
-    jmp laser_colour
+    ; VS65-160's idle colour for a warning cut short is laser_off's now
+    ; (VS65-194: every freed missile, the beam's too); at the warning's end
+    ; laser_place gives the beam its colour on the same frame.
+    rts
 
 ; Every beam on screen this frame (the HPOS the DLI published) against the
 ; player's ship - once a firing, the damage boss_def gives the difficulty
@@ -3398,9 +3414,8 @@ boss_laser_phase:   .res LASERS ; S4b.1: the heat's frame in 4, from the warning
 b2_missile:         .res LASERS ; B2: its missile slot, 1 (M2) / 2 (M1), 0 none
 b2_one:             .res LASERS ; its missile's SIZEM pairs
 b2_three:           .res LASERS
-b2_owner:           .res 2      ; each missile's laser, $FF free
+b2_owner:           .res 2      ; each missile's laser; bit 7 set (B2_COLOUR) free
 b2_edge:            .res 2      ; its laser's edge, for the DLI
-b2_colour:          .res 2      ; F1: slot 1's (M2) / slot 2's (M1) colour, for the DLI
 boss_laser_reload_lo: .res LASERS
 boss_laser_reload_hi: .res LASERS
 boss_shots_admit_left: .res 1   ; AUD-04: meetings left this frame

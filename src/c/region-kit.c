@@ -76,6 +76,9 @@ extern unsigned char region_wave_index;
 extern unsigned char region_difficulty;
 extern unsigned char m3_armed_path;
 extern unsigned char player_x;
+/* The kernel's survived-hit pattern (lifecycle.c light_flash: bit 7 is this
+ * frame's hit streak, shifted left before the tick). */
+extern unsigned char light_flash[4];
 extern unsigned char light_take_token(void);
 /* ASM (region-kit.s): the type's telegraph rows, armed (A != 0) or as its
  * look has them, into the ticked slot's pair. */
@@ -330,5 +333,13 @@ void region_c_tick(void)
         --rk_phase;
         flight();
         ++rk_phase;
+    }
+    /* VS65-194 (critic VS65-193 G2, L3: the hit streak replaced the armed
+     * fork for three frames): while the telegraph is on screen a survived
+     * hit shows its streak for one frame only, so the warning's silhouette
+     * stays readable. (Through rk_i: see the admission's note.) */
+    if (rk_tip != 0u) {
+        rk_i = (unsigned char)(light_flash[light_slot] & 0x80u);
+        light_flash[light_slot] = rk_i;
     }
 }

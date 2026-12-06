@@ -230,3 +230,31 @@ test("VS65-192: laser_admit's count starts at 1 while the torpedo or its explosi
   }
   assert.equal(memory[bias], 0, "the explosion's end gives the place back");
 });
+
+// VS65-194 (critic VS65-193 G7): a laser holding M1 at the launch coloured the
+// torpedo (P1 shares COLPM1) until its end. No lock while M1 is taken: the
+// charged lance waits with the hollow mark and launches the frame M1 is free.
+test("VS65-194: a charged lance waits while a laser holds M1 and launches the frame M1 is free", () => {
+  const { memory } = fight(1);
+  const owner = lbl("b2_owner") + 1;
+  const c = targetColumn(memory);
+  memory[owner] = 0;                                      // laser 0 on M1
+  memory[main("player_x")] = shipX(memory, c);
+  hold(memory, true);
+  for (let f = 0; f < lance.chargeFrames + 40; f += 1) {
+    memory[main("player_x")] = shipX(memory, c);
+    tick(memory);
+    assert.equal(memory[lbl("lance_beam")], 0, `frame ${f}: no launch while M1 is taken`);
+  }
+  assert.equal(memory[lbl("_lance_charge")], lance.chargeFrames, "charged, waiting");
+  assert.equal(memory[lbl("_lance_module")], 0xff, "no lock");
+  const y = memory[lbl("lance_y")];
+  assert.deepEqual([...memory.subarray(P1 + y, P1 + y + 8)], HOLLOW, "the hollow mark");
+  memory[owner] = 0x9e;                                   // the laser's end: M1 free (bit 7)
+  memory[main("player_x")] = shipX(memory, c);
+  tick(memory);
+  assert.equal(memory[lbl("lance_beam")], 1, "the launch on M1's first free frame");
+  assert.equal(memory[lbl("_lance_module")], front(memory, c), "locked on the module under the ship");
+  assert.equal(memory[lbl("laser_admit") + 1], 1, "and laser_admit keeps M1 free from there");
+});
+

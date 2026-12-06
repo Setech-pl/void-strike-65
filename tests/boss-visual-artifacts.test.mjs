@@ -113,7 +113,7 @@ test("2: a lone laser's line is M2, so the reticle's P1 / COLPM1 keeps its cyan 
   call(memory, lbl("laser_place"), { x: laser });
   assert.notEqual(publish().get(COLPM2), IDLE_COLOUR);
   call(memory, lbl("laser_off"), { x: laser });
-  assert.equal(memory[lbl("b2_owner")], 0xff, "M2 free");
+  assert.ok(memory[lbl("b2_owner")] & 0x80, "M2 free (VS65-194: bit 7, the idle colour)");
   assert.equal(publish().get(COLPM2), IDLE_COLOUR, "a warning cut short leaves no white / gold behind");
   // A second laser while M2 is busy still gets M1 (D3: two at once).
   const second = [...Array(LASERS).keys()].find((i) => i !== laser);
@@ -165,3 +165,52 @@ test("4: a shot cell the hit flash toggled is still restored (player and boss sh
   call(memory, lbl("laser_hostile_shots"));
   assert.equal(memory[cell], 0x81, "a module's flashing cell stays");
 });
+
+// VS65-194 (critic VS65-193 G7): a beam that ran its course gave its missile
+// no colour back, so after a two-laser spell M1 stayed the beam's $4C - and with
+// it COLPM1, the torpedo's and the reticle's register (pink on L8 / L10).
+test("VS65-194: every freed missile is the idle cyan again - a beam that ran its course too", () => {
+  const memory = fortress();
+  const first = [...Array(LASERS).keys()].find((i) => memory[lbl("boss_laser_module") + i] !== 0xff);
+  const second = [...Array(LASERS).keys()].find((i) => i !== first);
+  call(memory, lbl("laser_begin"), { x: first });
+  call(memory, lbl("laser_begin"), { x: second });
+  assert.equal(memory[lbl("b2_missile") + second], 2, "the second laser on M1");
+  for (const laser of [first, second]) {
+    memory[lbl("boss_laser_state") + laser] = BEAM;
+    call(memory, lbl("laser_place"), { x: laser });
+  }
+  assert.equal(memory[lbl("b2_colour") + 1], LIVE_IDLE_COLOUR, "M1 burning");
+  call(memory, lbl("laser_off"), { x: second });        // the beam's last frame (laser_frame's @ended)
+  assert.ok(memory[lbl("b2_owner") + 1] & 0x80, "M1 free");
+  assert.equal(memory[lbl("b2_colour") + 1], IDLE_COLOUR, "M1 cyan again");
+  assert.equal(memory[lbl("b2_colour")], LIVE_IDLE_COLOUR, "M2's beam untouched");
+  const writes = new Map();
+  call(memory, lbl("laser_publish"), { hooks: { write: (at, v) => { writes.set(at, v); return undefined; } } });
+  assert.equal(writes.get(COLPM1), IDLE_COLOUR, "COLPM1 published cyan");
+  call(memory, lbl("laser_off"), { x: first });
+  assert.equal(memory[lbl("b2_colour")], IDLE_COLOUR, "M2 cyan again");
+});
+
+// VS65-194 (critic VS65-193 G1, L6 h8686-8694): the death flash freezes the
+// lasers as the impact left them; a warning caught in its dark phase stayed
+// $16 on the ember flash (1.5:1). The frozen frames hold it at $1A.
+test("VS65-194: the death flash's frozen lasers - a dark-phase warning is held bright, beams and idle missiles unchanged", () => {
+  const LIFECYCLE = main("PLAYER_LIFECYCLE");
+  for (const [m2, m1] of [[0x16, 0x4c], [0x4c, 0x16], [0x16, 0x16], [0x1a, IDLE_COLOUR]]) {
+    const memory = fortress();
+    memory[lbl("b2_colour")] = m2;
+    memory[lbl("b2_colour") + 1] = m1;
+    memory[LIFECYCLE] = 1;                                // dying
+    memory[LIFECYCLE + 1] = 2;
+    memory[main("BROAD_DEATH_TIMER")] = 0xff;             // the first death-flash frames
+    const states = () => [...memory.subarray(lbl("boss_laser_state"), lbl("boss_laser_state") + LASERS)];
+    const before = states();
+    call(memory, lbl("laser_frame"));
+    const bright = (c) => (c === 0x16 ? 0x1a : c);
+    assert.deepEqual([memory[lbl("b2_colour")], memory[lbl("b2_colour") + 1]], [bright(m2), bright(m1)],
+      `M2 $${m2.toString(16)} / M1 $${m1.toString(16)}`);
+    assert.deepEqual(states(), before, "frozen");
+  }
+});
+

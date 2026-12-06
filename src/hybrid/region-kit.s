@@ -25,6 +25,7 @@ _light_y                    = LIGHT_Y
 _light_fire_timer           = LIGHT_FIRE_TIMER
 _light_burst_left           = LIGHT_BURST_LEFT
 _light_loops                = LIGHT_LOOPS
+_light_flash                = LIGHT_FLASH  ; VS65-194: the armed telegraph's one-frame hit streak
 _region_light_score         = REGION_LIGHT_SCORE
 _light_wave_archetype       = LIGHT_WAVE_ARCHETYPE
 _light_wave_look            = LIGHT_WAVE_LOOK

@@ -41,7 +41,7 @@ const runOf = (level) => runs.find((run) => run.level === level);
 const runImage = (level) => readBuild(`region-run-l${level}.bin`);
 const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
 // VS65-185 (owner decision 2026-12-04): no Lockbolt on L1 - it debuts on L2.
-const KIT_LEVELS = [2, 3];                  // the Lockbolt's (assets/regions/bindings.json)
+const KIT_LEVELS = [2, 3, 4, 6];            // the Lockbolt's (L2, L3) and the Scuttle's (L3, L4, L6: VS65-195; assets/regions/bindings.json)
 const runSectors = new Set(runs.flatMap((run) => Array.from({ length: run.sectors }, (_, i) => run.startSector + i)));
 const readsARun = (drive) => drive.readSectors.some((sector) => runSectors.has(sector));
 const l2Valid = () => label("director", "l2_valid");
@@ -150,10 +150,12 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     assert.deepEqual(onDisk, image, `level ${run.level}'s run on the disk is its link`);
     // Format 3 (VS65-174): byte 3 is the level; the look count and the hooks
     // byte (both 0 in an empty run), then the look table before the
-    // dispatcher at $0C08. Levels 1-3 ship the Lockbolt - one look, hooks.
+    // dispatcher at $0C08. Levels 2-3 ship the Lockbolt - one look, hooks;
+    // VS65-195: the Scuttle adds L3's second look and is L4's and L6's one.
     const kit = KIT_LEVELS.includes(run.level);
-    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [1, 1] : [0, 0]), 0],
-      kit ? "RG, format 3, the level, unarmed, one look, hooks" : "RG, format 3, the level, unarmed, no looks, no hooks");
+    const looks = run.level === 3 ? 2 : 1;
+    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [looks, 1] : [0, 0]), 0],
+      kit ? `RG, format 3, the level, unarmed, ${looks} look(s), hooks` : "RG, format 3, the level, unarmed, no looks, no hooks");
     assert.equal(run.content !== null, kit, `level ${run.level}: kit content`);
     // The dispatcher follows the look table (16 B a look).
     assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5], 0x0c],
@@ -261,7 +263,8 @@ test("START GAME on every level reads its own run between L2 and L2_INIT and arm
 test("one session: a cold START GAME, then every level in campaign order through the continue path", () => {
   // VS65-174: each START GAME reads only its own level's run, arms it, and
   // leaves the hooks as that run wants them - the Lockbolt's on levels 1-3,
-  // none from level 4 on (the loader's undo replay clears level 3's).
+  // and the Scuttle's on levels 3, 4 and 6 (VS65-195), none on the others
+  // (the loader's undo replay clears the previous level's).
   let memory = coldMemory();
   for (let level = 1; level <= 12; level += 1) {
     if (level > 1) {
@@ -373,7 +376,7 @@ test("a run with hooks is installed by the loader after L2_INIT; every disarm pa
     cpu.pc = label("reader", "sector_reader_level_end");
     assert.equal(runUntil(cpu, { summary: label("summary", "summary_level_end") }), "summary");
     assert.equal(siteState(memory), "hooked", "the level end leaves them to the loader");
-    memory[campaign.get("_campaign_next")] = 4;
+    memory[campaign.get("_campaign_next")] = 5; // VS65-195: level 4's run binds the Scuttle; 5's is empty
     memory[LEVEL_BUFFER] = 0;
     const next = startGame(memory);
     assert.equal(next.end, "start_gameplay");
@@ -519,8 +522,9 @@ test("a damaged region run takes the failure screen (WRONG DISK) with L2 invalid
 
 test("another level's run under this level's sectors is refused by the fold, and by the marker", () => {
   // Level 2's run (the same kit and type as level 1's, another binding) and
-  // level 4's (an empty run) under level 1's sectors.
-  for (const other of [2, 4]) {
+  // level 5's (an empty run; VS65-195: level 4's binds the Scuttle) under
+  // level 1's sectors.
+  for (const other of [2, 5]) {
     const swapped = (number) => {
       const offset = number - runOf(1).startSector;
       return offset >= 0 && offset < 11 ? Buffer.from(atrSector(runOf(other).startSector + offset))

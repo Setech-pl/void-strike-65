@@ -4,6 +4,12 @@
     {"type": "lockbolt", "level": 2, "sector": 2, "wave": 2, "replaces": {"archetype": "interceptor", "path": "swoop-return"}, "lanes": [104, 144],
       "_": "The first swarm's hunter Interceptors (campaign-02.json's first sector, the level's second as compiled: the campaign puts a sector before it), after the wide-x Wingmen; before the elite sector and the capital. VS65-178 (gauntlet round 1, P2): lanes 92/152 -> 104/144. VS65-185 (owner decision 2026-12-04 06:55): the Lockbolt's reveal - L1 flies stock enemies only, its crossing weave as authored, and the L1 tier-1 boss curve is back in its band (52.5 / 61.2 / 70.7 s); VS65-181's L1 binding (HP 3, recoil 12, lanes 80/168) is in git history." },
     {"type": "lockbolt", "level": 3, "sector": 4, "wave": 2, "replaces": {"archetype": "interceptor", "path": "scatter-dive"}, "lanes": [108, 140],
-      "_": "The post-capital swarm's needle scatter-dive, between the split-wing Wingmen and the lancers; lanes closer to the centre." }
+      "_": "The post-capital swarm's needle scatter-dive, between the split-wing Wingmen and the lancers; lanes closer to the centre." },
+    {"type": "scuttle", "level": 3, "sector": 1, "wave": 2, "replaces": {"archetype": "interceptor", "path": "loop-back"}, "lanes": [96, 152],
+      "_": "VS65-195 (T5): the Scuttle's reveal - the opening swarm's loop-back Interceptors, after the zig-dive Wingmen, so every route meets it; lanes outside the Lockbolt's (108/140), inside the natural sweep. Listed after the Lockbolt's binding, so the Lockbolt keeps look $C0 on L3 and the Scuttle is $C1." },
+    {"type": "scuttle", "level": 4, "sector": 2, "wave": 1, "replaces": {"archetype": "interceptor", "path": "hook-climb"}, "lanes": [88, 160],
+      "_": "VS65-195: the Scuttle recurs - the second swarm's hook-climb Interceptors, before the yo-yo Wingmen and the elite sector; wider lanes than on L3." },
+    {"type": "scuttle", "level": 6, "sector": 5, "wave": 2, "replaces": {"archetype": "interceptor", "path": "breach-recoil"}, "lanes": [100, 148],
+      "_": "VS65-195: the Scuttle recurs after the capital - the post-capital swarm's breach-recoil Interceptors, between the rampart-sweep and the jink Wingmen." }
   ]
 }

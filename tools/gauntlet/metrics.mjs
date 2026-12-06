@@ -59,14 +59,16 @@ export function parseRows(text) {
 
 const legacyPhases = { 1: "enter", 2: "warn", 5: "exit" };
 
-export function parseEvents(text, phases = {}) {
+export function parseEvents(text, phases = {}, lookMap = {}) {
   return text.trim().split(/\r?\n/).filter(Boolean).map((line) => {
     const [kind, ...fields] = line.split(",");
     if (!["live", "hit", "kill", "death", "fire", "bolt", "contact", "dock", "heal"].includes(kind) ||
         fields.length !== (kind === "live" ? 6 : 4) || fields.some((x) => !/^\d+$/.test(x))) {
       throw new Error(`Invalid region trace event: ${line}`);
     }
-    const [frame, slot, look, value, y, armed] = fields.map(Number);
+    const [frame, slot, rawLook, value, y, armed] = fields.map(Number);
+    // VS65-195: the run's own look key -> the type's campaign-wide key.
+    const look = lookMap[rawLook] ?? rawLook;
     const phase = kind === "live" ? (phases[look] ?? legacyPhases)[value] : undefined;
     return { kind, frame, slot, look, value, phase, y, armed: Boolean(armed) };
   });
@@ -217,7 +219,7 @@ export async function readReplay(replay) {
   ]).catch((error) => { throw new Error(`${id}: ${error.message}\n${dir}/route.log`); });
   const session = focused.sessions.find((s) => s.id === id);
   if (!session) throw new Error(`Missing focused session ${id} in ${dir}`);
-  return { rows: parseRows(csv), events: parseEvents(region, replay.phases), session, timing };
+  return { rows: parseRows(csv), events: parseEvents(region, replay.phases, replay.lookMap), session, timing };
 }
 
 export function totals(routes) {

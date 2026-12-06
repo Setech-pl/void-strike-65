@@ -33,7 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { LIGHT_LOOK_PIXEL } from "./level-compiler.mjs";
+import { LEVEL_LOOK_DEFAULT_HIGHLIGHT, LIGHT_LOOK_PIXEL, PAYLOAD_OFFSET } from "./level-compiler.mjs";
 
 // The record and look key a region Light carries (src/hybrid/region-run-abi.inc).
 export const REGION_LIGHT_RECORD = 0;
@@ -75,10 +75,15 @@ function integer(file, name, value, min, max) {
   return value;
 }
 
-function lookRow(file, where, text) {
+function lookRow(file, where, text, noWhite = false) {
   if (typeof text !== "string" || !/^[.WSR]{8}$/.test(text)) {
     fail(file, `${where} is ${JSON.stringify(text)}; a row is eight pixels . W S R`);
   }
+  // VS65-195: on a level whose highlight (COLPF0) is white or grey, a type
+  // that asks for it (look.onWhiteHighlight "R") draws its W pixels in the
+  // hostile hue - the owner rule that a region enemy never wears the
+  // player's white.
+  if (noWhite) text = text.replaceAll("W", "R");
   return [0, 1].map((half) => [...text.slice(half * 4, half * 4 + 4)]
     .reduce((byte, pixel) => (byte << 2) | LIGHT_LOOK_PIXEL[pixel], 0));
 }
@@ -144,13 +149,23 @@ export function tuneType(type, level, bindings) {
   return tuned;
 }
 
-// One type's look and telegraph rows.
-function compileLook(name, where, lookSource, needsTelegraph) {
+// The level's highlight (COLPF0) as its compiled image carries it (the look
+// block's byte 0, relative to the default white), or null without one.
+export function levelHighlight(compiled) {
+  const payload = compiled?.pages?.payload;
+  return payload === undefined ? null : payload[PAYLOAD_OFFSET.look] ^ LEVEL_LOOK_DEFAULT_HIGHLIGHT;
+}
+
+// One type's look and telegraph rows. `highlight`: the run's level COLPF0.
+function compileLook(name, where, lookSource, needsTelegraph, highlight = null) {
   const rows = lookSource?.rows;
   if (!Array.isArray(rows) || rows.length !== 8) fail(name, `${where}.look.rows must be eight rows`);
+  const onWhite = lookSource.onWhiteHighlight;
+  if (onWhite !== undefined && onWhite !== "R") fail(name, `${where}.look.onWhiteHighlight must be "R"`);
+  const noWhite = onWhite === "R" && highlight !== null && (highlight >> 4) === 0;
   const look = Buffer.alloc(16);
   rows.forEach((text, row) => {
-    const [left, right] = lookRow(name, `${where}.look row ${row}`, text);
+    const [left, right] = lookRow(name, `${where}.look row ${row}`, text, noWhite);
     look[row] = left;
     look[8 + row] = right;
   });
@@ -169,14 +184,14 @@ function compileLook(name, where, lookSource, needsTelegraph) {
   const fromRow = integer(name, `${where}.look.armed.fromRow`, armedSource.fromRow, 0, TIP_ROWS - span.length);
   const armedLook = Buffer.from(look);
   span.forEach((text, i) => {
-    const [left, right] = lookRow(name, `${where}.look.armed.rows[${i}]`, text);
+    const [left, right] = lookRow(name, `${where}.look.armed.rows[${i}]`, text, noWhite);
     armedLook[fromRow + i] = left;
     armedLook[8 + fromRow + i] = right;
   });
   const armed = [...armedLook.subarray(0, TIP_ROWS), ...armedLook.subarray(8, 8 + TIP_ROWS)];
   const base = [...look.subarray(0, TIP_ROWS), ...look.subarray(8, 8 + TIP_ROWS)];
   if (armed.every((byte, i) => byte === base[i])) fail(name, `${where}.look.armed changes nothing`);
-  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base } };
+  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base }, noWhite };
 }
 
 // One type's phase script -> encoded phases (indices relative to the type).
@@ -345,7 +360,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     }
     const { encoded, index } = compilePhases(name, where, typeSource, diffArgs);
     const needsTelegraph = encoded.some((phase) => (phase.lat & (LAT.blink | LAT.steady)) !== 0);
-    const { look, armed } = compileLook(name, where, typeSource.look, needsTelegraph);
+    const { look, armed, noWhite } = compileLook(name, where, typeSource.look, needsTelegraph,
+      levelHighlight(compiledLevels.get(level)));
     const first = phases.length;
     phases.push(...encoded.map((phase) => ({ ...phase, next: phase.next + first })));
     const score = integer(name, `${where}.score`, typeSource.score, 1, 99);
@@ -357,7 +373,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
       score, scoreBcd: Number.parseInt(String(score), 16),
       count: integer(name, `${where}.count`, typeSource.count, 1, 4),
       spacing: integer(name, `${where}.spacing`, typeSource.spacing, 1, 255),
-      entryOffset, first, phaseCount: encoded.length,
+      entryOffset, first, phaseCount: encoded.length, highlightAsHostile: noWhite,
       phaseIndex: Object.fromEntries([...index].map(([key, value]) => [key, value + first])),
       look: [...look], armed,
     };
@@ -507,8 +523,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
         dataBytes, lookBytes: types.length * 16, verbs: { player: hasPlayer, bottom: hasBottom } },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
-        look, armed, longestLifeFrames }) => ({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first,
-        phaseCount, phaseIndex, longestLifeFrames, look, armed })),
+        look, armed, longestLifeFrames, highlightAsHostile }) => ({ name: typeName, lookKey, hp, score, count, spacing,
+        entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, look, armed })),
       phases: phases.map(({ name: phaseName, dy, lat, end, arg, next }) => ({ name: phaseName, dy, lat, end, arg, next })),
       diffArgs,
       bindings,

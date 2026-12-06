@@ -52,8 +52,13 @@ const L = (name) => {
 const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
 // VS65-174: levels 1-3's runs, the Lockbolt's - one binding each.
 // VS65-185 (owner decision 2026-12-04): no Lockbolt on L1; levels 2-3's.
-const KIT_LEVELS = [2, 3];
-const kitRuns = KIT_LEVELS.map((level) => manifest.regionRuns.runs.find((run) => run.level === level));
+// VS65-195 (T5): the Scuttle joins L3's run (its reveal) and is L4's and L6's
+// only type; the Lockbolt keeps L3's first binding (look $C0).
+const LOCKBOLT_LEVELS = [2, 3];
+const KIT_LEVELS = [2, 3, 4, 6];
+const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
+const kitRuns = LOCKBOLT_LEVELS.map(runOf);
+const allKitRuns = KIT_LEVELS.map(runOf);
 const probeSummary = JSON.parse(fs.readFileSync(build("region-run-kit-probe.json"), "utf8"));
 
 const WINDOW = 0x0c00;
@@ -260,8 +265,12 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
   let cases = 0;
   for (const run of kitRuns) {
     const kit = kitOf(run.content);
-    assert.equal(kit.bindings.length, 1, `level ${run.level}: one binding`);
-    const binding = 0;
+    const lockbolts = kit.bindings.filter((bound) => bound.type === "lockbolt");
+    assert.equal(lockbolts.length, 1, `level ${run.level}: one Lockbolt binding`);
+    const binding = kit.bindings.indexOf(lockbolts[0]);
+    assert.equal(binding, 0, `level ${run.level}: the Lockbolt's binding is the run's first`);
+    const typeIndex = lockbolts[0].typeIndex;
+    assert.equal(typeIndex, 0, `level ${run.level}: the Lockbolt is type 0 (look $C0)`);
     for (const side of [0, 1]) {
       for (let difficulty = 0; difficulty < 3; difficulty += 1) {
         for (let seed = 0; seed < 24; seed += 1) {
@@ -270,9 +279,9 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
           const p = seed === 0 ? 1 : seed === 1 ? 0 : random();
           const tokens = Array.from({ length: 256 }, () => random() < p);
           const token = (n) => tokens[n];
-          const recoil = run.content.phases[run.content.types[0].phaseIndex.recoil].arg;
+          const recoil = run.content.phases[run.content.types[typeIndex].phaseIndex.recoil].arg;
           const old = vs65167Lockbolt({ lanes: kit.bindings[binding].lanes, side, difficulty, token, recoil });
-          const now = simulateKitFlight(kit, { type: 0, binding, side, difficulty, token });
+          const now = simulateKitFlight(kit, { type: typeIndex, binding, side, difficulty, token });
           const pick = (e) => `${e.x},${e.y},${e.tip},${e.fire},${e.state}`;
           assert.deepEqual(now.map(pick), old.map(pick), `binding ${binding} side ${side} difficulty ${difficulty} seed ${seed}`);
           cases += 1;
@@ -288,15 +297,22 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
   }
 });
 
-test("levels 1-3's runs: the Lockbolt on the 6502 matches the model, every level and difficulty", () => {
-  for (const run of kitRuns) {
-    assert.equal(run.content.bindings[0].level, run.level);
-    for (let difficulty = 0; difficulty < 3; difficulty += 1) {
-      const { shots } = compareWave({ summary: run.content, runFile: `region-run-l${run.level}.bin`, binding: 0,
-        difficulty, label: `L${run.level} d${difficulty}` });
-      assert.equal(shots, 2, "one bolt per member with the token free");
+// VS65-195: every binding of every shipped run - the Lockbolt's (L2, L3) and
+// the Scuttle's (L3, L4, L6).
+test("every shipped run: each bound type on the 6502 matches the model, every level and difficulty", () => {
+  let waves = 0;
+  for (const run of allKitRuns) {
+    for (const [binding, bound] of run.content.bindings.entries()) {
+      assert.equal(bound.level, run.level);
+      for (let difficulty = 0; difficulty < 3; difficulty += 1) {
+        const { shots } = compareWave({ summary: run.content, runFile: `region-run-l${run.level}.bin`, binding,
+          difficulty, label: `L${run.level} ${bound.type} d${difficulty}` });
+        assert.equal(shots, 2, "one shot per member with the token free");
+        waves += 1;
+      }
     }
   }
+  assert.equal(waves, 15, "five bindings x three difficulties");
 });
 
 test("levels 1-3's runs: a starved token delays the bolt, a whole wait without one cancels it", () => {
@@ -346,26 +362,38 @@ test("the kit probe (two types, every verb) matches the model on the 6502", () =
 });
 
 test("a run compiles only the verbs its scripts use; the run fits its window", () => {
-  for (const run of kitRuns) {
+  for (const run of allKitRuns) {
     assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
     assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
     assert.ok(run.payloadBytes <= WINDOW_BYTES);
     // The generated data: 7 B a type, 5 a phase, 4 a binding (VS65-174: no
-    // level byte), 3 difficulty arguments, 2 x 17 of telegraph (VS65-181: the
-    // whole cell, 8 rows; VS65-178's 5 rows were 2 x 11 + 1); 16 of look.
-    assert.equal(run.content.kit.dataBytes, 7 + 6 * 5 + 1 * 4 + 3 + 35);
+    // level byte), the difficulty arguments, 2 x 17 of telegraph a type
+    // (VS65-181: the whole cell, 8 rows; VS65-178's 5 rows were 2 x 11 + 1),
+    // plus a byte of telegraph group offset a type; 16 of look a type.
+    const { types, phases, bindings, diffArgs } = run.content.kit;
+    assert.equal(run.content.kit.dataBytes, types * 7 + phases * 5 + bindings * 4 + diffArgs + types * 35);
   }
+  // VS65-195: the Lockbolt is 6 phases, the Scuttle 4; L3 carries both.
+  assert.deepEqual(allKitRuns.map((run) => [run.content.kit.types, run.content.kit.phases, run.content.kit.bindings]),
+    [[1, 6, 1], [2, 10, 2], [1, 4, 1], [1, 4, 1]]);
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
   assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);
-  // The three runs are one kit: the same bytes but for the level (the
-  // header's byte and IDENTIFY's operand) and the binding's wave and lanes -
-  // nothing moves.
+  // Runs with the same types are one kit: the same bytes but for the level
+  // (the header's byte and IDENTIFY's operand) and the binding's wave and
+  // lanes - nothing moves. VS65-195: L4 and L6 (the Scuttle alone); L2 and L3
+  // differ in their type lists since L3 carries the Scuttle too.
   const images = KIT_LEVELS.map((level) => fs.readFileSync(build(`region-run-l${level}.bin`)));
   const differing = (a, b) => [...a].map((byte, i) => (byte === b[i] ? -1 : i)).filter((i) => i >= 0);
-  // VS65-185: no tuned binding left (L1's went with it), so only the level and
-  // the binding's wave and lanes differ.
-  assert.ok(differing(images[0], images[1]).length <= 2 + 3, "level 3: more than the level and binding bytes differ");
+  // L4's copy draws the Scuttle's highlight pixels in the hostile hue (a white
+  // highlight level: look.onWhiteHighlight), so its look table (16 B at
+  // $0C08) and its two telegraph groups (2 x 17 B after the one-byte group
+  // table at region_kit_asm) differ too.
+  const asm = readLabels("region-run-l4.lbl").get("region_kit_asm") - WINDOW;
+  const lookBytes = (i) => (i >= 8 && i < 24) || (i >= asm + 1 && i < asm + 1 + 34);
+  assert.ok(differing(images[2], images[3]).filter((i) => !lookBytes(i)).length <= 2 + 3,
+    "level 6: more than the level, binding and look bytes differ from level 4");
+  assert.ok(differing(images[2], images[3]).some(lookBytes), "L4's look is the hostile-only copy");
   assert.deepEqual(images.map((image) => image[3]), KIT_LEVELS);
 });
 
@@ -373,7 +401,7 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
 // type only. VS65-185: the only tuned binding was L1's, which is gone; L2-L3
 // fly the type's HP 2.
 test("a binding's tune sets its level's HP and phase arguments; two bindings of a level must agree", () => {
-  assert.deepEqual(KIT_LEVELS.map((level) => loadLevelContent(root, level).source.types[0].hp), [2, 2]);
+  assert.deepEqual(LOCKBOLT_LEVELS.map((level) => loadLevelContent(root, level).source.types[0].hp), [2, 2]);
   const type = { name: "probe", hp: 2, phases: [{ name: "recoil", arg: 20 }] };
   const tuned = tuneType(type, 1, [{ type: "probe", tune: { hp: 4, phases: { recoil: { arg: 12 } } } }]);
   assert.deepEqual([tuned.hp, tuned.phases[0].arg, type.hp, type.phases[0].arg], [4, 12, 2, 20]);
@@ -384,12 +412,15 @@ test("a binding's tune sets its level's HP and phase arguments; two bindings of 
 });
 
 test("a level's run takes that level's bindings and the types they name, from the shared library", () => {
+  // VS65-195: the Scuttle's reveal on L3 (after the Lockbolt's binding, so in
+  // second place) and its recurrences on L4 and L6.
+  const expected = { 2: ["lockbolt"], 3: ["lockbolt", "scuttle"], 4: ["scuttle"], 6: ["scuttle"] };
   for (const level of KIT_LEVELS) {
     const content = loadLevelContent(root, level);
-    assert.deepEqual(content.source.types.map((type) => type.name), ["lockbolt"]);
-    assert.deepEqual(content.source.bindings.map((binding) => binding.level), [level]);
+    assert.deepEqual(content.source.types.map((type) => type.name), expected[level]);
+    assert.deepEqual(content.source.bindings.map((binding) => binding.level), expected[level].map(() => level));
   }
-  for (const level of [1, 4, 5, 6, 7, 8, 9, 10, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
+  for (const level of [1, 5, 7, 8, 9, 10, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
   const content = loadLevelContent(root, 2);
   const other = structuredClone(content.source);
   other.bindings[0].level = 3;

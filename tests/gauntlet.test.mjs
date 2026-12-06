@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { bossCoverage, bossPictures, phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
 import { aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
-import { publishOutput, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
+import { publishOutput, regionTypeKeys, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
 
 const row = (frame, overrides = {}) => ({
   frame, boss_entry: 0, boss_state: 0, director_sector: 2, next_start_host_frame: 101 + frame,
@@ -244,4 +244,17 @@ test("P1 times the 36 aggressive-bot routes and the harness knows their policy",
   report.aggressive[22].overHard = 0;
   report.aggressive.pop();
   assert.equal(p1().result, "FAIL", "a missing aggressive route cannot pass");
+});
+
+// VS65-195: look keys are a run's own ($C0 | n by first binding), so the
+// Scuttle is $C1 on L3 behind the Lockbolt and $C0 on L4. The statistics key
+// each type once, campaign-wide, in order of first appearance.
+test("a run's look key maps to its type's campaign-wide key, with the type's reveal level", () => {
+  const run = (level, ...names) => ({ level, content: { types: names.map((name, n) => ({ name, lookKey: 0xc0 + n })) } });
+  const manifest = { regionRuns: { runs: [run(4, "scuttle"), { level: 1, content: null }, run(2, "lockbolt"),
+    run(3, "lockbolt", "scuttle"), run(6, "scuttle")] } };
+  assert.deepEqual([...regionTypeKeys(manifest)], [["lockbolt", { key: 192, reveal: 2 }], ["scuttle", { key: 193, reveal: 3 }]]);
+  const [event] = parseEvents("live,7,1,192,1,30,0", { 193: { 1: "enter" } }, { 192: 193 });
+  assert.deepEqual([event.look, event.phase], [193, "enter"], "L4's $C0 is the Scuttle's 193");
+  assert.equal(parseEvents("live,7,1,192,1,30,0", { 192: { 1: "enter" } })[0].look, 192, "no map: the raw key");
 });

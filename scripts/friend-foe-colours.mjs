@@ -113,11 +113,20 @@ export function model(read = reader(), { legacy = false } = {}) {
     light("wingman", pairPixels(glyph.slice(0, 16)));
     light("interceptor", pairPixels(glyph.slice(16, 32)));
     for (const appearance of source.payload.appearances ?? []) light(appearance.name, look(appearance.rows));
+    // VS65-195: each bound type's own look (the Scuttle joined the Lockbolt);
+    // the armed rows replace the look's from fromRow (scripts/region-content.mjs).
     for (const binding of bindings.filter((b) => b.level === entry.id)) {
-      light(`${binding.type} rest`, look(lockbolt.look.rows), "region");
-      light(`${binding.type} armed`, look(lockbolt.look.armed.rows), "region");
+      const type = binding.type === "lockbolt" ? lockbolt : read.json(`assets/regions/types/${binding.type}.json`);
+      const armedRows = [...type.look.rows];
+      type.look.armed.rows.forEach((row, i) => { armedRows[(type.look.armed.fromRow ?? 0) + i] = row; });
+      // ... and on a white- or grey-highlight level a type with
+      // look.onWhiteHighlight "R" draws its W pixels in the hostile hue.
+      const noWhite = !legacy && type.look.onWhiteHighlight === "R" && (palette[1] >> 4) === 0;
+      const tint = (rows) => (noWhite ? rows.map((row) => row.replaceAll("W", "R")) : rows);
+      light(`${binding.type} rest`, look(tint(type.look.rows)), "region");
+      light(`${binding.type} armed`, look(tint(armedRows)), "region");
       if (usesImpactStreak) light(`${binding.type} impact`, shell, "region");
-      else enemies.push({ name: `${binding.type} impact`, kind: "allied", pixels: look(lockbolt.look.rows) });
+      else enemies.push({ name: `${binding.type} impact`, kind: "allied", pixels: look(type.look.rows) });
     }
     // VS65-192: the debris bank (one phase of each variant), drawn with inverse
     // codes since then - selector 3 is the hostile COLPF3. Before, its 1/2

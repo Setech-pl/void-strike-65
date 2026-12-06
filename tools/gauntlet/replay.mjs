@@ -155,6 +155,21 @@ async function telegraphSymbol(directory, level) {
   return labels.get("_region_kit_tip") ?? labels.get("region_lockbolt_asm") ?? 0;
 }
 
+// VS65-195: a run's look keys are its own ($C0 | n in order of first binding:
+// the Scuttle is $C1 on L3 after the Lockbolt, $C0 on L4 and L6). Region
+// statistics use one key per type: its look key in order of first appearance
+// over the levels (the Lockbolt 192, the Scuttle 193, ...).
+export function regionTypeKeys(manifest) {
+  const keys = new Map();
+  const runs = [...(manifest.regionRuns?.runs ?? [])].filter((run) => run.content).sort((a, b) => a.level - b.level);
+  for (const run of runs) {
+    for (const type of [...run.content.types].sort((a, b) => a.lookKey - b.lookKey)) {
+      if (!keys.has(type.name)) keys.set(type.name, { key: 0xc0 + keys.size, reveal: run.level });
+    }
+  }
+  return keys;
+}
+
 export async function fly(context, route, hosts = []) {
   const { level, difficulty, tag, policy } = route;
   const id = `campaign-win-${level}`;
@@ -175,9 +190,11 @@ export async function fly(context, route, hosts = []) {
     }, { allowFailure: true });
   const content = context.manifest.regionRuns?.runs
     ?.find((run) => run.content?.bindings?.some((binding) => binding.level === level))?.content;
-  const phases = Object.fromEntries((content?.types ?? []).map(({ lookKey, phaseIndex }) =>
-    [lookKey, Object.fromEntries(Object.entries(phaseIndex).map(([name, index]) => [index + 1, name]))]));
-  return { dir, id, status, phases };
+  const typeKeys = regionTypeKeys(context.manifest);
+  const lookMap = Object.fromEntries((content?.types ?? []).map(({ name, lookKey }) => [lookKey, typeKeys.get(name).key]));
+  const phases = Object.fromEntries((content?.types ?? []).map(({ name, phaseIndex }) =>
+    [typeKeys.get(name).key, Object.fromEntries(Object.entries(phaseIndex).map(([phase, index]) => [index + 1, phase]))]));
+  return { dir, id, status, phases, lookMap };
 }
 
 export async function publishOutput(staging, output) {

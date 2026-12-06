@@ -1,0 +1,94 @@
+{
+  "_file": "VS65-195 (campaign enemies v2 T5): the Scuttle, the second region enemy type of the phase kit (src/c/region-kit.c). Revealed on L3; recurs on L4 and L6 (assets/regions/bindings.json). Pure kit data: no kit verb was added for it. scripts/region-content.mjs documents the fields.",
+  "name": "scuttle",
+  "_": "A retreating bomber tender (docs/plans/region-enemies-v1.md, VS65-165): dips in diagonally from its flank, stops, lowers a bright pod between its twin hulls and sidles into its lane while the pod blinks, fires one PULSE (the stock Light shot) and backs off diagonally toward the same edge, climbing out of the top. The withdrawal is the window to shoot it (docs/enemies.md#scuttle).",
+  "look": {
+    "_": "A catamaran: two hostile-hue (R, COLPF3) hulls joined by a bridge, bright engine ports and bridge (W, COLPF0, the level's highlight) - 26 R / 6 W, 81 % hostile (the VS65-185 recipe WRW of docs/plans/friend-foe-colours.md section 5). No COLPF1 pixel (the allied steel). The only Light with a hollow centre: told from the Lockbolt's full-width crossbow bar and the stock V-wing and X by its silhouette, not its colour.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "Owner rule (VS65-195 brief): a region enemy never wears the player's white. On a level whose highlight is white or grey (L4 of the Scuttle's levels; L7, L9, L10, L12 too) the W pixels draw in the region's hostile hue, so the look is one solid hostile catamaran and the warning a pure change of shape (the pod fills the hollow centre). On L3 ($3E) and L6 ($6E) the highlight is a bright tint of the region's own hue and stays.",
+    "rows": [
+      "RR....RR",
+      "RWR..RWR",
+      "RRRWWRRR",
+      "RRR..RRR",
+      "RR....RR",
+      ".W....W.",
+      ".R....R.",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 2,
+      "rows": [
+        "RRRWWRRR",
+        "RRRWWRRR",
+        "RR.WW.RR",
+        "W..WW..W",
+        "W..WW..W",
+        "...WW..."
+      ]
+    },
+    "_armed": "The warning fills the hollow centre: a bright pod drops between the hulls to the bottom row (the muzzle) and the bows flare outward. The silhouette changes from an open catamaran to a closed trident, readable without colour. It blinks 4/4 while the Scuttle sidles into its lane and holds steady for the last eight frames before the shot."
+  },
+  "hp": 2,
+  "_hp": "The Lockbolt's durability (two basic hits): the basic gun can finish it during the hover or the withdrawal.",
+  "score": 20,
+  "_score": "The region-Light score of the plan (the Lockbolt's 20 points): one shot, two hits, more than an Interceptor's 15.",
+  "count": 2,
+  "spacing": 140,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, the token refused for the whole fire wait), so at most one Scuttle is live.",
+  "entryOffset": 40,
+  "_entryOffset": "Ten cells outside its lane toward its flank: the dip closes eight of them, the warning's sidle the last two.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The Lockbolt's warnings. Each is 32-35, 40-43 or 48-51 frames, so the blink starts dark: the pod's first glyph write never lands on the dip's last frame, which already loads two phases (929 harness cycles with 44 / 36 / 28, under 860 with these).",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 2,
+      "lateral": {
+        "every": 4,
+        "on": 0,
+        "to": "lane"
+      },
+      "end": "passY",
+      "arg": 64,
+      "_": "The dip: 2 lines a frame down to row 64 (24 + 40, a whole ring row, so the hover draws from the pair the telegraph writes) and one cell inward every 4th frame - a diagonal from the flank."
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "lateral": {
+        "every": 4,
+        "on": 0,
+        "to": "lane"
+      },
+      "end": "frames",
+      "arg": "warn",
+      "_": "The hover: it stops descending, the pod blinks 4 on / 4 off (steady for the last 8) and it sidles the last two cells into its lane."
+    },
+    {
+      "name": "fire",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "One PULSE (the stock Light shot, stock damage) with the frame's token; none within 16 frames, no shot. The pod goes in on the shot's frame."
+    },
+    {
+      "name": "exit",
+      "dy": -1,
+      "lateral": {
+        "every": 2,
+        "on": 1,
+        "to": "flank"
+      },
+      "end": "top",
+      "_": "The withdrawal: backs off 1 line a frame and one cell toward its flank's edge every other frame (a diagonal, then straight up once at the edge); retired once it would pass the first drawn line."
+    }
+  ]
+}

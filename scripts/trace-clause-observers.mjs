@@ -104,7 +104,11 @@ export function raiderKillAccounting(rows) {
  * with $32, update_sound advances it to $33 in the same frame, and the next
  * frame starts with the shot sound running (fire_sfx). Frames with sound
  * disabled are not accepted-shot sound frames. A run with no accepted shot
- * fails rather than passing vacuously. */
+ * fails rather than passing vacuously. VS65-201: a next row that does not
+ * start where this frame's main loop ended (start_clock != next_start_clock;
+ * the level-end summary between a boss's last gameplay frame and the next
+ * level's first, which keep consecutive frame numbers) is not "the next
+ * frame": the accept-frame phase ($33) is still required there. */
 export function acceptedShotsStartFireSound(rows) {
   const violations = [];
   let accepted = 0;
@@ -113,8 +117,10 @@ export function acceptedShotsStartFireSound(rows) {
     if (row.fire_accept_calls === 0 || !row.sound_enabled) continue;
     accepted += 1;
     const next = rows[index + 1];
+    const timeGap = next !== undefined && row.next_start_clock !== undefined &&
+      next.start_clock !== undefined && next.start_clock !== row.next_start_clock;
     const nextHeld = next === undefined || next.session !== row.session ||
-      next.frame !== row.frame + 1 || next.fire_sfx === 1;
+      next.frame !== row.frame + 1 || timeGap || next.fire_sfx === 1;
     if (row.fire_timer_value !== FIRE_SOUND_FIRST_PHASE || !nextHeld)
       violations.push({ session: row.session, frame: row.frame,
         fire_timer_value: row.fire_timer_value, next_fire_sfx: next?.fire_sfx });

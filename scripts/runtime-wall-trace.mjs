@@ -6211,16 +6211,25 @@ function main() {
       while (warnStart > 0 && laserState(rows[warnStart - 1], laser) === 1) warnStart -= 1;
       invariant(beamStart - warnStart >= 24,
         `${session.id} the beam was warned for ${beamStart - warnStart} frames, not >= 24`);
+      // VS65-201: the beam's damage is level 1's authored HARD laserDamage
+      // (assets/levels/campaign-01.json bossDef), 10 until VS65-190 set it to
+      // 5 (beam fairness, P5). A lethal hit (>= 10) kills and stops the beams;
+      // a survived one leaves the beam burning. Either way the gate applies
+      // the damage once, with the 25-frame cooldown, and no repeat follows.
+      const expectedDamage = JSON.parse(fs.readFileSync(path.join(rootDirectory,
+        "assets", "levels", "campaign-01.json"), "utf8")).bossDef.laserDamage.hard;
+      const lethal = expectedDamage >= 10;
       const damage = 10 - contact.player_health_after;
-      invariant(contact.player_health === 10 && damage === 10 &&
-        contact.player_lifecycle_after === 1 && contact.player_invulnerability === 0 &&
+      invariant(contact.player_health === 10 && damage === expectedDamage &&
+        contact.player_lifecycle_after === (lethal ? 1 : 0) && contact.player_invulnerability === 0 &&
         contact.player_damage_cooldown_after === 25,
-      `${session.id} did not apply HARD's ten hull units through the canonical gate ` +
+      `${session.id} did not apply HARD's ${expectedDamage} hull units through the canonical gate ` +
       `(health ${contact.player_health} -> ${contact.player_health_after}, lifecycle ` +
       `${contact.player_lifecycle_after}, cooldown ${contact.player_damage_cooldown_after})`);
       const after = rows.slice(contactIndex + 1, contactIndex + 25);
-      invariant(after.every((row) => row.laser_damage_calls === 0 && row.laser_states === 0),
-        `${session.id} a beam ran on or hit again while the player died`);
+      invariant(after.every((row) => row.laser_damage_calls === 0 && (!lethal || row.laser_states === 0)),
+        lethal ? `${session.id} a beam ran on or hit again while the player died`
+          : `${session.id} a beam hit again within 24 frames of the survived contact`);
       const maximumWall = Math.max(...rows.map((row) => row.wall_cycles));
       const missed = rows.reduce((sum, row) => sum + row.missed_frames, 0);
       const extraVbi = rows.reduce((sum, row) => sum + row.extra_vbi_boundaries, 0);
@@ -9624,7 +9633,9 @@ function main() {
   // $38 $34. The scenario is rewritten, the clauses are the same: every timer
   // value observed, every row on its profile, black after the player's.
   const enemyFlashSequence = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00]; // VS65-51 (owner 2026-11-21): a kill stays black
-  const playerFlashSequence = [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00];
+  // VS65-185 (critic round 3 m4, owner: "full-screen flashes blinking too
+  // fast"): one dark ember fade, $34 $34 $32 $32, then black. Was $1E $3C $82 $80.
+  const playerFlashSequence = [0x34, 0x34, 0x32, 0x32, 0x00, 0x00];
   const enemyFlashRows = fighterFlashRows.filter((row) =>
     row.player_lifecycle === 0 && row.player_fighter_explosion_timer < 19 &&
       row.enemy_explosion_timer >= 19);

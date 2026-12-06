@@ -171,6 +171,33 @@ test("fire-sound clause fails when an accepted shot leaves the channel silent", 
   assert.equal(cutNextFrame.held, false);
 });
 
+test("VS65-201: a level-end gap after the accept frame is not the next frame", () => {
+  // campaign-escort-level-3 f10004: L2's boss falls on the accept frame; the
+  // summary runs between it and L3's first frame (f10005), which keeps the
+  // consecutive frame number but starts 26.7M cycles later.
+  const gap = acceptedShotsStartFireSound([
+    shotRow("s", 0, { fire_accept_calls: 1, fire_timer_value: 0x33,
+      start_clock: 100, next_start_clock: 200 }),
+    shotRow("s", 1, { fire_sfx: 0, start_clock: 900, next_start_clock: 1000 }),
+  ]);
+  assert.deepEqual(gap.violations, []);
+  assert.equal(gap.held, true);
+  // The accept-frame phase is still required at a gap...
+  const silentAtGap = acceptedShotsStartFireSound([
+    shotRow("s", 0, { fire_accept_calls: 1, fire_timer_value: 0,
+      start_clock: 100, next_start_clock: 200 }),
+    shotRow("s", 1, { start_clock: 900, next_start_clock: 1000 }),
+  ]);
+  assert.equal(silentAtGap.held, false);
+  // ...and a contiguous next frame without the sound still fails.
+  const contiguousCut = acceptedShotsStartFireSound([
+    shotRow("s", 0, { fire_accept_calls: 1, fire_timer_value: 0x33,
+      start_clock: 100, next_start_clock: 200 }),
+    shotRow("s", 1, { fire_sfx: 0, start_clock: 200, next_start_clock: 300 }),
+  ]);
+  assert.equal(contiguousCut.held, false);
+});
+
 // The contact frames measured on chore/contact-scenario-redesign: slot, the
 // shell's rendered column and logical Y, the production raster-top cache, and
 // the PlayerFighter's final PMG position.

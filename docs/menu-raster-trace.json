@@ -49,55 +49,55 @@
   "memory_audit": {
     "boot_stage_streams": [
       {
-        "source": 17409,
+        "source": 17440,
         "destination": 32555,
         "bytes": 237
       },
       {
-        "source": 17646,
+        "source": 17677,
         "destination": 21272,
-        "bytes": 2384
+        "bytes": 2383
       },
       {
         "source": 35968,
         "destination": 18433,
-        "bytes": 1133
+        "bytes": 1211
       },
       {
         "source": 10164,
         "destination": 33024,
-        "bytes": 5883
+        "bytes": 5884
       },
       {
         "source": 16384,
         "destination": 30736,
-        "bytes": 955
+        "bytes": 932
       },
       {
-        "source": 17339,
+        "source": 17316,
         "destination": 33274,
-        "bytes": 70
+        "bytes": 124
       }
     ],
     "dfmc_records": [
       {
         "start_sector": 98,
-        "sectors": 43,
-        "packed_bytes": 5472,
+        "sectors": 44,
+        "packed_bytes": 5484,
         "raw_bytes": 6655,
         "destination": 24080,
         "staging_id": 1
       },
       {
-        "start_sector": 141,
+        "start_sector": 142,
         "sectors": 10,
-        "packed_bytes": 1133,
-        "raw_bytes": 1133,
+        "packed_bytes": 1211,
+        "raw_bytes": 1211,
         "destination": 35968,
         "staging_id": 2
       },
       {
-        "start_sector": 151,
+        "start_sector": 152,
         "sectors": 1,
         "packed_bytes": 105,
         "raw_bytes": 106,
@@ -105,7 +105,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 152,
+        "start_sector": 153,
         "sectors": 4,
         "packed_bytes": 464,
         "raw_bytes": 498,
@@ -113,7 +113,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 156,
+        "start_sector": 157,
         "sectors": 7,
         "packed_bytes": 756,
         "raw_bytes": 756,
@@ -121,7 +121,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 163,
+        "start_sector": 164,
         "sectors": 1,
         "packed_bytes": 23,
         "raw_bytes": 21,
@@ -129,15 +129,15 @@
         "staging_id": 2
       },
       {
-        "start_sector": 164,
+        "start_sector": 165,
         "sectors": 6,
-        "packed_bytes": 701,
+        "packed_bytes": 699,
         "raw_bytes": 830,
         "destination": 31696,
         "staging_id": 2
       },
       {
-        "start_sector": 170,
+        "start_sector": 171,
         "sectors": 16,
         "packed_bytes": 2020,
         "raw_bytes": 2472,
@@ -145,7 +145,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 186,
+        "start_sector": 187,
         "sectors": 8,
         "packed_bytes": 1003,
         "raw_bytes": 1102,
@@ -153,7 +153,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 194,
+        "start_sector": 195,
         "sectors": 11,
         "packed_bytes": 1384,
         "raw_bytes": 1528,
@@ -161,7 +161,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 205,
+        "start_sector": 206,
         "sectors": 3,
         "packed_bytes": 357,
         "raw_bytes": 475,
@@ -269,49 +269,49 @@
       }
     ],
     "entity_packed_source": {
-      "start": 17646,
-      "end_exclusive": 20030,
+      "start": 17677,
+      "end_exclusive": 20060,
       "staged_start": 21272,
-      "staged_end_exclusive": 23656,
-      "source_to_staging_margin_bytes": 1242,
-      "staging_to_broadside_margin_bytes": 424,
+      "staged_end_exclusive": 23655,
+      "source_to_staging_margin_bytes": 1212,
+      "staging_to_broadside_margin_bytes": 425,
       "released_before_starfield_expansion": true
     },
     "staged_source_lifetimes": [
       {
         "name": "A2 initial source",
-        "start": 17409,
-        "end_exclusive": 17646,
+        "start": 17440,
+        "end_exclusive": 17677,
         "last_read": 1
       },
       {
         "name": "packed ENTITY_CODE",
-        "start": 17646,
-        "end_exclusive": 20030,
+        "start": 17677,
+        "end_exclusive": 20060,
         "last_read": 2
       },
       {
         "name": "packed pickup",
         "start": 35968,
-        "end_exclusive": 37101,
+        "end_exclusive": 37179,
         "last_read": 3
       },
       {
         "name": "packed resident suffix",
         "start": 10164,
-        "end_exclusive": 16047,
+        "end_exclusive": 16048,
         "last_read": 4
       },
       {
         "name": "packed starfield A",
         "start": 16384,
-        "end_exclusive": 17339,
+        "end_exclusive": 17316,
         "last_read": 5
       },
       {
         "name": "packed starfield B",
-        "start": 17339,
-        "end_exclusive": 17409,
+        "start": 17316,
+        "end_exclusive": 17440,
         "last_read": 6
       }
     ],
@@ -340,10 +340,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+        "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-00.json",
-      "first_complete_menu_frame": 600,
+      "first_complete_menu_frame": 601,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -351,7 +351,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 600,
+          "host_frame": 601,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -401,7 +401,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 617,
+          "host_frame": 618,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -451,7 +451,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1097,
+          "host_frame": 1098,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -858,10 +858,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+        "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-a5.json",
-      "first_complete_menu_frame": 600,
+      "first_complete_menu_frame": 601,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -869,7 +869,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 600,
+          "host_frame": 601,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -919,7 +919,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 617,
+          "host_frame": 618,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -969,7 +969,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1097,
+          "host_frame": 1098,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1376,10 +1376,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+        "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-5a.json",
-      "first_complete_menu_frame": 600,
+      "first_complete_menu_frame": 601,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -1387,7 +1387,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 600,
+          "host_frame": 601,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1437,7 +1437,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 617,
+          "host_frame": 618,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1487,7 +1487,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1097,
+          "host_frame": 1098,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1894,10 +1894,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "5605850007add683c00a50b407f6034ed12b452109fb5a21270078f1aba1c6ea"
+        "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-ff.json",
-      "first_complete_menu_frame": 600,
+      "first_complete_menu_frame": 601,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -1905,7 +1905,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 600,
+          "host_frame": 601,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1955,7 +1955,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 617,
+          "host_frame": 618,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2005,7 +2005,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1097,
+          "host_frame": 1098,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,

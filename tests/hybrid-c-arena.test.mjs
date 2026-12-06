@@ -179,9 +179,9 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED VS65-27 (light smoothing R1): 212 -> 213, the Light kernel's
   // record grew past its exactly full 8th sector (boot frontend 1,402).
   // RE-PINNED VS65-33: 213 -> 212, LIFE left that record for the level image.
-  assert.equal(manifest.transportCapacity.totalTransportSectors, 207);
+  assert.equal(manifest.transportCapacity.totalTransportSectors, 208); // RE-PINNED VS65-198: 207 -> 208, the BROADSIDE record (allied cap colour)
   // v0.4.0: existing LZ decoding saves one reader transport sector.
-  assert.equal(parsed.totalOccupiedSectors, 207);
+  assert.equal(parsed.totalOccupiedSectors, 208);
 });
 
 test("the temporary Heavy window transport is retired without moving any address", () => {

@@ -116,7 +116,7 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   assert.ok(L('heavy_armoured_tick')>=0xae00&&L('heavy_armoured_tick')<0xb8fb);
   const m=JSON.parse(fs.readFileSync('build/manifest.json'));
   const r=m.transportCapacity.manifest.parsed.records;
-  assert.equal(r[0].sectorCount,43);assert.equal(r[6].sectorCount,6);
+  assert.equal(r[0].sectorCount,44);assert.equal(r[6].sectorCount,6); // VS65-198: BROADSIDE 43 -> 44 (broadside_warning_colour)
   // H12's guarded entry grows record 8 past its three-byte packed tail.
   // Accepted content-home placement still keeps the publisher out of it.
   // M3's guarded path entries use the planned +1..3 sectors above the

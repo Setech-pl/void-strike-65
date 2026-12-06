@@ -500,7 +500,7 @@ test("the rotate gate keeps its pin and M3-H preserves the initial block and are
   // BROADSIDE (extension record 1): the routine replaces zero-pin bytes, so
   // the segment's size, the pin's address and every label after it hold.
   assert.equal(manifest.broadsideRuntime.bytes, 6655);
-  assert.equal(manifest.broadsideRuntime.externalChunk.sectors, 43);
+  assert.equal(manifest.broadsideRuntime.externalChunk.sectors, 44); // VS65-198: broadside_warning_colour packs the record 1 B past 43 sectors
   assert.equal(L("hull_sequence_reserve"), 0x69d7);
   assert.equal(L("world_rotate_due"), L("hull_sequence_reserve"),
     "world_rotate_due is the head of the zero pin");

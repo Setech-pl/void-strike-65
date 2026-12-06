@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-06 (VS65-198 on VS65-195: Scuttle gauntlet round 1 - armed pose, allied broadside cap, lanes)
+Last update: 2026-12-07 (VS65-201: release v0.6.0 prepared from the VS65-198 candidate, tagged locally, not pushed)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,40 @@ the values below.
 
 ## Checkpoint
 
-### Scuttle gauntlet round 1 (VS65-198) — OWNER-SMOKE CANDIDATE
+### Release v0.6.0 (VS65-201) — prepared, tagged locally, not pushed
+
+`release/v0.6.0`: the VS65-198 candidate `4d71a48` (Scuttle round 2) plus the
+regenerated release evidence and version 0.6.0, release notes
+[EN](releases/v0.6.0.md) / [PL](releases/v0.6.0.pl.md), README and guide
+release links ([decisions 2026-12-06](decisions/2026-12-06-release-v0.6.0.md)).
+Local annotated tag `v0.6.0`; the owner pushes `main` and the tag, creates the
+GitHub pre-release and pushes the Setech Arcade pin (commands in the VS65-201
+report).
+- **Strict release build passes** (`final-bound`); `void-strike-65.atr`
+  SHA-256 `f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92`,
+  byte-identical to the VS65-198 plain ATR; 97 + 111 = 208 sectors; cold boot
+  1,376 / 1,367 host frames (VS65-198, same ATR; ceiling 1,402).
+- **Release trace** 63/63 replays, DMA-on maximum 32,195 cycles, 0 misses, 0
+  deadline overruns; boot smoke 7/7; menu raster 4/4. Three trace clauses had
+  gone stale since VS65-166 (no feature task runs the trace) and were repaired:
+  the fire-sound clause no longer reads the next level's first frame as the
+  frame after the accept (a level-end gap); the laser-contact clause takes L1
+  HARD's authored beam damage (5 since VS65-190); the death-flash clause takes
+  VS65-185's ember fade.
+- **New recorded defect** (`docs/recorded-gate-failures.json`, class c):
+  `capital-muzzle-ring-2-sweep-fire4` - a broadside warned on the bottom row
+  is advanced to row 28 by its launch flash and flies there through an
+  off-screen row pointer (`$6B8x`/`$118x`: pause screen text, menu code run).
+  The code is unchanged since v0.5.1; VS65-190's route change exposed it.
+  Owner decision before publishing: release as is or fix first.
+- Known: the three accepted route-divergence cells (P5 L3 ACE, P8 L3 PILOT,
+  P8 L4 ACE); VS65-199's four minor graphics notes. Not hardware-smoked.
+- Recorded test debt: `level-one-waves:223` only.
+**NEXT TASK:** owner: decide on the broadside row-28 defect, then run the
+VS65-201 command blocks (push, GitHub pre-release, arcade pin); hardware smoke
+of v0.6.0.
+
+### Scuttle gauntlet round 1 (VS65-198) — released in v0.6.0
 
 Branch `fix/vs65-198-scuttle-gauntlet-r1` on VS65-195 (`93e7739`). Inputs:
 critic VS65-196 (G1 major, G2 minor), play tester VS65-197 (P5/P6/P8).
@@ -41,8 +74,8 @@ critic VS65-196 (G1 major, G2 minor), play tester VS65-197 (P5/P6/P8).
   P8 L3 PILOT, P5 L3 ACE, P8 L4 ACE ([balance notes](balance-backlog.md)).
   Runs L3 1,357, L4/L6 1,263 of 1,405 B. Boss curve re-measured,
   `boss-order-scale` passes.
-**NEXT TASK:** owner smoke (plain and god ATRs) and the owner's call on the
-three open cells; then T6 (Spire) or the owner's choice.
+**NEXT TASK:** superseded by VS65-201 (release v0.6.0); the owner accepted
+the three cells as route divergence (2026-12-06).
 
 ### Scuttle, the L3 reveal (VS65-195) — OWNER-SMOKE CANDIDATE
 

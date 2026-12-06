@@ -10,9 +10,10 @@ Ta strona jest dla graczy. Opisuje zasady gry, a nie kod.
 
 ## Stan gry
 
-Aktualne wydanie przedpremierowe **v0.5.1** poprawia błędy wyglądu bossów
-znalezione w v0.5.0, którą sprawdzono na prawdziwym Atari 65XE. Samo v0.5.1
-opublikowano bez testu na sprzęcie. Zawiera całą kampanię: dwanaście poziomów, cztery
+Aktualne wydanie przedpremierowe **v0.6.0** dodaje przeciwników regionów
+(Lockbolta i Scuttle'a), kolory swoich i wrogów oraz dłuższe poziomy. Tak jak
+v0.5.1 opublikowano je bez testu na sprzęcie; v0.5.0 sprawdzono na prawdziwym
+Atari 65XE. Zawiera całą kampanię: dwanaście poziomów, cztery
 regiony i czterech bossów. Po ostatnim podsumowaniu pojawia się VICTORY,
 a następnie GAME OVER. Wynik, który trafia do TOP SCORES, można podpisać
 trzema literami.

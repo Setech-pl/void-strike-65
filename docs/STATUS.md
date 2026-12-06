@@ -26,18 +26,20 @@ Branch `fix/vs65-194-l6-warning-lance-colour` on VS65-192 (`50327f3`). Input:
 the graphics critic VS65-193 (G1, G7 major; G2 minor).
 - **VOID LANCE colour** (G7, pink on L8/L10): a beam that ran its course left
   `$4C` on its missile, so after a two-laser spell M1 - and COLPM1, the
-  torpedo's and the reticle's register - stayed pink. `laser_off` now gives
-  every freed missile the idle cyan back. A charged lance takes no lock while
-  a laser holds M1 (hollow mark, the charge waits) and launches the frame M1
-  is free; `laser_admit`'s bias keeps M1 free from there to the blast's end.
+  torpedo's and the reticle's register - stayed pink. `b2_free` now gives
+  every freed missile the idle cyan back. A charged lance does not launch
+  while a laser holds M1 (hollow mark, the charge waits; `lance_c_aim`) and
+  launches the frame M1 is free; `laser_admit`'s bias keeps M1 free from
+  there to the blast's end.
 - **Frozen warnings** (G1, L6): the death flash's frozen frames (and the
-  lethal impact's) hold a dark-phase warning at the bright amber `$1A`;
+  lethal impact's) lift a dark-phase warning `$16` to the pale gold `$1E`;
   beams keep their colour.
 - **Lockbolt** (G2, L3): while the armed telegraph shows, a survived hit
   draws its streak for one frame (was three), so the warning stays readable.
 - Bytes: `b2_colour` moved into the lance's zero-page reservation
-  (`$00C4-$00C5`); slot D 2 B free and slot E 0 B as before, lance run
-  766/768 B. [Memory map](memory-map.md).
+  (`$00C4-$00C5`); slot D 0 B free (was 2), slot E 0 B, lance run 766/768 B.
+  Per-frame boss code keeps its cycles: L3 ROOKIE's +8 s step flips on a
+  few cycles (the band's drift step). [Memory map](memory-map.md).
 **NEXT TASK:** owner smoke (plain and god ATRs); then Scuttle (owner,
 2026-12-06).
 

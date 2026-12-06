@@ -183,6 +183,9 @@ lance_zp_end:
 ; reads them every frame (a byte and a cycle shorter each). Past lance_zp_end:
 ; the install's clear leaves them to b2_prepare, which sets both.
 b2_colour:      .res 2                  ; F1: slot 1's (M2) / slot 2's (M1) colour, for the DLI
+; VS65-194: M1's owner for src/c/lance.c's launch (bit 7 set: free).
+_b2_m1_owner = b2_owner + 1
+.export _b2_m1_owner
 
 .segment "LANCE_CODE"
 
@@ -253,15 +256,8 @@ lance_aim:
     tax
     tay
     jsr laser_exposed_module            ; A: its exposed bit, X kept (past the table for the
-    beq @none                           ; others: src/c/lance.c refuses them)
-    ; VS65-194 (critic VS65-193 G7): no lock while a laser holds M1 - its
-    ; warning or beam colours COLPM1, the torpedo's register - so a charged
-    ; lance waits (lance.c §BO, the hollow mark) and launches the frame M1 is
-    ; free; laser_admit's bias then keeps M1 free until the torpedo's end.
-    lda b2_owner+1                      ; bit 7: M1 free
-    bmi @aim
-@none:
-    ldx #$FF                            ; covered (or M1 taken): no target
+    bne @aim                            ; others: src/c/lance.c refuses them)
+    ldx #$FF                            ; covered: no target
 @aim:
     stx _lance_module                   ; the target (src/c/lance.c); the torpedo's once fired
     lda LANCE_STICK0                    ; the gesture: FIRE and the stick up, both held (0)

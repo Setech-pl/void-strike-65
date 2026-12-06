@@ -194,7 +194,8 @@ test("VS65-194: every freed missile is the idle cyan again - a beam that ran its
 
 // VS65-194 (critic VS65-193 G1, L6 h8686-8694): the death flash freezes the
 // lasers as the impact left them; a warning caught in its dark phase stayed
-// $16 on the ember flash (1.5:1). The frozen frames hold it at $1A.
+// $16 on the ember flash (1.5:1). The frozen frames lift it to the pale gold
+// $1E (bit 3; the gold, the beam and the idle cyan have it already).
 test("VS65-194: the death flash's frozen lasers - a dark-phase warning is held bright, beams and idle missiles unchanged", () => {
   const LIFECYCLE = main("PLAYER_LIFECYCLE");
   for (const [m2, m1] of [[0x16, 0x4c], [0x4c, 0x16], [0x16, 0x16], [0x1a, IDLE_COLOUR]]) {
@@ -207,7 +208,7 @@ test("VS65-194: the death flash's frozen lasers - a dark-phase warning is held b
     const states = () => [...memory.subarray(lbl("boss_laser_state"), lbl("boss_laser_state") + LASERS)];
     const before = states();
     call(memory, lbl("laser_frame"));
-    const bright = (c) => (c === 0x16 ? 0x1a : c);
+    const bright = (c) => (c === 0x16 ? 0x1e : c);
     assert.deepEqual([memory[lbl("b2_colour")], memory[lbl("b2_colour") + 1]], [bright(m2), bright(m1)],
       `M2 $${m2.toString(16)} / M1 $${m1.toString(16)}`);
     assert.deepEqual(states(), before, "frozen");

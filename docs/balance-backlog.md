@@ -417,5 +417,16 @@ the VS65-181 report.
   reload 175 measured 194.0 s (band top 192.9).
 - **Sensitivity**: one extra cycle a frame in `laser_admit` moved L3 ROOKIE
   from 2 to 3 deaths and broke the +8 s step (L3 -> L4 6.3 s); the lance's
-  laser limit is an immediate operand for that reason. Hardware smoke should
+  laser limit is an immediate operand for that reason.
+- **VS65-194 (L3 ROOKIE again)**: every gauntlet route is identical to
+  VS65-192 except L3 ROOKIE natural, which gains one boss death (125.52 ->
+  127.56 s; L3 -> L4 step 6.26 s, P7). Bisected: the step follows slot D's
+  cycle layout (the band's drift step published a frame apart, trace row
+  5395), not the fixes' logic. A per-ready-frame lock check, the inlined
+  `b2_free` and `laser_cool`'s shorter tail each flipped it and were
+  replaced with per-frame-neutral forms; the zero-page move of `b2_colour`
+  (install and leave code only) still flips it, and it pays for the frozen
+  warnings' 11 B. Base margin was 0.30 s: the cell flips on any slot D
+  layout change. Owner options: accept, nudge L4 ROOKIE's boss, or give P7
+  a tolerance for one bot death. Hardware smoke should
   judge L7 MEDIUM's long warning and L12 ACE's half-hull beam.

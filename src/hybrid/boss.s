@@ -2001,6 +2001,7 @@ BOSS_STAR_NEAR_POINT = 1        ; VS65-160: starfield.inc's STAR_NEAR_POINT (lig
 laser_tier:
 .ifdef BOSS_LASER_TIER_OVERRIDE
     lda #BOSS_LASER_TIER_OVERRIDE
+    sta boss_laser_slots
 .else
     lda LEVEL_ID
     ldx #1
@@ -2011,9 +2012,8 @@ laser_tier:
     bcc @set
     ldx #4
 @set:
-    txa
+    stx boss_laser_slots                ; (VS65-194: was txa / sta - a byte for slot D)
 .endif
-    sta boss_laser_slots
     rts
 
 ; Once, from the install, after boss_prepare (the controller's kinds are the
@@ -2037,6 +2037,7 @@ laser_prepare:
 @reset:
     sta boss_laser_state,x
     sta b2_missile,x                    ; laser_all_off sets the edges and HPOS
+    sta boss_laser_shielded,x           ; (VS65-194: here, not in @shield - two bytes for slot D)
     ; VS65-160 (owner smoke 2026-12-01: a bright dot over the hull's top
     ; beam): the install copies the starfield's codes into the region's
     ; charset for the divider row, but the near star's point (code
@@ -2085,8 +2086,9 @@ laser_prepare:
     lsr
     lsr
     lsr
-    sta laser_i
-    dec laser_i                         ; slot 1-4 -> laser 0-3
+    tax
+    dex                                 ; slot 1-4 -> laser 0-3
+    stx laser_i                         ; (VS65-194: was sta / dec - a byte for slot D; Z kept)
 .ifdef BOSS_TWIN
     ; feat/boss-r1-twin-lasers (owner decision, variant A): slot 1's second
     ; emitter is its twin cannon - slot 2's laser (the converter refuses a
@@ -2146,8 +2148,6 @@ laser_prepare:
     ; S4b.4 (decision 4): an emitter covered at the install has a shield.
     ldx #(LASERS - 1)
 @shield:
-    lda #$00
-    sta boss_laser_shielded,x
     lda boss_laser_module,x
     cmp #LASER_NONE
     beq @shield_next
@@ -2650,6 +2650,20 @@ b2_take:
     sta b2_missile,x                    ; 1: M2, 2: M1 (VS65-160)
     rts
 
+; X = a laser going off: its missile off screen, free and the idle cyan
+; again. Keeps X.
+b2_free:
+    ldy b2_missile,x
+    beq :+
+    lda #B2_COLOUR
+    sta b2_owner-1,y
+    sta b2_colour-1,y
+    lda #$00
+    sta b2_edge-1,y
+    sta b2_missile,x
+:
+    rts
+
 b2_pair_one:
     .byte $10, $04                      ; SIZEM: M2, M1 double (VS65-160: slot 1 is M2)
 b2_pair_three:
@@ -2695,17 +2709,17 @@ laser_admit_operand := * + 1
     jmp laser_erase_step
 @frozen:
     ; VS65-194 (critic VS65-193 G1, L6: the second warning sank to 1.5:1 on
-    ; the ember flash): a warning frozen in its dark phase is held at the
-    ; bright amber for the frozen frames - the dark amber is the only
-    ; producer of LASER_WARN_DIM_COLOUR (lance_warn_dim); beams and the idle
-    ; cyan keep theirs. From the lethal collision's frame on (below).
+    ; the ember flash): a warning frozen in its dark phase is held bright for
+    ; the frozen frames - bit 3 lifts the dark amber $16 to the pale gold $1E;
+    ; the warning's gold, the beam and the idle cyan have it already. Death
+    ; frames only (the lethal collision's on, below): every other frame keeps
+    ; its cycles, which the boss replays are sensitive to (the band's drift
+    ; step; docs/balance-backlog.md).
+.assert (LASER_WARN_DIM_COLOUR & $08) = 0 && (LASER_WARN_COLOUR & B2_BEAM_COLOUR & B2_COLOUR & $08) <> 0, error, "the frozen warning's bit 3"
     ldx #$01
 :   lda b2_colour,x
-    cmp #LASER_WARN_DIM_COLOUR
-    bne @kept
-    lda #LASER_WARN_COLOUR
+    ora #$08
     sta b2_colour,x
-@kept:
     dex
     bpl :-
 @rts:
@@ -2994,22 +3008,13 @@ laser_off:
     bne :+
     jsr laser_cool                      ; VS65-160: before the missile is freed
 :
-    ; Its missile off screen and free (was b2_free). VS65-194 (critic VS65-193
-    ; G7, the VOID LANCE pink on L8 / L10): the free missile goes back to the
-    ; idle cyan here, whatever state the laser left - a beam that ran its
-    ; course kept $4C on its missile, so after a two-laser spell M1 stayed
-    ; pink and with it COLPM1: the reticle and the torpedo (P1). The idle
-    ; colour has bit 7 set, which is b2_owner's "free" (b2_take's bmi).
-    ldy b2_missile,x
-    beq :+
-    lda #B2_COLOUR
-    sta b2_owner-1,y
-    sta b2_colour-1,y
+    ; VS65-194 (critic VS65-193 G7, the VOID LANCE pink on L8 / L10):
+    ; b2_free gives the missile its idle cyan back whatever state the laser
+    ; left - a beam that ran its course kept $4C, so after a two-laser spell
+    ; M1 stayed pink and with it COLPM1: the reticle and the torpedo (P1).
+    ; The idle colour has bit 7 set, which is b2_owner's "free" (b2_take).
+    jsr b2_free
     lda #$00
-    sta b2_edge-1,y
-:
-    lda #$00
-    sta b2_missile,x
     sta boss_laser_state,x
     sta boss_laser_edge,x
     sta boss_laser_hpos,x
@@ -3061,10 +3066,14 @@ laser_cool:
     lda #BOSS_BED_AUDC
     sta AUDC3
 @done:
-    ; VS65-160's idle colour for a warning cut short is laser_off's now
-    ; (VS65-194: every freed missile, the beam's too); at the warning's end
-    ; laser_place gives the beam its colour on the same frame.
-    rts
+    ; VS65-160: the missile back to the idle colour. A warning cut short (its
+    ; emitter destroyed, the player's death, the fight's end) left it white or
+    ; gold, and the free missile's register stayed so - with it the reticle's
+    ; and the torpedo's (P1 / P2 share COLPM1 / COLPM2). (VS65-194: b2_free
+    ; now gives every freed missile its idle colour, the beam's too; this
+    ; stays so the warning's end keeps its cycles.)
+    lda #B2_COLOUR
+    jmp laser_colour
 
 ; Every beam on screen this frame (the HPOS the DLI published) against the
 ; player's ship - once a firing, the damage boss_def gives the difficulty
@@ -3338,9 +3347,9 @@ laser_publish:
     LASER_PUBLISH 3
     B2_PUBLISH 0
     B2_PUBLISH 1
-    lda b2_colour                       ; F1: the lines' own colours - slot 1's
+    lda a:b2_colour                     ; F1: the lines' own colours - slot 1's
     sta COLPM2                          ; missile is M2 (VS65-160)
-    lda b2_colour+1
+    lda a:b2_colour+1                   ; (absolute: the DLI's cycles as before VS65-194)
     sta COLPM1
     lda boss_laser_sizem
     sta SIZEM

@@ -125,7 +125,8 @@ function checkedLaserInstall(memory, id, seedMaskedKind = false) {
   const allowed = (address) => inRange(address, 0x100, 0x100) ||
     inRange(address, missilePage, 0x100) ||
     inRange(address, slotD, slotDSize) || inRange(address, shotState, shotStateSize) ||
-    inRange(address, dst, 2) || inRange(address, nearStarGlyph, 8) || registersAndScratch.has(address);
+    inRange(address, dst, 2) || inRange(address, nearStarGlyph, 8) || registersAndScratch.has(address) ||
+    inRange(address, lbl("b2_colour"), 2);   // VS65-194: slot D's missile colours, in the lance's zero page
   let entryStack = null;
   let calls = 0;
   let writes = 0;

@@ -279,7 +279,7 @@ test("B2: a tier-4 fight places and sizes only M1 / M2, and the plane holds only
     assert.ok(!writes.some(([a, v]) => (a === hposM0 || a === hposM3) && v !== 0), `frame ${f}: M0 or M3 placed`);
     assert.equal(memory[lbl("boss_laser_sizem")] & 0xc3, 0, `frame ${f}: M0's or M3's size set`);
     lasersOn = Math.max(lasersOn, active(memory).length);
-    const owners = [0, 1].map((m) => memory[lbl("b2_owner") + m]).filter((o) => o !== 0xff);
+    const owners = [0, 1].map((m) => memory[lbl("b2_owner") + m]).filter((o) => (o & 0x80) === 0);   // VS65-194: bit 7 free
     assert.deepEqual(owners.sort(), active(memory).sort(), `frame ${f}: the missiles' owners are not the running lasers`);
   }
   assert.equal(lasersOn, 2);

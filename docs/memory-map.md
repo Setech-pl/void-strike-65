@@ -7,8 +7,8 @@ MEASURED from the build. Byte-neutral across the boss slots; no new sector.
 | Range | Bytes | Owner | Phase |
 | --- | ---: | --- | --- |
 | `$00C4-$00C5` | 2 | `b2_colour` (the two missile colours the band DLI publishes) moves from slot D's BSS into the lance's zero-page reservation; `LANCE_ZP` 14 -> **16/16 B** | `overlay` |
-| boss slot D `$1900-$1FFF` | 0 | `b2_free` inlined into `laser_off` (every freed missile back to the idle cyan, which also marks `b2_owner` free), `laser_cool`'s colour restore dropped, the death freeze's bright-warning loop: code 1,686 -> 1,688 B, BSS 104 -> 102 B; **2 B free** as before | `overlay` |
-| lance run `$B900-$BBFF` | +2 | `lance_aim` takes no lock while M1 is owned (+5), `lance_indicate` no longer writes `SIZEP2` (-3): **766/768 B** | `overlay` |
+| boss slot D `$1900-$1FFF` | +2 | `b2_free` gives every freed missile the idle cyan back (which also marks `b2_owner` free, +3), the death freeze's bright-warning loop (+11); paid by install-time code (`b2_prepare` -4, `b2_restore` -2, `laser_tier` -1, `laser_prepare` -3) and the BSS (-2): code 1,686 -> 1,690 B, BSS 104 -> 102 B; **1,792/1,792 B, 0 free** (was 2). The per-frame paths keep their bytes and cycles; the DLI reads `b2_colour` absolute | `overlay` |
+| lance run `$B900-$BBFF` | +2 | `lance_c_aim` launches only while M1 is free (+7, the charged branch), `lance_indicate` no longer writes `SIZEP2` (-3): **766/768 B** | `overlay` |
 | region runs L2/L3 | +28 | `region_c_tick`: one-frame hit streak while the telegraph shows (1,156 -> 1,184 B, 221 B free) | `level` |
 
 ## Contact fairness — VS65-134 (2026-11-27)
@@ -295,13 +295,13 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$18B9-$18F1` | 57 B | segment | `CONTENT_DATA` — checked content state, reset on level load | `level` | build/encounter-director.map |
 | `$18FB-$18FF` | 5 B | segment | `BOSS_HUD_BACKUP` — the HUD's five booster cells across the boss entry (S5-1; five since journal §BL 2), the scratch page's last five bytes | `overlay` | build/boss.map |
 | `$1900-$1FFF` | 1,792 B | slot | boss slot D: the lasers and the boss's shots in the band, run `boss-slot-d` (14 sectors) | `overlay` | manifest `boss.slotD` |
-| `$1900-$1F97` | 1,688 B | segment | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install | `overlay` | build/boss.map |
+| `$1900-$1F99` | 1,690 B | segment | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install | `overlay` | build/boss.map |
 | `$1900-$1EFF` | 1,536 B | segment | `L2` — checked fighter/capital phase module; overwritten by boss D/death | `level` | build/l2.map |
 | `$1951-$19FF` | 175 B | segment | `DEATH_DATA` — boss breakup: all four regions' source-row palettes and glyph codes | `boss` `death` | build/boss-death.map |
 | `$1E00-$1FFF` | 512 B | slot | boss breakup: second wing buffer, published after the fence; reuses dead boss claim | `boss` `death` | cfg/boss-death.cfg |
 | `$1E00-$1FFF` | 512 B | segment | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D | `boss` `death` | build/boss-death.map |
 | `$1E0A-$1EB0` | 167 B | segment | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death | `level` | build/encounter-director.map |
-| `$1F98-$1FFD` | 102 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
+| `$1F9A-$1FFF` | 102 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
 | `$2000-$505F` | 12,384 B | transient | initial boot block image, 97 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
 | `$2000-$316F` | 4,464 B | segment | `CODE` — main: resident code | `resident` | build/void-strike-65.map |
 | `$21C1-$27B3` | 1,523 B | segment | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it | `boot` | build/void-strike-65.map |
@@ -655,13 +655,13 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$18B9-$18F1` | `level` | `CONTENT_DATA` — checked content state, reset on level load |
 | `$18FB-$18FF` | `overlay` | `BOSS_HUD_BACKUP` — the HUD's five booster cells across the boss entry (S5-1; five since journal §BL 2), the scratch page's last five bytes |
 | `$1900-$1FFF` | `overlay` | boss slot D: the lasers and the boss's shots in the band, run `boss-slot-d` (14 sectors) |
-| `$1900-$1F97` | `overlay` | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install |
+| `$1900-$1F99` | `overlay` | `BOSS_D_CODE` — boss slot D: the lasers (B2: M1 / M2, the column, the warning, the beam, the hit test; the twin cannons' turn, feat/boss-r1-twin-lasers; the gravity renderer's phase-0 publication and cold setup, S5-4), the boss's shots in the band (QA1) and the band's shown rows, measured once at the install |
 | `$1900-$1EFF` | `level` | `L2` — checked fighter/capital phase module; overwritten by boss D/death |
 | `$1951-$19FF` | `boss` `death` | `DEATH_DATA` — boss breakup: all four regions' source-row palettes and glyph codes |
 | `$1E00-$1FFF` | `boss` `death` | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D |
 | `$1E00-$1FFF` | `boss` `death` | boss breakup: second wing buffer, published after the fence; reuses dead boss claim |
 | `$1E0A-$1EB0` | `level` | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death |
-| `$1F98-$1FFD` | `overlay` | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) |
+| `$1F9A-$1FFF` | `overlay` | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) |
 
 **`$2000-$37FF` — the initial block over `MAIN` (stage 2 and its suffix)**
 
@@ -925,34 +925,35 @@ By topic: capital ship 72%, unclassified 28%.
 
 By topic: unclassified 90%, player, input and weapons 10%.
 
-#### `BOSS_D_CODE` `$1900-$1F97`, 1,688 B (build/boss.map)
+#### `BOSS_D_CODE` `$1900-$1F99`, 1,690 B (build/boss.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `laser_prepare` | `$1916` | 249 B | 14.8% | unclassified |
-| `laser_publish` | `$1EA0` | 187 B | 11.1% | unclassified |
-| `laser_frame` | `$1B6E` | 171 B | 10.1% | unclassified |
+| `laser_prepare` | `$1915` | 246 B | 14.6% | unclassified |
+| `laser_publish` | `$1EA0` | 189 B | 11.2% | unclassified |
+| `laser_frame` | `$1B80` | 167 B | 9.9% | unclassified |
 | `laser_hostile_shots` | `$1DE6` | 155 B | 9.2% | Heavy, Raider and Interceptor |
 | `laser_collide` | `$1D5A` | 84 B | 5.0% | unclassified |
-| `laser_rearm` | `$1A0F` | 76 B | 4.5% | unclassified |
-| `laser_place` | `$1C60` | 76 B | 4.5% | unclassified |
-| `laser_warn` | `$1C19` | 71 B | 4.2% | unclassified |
-| `laser_off` | `$1CD3` | 64 B | 3.8% | unclassified |
-| `laser_cool` | `$1D21` | 57 B | 3.4% | unclassified |
-| `laser_first_shot` | `$1ABB` | 54 B | 3.2% | player, input and weapons |
-| `laser_twin_off` | `$1A5B` | 51 B | 3.0% | unclassified |
-| `b2_prepare` | `$1B06` | 41 B | 2.4% | unclassified |
-| `boss_module_scored` | `$1F5B` | 40 B | 2.4% | frontend and HUD |
-| `laser_begin` | `$1A8E` | 37 B | 2.2% | unclassified |
-| `b2_take` | `$1B47` | 35 B | 2.1% | unclassified |
+| `laser_rearm` | `$1A0B` | 76 B | 4.5% | unclassified |
+| `laser_place` | `$1C6E` | 76 B | 4.5% | unclassified |
+| `laser_warn` | `$1C27` | 71 B | 4.2% | unclassified |
+| `laser_cool` | `$1D1D` | 61 B | 3.6% | unclassified |
+| `laser_first_shot` | `$1AB7` | 54 B | 3.2% | player, input and weapons |
+| `laser_twin_off` | `$1A57` | 51 B | 3.0% | unclassified |
+| `laser_off` | `$1CE1` | 46 B | 2.7% | unclassified |
+| `b2_prepare` | `$1B02` | 41 B | 2.4% | unclassified |
+| `boss_module_scored` | `$1F5D` | 40 B | 2.4% | frontend and HUD |
+| `laser_begin` | `$1A8A` | 37 B | 2.2% | unclassified |
+| `b2_take` | `$1B43` | 35 B | 2.1% | unclassified |
 | `boss_band_measure` | `$1E81` | 31 B | 1.8% | unclassified |
 | `laser_erase_step` | `$1DCA` | 28 B | 1.7% | unclassified |
 | `boss_shot_admit` | `$1DAE` | 25 B | 1.5% | player, input and weapons |
-| `b2_restore` | `$1B2F` | 24 B | 1.4% | unclassified |
-| `laser_tier` | `$1900` | 22 B | 1.3% | unclassified |
-| `boss_nozzle_operand` | `$1CAC` | 22 B | 1.3% | unclassified |
-| `laser_exposed_module` | `$1AF4` | 18 B | 1.1% | unclassified |
-| `laser_killed` | `$1CC2` | 17 B | 1.0% | unclassified |
+| `b2_restore` | `$1B2B` | 24 B | 1.4% | unclassified |
+| `b2_free` | `$1B66` | 22 B | 1.3% | unclassified |
+| `boss_nozzle_operand` | `$1CBA` | 22 B | 1.3% | unclassified |
+| `laser_tier` | `$1900` | 21 B | 1.2% | unclassified |
+| `laser_exposed_module` | `$1AF0` | 18 B | 1.1% | unclassified |
+| `laser_killed` | `$1CD0` | 17 B | 1.0% | unclassified |
 | 8 smaller items | — | 53 B | 3.1% | — |
 
 By topic: unclassified 84%, Heavy, Raider and Interceptor 9%, player, input and weapons 5%, frontend and HUD 2%.
@@ -992,20 +993,20 @@ By topic: unclassified 74%, display, PMG and raster 17%, player, input and weapo
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `lance_aim` | `$B948` | 226 B | 29.7% | unclassified |
-| (unlabelled head of boss-lance-c.o) | `$BB57` | 162 B | 21.3% | unclassified |
-| `torpedo_flight` | `$BA30` | 89 B | 11.7% | Light enemies |
-| `torpedo_arrive` | `$BA98` | 80 B | 10.5% | unclassified |
+| `lance_aim` | `$B948` | 221 B | 29.0% | unclassified |
+| (unlabelled head of boss-lance-c.o) | `$BB52` | 167 B | 21.9% | unclassified |
+| `torpedo_flight` | `$BA2B` | 89 B | 11.7% | Light enemies |
+| `torpedo_arrive` | `$BA93` | 80 B | 10.5% | unclassified |
 | `lance_meter` | `$B916` | 50 B | 6.6% | unclassified |
-| `lance_indicate` | `$BAE8` | 41 B | 5.4% | unclassified |
+| `lance_indicate` | `$BAE3` | 41 B | 5.4% | unclassified |
 | `lance_tick` | `$B900` | 22 B | 2.9% | unclassified |
-| `torpedo_clear_p1` | `$BA89` | 15 B | 2.0% | unclassified |
-| `lance_centre` | `$BB11` | 15 B | 2.0% | unclassified |
-| `boss_cell_at` | `$BB20` | 14 B | 1.8% | unclassified |
-| `lance_warn_dim` | `$BB39` | 14 B | 1.8% | unclassified |
-| `lance_sound` | `$BB2E` | 11 B | 1.4% | music and audio |
-| `lance_shape` | `$BB47` | 8 B | 1.1% | unclassified |
-| `lance_ramp` | `$BB4F` | 8 B | 1.1% | unclassified |
+| `torpedo_clear_p1` | `$BA84` | 15 B | 2.0% | unclassified |
+| `lance_centre` | `$BB0C` | 15 B | 2.0% | unclassified |
+| `boss_cell_at` | `$BB1B` | 14 B | 1.8% | unclassified |
+| `lance_warn_dim` | `$BB34` | 14 B | 1.8% | unclassified |
+| `lance_sound` | `$BB29` | 11 B | 1.4% | music and audio |
+| `lance_shape` | `$BB42` | 8 B | 1.1% | unclassified |
+| `lance_ramp` | `$BB4A` | 8 B | 1.1% | unclassified |
 | 1 smaller item | — | 6 B | 0.8% | — |
 
 By topic: unclassified 87%, Light enemies 12%, music and audio 1%.
@@ -1525,7 +1526,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `ATTRACT` | 627 B | placement name | — | unclassified (89%) | not judged |
 | `DEATH_CODE` | 1,893 B | placement name | — | capital ship (72%) | not judged |
 | `BOSS_C_CODE` | 1,317 B | placement name | — | unclassified (90%) | not judged |
-| `BOSS_D_CODE` | 1,688 B | placement name | — | unclassified (84%) | not judged |
+| `BOSS_D_CODE` | 1,690 B | placement name | — | unclassified (84%) | not judged |
 | `BOSS_CODE` | 1,965 B | placement name | — | unclassified (74%) | not judged |
 | `LANCE_CODE` | 761 B | placement name | — | unclassified (87%) | not judged |
 | `CONTENT_CODE` | 1,848 B | placement name | — | unclassified (68%) | not judged |

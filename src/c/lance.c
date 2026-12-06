@@ -49,6 +49,10 @@ extern volatile uint8_t boss_difficulty[];     /* [0] DIFFICULTY_SETTING: 0 EASY
  * flies). The tick copies it into boss_hit_module for boss_hit on the torpedo's
  * arrival frame. */
 extern uint8_t lance_module;
+/* VS65-194 (critic VS65-193 G7): M1's laser (boss.s b2_owner + 1; bit 7 set
+ * free). M1 shares COLPM1 with the torpedo's P1, so a laser on it - its
+ * warning or beam - would colour the torpedo for the whole flight. */
+extern volatile uint8_t b2_m1_owner;
 #pragma zpsym ("lance_module")             /* the zero page's (src/hybrid/lance.s) */
 
 /* LANCE_CHARGE_FRAMES: 75, 1.5 s at 50 Hz (decision BD 2) - from
@@ -133,11 +137,18 @@ uint8_t lance_c_aim(void)
         ++lance_charge;
     }
     if (lance_charge == LANCE_CHARGE_FRAMES) {
-        if (lance_target == 0u) {
-            return LANCE_LIT;              /* §BO: charged, waiting for a lock */
+        /* §BO: charged, waiting for a lock - and (VS65-194) for M1: a charged
+         * lance launches the first frame no laser holds M1; from there
+         * laser_admit's bias keeps it free to the blast's end. Here, on the
+         * full charge's frames only: a test on every ready frame moved the
+         * boss replays (the band's drift step, docs/balance-backlog.md). */
+        if (lance_target != 0u) {
+            if ((b2_m1_owner & 0x80u) != 0u) {
+                lance_charge = 0u;               /* the torpedo fires: the kill spends the lance (§BL 5) */
+                return LANCE_TARGET | LANCE_FIRE;
+            }
         }
-        lance_charge = 0u;                   /* the torpedo fires: the kill spends the lance (§BL 5) */
-        return LANCE_TARGET | LANCE_FIRE;    /* lock proved above */
+        return LANCE_LIT;
     }
     return lance_target | (((lance_charge >> 1) & 1u) ^ LANCE_LIT);
 }

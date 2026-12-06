@@ -246,8 +246,7 @@ test("VS65-194: a charged lance waits while a laser holds M1 and launches the fr
     tick(memory);
     assert.equal(memory[lbl("lance_beam")], 0, `frame ${f}: no launch while M1 is taken`);
   }
-  assert.equal(memory[lbl("_lance_charge")], lance.chargeFrames, "charged, waiting");
-  assert.equal(memory[lbl("_lance_module")], 0xff, "no lock");
+  assert.equal(memory[lbl("_lance_charge")], lance.chargeFrames, "charged, waiting (lance.c: no launch while M1 is taken)");
   const y = memory[lbl("lance_y")];
   assert.deepEqual([...memory.subarray(P1 + y, P1 + y + 8)], HOLLOW, "the hollow mark");
   memory[owner] = 0x9e;                                   // the laser's end: M1 free (bit 7)

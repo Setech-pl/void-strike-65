@@ -11777,6 +11777,10 @@ render_interactive_entity_overlays:
     inc ENTITY_RENDERED_MASK
 @done:
     rts
+    ; VS65-192: the five bytes the hit flash's inverse test took (ldy/beq/ora
+    ; above), kept so every later ENTITY_CODE address stays where it was.
+    ; Never executed.
+    .res 5
 
 ; Effects render above the moving character debris. If an effect claims either
 ; currently-rendered debris cell, its backing must be the debris record's lower

@@ -159,10 +159,10 @@ test("the arena lands directly as its own DFMC record and is the only owner of i
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623, the envelope 78 -> 73 B; the sector count holds.
   // L1 menu run removes boot content; compressed pads restore the ENTITY address profile.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12385); // VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B).
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12384); // VS65-192: the hostile debris art packs 1 B smaller (12,385 -> 12,384). VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B).
   // The envelope 75 -> 78 B with the same 3 B, then 78 -> 73 with F2's 5 B;
   // the sector count holds.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 31); // VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B).
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 32); // VS65-192: content 12,385 -> 12,384 B, envelope 31 -> 32. VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B).
   assert.equal(manifest.transportCapacity.initialBootSectors, 97);
   // RE-PINNED 2026-10-01, roadmap 4.6 step 5 (plan §8.3): 208 -> 209. The
   // code window's C half took the one extension sector budget-1.0 M2 granted

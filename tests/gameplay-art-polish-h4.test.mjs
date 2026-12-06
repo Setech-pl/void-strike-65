@@ -30,7 +30,7 @@ const interceptor = enemies.implemented.find(({ id }) => id === "INTERCEPTOR");
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const streams = Object.freeze({
-  debris: [entities.glyphs, "c35c4dc827a2d78294bf35a3cb29b627d85c575a86adf39479419756caa6b9fc"], // VS65-105: both truss-fragment phases use the jagged wreckage silhouette.
+  debris: [entities.glyphs, "ba6653b832ef6271cd5e994a0069036f2a4909cec48650ca9eec622c63ab1925"], // VS65-192: steel selector -> hostile (was c35c4dc8). VS65-105: both truss-fragment phases use the jagged wreckage silhouette.
   // RE-PINNED VS65-124 (critic round 6 #10): the redrawn ship; the engine plume is
   // empty (the ship publishes PLAYER0 alone, its old bytes are the L2 island mask).
   player_fighterBody: [graphics.playerShape, "df8077495b837e68063091b16bac716abf6bcf68c4d5c0127a039df7dac8f0ac"],
@@ -43,7 +43,7 @@ const streams = Object.freeze({
   // Re-pinned again for hull set v2 (owner, 2026-09-22): the step-1 hardware
   // smoke rejected the v1 look, so every hull surface glyph is redrawn as full
   // mass with the texture cut into it. Same 248 bytes, same codes, new pixels.
-  capitalGlyphs: [capital.glyphBytes, "e9bd4c707af3e4a098c5302e581a6de1f13c80f0138aada9885be53e6d4ff758"], // VS65-190: hostile turret and hull accents use enemy registers.
+  capitalGlyphs: [capital.glyphBytes, "f60ffaaf51bde86627e6a04b8b792298ad19e597a2ca847e51a8099501f292f4"], // VS65-192: allied edge/trim cyan, enemy engine strip hostile (was e9bd4c70). VS65-190: hostile turret and hull accents use enemy registers.
   fighterExplosionOuter: [weapons.sharedFighterExplosion.outerBytes, "c345fe95ffdb45c8f2d2bfc365695e08109a42a3211649ae785a8636c747f52e"], // VS65-83: broader first three P3 masks.
   fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "e3d2848cd8c2a3b368244da6feb219d44db6730ab7ba52d2ced8cd668336819f"], // VS65-83: phase three uses the narrow P0 core.
 });

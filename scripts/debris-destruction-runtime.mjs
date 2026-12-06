@@ -946,7 +946,7 @@ export function executeProjectileDebrisBackingTrace({
     savedBacking,
     afterEntityErase,
     restored,
-    staleRestore: restored === 116 + (debrisCellOffset >> 2),
+    staleRestore: (restored & 0x7f) === 116 + (debrisCellOffset >> 2), // VS65-192: debris codes are inverse
     cycles: { debrisRenderCycles, projectileRenderCycles, entityEraseCycles,
       entityUpdateCycles, movedRenderCycles, projectileEraseCycles },
     writes: writeLog.filter((write) => write.address === address).map((write) => ({

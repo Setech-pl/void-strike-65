@@ -1,14 +1,14 @@
 // M6 stage 1b after the owner's smoke (journal §BL 5; the owner's answer: the
-// hull in P1, the exhaust in P2, both homing, both in the lasers' colour;
+// hull and the exhaust in P1 (VS65-192: was P2), homing, friendly cyan;
 // docs/plans/m6-gauges.md §7.3): the VOID LANCE fires a TORPEDO, not a beam.
 // On the 6502 harness through the real boss entry from the built disk:
 //   - the fire frame locks the module under the ship and draws nothing;
-//   - in flight the hull (P1) and the exhaust (P2, right below it) climb from
+//   - in flight the hull (P1) and the exhaust (P1 too, right below it) climb from
 //     above the ship - never on its rows - and both HPOS follow the locked
 //     module's current centre on a drifting band (a miss: the ship's centre);
 //   - arrival: the module killed through the shot's path, the lance spent;
-//     the explosion in P2 at the impact for its frames - never on the kill
-//     frame - then P2 and HPOSP2 cleared; P1 empty;
+//     the explosion in P1 at the impact for its frames - never on the kill
+//     frame - then P1 and HPOSP1 cleared; P2 untouched;
 //   - a miss, or the locked module destroyed on the way: the torpedo flies on
 //     to the band's foot and nothing is hit; the lance is kept and the
 //     reticle's rows come back in P1.
@@ -107,14 +107,14 @@ for (const directory of [1, 2, 3, 4]) {
       const head = memory[lbl("lance_head")];
       const hull = rowsOf(memory, P1);
       for (let y = head; y < head + torpedo.hullRows; y += 1) assert.notEqual(memory[P1 + y], 0, `frame ${frames}: the hull's row ${y}`);
-      const exhaust = rowsOf(memory, P2);
-      assert.ok(hull.every((y) => y >= head && y < head + torpedo.hullRows), `frame ${frames}: P1's rows ${hull} at ${head} (the hull's and the reticle's only)`);
+      const exhaust = hull.filter((y) => y >= head + torpedo.hullRows); // VS65-192: one plane
+      assert.ok(hull.every((y) => y >= head && y < head + torpedo.hullRows + torpedo.exhaustRows), `frame ${frames}: P1's rows ${hull} at ${head} (the hull's and the exhaust's only)`);
       assert.ok(exhaust.length > 0 && exhaust.every((y) => y >= head + torpedo.hullRows && y < head + torpedo.hullRows + torpedo.exhaustRows),
         `frame ${frames}: the exhaust right below the hull (${exhaust})`);
       assert.ok(Math.max(...hull, ...exhaust) < ship, `frame ${frames}: the torpedo above the ship's rows`);
       const centre = centreOf(memory, module);
       assert.equal(memory[HPOSP1], centre, `frame ${frames}: P1 at the locked module's centre`);
-      assert.equal(memory[HPOSP2], centre, `frame ${frames}: P2 at the locked module's centre`);
+      assert.deepEqual(rowsOf(memory, P2), [], `frame ${frames}: P2 empty (VS65-192: no plane a lone laser's M2 colours)`);
     }
     // The kill frame: the module destroyed, the torpedo gone, no explosion yet.
     assert.equal(memory[lbl("_boss_hp") + module], 0, "the locked module destroyed");
@@ -126,15 +126,15 @@ for (const directory of [1, 2, 3, 4]) {
       tick(memory);
       if (memory[lbl("lance_beam")] === 0) break;
       blast += 1;
-      const rows = rowsOf(memory, P2);
+      const rows = rowsOf(memory, P1); // VS65-192: the explosion in P1
       const top = memory[lbl("lance_top")];
       // At the impact: its first two rows the module's last lines, the rest under it.
       assert.ok(rows.length > 0 && rows.every((y) => y >= top - 1 && y <= top + torpedo.blastRows - 2), `explosion frame ${blast}: at the impact (${rows})`);
       assert.ok(blast <= torpedo.blastFrames);
     }
     assert.equal(blast, torpedo.blastFrames, "the explosion's frames");
-    assert.deepEqual(rowsOf(memory, P2), [], "P2 released");
-    assert.equal(memory[HPOSP2], 0, "HPOSP2 0");
+    assert.deepEqual(rowsOf(memory, P2), [], "P2 never used");
+    assert.equal(memory[HPOSP1], 0, "HPOSP1 0 (VS65-192: the explosion's plane)");
     assert.deepEqual(rowsOf(memory, P1), [], "P1 empty: the lance spent, no reticle");
     assert.deepEqual([...memory.subarray(P0, P0 + ship)], p0, "P0 above the ship untouched");
   });
@@ -208,4 +208,25 @@ test("§BL: the ordinary fire held 50 frames after the launch, then back while t
   memory[GATE] = 0;
   tick(memory);
   assert.equal(memory[GATE], 0, "after the hold: the gate is read_input's again");
+});
+
+// VS65-192 (critic VS65-191, owner friend/foe rule): the torpedo and its
+// explosion fly in P1, which shares COLPM1 with M1, so laser_admit counts the
+// lance as a laser while either is on screen - its first operand is 1 from the
+// launch to the explosion's last frame, 0 otherwise (and on a miss).
+test("VS65-192: laser_admit's count starts at 1 while the torpedo or its explosion is on screen", () => {
+  const { memory } = fight(1);
+  const bias = lbl("laser_admit") + 1;
+  assert.equal(memory[lbl("laser_admit")], 0xa0, "laser_admit begins ldy #imm");
+  assert.equal(memory[bias], 0, "no torpedo: the count starts at 0");
+  fire(memory, targetColumn(memory));
+  assert.equal(memory[bias], 1, "the launch");
+  let frames = 0;
+  while (memory[lbl("lance_beam")] !== 0) {
+    tick(memory);
+    frames += 1;
+    assert.ok(frames < 400);
+    if (memory[lbl("lance_beam")] !== 0) assert.equal(memory[bias], 1, `frame ${frames}: torpedo or explosion on screen`);
+  }
+  assert.equal(memory[bias], 0, "the explosion's end gives the place back");
 });

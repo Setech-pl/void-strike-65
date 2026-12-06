@@ -125,7 +125,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20061,21272,23656,24080,1211,424]); // VS65-166 P2: packed STARFIELD +31 B (the region core's state and restore): sources end +31, margin -31. (VS65-150: B + C, +5 / -5.)
+  ], [20060,21272,23655,24080,1212,425]); // VS65-192: the hostile debris art packs 1 B smaller (sources end -1, margins +1). VS65-166 P2: packed STARFIELD +31 B (the region core's state and restore): sources end +31, margin -31. (VS65-150: B + C, +5 / -5.)
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.

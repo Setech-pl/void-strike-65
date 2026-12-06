@@ -403,13 +403,16 @@ the VS65-181 report.
 
 - **Boss data for P5** (gauntlet round 3 reference, natural bot): L7 EASY
   laserReload 150 -> 250 (beams 3 -> 2), L7 MEDIUM laserWarning 32 -> 85 with
-  laserReload 275 -> 300 (beams 1 -> 0), L9 EASY laserReload 300 -> 330 (beams
+  laserReload 275 -> 360 (beams 1 -> 0), L9 EASY laserReload 300 -> 330 (beams
   2 -> 1), L12 HARD laserDamage 10 -> 5 (beams 3 -> 2, deaths 14 -> 13). Curve
-  (216 replays): L7 E 98.4 -> 96.0 s, L7 M 108.2 -> 115.8 s (under L11 M's
-  118.0, which the tier step needs), L12 H 192.3 -> 189.0 s.
+  (216 replays): L7 E 98.4 -> 96.0 s, L7 M 108.2 -> 112.2 s (under L8 M's 120.1
+  and L11 M's 118.0, which the order and the tier step need), L12 H 192.3 ->
+  189.0 s.
 - **What did not work**: L7 MEDIUM needs the 85-frame warning; warning 75-80,
-  reload 250-500 or hpScale 0.75-0.9 alone left one beam hit, and warning 85
-  at reload 275 put the curve at 119.0 s, above L11 MEDIUM. L7 EASY reload 200
+  reload 250-500 or hpScale 0.75-0.9 alone left one beam hit. With warning 85
+  the curve was 119.0-131.7 s at reload 225-300 (above L11 MEDIUM), hpScale
+  0.85 put it in band but cost a beam hit, reload 340/350/375 cost one or two,
+  and L11 MEDIUM hpScale jumps from 118.0 to 142.1 s (above its band). L7 EASY reload 200
   passed the replay but measured 107.3 s on the curve (band top 98.6). L12 HARD
   reload 175 measured 194.0 s (band top 192.9).
 - **Sensitivity**: one extra cycle a frame in `laser_admit` moved L3 ROOKIE

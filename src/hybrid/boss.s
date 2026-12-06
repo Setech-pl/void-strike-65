@@ -2927,11 +2927,10 @@ laser_warn_colour:
     ; colour by 2-frame groups. VS65-145 (play review 141 #4): the second is
     ; gold, no longer the beam's $46 - the last third is the beam's width, so a
     ; violet phase read as a live beam. White/gold = warning, violet = beam.
-    jsr lance_warn_phase                ; VS65-192: boss_laser_timer,x - 0 under the damage flash
+    lda boss_laser_timer,x
     and #$02
     beq @gold
-    lda #LASER_WARN_DIM_COLOUR          ; VS65-185: dark amber (was white $0E)
-    .byte $2C                           ; BIT abs: skips the gold (VS65-160: slot E's byte)
+    jmp lance_warn_dim                  ; VS65-192: the dark amber, or the gold under the damage flash (lance.s)
 @gold:
     lda #LASER_WARN_COLOUR
 ; A = a colour -> X's missile's, published by the band DLI. Keeps X.

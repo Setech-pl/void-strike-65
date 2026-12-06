@@ -35,13 +35,14 @@ VS65-191 (G1-G5) and VS65-190's four P5 cells.
 - **Lockbolt** (G4): rests as a crossbow with a full-width bar; arms into the
   open fork as before.
 - **Laser warning** (G5): holds its bright amber `$1A` while the damage flash
-  runs (`lance_warn_phase`, in the lance run: slots D and E are full).
+  runs (`lance_warn_dim`, in the lance run: slots D and E are full; +7 cycles
+  on a dark-phase frame, every lance stress state stays under 8,500).
 - **VOID LANCE**: torpedo, exhaust and explosion are P1 only (was P2 for the
   exhaust and the explosion); `laser_admit` allows one laser while they are on
   screen (an operand the lance patches), so no beam's colour reaches them. A
   beam already burning on M1 at the launch still colours the torpedo until it
   ends.
-- **Boss data** (P5): L7 EASY reload 250, L7 MEDIUM warning 85 / reload 300,
+- **Boss data** (P5): L7 EASY reload 250, L7 MEDIUM warning 85 / reload 360,
   L9 EASY reload 330, L12 HARD beam damage 5; curve re-measured, every
   `boss-order-scale` clause passes. [Balance notes](balance-backlog.md).
 **NEXT TASK:** owner smoke (plain and god ATRs); a fresh critic and tester

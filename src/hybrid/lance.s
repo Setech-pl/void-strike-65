@@ -562,21 +562,21 @@ lance_sound:
 :
     rts
 
-; X = a laser in its warning (slot E's laser_warn_colour, which calls this in
-; place of its lda boss_laser_timer,x): A = its flicker phase, bit 1 set for
-; the dark amber. VS65-192 (critic VS65-191 G5, owner: "keep it visible"):
-; under the player's damage flash (COLBK $42) the dark phase sank to 2:1 on
-; the purple, so while damage_timer runs the warning holds its bright amber
-; (A = 0). Here, in the lance run, because slots D and E are full; the lance
-; run is resident for the whole fight, as the lasers are.
-lance_warn_phase:
+; X = a laser in the dark phase of its warning, from slot E's
+; laser_warn_colour (a jmp in place of its lda #dark / BIT-skip pair, the same
+; three bytes): the dark amber, or - VS65-192 (critic VS65-191 G5, owner:
+; "keep it visible") - while the player's damage flash runs (damage_timer,
+; COLBK $42) the bright amber, since the dark one sank to 2:1 on the purple.
+; Then on to laser_colour as before. Here because slots D and E are full; the
+; lance run is resident for the whole fight, as the lasers are. +7 cycles on
+; a dark-phase frame, none on a bright one.
+lance_warn_dim:
     lda damage_timer
-    beq :+
-    lda #$00
-    rts
-:   lda boss_laser_timer,x
-    rts
-.export lance_warn_phase
+    bne :+
+    lda #LASER_WARN_DIM_COLOUR
+    jmp laser_colour
+:   lda #LASER_WARN_COLOUR
+    jmp laser_colour
 
 lance_shape:    .byte $18, $18, $00, $C3, $C3, $00, $18, $18
 ; (The hollow mark is the crosshair with rows 0 and 7 cleared and 3, 4 at

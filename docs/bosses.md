@@ -95,7 +95,7 @@ the table. Fights are the aiming test bot's.
 | 4 | Bastion | first | 0.5 / 0.75 / 1× | 0.64 s | 6 s | 66 / 79 / 107 s |
 | 5 | Blockade Breaker | second | 0.75 / 1 / 1.25× | 0.64 s | 4.5 s | 80 / 96 / 115 s |
 | 6 | Void Citadel | second | 0.5 / 0.75 / 1× | 0.64 s | 3 s | 76 / 97 / 125 s |
-| 7 | Siege Spine | second | 0.75 / 1 / 1× | 1.7 s | 6 s | 96 / 116 / 142 s |
+| 7 | Siege Spine | second | 0.75 / 1 / 1× | 1.7 s | 7.2 s | 96 / 112 / 142 s |
 | 8 | Bastion | second | 0.75 / 1 / 1.25× | 0.64 s | 5.3 s | 97 / 123 / 164 s |
 | 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 90 / 104 / 136 s |
 | 10 | Void Citadel | third | 0.5 / 0.75 / 1× | 0.64 s | 4.5 s | 88 / 110 / 149 s |

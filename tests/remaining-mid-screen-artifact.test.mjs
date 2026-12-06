@@ -17,23 +17,23 @@ test("PairShot erase cannot republish gameplay debris after it moves", () => {
 
   assert.equal(legacy.debris.type, 1);
   assert.equal(legacy.visibleGlyph, 117);
-  assert.equal(legacy.savedBacking, 117);
+  assert.equal(legacy.savedBacking, 245); // VS65-192: the screen code is inverse (hostile COLPF3): 117 | $80.
   // Exact ownership: the debris erase leaves a cell a PairShot has overwritten
   // to the PairShot, whose own erase restores the lower backing afterwards.
   assert.equal(legacy.afterEntityErase, legacy.projectileGlyph);
-  assert.equal(legacy.restored, 117);
+  assert.equal(legacy.restored, 245);
   assert.equal(legacy.staleRestore, true);
 
   // The PairShot saves the debris record's exact lower backing for that cell
   // (the ring byte the debris overwrote), never the visible debris glyph.
-  assert.notEqual(fixed.lowerBacking, 117);
+  assert.notEqual(fixed.lowerBacking, 245);
   assert.equal(fixed.savedBacking, fixed.lowerBacking);
   assert.equal(fixed.afterEntityErase, fixed.projectileGlyph);
   assert.equal(fixed.restored, fixed.lowerBacking);
   assert.equal(fixed.staleRestore, false);
   assert.deepEqual([fixed.debris.movedX, fixed.debris.movedY], [124, 144]);
   assert.ok(legacy.writes.some(({ routine, after }) =>
-    routine === "erase_fighter_projectile_overlays" && after === 117));
+    routine === "erase_fighter_projectile_overlays" && after === 245));
   assert.ok(fixed.writes.some(({ routine, after }) =>
     routine === "erase_fighter_projectile_overlays" && after === fixed.lowerBacking));
 });

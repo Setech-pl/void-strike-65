@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-04 (VS65-187 integration r2: VS65-185 colours + VS65-186 L7 weapon supply; L9/L11/L12 boss data closes the inherited boss-curve bands)
+Last update: 2026-12-06 (VS65-192 friend/foe final fixes on VS65-190: debris, capital trim, Lockbolt, laser warning, VOID LANCE colour; the last four P5 cells)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,33 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Friend/foe final fixes and the last P5 cells (VS65-192) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-192-friend-foe-final` on VS65-190 (`05a016e`: cyan player
+fire, boss beam kept through the death flash). Inputs: the graphics critic
+VS65-191 (G1-G5) and VS65-190's four P5 cells.
+- **Debris** (critic G1, the "blue fighter" on L3): the debris bank drew steel
+  `COLPF1`; it is the region's hostile `COLPF3` with highlight edges now (inverse
+  codes, `assets/graphics/entity-effects.json`, `render_interactive_entity_overlays`).
+- **Capital hulls**: the enemy engine strip drew steel (G2) - hostile and
+  highlight now; the allied edge and turret trim drew `COLPF0`, the level
+  highlight that is the hostile trim on L2/L3/L5/L6/L8/L11 (G3) - friendly cyan
+  `COLPF2` now (the summary screen keeps them white).
+- **Lockbolt** (G4): rests as a crossbow with a full-width bar; arms into the
+  open fork as before.
+- **Laser warning** (G5): holds its bright amber `$1A` while the damage flash
+  runs (`lance_warn_phase`, in the lance run: slots D and E are full).
+- **VOID LANCE**: torpedo, exhaust and explosion are P1 only (was P2 for the
+  exhaust and the explosion); `laser_admit` allows one laser while they are on
+  screen (an operand the lance patches), so no beam's colour reaches them. A
+  beam already burning on M1 at the launch still colours the torpedo until it
+  ends.
+- **Boss data** (P5): L7 EASY reload 250, L7 MEDIUM warning 85 / reload 300,
+  L9 EASY reload 330, L12 HARD beam damage 5; curve re-measured, every
+  `boss-order-scale` clause passes. [Balance notes](balance-backlog.md).
+**NEXT TASK:** owner smoke (plain and god ATRs); a fresh critic and tester
+round on this candidate.
 
 ### Enemies integration r2 (VS65-187) — OWNER-SMOKE CANDIDATE
 

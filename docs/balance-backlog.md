@@ -398,3 +398,21 @@ the VS65-181 report.
   (L11 ACE 6.2 s past L10). Hardware smoke decides whether the final HARD fight
   is too long.
 
+
+## Friend/foe final fixes and the last P5 cells (VS65-192, 2026-12-06) - for M8
+
+- **Boss data for P5** (gauntlet round 3 reference, natural bot): L7 EASY
+  laserReload 150 -> 250 (beams 3 -> 2), L7 MEDIUM laserWarning 32 -> 85 with
+  laserReload 275 -> 300 (beams 1 -> 0), L9 EASY laserReload 300 -> 330 (beams
+  2 -> 1), L12 HARD laserDamage 10 -> 5 (beams 3 -> 2, deaths 14 -> 13). Curve
+  (216 replays): L7 E 98.4 -> 96.0 s, L7 M 108.2 -> 115.8 s (under L11 M's
+  118.0, which the tier step needs), L12 H 192.3 -> 189.0 s.
+- **What did not work**: L7 MEDIUM needs the 85-frame warning; warning 75-80,
+  reload 250-500 or hpScale 0.75-0.9 alone left one beam hit, and warning 85
+  at reload 275 put the curve at 119.0 s, above L11 MEDIUM. L7 EASY reload 200
+  passed the replay but measured 107.3 s on the curve (band top 98.6). L12 HARD
+  reload 175 measured 194.0 s (band top 192.9).
+- **Sensitivity**: one extra cycle a frame in `laser_admit` moved L3 ROOKIE
+  from 2 to 3 deaths and broke the +8 s step (L3 -> L4 6.3 s); the lance's
+  laser limit is an immediate operand for that reason. Hardware smoke should
+  judge L7 MEDIUM's long warning and L12 ACE's half-hull beam.

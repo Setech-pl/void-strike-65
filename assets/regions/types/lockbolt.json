@@ -88,8 +88,8 @@
     {
       "name": "recoil",
       "end": "frames",
-      "arg": 20,
-      "_": "VS65-178 (gauntlet round 1, P2): 12 -> 20 frames stationary after the shot, a window to answer it; the build's simulated longest life stays under the 160-frame spacing."
+      "arg": 28,
+      "_": "VS65-178 (gauntlet round 1, P2): 12 -> 20 frames stationary after the shot, a window to answer it; VS65-198 (play tester VS65-197 F8: the kill share sat on P2's 25 % floor, the kills come in the recoil): 20 -> 28. The build's simulated longest life stays under the 160-frame spacing."
     },
     {
       "name": "exit",

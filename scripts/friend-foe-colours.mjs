@@ -125,6 +125,15 @@ export function model(read = reader(), { legacy = false } = {}) {
       const tint = (rows) => (noWhite ? rows.map((row) => row.replaceAll("W", "R")) : rows);
       light(`${binding.type} rest`, look(tint(type.look.rows)), "region");
       light(`${binding.type} armed`, look(tint(armedRows)), "region");
+      // VS65-198: the armed pulse and hit frames, each a span over the armed
+      // rows (the warning's other cells; named "... armed" like it).
+      for (const frame of ["pulse", "hit"]) {
+        const source = type.look.armed[frame];
+        if (source === undefined) continue;
+        const rows = [...armedRows];
+        source.rows.forEach((row, i) => { rows[(source.fromRow ?? 0) + i] = row; });
+        light(`${binding.type} ${frame} armed`, look(tint(rows)), "region");
+      }
       if (usesImpactStreak) light(`${binding.type} impact`, shell, "region");
       else enemies.push({ name: `${binding.type} impact`, kind: "allied", pixels: look(type.look.rows) });
     }

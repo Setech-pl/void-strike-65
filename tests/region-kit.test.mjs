@@ -145,12 +145,17 @@ function frame(memory, { deny = false } = {}) {
   call(memory, L("light_update"));
 }
 
+// The telegraph's tip state on the slot's pair: 0 the look, 1 armed, and
+// (VS65-198, a type with armed frames) 2 the pulse frame, 3 the hit frame.
 const tipOn = (memory, slotIndex, armed) => {
   const k = (memory[L("_light_code") + slotIndex] & 7) >> 1;
   const at = PAIR0 + 16 * k + armed.fromRow;
   const bytes = [...memory.subarray(at, at + armed.rows), ...memory.subarray(at + 8, at + 8 + armed.rows)];
-  if (bytes.every((byte, i) => byte === armed.base[i])) return 0;
-  assert.deepEqual(bytes, armed.armed, "the telegraph is the type's armed rows");
+  const same = (cell) => Array.isArray(cell) && bytes.every((byte, i) => byte === cell[i]);
+  if (same(armed.base)) return 0;
+  if (same(armed.pulse)) return 2;
+  if (same(armed.hit)) return 3;
+  assert.deepEqual(bytes, armed.armed, "the telegraph is one of the type's cells");
   return 1;
 };
 
@@ -291,9 +296,10 @@ test("the Lockbolt script flies VS65-167's hand-written flight under any token p
   }
   assert.equal(cases, 288); // VS65-185: two runs (L2, L3) x 2 sides x 3 difficulties x 24 seeds
   // VS65-178: recoil +8 (142). VS65-181's L1 tune (recoil 12, 134) left with
-  // the L1 binding (VS65-185).
+  // the L1 binding (VS65-185). VS65-198 (play tester VS65-197 F8): recoil
+  // 20 -> 28, +8 (150).
   for (const run of kitRuns) {
-    assert.equal(run.content.types[0].longestLifeFrames, 142, `level ${run.level}: the token refused for the whole wait`);
+    assert.equal(run.content.types[0].longestLifeFrames, 150, `level ${run.level}: the token refused for the whole wait`);
   }
 });
 
@@ -334,7 +340,7 @@ test("levels 1-3's runs: a starved token delays the bolt, a whole wait without o
 });
 
 test("the kit probe (two types, every verb) matches the model on the 6502", () => {
-  assert.deepEqual(probeSummary.kit.verbs, { player: true, bottom: true });
+  assert.deepEqual(probeSummary.kit.verbs, { player: true, bottom: true, frames: false });
   for (let binding = 0; binding < probeSummary.bindings.length; binding += 1) {
     for (let difficulty = 0; difficulty < 3; difficulty += 1) {
       for (const playerX of [60, 180]) {
@@ -363,7 +369,10 @@ test("the kit probe (two types, every verb) matches the model on the 6502", () =
 
 test("a run compiles only the verbs its scripts use; the run fits its window", () => {
   for (const run of allKitRuns) {
-    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false });
+    // VS65-198: the armed frames (pulse, hit) only where a type has them - the
+    // Scuttle's runs (L3, L4, L6); L2's C is the Lockbolt-only kit.
+    const framed = run.content.types.filter((type) => type.armed.pulse).length;
+    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: framed > 0 });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
     assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
     assert.ok(run.payloadBytes <= WINDOW_BYTES);
@@ -371,8 +380,12 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     // level byte), the difficulty arguments, 2 x 17 of telegraph a type
     // (VS65-181: the whole cell, 8 rows; VS65-178's 5 rows were 2 x 11 + 1),
     // plus a byte of telegraph group offset a type; 16 of look a type.
+    // VS65-198: a type with armed frames carries two groups more (pulse,
+    // hit), and a run with one has two tables of a byte a type (their tip
+    // states).
     const { types, phases, bindings, diffArgs } = run.content.kit;
-    assert.equal(run.content.kit.dataBytes, types * 7 + phases * 5 + bindings * 4 + diffArgs + types * 35);
+    assert.equal(run.content.kit.dataBytes, types * 7 + phases * 5 + bindings * 4 + diffArgs + types * 35 +
+      framed * 2 * 17 + (framed > 0 ? types * 2 : 0));
   }
   // VS65-195: the Lockbolt is 6 phases, the Scuttle 4; L3 carries both.
   assert.deepEqual(allKitRuns.map((run) => [run.content.kit.types, run.content.kit.phases, run.content.kit.bindings]),
@@ -387,10 +400,10 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   const differing = (a, b) => [...a].map((byte, i) => (byte === b[i] ? -1 : i)).filter((i) => i >= 0);
   // L4's copy draws the Scuttle's highlight pixels in the hostile hue (a white
   // highlight level: look.onWhiteHighlight), so its look table (16 B at
-  // $0C08) and its two telegraph groups (2 x 17 B after the one-byte group
-  // table at region_kit_asm) differ too.
+  // $0C08) and its telegraph groups (VS65-198: 4 x 17 B - armed, plain,
+  // pulse, hit - after the one-byte group table at region_kit_asm) differ too.
   const asm = readLabels("region-run-l4.lbl").get("region_kit_asm") - WINDOW;
-  const lookBytes = (i) => (i >= 8 && i < 24) || (i >= asm + 1 && i < asm + 1 + 34);
+  const lookBytes = (i) => (i >= 8 && i < 24) || (i >= asm + 1 && i < asm + 1 + 4 * 17);
   assert.ok(differing(images[2], images[3]).filter((i) => !lookBytes(i)).length <= 2 + 3,
     "level 6: more than the level, binding and look bytes differ from level 4");
   assert.ok(differing(images[2], images[3]).some(lookBytes), "L4's look is the hostile-only copy");
@@ -436,7 +449,7 @@ test("the generator refuses scripts the kit cannot fly safely", () => {
     return () => compileRegionContent({ file: "level-1", source }, 1, new Map());
   };
   assert.doesNotThrow(compile(() => {}));
-  assert.throws(compile((type) => { type.spacing = 120; }), /must exceed the longest life, 142 frames/); // VS65-178: recoil 12 -> 20, +8
+  assert.throws(compile((type) => { type.spacing = 120; }), /must exceed the longest life, 150 frames/); // VS65-178: recoil 12 -> 20, +8; VS65-198: 20 -> 28, +8
   assert.throws(compile((type) => { type.phases[1].arg = 60; }), /whole ring row/);
   assert.throws(compile((type) => { type.phases[3].telegraph = "blink"; }), /needs a timed phase/);
   assert.throws(compile((type) => { type.phases[4].next = "nowhere"; }), /is not a phase of this type/);
@@ -445,4 +458,12 @@ test("the generator refuses scripts the kit cannot fly safely", () => {
   assert.throws(compile((type) => { type.phases[3].weapon = "railgun"; }), /weapon must be/);
   assert.throws(compile((type) => { type.phases[5] = { name: "exit", dy: 0, end: "frames", arg: 9, next: "exit" }; }),
     /does not retire/);
+  // VS65-198: the armed frames - a hit frame needs a pulse frame, and each
+  // must change the armed cell and differ from the look.
+  assert.throws(compile((type) => { type.look.armed.hit = { fromRow: 0, rows: ["RRRRRRRR"] }; }), /needs a pulse frame/);
+  assert.throws(compile((type) => { type.look.armed.pulse = { fromRow: 0, rows: [type.look.armed.rows[0]] }; }),
+    /must differ from both/);
+  assert.throws(compile((type) => { type.look.armed.pulse = { fromRow: 0, rows: [...type.look.rows] }; }),
+    /must differ from both/);
+  assert.doesNotThrow(compile((type) => { type.look.armed.pulse = { fromRow: 7, rows: ["RRRRRRRR"] }; }));
 });

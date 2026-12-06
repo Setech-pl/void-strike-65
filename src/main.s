@@ -8811,7 +8811,11 @@ publish_broadside_missile_sizes:
     sta BROAD_MISSILE_SIZES
     sta SIZEM
     rts
-    .res 4,$00                 ; preserve the following resident addresses (VS65-185: +2)
+; VS65-198: a broadside warning's missile colour by BROAD_OWNER (0 allied,
+; 1 enemy), read by broadside_warning_colour; two of the four pad bytes.
+broadside_cap_colours:
+    .byte GAMEPLAY_COLPF2, BROADSIDE_WARNING_COLOUR
+    .res 2,$00                 ; preserve the following resident addresses (VS65-185: +2)
 
 .segment "BROADSIDE"
 update_player_death:
@@ -9394,7 +9398,7 @@ schedule_broadside:
     rts
 
 render_broadside_warning:
-    lda BROAD_TIMER,x
+    jsr broadside_warning_colour  ; VS65-198: the slot's missile by owner; A = BROAD_TIMER,x
     cmp #(BROADSIDE_WARNING_FRAMES-BROADSIDE_WARNING_EARLY_FRAMES+1)
     bcc @not_early
     jsr set_broadside_slot_normal
@@ -9558,7 +9562,7 @@ tick_launch_flashes:
 
 ; Bytes the shared prologue saves, returned to the segment as unreachable
 ; padding so no pinned BROADSIDE address moves.
-LAUNCH_FLASH_LAYOUT_PAD_BYTES = 14
+LAUNCH_FLASH_LAYOUT_PAD_BYTES = 1   ; VS65-198: 13 of the 14 are broadside_warning_colour
 
 ; Both the flash write and its expiry address the same cell: the slot's own
 ; row pointer plus its turret's muzzle column. X (the slot) is preserved and
@@ -9617,11 +9621,28 @@ restore_launch_flash_cell:
     ldy BROAD_WORK_VALUE
     sta (dst_ptr),y
     rts
+; VS65-198 (critic VS65-196 G2: the allied turret's charging cap showed a
+; wide amber block, the enemy's colour cue): a warning's missile wears its
+; side's colour - the allied cap the allied shell's cyan (COLPF2's, the
+; player-side colour), the enemy's the BROADSIDE_WARNING_COLOUR it had. M1-M3
+; take COLPM1-COLPM3 (slot x's missile is COLPM1+x); a capital sector carries
+; no Heavy (the level compiler's rule), so P1/P2's registers are the
+; missiles' there, and production uses slots 0-1 (BROADSIDE_ACTIVE_LIMIT).
+; render_broadside_warning's first load moved here. X = the slot; returns
+; A = BROAD_TIMER,x. ~21 cycles a live warning a frame (ESTIMATE).
+broadside_warning_colour:
+    ldy BROAD_OWNER,x
+    lda broadside_cap_colours,y
+    sta COLPM1,x
+    lda BROAD_TIMER,x
+    rts
+.assert BROADSIDE_ACTIVE_LIMIT <= 2, error, "broadside_warning_colour owns COLPM1-COLPM2 only (COLPM3 is P3's)"
 launch_flash_layout_pad:
     ; Factoring the shared cell-pointer prologue out of the two flash routines
     ; freed BROADSIDE bytes. They are returned here, after an unconditional
     ; rts and with no entry point, so every pinned later BROADSIDE address
     ; (free_broadside_slot $76A7 and the integration release ABI) is unmoved.
+    ; VS65-198: 13 of the 14 hold broadside_warning_colour, above.
     .res LAUNCH_FLASH_LAYOUT_PAD_BYTES,$00
 
 ; Both engine banks share one bounded two-phase timer. Only their two

@@ -17,17 +17,40 @@
       "........"
     ],
     "armed": {
-      "fromRow": 2,
+      "fromRow": 0,
       "rows": [
-        "RRRWWRRR",
+        "...RR...",
+        "..RWWR..",
+        ".RRWWRR.",
         "RRRWWRRR",
         "RR.WW.RR",
-        "W..WW..W",
-        "W..WW..W",
-        "...WW..."
-      ]
+        "R..WW..R",
+        "R..WW..R",
+        "R..WW..R"
+      ],
+      "pulse": {
+        "fromRow": 4,
+        "rows": [
+          ".RRWWRR.",
+          ".R.WW.R.",
+          ".R.WW.R.",
+          "..WWWW.."
+        ]
+      },
+      "hit": {
+        "fromRow": 1,
+        "rows": [
+          "..W..W..",
+          ".W.RR.W.",
+          "W..RR..W",
+          ".W.RR.W.",
+          "R..RR..R",
+          "R..RR..R",
+          "R..RR..R"
+        ]
+      }
     },
-    "_armed": "The warning fills the hollow centre: a bright pod drops between the hulls to the bottom row (the muzzle) and the bows flare outward. The silhouette changes from an open catamaran to a closed trident, readable without colour. It blinks 4/4 while the Scuttle sidles into its lane and holds steady for the last eight frames before the shot."
+    "_armed": "VS65-198 (critic VS65-196 G1, owner brief: 'bigger change than the gondola, e.g. extended prongs / body flip'): the warning flips the body. At rest the mass is at the top (wide hulls, short tips); armed, the hulls swing forward - a narrow spine on top, the shoulders lower, three prongs (the outer claws and the bright centre lance) reaching the bottom row: 34 of 64 pixels change silhouette (VS65-195's pod changed 18). The blink alternates the armed frame with its pulse frame (the claws snap in, the muzzle flares), so the warning never shows the rest pose and still moves on L4, where it is one colour. A survived hit while armed shows the hit frame (the shoulders flash to a hollow outline, the lance goes dark) for one frame instead of the common streak. Steady for the last eight frames before the shot; the pose goes in on the shot's frame. VS65-195's pod (rows 2-7: RRRWWRRR, RRRWWRRR, RR.WW.RR, W..WW..W, W..WW..W, ...WW...) is in git history."
   },
   "hp": 2,
   "_hp": "The Lockbolt's durability (two basic hits): the basic gun can finish it during the hover or the withdrawal.",
@@ -83,12 +106,12 @@
       "name": "exit",
       "dy": -1,
       "lateral": {
-        "every": 2,
+        "every": 4,
         "on": 1,
         "to": "flank"
       },
       "end": "top",
-      "_": "The withdrawal: backs off 1 line a frame and one cell toward its flank's edge every other frame (a diagonal, then straight up once at the edge); retired once it would pass the first drawn line."
+      "_": "The withdrawal: backs off 1 line a frame and one cell toward its flank's edge every 4th frame (a steep diagonal, then straight up once at the edge); retired once it would pass the first drawn line. VS65-198 (play tester VS65-197 F5): every 2 -> 4, so it stays near its lane while it climbs and the retreat is the window to shoot it; the climb (40 frames) is unchanged."
     }
   ]
 }

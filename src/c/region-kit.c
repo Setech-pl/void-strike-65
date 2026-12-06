@@ -80,8 +80,9 @@ extern unsigned char player_x;
  * frame's hit streak, shifted left before the tick). */
 extern unsigned char light_flash[4];
 extern unsigned char light_take_token(void);
-/* ASM (region-kit.s): the type's telegraph rows, armed (A != 0) or as its
- * look has them, into the ticked slot's pair. */
+/* ASM (region-kit.s): the type's telegraph rows by tip state (A: 0 as its
+ * look has them, 1 armed, 2 the pulse frame, 3 the hit frame) into the ticked
+ * slot's pair. */
 extern void __fastcall__ region_kit_tip(unsigned char on);
 
 #define LAT_CADENCE   0x03u
@@ -118,6 +119,12 @@ static const unsigned char type_count[KIT_TYPES] = { KIT_TYPE_COUNT };
 static const unsigned char type_spacing[KIT_TYPES] = { KIT_TYPE_SPACING };
 static const unsigned char type_entry[KIT_TYPES] = { KIT_TYPE_ENTRY };
 static const unsigned char type_first[KIT_TYPES] = { KIT_TYPE_FIRST };
+#if KIT_HAS_FRAMES
+/* VS65-198: the tip state of the blink's dark half and of a survived hit
+ * while armed (region_kit_tip's A: 0 the look, 2 pulse, 3 hit). */
+static const unsigned char type_off[KIT_TYPES] = { KIT_TYPE_OFF };
+static const unsigned char type_hit[KIT_TYPES] = { KIT_TYPE_HIT };
+#endif
 static const unsigned char bind_wave[KIT_BINDINGS] = { KIT_BIND_WAVE };
 static const unsigned char bind_type[KIT_BINDINGS] = { KIT_BIND_TYPE };
 /* Two lanes per binding: [2b] the left member's, [2b+1] the right one's. */
@@ -134,8 +141,11 @@ unsigned char rk_type;
 static unsigned char rk_i;
 static unsigned char rk_bind;       /* 2 x the claimed binding */
 static unsigned char rk_flank;      /* the next member's flank */
-static unsigned char rk_tip;        /* the telegraph is on screen */
+static unsigned char rk_tip;        /* the telegraph's tip state on screen (0 none) */
 static unsigned char rk_want;       /* tip()'s argument: a static, not the C stack */
+#if KIT_HAS_FRAMES
+static unsigned char rk_off;        /* the claimed type's dark-half tip state */
+#endif
 /* The ticked slot's fields: the ASM veneer (region-kit.s region_tick) copies
  * them in before the C tick and back after it, with one slot index (cc65
  * reloads it for every indexed access); rk_fire is its return value. */
@@ -169,6 +179,9 @@ void region_c_wave_arm(void)
             m3_armed_path = M3_NO_PATH;
             rk_bind = (unsigned char)(rk_i + rk_i);
             rk_flank = 0u;
+#if KIT_HAS_FRAMES
+            rk_off = type_off[rk_type];
+#endif
             return;
         }
         ++rk_i;
@@ -289,6 +302,15 @@ telegraph:
         rk_want = 1u;
         if (rk_i >= KIT_STEADY_FRAMES) {
             rk_want = (unsigned char)((rk_i >> 2) & 1u);
+#if KIT_HAS_FRAMES
+            /* VS65-198 (critic VS65-196 G1): the dark half is the type's
+             * pulse frame, so the warning never shows the rest pose; the
+             * phase's first frame (timer 0) keeps the look - no glyph write
+             * on the transition frame. */
+            if (rk_want == 0u && rk_timer != 0u) {
+                rk_want = rk_off;
+            }
+#endif
         }
     }
     tip();
@@ -340,6 +362,21 @@ void region_c_tick(void)
      * stays readable. (Through rk_i: see the admission's note.) */
     if (rk_tip != 0u) {
         rk_i = (unsigned char)(light_flash[light_slot] & 0x80u);
+#if KIT_HAS_FRAMES
+        /* VS65-198 (critic VS65-196 G1: the streak still replaced the
+         * Scuttle's warning for a frame): a type with a hit frame shows it
+         * instead - the warning's shape stays and the streak bit is cleared.
+         * Here, not before the blink's tip(), so a frame without a hit pays
+         * only this test; a hit on a blink edge writes the cell twice
+         * (ESTIMATE ~190 cycles more, that frame only). */
+        if (rk_i != 0u) {
+            rk_want = type_hit[rk_type];
+            if (rk_want != 0u) {
+                tip();
+                rk_i = 0u;
+            }
+        }
+#endif
         light_flash[light_slot] = rk_i;
     }
 }

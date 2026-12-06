@@ -25,7 +25,7 @@ _light_y                    = LIGHT_Y
 _light_fire_timer           = LIGHT_FIRE_TIMER
 _light_burst_left           = LIGHT_BURST_LEFT
 _light_loops                = LIGHT_LOOPS
-_light_flash                = LIGHT_FLASH  ; VS65-194: the armed telegraph's one-frame hit streak
+_light_flash                = LIGHT_FLASH  ; VS65-194/198: the armed telegraph's hit streak or hit frame
 _region_light_score         = REGION_LIGHT_SCORE
 _light_wave_archetype       = LIGHT_WAVE_ARCHETYPE
 _light_wave_look            = LIGHT_WAVE_LOOK
@@ -75,10 +75,12 @@ region_tick:
         rts
 
 ; The generic telegraph: KIT_TIP_ROWS glyph rows of both glyphs of the ticked
-; slot's pair, from the claimed type's row, armed (A != 0) or as the type's
-; look has them (A = 0). Each type has two KIT_TIP_GROUP-byte groups in
-; kit_tip_bytes (build/region-kit-looks.inc): armed, then plain; a group is
-; the glyph row, the left glyph's rows, the right glyph's rows. The slot's
+; slot's pair, from the claimed type's row, by the tip state in A: 0 as the
+; type's look has them, 1 armed, 2 the armed pulse frame, 3 the armed hit frame
+; (VS65-198; C asks for 2 and 3 only of a type that has them). Each type has
+; two to four KIT_TIP_GROUP-byte groups in kit_tip_bytes
+; (build/region-kit-tips.inc): armed, plain, then pulse and hit; a group is the
+; glyph row, the left glyph's rows, the right glyph's rows. The slot's
 ; left screen code is LIGHT_SCREEN_CODE + 2k (light_code, src/c/lifecycle.c),
 ; whose low three bits are 2k (the kernel asserts LIGHT_SCREEN_CODE & 7 = 0),
 ; so pair k's glyphs start 16k bytes past REGION_LIGHT_GLYPHS. Only this slot
@@ -89,15 +91,12 @@ region_tick:
 ; 25 B but put the warn tick at 820 cycles; unrolled it costs ~55 more than
 ; five rows did (ESTIMATE 16 x 9 cycles for the stores, ~185 a call).
 _region_kit_tip:
+        tay                             ; the state
+        lda kit_tip_state,y             ; its group's offset from the armed one
         ldx _rk_type
-        ldy kit_tip_group,x             ; the type's armed group
-        cmp #$00
-        bne :+
-        tya
         clc
-        adc #KIT_TIP_GROUP              ; the plain group follows it
-        tay
-:       sty kit_tip_at
+        adc kit_tip_group,x             ; + the type's armed group
+        sta kit_tip_at
         ldy LIGHT_SLOT
         lda LIGHT_CODE,y
         and #$07
@@ -119,6 +118,8 @@ _region_kit_tip:
         rts
 kit_tip_at:
         .byte $00
+kit_tip_state:                          ; plain, armed, pulse, hit
+        .byte KIT_TIP_GROUP, 0, 2 * KIT_TIP_GROUP, 3 * KIT_TIP_GROUP
 .assert KIT_TIP_GROUP = 1 + 2 * KIT_TIP_ROWS, error, "a telegraph group is the row and both glyphs' rows"
 
 region_kit_c:

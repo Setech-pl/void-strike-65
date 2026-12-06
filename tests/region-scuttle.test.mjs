@@ -151,16 +151,21 @@ function frame(memory) {
 const slot = (memory, name, index = 0) => memory[L(name) + index];
 const live = (memory) => [0, 1, 2, 3].filter((index) => memory[L("light_state") + index] !== 0);
 const pool = (memory) => LIGHT_POOL.map((address) => memory[address]);
-// The telegraph's cell (both glyphs, all eight rows) of the slot's pair:
-// armed, plain, or neither (asserted).
-const tipOn = (memory, index, armed) => {
+// The telegraph's cell (both glyphs, all eight rows) of the slot's pair: its
+// tip state - 0 plain, 1 armed, 2 the pulse frame, 3 the hit frame (VS65-198)
+// - or none of them (asserted).
+const tipState = (memory, index, armed) => {
   const k = (memory[L("_light_code") + index] & 7) >> 1;
   const at = PAIR0 + 16 * k + armed.fromRow;
   const bytes = [...memory.subarray(at, at + armed.rows), ...memory.subarray(at + 8, at + 8 + armed.rows)];
-  if (bytes.every((byte, i) => byte === armed.base[i])) return false;
-  assert.deepEqual(bytes, armed.armed, "the telegraph is the type's armed cell");
-  return true;
+  const same = (cell) => bytes.every((byte, i) => byte === cell[i]);
+  if (same(armed.base)) return 0;
+  if (same(armed.pulse)) return 2;
+  if (same(armed.hit)) return 3;
+  assert.deepEqual(bytes, armed.armed, "the telegraph is one of the type's cells");
+  return 1;
 };
+const tipOn = (memory, index, armed) => tipState(memory, index, armed) !== 0;
 
 // Fly one member from its admission to its retirement, frame by frame.
 function flyMember(memory, armed, index = 0) {
@@ -170,7 +175,8 @@ function flyMember(memory, armed, index = 0) {
     frame(memory);
     const fired = pool(memory).filter((value, i) => before[i] === 0 && value !== 0);
     log.push({ n, state: slot(memory, "light_state", index), phase: slot(memory, "_light_burst_left", index),
-      x: slot(memory, "light_x", index), y: slot(memory, "light_y", index), tip: tipOn(memory, index, armed), fired });
+      x: slot(memory, "light_x", index), y: slot(memory, "light_y", index), tip: tipOn(memory, index, armed),
+      tipState: tipState(memory, index, armed), fired });
     if (log.at(-1).state === 0) break;
   }
   return log;
@@ -207,14 +213,32 @@ test("the Scuttle's runs: L3 after the Lockbolt, L4 and L6 alone; bindings resol
     assert.ok(!lit.includes(2), `level ${id}: no allied-steel pixel`);
     assert.equal(lit.includes(1), id !== 4, `level ${id}: highlight pixels ${id === 4 ? "absent" : "present"}`);
     assert.equal(type.highlightAsHostile, id === 4);
-    const armedLit = pixels([...type.armed.armed.slice(0, 8), ...type.armed.armed.slice(8)]);
-    assert.ok(!armedLit.includes(2) && (id !== 4 || !armedLit.includes(1)), `level ${id}: the armed cell keeps the rule`);
+    for (const frame of ["armed", "pulse", "hit"]) {
+      const cellLit = pixels(type.armed[frame]);
+      assert.ok(!cellLit.includes(2) && (id !== 4 || !cellLit.includes(1)), `level ${id}: the ${frame} cell keeps the rule`);
+    }
   }
-  // The warning is a change of silhouette, not of colour alone: the armed
-  // cell fills the hollow centre (at least 8 more lit pixels).
+  // VS65-198 (critic VS65-196 G1): the warning is a change of silhouette, not
+  // of colour alone - on L4 (one colour) all three armed cells differ from the
+  // rest pose in at least 28 of the 64 pixels (VS65-195's pod: 18), and each
+  // keeps the centre lance: columns 3-4 lit from row 2 to the bottom row,
+  // where the rest pose is hollow (rows 3-7).
   const type = scuttleOf(4);
-  const litCount = (bytes) => pixels(bytes).filter(Boolean).length;
-  assert.ok(litCount(type.armed.armed) - litCount(type.look) >= 8, "the pod fills the centre");
+  const lit = (bytes) => pixels(bytes).map(Boolean);
+  const rest = lit(type.look);
+  const lance = (cell) => [2, 3, 4, 5, 6, 7].every((row) => cell[row * 8 + 3] && cell[row * 8 + 4]);
+  assert.ok([3, 4, 5, 6, 7].every((row) => !rest[row * 8 + 3] && !rest[row * 8 + 4]), "the rest pose is hollow");
+  for (const frame of ["armed", "pulse", "hit"]) {
+    const cell = lit(type.armed[frame]);
+    const changed = cell.filter((pixel, i) => pixel !== rest[i]).length;
+    assert.ok(changed >= 28, `${frame}: ${changed} pixels from the rest silhouette`);
+    assert.ok(lance(cell), `${frame}: the lance reaches the bottom row`);
+  }
+  // The pulse moves (the claws snap in, the muzzle flares): a change of shape
+  // on L4 too, not only of colour.
+  const [armedLit, pulseLit, hitLit] = ["armed", "pulse", "hit"].map((frame) => lit(type.armed[frame]));
+  assert.ok(pulseLit.filter((pixel, i) => pixel !== armedLit[i]).length >= 8, "the pulse frame moves");
+  assert.ok(hitLit.filter((pixel, i) => pixel !== armedLit[i]).length >= 8, "the hit frame flickers the shoulders");
   // L3's Lockbolt stays look $C0 with its binding first (tests/region-lockbolt.test.mjs).
   assert.equal(runOf(3).content.bindings[0].type, "lockbolt");
 });
@@ -263,7 +287,7 @@ test("telegraph -> fire -> withdrawal: dip, hover with the pod blinking, one PUL
       assert.ok(dip.every((entry, i) => i === 0 || entry.x - dip[i - 1].x === 0 || entry.x - dip[i - 1].x === 4),
         `${label}: inward, a cell at a time`);
       assert.ok(dip.at(-1).x > dip[0].x && dip.at(-1).x < lane, `${label}: a diagonal that stops short of the lane`);
-      assert.ok(log.slice(0, hover + 1).every((entry) => !entry.tip), `${label}: no pod during the dip, nor on its last frame`);
+      assert.ok(log.slice(0, hover + 1).every((entry) => !entry.tip), `${label}: no warning during the dip, nor on its last frame`);
       // The hover: still on the row, sidling into the lane within the first 8 frames.
       const shot = log.findIndex((entry) => entry.fired.length > 0);
       assert.equal(shot - hover, WARN[difficulty] + 1, `${label}: the PULSE leaves as the warning ends`);
@@ -273,20 +297,25 @@ test("telegraph -> fire -> withdrawal: dip, hover with the pod blinking, one PUL
       assert.ok(log.slice(hover + 8, shot + 1).every((entry) => entry.x === lane), `${label}: then holds the lane`);
       assert.deepEqual(log[shot].fired.map((value) => value >> 3), [PULSE], `${label}: one PULSE`);
       assert.equal(log.filter((entry) => entry.fired.length > 0).length, 1, `${label}: only one`);
-      // The pod: blinks 4 on / 4 off, steady for the last 8 frames, in with the shot.
+      // VS65-198: the warning alternates its armed and pulse frames 4 / 4 -
+      // never the rest pose - steady (armed) for the last 8 frames, and the
+      // pose goes in with the shot.
       const warn = log.slice(hover + 1, shot);
       assert.equal(warn.length, WARN[difficulty]);
-      assert.ok(warn.slice(-8).every((entry) => entry.tip), `${label}: steady before the shot`);
-      const blink = warn.slice(0, -8).map((entry) => entry.tip);
-      assert.ok(blink.includes(true) && blink.includes(false), `${label}: it blinks`);
-      for (let i = 4; i < blink.length; i += 1) assert.notEqual(blink[i], blink[i - 4], `${label}: a 4-frame blink`);
-      assert.equal(log[shot].tip, false, `${label}: the pod goes in with the shot`);
+      assert.ok(warn.every((entry) => entry.tip), `${label}: the warning never shows the rest pose`);
+      assert.ok(warn.slice(-8).every((entry) => entry.tipState === 1), `${label}: steady before the shot`);
+      const blink = warn.slice(0, -8).map((entry) => entry.tipState);
+      assert.ok(blink.includes(1) && blink.includes(2) && blink.every((state) => state === 1 || state === 2),
+        `${label}: armed and pulse alternate`);
+      for (let i = 4; i < blink.length; i += 1) assert.notEqual(blink[i], blink[i - 4], `${label}: a 4-frame pulse`);
+      assert.equal(log[shot].tip, false, `${label}: the pose goes in with the shot`);
       // The withdrawal: 1 line a frame up, one cell toward the left edge every
-      // other frame until the edge, then straight up; retired off the top.
+      // 4th frame (VS65-198: was every other) until the edge, then straight
+      // up; retired off the top.
       const after = log.slice(shot + 1).filter((entry) => entry.state !== 0);
       assert.ok(after.every((entry, i) => entry.y === HOVER_Y - 1 - i), `${label}: backs off 1 line a frame`);
-      assert.ok(after.every((entry, i) => entry.x === Math.max(48, lane - 4 * Math.ceil((i + 1) / 2))),
-        `${label}: diagonally toward its flank`);
+      assert.ok(after.every((entry, i) => entry.x === Math.max(48, lane - 4 * Math.ceil((i + 1) / 4))),
+        `${label}: a steep diagonal toward its flank`);
       assert.equal(log.at(-1).state, 0, `${label}: retired`);
       assert.ok(log.length <= type.longestLifeFrames, `${label}: life ${log.length} frames`);
     }
@@ -308,7 +337,7 @@ test("kill: the basic gun's two hits, the first survived, the second lethal; 20 
   }
 });
 
-test("a survived hit during the warning streaks for one frame, so the pod stays readable; three frames otherwise", () => {
+test("a survived hit during the warning shows the hit frame for one frame, never the streak; three streak frames otherwise", () => {
   const type = scuttleOf(3);
   const PHASE = Object.fromEntries(Object.entries(type.phaseIndex).map(([name, index]) => [name, index + 1]));
   // The kernel's flash pattern (light_hit_landed) on a survived hit; the
@@ -323,10 +352,26 @@ test("a survived hit during the warning streaks for one frame, so the pod stays 
     return streak.filter(Boolean).length;
   };
   {
-    const { memory } = machine({ id: 3, difficulty: 0 });
-    while (!(slot(memory, "_light_burst_left") === PHASE.warn && tipOn(memory, 0, type.armed))) frame(memory);
-    assert.equal(streakFrames(memory), 1, "one streak frame while the pod shows");
-    assert.equal(slot(memory, "_light_burst_left"), PHASE.warn, "still warning");
+    // VS65-198 (critic VS65-196 G1): while the warning shows (armed or
+    // pulse), a survived hit draws the hit frame - the warning's lance and
+    // claws, its shoulders flashing - for one frame, and no streak frame
+    // (VS65-194's rule gave the shell streak one frame).
+    for (const want of [1, 2]) {
+      const { memory } = machine({ id: 3, difficulty: 0 });
+      while (!(slot(memory, "_light_burst_left") === PHASE.warn && tipState(memory, 0, type.armed) === want)) frame(memory);
+      memory[L("light_flash")] = 0x70;
+      const states = [];
+      let streak = 0;
+      for (let n = 0; n < 5; n += 1) {
+        frame(memory);
+        if ((memory[L("light_flash")] & 0x80) !== 0) streak += 1;
+        states.push(tipState(memory, 0, type.armed));
+      }
+      assert.equal(streak, 0, `from ${want}: no streak frame while the warning shows`);
+      assert.equal(states[0], 3, `from ${want}: the hit frame on the streak's frame`);
+      assert.ok(states.slice(1).every((state) => state === 1 || state === 2), `from ${want}: then the warning again (${states})`);
+      assert.equal(slot(memory, "_light_burst_left"), PHASE.warn, "still warning");
+    }
   }
   {
     const { memory } = machine({ id: 3, difficulty: 0 });

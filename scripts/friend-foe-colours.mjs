@@ -119,6 +119,15 @@ export function model(read = reader(), { legacy = false } = {}) {
       if (usesImpactStreak) light(`${binding.type} impact`, shell, "region");
       else enemies.push({ name: `${binding.type} impact`, kind: "allied", pixels: look(lockbolt.look.rows) });
     }
+    // VS65-192: the debris bank (one phase of each variant), drawn with inverse
+    // codes since then - selector 3 is the hostile COLPF3. Before, its 1/2
+    // selectors showed the highlight and steel (legacy: the allied attribute).
+    const effects = read.json("assets/graphics/entity-effects.json");
+    for (const variant of effects.debrisVisuals.variants) {
+      const pixels = pairPixels(variant.phases[0].flat());
+      if (legacy || pixels.flat().includes(2)) enemies.push({ name: `debris ${variant.id}`, kind: "allied", pixels });
+      else enemies.push({ name: `debris ${variant.id}`, kind: "debris", pixels });
+    }
     const overrides = Object.fromEntries((source.payload.weapons ?? []).map((w) => [w.class, w.rows]));
     for (const id of ["pulse", "laser", "bomber"]) {
       enemies.push({ name: `${id} shot`, kind: "shot", pixels: shot(overrides[id] ?? classRows[id]) });

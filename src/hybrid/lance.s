@@ -55,9 +55,10 @@
 ;                operand goes back to PORTA on the next full frame, and at
 ;                START GAME with the other boss patches (build/boss-restore.inc).
 ;   the torpedo  (journal §BL 5, the owner's answer of 2026-10-21) from the
-;                frame after the charge completes: the hull in P1, the exhaust
-;                in P2 right below it, both in the lasers' colour, both homing
-;                (HPOSP1 / HPOSP2 written only in flight) on the module locked
+;                frame after the charge completes: the hull and, right below
+;                it, the exhaust in P1 (VS65-192: one plane, kept out of the
+;                lone laser's M2), homing (HPOSP1 written in flight) on the
+;                module locked
 ;                on the fire frame - its current centre as the band drifts -
 ;                or, with none locked, at the ship's column; one line a frame
 ;                up from above the ship. The reticle's rows stay
@@ -69,8 +70,8 @@
 ;                UPDATE, as the frame's only meeting (laser_frame's admit
 ;                operand patched to 0; a shot that would meet the boss waits a
 ;                frame, as AUD-04 holds any); the lance is spent, the meter
-;                emptied, the explosion (page 4, P2) follows for
-;                TORPEDO_BLAST_FRAMES frames at the impact, then P2 is
+;                emptied, the explosion (page 4, P1) follows for
+;                TORPEDO_BLAST_FRAMES frames at the impact, then P1 is
 ;                released. With no target, or the locked module destroyed on
 ;                the way, nothing is hit: the lance is kept and the reticle's
 ;                rows come back. The fire frame sounds the discharge on
@@ -117,9 +118,13 @@ LANCE_SHOT_AUDC = $8A                   ; no other boss sound is noise (the tick
 ; The torpedo (journal §BL, the owner's pick after the smoke of e8d9488): one
 ; look. The hull in P1 a spindle, TORPEDO_HULL rows: two-row tips one colour
 ; clock wide (the nose, the stern) and a three-clock body; right behind its
-; stern, with no gap, the flame in P2, one clock wide, its length pulsing between TORPEDO_FLAME_SHORT and _LONG rows (0.8 / 1.2
-; of the hull) two frames each; the explosion a ring. The idle missile colours are friendly cyan. Active
-; lasers share COLPM1 / COLPM2 with the torpedo planes. One line a frame, so each frame only
+; stern, with no gap, the flame, one clock wide, its length pulsing between TORPEDO_FLAME_SHORT and _LONG rows (0.8 / 1.2
+; of the hull) two frames each; the explosion a ring. VS65-192 (critic VS65-191,
+; owner friend/foe rule: the torpedo took an active beam's colour): hull, flame
+; and explosion are all P1, in COLPM1's friendly cyan. A lone laser takes M2
+; (boss.s b2_take), and while the torpedo or its explosion is on screen
+; laser_admit counts it as a laser (laser_admit_bias, set here at the launch
+; and cleared at its end), so no second laser takes M1 and recolours it. One line a frame, so each frame only
 ; the rows that change are written: the hull's ends and slopes, the flame's top
 ; and its end (torpedo_flight); the whole torpedo on its first frame.
 ; ---------------------------------------------------------------------------
@@ -330,6 +335,7 @@ lance_aim:
     sta LANCE_P1 + 7,y
     tax                                 ; X = 0 (the discharge's X)
     inc lance_beam                      ; 1: the torpedo
+    inc laser_admit_bias                ; VS65-192: at most one laser while it flies (boss.s laser_admit)
 @dark:
     stx LANCE_HPOSP1                    ; X = 0
 @rts:
@@ -401,18 +407,16 @@ torpedo_flight:
 @placed:
     lda torpedo_x
     sta LANCE_HPOSP1
-    sta LANCE_HPOSP2
     ; The hull a line up (Y = its top line): the rows that change - the
-    ; nose's tip, the body's top, the stern's tip, the last frame's stern
-    ; line cleared - and the flame's new top right under the stern.
+    ; nose's tip, the body's top, the stern's tip - and the flame's new top
+    ; right under the stern (the last frame's stern line: one plane, the
+    ; same one-clock point, so nothing is cleared there).
     lda #TORPEDO_POINT
     sta LANCE_P1,y
     sta LANCE_P1 + TORPEDO_HULL - 2,y
-    sta LANCE_P2 + TORPEDO_HULL,y
+    sta LANCE_P1 + TORPEDO_HULL,y
     lda #TORPEDO_BODY
     sta LANCE_P1 + 2,y
-    lda #$00
-    sta LANCE_P1 + TORPEDO_HULL,y
     ; The flame's end: two frames short, two long (torpedo_anim's bit 1;
     ; its first frame whole, page 4) - long: its rows down to the long end
     ; and the line under it cleared; short: the rows past the short end.
@@ -428,26 +432,15 @@ torpedo_flight:
     beq :+                              ; short: A = 0, the rows past its end cleared
     lda #TORPEDO_POINT                  ; long: its rows down to its end
 :   .repeat TORPEDO_FLAME_LONG - TORPEDO_FLAME_SHORT, R
-        sta LANCE_P2 + TORPEDO_HULL + TORPEDO_FLAME_SHORT + R,y
+        sta LANCE_P1 + TORPEDO_HULL + TORPEDO_FLAME_SHORT + R,y
     .endrepeat
     lda #$00                            ; and the line under the long end
-    sta LANCE_P2 + TORPEDO_HULL + TORPEDO_FLAME_LONG,y
+    sta LANCE_P1 + TORPEDO_HULL + TORPEDO_FLAME_LONG,y
     rts
 
-; A = a line, X = a row count less one: P2's (P1's) rows from the line
-; cleared, the line's plane byte (VS65-16: less PMG_Y_SHIFT) patched into the
-; store. A = 0 after; X = 0 (P2), $FF (P1).
-torpedo_clear_p2:
-    sec
-    sbc #PMG_Y_SHIFT
-    sta @row + 1
-    lda #$00
-@row:
-    sta LANCE_P2_PAGE,x
-    dex
-    bpl @row
-    inx
-    rts
+; A = a line, X = a row count less one: P1's rows from the line cleared,
+; the line's plane byte (VS65-16: less PMG_Y_SHIFT) patched into the store.
+; A = 0, X = $FF after.
 torpedo_clear_p1:
     sec
     sbc #PMG_Y_SHIFT
@@ -471,12 +464,12 @@ torpedo_arrive:
     ; Clear the exhaust rows beyond the paired span, then clear one row
     ; in each plane per iteration. Y is the hull's current PMG line.
     .repeat TORPEDO_FLAME_LONG - TORPEDO_HULL, R
-        sta LANCE_P2 + 2 * TORPEDO_HULL + R,y
+        sta LANCE_P1 + 2 * TORPEDO_HULL + R,y
     .endrepeat
     ldx #TORPEDO_HULL
 @clear:
     sta LANCE_P1,y
-    sta LANCE_P2 + TORPEDO_HULL,y
+    sta LANCE_P1 + TORPEDO_HULL,y
     iny
     dex
     bne @clear                          ; X = 0 on a miss
@@ -501,6 +494,7 @@ torpedo_arrive:
     jmp boss_hit
 @missed:
     stx lance_beam                      ; X = 0: no torpedo
+    stx laser_admit_bias                ; VS65-192: the lasers' second place back
     stx lance_ready                     ; still a lance: shown again from the next frame (lance_indicate -
                                         ; the reticle's rows, the cue), not on this costly frame
     ldx #BOSS_BED_AUDF                  ; the discharge's channel back to the engine bed
@@ -567,6 +561,22 @@ lance_sound:
     sty AUDC3
 :
     rts
+
+; X = a laser in its warning (slot E's laser_warn_colour, which calls this in
+; place of its lda boss_laser_timer,x): A = its flicker phase, bit 1 set for
+; the dark amber. VS65-192 (critic VS65-191 G5, owner: "keep it visible"):
+; under the player's damage flash (COLBK $42) the dark phase sank to 2:1 on
+; the purple, so while damage_timer runs the warning holds its bright amber
+; (A = 0). Here, in the lance run, because slots D and E are full; the lance
+; run is resident for the whole fight, as the lasers are.
+lance_warn_phase:
+    lda damage_timer
+    beq :+
+    lda #$00
+    rts
+:   lda boss_laser_timer,x
+    rts
+.export lance_warn_phase
 
 lance_shape:    .byte $18, $18, $00, $C3, $C3, $00, $18, $18
 ; (The hollow mark is the crosshair with rows 0 and 7 cleared and 3, 4 at
@@ -658,8 +668,8 @@ lance_meter_glyphs:
 .assert LANCE_METER_HOLLOW = LANCE_METER_FULL + 1, error, "the meter's glyphs are one pair"
 ; The explosion: TORPEDO_BLAST_FRAMES frames at the impact - its first
 ; TORPEDO_BLAST_INTO rows the module's last lines (lance_top), the rest under
-; it, where the band's playfield does not cover P2 - from the frame after the
-; kill; then its rows cleared and P2 released (HPOSP2 0).
+; it, where the band's playfield does not cover P1 - from the frame after the
+; kill; then its rows cleared and P1 released (HPOSP1 0; VS65-192: was P2).
 torpedo_blast:
     inc _lance_meter_lo                 ; the meter fills on from the kill (1 .. the explosion's frames: no full test)
     ldx #BOSS_SHOT_ADMIT                ; AUD-04's two meetings again (the kill's frame had none)
@@ -675,7 +685,7 @@ torpedo_blast:
     asl
     tax                                 ; its top half's 4 rows, then the same mirrored
 :   lda torpedo_blast_shapes - TORPEDO_BLAST_ROWS / 2,x
-    sta LANCE_P2,y
+    sta LANCE_P1,y
     iny
     inx
     txa
@@ -683,7 +693,7 @@ torpedo_blast:
     bne :-
 :   dex
     lda torpedo_blast_shapes - TORPEDO_BLAST_ROWS / 2,x
-    sta LANCE_P2,y
+    sta LANCE_P1,y
     iny
     txa
     and #(TORPEDO_BLAST_ROWS / 2 - 1)
@@ -692,10 +702,11 @@ torpedo_blast:
 @end:
     lda #$00
     sta lance_beam                      ; done
-    sta LANCE_HPOSP2
+    sta laser_admit_bias                ; VS65-192: the lasers' second place back
+    sta LANCE_HPOSP1
     tya
     ldx #(TORPEDO_BLAST_ROWS - 1)
-    jmp torpedo_clear_p2
+    jmp torpedo_clear_p1
 .assert TORPEDO_BLAST_ROWS = 8, error, "the explosion's row loop ends on a multiple of 8"
 
 ; The meter's quarters per difficulty (EASY, MEDIUM, HARD): the k-th at
@@ -741,7 +752,7 @@ torpedo_whole:
     lda #TORPEDO_POINT
     ldx #(TORPEDO_FLAME_SHORT - 2)
 @flame:
-    sta LANCE_P2_PAGE,x
+    sta LANCE_P1_PAGE,x
     dex
     bpl @flame
     inx

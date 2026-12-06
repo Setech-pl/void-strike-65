@@ -122,7 +122,12 @@ export function buildSummaryArtRuns({ definition, hullAsset }) {
     // allied hull's blue on this screen) take colour 1 - the white rim
     // (COLPF0) - so the barrel no longer reads as the player's beam.
     const rim = (glyph) => ({ ...glyph, pixels: glyph.pixels.map((row) => row.replaceAll("2", "1")) });
-    const alliedSet = [...allied.glyphs, ...hullAsset.core.alliedTurret];
+    // VS65-192 (owner friend/foe rule): in gameplay the allied hull's edge and
+    // turret trim are colour 3, the friendly cyan COLPF2 (COLPF0 is the level
+    // highlight, the hostile trim on six levels). This screen keeps COLPF2
+    // black for its text, so here they take colour 1, the white rim.
+    const edge = (glyph) => ({ ...glyph, pixels: glyph.pixels.map((row) => row.replaceAll("3", "1")) });
+    const alliedSet = [...allied.glyphs, ...hullAsset.core.alliedTurret].map(edge);
     const enemySet = [...style.glyphs, ...hullAsset.core.enemyTurret.map(rim)];
     if (alliedSet.length !== 11 || enemySet.length !== 11) {
       throw new Error("the summary expects eleven allied and eleven enemy glyphs");

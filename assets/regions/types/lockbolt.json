@@ -3,17 +3,18 @@
   "name": "lockbolt",
   "_": "Brakes onto an authored lane, telegraphs with an open fork and two bright prongs (VS65-190), fires one LASER bolt, recoils and climbs out (docs/enemies.md#lockbolt). The script is VS65-167's hand-written flight, frame for frame (tests/region-kit.test.mjs).",
   "look": {
-    "_": "VS65-185 (owner smoke 2026-12-04, the friend/foe rule: 'the enemy colour must be clearly distinguishable' - VS65-178's Split recipe drew the body in COLPF1, the allied steel blue, so on L1 the new enemy wore the friendly colour): the body is the region's hostile hue (R, COLPF3), the wingtips and the cockpit the level's highlight (W, COLPF0) - 20 R / 6 W, the hostile hue dominant on every level. It is told from the stock V-wing (solid R) and the Interceptor (an X) by its Y with a three-row barrel stalk, which no stock Light has. A survived hit briefly substitutes the common hostile hit streak. History: VS65-178's Split recipe (W wingtips and core, S body), VS65-167's look (S wingtips, R body, W core and barrel).",
+    "_": "VS65-185 (owner smoke 2026-12-04, the friend/foe rule: 'the enemy colour must be clearly distinguishable' - VS65-178's Split recipe drew the body in COLPF1, the allied steel blue, so on L1 the new enemy wore the friendly colour): the body is the region's hostile hue (R, COLPF3), the wingtips and the cockpit the level's highlight (W, COLPF0) - 20 R / 6 W, the hostile hue dominant on every level. It is told from the stock V-wing (solid R) and the Interceptor (an X) by its silhouette (VS65-192: a crossbow with a full-width bar, which no other Light has; see _rows). A survived hit briefly substitutes the common hostile hit streak. History: VS65-178's Split recipe (W wingtips and core, S body), VS65-167's look (S wingtips, R body, W core and barrel).",
     "rows": [
-      ".W....W.",
-      ".RR..RR.",
-      ".RRWWRR.",
-      "..RWWR..",
+      "W......W",
+      "RRRRRRRR",
+      ".R.WW.R.",
+      "...RR...",
       "..RRRR..",
       "...RR...",
       "...RR...",
-      "...RR..."
+      "...WW..."
     ],
+    "_rows": "VS65-192 (critic VS65-191 G4, owner: 'Lockbolt on L3 does not stand out from the other small enemies'): a crossbow - one full-width bar of the hostile hue with bright tips, a stock and a bright muzzle - still 20 R / 6 W. On L3 the highlight ($3E) and the hull ($3A) are one pink hue, so the colour cannot tell it apart; the bar can: no stock Light (V, X) and no L2/L3 appearance has a full-width row. The armed fork (rows below) turns the bar into an open V, so the warning changes the whole silhouette. Was VS65-185's Y (.W....W. / .RR..RR. / .RRWWRR. / ..RWWR.. / ..RRRR.. / three ...RR... rows), which read as one more V among the region's V-wings.",
     "armed": {
       "fromRow": 0,
       "rows": [

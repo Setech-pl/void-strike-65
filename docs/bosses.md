@@ -49,7 +49,8 @@ destruction lasts about 3.5 seconds, with a final flash before the summary.
   - A module flashes on a hit it survives. A destroyed module leaves a wreck.
 - **Guns** fire pulse shots straight down. Each costs a tenth of your hull.
 - **Laser cannons warn before they fire.** The cannon's muzzle heats, a thin
-  line flickers in two shades of amber and a rising tone plays, by default
+  line flickers in two shades of amber (only the brighter one while your
+  ship's hit flash lights the screen) and a rising tone plays, by default
   for 0.8 / 0.64 / 0.5 s. Then the beam burns straight down for one second, a
   solid pink column, brighter than the warning. A beam costs half your hull on ROOKIE and the
   whole hull on PILOT and ACE. A cannon reloads, by default, for 6 / 4.5 / 3 s.
@@ -94,17 +95,18 @@ the table. Fights are the aiming test bot's.
 | 4 | Bastion | first | 0.5 / 0.75 / 1× | 0.64 s | 6 s | 66 / 79 / 107 s |
 | 5 | Blockade Breaker | second | 0.75 / 1 / 1.25× | 0.64 s | 4.5 s | 80 / 96 / 115 s |
 | 6 | Void Citadel | second | 0.5 / 0.75 / 1× | 0.64 s | 3 s | 76 / 97 / 125 s |
-| 7 | Siege Spine | second | 0.75 / 1 / 1× | 0.64 s | 3 s | 98 / 119 / 143 s |
+| 7 | Siege Spine | second | 0.75 / 1 / 1× | 1.7 s | 6 s | 96 / 116 / 142 s |
 | 8 | Bastion | second | 0.75 / 1 / 1.25× | 0.64 s | 5.3 s | 97 / 123 / 164 s |
-| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 90 / 99 / 144 s |
+| 9 | Blockade Breaker | third | 1 / 1 / 1.5× | 1.7 s | 6 s | 90 / 104 / 136 s |
 | 10 | Void Citadel | third | 0.5 / 0.75 / 1× | 0.64 s | 4.5 s | 88 / 110 / 149 s |
 | 11 | Siege Spine | third | 0.75 / 1 / 1.25× | 0.64 s | 3 s | 101 / 124 / 150 s |
-| 12 | Bastion | third | 1 / 1.25 / 1.25× | 0.64 s | 4.5 s | 118 / 148 / 166 s |
+| 12 | Bastion | third | 1 / 1.25 / 1.25× | 0.64 s | 4.5 s | 116 / 145 / 189 s |
 
 - **ROOKIE:** cannons warn for 1.7 s on level 1; they reload in 1.2 s on
-  level 4 and in 3 s on levels 6 and 7.
+  level 4, in 3 s on level 6, in 5 s on level 7 and in 6.6 s on level 9.
 - **PILOT:** a beam costs half your hull on level 10.
-- **ACE:** cannons reload in 3.6 s on level 1 and in 2.7 s on level 7.
+- **ACE:** cannons reload in 3.6 s on level 1 and in 2.7 s on level 7; a beam
+  costs half your hull on level 12.
 
 ---
 

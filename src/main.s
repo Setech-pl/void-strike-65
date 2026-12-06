@@ -11753,10 +11753,11 @@ render_interactive_entity_overlays:
     php
     txa
     ora ENTITY_RENDER_ID        ; even base + cell bit
-    ldy ENTITY_OWNER
-    beq :+
+    ; VS65-192 (owner friend/foe rule): always the inverse code, so the bank's
+    ; selector 3 is the region's hostile COLPF3 (it drew steel COLPF1, the
+    ; allied blue). The 2-frame hit flash keeps its ENTITY_OWNER timer; the
+    ; inverse it set had no visible pixel in the old white/steel art either.
     ora #$80
-:
     sta ENTITY_BACKING2,x       ; the published code, checked by the erase
     ldy #$00
     plp

@@ -42,8 +42,8 @@ const REPIN = "re-pin only with the owner decision that changes this art (docs/d
 // new trim. The level payload includes the ACE warning of 32 frames.
 const ART = Object.freeze({
   "enemy-roster.inc": "ab0c01e3b21489e807756ed23b7fe0cd117ec7d8445386031d61aab15d45c3fa", // VS65-113 (owner 2026-11-26, finer Heavy detail): the Bomber body row only (was 98feca26).
-  "capital-hulls.inc": "b7bf309bb5605cd7289acf91e8064b41be80254d837f9b6056daf5ac3d4239b7", // VS65-58: larger warning spans and closer engine phase luminances.
-  "entity-effects.inc": "0866e46c034fb8a049a89063824046c95f8161a379eaf6bca889616b4d716ded", // VS65-105: the generated include carries the two redrawn truss-fragment phases.
+  "capital-hulls.inc": "f742859ef8d4f94aa4692b71e2405f0b0ce2e8571205f3a8ba4044eb2e60deb1", // VS65-58: larger warning spans and closer engine phase luminances. VS65-192 (owner friend/foe rule, critic VS65-191 G2/G3): the allied edge and turret trim cyan, the enemy engine strip hostile (was b7bf309b).
+  "entity-effects.inc": "3bae896548885d3b829d6913c96e72b9962e4bc7f53da423c6b95912797cec90", // VS65-105: the generated include carries the two redrawn truss-fragment phases. VS65-192 (critic VS65-191 G1): the debris steel selector is the hostile one (was 0866e46c).
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
   "fighter-weapons.inc": "727ec70641e781d117c586671eef44f9a70c7ff003d969470812a7cce4379406", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a one-row highlight tip, no steel %10 (was 23466d6e).
@@ -58,7 +58,7 @@ const ART = Object.freeze({
   "hull-style-R4.bin": "52a051b1fe1a386465659bbe4996c68743e22bfa966f5252935f2e913c7a9519",
   "level-hull-block.bin": "bf96a15be731275bff1be7ade3fe1516ed4bfab4d30c832c38e0cf4eaa019ba3", // VS65-132 (owner palette table 2026-11-26): level 1's allied steel $88 -> $86, byte 2 only (was e9e39ec1).
   "level-payload.bin": "8ce514c35a3bf2653d0e83e2b6581faff995aca3ca7c161d92a3ac7952c41e8b", // VS65-185 (owner 2026-12-04, the friend/foe rule and the Bomber colours): level 1's look bytes 0-15 (the flight-lead's S pixels draw the hostile register) and look-block bytes 215-220 (the Breaker Bomber ramp $50 $28 $56 $58 $58 $58) only (was 0fe2396c). VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
-  "level-summary-art-1.bin": "c0238dd9322bed50f5989f6f13d9c7e9dcdf3405129530028a2e510fa2e0ce07", // VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
+  "level-summary-art-1.bin": "425b09c6216e88a75e1feb54274ca9c48b0604a830d500caf91d1ccbb16064bb", // VS65-192: the allied hull's cyan edge/trim shows as the white rim on this screen; the accent and turret housing dots white, not black (was c0238dd9). VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
   "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
 

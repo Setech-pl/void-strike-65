@@ -2215,6 +2215,14 @@ laser_reload = @reload
 .segment "BOSS_E_CODE"                  ; slot D's RAM has no room for the twin's checks
 .endif
 laser_admit:
+    ; VS65-192 (critic VS65-191, owner friend/foe rule): the VOID LANCE's
+    ; torpedo and its explosion fly in P1, which shares COLPM1 with M1. The
+    ; count starts at this operand (laser_admit_bias): the lance sets it to 1
+    ; at the launch and back to 0 at the torpedo's end (a miss, or the
+    ; explosion's last frame), so while it is on screen at most one laser runs
+    ; and none takes M1. An operand, not a zero-page load: the same two cycles
+    ; every frame (one cycle more moved a boss replay). Slot D is read again at
+    ; every boss entry, so a fight ended mid-flight leaves nothing behind.
     ldy #$00
     ldx #(LASERS - 1)
 :
@@ -2272,6 +2280,7 @@ laser_admit:
     bne @try
 @done:
     rts
+laser_admit_bias = laser_admit + 1    ; VS65-192: the lance's operand (after the routine's cheap labels)
 
 .ifdef BOSS_TWIN
 ; feat/boss-r1-twin-lasers (owner decision, variant A), in slot E with
@@ -2918,7 +2927,7 @@ laser_warn_colour:
     ; colour by 2-frame groups. VS65-145 (play review 141 #4): the second is
     ; gold, no longer the beam's $46 - the last third is the beam's width, so a
     ; violet phase read as a live beam. White/gold = warning, violet = beam.
-    lda boss_laser_timer,x
+    jsr lance_warn_phase                ; VS65-192: boss_laser_timer,x - 0 under the damage flash
     and #$02
     beq @gold
     lda #LASER_WARN_DIM_COLOUR          ; VS65-185: dark amber (was white $0E)

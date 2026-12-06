@@ -52,7 +52,8 @@ Zniszczenie trwa około 3,5 sekundy, z końcowym błyskiem przed podsumowaniem.
 - **Działa** strzelają impulsami prosto w dół. Każdy zabiera jedną dziesiątą
   kadłuba.
 - **Działa laserowe ostrzegają przed strzałem.** Wylot działa się nagrzewa,
-  cienka linia migocze dwoma odcieniami bursztynu, a narastający dźwięk gra,
+  cienka linia migocze dwoma odcieniami bursztynu (tylko jaśniejszym, gdy ekran
+  błyska po trafieniu Twojego myśliwca), a narastający dźwięk gra,
   domyślnie przez 0,8 / 0,64 / 0,5 s. Potem promień pali prosto w dół przez
   sekundę: jednolita różowa kolumna, jaśniejsza od ostrzeżenia. Promień zabiera połowę kadłuba na ROOKIE i
   cały kadłub na PILOT i ACE. Działo przeładowuje się domyślnie 6 / 4,5 / 3 s.
@@ -97,17 +98,19 @@ tabelą. Długość walki zmierzył bot, który celuje w bossa.
 | 4 | Bastion | pierwsze | 0,5 / 0,75 / 1× | 0,64 s | 6 s | 66 / 79 / 107 s |
 | 5 | Blockade Breaker | drugie | 0,75 / 1 / 1,25× | 0,64 s | 4,5 s | 80 / 96 / 115 s |
 | 6 | Void Citadel | drugie | 0,5 / 0,75 / 1× | 0,64 s | 3 s | 76 / 97 / 125 s |
-| 7 | Siege Spine | drugie | 0,75 / 1 / 1× | 0,64 s | 3 s | 98 / 119 / 143 s |
+| 7 | Siege Spine | drugie | 0,75 / 1 / 1× | 1,7 s | 6 s | 96 / 116 / 142 s |
 | 8 | Bastion | drugie | 0,75 / 1 / 1,25× | 0,64 s | 5,3 s | 97 / 123 / 164 s |
-| 9 | Blockade Breaker | trzecie | 1 / 1 / 1,5× | 1,7 s | 6 s | 90 / 99 / 144 s |
+| 9 | Blockade Breaker | trzecie | 1 / 1 / 1,5× | 1,7 s | 6 s | 90 / 104 / 136 s |
 | 10 | Void Citadel | trzecie | 0,5 / 0,75 / 1× | 0,64 s | 4,5 s | 88 / 110 / 149 s |
 | 11 | Siege Spine | trzecie | 0,75 / 1 / 1,25× | 0,64 s | 3 s | 101 / 124 / 150 s |
-| 12 | Bastion | trzecie | 1 / 1,25 / 1,25× | 0,64 s | 4,5 s | 118 / 148 / 166 s |
+| 12 | Bastion | trzecie | 1 / 1,25 / 1,25× | 0,64 s | 4,5 s | 116 / 145 / 189 s |
 
 - **ROOKIE:** na poziomie 1 działa ostrzegają przez 1,7 s; przeładowują się
-  1,2 s na poziomie 4 i 3 s na poziomach 6 i 7.
+  1,2 s na poziomie 4, 3 s na poziomie 6, 5 s na poziomie 7 i 6,6 s na
+  poziomie 9.
 - **PILOT:** na poziomie 10 promień zabiera połowę kadłuba.
-- **ACE:** działa przeładowują się 3,6 s na poziomie 1 i 2,7 s na poziomie 7.
+- **ACE:** działa przeładowują się 3,6 s na poziomie 1 i 2,7 s na poziomie 7;
+  na poziomie 12 promień zabiera połowę kadłuba.
 
 ---
 

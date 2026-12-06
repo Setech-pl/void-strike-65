@@ -186,7 +186,9 @@ test("capital-hulls strip preview is deterministic and shows all 32 rows", () =>
   assert.deepEqual(first, second);
   assert.equal(
     crypto.createHash("sha256").update(first).digest("hex"),
-    "041491876caead4c0c063720bb7d9a027ed2716699ac3d71d81ca8db0112ed5f",
+    "1b16a95a0e54dad22cd59323a6e351536553a06b18299b5377797ed23b732411",
+    // VS65-192 (critic VS65-191 G2/G3, owner friend/foe rule): the allied edge
+    // and turret trim cyan, the enemy engine strip hostile (was 04149187).
     // Re-pinned for hull set v1: the strip now renders allied B against R1,
     // the resident level-one style, instead of the accepted C INDUSTRIAL pair.
     // Re-pinned again for hull set v2 (owner, 2026-09-22): the step-1 smoke on

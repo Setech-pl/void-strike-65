@@ -32,18 +32,19 @@
     ]
   },
   "debrisVisuals": {
+    "_": "VS65-192 (critic VS65-191 G1, owner friend/foe rule: a tumbling debris read as a small blue fighter on L3): the debris bank draws COLPF0 (selector 1, the level highlight) and the hostile COLPF3 (selector 3; the renderer publishes the codes inverse) - it was COLPF0 and steel COLPF1 (selector 2), the allied capital's blue. Debris hurts the ship and scores when shot, so it wears the region's hostile hue; the shapes are unchanged.",
     "tumbleWorldRowsPerPhase": 1,
     "variants": [
       {
         "id": "armour-shard",
         "phases": [
           [
-            [90, 106, 165, 169, 152, 106, 22, 6],
-            [128, 164, 40, 160, 164, 144, 128, 0]
+            [95, 127, 245, 253, 220, 127, 23, 7],
+            [192, 244, 60, 240, 244, 208, 192, 0]
           ],
           [
-            [2, 10, 40, 26, 10, 22, 1, 0],
-            [148, 169, 106, 154, 26, 169, 164, 144]
+            [3, 15, 60, 31, 15, 23, 1, 0],
+            [212, 253, 127, 223, 31, 253, 244, 208]
           ]
         ]
       },
@@ -51,12 +52,12 @@
         "id": "truss-fragment",
         "phases": [
           [
-            [144, 168, 106, 42, 6, 10, 40, 96],
-            [0, 4, 40, 152, 170, 90, 40, 8]
+            [208, 252, 127, 63, 7, 15, 60, 112],
+            [0, 4, 60, 220, 255, 95, 60, 12]
           ],
           [
-            [8, 26, 42, 106, 161, 134, 10, 25],
-            [4, 10, 74, 164, 170, 168, 96, 0]
+            [12, 31, 63, 127, 241, 199, 15, 29],
+            [4, 15, 79, 244, 255, 252, 112, 0]
           ]
         ]
       }

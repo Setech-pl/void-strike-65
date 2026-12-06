@@ -4194,6 +4194,8 @@ ${proc}`);
       "HUD_COLPF1", "HUD_COLPF2", "STATE_GAMEPLAY", "game_state", "wait_frame_start",
       "main_loop", "sound_enabled", "GAMEPLAY_DIVIDER_SCREEN", "capital_slot_a",
       "DIFFICULTY_SETTING", "PLAYER_LIFECYCLE", "player_x", "apply_player_damage",
+      // VS65-192: the laser warning holds its bright amber under the damage flash (lance.s).
+      "damage_timer",
       // M6 stage 1b (journal §BL 3): the VOID LANCE's T and meter cells in the HUD.
       "HUD_LANCE_METER_OFFSET", "HUD_LANCE_LABEL_OFFSET", "gameplay_fire_gate",
       // S4b.5 (owner decision F3): a destroyed module counts for the capsule rule.

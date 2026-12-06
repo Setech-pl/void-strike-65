@@ -13,25 +13,25 @@
  "budgetRule": "per level: allied codes + that region's enemy codes <= 14 surface codes; core 17 unchanged",
  "allied": {
   "orientation": "allied (col 0 = screen edge, col 8 = corridor side); enemy is the horizontal mirror at build time",
-  "colourDigits": "0 black, 1 white COLPF0, 2 steel COLPF1, 3 faction colour (allied amber pf2 bank / enemy burgundy pf3 bank)",
+  "colourDigits": "0 black, 1 white COLPF0, 2 steel COLPF1, 3 faction colour (allied cyan pf2 bank / enemy hostile pf3 bank). VS65-192 (critic VS65-191 G3, owner friend/foe rule): the allied glyphs draw no 1 - COLPF0 is the level highlight, the hostile hull trim on six levels - their edge is 3, the friendly cyan",
   "glyphs": {
    "ch_in": [
-    "2221",
-    "2221",
-    "2221",
-    "2221",
-    "2210",
-    "2210",
-    "2100",
-    "2100"
+    "2223",
+    "2223",
+    "2223",
+    "2223",
+    "2230",
+    "2230",
+    "2300",
+    "2300"
    ],
    "ch_out": [
-    "2111",
-    "2111",
-    "2211",
-    "2211",
-    "2221",
-    "2221",
+    "2333",
+    "2333",
+    "2233",
+    "2233",
+    "2223",
+    "2223",
     "2222",
     "2222"
    ],
@@ -66,24 +66,24 @@
     "2222"
    ],
    "wacc": [
-    "2221",
-    "2221",
-    "2221",
-    "3221",
-    "3221",
-    "2221",
-    "2221",
-    "2221"
+    "2223",
+    "2223",
+    "2223",
+    "3223",
+    "3223",
+    "2223",
+    "2223",
+    "2223"
    ],
    "wall": [
-    "2221",
-    "2221",
-    "2221",
-    "2221",
-    "2221",
-    "2221",
-    "2221",
-    "2221"
+    "2223",
+    "2223",
+    "2223",
+    "2223",
+    "2223",
+    "2223",
+    "2223",
+    "2223"
    ]
   },
   "map": [

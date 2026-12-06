@@ -504,8 +504,11 @@ test("the full-mass set keeps the allied hull steel-led and every enemy style fa
     return counts;
   };
   const alliedSurface = asset.glyphs.filter(({ index }) => index >= 59 && index <= 65);
-  assert.deepEqual(census(alliedSurface), [18, 36, 168, 2],
-    "allied surfaces are steel-led with a cold-white edge and sparse amber service detail");
+  // VS65-192 (critic VS65-191 G3, owner friend/foe rule): the 36 cold-white
+  // edge pixels draw colour 3, the friendly cyan COLPF2 - COLPF0 is the level
+  // highlight, which is the hostile trim's colour on six levels (was [18, 36, 168, 2]).
+  assert.deepEqual(census(alliedSurface), [18, 0, 168, 38],
+    "allied surfaces are steel-led with a cyan edge and cyan service detail");
   assert.ok(census(alliedSurface)[0] * 4 < census(alliedSurface)[2],
     "the hull must read as mass, not as a ribbon: black is only the cut grooves");
 

@@ -317,6 +317,8 @@ każdego bossa przypomina, jak go oddać: `VOID LANCE - HOLD FIRE+FORWARD`
 - **Strzał.** Torpeda leci do namierzonego modułu nad myśliwcem i niszczy go
   niezależnie od pozostałych trafień. Nie wybiera rdzenia, pancerza, osłony ani
   zasilanego pola, których zwykłe strzały nie mogą w tej chwili uszkodzić.
+  Dopóki torpeda i jej wybuch są na ekranie, boss uruchamia naraz najwyżej
+  jeden laser.
 - **Czekanie na cel.** Nad pustą przestrzenią lub niedostępnym modułem pełne
   naładowanie czeka, dopóki trzymasz Fire i joystick do przodu. Ustaw się pod
   pełnym celownikiem, aby wystrzelić, albo puść wejście, aby anulować. Wskaźnik

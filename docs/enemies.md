@@ -165,9 +165,9 @@ colour with bright rotor tips and a bright hub.
 
 The Blockade Breaker's lane gunner, the first enemy of its own region. It
 first appears on level 2; level 1 has only the standard enemies. It is a
-chevron in the region's colour with bright wingtips and a bright cockpit, and
-a long barrel pointing down. It is the only light fighter with a stalk under
-its wings. It does not chase you. It picks a lane, warns you, and fires down
+crossbow in the region's colour: one straight bar across the full width with
+bright tips, a bright sight, and a long stock pointing down with a bright
+muzzle. It is the only light fighter with a straight bar for wings. It does not chase you. It picks a lane, warns you, and fires down
 it once.
 
 - **Hits to kill:** 2. When it survives a hit, it flashes.
@@ -177,8 +177,9 @@ it once.
 - **Movement:**
   - It comes in from above on one flank, sliding sideways into its lane, and
     brakes hard just before it stops: three lines a frame, then one.
-  - On the lane it holds still and arms. The wingtips open wide and the
-    barrel splits into two prongs with a dark channel between them. It flicks
+  - On the lane it holds still and arms. The straight bar opens into a
+    wide fork and the stock splits into two prongs with a dark channel
+    between them. It flicks
     between the two silhouettes for 48 /
     40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE, and
     stays armed for the last 8 frames. The bright barrel points exactly down
@@ -307,7 +308,8 @@ colour, is the enemy's.
 
 ### Debris
 
-Tumbling wreckage, all through the level.
+Tumbling wreckage, all through the level, in the region's enemy colour with
+bright edges: it hurts you, so it wears the enemy's colour.
 
 - **Hits to kill:** 3. **Points:** 25, whether you shoot it or ram it.
 - **Contact:** costs 2 / 5 / 7 tenths of your hull.

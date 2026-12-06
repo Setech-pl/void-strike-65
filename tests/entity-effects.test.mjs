@@ -492,10 +492,11 @@ test("entity descriptor and glyph generation are deterministic and bounded", () 
       const ys = activePixels.map(([, y]) => y);
       assert.ok(Math.max(...ys) - Math.min(...ys) + 1 >= 6);
       assert.ok(glyphs.every((rows) => rows.some((row) => row !== 0)));
-      assert.ok(selectors.every((selector) => selector === 1 || selector === 2),
-        `variant ${variantIndex} phase ${phaseIndex} used a non-white/non-steel selector`);
+      // VS65-192: the highlight (1) and the hostile hue (3, inverse codes); never steel (2).
+      assert.ok(selectors.every((selector) => selector === 1 || selector === 3),
+        `variant ${variantIndex} phase ${phaseIndex} used a non-highlight/non-hostile selector`);
       assert.ok(selectors.filter((selector) => selector === 1).length >= 8);
-      assert.ok(selectors.filter((selector) => selector === 2).length >= 8);
+      assert.ok(selectors.filter((selector) => selector === 3).length >= 8);
       assert.ok(selectors.length >= 36 && selectors.length <= 44);
       debrisOccupancies.push(selectors.length);
     }
@@ -604,8 +605,9 @@ test("all four 2x1 debris phases map both cells through every logical row and A2
           ((head + logical) % canonicalPlayfield.ringRows) * 40;
         assert.equal(pointer, expectedRow + 19,
           `glyph ${glyphOffset}, head ${head}, logical ${logical} mapped outside its ring row`);
-        assert.equal(memory[pointer], manifest.entityEffects.glyphIndex + glyphOffset);
-        assert.equal(memory[pointer + 1], manifest.entityEffects.glyphIndex + glyphOffset + 1);
+        // VS65-192: the debris publishes inverse codes (selector 3 = the hostile COLPF3).
+        assert.equal(memory[pointer], (manifest.entityEffects.glyphIndex + glyphOffset) | 0x80);
+        assert.equal(memory[pointer + 1], (manifest.entityEffects.glyphIndex + glyphOffset + 1) | 0x80);
         assert.equal(memory[addresses.drawnMask], 3);
         assert.ok(pointer + 1 <= expectedRow + 39,
           "both cells crossed a physical row boundary");
@@ -1119,8 +1121,9 @@ test("phase and position changes preserve backing across A2 ring wrap without gh
   memory[oldCell] = 0x91;
   memory[oldCell + 1] = 0x92;
   runRoutine(memory, "entity_effects_render");
-  assert.equal(memory[oldCell], manifest.entityEffects.glyphIndex);
-  assert.equal(memory[oldCell + 1], manifest.entityEffects.glyphIndex + 1);
+  // VS65-192: the debris publishes inverse codes (selector 3 = the hostile COLPF3).
+  assert.equal(memory[oldCell], manifest.entityEffects.glyphIndex | 0x80);
+  assert.equal(memory[oldCell + 1], (manifest.entityEffects.glyphIndex + 1) | 0x80);
   assert.deepEqual([
     memory[addresses.backing], memory[addresses.backing1], memory[addresses.drawnMask],
   ], [0x91, 0x92, 3]);
@@ -1141,8 +1144,8 @@ test("phase and position changes preserve backing across A2 ring wrap without gh
   memory[newCell] = 0x66;
   memory[newCell + 1] = 0x67;
   runRoutine(memory, "entity_effects_render");
-  assert.equal(memory[newCell], manifest.entityEffects.glyphIndex + 2);
-  assert.equal(memory[newCell + 1], manifest.entityEffects.glyphIndex + 3);
+  assert.equal(memory[newCell], (manifest.entityEffects.glyphIndex + 2) | 0x80);
+  assert.equal(memory[newCell + 1], (manifest.entityEffects.glyphIndex + 3) | 0x80);
   assert.equal(memory[addresses.backing], 0x66);
   assert.equal(memory[addresses.backing1], 0x67);
   assert.equal(memory[oldCell], 0x91, "phase/position change left a ghost glyph");

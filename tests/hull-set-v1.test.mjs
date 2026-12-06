@@ -40,7 +40,7 @@ const SURFACE_CODES = [59, 60, 61, 62, 63, 64, 65, 70, 71, 72, 73, 74, 75, 76];
 const CORE_INDICES = [66, 67, 68, 69, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89];
 // VS65-190: the hostile turret keeps its code and uses the region colour.
 const CORE_BYTES_SHA256 =
-  "1e3ef3f66f1bc026f73e360b724914b427c15231ee7d0f2cfb9a79b8b357317d"; // VS65-58: enemy engine phase art.
+  "327d8e566e92dbac190c954ab8c4d098a0a12f8fea2eecaed5edcd3fc82f0f7f"; // VS65-58: enemy engine phase art. VS65-192 (critic VS65-191 G2/G3): the enemy engine strip draws hostile/highlight (was steel), the allied turret and launch flash cyan (was COLPF0); was 1e3ef3f6.
 
 const DRAFT_REGIONS = new Map([
   ["R1", "R1-slab"],

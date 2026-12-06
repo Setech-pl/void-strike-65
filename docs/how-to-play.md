@@ -308,7 +308,9 @@ banner reminds you how to fire it: `VOID LANCE - HOLD FIRE+FORWARD`.
   cancel while still holding Fire, release Fire before firing normally again.
 - **The shot.** A locked torpedo flies to one module above your ship and
   destroys it, whatever hits it has left. It never targets the core, armour,
-  a shield or a powered field that your ordinary shots cannot hurt.
+  a shield or a powered field that your ordinary shots cannot hurt. While the
+  torpedo and its blast are on screen, the boss starts at most one laser at a
+  time.
 - **Wait for a lock.** Over empty space or an ineligible module, a full charge
   waits while you keep holding Fire and forward. Line up with a full crosshair
   to launch, or release to cancel. The lance meter stays full until a kill;

@@ -156,11 +156,14 @@ export function loadEntityEffectsDefinition(sourcePath) {
         `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must use at least six rows`);
       invariant(glyphs.every((rows) => rows.some((row) => row !== 0)),
         `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must use both glyph cells`);
-      invariant(selectors.every((selector) => selector === 1 || selector === 2),
-        `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must use only white and steel`);
+      // VS65-192 (owner friend/foe rule): the highlight and the hostile hue -
+      // selector 3 is COLPF3 under the inverse codes the renderer publishes;
+      // steel (selector 2) is the allied capital's blue and stays out.
+      invariant(selectors.every((selector) => selector === 1 || selector === 3),
+        `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must use only the highlight and the hostile hue`);
       invariant(selectors.filter((selector) => selector === 1).length >= 8 &&
-        selectors.filter((selector) => selector === 2).length >= 8,
-      `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must retain clear white and steel fields`);
+        selectors.filter((selector) => selector === 3).length >= 8,
+      `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must retain clear highlight and hostile fields`);
       invariant(selectors.length >= 36 && selectors.length <= 44,
         `debrisVisuals variant ${variantIndex} phase ${phaseIndex} must contain 36-44 lit ANTIC pixels`);
       debrisOccupancies.push(selectors.length);

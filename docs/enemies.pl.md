@@ -169,9 +169,10 @@ jasnymi końcówkami wirników i jasną piastą.
 
 Strzelec torów Łamacza Blokady (Blockade Breaker), pierwszy przeciwnik
 własnego regionu. Pojawia się po raz pierwszy na poziomie 2; na poziomie 1 są
-tylko zwykli przeciwnicy. To strzała w kolorze regionu z jasnymi końcówkami
-skrzydeł i jasną kabiną oraz z długą lufą skierowaną w dół. Jest jedynym
-lekkim myśliwcem z trzonem pod skrzydłami. Nie goni Cię. Wybiera tor,
+tylko zwykli przeciwnicy. To kusza w kolorze regionu: jedna prosta belka
+na całą szerokość z jasnymi końcówkami, jasny celownik i długie łoże
+skierowane w dół z jasnym wylotem lufy. Jest jedynym lekkim myśliwcem ze
+skrzydłami w postaci prostej belki. Nie goni Cię. Wybiera tor,
 ostrzega i strzela wzdłuż niego raz.
 
 - **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska.
@@ -181,8 +182,9 @@ ostrzega i strzela wzdłuż niego raz.
 - **Ruch:**
   - Wlatuje z góry po jednej stronie, zsuwając się w bok na swój tor, i
     mocno hamuje tuż przed zatrzymaniem: trzy linie na klatkę, potem jedna.
-  - Na torze stoi w miejscu i się uzbraja. Skrzydła szeroko się rozchylają,
-    a lufa rozdziela się na dwa zęby z ciemną szczeliną pośrodku.
+  - Na torze stoi w miejscu i się uzbraja. Prosta belka rozchyla się w
+    szerokie widły, a łoże rozdziela się na dwa zęby z ciemną szczeliną
+    pośrodku.
     Przeskakuje między tymi sylwetkami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
     PILOT / ACE, a przez ostatnie 8 klatek zostaje uzbrojony. Jasna lufa
     wskazuje dokładnie kolumnę, którą poleci strzał.
@@ -319,7 +321,8 @@ wroga.
 
 ### Szczątki
 
-Koziołkujące wraki, przez cały poziom.
+Koziołkujące wraki, przez cały poziom, w kolorze wroga z danego regionu, z
+jasnymi krawędziami: ranią Cię, więc noszą barwę wroga.
 
 - **Trafień do zniszczenia:** 3. **Punkty:** 25, czy je zestrzelisz, czy w
   nie wlecisz.

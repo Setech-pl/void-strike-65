@@ -637,8 +637,9 @@ test("real Atari800 pickup trace retains one phased footprint through native A2 
   assert.equal(colour.colour_register, "COLPF2");
   // RE-PINNED 2026-10-06, $1E -> $AE: plasma FX B2 (docs/plans/plasma-fx.md
   // §14, owner decision 2026-10-06), the player side is mint, reversing
-  // decision U.
-  assert.equal(colour.colour_value, 0xae);
+  // decision U. RE-PINNED VS65-201, $AE -> $9E: VS65-190 (owner friend/foe
+  // rule) made the player side cyan.
+  assert.equal(colour.colour_value, 0x9e);
   assert.equal(colour.all_screen_codes_select_colpf2, true);
   assert.ok(colour.screen_code_minimum >= 11);
   assert.ok(colour.screen_code_maximum < 47);
@@ -919,14 +920,18 @@ test("explosion colour flash passes its +64 PAL gate with exact GTIA traces", ()
     [0, 0, 0, 0, 0, 0]);
   assert.deepEqual(report.coverage.fighter_colour_flash.enemy_fighter.timer_values,
     [24, 23, 22, 21, 20, 19]);
+  // RE-PINNED VS65-201: VS65-185's dark ember fade (critic round 3 m4).
   assert.deepEqual(report.coverage.fighter_colour_flash.player_death.colbk_values,
-    [0x1e, 0x3c, 0x82, 0x80, 0x00, 0x00]);
+    [0x34, 0x34, 0x32, 0x32, 0x00, 0x00]);
   // The shipped campaign opens with the fighter colours and animation
   // phases observed on P1/P2 below. P3 still carries the capsule and plume.
   assert.deepEqual(report.coverage.fighter_colour_flash.colpm_values, {
     colpm0: [0x0e],
-    colpm1: [0x1c, 0x3a, 0xc6, 0xc8, 0xcc],
-    colpm2: [0x1c, 0x3a, 0xc6, 0xc8, 0xca, 0xcc],
+    // RE-PINNED VS65-201: the Bomber's green $C6-$CC is region 1's purple
+    // ramp $56-$5C (VS65-185 friend/foe colours), and an allied broadside
+    // warning missile wears the allied cyan $9E (VS65-198).
+    colpm1: [0x1c, 0x3a, 0x56, 0x58, 0x5c, 0x9e],
+    colpm2: [0x1c, 0x3a, 0x56, 0x58, 0x5a, 0x5c, 0x9e],
     // RE-PINNED 2026-10-06, plasma FX decision 3 (docs/plans/plasma-fx.md
     // §10-11): the player's death draws its fire cycle on COLPM3
     // ($1E $1C $2A $28 $26 $34, one colour a 4-frame phase), so the flash

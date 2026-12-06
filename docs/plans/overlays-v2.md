@@ -1156,3 +1156,73 @@ Scuttle 193). A type in a run: 7 B record + 4 × 5 B phases + 4 B binding +
 - L3's run has 139 B left, L4's and L6's 231 B (a second type ~80 B each).
 - `look.onWhiteHighlight` serves any later type that must avoid white on
   L4, L7, L9, L10 and L12.
+
+## 17. Gauntlet round 1 of the Scuttle (VS65-198) — armed frames, allied cap
+
+Inputs: graphics critic VS65-196 (G1 major, G2 minor), play tester VS65-197
+(P5/P6/P8 cells; proposals F5, F8). An **OWNER-SMOKE CANDIDATE**. MEASURED
+on the normal build unless marked.
+
+### 17.1 The kit's armed frames
+
+- **New look fields** `look.armed.pulse` and `look.armed.hit` (each a span of
+  rows over the armed cell; a hit frame needs a pulse frame; each must differ
+  from the armed cell and the look). `scripts/region-content.mjs` emits the
+  extra telegraph groups (armed, plain, pulse, hit), `KIT_TYPE_OFF` /
+  `KIT_TYPE_HIT` (tip states 2 / 3 or 0) and `KIT_HAS_FRAMES`; a run with no
+  such type compiles the C it had (L2's run is byte-identical).
+- **`region_kit_tip`** takes a tip state in A (0 plain, 1 armed, 2 pulse,
+  3 hit): a 4-byte state table plus the type's group offset, byte-neutral.
+- **Blink**: the dark half of a blinking telegraph is the type's pulse frame,
+  so the warning never shows the rest pose; the phase's first frame (timer 0)
+  keeps the look, so no glyph write lands on the transition frame (the
+  929-cycle case of §16.1). The model (`simulateKitFlight`) reports state 2,
+  and the 6502 matches it on every shipped binding.
+- **Hit while armed**: at the tick's end, where VS65-194's one-frame trim
+  already reads `light_flash`, a type with a hit frame shows it for one frame
+  and clears the streak bit - no streak frame while the warning shows. The
+  Lockbolt keeps VS65-194's one-frame streak. A hit on a blink edge writes the
+  cell twice that frame (ESTIMATE ~190 cycles, that frame only).
+
+### 17.2 The Scuttle
+
+- **Armed pose (a body flip)**: rest is top-heavy (wide hulls, short tips);
+  armed is bottom-heavy - a narrow spine, lowered shoulders and three prongs
+  (two claws and the bright lance) to the bottom row. 34 of 64 pixels change
+  silhouette (VS65-195's pod: 18). Pulse: the claws snap in and the muzzle
+  flares (16 pixels from the armed cell, a change of shape on one-colour L4).
+  Hit: the shoulders flash to a hollow outline, the lance goes dark; lance and
+  claws stay. All cells 100 % hostile, no allied steel, no white on L4
+  (`scripts/friend-foe-colours.mjs`).
+- **Withdrawal**: one cell toward the flank every 4th frame (was every 2nd);
+  the climb is unchanged (40 frames), longest life 138.
+- **Tick** (harness, worst over L3/L4/L6): enter 715, warn 846, fire 808,
+  exit 483 (VS65-195: 704 / 799 / 813 / 483; bound 860). The warn worst is a
+  pulse write on L3, whose pulse group crosses a page (+16 over L4/L6).
+
+### 17.3 The Lockbolt and the lanes
+
+- Lockbolt recoil 20 -> 28 frames (longest life 150, spacing 160); its tick
+  on L3's shared kit: 715 / 741 / 797 / 481.
+- Lanes from 69 flown variants: L2 Lockbolt 108/140, L3 Lockbolt 100/144,
+  L4 and L6 Scuttle 92/156 (waves unchanged).
+
+### 17.4 The allied broadside cap
+
+The warning's charging cap is the slot's missile (M1/M2, COLPM1/COLPM2: the
+Heavy palette or `$1C`), not a glyph. `broadside_warning_colour` (13 B in
+`launch_flash_layout_pad`) writes `COLPM1`+slot from `BROAD_OWNER` each
+warning frame: allied the allied shell's cyan (`GAMEPLAY_COLPF2`), enemy
+`BROADSIDE_WARNING_COLOUR`. A capital sector carries no Heavy, so the
+registers are the missiles' there. No pinned address moves; the BROADSIDE
+record grows one sector (5,484 B packed; [memory map](../memory-map.md)),
+cold boot +4 frames (1,376 / 1,402). ~21 cycles a live warning a frame
+(ESTIMATE); quick routes Spread 31,539, capital-960 31,876 (unchanged).
+
+### 17.5 Gates
+
+Normal build; region tests; 36 natural + 36 aggressive + quick routes, 0
+misses, worst 32,169 / 32,061; +8 s (smallest 9.36 s); boss curve
+re-measured (L3 M/H, L6 moved), `boss-order-scale` 8/8. Open P-cells (route
+divergence, [balance notes](../balance-backlog.md)): P8 L3 PILOT, P5 L3 ACE,
+P8 L4 ACE.

@@ -443,3 +443,25 @@ the VS65-181 report.
   P6/P8 cell (s1 w3) had no PILOT kill. The Lockbolt's share fell to 3 of 12
   (25 %, the P2 floor; L3 PILOT/ACE take 3 bolt tenths). Judge on hardware:
   the hover length, the withdrawal's kill window and the L4 all-violet look.
+
+## Scuttle gauntlet round 1 (VS65-198, 2026-12-06) - for M8
+
+- **Applied play-tester proposals, measured**: the Scuttle's withdrawal
+  drifts one cell every 4th frame (was every 2nd) and the Lockbolt's recoil
+  is 28 frames (was 20). The natural bot's kills did not move (its Scuttle
+  kills all land in the hover); the aggressive bot's did (Lockbolt 2 -> 4 of
+  12, both in the longer recoil on L3 ROOKIE; Scuttle 3 -> 4 of 18).
+- **Placements, 69 variants flown** (4 more refused by the build; VS65-198 report): L2 Lockbolt 104/144 ->
+  108/140, L3 Lockbolt 108/140 -> 100/144, L4 and L6 Scuttle -> 92/156.
+  Natural kill shares: Lockbolt 7 of 12 (58 %, off the P2 floor), Scuttle 8
+  of 18 (44 %); region damage 2 + 1 hull tenths, no death.
+- **Open cells, route divergence** (round 3 reference; no worse deaths, no
+  region damage on the cell): L3 PILOT whole-road drought 63.0 s (limit
+  62.6: one weapon capsule on the road, the wave offers two kills where the
+  stock one offered three), L3 ACE boss beams 2 -> 3 (the careful-dodge bot
+  takes none there: the L3 boss spike of VS65-197 F3), L4 ACE drought 50.5 s
+  (limit 50.2: the third capsule spawn became the forced LIFE capsule).
+- **Owner option, not applied**: a Raider pair at the start of L3's elite
+  sector leaves one cell (L3 ACE drought 53.9 s) instead of the two L3 cells.
+- Judge on hardware: the armed pose's readability at speed, the pulse rate
+  (4 / 4 frames), the steeper withdrawal as a kill window.

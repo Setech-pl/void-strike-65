@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-06 (VS65-195 on VS65-194: the Scuttle, a second region enemy - L3's reveal, back on L4 and L6)
+Last update: 2026-12-06 (VS65-198 on VS65-195: Scuttle gauntlet round 1 - armed pose, allied broadside cap, lanes)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Scuttle gauntlet round 1 (VS65-198) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-198-scuttle-gauntlet-r1` on VS65-195 (`93e7739`). Inputs:
+critic VS65-196 (G1 major, G2 minor), play tester VS65-197 (P5/P6/P8).
+[As built](plans/overlays-v2.md#17-gauntlet-round-1-of-the-scuttle-vs65-198--armed-frames-allied-cap).
+- **Scuttle warning** (G1): the armed pose flips the body - top-heavy at
+  rest, bottom-heavy armed with three prongs (claws and a bright lance) to
+  the bottom row; the blink alternates armed and pulse frames (never the rest
+  pose); a survived hit while armed shows a hit frame (shoulders flash, lance
+  and claws stay) instead of the streak. New kit look fields
+  `look.armed.pulse` / `hit`; the Lockbolt is unchanged.
+- **Allied broadside cap** (G2): the warning missile wears its side's colour
+  (allied cyan, enemy `$1C`); BROADSIDE +1 transport sector (208), cold boot
+  1,376 / 1,402 frames.
+- **Play**: Scuttle withdrawal every 4th frame, Lockbolt recoil 28; lanes L2
+  Lockbolt 108/140, L3 Lockbolt 100/144, L4/L6 Scuttle 92/156. Natural kill
+  shares Lockbolt 7/12, Scuttle 8/18.
+- **Gauntlet**: P1-P4, P6, P7, P9, P10 pass; open route-divergence cells
+  P8 L3 PILOT, P5 L3 ACE, P8 L4 ACE ([balance notes](balance-backlog.md)).
+  Runs L3 1,357, L4/L6 1,263 of 1,405 B. Boss curve re-measured,
+  `boss-order-scale` passes.
+**NEXT TASK:** owner smoke (plain and god ATRs) and the owner's call on the
+three open cells; then T6 (Spire) or the owner's choice.
 
 ### Scuttle, the L3 reveal (VS65-195) — OWNER-SMOKE CANDIDATE
 

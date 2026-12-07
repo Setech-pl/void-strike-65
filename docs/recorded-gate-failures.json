@@ -343,6 +343,21 @@
       }
     ]
   },
+  "removed_2026_12_07": {
+    "note": "Fixed in VS65-203 (fix/vs65-203-broadside-row28, owner request after VS65-201): advance_broadside_row holds GAMEPLAY_SCREEN_ROWS-1, so a launch flash can no longer carry its shell past the last gameplay row. The clause's assertion is unchanged and passes on the regenerated evidence.",
+    "count": 1,
+    "entries": [
+      {
+        "session": "capital-muzzle-ring-2-sweep-fire4",
+        "message": "capital-muzzle-ring-2-sweep-fire4 observed a stale muzzle/flash code or invalid derived pointer",
+        "recorded_class": "c-real-failure",
+        "class": "c-real-failure",
+        "fix": "advance_broadside_row: lda PLAYFIELD_BROAD_ROW,x / cmp #(GAMEPLAY_SCREEN_ROWS-1) / bcs set_broadside_row_ptr before the inc (+7 B, paid in scroll_broadside_scene and launch_flash_layout_pad). MEASURED on the regenerated trace: the session's shell launched on row 26 at f5684 flies on row 27 (raster top 225), 0 frames with broad_pointer_errors (was 47), 0 failing rows; a per-frame RAM probe of $6B4C-$6BCF and $1180-$11FF shows 0 writes during the shell (base 42 frames, f5686-f5727, each restored the next frame). The held shell meets the player on the bottom row (friendly fire by rule) at f5702. The same defect, unflagged, also ran in memory-integrity-atr-2-evasive-fire4 (enemy shell at row 28 from f1656), which now hits the player at f1657.",
+        "epitaph": "VS65-201 (release v0.6.0): 47 frames (f5686-f5729 and the impact) with broad_pointer_errors on broadside slot 1. An allied shell warned at row 26-27 is advanced by scroll_broadside_scene's flash pass (advance_broadside_row, no bound) to PLAYFIELD_BROAD_ROW 28, one past the last gameplay row (GAMEPLAY_SCREEN_ROWS = 28), and flies there (y 228) to its impact. set_gameplay_row_ptr(28) yields an off-screen pointer ($6B8x / $118x, alternating with the ring), so render_capital_shell_overlay and erase_broadside_slot save, draw and restore two cells per frame through it: pause_screen_data / pause_quit_screen_data ($6B4C-$6BCF) and the menu code run ($1180+). MEASURED: the pointers and rows (trace CSV); ESTIMATE: the bytes left changed after the shell ends (save and restore use different pointers on alternate frames).",
+        "baseline_comparison": "Bisect log: VS65-201 task evidence (bisect-muzzle.log). Latent since before v0.5.1: scroll_broadside_scene, advance_broadside_row, render_capital_shell_overlays and erase_broadside_slot are byte-identical at b3036a5 (v0.5.1). First-parent bisect of this session, b3036a5 (0 rows) .. 93e7739 (47 rows): first bad 05a016e (VS65-190), which changes no broadside code; its route change puts a warning on the bottom row. Owner decision of 2026-12-06 (VS65-201): v0.6.0 releases the VS65-198 candidate unchanged; the fix (release a warning whose flash advance reaches GAMEPLAY_SCREEN_ROWS) is proposed as a follow-up task in the VS65-201 report; the owner decides before publishing."
+      }
+    ]
+  },
   "unit_test_debt": [
     {
       "task": "spine-nacelle-link main refresh, 2026-10-30",

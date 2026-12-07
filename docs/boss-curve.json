@@ -612,21 +612,21 @@
     6
    ],
    "replays": 3,
-   "seconds": 112.2,
+   "seconds": 115.4,
    "secondsRange": [
-    111.2,
-    114.1
+    111.3,
+    120.7
    ],
-   "rawSeconds": 54.3,
+   "rawSeconds": 55.8,
    "rawSecondsRange": [
     53.8,
-    55.2
+    58.4
    ],
-   "aimHitsPerMinute": 8.8,
-   "aimDeaths": 1,
-   "aimBossFirePerMinute": 7.4,
-   "aimEscortLaserPerMinute": 1.1,
-   "dodgeHitsPerMinute": 8,
+   "aimHitsPerMinute": 10.1,
+   "aimDeaths": 0.7,
+   "aimBossFirePerMinute": 7.9,
+   "aimEscortLaserPerMinute": 1.4,
+   "dodgeHitsPerMinute": 9.3,
    "dodgeDeaths": 0.7,
    "finished": true,
    "entryHostFrames": 342,
@@ -798,22 +798,22 @@
     6
    ],
    "replays": 3,
-   "seconds": 104.3,
+   "seconds": 108.1,
    "secondsRange": [
-    95.7,
+    105.5,
     111.7
    ],
-   "rawSeconds": 50.4,
+   "rawSeconds": 52.3,
    "rawSecondsRange": [
-    46.3,
+    51,
     54
    ],
-   "aimHitsPerMinute": 9,
+   "aimHitsPerMinute": 8.8,
    "aimDeaths": 1.3,
-   "aimBossFirePerMinute": 5.5,
-   "aimEscortLaserPerMinute": 3.6,
-   "dodgeHitsPerMinute": 10.1,
-   "dodgeDeaths": 1.3,
+   "aimBossFirePerMinute": 6.5,
+   "aimEscortLaserPerMinute": 2.3,
+   "dodgeHitsPerMinute": 8.4,
+   "dodgeDeaths": 0.7,
    "finished": true,
    "entryHostFrames": 323,
    "dodgeEntryHostFrames": 323
@@ -891,21 +891,21 @@
     6
    ],
    "replays": 3,
-   "seconds": 111.6,
+   "seconds": 108.5,
    "secondsRange": [
     107.5,
-    119.2
+    109.9
    ],
-   "rawSeconds": 53.9,
+   "rawSeconds": 52.4,
    "rawSecondsRange": [
     52,
-    57.6
+    53.1
    ],
-   "aimHitsPerMinute": 13.8,
-   "aimDeaths": 2.3,
-   "aimBossFirePerMinute": 7.1,
-   "aimEscortLaserPerMinute": 4.1,
-   "dodgeHitsPerMinute": 10.8,
+   "aimHitsPerMinute": 14.9,
+   "aimDeaths": 2.7,
+   "aimBossFirePerMinute": 8,
+   "aimEscortLaserPerMinute": 3.8,
+   "dodgeHitsPerMinute": 11.2,
    "dodgeDeaths": 1.3,
    "finished": true,
    "entryHostFrames": 339,
@@ -922,21 +922,21 @@
     6
    ],
    "replays": 3,
-   "seconds": 151.3,
+   "seconds": 146.7,
    "secondsRange": [
-    147.7,
-    158
+    144,
+    148.3
    ],
-   "rawSeconds": 67.6,
+   "rawSeconds": 65.5,
    "rawSecondsRange": [
-    66,
-    70.5
+    64.3,
+    66.2
    ],
-   "aimHitsPerMinute": 18.4,
-   "aimDeaths": 3.7,
-   "aimBossFirePerMinute": 9.5,
-   "aimEscortLaserPerMinute": 8.6,
-   "dodgeHitsPerMinute": 12.3,
+   "aimHitsPerMinute": 18.3,
+   "aimDeaths": 3.3,
+   "aimBossFirePerMinute": 10.4,
+   "aimEscortLaserPerMinute": 7.6,
+   "dodgeHitsPerMinute": 13.5,
    "dodgeDeaths": 1.7,
    "finished": true,
    "entryHostFrames": 339,
@@ -1108,22 +1108,22 @@
     5
    ],
    "replays": 3,
-   "seconds": 189,
+   "seconds": 188.8,
    "secondsRange": [
     186.4,
     191.7
    ],
-   "rawSeconds": 84.4,
+   "rawSeconds": 84.3,
    "rawSecondsRange": [
     83.2,
     85.6
    ],
-   "aimHitsPerMinute": 23.2,
+   "aimHitsPerMinute": 24.4,
    "aimDeaths": 4,
-   "aimBossFirePerMinute": 16.3,
-   "aimEscortLaserPerMinute": 6.9,
-   "dodgeHitsPerMinute": 23.4,
-   "dodgeDeaths": 3.7,
+   "aimBossFirePerMinute": 17.8,
+   "aimEscortLaserPerMinute": 6.7,
+   "dodgeHitsPerMinute": 23.7,
+   "dodgeDeaths": 3.3,
    "finished": true,
    "entryHostFrames": 342,
    "dodgeEntryHostFrames": 342

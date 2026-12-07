@@ -45,7 +45,13 @@ not pushed; the local tag `v0.6.0` still points to `7070795`.
   `7070795` (cycle columns move with the code). The two that change are the
   defect itself: the fixed session (f5686) and
   `memory-integrity-atr-2-evasive-fire4` (an enemy shell at row 28 from f1656,
-  which its clauses never checked; it now hits the player on row 27).
+  which its clauses never checked; it now hits the player on row 27). In the
+  gauntlet 15 of 85 replays met the case (871 frames); each diverges from that
+  frame, and against round 3 one more cell fails P5 (L9 PILOT, boss deaths
+  2.47 vs 1.32/min, beam hits 2 vs 1; owner to accept as route divergence,
+  [balance backlog](balance-backlog.md)). P1 PASS: worst 32,169 natural /
+  32,061 aggressive, Spread 31,539, capital-960 31,876, 0 misses. Fresh boss
+  curve: five cells moved, boss-order-scale 8/8.
 - Gates and the commands to publish a fixed v0.6.0 or a v0.6.1: VS65-203
   report.
 

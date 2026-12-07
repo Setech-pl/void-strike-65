@@ -465,3 +465,13 @@ the VS65-181 report.
   sector leaves one cell (L3 ACE drought 53.9 s) instead of the two L3 cells.
 - Judge on hardware: the armed pose's readability at speed, the pulse rate
   (4 / 4 frames), the steeper withdrawal as a kill window.
+
+VS65-203 broadside row-28 fix (2026-12-07, agent measurement): a capital
+shell launched on the bottom row now flies on row 27, visible, instead of
+off-screen. 15 of the 85 gauntlet replays met that case (871 frames before
+the fix); each diverges from that frame on. Against play-review round 3 one
+new cell fails P5: L9 PILOT, boss death rate 2.47 vs 1.32 per minute and two
+beam hits vs one (its route diverges at f5408; it reaches the boss with hull 10, 5 in the prepared v0.6.0).
+Route divergence, like the three cells accepted for v0.6.0; no tuning was
+made. Five boss-curve cells moved (L7 M, L9 M, L10 M/H, L12 H) and still
+meet boss-order-scale.

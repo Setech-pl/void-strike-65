@@ -1477,8 +1477,8 @@ By topic: starfield 29%, music and audio 20%, unclassified 14%, Heavy, Raider an
 | `init_broadside` | `$6BBA` | 145 B | 2.2% | capital ship |
 | (after capital_slot_a_end) | `$75E8` | 127 B | 1.9% | capital ship |
 | `broadside_hits_opposite_hull` | `$74A5` | 126 B | 1.9% | capital ship |
-| `scroll_broadside_scene` | `$708B` | 121 B | 1.8% | capital ship |
 | `update_interceptor_soft_pursuit` | `$63F6` | 115 B | 1.7% | Heavy, Raider and Interceptor |
+| `scroll_broadside_scene` | `$708B` | 115 B | 1.7% | capital ship |
 | `handle_player_hull_contact` | `$757A` | 110 B | 1.7% | capital ship |
 | `render_shared_fighter_explosions` | `$629E` | 105 B | 1.6% | debris and effects |
 | `allied_sector_module_sources` | `$6917` | 96 B | 1.4% | Director, sectors and waves |
@@ -1498,7 +1498,7 @@ By topic: starfield 29%, music and audio 20%, unclassified 14%, Heavy, Raider an
 | `restore_capital_explosion` | `$7317` | 72 B | 1.1% | capital ship |
 | `draw_enemy_member` | `$6385` | 71 B | 1.1% | Heavy, Raider and Interceptor |
 | `pause_screen_data` | `$6B4C` | 68 B | 1.0% | frontend and HUD |
-| 176 smaller items | — | 3,284 B | 49.3% | — |
+| 175 smaller items | — | 3,290 B | 49.4% | — |
 
 By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 13%, Director, sectors and waves 4%, player, input and weapons 4%, unclassified 3%, music and audio 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, pickups and boosters 0%, padding and slack 0%.
 

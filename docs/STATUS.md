@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-07 (VS65-201: release v0.6.0 prepared from the VS65-198 candidate, tagged locally, not pushed)
+Last update: 2026-12-07 (VS65-203: broadside row-28 fix prepared on top of the v0.6.0 release branch; not tagged, not pushed)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,39 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Broadside row-28 fix (VS65-203) — prepared for the owner's release choice
+
+`fix/vs65-203-broadside-row28` on `release/v0.6.0` (`7070795`). Not tagged,
+not pushed; the local tag `v0.6.0` still points to `7070795`.
+
+- **Fix.** `advance_broadside_row` holds `GAMEPLAY_SCREEN_ROWS-1`: a shell
+  launched on row 26 is no longer carried by its launch flash past the last
+  gameplay row (row 28 had no ring-table entry, and the overlay wrote through
+  `$6B8x`/`$118x`). The shell flies on along the bottom row, visible, and hits
+  a player there by the friendly-fire rule. Warnings release at row 26 first,
+  so they are unchanged.
+- **Bytes.** +7 B paid inside `scroll_broadside_scene` (-6, same behaviour)
+  and `launch_flash_layout_pad`'s last byte; no pinned address moves. BROADSIDE
+  packs 5,484 -> **5,489 B** (5,611 in 44 sectors); 97 + 111 = 208 sectors.
+- **Evidence.** Strict release build `final-bound` (evidence `37626cc`); ATR
+  SHA-256 `8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26`.
+  Release trace 63/63, DMA-on maximum 32,195, 0 misses; boot smoke 7/7; menu
+  raster 4/4. `capital-muzzle-ring-2-sweep-fire4` passes (0 pointer-error
+  frames, was 47); its record moved to `removed_2026_12_07`. A per-frame RAM
+  probe shows no write to `$6B4C-$6BCF` / `$1180-$11FF` during the shell (base:
+  42 frames, each restored the next frame).
+- **Gameplay.** 61 of 63 trace sessions are frame-identical in game state to
+  `7070795` (cycle columns move with the code). The two that change are the
+  defect itself: the fixed session (f5686) and
+  `memory-integrity-atr-2-evasive-fire4` (an enemy shell at row 28 from f1656,
+  which its clauses never checked; it now hits the player on row 27).
+- Gates and the commands to publish a fixed v0.6.0 or a v0.6.1: VS65-203
+  report.
+
+**NEXT TASK:** owner: publish v0.6.0 as prepared (`7070795`), re-tag v0.6.0
+on this branch, or release it as v0.6.1 (VS65-203 report); then hardware
+smoke.
 
 ### Release v0.6.0 (VS65-201) — prepared, tagged locally, not pushed
 
@@ -40,18 +73,16 @@ report).
   frame after the accept (a level-end gap); the laser-contact clause takes L1
   HARD's authored beam damage (5 since VS65-190); the death-flash clause takes
   VS65-185's ember fade.
-- **New recorded defect** (`docs/recorded-gate-failures.json`, class c):
+- **Recorded defect** (class c at `7070795`):
   `capital-muzzle-ring-2-sweep-fire4` - a broadside warned on the bottom row
   is advanced to row 28 by its launch flash and flies there through an
   off-screen row pointer (`$6B8x`/`$118x`: pause screen text, menu code run).
   The code is unchanged since v0.5.1; VS65-190's route change exposed it.
-  Owner decision before publishing: release as is or fix first.
+  Fixed on `fix/vs65-203-broadside-row28` (above).
 - Known: the three accepted route-divergence cells (P5 L3 ACE, P8 L3 PILOT,
   P8 L4 ACE); VS65-199's four minor graphics notes. Not hardware-smoked.
 - Recorded test debt: `level-one-waves:223` only.
-**NEXT TASK:** owner: decide on the broadside row-28 defect, then run the
-VS65-201 command blocks (push, GitHub pre-release, arcade pin); hardware smoke
-of v0.6.0.
+**NEXT TASK:** superseded by VS65-203 (above).
 
 ### Scuttle gauntlet round 1 (VS65-198) — released in v0.6.0
 

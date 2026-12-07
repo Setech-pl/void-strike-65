@@ -1,5 +1,22 @@
 # Current memory map
 
+## Broadside row-28 bound — VS65-203 (2026-12-07)
+
+MEASURED from the build. No pinned address moves, no new state, no new
+sector.
+
+| Range | Bytes | Owner | Phase |
+| --- | ---: | --- | --- |
+| `$70FE-$7107` | 10 | `advance_broadside_row` holds `GAMEPLAY_SCREEN_ROWS-1` (+7 B: `lda`/`cmp`/`bcs set_broadside_row_ptr` before the `inc`), so a launch flash can no longer carry its shell to row 28, past the ring table | `resident` (BROADSIDE, slot A) |
+| `$708B-$70FD` | -6 | `scroll_broadside_scene` pays it: `@screen_fixed` takes the carry of `cmp #BROAD_WARNING` instead of reloading the state (-3), the release path's `jmp @next` becomes `beq` (`free_broadside_slot` returns Z=1, -1), the explosion expiry's dead `beq` goes (-2) | `resident` (BROADSIDE, slot A) |
+| `$7108-$71B5` | +1 shift | `set_broadside_row_ptr` .. `broadside_warning_colour` move up one byte into `launch_flash_layout_pad`'s last byte (**0 left**); `update_engine_animation` (`$71B6`) and `free_broadside_slot` (`$76A7`) stay put | `resident` (BROADSIDE) |
+
+Outside `$708B-$71B5` only three `jsr` operands change (to the shifted
+`set_broadside_row_ptr`, `broadside_warning_colour` and
+`set_capital_explosion_row_ptr`), plus the Light kernel's two imported
+flash entries. The BROADSIDE record packs to **5,489 B** (was 5,484) of
+5,611 in its 44 sectors; 97 + 111 = 208 sectors unchanged.
+
 ## Scuttle warning frames, allied broadside cap — VS65-198 (2026-12-06)
 
 MEASURED from the build. One more transport sector (the BROADSIDE record);

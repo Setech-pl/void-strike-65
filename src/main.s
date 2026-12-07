@@ -9457,14 +9457,15 @@ scroll_broadside_scene:
     cmp #(BROADSIDE_WARNING_Y_MAX+1)
     bcc :+
     jsr integration_broadside_release
-    jmp @next
+    beq @next                    ; VS65-203: free_broadside_slot returns Z=1 (lda #BROAD_FREE), -1 B
 :
     jsr advance_broadside_row
     jsr render_broadside_warning
     jmp @next
 @screen_fixed:
-    lda BROAD_STATE,x
-    beq @next
+    ; VS65-203: cmp #BROAD_WARNING left C=0 only for BROAD_FREE (0 < 1), so
+    ; the state is not reloaded (-3 B, same outcome for every state).
+    bcc @next
     lda PLAYFIELD_RING_FLAGS
     beq @next
     lda BROAD_FLASH_TIMER,x
@@ -9493,8 +9494,7 @@ scroll_broadside_scene:
     bcc @next_explosion
 @expire_explosion:
     lda #$00
-    sta CAPITAL_EXPLOSION_TIMER,x
-    beq @next_explosion
+    sta CAPITAL_EXPLOSION_TIMER,x   ; VS65-203: falls through (a dead beq, -2 B)
 @next_explosion:
     lda CAPITAL_EXPLOSION_TIMER,x
     beq :+
@@ -9507,7 +9507,22 @@ scroll_broadside_scene:
     bne @explosion
     rts
 
+; VS65-203: a shell launched on row 26 is carried by the launch-flash pass
+; (up to two scrolls in its four flash frames) past the last gameplay row,
+; and set_gameplay_row_ptr has no row 28: the pointer fell off the end of the
+; ring table ($6B8x / $118x) and the shell's two-cell overlay saved, drew and
+; restored through it into pause_screen_data and the menu code. The advance
+; now holds GAMEPLAY_SCREEN_ROWS-1: the shell flies on along the bottom row,
+; screen-fixed like every flying shell, and the flash's last frames draw on
+; the cell scrolled into that row (saved and restored by render/restore as
+; ever). Warnings never reach it (they release above BROADSIDE_WARNING_Y_MAX
+; first, row 26), so the warning pass is unchanged. +7 B, paid in
+; scroll_broadside_scene (-6) and launch_flash_layout_pad's last byte.
+; +8 cycles a call (ESTIMATE), at most three calls a scroll.
 advance_broadside_row:
+    lda PLAYFIELD_BROAD_ROW,x
+    cmp #(GAMEPLAY_SCREEN_ROWS-1)
+    bcs set_broadside_row_ptr    ; hold the last gameplay row
     inc PLAYFIELD_BROAD_ROW,x
 set_broadside_row_ptr:
     stx BROAD_WORK_SLOT
@@ -9562,7 +9577,7 @@ tick_launch_flashes:
 
 ; Bytes the shared prologue saves, returned to the segment as unreachable
 ; padding so no pinned BROADSIDE address moves.
-LAUNCH_FLASH_LAYOUT_PAD_BYTES = 1   ; VS65-198: 13 of the 14 are broadside_warning_colour
+LAUNCH_FLASH_LAYOUT_PAD_BYTES = 0   ; VS65-198: 13 of the 14 are broadside_warning_colour; VS65-203: the last one is advance_broadside_row's bound
 
 ; Both the flash write and its expiry address the same cell: the slot's own
 ; row pointer plus its turret's muzzle column. X (the slot) is preserved and
@@ -9643,7 +9658,10 @@ launch_flash_layout_pad:
     ; rts and with no entry point, so every pinned later BROADSIDE address
     ; (free_broadside_slot $76A7 and the integration release ABI) is unmoved.
     ; VS65-198: 13 of the 14 hold broadside_warning_colour, above.
+    ; VS65-203: the 14th moved advance_broadside_row's bound; none are left.
+.if LAUNCH_FLASH_LAYOUT_PAD_BYTES > 0
     .res LAUNCH_FLASH_LAYOUT_PAD_BYTES,$00
+.endif
 
 ; Both engine banks share one bounded two-phase timer. Only their two
 ; dedicated charset glyphs change; PMG, palette, collision, and display-list

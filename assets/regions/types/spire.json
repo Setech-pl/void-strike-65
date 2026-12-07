@@ -1,0 +1,133 @@
+{
+  "_file": "VS65-204 (campaign enemies v2 T6): the Spire, the third region enemy type of the phase kit (src/c/region-kit.c). Revealed on L4; recurs on L5 and L7 beside the Lockbolt (assets/regions/bindings.json, campaign-enemies-v2 section 3.4). Pure kit data: no kit verb was added for it. scripts/region-content.mjs documents the fields.",
+  "name": "spire",
+  "_": "Timed lane denial (docs/plans/region-enemies-v1.md, VS65-165): enters on the far side of the centre and slides across it on a short diagonal to its lane, plants there, opens its lens and drops a needle down the lane, fires one PULSE, recoils, re-arms and fires a second, then climbs straight out. The lane under it is unsafe for the two pulses; the hold is the window to shoot it (docs/enemies.md#spire). The only region enemy that crosses the centre on its way in (the Lockbolt and the Scuttle close in from their own flank): its bindings list the right lane first, so the right lane's member starts left of the centre and the left lane's right of it. VS65-204 flew lanes 84/164 first (the VS65-165 outer lane): the natural bot killed none of 18, so the lanes are 152/96 (about half killed).",
+  "look": {
+    "_": "A tower: a narrow mast with a bright tip on a wide split base, mast up - the mockup's silhouette (VS65-165 citadel-spire.png) in the friend/foe colours: the hostile hue (R, COLPF3) with the level highlight (W, COLPF0) at the tip and the base's core, 22 R / 4 W, 85 % hostile. No COLPF1 pixel (the allied steel). The only Light taller than it is wide at rest; the stock Lights of L4, L5 and L7 and the Scuttle are wide and flat, the Lockbolt a bar on a stock (its mass at the top, the Spire's at the bottom).",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. On L4 and L7 (highlight $0E) the W pixels draw in the region's hostile hue; the warning there is a pure change of shape. L5's highlight ($5E) is a bright tint of a hostile hue and stays.",
+    "rows": [
+      "...RR...",
+      "..RWWR..",
+      "...RR...",
+      "...RR...",
+      "..RRRR..",
+      ".RRWWRR.",
+      "RRR..RRR",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "...RR...",
+        "..R..R..",
+        ".R.WW.R.",
+        "R..WW..R",
+        ".R.WW.R.",
+        "..RWWR..",
+        "...WW...",
+        "...WW..."
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "........",
+          "...RR...",
+          "..RWWR..",
+          ".RRWWRR.",
+          "..RWWR..",
+          "...WW...",
+          "..W..W..",
+          ".W....W."
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          ".R....R.",
+          "R......R",
+          "...WW...",
+          "...WW...",
+          "...WW...",
+          "R..WW..R",
+          ".R.WW.R.",
+          "...WW..."
+        ]
+      }
+    },
+    "_armed": "The warning turns the tower into a lens on a needle: the tip and the base fold into an open diamond (the Citadel's gated lens) with a bright needle through it, down to the bottom row - the lane it is about to fire into. The blink alternates the open lens with its pulse frame (the lens closes into a solid core and the needle's tip flares), so the warning never shows the rest tower and still moves where it is one colour (L4, L7). A survived hit while armed shows the hit frame for one frame instead of the common streak: the lens shatters to four corner shards while the needle stays, so the threat stays readable. Steady (the open lens) for the last eight frames before each shot; the tower comes back for 4 frames after the first shot (the recoil) before the lens opens again for the second pulse."
+  },
+  "hp": 2,
+  "_hp": "The Lockbolt's and the Scuttle's durability: two basic hits during the hold.",
+  "score": 20,
+  "_score": "The region-Light score of the plan (the Lockbolt's and the Scuttle's 20 points).",
+  "count": 2,
+  "spacing": 160,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, the token refused for both fire waits), so at most one Spire is live.",
+  "entryOffset": 48,
+  "_entryOffset": "Twelve cells from its lane, on the far side of the centre (lanes 152/96: from 104 and 144): the slide closes them by the hold row.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The Lockbolt's and the Scuttle's warnings (one shared difficulty triple in a run). Each starts the blink dark, so no glyph write lands on the slide's last frame.",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 2,
+      "lateral": {
+        "every": 2,
+        "on": 0,
+        "to": "lane"
+      },
+      "end": "hold",
+      "arg": 56,
+      "_": "The slide: 2 lines a frame and one cell toward its lane every other frame, from across the centre - a short diagonal - down to the hold row 56 (24 + 32, a whole ring row, so the hold draws from the pair the telegraph writes); the warning starts once it stands on the lane."
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "Planted on its lane for the difficulty's warning: the lens and the needle blink with the pulse frame 4 / 4, steady for the last 8."
+    },
+    {
+      "name": "fire",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "The first PULSE (the stock Light shot, stock damage) with the frame's token; none within 16 frames, no shot."
+    },
+    {
+      "name": "settle",
+      "end": "frames",
+      "arg": 4,
+      "_": "Still on the lane, the tower for 4 frames after the shot (the recoil). A phase without a telegraph, so the shot's frame only puts the look back (as the second shot's does into the exit): a blinking phase entered on the shot's frame cost that tick 915 harness cycles, over the kit's 860 bound (VS65-204)."
+    },
+    {
+      "name": "rearm",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": 24,
+      "_": "The lens re-opens and blinks again with its pulse frame, steady for its last 8 frames. 24 frames: the blink starts dark, as the warning's does, so no glyph write lands on the transition frame."
+    },
+    {
+      "name": "fire2",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "The second PULSE down the same lane; none within 16 frames, no shot."
+    },
+    {
+      "name": "exit",
+      "dy": -2,
+      "end": "top",
+      "_": "Climbs straight out of its lane, 2 lines a frame; retired once it would pass the first drawn line."
+    }
+  ]
+}

@@ -217,8 +217,9 @@ test("levels 1-3's runs carry the Lockbolt: header, look, C, each its level's bi
   assert.ok(ARMED.armed.some((byte, i) => byte !== ARMED.base[i]), "armed differs");
   assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
   // The levels without a binding stay empty (no looks, no hooks); VS65-195:
-  // L4 and L6 carry the Scuttle (tests/region-scuttle.test.mjs).
-  for (const level of [1, 5, 7, 8, 9, 10, 11, 12]) {
+  // L4 and L6 carry the Scuttle (tests/region-scuttle.test.mjs); VS65-204: L5
+  // and L7 the Spire and the Lockbolt (tests/region-spire.test.mjs).
+  for (const level of [1, 8, 9, 10, 11, 12]) {
     assert.deepEqual([...runImage(level).subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0]);
   }
 });
@@ -351,10 +352,10 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
     frame(memory);
     assert.equal(slot(memory, "_light_archetype"), 24, "a stock hunter");
   }
-  // Another level's run (level 4's binds wave 3, not this wave 1; VS65-195:
-  // level 3's now binds wave 1 too, the Scuttle's reveal): installed, it
-  // claims nothing.
-  const { memory } = machine({ image: runImage(4), id: 4 });
+  // Another level's run (level 6's binds wave 12, not this wave 1; VS65-195:
+  // level 3's now binds wave 1 too, the Scuttle's reveal; VS65-204: and
+  // level 4's, the Spire's reveal): installed, it claims nothing.
+  const { memory } = machine({ image: runImage(6), id: 6 });
   assert.equal(memory[L("region_hook_count")], 9);
   assert.equal(memory[L("_light_wave_archetype")], 24);
   assert.equal(memory[L("_light_wave_remaining")], 4);

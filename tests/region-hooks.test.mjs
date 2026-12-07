@@ -191,10 +191,11 @@ test("every shipped run is format 3; levels without a binding have no looks and 
   // wave 0 of this level is no binding of theirs, so the wave stays stock.
   // VS65-185 (owner decision 2026-12-04): level 1's run is empty - the
   // Lockbolt debuts on level 2. VS65-195: the Scuttle's runs (L3's second
-  // look, L4's and L6's only one) install the same way.
-  for (const level of [2, 3, 4, 6]) {
+  // look, L4's and L6's only one) install the same way. VS65-204: the
+  // Spire's (L4's second look; L5's and L7's first, the Lockbolt's second).
+  for (const level of [2, 3, 4, 5, 6, 7]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
-    const looks = level === 3 ? 2 : 1;
+    const looks = level === 2 || level === 6 ? 1 : 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, looks, 1, 0], `level ${level}: ${looks} look(s), hooks`);
     const { memory, installed } = machine({ run: level });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);
@@ -202,7 +203,7 @@ test("every shipped run is format 3; levels without a binding have no looks and 
     assert.deepEqual(siteBytes(memory), hookBytes());
     assert.equal(memory[L("_light_wave_archetype")], 24, "the row-0 wave stays an Interceptor wave");
   }
-  for (const level of [1, 5, 7, 8, 9, 10, 11, 12]) {
+  for (const level of [1, 8, 9, 10, 11, 12]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0], `level ${level}'s header: no looks, no hooks`);
     const { memory, installed } = machine({ run: level });

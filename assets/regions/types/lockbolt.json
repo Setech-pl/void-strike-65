@@ -4,6 +4,8 @@
   "_": "Brakes onto an authored lane, telegraphs with an open fork and two bright prongs (VS65-190), fires one LASER bolt, recoils and climbs out (docs/enemies.md#lockbolt). The script is VS65-167's hand-written flight, frame for frame (tests/region-kit.test.mjs).",
   "look": {
     "_": "VS65-185 (owner smoke 2026-12-04, the friend/foe rule: 'the enemy colour must be clearly distinguishable' - VS65-178's Split recipe drew the body in COLPF1, the allied steel blue, so on L1 the new enemy wore the friendly colour): the body is the region's hostile hue (R, COLPF3), the wingtips and the cockpit the level's highlight (W, COLPF0) - 20 R / 6 W, the hostile hue dominant on every level. It is told from the stock V-wing (solid R) and the Interceptor (an X) by its silhouette (VS65-192: a crossbow with a full-width bar, which no other Light has; see _rows). A survived hit briefly substitutes the common hostile hit streak. History: VS65-178's Split recipe (W wingtips and core, S body), VS65-167's look (S wingtips, R body, W core and barrel).",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "VS65-204: the Lockbolt recurs on L7, whose highlight is white ($0E): there its W pixels draw in the region's hostile hue (the owner rule that a region enemy never wears the player's white; VS65-195's field). L2 ($1E), L3 ($3E) and L5 ($5E) keep their highlight, byte for byte.",
     "rows": [
       "W......W",
       "RRRRRRRR",

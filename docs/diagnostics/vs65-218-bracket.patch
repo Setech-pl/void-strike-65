@@ -1,0 +1,373 @@
+diff --git a/assets/regions/bindings.json b/assets/regions/bindings.json
+index 29e7b411..b1309f65 100644
+--- a/assets/regions/bindings.json
++++ b/assets/regions/bindings.json
+@@ -15,6 +15,8 @@
+       "_": "VS65-195: the Scuttle recurs after the capital - the post-capital swarm's breach-recoil Interceptors, between the rampart-sweep and the jink Wingmen. VS65-198: 100/148 -> 92/156 - all three L6 cells fly clean against round 3 (L6 PILOT's beam cell, P5, cleared)." },
+     {"type": "shutter", "level": 6, "sector": 5, "wave": 1, "replaces": {"archetype": "wingman", "path": "rampart-sweep"}, "lanes": [148, 100],
+       "_": "VS65-213 (owner decision 2026-12-07 ~16:40, 3): the Shutter recurs on L6 - the post-capital swarm's rampart-sweep Wingmen, the wave before the Scuttle's breach-recoil Interceptors. Chosen from eight flown L6 waves: the only one that keeps every L6 cell clean against round 3 and the +8 s step on both sides (L5 -> L6 and L6 -> L7). Listed after the Scuttle's binding: the Scuttle keeps look $C0 on L6, the Shutter is $C1." },
++    {"type": "bracket", "level": 6, "sector": 2, "wave": 1, "replaces": {"archetype": "interceptor", "path": "hook-climb"}, "lanes": [48, 200],
++      "_": "VS65-218 (T8): the Bracket's reveal (campaign-enemies-v2 section 3; mockup docs/plans/new-enemy-mockups.md, variant A) - the second swarm's hook-climb Interceptors (WaveDef 3), after the opening swarm and before the elite sector and the capital. The lanes are the edges the two members start from (the left one's first stop is left of the sampled column). Listed after the Scuttle's and the Shutter's L6 bindings: they keep looks $C0 / $C1 and their phase numbers, the Bracket is $C2." },
+     {"type": "spire", "level": 5, "sector": 2, "wave": 1, "replaces": {"archetype": "wingman", "path": "switchback"}, "lanes": [152, 96],
+       "_": "VS65-204: the Spire recurs - the second swarm's switchback Wingmen, before the yo-yo and sentry-hold Interceptors; look $C0. VS65-208 (owner decision 2026-12-07): the Lockbolt no longer recurs on L5 (VS65-204's s5 w2 breach-recoil binding, lanes 100/148, is in git history) - L5's run room goes to the Shutter; the Spire is L5's only region type." },
+     {"type": "shutter", "level": 5, "sector": 5, "wave": 2, "replaces": {"archetype": "interceptor", "path": "breach-recoil"}, "lanes": [148, 100],
+diff --git a/assets/regions/types/bracket.json b/assets/regions/types/bracket.json
+new file mode 100644
+index 00000000..dac9fb0d
+--- /dev/null
++++ b/assets/regions/types/bracket.json
+@@ -0,0 +1,127 @@
++{
++  "_file": "VS65-218 (campaign enemies v2 T8): the Bracket, the fifth region enemy type of the phase kit (src/c/region-kit.c). Revealed on L6 (docs/plans/campaign-enemies-v2.md section 3; the owner's mockup choice, docs/plans/new-enemy-mockups.md, variant A 'Split jaws'). Kit data plus one verb, the player-relative stop (KIT_HAS_STOP): the player's column is sampled once, at admission, and the two stops are 16 HPOS either side of it. scripts/region-content.mjs documents the fields.",
++  "name": "bracket",
++  "_": "Split-jaw flank emitter: slides in along the top rail from one side, brakes 16 HPOS beside the column the player held when it arrived, lights its jaw lamps and fires one PULSE straight down there; crosses over the sampled column to the other side and fires again, then climbs out. Standing still in the sampled column is safe, drifting into either bracket stop is not - the inverse of the Lockbolt, whose committed column is the dangerous one (docs/enemies.md#bracket). A stop off the playfield (the player near a wall) is skipped with its hold and shot; the inward stop survives.",
++  "look": {
++    "_": "Two square jaws joined by a low bridge, an open notch between them at the top: a clamp, hostile hue only (R, COLPF3). The mockup's steel shading (COLPF1, the allied steel) is drawn in the hostile hue: the owner's friend/foe rule. The only region Light that is closed at the bottom and open at the top.",
++    "onWhiteHighlight": "R",
++    "_onWhiteHighlight": "On a white or grey highlight level (L8, its recurrence) the lamps draw in the hostile hue; the warning stays a change of shape (the jaws close in and the muzzle drops).",
++    "rows": [
++      "........",
++      ".RR..RR.",
++      "RRR..RRR",
++      "RR....RR",
++      "RR....RR",
++      "RR....RR",
++      ".RRRRRR.",
++      "..RRRR.."
++    ],
++    "armed": {
++      "fromRow": 2,
++      "rows": [
++        "RRR..RRR",
++        "RRR..RRR",
++        "RRR..RRR",
++        "RWW..WWR",
++        ".RRRRRR.",
++        "...WW..."
++      ],
++      "pulse": {
++        "fromRow": 5,
++        "rows": [
++          "RRR..RRR",
++          ".RRRRRR.",
++          "..R..R.."
++        ]
++      },
++      "hit": {
++        "fromRow": 1,
++        "rows": [
++          ".R...RR.",
++          "RR.W.RR.",
++          "R.R..R.R",
++          "RR.W.RRR",
++          "R.W..W.R",
++          ".R.RR.R.",
++          "...WW..."
++        ]
++      }
++    },
++    "_armed": "Mark: the jaws clamp in (the hollow closes to the notch), both jaw lamps light (W, the level's highlight) and the muzzle glows under the bridge - the shot's column. The blink alternates it with the pulse frame (lamps and muzzle dark, the muzzle split), so the warning never shows the travelling look and still moves where it is one colour. A survived hit while marked shows the hit frame (the jaws crack, the lamps scatter) for one frame. Steady for the last eight frames, through the release."
++  },
++  "hp": 3,
++  "_hp": "3 on every difficulty (mockup): the basic gun kills it in three hits over either mark.",
++  "score": 20,
++  "count": 2,
++  "spacing": 176,
++  "_spacing": "Frames between the two members' admissions (mockup): longer than the longest life (the build simulates it), so at most one Bracket is live. The left member starts from the left edge (its first stop is left of the sampled column), the right one from the right edge.",
++  "entryOffset": 0,
++  "_entryOffset": "The binding's lanes are the edges the members start from (48 / 200); the Bracket aims at no lane.",
++  "args": {
++    "warn": {
++      "easy": 48,
++      "medium": 40,
++      "hard": 32
++    }
++  },
++  "_args": "The region warning triple (shared in the run).",
++  "phases": [
++    {
++      "name": "approach",
++      "dy": 4,
++      "lateral": {
++        "every": 1,
++        "to": "stop"
++      },
++      "end": "hold",
++      "arg": 24,
++      "_": "Drops onto the top rail (row 24, above the player's lowest reach) and slides one cell a frame to its first stop: the sampled column less 16 (the left member) or plus 16 (the right one). A stop off the playfield skips to the cross."
++    },
++    {
++      "name": "mark",
++      "telegraph": "blink",
++      "end": "frames",
++      "arg": "warn",
++      "_": "Braked: the jaws clamp and the lamps blink with the pulse frame for the difficulty's warning, steady for the last 8."
++    },
++    {
++      "name": "release",
++      "telegraph": "steady",
++      "end": "fire",
++      "weapon": "pulse",
++      "arg": 8,
++      "_": "One PULSE straight down (the stock Light shot, stock damage) with the frame's token; none within 8 frames, no shot."
++    },
++    {
++      "name": "cross",
++      "dy": 4,
++      "lateral": {
++        "every": 1,
++        "to": "stop",
++        "opposite": true
++      },
++      "end": "hold",
++      "arg": 24,
++      "_": "Over the sampled column to the other stop (32 HPOS, 8 frames). A stop off the playfield skips to the climb."
++    },
++    {
++      "name": "mark2",
++      "telegraph": "blink",
++      "end": "frames",
++      "arg": "warn"
++    },
++    {
++      "name": "release2",
++      "telegraph": "steady",
++      "end": "fire",
++      "weapon": "pulse",
++      "arg": 8
++    },
++    {
++      "name": "climb",
++      "dy": -2,
++      "end": "top",
++      "_": "Climbs off the top rail and retires."
++    }
++  ]
++}
+diff --git a/scripts/region-content.mjs b/scripts/region-content.mjs
+index 7be56808..01bd2438 100644
+--- a/scripts/region-content.mjs
++++ b/scripts/region-content.mjs
+@@ -18,6 +18,11 @@
+ //     at full HP deals one point (the first-Spread-hit resistance);
+ //   * VS65-216: a shielding type's `look.block` - the frame a blocked shot
+ //     shows on the shut box (tip state 4) instead of the common hit streak;
++//   * VS65-218 (T8): `"lateral": { "to": "stop" }` - the player-relative stop
++//     (the Bracket's KIT_HAS_STOP): 16 HPOS beside the player's column as
++//     sampled at the member's admission, on its flank's side, or with
++//     `"opposite": true` on the other side; a stop off the playfield skips the
++//     phase and the two after it;
+ //   * bindings: which compiled wave of which level a type claims, and its
+ //     two lanes (left member, right member); optionally a tune of the type's
+ //     HP and phase arguments for that level's copy (VS65-181, tuneType).
+@@ -67,6 +72,10 @@ const MAX_LIFE = 255;
+ // The encoding (src/c/region-kit.c).
+ export const LAT = { cadence: 0x03, match: 0x0c, target: 0x30, blink: 0x40, steady: 0x80 };
+ export const TARGETS = { none: 0, lane: 1, flank: 2, player: 3 };
++// VS65-218 (T8): the stop shares the player's target code (a run has one or
++// the other: KIT_HAS_STOP or KIT_HAS_PLAYER); `opposite` is the cadence
++// match bit 2, free when the stop moves every frame.
++export const STOP = { target: 3, opposite: 0x04, offset: 16, skip: 3 };
+ export const ENDS = { frames: 0, passY: 1, hold: 2, fire: 3, top: 4, bottom: 5 };
+ export const END = { kind: 0x07, weapon: 0x18, byDifficulty: 0x20, keepTimer: 0x40, shield: 0x80 };
+ const WEAPONS = { pulse: 1, laser: 2, bomber: 3 };
+@@ -272,6 +281,7 @@ function compilePhases(name, where, source, diffArgs) {
+     }
+     index.set(phase.name, i);
+   });
++  const stops = new Set();
+   const encoded = phases.map((phase, i) => {
+     const at = `${where}.phases[${i}] (${phase.name})`;
+     const dy = integer(name, `${at}.dy`, phase.dy ?? 0, -8, 8);
+@@ -280,9 +290,20 @@ function compilePhases(name, where, source, diffArgs) {
+       const every = phase.lateral.every ?? 1;
+       if (!(every in CADENCE)) fail(name, `${at}.lateral.every must be 1, 2 or 4`);
+       const on = integer(name, `${at}.lateral.on`, phase.lateral.on ?? 0, 0, every - 1);
+-      const target = TARGETS[phase.lateral.to];
+-      if (target === undefined || target === 0) fail(name, `${at}.lateral.to must be lane, flank or player`);
++      const isStop = phase.lateral.to === "stop";
++      const target = isStop ? STOP.target : TARGETS[phase.lateral.to];
++      if (target === undefined || target === 0) fail(name, `${at}.lateral.to must be lane, flank, player or stop`);
+       lat |= CADENCE[every] | (on << 2) | (target << 4);
++      if (isStop) {
++        if (every !== 1) fail(name, `${at}: a stop moves every frame (lateral.every 1)`);
++        if (phase.lateral.opposite === true) lat |= STOP.opposite;
++        else if (phase.lateral.opposite !== undefined && phase.lateral.opposite !== false) {
++          fail(name, `${at}.lateral.opposite must be true or false`);
++        }
++      } else if (phase.lateral.opposite !== undefined) {
++        fail(name, `${at}.lateral.opposite belongs to a stop`);
++      }
++      if (isStop) stops.add(i);
+     }
+     if (phase.telegraph === "blink") lat |= LAT.blink;
+     else if (phase.telegraph === "steady") lat |= LAT.steady;
+@@ -333,8 +354,22 @@ function compilePhases(name, where, source, diffArgs) {
+     const isExit = kind === ENDS.top || kind === ENDS.bottom;
+     const nextName = phase.next ?? (isExit ? phase.name : phases[i + 1]?.name);
+     if (!index.has(nextName)) fail(name, `${at}.next ${JSON.stringify(nextName)} is not a phase of this type`);
+-    return { name: phase.name, dy: dy & 0xff, lat, end, arg, next: index.get(nextName) };
++    return { name: phase.name, dy: dy & 0xff, lat, end, arg, next: index.get(nextName), stop: stops.has(i) };
+   });
++  // VS65-218: a stop that is off the playfield skips its phase and the two
++  // that follow it in the chain (its hold, its shot), to the phase three
++  // after it in the list - which must be that chain's third successor and
++  // must not blink (the skip loads no argument).
++  for (const [i, phase] of encoded.entries()) {
++    if (!phase.stop) continue;
++    const at = `${where}.phases[${i}] (${phase.name})`;
++    const skip = i + STOP.skip;
++    if (encoded[skip] === undefined || encoded[encoded[encoded[i].next].next].next !== skip) {
++      fail(name, `${at}: a stop skips to the phase three after it, which must follow its next two`);
++    }
++    if ((encoded[skip].lat & LAT.blink) !== 0) fail(name, `${at}: a stop's skip phase must not blink`);
++    if ((phase.end & END.kind) !== ENDS.hold) fail(name, `${at}: a stop ends by hold`);
++  }
+   return { encoded, index };
+ }
+ 
+@@ -348,6 +383,8 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
+   const ph = kit.phases;
+   let x = side === 0 ? lane(0) - t.entryOffset : lane(1) + t.entryOffset;
+   let y = 0;
++  // VS65-218: the stop's base, the sampled column less the offset, at admission.
++  const stopBase = (((player(0) + 6) & 0xfc) - STOP.offset) & 0xff;
+   let phase = t.first;
+   let timer = 0;
+   let tip = 0;
+@@ -370,17 +407,29 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
+     y = (y + ph[phase].dy) & 0xff;
+     let target = x;
+     const mode = (lat & LAT.target) >> 4;
++    let skipped = false;
+     if (mode !== 0) {
+       if (mode === TARGETS.lane) target = lane(side);
+       else if (mode === TARGETS.flank) target = side === 0 ? LIGHT_X_FIRST : LIGHT_X_LAST;
+-      else target = Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc));
+-      if ((((lat >> 2) ^ timer) & lat & LAT.cadence) === 0) {
++      else if (ph[phase].stop) {
++        target = stopBase;
++        if ((((lat >> 2) ^ side) & 1) !== 0) target = (target + 2 * STOP.offset) & 0xff;
++        if (target < LIGHT_X_FIRST || target > LIGHT_X_LAST) {
++          phase += STOP.skip;
++          timer = 0;
++          ({ lat, end, arg } = load(phase));
++          kind = end & END.kind;
++          skipped = true;
++        }
++      } else target = Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc));
++      if (!skipped && (((lat >> 2) ^ timer) & lat & LAT.cadence) === 0) {
+         if (x < target) x += 4;
+         else if (x !== target) x -= 4;
+       }
+     }
+     let advance = false;
+-    if (kind === ENDS.frames) advance = timer >= arg;
++    if (skipped) advance = false;
++    else if (kind === ENDS.frames) advance = timer >= arg;
+     else if (kind === ENDS.passY) advance = y >= arg;
+     else if (kind === ENDS.hold) {
+       if (y >= arg) {
+@@ -554,7 +603,11 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
+   const list = (values) => values.map((v) => `${v}u`).join(",");
+   const hexByte = (byte) => `0x${byte.toString(16).toUpperCase().padStart(2, "0")}u`;
+   const emptyBindings = bindings.length === 0;
+-  const hasPlayer = phases.some((phase) => ((phase.lat & LAT.target) >> 4) === TARGETS.player);
++  const hasPlayer = phases.some((phase) => ((phase.lat & LAT.target) >> 4) === TARGETS.player && !phase.stop);
++  // VS65-218 (T8): the player-relative stop (the Bracket) shares the target
++  // code with the player's column, so a run has one or the other.
++  const hasStop = phases.some((phase) => phase.stop);
++  if (hasPlayer && hasStop) fail(name, "a run's types use the player's column or the stop, not both");
+   const hasBottom = phases.some((phase) => (phase.end & END.kind) === ENDS.bottom);
+   // VS65-198: the armed frames (pulse, hit) are compiled only into a run with
+   // a type that has them; every other run's C is unchanged.
+@@ -602,6 +655,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
+     `#define KIT_STEADY_FRAMES ${KIT_STEADY_FRAMES}u`,
+     // The optional verbs, compiled only into a run whose scripts use them.
+     `#define KIT_HAS_PLAYER ${hasPlayer ? 1 : 0}`,
++    `#define KIT_HAS_STOP ${hasStop ? 1 : 0}`,
+     `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
+     `#define KIT_HAS_FRAMES ${hasFrames ? 1 : 0}`,
+     `#define KIT_ALL_FRAMES ${allFrames ? 1 : 0}`,
+@@ -698,13 +752,14 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
+     summary: {
+       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
+         dataBytes, lookBytes: types.length * 16,
+-        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap,
++        verbs: { player: hasPlayer, stop: hasStop, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap,
+           block: hasBlock },
+         constantFrames: allFrames },
+       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
+         look, armed, longestLifeFrames, highlightAsHostile, spreadCap }) => ({ name: typeName, lookKey, hp, score, count,
+         spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed })),
+-      phases: phases.map(({ name: phaseName, dy, lat, end, arg, next }) => ({ name: phaseName, dy, lat, end, arg, next })),
++      phases: phases.map(({ name: phaseName, dy, lat, end, arg, next, stop }) => ({ name: phaseName, dy, lat, end, arg, next,
++        ...(stop ? { stop } : {}) })),
+       diffArgs,
+       bindings,
+     },
+diff --git a/src/c/region-kit.c b/src/c/region-kit.c
+index c68bb08a..a33ee14e 100644
+--- a/src/c/region-kit.c
++++ b/src/c/region-kit.c
+@@ -99,6 +99,12 @@ extern void __fastcall__ region_kit_tip(unsigned char on);
+ #define LAT_TO_LANE   0x10u
+ #define LAT_TO_FLANK  0x20u
+ #define LAT_TO_PLAYER 0x30u
++/* VS65-218 (T8): the Bracket's stop shares the player's code (a run has one
++ * or the other); bit 2 - the cadence match, free at every frame - takes the
++ * other side. */
++#define LAT_TO_STOP   0x30u
++#define STOP_OFFSET   16u
++#define STOP_SKIP     3u
+ #define LAT_BLINK     0x40u
+ #define LAT_STEADY    0x80u
+ 
+@@ -197,6 +203,11 @@ static unsigned char rk_end;
+ static unsigned char rk_arg;
+ static unsigned char rk_target;
+ static unsigned char rk_kind;
++#if KIT_HAS_STOP
++/* VS65-218: the live member's left stop - the player's column as sampled at
++ * its admission, less STOP_OFFSET (one member of a wave is live at a time). */
++static unsigned char rk_stop;
++#endif
+ 
+ /* REGION_RUN_FN_WAVE_ARM: claim the wave the Director is arming if a binding
+  * names it: the region record, the type's look, member count and spacing; the
+@@ -275,6 +286,23 @@ static void flight(void)
+         if (rk_i == LAT_TO_LANE) {
+             rk_i = (unsigned char)(rk_bind + rk_side);
+             rk_target = bind_lane[rk_i];
++#if KIT_HAS_STOP
++        } else if (rk_i == LAT_TO_STOP) {
++            /* VS65-218 (T8, the Bracket): STOP_OFFSET beside the sampled
++             * column, on the member's flank's side or (bit 2) the other; a
++             * stop off the playfield skips this phase and the two after it
++             * (its mark and its shot) - the generator checks the chain. */
++            rk_target = rk_stop;
++            if ((unsigned char)(((unsigned char)(rk_lat >> 2) ^ rk_side) & 1u) != 0u) {
++                rk_target += (unsigned char)(STOP_OFFSET + STOP_OFFSET);
++            }
++            if (rk_target < KIT_X_FIRST || rk_target > KIT_X_LAST) {
++                rk_phase += STOP_SKIP;
++                rk_timer = 0u;
++                rk_lat = ph_lat[rk_phase];
++                goto telegraph;
++            }
++#endif
+ #if KIT_HAS_PLAYER
+         } else if (rk_i == LAT_TO_PLAYER) {
+             /* the column a stock path aims at (lifecycle.c m3_target) */
+@@ -400,6 +428,11 @@ void region_c_tick(void)
+         rk_i = (unsigned char)(rk_bind + rk_side);
+         rk_x = bind_start[rk_i];
+         rk_flank ^= 1u;
++#if KIT_HAS_STOP
++        /* VS65-218: the Bracket samples the player's column once (the stock
++         * aim, lifecycle.c m3_target) and keeps both stops from it. */
++        rk_stop = (unsigned char)(((unsigned char)(player_x + 6u) & 0xFCu) - STOP_OFFSET);
++#endif
+         rk_phase = type_start[rk_type];
+         /* VS65-212 (kit trim): the plain cell straight, not through tip(). */
+         rk_timer = 0u;

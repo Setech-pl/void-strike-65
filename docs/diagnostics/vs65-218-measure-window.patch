@@ -1,0 +1,42 @@
+diff --git a/cfg/region-run.cfg b/cfg/region-run.cfg
+index 6c80f341..7f3fa732 100644
+--- a/cfg/region-run.cfg
++++ b/cfg/region-run.cfg
+@@ -5,9 +5,9 @@
+ # Linked four times (one per region) and read whole - 11 sectors - from the
+ # level directory's ids 13-16 at every START GAME. Not part of the boot.
+ MEMORY {
+-    REGION_RUN_RAM: start = $0C00, size = $0580, type = rw, file = %O, fill = yes, define = yes;
++    REGION_RUN_RAM: start = $0C00, size = $0800, type = rw, file = %O, fill = yes, define = yes;
+ }
+ SEGMENTS {
+     REGION_RUN:      load = REGION_RUN_RAM, type = rw, define = yes;
+-    REGION_RUN_TAIL: load = REGION_RUN_RAM, type = rw, start = $117D, define = yes;
++    REGION_RUN_TAIL: load = REGION_RUN_RAM, type = rw, start = $13FD, define = yes;
+ }
+diff --git a/scripts/build.mjs b/scripts/build.mjs
+index 4f890a32..813cf392 100644
+--- a/scripts/build.mjs
++++ b/scripts/build.mjs
+@@ -748,7 +748,7 @@ const behaviourRunLowCount = 4;
+ const behaviourRunHighBaseSector = 836;
+ const behaviourRunLevelsPerRegion = 3;
+ const behaviourRunAddress = 0x0c00;
+-const behaviourRunBytes = 0x0580;
++const behaviourRunBytes = 0x0800;
+ const REGION_RUN_SECTORS = behaviourRunBytes / 128;
+ const behaviourRunStartSector = (level) => (level <= behaviourRunLowCount
+   ? behaviourRunBaseSector + (level - 1) * REGION_RUN_SECTORS
+diff --git a/src/hybrid/region-run-abi.inc b/src/hybrid/region-run-abi.inc
+index 2814da9d..d0d260e3 100644
+--- a/src/hybrid/region-run-abi.inc
++++ b/src/hybrid/region-run-abi.inc
+@@ -15,7 +15,7 @@
+ ; menu phase and the boss charset's and slot C's in the boss phase; in the
+ ; level phase it is this run's (boss-claim ledger, owner decision 1).
+ REGION_RUN_ADDRESS   = $0C00
+-REGION_RUN_BYTES     = $0580            ; 1,408 B: up to the content module at $1180
++REGION_RUN_BYTES     = $0800            ; 1,408 B: up to the content module at $1180
+ REGION_RUN_SECTORS   = REGION_RUN_BYTES / 128   ; 11, read whole every START GAME
+ 
+ ; One run per level (VS65-174; VS65-157 had one per region, owner decision 2):

@@ -11935,13 +11935,14 @@ publish_fighter_pickup_pmg:
     rts
 
 render_fighter_pickup_pmg:
-    lda ENTITY_Y+WEAPON_PICKUP_SLOT
+    ; VS65-213 (critic VS65-210 G2): the drawn flag and the top row come from
+    ; pickup_pmg_top, in the dead bytes after boss_enter_head's JMP, so the
+    ; HUD clip below costs this routine no byte.
+    jsr pickup_pmg_top
     clc
     adc #PMG_DMA_CAPTURE_Y_OFFSET
     tay
     sta ENTITY_SCREEN_LO+WEAPON_PICKUP_SLOT
-    lda #$01
-    sta ENTITY_SCREEN_HI+WEAPON_PICKUP_SLOT
     ; One player object at SIZEP3 = 0 spans the same eight colour clocks the
     ; four fifth-player missiles used to, from one HPOS instead of four.
     lda ENTITY_X+WEAPON_PICKUP_SLOT
@@ -11955,6 +11956,14 @@ render_fighter_pickup_pmg:
     asl
     tax
 @line:
+    ; VS65-213 (critic VS65-210 G2): the capsule's rows sit at PMG line
+    ; ENTITY_Y + PMG_DMA_CAPTURE_Y_OFFSET and it falls until ENTITY_Y reaches
+    ; GAMEPLAY_BOTTOM, so over its last 23 lines it drew rows on the HUD (amber on
+    ; SCORE). No row at or below the HUD's first PMG line (GAMEPLAY_BOTTOM,
+    ; where player_y's rows end) is drawn: the capsule slides under the HUD.
+    ; Collision is by coordinates, so play is unchanged. +4 cycles a row.
+    cpy #GAMEPLAY_BOTTOM
+    bcs @done
     lda fighter_pickup_pmg_shape,x
     sta PLAYER3,y
     iny
@@ -11962,7 +11971,9 @@ render_fighter_pickup_pmg:
     txa
     and #(WEAPON_PICKUP_HEIGHT_SCANLINES-1)
     bne @line
+@done:
     rts
+    .byte $00                   ; unexecuted: the following labels stay put
 
 ; Effects publish before the late projectile commit. When an effect lands on
 ; an OLD PairShot cell, the visible byte is still the projectile glyph even
@@ -14177,9 +14188,15 @@ boss_enter_head:
     adc #BOSS_ENTRY_REGION_ENTRY
     tax
     jmp pin_boss_enter_read
-    ; The old region loop's bytes: life_capsule_star_continuation below is
-    ; pinned. Never executed (after the JMP).
-    .res 9, $00
+    ; The old region loop's nine bytes (life_capsule_star_continuation below is
+    ; pinned). VS65-213: the capsule renderer's preamble, so its HUD clip
+    ; stays byte-neutral. Returns A = the capsule's Y; carry untouched.
+pickup_pmg_top:
+    lda #$01
+    sta ENTITY_SCREEN_HI+WEAPON_PICKUP_SLOT
+    lda ENTITY_Y+WEAPON_PICKUP_SLOT
+    rts
+.assert * = life_capsule_star_continuation, lderror, "pickup_pmg_top must fill the nine dead bytes exactly"
 
 ; M6 stage 2 option A: retain the window's byte layout by extending the
 ; existing star-publication call through this six-byte PICKUP_CODE tail.

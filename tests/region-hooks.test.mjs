@@ -195,12 +195,13 @@ test("every shipped run is format 3; levels without a binding have no looks and 
   // Spire's (L4's second look; L5's and L7's first, the Lockbolt's second).
   // VS65-208: the Lockbolt no longer recurs on L5 - the Spire is its only look.
   // VS65-212 (T7): the Shutter's run (L5's second look) also patches the
-  // hit site - eleven bytes (tests/region-shutter.test.mjs).
+  // hit site - eleven bytes (tests/region-shutter.test.mjs). VS65-213: and
+  // its L6 (L6's second look, after the Scuttle) and L9 (its only) runs.
   const hit = L("region_site_hit");
-  for (const level of [2, 3, 4, 5, 6, 7]) {
+  for (const level of [2, 3, 4, 5, 6, 7, 9]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
-    const looks = level === 2 || level === 6 ? 1 : 2;
-    const shutter = level === 5;
+    const looks = level === 2 || level === 9 ? 1 : 2;
+    const shutter = [5, 6, 9].includes(level);
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, looks, 1, 0], `level ${level}: ${looks} look(s), hooks`);
     const { memory, installed } = machine({ run: level });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);
@@ -211,7 +212,7 @@ test("every shipped run is format 3; levels without a binding have no looks and 
       : [L("weapon_roles_light_hit") & 0xff, L("weapon_roles_light_hit") >> 8], `level ${level}: the hit site`);
     assert.equal(memory[L("_light_wave_archetype")], 24, "the row-0 wave stays an Interceptor wave");
   }
-  for (const level of [1, 8, 9, 10, 11, 12]) {
+  for (const level of [1, 8, 10, 11, 12]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0], `level ${level}'s header: no looks, no hooks`);
     const { memory, installed } = machine({ run: level });

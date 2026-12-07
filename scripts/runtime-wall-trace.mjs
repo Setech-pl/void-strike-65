@@ -38,8 +38,10 @@ import {
   LIGHT_LIVE_STATES,
   LIGHT_TRACE_SLOTS,
   firstDliSelectsByteThree,
+  pickupCapsuleDrawn,
   pickupReleaseClearedOnce,
   pickupTraversalFrameIntact,
+  pickupVisibleRows,
   pickupTraversalReleased,
   pickupGrantRotation,
   raiderKillAccounting,
@@ -6398,11 +6400,12 @@ function main() {
       // "exactly one draw" is not assertable here. The clause is repointed to
       // pickup_pmg_rows, which measures the published result directly -- the
       // capsule's 16 rows must be on its plane for every contact frame
-      // (post-collection frames of the same trace read 0/2/4/6).
+      // (post-collection frames of the same trace read 0/2/4/6). VS65-213:
+      // its visible rows - the capsule slides under the HUD, which clips it.
       // pickup_erase_calls is unaffected: DFTRACE_PC_ENTITY_ERASE is
       // clear_fighter_pickup_pmg, which does zero the capsule's rows.
       invariant(contactRows.every((row) => row.prior === 0x00 &&
-        row.pickup_erase_calls === 1 && row.pickup_pmg_rows === 16 &&
+        row.pickup_erase_calls === 1 && row.pickup_pmg_rows === pickupVisibleRows(row) &&
         row.pickup_erase_scanline > row.pickup_prev_y &&
         row.pickup_draw_scanline !== 0),
       `${session.id} changed GTIA priority, the single erase, or the published `
@@ -8115,8 +8118,8 @@ function main() {
     // the sequence (weaponPickupSequenceSessions); the predicate is unchanged.
     const sequenceGateRows = allRows.filter((row) =>
       row.trace_kind === "weapon-pickup-sequence-coverage" && row.pickup_state === 2 &&
-      (row.entity_active_mask & 2) !== 0 && row.pickup_plane_rows === 16 &&
-      row.pickup_plane_union === 255 && row.effect_active_count === 0);
+      (row.entity_active_mask & 2) !== 0 && pickupCapsuleDrawn(row) &&
+      row.effect_active_count === 0);
     const sequenceRuns = [];
     for (const row of sequenceGateRows) {
       const run = sequenceRuns.at(-1);
@@ -9320,8 +9323,7 @@ function main() {
     (row.entity_active_mask & 2) === 0 && row.pickup_plane_rows === 0),
   "Pending weapon pickup became visible or interactive");
   invariant(pickupActiveRows.length > 0 && pickupActiveRows.every((row) =>
-      (row.entity_active_mask & 2) !== 0 && row.pickup_plane_rows === 16 &&
-      row.pickup_plane_union === 255),
+      (row.entity_active_mask & 2) !== 0 && pickupCapsuleDrawn(row)),
   "Atari800 replay did not continuously draw one whole capsule on its PMG plane");
   // The `render_id === 120 || 248` conjunct went with the class rule. It read
   // ENTITY_RENDER_ID + 1, the character glyph base, which production has not

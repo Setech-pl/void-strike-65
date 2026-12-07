@@ -53,18 +53,37 @@ export function pickupReleaseClearedOnce(row) {
   return row.pickup_erase_writes === 1 && row.pickup_plane_rows === 0;
 }
 
-/* "The pickup remains one logical slot and one whole 16-row capsule": the
- * pickup's own slot is live, nothing outside the debris and pickup slots is
- * live, a live slot 0 holds a debris (never a second pickup), and the capsule
- * is one whole image drawn once. Slot 0 is the debris slot; a debris admitted
+/* VS65-213 (critic VS65-210 G2): the capsule slides under the HUD. Its rows
+ * stop at the HUD's first PMG line, GAMEPLAY_BOTTOM (src/main.s
+ * render_fighter_pickup_pmg), so a draw that starts at PMG line
+ * pickup_screen_lo shows min(16, 240 - lo) rows, and none from lo 240 on
+ * (its last eight lines of fall, wholly under the HUD). */
+export const PICKUP_HUD_CLIP_LINE = 240;
+export const PICKUP_HEIGHT_ROWS = 16;
+export function pickupVisibleRows(row) {
+  return Math.max(0, Math.min(PICKUP_HEIGHT_ROWS, PICKUP_HUD_CLIP_LINE - row.pickup_screen_lo));
+}
+
+/* The capsule on its plane is exactly its visible rows; a whole capsule also
+ * uses all eight colour clocks (every silhouette's union is $FF). */
+export function pickupCapsuleDrawn(row) {
+  const rows = pickupVisibleRows(row);
+  return row.pickup_plane_rows === rows &&
+    (rows < PICKUP_HEIGHT_ROWS || row.pickup_plane_union === 255);
+}
+
+/* "The pickup remains one logical slot and one whole capsule": the pickup's
+ * own slot is live, nothing outside the debris and pickup slots is live, a
+ * live slot 0 holds a debris (never a second pickup), and the capsule is one
+ * image drawn once - all sixteen rows above the HUD, its visible rows where
+ * it slides under it (VS65-213). Slot 0 is the debris slot; a debris admitted
  * beside an intact capsule is not a broken capsule. */
 export function pickupTraversalFrameIntact(row) {
   const mask = row.entity_active_mask;
   return (mask & PICKUP_SLOT_BIT) !== 0 &&
     (mask & ~(DEBRIS_SLOT_BIT | PICKUP_SLOT_BIT)) === 0 &&
     ((mask & DEBRIS_SLOT_BIT) === 0 || row.slot0_type === ENTITY_TYPE_DEBRIS) &&
-    row.pickup_plane_rows === 16 &&
-    row.pickup_plane_union === 255 &&
+    pickupCapsuleDrawn(row) &&
     row.pickup_draw_calls === 1;
 }
 

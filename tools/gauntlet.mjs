@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { bossCoverage, captureRoute, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
-import { aggressive, fixtures, gates, markdown, natural, readReplay, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
+import { aggressive, fixtures, gates, markdown, natural, readReplay, relaxedStepLevels, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
 import { fly, prepare, publishOutput, quickRoutes, readJson, regionTypeKeys, repo } from "./gauntlet/replay.mjs";
 
 const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=DIR --out=DIR [options]
@@ -14,6 +14,8 @@ const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=D
   --types=FILE       JSON map from Light look key to { name, reveal } (reveal optional)
   --previous=FILE    Previous metrics.json or play-review Round 3 route-results.json
   --step=SECONDS    Minimum progression step for P7 (default: 8)
+  --relaxed-levels=LIST  Levels P7 only requires longer than the level before
+                    (default: 6,9 - owner decision 2026-12-07; empty for none)
   --boss-changed    Record that the comparison changes a boss (P5 skipped)
   --critic=PASS|FAIL  Include the independent critic's verdict in the stop rule
   --verify-repeat   Replay each selected region raster twice and verify PNG identity
@@ -34,6 +36,7 @@ function options(args) {
       atr: { type: "string" }, round: { type: "string", default: "1" },
       jobs: { type: "string", default: "3" }, types: { type: "string" }, previous: { type: "string" },
       step: { type: "string", default: "8" }, "boss-changed": { type: "boolean" },
+      "relaxed-levels": { type: "string", default: relaxedStepLevels.join(",") },
       critic: { type: "string" }, "verify-repeat": { type: "boolean" }, help: { type: "boolean" },
     },
   });
@@ -47,7 +50,11 @@ function options(args) {
       (values.critic && !["PASS", "FAIL"].includes(values.critic))) {
     throw new Error("Use round 1–3, positive integer jobs, a nonnegative step, and critic PASS or FAIL");
   }
-  return { ...values, mode, round, jobs, step, source: path.resolve(values.source ?? repo),
+  const relaxed = values["relaxed-levels"].split(",").filter(Boolean).map(Number);
+  if (relaxed.some((level) => !Number.isInteger(level) || level < 2 || level > 12)) {
+    throw new Error("--relaxed-levels lists levels 2-12");
+  }
+  return { ...values, mode, round, jobs, step, relaxed, source: path.resolve(values.source ?? repo),
     out: path.resolve(values.out), emulator: path.resolve(values["atari800-source"]) };
 }
 
@@ -136,7 +143,8 @@ async function metrics(config, context, types, output) {
     totals: totals(naturalResults), region: typeTotals(naturalResults) };
   const previous = config.previous ? await readJson(config.previous) : null;
   const reveal = Object.fromEntries(Object.entries(types).filter(([, t]) => t.reveal).map(([k, t]) => [k, t.reveal]));
-  report.gates = gates(report, { previous, reveal, step: config.step, bossChanged: config["boss-changed"] });
+  report.gates = gates(report, { previous, reveal, step: config.step, bossChanged: config["boss-changed"],
+    relaxed: config.relaxed });
   report.next = nextStep(report, config.critic);
   await fs.writeFile(path.join(output, "metrics.json"), JSON.stringify(report, null, 2) + "\n");
   await fs.writeFile(path.join(output, "metrics.md"), markdown(report) + `\nGauntlet disposition \`${report.next}\`\n`);

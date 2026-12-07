@@ -264,6 +264,14 @@ test("the look: a tower at rest, a lens on a needle armed - a change of silhouet
   // into) in the armed and hit cells; the rest pose leaves the bottom row dark.
   const needle = (cell) => [5, 6, 7].every((row) => cell[row * 8 + 3] && cell[row * 8 + 4]);
   assert.ok(needle(cells.armed) && needle(cells.hit), "the needle reaches the bottom row");
+  // VS65-213 (critic VS65-210 G1): the warning keeps its tip in both blink
+  // frames - the pulse frame's needle and tip (rows 5-7) are the open lens's
+  // own pixels; the pulse is on the lens outline, inside the same diamond.
+  assert.ok(needle(cells.pulse), "the pulse frame keeps the needle down to the bottom row");
+  assert.deepEqual(cells.pulse.slice(48), cells.armed.slice(48), "the tip rows are the open lens's in both frames");
+  const outside = (cell) => cell.map((pixel, i) => pixel && !cells.armed[i]).some((extra, i) => extra &&
+    Math.abs((i % 8) - 3.5) + Math.abs(Math.floor(i / 8) - 3) > 4);
+  assert.ok(!outside(cells.pulse), "the pulse stays inside the open lens's diamond");
   assert.ok(rest.slice(56).every((pixel) => !pixel), "the rest pose's bottom row is dark");
   for (const frame of ["armed", "pulse", "hit"]) {
     assert.ok(diff(cells[frame], rest) >= 20, `${frame}: ${diff(cells[frame], rest)} pixels from the rest silhouette`);
@@ -479,10 +487,11 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
     frame(memory);
     assert.equal(slot(memory, "_light_archetype"), INTERCEPTOR_RECORD, "a stock Interceptor");
   }
-  // Level 6's run (the Scuttle's, binding wave 12) under level 4's bound wave
-  // 11: installed, it claims nothing.
-  const { memory } = machine({ id: 4, image: runImage(6) });
-  assert.equal(memory[L("region_hook_count")], 9);
+  // Another level's run under level 4's bound wave 11: installed, it claims
+  // nothing. VS65-213: L6's run now binds wave 11 too (the Shutter), so L9's
+  // (the Shutter's, binding wave 12; the hit site: eleven bytes) stands in.
+  const { memory } = machine({ id: 4, image: runImage(9) });
+  assert.equal(memory[L("region_hook_count")], 11);
   assert.equal(memory[L("_light_wave_archetype")], INTERCEPTOR_RECORD);
 });
 

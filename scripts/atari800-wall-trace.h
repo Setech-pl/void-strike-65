@@ -9441,8 +9441,18 @@ static void DFTrace_Observe(unsigned pc, unsigned a_register, unsigned x_registe
 					pickup_union |= value;
 				}
 			}
+			/* VS65-213 (critic VS65-210 G2): the renderer stops at the
+			 * HUD's first PMG line (GAMEPLAY_BOTTOM 240), so the capsule
+			 * slides under the HUD: complete means its visible rows, and
+			 * the $FF union only for a whole capsule
+			 * (scripts/trace-clause-observers.mjs pickupCapsuleDrawn). */
+			unsigned pickup_first =
+				MEMORY_mem[dftrace_entity_screen_lo + 1u];
+			unsigned pickup_visible = pickup_first >= 240u ? 0u :
+				240u - pickup_first > 16u ? 16u : 240u - pickup_first;
 			dftrace_pickup_plane_complete =
-				pickup_rows == 16u && pickup_union == 0xffu;
+				pickup_rows == pickup_visible &&
+				(pickup_visible < 16u || pickup_union == 0xffu);
 			if (dftrace_pickup_plane_complete)
 				++dftrace_pickup_visible_passes;
 			else

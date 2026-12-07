@@ -295,21 +295,21 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$0500-$0BFF` | 1,792 B | segment | `LEVEL_SUMMARY` — level-summary module (read at the first START GAME) | `session` | build/level-summary.map |
 | `$0500-$06FF` | 512 B | segment | `BOOT_SPLASH` — boot splash blob (ADR-003 hold, cassette sound, fade, loader_dli) | `splash` | build/void-strike-65.map |
 | `$0C00-$1FFF` | 5,120 B | slot | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation | `overlay` | manifest `boss.claim`, tests/boss-claim.test.mjs |
-| `$0C00-$117F` | 1,408 B | slot | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 60 B, 6: 258 B, 7: 136 B, 8: 1387 B, 9: 1387 B, 10: 1387 B, 11: 1387 B, 12: 1387 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
+| `$0C00-$117F` | 1,408 B | slot | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 60 B, 6: 75 B, 7: 136 B, 8: 1387 B, 9: 172 B, 10: 1387 B, 11: 1387 B, 12: 1387 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
 | `$0C00-$1140` | 1,345 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l5.map |
+| `$0C00-$1131` | 1,330 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l6.map |
 | `$0C00-$1117` | 1,304 B | segment | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry | `menu` | build/void-strike-65.map |
 | `$0C00-$10F4` | 1,269 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l7.map |
 | `$0C00-$10EA` | 1,259 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l4.map |
 | `$0C00-$10E5` | 1,254 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l3.map |
+| `$0C00-$10D0` | 1,233 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l9.map |
 | `$0C00-$1084` | 1,157 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l2.map |
-| `$0C00-$107A` | 1,147 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l6.map |
 | `$0C00-$0FFF` | 1,024 B | slot | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) | `overlay` | manifest `boss.charset` |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l1.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l10.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l11.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l12.map |
 | `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l8.map |
-| `$0C00-$0C11` | 18 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l9.map |
 | `$1000-$19FF` | 2,560 B | slot | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage | `boss` `death` | manifest `boss.death`, cfg/boss-death.cfg |
 | `$1000-$17FF` | 2,048 B | slot | boss slot C: the C controller, run `boss-slot-c` (15 sectors) | `overlay` | manifest `boss.slotC` |
 | `$1000-$1524` | 1,317 B | segment | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) | `overlay` | build/boss.map |
@@ -377,7 +377,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$441F-$450B` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
 | `$450C-$4E5A` | 2,383 B | transient | packed ENTITY_CODE source | `boot` | manifest `entityEffects` |
 | `$4800-$4BFF` | 1,024 B | state | frontend charset | `resident` | src/main.s `FRONTEND_CHARSET` |
-| `$4801-$4CBB` | 1,211 B | transient | packed pickup/collision + window streams held in the frontend charset | `boot` | src/main.s `WEAPON_PICKUP_COLD_STAGING`, manifest `residentCapacity.pickupRecordPackedBytes` |
+| `$4801-$4CC0` | 1,216 B | transient | packed pickup/collision + window streams held in the frontend charset | `boot` | src/main.s `WEAPON_PICKUP_COLD_STAGING`, manifest `residentCapacity.pickupRecordPackedBytes` |
 | `$4C00-$4E3F` | 576 B | slot | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved | `boss` `death` | src/hybrid/boss-death.s |
 | `$4C00-$4E3F` | 576 B | slot | boss slot E: read at the boss entry over the expanded hull maps (the capital's, rebuilt at every gameplay start), the boss sector only; run `boss-slot-e` (4 sectors) | `overlay` | manifest `boss.slotE`, cfg/boss.cfg |
 | `$4C00-$4DFF` | 512 B | segment | `BOSS_E_CODE` — boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only | `overlay` | build/boss.map |
@@ -496,7 +496,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$8C64-$8C74` | 17 B | segment | `REGION_VENEER` — the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1 | `resident` | build/encounter-director.map |
 | `$8C75-$8C7C` | 8 B | reserved | free tail of `DIRECTOR_C_LOW_RAM` | `resident` | cfg/encounter-director.cfg |
 | `$8C7D-$8CAC` | 48 B | segment | `ENEMY_ARCHETYPE_DATA` — C EnemyArchetype table | `resident` | build/encounter-director.map |
-| `$8C80-$913A` | 1,211 B | transient | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) | `boot` | manifest DFMC records |
+| `$8C80-$913F` | 1,216 B | transient | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) | `boot` | manifest DFMC records |
 | `$8CAD-$8F6A` | 702 B | segment | `HYBRID_C_EXT` — cc65 extension: sector, lifecycle, Light | `resident` | build/encounter-director.map |
 | `$8F6B-$8FAD` | 67 B | segment | `LIGHT_CODE` — Light late-publication kernel (tail of the C extension composite) | `resident` | build/void-strike-65.map |
 | `$8FAE-$8FED` | 64 B | segment | `HEAVY_CODE` — Heavy late-publication helper (tail of the C extension composite) | `resident` | build/void-strike-65.map |
@@ -655,16 +655,16 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | Range | Phases | Occupant |
 | --- | --- | --- |
 | `$0C00-$1FFF` | `overlay` | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation |
-| `$0C00-$117F` | `level` | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 60 B, 6: 258 B, 7: 136 B, 8: 1387 B, 9: 1387 B, 10: 1387 B, 11: 1387 B, 12: 1387 B |
+| `$0C00-$117F` | `level` | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 60 B, 6: 75 B, 7: 136 B, 8: 1387 B, 9: 172 B, 10: 1387 B, 11: 1387 B, 12: 1387 B |
 | `$0C00-$1140` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$1131` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$1117` | `menu` | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry |
 | `$0C00-$10F4` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$10EA` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$10E5` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
+| `$0C00-$10D0` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$1084` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
-| `$0C00-$107A` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$0FFF` | `overlay` | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) |
-| `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$0C11` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
@@ -758,7 +758,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$441F-$450B` | `boot` | A2 kernel image in the initial block |
 | `$450C-$4E5A` | `boot` | packed ENTITY_CODE source |
 | `$4800-$4BFF` | `resident` | frontend charset |
-| `$4801-$4CBB` | `boot` | packed pickup/collision + window streams held in the frontend charset |
+| `$4801-$4CC0` | `boot` | packed pickup/collision + window streams held in the frontend charset |
 | `$4C00-$4E3F` | `boss` `death` | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved |
 | `$4C00-$4E3F` | `overlay` | boss slot E: read at the boss entry over the expanded hull maps (the capital's, rebuilt at every gameplay start), the boss sector only; run `boss-slot-e` (4 sectors) |
 | `$4C00-$4DFF` | `overlay` | `BOSS_E_CODE` — boss slot E (M5b-S4b.5): the capsule from a destroyed module (none on the defeat), the laser warning's flicker colour, the module hit flash's frame step, guards and bit-7 toggle (fix/boss-polish), the lasers' admission and the twin cannons' index and gate (feat/boss-r1-twin-lasers, a build with twins), the gravity column's HPOSM0 publish and its position byte (S5-4, a build with the well); read at the boss entry over the expanded hull maps, the boss sector only |
@@ -881,7 +881,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$8C64-$8C74` | `resident` | `REGION_VENEER` — the one guarded entry into the per-region behaviour run at $0C00 (VS65-157): L2 valid and the run's arm byte, else C=1 |
 | `$8C75-$8C7C` | `resident` | free tail of `DIRECTOR_C_LOW_RAM` |
 | `$8C7D-$8CAC` | `resident` | `ENEMY_ARCHETYPE_DATA` — C EnemyArchetype table |
-| `$8C80-$913A` | `boot` | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) |
+| `$8C80-$913F` | `boot` | pickup/collision + window record landing (`WEAPON_PICKUP_PACKED_STAGING`) |
 | `$8CAD-$8F6A` | `resident` | `HYBRID_C_EXT` — cc65 extension: sector, lifecycle, Light |
 | `$8F6B-$8FAD` | `resident` | `LIGHT_CODE` — Light late-publication kernel (tail of the C extension composite) |
 | `$8FAE-$8FED` | `resident` | `HEAVY_CODE` — Heavy late-publication helper (tail of the C extension composite) |
@@ -1235,11 +1235,11 @@ By topic: unclassified 100%.
 
 By topic: unclassified 100%.
 
-#### `REGION_RUN` `$0C00-$107A`, 1,147 B (build/region-run-l6.map)
+#### `REGION_RUN` `$0C00-$1131`, 1,330 B (build/region-run-l6.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| (unlabelled head of region-run-l6.o) | `$0C00` | 1,147 B | 100.0% | unclassified |
+| (unlabelled head of region-run-l6.o) | `$0C00` | 1,330 B | 100.0% | unclassified |
 
 By topic: unclassified 100%.
 
@@ -1248,6 +1248,14 @@ By topic: unclassified 100%.
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
 | (unlabelled head of region-run-l7.o) | `$0C00` | 1,269 B | 100.0% | unclassified |
+
+By topic: unclassified 100%.
+
+#### `REGION_RUN` `$0C00-$10D0`, 1,233 B (build/region-run-l9.map)
+
+| Item | Address | Size | Share | Topic |
+| --- | --- | ---: | ---: | --- |
+| (unlabelled head of region-run-l9.o) | `$0C00` | 1,233 B | 100.0% | unclassified |
 
 By topic: unclassified 100%.
 
@@ -1543,10 +1551,10 @@ By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 
 | `update_enemy_weapon_runtime` / `update_enemy_weapon` | `$8776` | 124 B | 12.3% | Heavy, Raider and Interceptor |
 | `allocate_interceptor_projectile` | `$87F2` | 92 B | 9.1% | Heavy, Raider and Interceptor |
 | `heavy_spawn_breakup` | `$8A9B` | 87 B | 8.6% | Heavy, Raider and Interceptor |
-| `boss_enter_head` | `$8B2C` | 52 B | 5.2% | unclassified |
 | `resolve_effect_backing_below_transient_effect_regular` | `$8A22` | 51 B | 5.1% | debris and effects |
 | `select_enemy_weapon_member` | `$884E` | 50 B | 5.0% | Heavy, Raider and Interceptor |
 | `render_fighter_pickup_pmg` | `$8996` | 43 B | 4.3% | pickups and boosters |
+| `boss_enter_head` | `$8B2C` | 43 B | 4.3% | unclassified |
 | `resolve_effect_pairshot_candidate` | `$89E8` | 40 B | 4.0% | player, input and weapons |
 | `interceptor_admission_update` | `$8A5E` | 40 B | 4.0% | Heavy, Raider and Interceptor |
 | `resolve_effect_backing_below_player_pairshot` | `$89C1` | 31 B | 3.1% | player, input and weapons |
@@ -1559,9 +1567,9 @@ By topic: capital ship 52%, frontend and HUD 15%, Heavy, Raider and Interceptor 
 | `region_add_score` | `$88C0` | 15 B | 1.5% | frontend and HUD |
 | `set_broadside_slot_quad` | `$8957` | 13 B | 1.3% | capital ship |
 | `publish_fighter_pickup_pmg` | `$898B` | 11 B | 1.1% | pickups and boosters |
-| 19 smaller items | — | 95 B | 9.4% | — |
+| 20 smaller items | — | 104 B | 10.3% | — |
 
-By topic: Heavy, Raider and Interceptor 44%, padding and slack 13%, player, input and weapons 12%, unclassified 11%, pickups and boosters 8%, debris and effects 5%, capital ship 4%, frontend and HUD 1%, starfield 1%, Director, sectors and waves 1%.
+By topic: Heavy, Raider and Interceptor 44%, padding and slack 13%, player, input and weapons 12%, unclassified 10%, pickups and boosters 9%, debris and effects 5%, capital ship 4%, frontend and HUD 1%, starfield 1%, Director, sectors and waves 1%.
 
 #### `ENTITY_CODE` `$9100-$9D5B`, 3,164 B (build/void-strike-65.map)
 
@@ -1624,8 +1632,9 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `REGION_RUN` | 1,254 B | placement name | — | unclassified (100%) | not judged |
 | `REGION_RUN` | 1,259 B | placement name | — | unclassified (100%) | not judged |
 | `REGION_RUN` | 1,345 B | placement name | — | unclassified (100%) | not judged |
-| `REGION_RUN` | 1,147 B | placement name | — | unclassified (100%) | not judged |
+| `REGION_RUN` | 1,330 B | placement name | — | unclassified (100%) | not judged |
 | `REGION_RUN` | 1,269 B | placement name | — | unclassified (100%) | not judged |
+| `REGION_RUN` | 1,233 B | placement name | — | unclassified (100%) | not judged |
 | `SECTOR_READER` | 1,528 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `MENU_CODE` | 1,490 B | placement name | — | frontend and HUD (60%) | not judged |
@@ -1634,7 +1643,7 @@ By topic: player, input and weapons 24%, debris and effects 20%, frontend and HU
 | `RODATA` | 3,232 B | placement name | — | Light enemies (59%) | not judged |
 | `STARFIELD` | 1,418 B | starfield | 29% | starfield (29%) | **misleading name** |
 | `BROADSIDE` | 6,655 B | capital ship | 52% | capital ship (52%) | fits |
-| `PICKUP_CODE` | 1,008 B | pickups and boosters | 8% | Heavy, Raider and Interceptor (44%) | **misleading name** |
+| `PICKUP_CODE` | 1,008 B | pickups and boosters | 9% | Heavy, Raider and Interceptor (44%) | **misleading name** |
 | `ENTITY_CODE` | 3,164 B | debris and effects, pickups and boosters, player, input and weapons | 51% | player, input and weapons (24%) | fits |
 
 Nothing is renamed by this report; a rename is a source change with its own session.

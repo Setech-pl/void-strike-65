@@ -131,5 +131,9 @@ test("the native harness reads the capsule's whole silhouette on the player plan
   // Per-type silhouettes are not uniformly $FF, so the harness asserts the full
   // sixteen-row footprint and that the shape exercises all eight colour clocks.
   assert.match(window, /pickup_union \|= value/);
-  assert.match(window, /pickup_rows == 16u && pickup_union == 0xffu/);
+  // VS65-213 (critic VS65-210 G2): the capsule slides under the HUD, so the
+  // footprint is its visible rows (16 above the HUD) and the union is
+  // asserted for a whole capsule.
+  assert.match(window, /pickup_rows == pickup_visible &&\s+\(pickup_visible < 16u \|\| pickup_union == 0xffu\)/);
+  assert.match(window, /pickup_first >= 240u \? 0u :/);
 });

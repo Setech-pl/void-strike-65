@@ -263,7 +263,13 @@ export function typeTotals(routes) {
     [look, { ...stats, killShare: stats.kills / stats.encounters, medianKillFrames: median(stats.killFrames) }]));
 }
 
-export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false } = {}) {
+// VS65-213 (owner decision 2026-12-07 ~16:40, 3): with the Shutter's L6 and
+// L9 recurrences the +8 s rule is relaxed for L6 and L9 only - each must still
+// be longer than the level before it (strictly), by any margin. Every other
+// level keeps the full step.
+export const relaxedStepLevels = [6, 9];
+
+export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false, relaxed = relaxedStepLevels } = {}) {
   const current = report.natural;
   const complete = current.length === 36 && current.every((r) => r.complete);
   const compared = previous?.natural ?? [];
@@ -318,8 +324,10 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
       medianOf(current) >= medianOf(compared) - 1 : null),
     check("P7", "Level length progression", complete ? difficulties.every((_, d) => {
       const levels = current.filter((r) => r.difficulty === d).sort((a, b) => a.level - b.level);
-      return levels.slice(1).every((r, i) => r.seconds - levels[i].seconds + 1e-9 >= step);
-    }) : null, `At least ${step}s per level and difficulty`),
+      return levels.slice(1).every((r, i) => relaxed.includes(r.level)
+        ? r.seconds > levels[i].seconds : r.seconds - levels[i].seconds + 1e-9 >= step);
+    }) : null, `At least ${step}s per level and difficulty` +
+      (relaxed.length ? `; ${relaxed.map((l) => `L${l}`).join(", ")} only longer than the level before (owner 2026-12-07)` : "")),
     check("P8", "Whole-road weapon drought", comparable ? paired.every(([r, p]) =>
       Number.isFinite(r.wholeRoadDroughtFrames) && Number.isFinite(p.wholeRoadDroughtFrames) &&
       r.wholeRoadDroughtFrames <= p.wholeRoadDroughtFrames * 1.10) : null),

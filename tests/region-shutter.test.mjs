@@ -68,7 +68,7 @@ const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
 const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/shutter.json"), "utf8"));
 const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
 const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
-const SHUTTER_LEVELS = [5];
+const SHUTTER_LEVELS = [5, 6, 9]; // VS65-213: the L6 and L9 recurrences
 const typeOf = (level, name = "shutter") => runOf(level).content.types.find((type) => type.name === name);
 const shutterOf = (level) => typeOf(level);
 const bindingOf = (level, name = "shutter") => runOf(level).content.bindings.find((binding) => binding.type === name);
@@ -243,13 +243,18 @@ const pixels = (look) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((row) => [look[row], l
 const phaseOf = (type) => Object.fromEntries(Object.entries(type.phaseIndex).map(([name, index]) => [name, index + 1]));
 const shielded = (level, burstLeft) => (runOf(level).content.phases[burstLeft - 1].end & 0x80) !== 0;
 
-test("the Shutter's run: L5's reveal after the Spire; the binding resolved on the compiled level; no other level binds it", () => {
-  // [level, sector, wave, level-wide WaveDef index] as the build compiles the level.
-  const expected = { 5: [5, 1, 2, 1] };
-  const types = { 5: ["spire", "shutter"] };
+test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 alone; bindings resolved on the compiled levels", () => {
+  // [level, sector, wave, level-wide WaveDef index] as the build compiles the
+  // level. VS65-213 (owner decision 2026-12-07 ~16:40): the reveal moves to
+  // L5's post-capital swarm (was s1 w2, index 1) and the Shutter recurs in
+  // L6's and L9's post-capital swarms.
+  const expected = { 5: [5, 5, 2, 11], 6: [6, 5, 1, 11], 9: [9, 5, 1, 12] };
+  const types = { 5: ["spire", "shutter"], 6: ["scuttle", "shutter"], 9: ["shutter"] };
+  const archetypes = { 5: "interceptor", 6: "wingman", 9: "wingman" };
   // The right lane first: each member steps in across the centre (VS65-212
-  // gauntlet: lanes under the natural bot's two park columns).
-  const lanes = { 5: [148, 100] };
+  // gauntlet: lanes under the natural bot's two park columns; VS65-213: L9
+  // one cell inside them).
+  const lanes = { 5: [148, 100], 6: [148, 100], 9: [144, 104] };
   for (const id of SHUTTER_LEVELS) {
     const image = runImage(id);
     const run = runOf(id);
@@ -257,16 +262,21 @@ test("the Shutter's run: L5's reveal after the Spire; the binding resolved on th
     const looks = types[id].length;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, looks, 1, 0], `format 3, level ${id}, ${looks} look(s), hooks`);
     assert.deepEqual(run.content.types.map((t) => t.name), types[id]);
-    assert.equal(type.lookKey, 0xc1, `level ${id}: the look key`);
+    assert.equal(type.lookKey, id === 9 ? 0xc0 : 0xc1, `level ${id}: the look key`);
     const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
     assert.deepEqual([...image.subarray(at, at + 16)], type.look, `level ${id}: the run's look table holds the type's look`);
     const bound = bindingOf(id);
     assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], expected[id]);
-    assert.equal(bound.replaces.archetype, "interceptor", `level ${id}: an Interceptor wave`);
+    assert.equal(bound.replaces.archetype, archetypes[id], `level ${id}: the replaced wave`);
     assert.ok(bound.replaces.count >= type.count, `level ${id}: enough members`);
     assert.deepEqual(bound.lanes, lanes[id]);
+    // Two region waves of a run in different sectors, or (VS65-213, L6: the
+    // Shutter, then the Scuttle) consecutive waves of one swarm, which the
+    // Director arms one after the other - never two region Lights live at
+    // once (VS65-213 report: 0 shared frames on L6's six gauntlet routes).
     for (const other of run.content.bindings.filter((binding) => binding.type !== "shutter")) {
-      assert.notEqual(other.sector, bound.sector, `level ${id}: the two region waves in different sectors`);
+      assert.ok(other.sector !== bound.sector || Math.abs(other.index - bound.index) === 1,
+        `level ${id}: the two region waves in different sectors or consecutive`);
     }
     // The hit disposition (VS65-202): a shield phase, no Spread cap; the
     // run patches the hit site too.
@@ -278,7 +288,8 @@ test("the Shutter's run: L5's reveal after the Spire; the binding resolved on th
     assert.deepEqual(type.armed.base, type.look);
     // The friend/foe rule: never COLPF1 (S); L5's highlight is a tint
     // (scripts/friend-foe-colours.mjs), so the open lens keeps it.
-    const white = false;
+    // VS65-213: L9's highlight is white - the lens draws in the hostile hue.
+    const white = id === 9;
     assert.equal(type.highlightAsHostile, white, `level ${id}: highlight as hostile`);
     for (const frame of ["base", "armed", "pulse", "hit"]) {
       const lit = pixels(type.armed[frame]);

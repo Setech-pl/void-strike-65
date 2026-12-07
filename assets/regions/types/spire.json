@@ -31,14 +31,14 @@
       "pulse": {
         "fromRow": 0,
         "rows": [
-          "........",
           "...RR...",
-          "..RWWR..",
+          "..RRRR..",
+          ".RRWWRR.",
+          "RR.WW.RR",
           ".RRWWRR.",
           "..RWWR..",
           "...WW...",
-          "..W..W..",
-          ".W....W."
+          "...WW..."
         ]
       },
       "hit": {
@@ -55,7 +55,7 @@
         ]
       }
     },
-    "_armed": "The warning turns the tower into a lens on a needle: the tip and the base fold into an open diamond (the Citadel's gated lens) with a bright needle through it, down to the bottom row - the lane it is about to fire into. The blink alternates the open lens with its pulse frame (the lens closes into a solid core and the needle's tip flares), so the warning never shows the rest tower and still moves where it is one colour (L4, L7). A survived hit while armed shows the hit frame for one frame instead of the common streak: the lens shatters to four corner shards while the needle stays, so the threat stays readable. Steady (the open lens) for the last eight frames before each shot; the tower comes back for 4 frames after the first shot (the recoil) before the lens opens again for the second pulse (VS65-208: for the difficulty's warning again, 48 / 40 / 32 frames)."
+    "_armed": "The warning turns the tower into a lens on a needle: the tip and the base fold into an open diamond (the Citadel's gated lens) with a bright needle through it, down to the bottom row - the lane it is about to fire into. The blink alternates the open lens with its pulse frame, so the warning never shows the rest tower and still moves where it is one colour (L4, L7). VS65-213 (critic VS65-210 G1: the old pulse frame closed the lens into a solid core and flared the needle's tip into two feet, so every pulse lost the tip that names the lane): the pulse is on the lens outline only - its rim thickens inward (8 pixels) inside the same diamond - and the needle and its tip (rows 5-7) are the open lens's own pixels in both frames. A survived hit while armed shows the hit frame for one frame instead of the common streak: the lens shatters to four corner shards while the needle stays, so the threat stays readable. Steady (the open lens) for the last eight frames before each shot; the tower comes back for 4 frames after the first shot (the recoil) before the lens opens again for the second pulse (VS65-208: for the difficulty's warning again, 48 / 40 / 32 frames)."
   },
   "hp": 2,
   "_hp": "The Lockbolt's and the Scuttle's durability: two basic hits during the hold.",

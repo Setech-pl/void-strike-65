@@ -10,7 +10,9 @@ import {
   firstDliSelectsByteThree,
   heaviestDirectorFrame,
   pickupReleaseClearedOnce,
+  pickupCapsuleDrawn,
   pickupTraversalFrameIntact,
+  pickupVisibleRows,
   pickupTraversalReleased,
   pickupGrantRotation,
   raiderKillAccounting,
@@ -88,7 +90,7 @@ test("booster release counts the erase that clears the plane, not the empty re-e
 test("traversal frame reads the pickup's own slot, not the debris slot beside it", () => {
   const capsule = {
     pickup_plane_rows: 16, pickup_plane_union: 255, pickup_draw_calls: 1,
-    slot0_type: 0, slot0_state: 0,
+    pickup_screen_lo: 120, slot0_type: 0, slot0_state: 0,
   };
   assert.equal(pickupTraversalFrameIntact({ ...capsule, entity_active_mask: 2 }), true);
   // A debris admitted in slot 0 beside the intact capsule.
@@ -104,6 +106,25 @@ test("traversal frame reads the pickup's own slot, not the debris slot beside it
     slot0_type: 2, slot0_state: 2 }), false);
   assert.equal(pickupTraversalFrameIntact({ ...capsule, entity_active_mask: 2,
     pickup_plane_rows: 15 }), false);
+});
+
+test("VS65-213: the capsule slides under the HUD - its visible rows, none from line 240", () => {
+  const capsule = { entity_active_mask: 2, pickup_draw_calls: 1, slot0_type: 0, slot0_state: 0 };
+  assert.equal(pickupVisibleRows({ pickup_screen_lo: 224 }), 16);
+  assert.equal(pickupVisibleRows({ pickup_screen_lo: 232 }), 8);
+  assert.equal(pickupVisibleRows({ pickup_screen_lo: 240 }), 0);
+  assert.equal(pickupVisibleRows({ pickup_screen_lo: 247 }), 0);
+  // Clipped: the rows above the HUD, any union; nothing under it.
+  assert.equal(pickupTraversalFrameIntact({ ...capsule, pickup_screen_lo: 232,
+    pickup_plane_rows: 8, pickup_plane_union: 0x7e }), true);
+  assert.equal(pickupTraversalFrameIntact({ ...capsule, pickup_screen_lo: 244,
+    pickup_plane_rows: 0, pickup_plane_union: 0 }), true);
+  // Rows drawn on the HUD (the VS65-210 G2 overlap) fail.
+  assert.equal(pickupTraversalFrameIntact({ ...capsule, pickup_screen_lo: 232,
+    pickup_plane_rows: 16, pickup_plane_union: 255 }), false);
+  // A whole capsule still needs all eight colour clocks.
+  assert.equal(pickupCapsuleDrawn({ pickup_screen_lo: 100, pickup_plane_rows: 16,
+    pickup_plane_union: 0x7e }), false);
 });
 
 function killRow(frame, slot0, slot1, signature = true) {

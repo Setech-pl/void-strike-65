@@ -166,6 +166,29 @@ test("P1–P10 compare the registered cells and require direct bay repair", () =
   assert.equal(gates(report).find((r) => r.id === "P4").result, "SKIP");
 });
 
+// VS65-213 (owner decision 2026-12-07 ~16:40, 3): the +8 s step is relaxed
+// for L6 and L9 only - longer than the level before, by any margin.
+test("P7 relaxes the step into L6 and L9 to strictly longer; every other step keeps 8 s", () => {
+  const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0,
+    bossEntry: { hull: 4 }, seconds: 60 + r.level * 10, region: {} }));
+  const report = { natural: current, quick: [], alternate: [] };
+  const p7 = (options) => gates(report, options).find((r) => r.id === "P7").result;
+  const cell = (level, difficulty) => current.find((r) => r.level === level && r.difficulty === difficulty);
+  assert.equal(p7(), "PASS");
+  cell(6, 2).seconds = cell(5, 2).seconds + 0.5;
+  cell(9, 0).seconds = cell(8, 0).seconds + 1;
+  assert.equal(p7(), "PASS", "L6 and L9 only need to be longer");
+  assert.equal(p7({ relaxed: [] }), "FAIL", "the strict rule still fails them");
+  cell(6, 2).seconds = cell(5, 2).seconds;
+  assert.equal(p7(), "FAIL", "equal is not longer");
+  cell(6, 2).seconds = cell(5, 2).seconds + 3;
+  cell(7, 2).seconds = cell(6, 2).seconds + 7.9;
+  assert.equal(p7(), "FAIL", "the step into L7 keeps 8 s");
+  cell(7, 2).seconds = cell(6, 2).seconds + 8;
+  cell(10, 1).seconds = cell(9, 1).seconds + 7;
+  assert.equal(p7(), "FAIL", "the step into L10 keeps 8 s");
+});
+
 // VS65-181 (owner defaults 1 and 2 of 2026-12-04); VS65-185 (owner decision
 // 2026-12-04: the Lockbolt leaves L1, "P2 counts from L2").
 test("P2 counts the kill share from the reveal level on; P5 lets beam hits fall", () => {

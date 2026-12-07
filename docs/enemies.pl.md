@@ -33,6 +33,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3 i 7 |
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
+| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomie 5 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -288,6 +289,50 @@ Odbiera Ci tor na dwa strzały.
   ACE, jak każdy lekki myśliwiec.
 - **Gdzie:** raz na poziom, w roju, zamiast fali Wingmanów: na poziomie 4 po
   przelocie korytarzem, tuż przed bossem; na poziomach 5 i 7 w drugim roju.
+- **Co daje:** nic.
+
+### Shutter <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Wartownik Pustej Cytadeli (Void Citadel) za pancerną przesłoną, drugi
+przeciwnik własnego regionu Cytadeli i pierwszy z tarczą. Pojawia się na
+poziomie 5. Zamknięty to trzy poziome listwy między czterema narożnymi
+klamrami - jedyny lekki myśliwiec narysowany jako osobne belki - tylko w
+kolorze regionu; otwarta soczewka ma kolor wyróżnienia poziomu. Póki jest
+zamknięty, Twoje strzały nie mogą go zranić; otwiera się tylko po to, by
+strzelić.
+
+- **Trafień do zniszczenia:** 2, i tylko gdy jest otwarty. Strzał w zamknięte
+  listwy zostaje zablokowany: znika, a Shutter błyska, ale nie traci
+  wytrzymałości, a strzał liczy się jako pudło w Twojej celności. Gdy przeżyje
+  trafienie, będąc otwarty, jego soczewka pęka na jedną klatkę na odłamki, a
+  obudowa zostaje otwarta, więc widać, że trafienie weszło.
+- **Punkty:** 25.
+- **Broń:** jeden impuls, ten sam strzał co u Wingmana, prosto wzdłuż jego
+  toru - zabiera jedną dziesiątą kadłuba.
+- **Ruch:**
+  - Wlatuje zamknięty z góry, dwie linie na klatkę, co czwartą klatkę robiąc
+    krok o jedną komórkę w stronę toru - przez środek, na tor po drugiej
+    stronie - a gdy dojdzie do swojego rzędu, kroczy dalej bokiem wzdłuż
+    niego, aż stanie na torze: około sekundy zamkniętych, rozważnych kroków.
+  - Na torze hamuje i się otwiera: listwy składają się w kwadratową obudowę,
+    którą wypełnia jasna soczewka. To jest ostrzeżenie. Przez 48 / 40 / 32
+    klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE soczewka zwęża się
+    do jasnej szczeliny i znów otwiera; przez ostatnie 8 klatek trzyma ją
+    otwartą.
+  - Strzela jednym impulsem wzdłuż toru i zostaje otwarty jeszcze przez 48
+    klatek (ok. 1 s).
+  - Potem się zamyka i wylatuje górą, dryfując z powrotem w stronę, z której
+    przyleciał.
+  - Przylatują parami, najpierw po prawej, potem po lewej, nigdy dwa naraz.
+- **Jak go pokonać:** nie marnuj strzałów na zamknięte listwy. Poczekaj, aż
+  stanie, wsuń się pod niego, gdy się otwiera, i strzelaj - otwarte okno
+  (ostrzeżenie, strzał i chwila po nim, ok. 1,6-2 s) wystarcza na dwa
+  trafienia zwykłego działka, a jedno trafienie Spread wystarczy. Zejdź z jego
+  toru przed impulsem albo go przyjmij.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec. Tarcza nie chroni przed taranowaniem.
+- **Gdzie:** poziom 5, w pierwszym roju, zamiast Interceptorów breach-recoil -
+  przed drugim rojem ze Spire'em.
 - **Co daje:** nic.
 
 ---

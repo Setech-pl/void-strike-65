@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-07 (VS65-208 on VS65-204 + VS65-203: Spire follow-up, the broadside row-28 fix merged)
+Last update: 2026-12-07 (VS65-212 on VS65-208: kit trim and the Shutter, the L5 reveal)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,34 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Kit trim and the Shutter (VS65-212, T7) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-212-shutter` on VS65-208 (`1477fa1`). Owner decisions of
+2026-12-07 ~13:00 ([decisions](decisions/2026-12-07-shutter-kit-trim.md)).
+[As built](plans/overlays-v2.md#21-t7-as-built-vs65-212--kit-trim-and-the-shutter).
+- **Kit trim** (no resident byte): telegraph cells indexed from the look
+  table (state 0 is the look), per-binding admission columns, smaller tick C:
+  -94 B a one-type run, -113 B a two-type run. Lockbolt / Scuttle / Spire
+  waves RAM-identical to VS65-208 (81/81 harness lockstep cases); every kit
+  tick cheaper (worst 844 -> 796 cycles).
+- **Shutter** (`assets/regions/types/shutter.json`, the hit hook's first
+  user): shut louvres that step in across the centre and block every shot
+  (a miss for accuracy), open lens for the 48 / 40 / 32-frame warning, one
+  PULSE and a 48-frame open recoil, then shut and out. HP 2, 25 points.
+  L5 s1 w2 (breach-recoil Interceptors), lanes 148 / 100, look $C1 after the
+  Spire. Runs: L2 1,157, L3 1,254, L4 1,259, **L5 1,345**, L6 1,147, L7
+  1,269 of 1,405 B; boot 97 + 111 = 208 sectors unchanged.
+- **Gauntlet** (round 3 vs play-review round 3): 0 misses, worst 32,162 /
+  32,061, quick 31,539 / 31,876; Shutter 3 of 6 killed (P2 PASS), smallest
+  P7 step 9.06 s; P5 / P8 fail only on accepted cells; **P6 L5 PILOT** is
+  new (boss-entry hull 9 -> 1). The metrics count blocked shots per type.
+  Boss curve figures unchanged (stamp re-measured), `boss-order-scale` 8/8.
+- **L6 / L9 recurrences** fit the bytes but broke P7 in every placement
+  flown: not bound.
+**NEXT TASK:** owner smoke (plain and god ATRs); owner decisions on P6 L5
+PILOT and on the Shutter's L6 / L9 recurrences (level-length budget); then
+merge.
 
 ### Spire follow-up and the broadside fix (VS65-208) — OWNER-SMOKE CANDIDATE
 
@@ -41,8 +69,8 @@ VS65-207 G1. [As built](plans/overlays-v2.md#20-spire-follow-up-vs65-208).
   all other gates pass. Boss curve re-measured, `boss-order-scale` 8/8.
 - **Shutter on L5** (T7): a measured sketch beside the Spire is 55 B over the
   run (needs a trim, a smaller Shutter or the Spire's L5 recurrence).
-**NEXT TASK:** owner smoke (plain and god ATRs) and merge; then T7 (Shutter)
-with a decision on the 55 B.
+**NEXT TASK:** superseded by VS65-212 (the owner chose a kit trim; T7 built
+on top); the owner smoke still stands.
 
 ### The Spire, the L4 reveal (VS65-204, T6) — OWNER-SMOKE CANDIDATE
 

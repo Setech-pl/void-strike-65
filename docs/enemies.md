@@ -33,6 +33,7 @@ The bosses have [a page of their own](bosses.md).
 | [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3 and 7 |
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
+| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on level 5 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -283,6 +284,49 @@ shots.
 - **Where:** once a level, in a swarm, instead of a Wingman wave: level 4
   after the capital run, just before the boss; levels 5 and 7 in the second
   swarm.
+- **Drops:** nothing.
+
+### Shutter <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A Void Citadel sentry behind an armoured shutter, the Citadel's second enemy
+of its own and the first with a shield. It appears on level 5. Shut, it is
+three horizontal slats between four corner brackets - the only light fighter
+drawn as separate bars - in the region's colour alone; the open lens is the
+level's highlight. While it is shut, your shots cannot hurt it; it opens only
+to fire.
+
+- **Hits to kill:** 2, and only while it is open. A shot that hits the shut
+  slats is blocked: it vanishes and the Shutter flashes, but it takes no
+  damage, and the shot counts as a miss in your accuracy. When it survives a
+  hit while open, its lens cracks into shards for one frame while the casing
+  stays open, so you can see the hit landed.
+- **Points:** 25.
+- **Weapon:** one pulse, the Wingman's shot, straight down its lane - one
+  tenth of your hull.
+- **Movement:**
+  - It drops in shut from above, two lines a frame, stepping one cell toward
+    its lane every fourth frame - across the middle, to a lane on the other
+    side - and once it reaches its row it keeps stepping sideways along it
+    until it stands on its lane: about a second of shut, deliberate steps.
+  - On the lane it brakes and opens: the slats fold back into a square casing
+    and a bright lens fills it. That is the warning. For 48 / 40 / 32 frames
+    (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the lens narrows to a
+    bright slit and opens again; it holds the open lens for the last 8 frames.
+  - It fires one pulse down its lane and stays open for 48 more frames
+    (about 1 s).
+  - Then it shuts and climbs out of the top, drifting back toward the side it
+    came from.
+  - They come in twos, first on the right and then on the left, and never two
+    at once.
+- **How to beat it:** don't waste shots on the shut slats. Wait for it to
+  stop, slide under it while it opens and shoot - the open window (the
+  warning, the shot and the pause after it, about 1.6 to 2 seconds) is long
+  enough for the standard gun's two hits, and one Spread hit is enough. Step
+  out of its lane before the pulse, or take it.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter. The shield does not stop a ram.
+- **Where:** level 5, in the opening swarm, instead of the breach-recoil
+  Interceptors - before the Spire's second swarm.
 - **Drops:** nothing.
 
 ---

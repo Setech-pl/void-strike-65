@@ -1493,3 +1493,102 @@ the normal build unless marked.
 - **Boss curve** re-measured (216 replays): against VS65-204, L4 E/H and
   L5 E/H move (this task), L7 M, L9 M, L10 M/H and L12 H (the broadside fix,
   as VS65-203 measured); `boss-order-scale` 8/8.
+
+## 21. T7 as built (VS65-212) — kit trim and the Shutter
+
+Owner decisions of 2026-12-07 ~13:00
+([decisions](../decisions/2026-12-07-shutter-kit-trim.md)): trim the shared
+kit to make room, keep the Spire on L5, and keep the Lockbolt's, the Scuttle's
+and the Spire's gameplay identical. Built on `feat/vs65-208-spire-followup`
+(`1477fa1`). An **OWNER-SMOKE CANDIDATE**. MEASURED on the normal build
+unless marked.
+
+### 21.1 The kit trim (no resident byte, no behaviour change)
+
+| Change | Bytes |
+| --- | ---: |
+| The telegraph cells follow the run's look table and are indexed from it (`region_run_tips`; state *s* of type *t* at 16 x (types x *s* + *t*)): state 0 is the look itself - no plain copy - and a cell has no row byte (every telegraph writes the whole cell from row 0) | -20 a type |
+| `_region_kit_tip`: one index register, no `kit_tip_at` scratch, no per-group row add | -8 |
+| Per-binding admission columns (`KIT_BIND_START`, the lane less / plus the entry offset) replace the type's `type_entry` and the C that applied it; the first phase stored + 1 (`KIT_TYPE_START`) | -19 (+2 a binding, -1 a type) |
+| The tick's hit-frame branch under `KIT_ALL_FRAMES` (the streak byte is always cleared), the admission's plain cell straight through `region_kit_tip` | -19 |
+| The cadence test in one expression; no `goto` label word for the retire | -10 |
+| **Total** | **-94 a one-type run, -113 a two-type run** |
+
+- **Identical gameplay**: the Lockbolt's, the Scuttle's and the Spire's waves
+  are RAM-identical to VS65-208's after every frame on the 6502 harness - 81
+  of 81 cases (every binding x 3 difficulties x the token free / starved /
+  late, a PairShot into the live member every 23rd frame; 34,551 frames, 144
+  hits). Outside the run window only 4 B of the disk guard's sum table differ
+  (the summary art run's and the identity sector's sums follow the new runs).
+- **Cheaper ticks** (harness, worst per phase, bound 860): Lockbolt warn
+  766 -> 743, fire 797 -> 784; Scuttle warn 844 -> **796**, fire 814 -> 783;
+  Spire warn / rearm 783 -> 743, fire / fire2 813 -> 783.
+
+### 21.2 The Shutter (`assets/regions/types/shutter.json`)
+
+Kit data only, no new verb; the first shipped user of the hit hook (§18).
+
+- **Look**: shut, three horizontal louvre slats between corner brackets, all
+  hostile hue (at least 56 % of its silhouette differs from every Light of
+  L5, L6 and L9; the solid guard and sentry blocks were 31 % / 48 % from a
+  first slatted-box draft). Open (the armed cell): the slats fold into a
+  square casing around a bright lens (the level highlight); pulse frame: the
+  lens narrows to one slit; hit frame: the lens cracks, the casing stays
+  open. On a white-highlight level the lens would draw in the hostile hue
+  (`onWhiteHighlight`).
+- **Phases**: `enter` - shut and **shielded**, 2 lines a frame down and one
+  cell toward its lane every fourth frame, then along hold row 48 until on
+  the lane; `warn` - open, blink with the pulse frame for 48 / 40 / 32
+  frames; `fire` - one PULSE (stock); `recoil` - open, steady, 48 frames;
+  `exit` - shut and shielded, climbs out drifting toward its flank. HP 2,
+  25 points, two a wave, spacing 180 (longest life 174), one live.
+- **Shield**: a shot on a shut phase is absorbed - spent, no damage, no hit
+  stat (a miss for accuracy), the stock survived-hit streak on the shut box;
+  open, the stock hit with the hit frame for one frame. Body contact keeps
+  the stock rule.
+- **Where**: L5's opening swarm, s1 w2 (the breach-recoil Interceptors),
+  lanes 148 / 100 (the right lane first: each member steps in across the
+  centre); listed after the Spire's L5 binding, so the Spire keeps look $C0
+  and its phase numbers. L5's run: **1,345 of 1,405 B** (60 free).
+- **Cost** (harness): tick worst enter 723, warn 742, fire 619, recoil 692,
+  exit 473; `light_shot` with the hook on a Shutter: absorbed 319, damaging
+  394 cycles (the stock basic hit 241). Natively the worst frame with a
+  Shutter live is 29,511 (worst Shutter scene; 3,000 cycles under the
+  32,568 gate even with a Spread volley of three damaging hits, +3 x 153,
+  ESTIMATE).
+
+### 21.3 Gauntlet tuning (round 3, MEASURED)
+
+| Variant | Shutter kills (natural) | Result |
+| --- | ---: | --- |
+| HP 3, recoil 20, hold 40, lanes 112/136; L5 + L6 s2 w1 + L9 s1 w2 | 0 / 18 | P2 FAIL; P7 FAIL |
+| HP 2, recoil 40, hold 48, same lanes | 0 / 18 | P2 FAIL |
+| HP 2, recoil 32, lanes 100/148 | 5 / 18 (L5 0) | P7 FAIL; P5 / P8 L6 |
+| L6 s1 w3, L9 s5 w2 | 5 / 18 (L5 0) | P7 ACE L6 -> L7 1.48 s; P6 L9 ACE |
+| recoil 48; L6 s2 w1, L9 s1 w2 | 7 / 18 (L5 0) | P7 FAIL; P5 L6 ROOKIE |
+| L5 lanes 148/100; L9 s5 w2 | 6 / 12 | P7 ACE L9 -> L10 6.52 s; P6 L5 PILOT |
+| **L5 only** (final) | **3 / 6** | P2 / P7 PASS; P6 L5 PILOT new |
+| L5 lanes 152/96 | 6 / 6 | P2 FAIL (no escape); P6 L5 ROOKIE / PILOT |
+
+The natural road bot parks at HPOS 94 and 154 and switches every 72 frames;
+its shot climbs ~30 frames to row 48. Lanes between the parks (112 / 136)
+met it only in transit, so the window and the lanes, not the HP, set the
+kill share.
+
+### 21.4 Gates (final, against play-review round 3)
+
+- **P1**: 36 natural + 36 aggressive + 2 quick routes, 0 misses, 0 frames
+  over 32,568; worst natural 32,162, aggressive 32,061, quick 31,539 /
+  31,876 (all as VS65-208).
+- **P2**: Shutter 3 of 6 killed on L5 (50 %), 3 escapes; 9 player hits,
+  3 blocked shots. Lockbolt 11/18, Scuttle 7/18, Spire 9/18 (as VS65-208).
+- **P7**: smallest step PILOT L7 -> L8 9.06 s (L5 grows 3.6-10.8 s with the
+  Shutter wave; L5 -> L6 9.78 s on PILOT).
+- **P5, P8**: fail only on accepted cells (P5 L3 ACE, L5 PILOT, L9 PILOT;
+  P8 L3 PILOT, L4 ACE, L7 ROOKIE, L7 ACE). P8 L5 PILOT passes now.
+- **P6**: one new cell, **L5 PILOT** (boss-entry hull 9 -> 1 against round
+  3; 5 in VS65-208) - route divergence from the reveal, for the owner.
+- **Recurrences**: L6 and L9 fit the bytes (L6 1,330, L9 1,233 MEASURED) but
+  broke P7 in all four placements flown; not bound.
+- **Boss curve**: re-measured (L5, L6, L9 sessions); every cell's figures
+  unchanged, the evidence stamp moves; `boss-order-scale` 8/8.

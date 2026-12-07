@@ -513,3 +513,17 @@ meet boss-order-scale.
 - **Shutter room**: L5's run has 149 B; a measured Shutter sketch beside the
   Spire is 55 B over ([overlays v2 §20.2](plans/overlays-v2.md#202-run-bytes-measured-of-1405)).
 
+## Shutter (VS65-212, 2026-12-07) - for M8 hardware tuning
+
+- The Shutter (L5 reveal) is tuned against the natural road bot: HP 2, an
+  open window of 97 / 89 / 81 frames (warning + shot + 48-frame recoil),
+  lanes 148 / 100 under the bot's park columns. With HP 3 and a 53-69-frame
+  window the bot never killed one (0 / 18). Judge on hardware whether a real
+  player wants HP 3 or a shorter recoil once the shield is understood.
+- L6 / L9 recurrences (plan v2 §3.4) fit the run bytes but lengthen L6 / L9
+  past the +8 s step against L7 / L10 (ACE L6 -> L7 1.5-7.3 s, ROOKIE / ACE
+  L9 -> L10 -0.4 / 6.5 s): they need either a shorter Shutter wave or a
+  level-length budget decision.
+- P6 L5 PILOT: boss-entry hull 9 (round 3) -> 1 with the Shutter wave in the
+  opening swarm (route divergence; owner decision pending).
+

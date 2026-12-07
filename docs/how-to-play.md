@@ -121,7 +121,8 @@ The level summary shows the points credited on that level, up to the
 campaign limit. Your best credited score for each level is saved to disk.
 
 The summary grades each level S, A, B or C. Accuracy of at least 25% or 50%
-earns one or two points, respectively. Losing at most one life earns one
+earns one or two points, respectively (a shot an enemy's shield blocks is a
+miss). Losing at most one life earns one
 point, and losing none earns two. The timer runs from the start of the boss
 fight until the last required module is destroyed. The table gives the time limits in seconds.
 
@@ -155,6 +156,7 @@ Each point adds 99 to the bonus.
 | Lockbolt | Light | Levels 2, 3 and 7: brakes onto a lane, opens into a fork with two prongs down the lane and beats its wings, fires one laser bolt there and climbs away; two per wave, one at a time. Leave its column while it warns, or shoot first. Dies to two hits | 20 |
 | Scuttle | Light | Levels 3, 4 and 6: a small twin-hulled ship that dips in from a flank, hovers while its body flips into three long prongs (two claws and a bright lance), fires one pulse straight down and backs away steeply toward the same edge; two per wave, one at a time. Step out of its column, or shoot it during the hover or the withdrawal. Dies to two hits | 20 |
 | Spire | Light | Levels 4, 5 and 7: a small tower that slides diagonally across the middle to a lane off the centre, opens a lens with a bright needle pointing down the lane, fires a pulse, opens it again for as long as the first warning and fires a second pulse down the same lane, then climbs straight away; two per wave, one at a time. Keep out of its lane until the second pulse, or shoot it while it stands. Dies to two hits | 20 |
+| Shutter | Light | Level 5: three shut slats that step in sideways across the middle to a lane, then open into a square casing with a bright lens (the warning), fire one pulse down the lane, stay open a moment and shut again as they climb away; two per wave, one at a time. Shut, it blocks every shot (a blocked shot is a miss for accuracy); hit the open lens. Dies to two hits | 25 |
 | Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
@@ -353,6 +355,7 @@ Remember which side you are on. And remember that the shell does not care.
 | Lockbolt | 20 |
 | Scuttle | 20 |
 | Spire | 20 |
+| Shutter | 25 |
 | Debris | 25 |
 | Bomber | 50 |
 | Boss module | 20-99 |

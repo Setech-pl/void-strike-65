@@ -30,8 +30,9 @@ The bosses have [a page of their own](bosses.md).
 | [Bomber](#bomber) | Heavy | 4 | 50 | shells | the first sector, after the capital run |
 | [Wingman](#wingman) | Light | 1 | 5 | single pulse | escorting Raiders, in the swarm |
 | [Interceptor](#interceptor) | Light | 3 | 15 | laser bolt | the swarm, with Raiders, the boss escort |
-| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2–3 |
+| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3, 5 and 7 |
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
+| [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -195,9 +196,10 @@ it once.
   lands its hits during the warning, or while it holds after the shot.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
-- **Where:** once a level on levels 2–3, in a swarm: level 2 in the opening
-  swarm (instead of the hunter Interceptors), level 3 after the capital run
-  (instead of the needle Interceptors).
+- **Where:** once a level on levels 2, 3, 5 and 7, in a swarm, instead of an
+  Interceptor wave: levels 2 and 7 in the opening swarm, levels 3 and 5 after
+  the capital run. On level 7, whose highlight is white, it is drawn in the
+  region's colour alone.
 - **Drops:** nothing.
 
 ### Scuttle <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
@@ -239,6 +241,47 @@ backs away.
   the loop-back Interceptors), level 4 in the second swarm (instead of the
   hook-climb Interceptors), level 6 after the capital run (instead of the
   breach-recoil Interceptors).
+- **Drops:** nothing.
+
+### Spire <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A Void Citadel lane turret, the first enemy of the Citadel's own. It first
+appears on level 4 and comes back on levels 5 and 7, where the Lockbolt
+returns too. At rest it is a small tower: a narrow mast with a bright tip on
+a wide, split base - the only light fighter taller than it is wide, with its
+weight at the bottom. (On levels 4 and 7, whose highlight is white, it is
+drawn in the region's colour alone.) It takes a lane away from you for two
+shots.
+
+- **Hits to kill:** 2. When it survives a hit while armed, its lens flies
+  apart into four shards for one frame while the needle stays, so its warning
+  never drops out; otherwise it flashes like every light fighter.
+- **Points:** 20.
+- **Weapon:** two pulses, the Wingman's shot, down the same lane - one tenth
+  of your hull each.
+- **Movement:**
+  - It comes in from above on the far side of the middle and slides
+    diagonally across the centre, two lines a frame, to its lane a few cells
+    off the centre - the only region enemy that crosses the middle on its
+    way in.
+  - On the lane it plants and arms: the tower folds into an open lens with a
+    bright needle through it, reaching down to its lowest line - the column
+    it is about to fire into. For 48 / 40 / 32 frames (about 1.0 / 0.8 /
+    0.6 s) on ROOKIE / PILOT / ACE the lens snaps shut and open while the
+    needle's tip flares; it holds the open lens for the last 8 frames.
+  - It fires one pulse, shows the tower for a moment, opens the lens again
+    for half a second and fires a second pulse down the same lane.
+  - Then it climbs straight up out of its lane.
+  - They come in twos, first on the right and then on the left, and never two
+    at once.
+- **How to beat it:** keep out of its lane until the second pulse has gone -
+  or line up under it from the side and shoot: it stands still
+  for over a second, long enough for the standard gun's two hits.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter.
+- **Where:** once a level, in a swarm, instead of a Wingman wave: level 4
+  after the capital run, just before the boss; levels 5 and 7 in the second
+  swarm.
 - **Drops:** nothing.
 
 ---

@@ -465,3 +465,26 @@ the VS65-181 report.
   sector leaves one cell (L3 ACE drought 53.9 s) instead of the two L3 cells.
 - Judge on hardware: the armed pose's readability at speed, the pulse rate
   (4 / 4 frames), the steeper withdrawal as a kill window.
+
+## The Spire, T6 (VS65-204, 2026-12-07) - for M8
+
+- **Kill share**: lanes 84/164 (the VS65-165 outer lane) gave the natural
+  bot no Spire kill in 18; 152/96 gives 9 of 18 (50 %). The two pulses push
+  the bot out of the lane, so most kills land during the slide across the
+  centre or from the side. Judge on hardware whether 152/96 still reads as
+  "lane denial".
+- **Placements, 78 variants flown** (VS65-204 report): every Spire binding
+  replaces a Wingman wave; the Interceptor waves of L4's opening swarm
+  shortened L4 by 4 s (the +8 s step L3 -> L4 ROOKIE at 5.3 s). L7's Lockbolt
+  is before the capital: after it the L7 tier-2 boss curve moved with the
+  arrival state (PILOT over L8's or L11's, or HARD over its band) and one lane
+  pair broke the +8 s step.
+- **Open cells, route divergence** (VS65-202 reference; no region damage on
+  L7 ROOKIE/ACE, 1 Spire tenth on L5 PILOT, 1 + 1 on L7 PILOT): P5 L5 PILOT
+  and L7 PILOT (boss beams 0 -> 1), P6 L7 ROOKIE (boss-entry hull 10 -> 2),
+  P8 L7 ROOKIE (69.3 -> 82.4 s) and L7 ACE (51.7 -> 73.0 s). Region Lights
+  give no capsule credit: two Wingman waves fewer on L5 and L7.
+- **Room**: L4's run has 9 B left, L5's and L7's 33 B - the plan's Shutter
+  (L5) and Barb Mine (L7) reveals need kit trims or fewer recurrences.
+- Judge on hardware: the lens at speed (41 % from L4's warden eye), the
+  4-frame recoil between the pulses, the crossing slide.

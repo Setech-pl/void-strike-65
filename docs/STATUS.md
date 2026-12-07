@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-07 (VS65-202 on VS65-198: the hit-disposition hook, campaign enemies v2 T4)
+Last update: 2026-12-07 (VS65-204 on VS65-202: the Spire, campaign enemies v2 T6)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### The Spire, the L4 reveal (VS65-204, T6) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-204-spire` on VS65-202 (`9ccced3`). Plan: campaign enemies
+v2 §3.4 / §5 T6; design: region enemies v1 "Spire".
+[As built](plans/overlays-v2.md#19-t6-as-built-vs65-204--the-spire-the-third-region-type).
+- **Type** (`assets/regions/types/spire.json`, kit data only, no hit hook): a
+  tower that slides diagonally across the centre to its lane, folds into a
+  lens with a needle down the lane (blink with a pulse frame; a survived hit
+  while armed shows corner shards, the needle stays), fires a PULSE, recoils
+  4 frames, re-arms 24 and fires a second PULSE down the same lane, then
+  climbs straight out. HP 2, 20 points, two a wave, one live.
+- **Where**: L4 after the capital (s5 w3), L5 second swarm (s2 w1), L7
+  second swarm (s2 w2), each in place of a Wingman wave, lanes 152/96. The
+  Lockbolt recurs beside it: L5 s5 w2, L7 s1 w4 (lanes 100/148; on L7 drawn
+  in the hostile hue only). Runs L4 1,396, L5 and L7 1,372 of 1,405 B.
+- **Cycles**: tick worst 813 (harness); gauntlet 0 misses, worst 32,162 /
+  32,061, quick 31,539 / 31,876; worst with a Spire live 29,882.
+- **Gauntlet** (round 3 vs VS65-202): Spire 9 of 18 killed (50 %), 4 hull
+  tenths, no death; P1-P4, P7, P9, P10 pass; P5 L5/L7 PILOT, P6 L7 ROOKIE,
+  P8 L7 ROOKIE/ACE fail on route divergence ([balance notes](balance-backlog.md)).
+  Boss curve re-measured (L4, L5 moved); `boss-order-scale` 8/8.
+**NEXT TASK:** owner smoke (plain and god ATRs), an independent critic and
+play tester; then T7 (Shutter) - L5's run has 33 B left, so T7 needs kit room.
 
 ### Hit-disposition hook (VS65-202, T4) — OWNER-SMOKE CANDIDATE
 
@@ -42,8 +66,8 @@ Sever, Gatekeeper get the hook; a blocked shot is a miss for accuracy:
 - **Cycles** (harness, light_shot entry to RTS): a region hit +110 absorbed,
   +185 normal, +163 capped Spread over the stock hit; a stock Light's hit
   +16 while installed (0 on every shipped level).
-**NEXT TASK:** owner smoke (no visible change expected); then T6 (Spire) or
-T7 (Shutter, the hook's first user).
+**NEXT TASK:** superseded by VS65-204 (the Spire on top); the owner smoke
+(no visible change expected) still stands.
 
 ### Scuttle gauntlet round 1 (VS65-198) — OWNER-SMOKE CANDIDATE
 

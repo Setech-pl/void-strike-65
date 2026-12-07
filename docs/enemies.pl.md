@@ -30,8 +30,9 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Bomber](#bomber) | Ciężki | 4 | 50 | pociski | pierwszy sektor, po przelocie korytarzem |
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
-| [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2–3 |
+| [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3, 5 i 7 |
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
+| [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -199,9 +200,10 @@ ostrzega i strzela wzdłuż niego raz.
   po strzale.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.
-- **Gdzie:** raz na poziom na poziomach 2–3, w roju: na poziomie 2 w
-  pierwszym roju (zamiast Interceptorów-łowców), na poziomie 3 po przelocie
-  korytarzem (zamiast Interceptorów-igieł).
+- **Gdzie:** raz na poziom na poziomach 2, 3, 5 i 7, w roju, zamiast fali
+  Interceptorów: na poziomach 2 i 7 w pierwszym roju, na poziomach 3 i 5 po
+  przelocie korytarzem. Na poziomie 7, którego wyróżnienie jest białe,
+  rysowany jest tylko kolorem regionu.
 - **Co daje:** nic.
 
 ### Scuttle <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
@@ -244,6 +246,46 @@ Zanurkuje, strzeli raz i się wycofa.
   Interceptorów z pętlą), na poziomie 4 w drugim roju (zamiast Interceptorów z
   hakiem), na poziomie 6 po przelocie korytarzem (zamiast Interceptorów
   wyłamujących się).
+- **Co daje:** nic.
+
+### Spire <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Wieżyczka torów Pustej Cytadeli (Void Citadel), pierwszy przeciwnik
+własnego regionu Cytadeli. Pojawia się po raz pierwszy na poziomie 4 i wraca
+na poziomach 5 i 7, gdzie wraca też Lockbolt. W spoczynku to mała wieża:
+wąski maszt z jasnym szczytem na szerokiej, rozdzielonej podstawie - jedyny
+lekki myśliwiec wyższy niż szerszy, z ciężarem na dole. (Na poziomach 4 i 7,
+których wyróżnienie jest białe, rysowany jest tylko kolorem regionu.)
+Odbiera Ci tor na dwa strzały.
+
+- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, będąc uzbrojony,
+  jego soczewka rozpada się na jedną klatkę na cztery odłamki, a igła zostaje,
+  więc jego ostrzeżenie nigdy nie znika; w innych chwilach błyska jak każdy
+  lekki myśliwiec.
+- **Punkty:** 20.
+- **Broń:** dwa impulsy, ten sam strzał co u Wingmana, wzdłuż tego samego
+  toru - każdy zabiera jedną dziesiątą kadłuba.
+- **Ruch:**
+  - Wlatuje z góry po drugiej stronie środka i zsuwa się ukośnie przez
+    środek ekranu, dwie linie na klatkę, na swój tor kilka komórek od
+    środka - jedyny przeciwnik regionu, który w drodze na tor przecina
+    środek.
+  - Na torze osiada i się uzbraja: wieża składa się w otwartą soczewkę z
+    jasną igłą przez środek, sięgającą jego najniższej linii - to kolumna, w
+    którą zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na
+    ROOKIE / PILOT / ACE soczewka zamyka się i otwiera, a czubek igły
+    rozbłyskuje; przez ostatnie 8 klatek trzyma soczewkę otwartą.
+  - Strzela jednym impulsem, na chwilę pokazuje wieżę, przez pół sekundy
+    znów otwiera soczewkę i strzela drugim impulsem wzdłuż tego samego toru.
+  - Potem wznosi się prosto w górę ze swojego toru.
+  - Przylatują parami, najpierw po prawej, potem po lewej, nigdy dwa naraz.
+- **Jak go pokonać:** trzymaj się z dala od jego toru, aż przeleci drugi
+  impuls - albo podejdź z boku, ustaw się pod nim i strzelaj: stoi w
+  miejscu ponad sekundę, dość, by zwykłe działko trafiło dwa razy.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** raz na poziom, w roju, zamiast fali Wingmanów: na poziomie 4 po
+  przelocie korytarzem, tuż przed bossem; na poziomach 5 i 7 w drugim roju.
 - **Co daje:** nic.
 
 ---

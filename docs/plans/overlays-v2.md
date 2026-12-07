@@ -1336,3 +1336,79 @@ The plan's estimates were 20-30 B resident (27 + 6 for the undo list) and
   metrics **identical** to VS65-198's (72/72); 0 misses, worst 32,169 /
   32,061, quick 31,539 / 31,876; P1-P9 pass against VS65-198 (P10 is a round-2
   fixture).
+
+## 19. T6 as built (VS65-204) — the Spire, the third region type
+
+Owner brief of 2026-12-07 ([campaign enemies v2](campaign-enemies-v2.md) §3.4
+reveal table, §5 T6): the Spire ([region enemies v1](region-enemies-v1.md),
+"Spire") is **L4's reveal** and recurs on **L5 and L7**, where the table also
+brings the Lockbolt back. Pure kit data (`assets/regions/types/spire.json`):
+no kit verb, no resident byte, no loader or disk change; it does not install
+the hit hook (no shield). An **OWNER-SMOKE CANDIDATE**. MEASURED on the
+normal build unless marked.
+
+### 19.1 The type
+
+- **Look**: a tower - a two-pixel mast with a bright tip on a wide split
+  base (22 R / 4 W, 85 % hostile; no COLPF1 pixel), the VS65-165 mockup in
+  the friend/foe colours. `look.onWhiteHighlight: "R"`: one hostile colour on
+  L4 and L7 (highlight `$0E`), the bright tint `$5E` on L5.
+- **Warning** (kit armed frames, VS65-198): the tower folds into an open
+  lens (a hollow diamond) with a bright needle to row 7 - the lane it fires
+  into; the blink alternates it with a pulse frame (the lens closes, the
+  needle's tip flares) 4 / 4, steady for the last 8; a survived hit while
+  armed shows the hit frame (four corner shards, the needle stays) for one
+  frame instead of the streak. Armed cells differ from the rest pose in
+  >= 20 of 64 pixels; the rest pose differs from every same-level Light's by
+  >= 53 % (friend/foe model: 84 % to the Scuttle, 63 % to the Lockbolt); the
+  armed lens is 41 % from L4's stock warden eye.
+- **Script** (seven phases): `enter` dy +2, one cell toward the lane every
+  other frame, `hold` row 56 - the member starts 12 cells across the centre
+  (the bindings list the right lane first), so the diagonal crosses the
+  middle; `warn` blink 48 / 40 / 32 (the Lockbolt's triple, shared in the
+  run); `fire` PULSE (stock, token, 16-frame wait); `settle` 4 frames, no
+  telegraph (the tower; see 19.3); `rearm` blink 24; `fire2` PULSE; `exit`
+  dy -2 straight up. HP 2, 20 points, two members 160 frames apart (longest
+  life 154: one live).
+
+### 19.2 Bindings and bytes (MEASURED)
+
+| Level | Type | Wave (compiled) | Replaces | Lanes | Run B of 1,405 | Free |
+| ---: | --- | --- | --- | --- | ---: | ---: |
+| 4 | Spire (`$C1`, after the Scuttle) | s5 w3 (index 11), after the capital, before the boss | Wingman `peel` ×3 | 152 / 96 | 1,396 (was 1,263) | 9 |
+| 5 | Spire (`$C0`) | s2 w1 (index 2), the second swarm | Wingman `switchback` ×5 | 152 / 96 | 1,372 (was 18) | 33 |
+| 5 | Lockbolt (`$C1`) | s5 w2 (index 11), after the capital | Interceptor `breach-recoil` ×4 | 100 / 148 | | |
+| 7 | Spire (`$C0`) | s2 w2 (index 5), the second swarm | Wingman `pincer` ×6 | 152 / 96 | 1,372 (was 18) | 33 |
+| 7 | Lockbolt (`$C1`) | s1 w4 (index 3), the opening swarm | Interceptor `coil` ×4 | 100 / 148 | | |
+
+- The Spire costs a run 133 B (L4: record 7, phases 7 × 5, binding 4, look
+  16, telegraph 4 × 17 + 1, C tables). The Lockbolt gained
+  `look.onWhiteHighlight` for L7; L2/L3/L5 bytes are unchanged.
+- Placements from 78 flown placement variants plus 11 L7 boss-curve probes (VS65-204 report): lanes 84/164 (the
+  VS65-165 outer lane) gave the natural bot no kill in 18; L4's opening swarm
+  shortened L4 (+8 s step L3 -> L4 ROOKIE 5.3 s). L7's Lockbolt sits before
+  the capital: after it the tier-2 boss curve's L7 cells moved with the
+  arrival state and no lane pair kept `boss-order-scale` and the +8 s step.
+- Boot 97 + 111 sectors, cold boot, loader and resident code unchanged.
+
+### 19.3 Cycles and gates (MEASURED)
+
+- **Tick** (`_asm_m3_tick` to RTS, harness, worst over L4/L5/L7 ROOKIE and
+  ACE): enter 729, warn 784, fire 813, settle 608, rearm 759, fire2 813, exit
+  409 (bound 860). Without `settle` the first shot's tick entered the
+  blinking `rearm` on the shot's frame: 915.
+- **Gauntlet** (round 3 against VS65-202): 0 misses, worst natural 32,162,
+  aggressive 32,061, quick 31,539 / 31,876; worst frame with a Spire live
+  29,882. Spire 9 kills of 18 (50 %), 9 escapes, 20 pulses, 4 hull tenths
+  in all, no death. Lockbolt 14 of 24 (58 %). P1-P4, P7 (smallest step 9.94
+  s), P9, P10 pass; P5 (L5 PILOT, L7 PILOT: a beam 0 -> 1), P6 (L7 ROOKIE
+  hull 10 -> 2) and P8 (L7 ROOKIE, L7 ACE) fail on route divergence
+  ([balance notes](../balance-backlog.md)).
+- Boss curve re-measured: L4 and L5 cells moved (L4's binding is on a flown
+  sector, L5's Lockbolt too); `boss-order-scale` 8/8.
+
+### 19.4 What the next type tasks inherit
+
+- L4's run has 9 B left: Shutter does not recur there. L5's and L7's 33 B
+  will not hold Shutter (L5's reveal, +107 B hit extension) or Barb Mine
+  (L7's): T7 and T9 need room - trims in the kit or fewer recurrences.

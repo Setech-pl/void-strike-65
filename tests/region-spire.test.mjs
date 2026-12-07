@@ -293,8 +293,9 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
   for (const id of SPIRE_LEVELS) {
     const type = spireOf(id);
     const { memory } = machine({ id });
-    // VS65-212: L5's run (the Shutter's too) patches the hit site as well.
-    assert.equal(memory[L("region_hook_count")], id === 5 ? 11 : 9, "INSTALL patched the site bytes");
+    // VS65-212: L5's run (the Shutter's too) patches the hit site as well;
+    // VS65-216: and the shot site.
+    assert.equal(memory[L("region_hook_count")], id === 5 ? 13 : 9, "INSTALL patched the site bytes");
     assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
     assert.equal(memory[L("_light_wave_look")], type.lookKey);
     assert.equal(memory[L("_light_wave_spacing_frames")], type.spacing);
@@ -489,9 +490,10 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
   }
   // Another level's run under level 4's bound wave 11: installed, it claims
   // nothing. VS65-213: L6's run now binds wave 11 too (the Shutter), so L9's
-  // (the Shutter's, binding wave 12; the hit site: eleven bytes) stands in.
+  // (the Shutter's, binding wave 12; the hit site: eleven bytes; VS65-216:
+  // the shot site too, thirteen) stands in.
   const { memory } = machine({ id: 4, image: runImage(9) });
-  assert.equal(memory[L("region_hook_count")], 11);
+  assert.equal(memory[L("region_hook_count")], 13);
   assert.equal(memory[L("_light_wave_archetype")], INTERCEPTOR_RECORD);
 });
 

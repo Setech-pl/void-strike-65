@@ -3118,6 +3118,8 @@ async function build() {
       ["LIGHT_BURST_LEFT", "_light_burst_left", directorLabels],
       ["LIGHT_LOOPS", "_light_loops", directorLabels],
       ["LIGHT_FLASH", "_light_flash", directorLabels],
+      // VS65-216: a block frame's column mark (render only).
+      ["LIGHT_COLUMN", "light_column", directorLabels],
       ["LIGHT_TARGET_X", "_light_target_x", directorLabels],
       ["LIGHT_WAVE_ARCHETYPE", "_light_wave_archetype", directorLabels],
       ["LIGHT_WAVE_LOOK", "_light_wave_look", directorLabels],
@@ -3139,6 +3141,11 @@ async function build() {
       ["LIGHT_SLOT_SAVE", "light_slot_save", directorLabels],
       ["FIGHTER_PROJECTILE_ACTIVE", "FIGHTER_PROJECTILE_ACTIVE", labels],
       ["WEAPON_ROLES_LIGHT_HIT", "WEAPON_ROLES_LIGHT_HIT", weaponRolesAbi],
+      // VS65-216 (critic VS65-214 G3): a blocking run's shot-render site,
+      // its hook and the hook's guarded look.
+      ["REGION_SITE_SHOT", "region_site_shot", labels],
+      ["REGION_SHOT_HOOK", "region_shot_hook", labels],
+      ["REGION_SHOT_GUARD", "region_shot_guard", labels],
     ].map(([constant, name, link]) => {
       const address = link.get(name);
       if (!Number.isInteger(address)) throw new Error(`VS65-166: the region runs' ${name} is not linked`);
@@ -3226,7 +3233,8 @@ async function build() {
       configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
       stem: `region-run-l${level}`,
       defines: [`REGION_RUN_LEVEL=${level}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"]),
-        ...(content?.summary.kit.verbs.hit ? ["REGION_RUN_HIT=1"] : [])],
+        ...(content?.summary.kit.verbs.hit ? ["REGION_RUN_HIT=1"] : []),
+        ...(content?.summary.kit.verbs.block ? ["REGION_RUN_BLOCK=1"] : [])],
       includeDirectories: content === null ? [] : ["/cc65/asminc"],
       extraInputs: content === null ? regionRunInputs : kitRunInputs(content),
     });

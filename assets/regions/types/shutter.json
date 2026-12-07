@@ -33,9 +33,9 @@
         "rows": [
           "RRRRRRRR",
           "R......R",
-          "........",
           "WWWWWWWW",
-          "........",
+          "WWWWWWWW",
+          "WWWWWWWW",
           "R......R",
           "RRRRRRRR",
           "........"
@@ -55,7 +55,21 @@
         ]
       }
     },
-    "_armed": "Open: the slats fold back into a square casing (top and bottom edges, the sides) and a bright horizontal lens fills it - the only pose in which it takes damage. The blink alternates the open lens with its pulse frame (the lens narrows to one bright slit across the whole box, charging), so the warning never shows the shut box and still moves where it is one colour. A survived hit while open shows the hit frame for one frame instead of the common streak: the lens cracks into shards and the casing's corners break, the box stays open. Steady (the open lens) for the last eight frames before the shot, through the fire wait and the recoil; it shuts as it leaves."
+    "block": {
+      "fromRow": 0,
+      "rows": [
+        "RR....RR",
+        ".RRRRRR.",
+        "........",
+        ".RRRRRR.",
+        "..R..R..",
+        ".RR..RR.",
+        "RR....RR",
+        "..R..R.."
+      ]
+    },
+    "_block": "VS65-216 (critic VS65-214 G1): a blocked shot's own reaction - the shut louvres stay, the struck bottom slat splits at the centre and sparks fly off it above and below, hostile hue only (R). It replaces the kernel's common hit streak for an absorbed shot for three frames, on the shut box only: the frame the lens opens it ends (the open lens shows clean), so a block can never read as the open lens being hit or opening to attack. Drawn over the look (fromRow 0, eight rows); no W pixel, so it is the same on every level.",
+    "_armed": "Open: the slats fold back into a square casing (top and bottom edges, the sides) and a bright horizontal lens fills it - the only pose in which it takes damage. The blink alternates the open lens with its pulse frame (VS65-216, critic VS65-214 G2: the lens swells to a solid band across the whole casing, charging - its centre stays lit in every open frame, so on one-colour L9 the pulse never reads as thin bars like the shut louvres), so the warning never shows the shut box and still moves where it is one colour. A survived hit while open shows the hit frame for one frame instead of the common streak: the lens cracks into shards and the casing's corners break, the box stays open. Steady (the open lens) for the last eight frames before the shot, through the fire wait and the recoil; it shuts as it leaves."
   },
   "hp": 2,
   "_hp": "The Lockbolt's, the Scuttle's and the Spire's durability: two basic hits, but only in the open window (ROOKIE 48 + 1 + 32 frames, ACE 32 + 1 + 32). VS65-212 gauntlet: HP 3 with a 20-frame recoil on lanes 112/136 (between the natural bot's two park columns) let the bot kill 0 of 18. Spread is not capped (the Sever's verb): an open-lens Spread hit deals its normal damage.",

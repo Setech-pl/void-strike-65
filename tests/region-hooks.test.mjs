@@ -205,7 +205,8 @@ test("every shipped run is format 3; levels without a binding have no looks and 
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, looks, 1, 0], `level ${level}: ${looks} look(s), hooks`);
     const { memory, installed } = machine({ run: level });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);
-    assert.equal(memory[L("region_hook_count")], shutter ? 11 : 9);
+    // VS65-216: the Shutter's runs patch the shot site as well (13).
+    assert.equal(memory[L("region_hook_count")], shutter ? 13 : 9);
     assert.deepEqual(siteBytes(memory), hookBytes());
     assert.deepEqual([memory[hit], memory[hit + 1]], shutter
       ? [L("region_hit_hook") & 0xff, L("region_hit_hook") >> 8]

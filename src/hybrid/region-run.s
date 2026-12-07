@@ -184,6 +184,10 @@ region_install:
         cpx #(region_site_hi - region_site_lo)
         bne @site
         stx REGION_HOOK_COUNT
+.ifdef REGION_RUN_BLOCK
+        lda #KIT_BLOCK_LOOK             ; VS65-216: the shot hook's guarded look
+        sta REGION_SHOT_GUARD
+.endif
         clc
         rts
 
@@ -198,6 +202,9 @@ region_site_lo:
 .ifdef REGION_RUN_HIT
         .byte <REGION_SITE_HIT, <(REGION_SITE_HIT+1)
 .endif
+.ifdef REGION_RUN_BLOCK
+        .byte <REGION_SITE_SHOT, <(REGION_SITE_SHOT+1)
+.endif
 region_site_hi:
         .byte >REGION_SITE_WAVE_ARM, >(REGION_SITE_WAVE_ARM+1)
         .byte >REGION_SITE_TICK, >(REGION_SITE_TICK+1)
@@ -205,6 +212,9 @@ region_site_hi:
         .byte >REGION_SITE_SCORE, >(REGION_SITE_SCORE+1)
 .ifdef REGION_RUN_HIT
         .byte >REGION_SITE_HIT, >(REGION_SITE_HIT+1)
+.endif
+.ifdef REGION_RUN_BLOCK
+        .byte >REGION_SITE_SHOT, >(REGION_SITE_SHOT+1)
 .endif
 region_site_new:
         .byte <REGION_WAVE_ARM_HOOK, >REGION_WAVE_ARM_HOOK
@@ -214,9 +224,14 @@ region_site_new:
 .ifdef REGION_RUN_HIT
         .byte <REGION_HIT_HOOK, >REGION_HIT_HOOK
 .endif
+.ifdef REGION_RUN_BLOCK
+        .byte <REGION_SHOT_HOOK, >REGION_SHOT_HOOK
+.endif
 region_site_end:
-.ifdef REGION_RUN_HIT
+.if .defined(REGION_RUN_BLOCK)
 REGION_RUN_SITE_BYTES = REGION_HOOK_SITE_BYTES
+.elseif .defined(REGION_RUN_HIT)
+REGION_RUN_SITE_BYTES = REGION_HOOK_BASE_SITE_BYTES + REGION_HOOK_HIT_SITE_BYTES
 .else
 REGION_RUN_SITE_BYTES = REGION_HOOK_BASE_SITE_BYTES
 .endif
@@ -226,6 +241,9 @@ REGION_RUN_SITE_BYTES = REGION_HOOK_BASE_SITE_BYTES
 .endif
 .if .defined(REGION_RUN_HIT) && !.defined(REGION_RUN_KIT)
         .error "REGION_RUN_HIT is the kit's (region-kit.s region_hit)"
+.endif
+.if .defined(REGION_RUN_BLOCK) && !.defined(REGION_RUN_HIT)
+        .error "REGION_RUN_BLOCK is a shield run's (it blocks shots: REGION_RUN_HIT)"
 .endif
 
 .ifdef REGION_RUN_PROBE

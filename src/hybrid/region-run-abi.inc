@@ -77,10 +77,16 @@ REGION_RUN_FN_INSTALL   = 1             ; C=0 installed; C=1 nothing to install
 ; VS65-202 (campaign enemies v2 T4): a run whose types block or cap shots
 ; (REGION_RUN_FN_HIT) patches two more - light_shot's JSR WEAPON_ROLES_LIGHT_HIT
 ; operand. The resident undo list holds REGION_HOOK_SITE_BYTES; a run records
-; REGION_HOOK_BASE_SITE_BYTES, or all of them with the hit site.
+; REGION_HOOK_BASE_SITE_BYTES, or those and the hit site's.
+; VS65-216 (critic VS65-214 G3): a run whose type blocks shots with a block
+; frame (REGION_RUN_BLOCK, the Shutter's) patches two more - the PairShot
+; render's JSR player_projectile_solid_backing operand (region_site_shot, to
+; region_shot_hook) - and writes its type's look key to region_shot_guard (no
+; undo: the hook is unreachable once the site is restored).
 REGION_HOOK_BASE_SITE_BYTES = 9
 REGION_HOOK_HIT_SITE_BYTES  = 2
-REGION_HOOK_SITE_BYTES  = REGION_HOOK_BASE_SITE_BYTES + REGION_HOOK_HIT_SITE_BYTES
+REGION_HOOK_SHOT_SITE_BYTES = 2
+REGION_HOOK_SITE_BYTES  = REGION_HOOK_BASE_SITE_BYTES + REGION_HOOK_HIT_SITE_BYTES + REGION_HOOK_SHOT_SITE_BYTES
 REGION_KERNEL_LOOK_SKIP = 13
 ; From the wave-arm hook, after the stock M3 arm, for every LIGHT wave the
 ; Director arms while installed: the wave's index is REGION_WAVE_INDEX (the

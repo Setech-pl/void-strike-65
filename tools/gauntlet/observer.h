@@ -87,7 +87,8 @@ static void gauntlet_observe(unsigned pc, unsigned a, unsigned x, unsigned s)
     if (pc == gauntlet.hit || pc == gauntlet.breakup || pc == gauntlet.tip) {
         look = gauntlet_look(slot);
         if (look != 0u) {
-            if (pc == gauntlet.tip) gauntlet.armed = a != 0u;
+            /* VS65-216: tip state 4, a blocked shot's frame, is the shut box. */
+            if (pc == gauntlet.tip) gauntlet.armed = a != 0u && a != 4u;
             else if (pc == gauntlet.hit) {
                 /* VS65-212: light_hit_landed after an absorbed shot (A = 0,
                  * the survived-hit flash) is a blocked shot, not a hit. */

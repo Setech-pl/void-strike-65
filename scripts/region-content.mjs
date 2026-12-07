@@ -16,6 +16,8 @@
 //     VS65-202 (T4): `"shield": true` - the phase absorbs player shots;
 //   * VS65-202 (T4): a type's `"spreadCap": true` - a Spread hit on a member
 //     at full HP deals one point (the first-Spread-hit resistance);
+//   * VS65-216: a shielding type's `look.block` - the frame a blocked shot
+//     shows on the shut box (tip state 4) instead of the common hit streak;
 //   * bindings: which compiled wave of which level a type claims, and its
 //     two lanes (left member, right member); optionally a tune of the type's
 //     HP and phase arguments for that level's copy (VS65-181, tuneType).
@@ -230,7 +232,33 @@ function compileLook(name, where, lookSource, needsTelegraph, highlight = null) 
   if (pulse !== null && hit !== null && pulse.every((byte, i) => byte === hit[i])) {
     fail(name, `${where}.look.armed.hit must differ from the pulse frame`);
   }
-  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base, pulse, hit }, noWhite };
+  // VS65-216 (critic VS65-214 G1): `look.block`, a span of rows over the
+  // look (not the armed cell): what a blocked shot shows on the shut box -
+  // hostile hue only, and unlike the look and every open frame.
+  let block = null;
+  if (lookSource.block !== undefined) {
+    const rowsOf = lookSource.block.rows;
+    if (!Array.isArray(rowsOf) || rowsOf.length < 1 || rowsOf.length > TIP_ROWS) {
+      fail(name, `${where}.look.block.rows must be 1-${TIP_ROWS} rows`);
+    }
+    const from = integer(name, `${where}.look.block.fromRow`, lookSource.block.fromRow, 0, TIP_ROWS - rowsOf.length);
+    const cell = Buffer.from(look);
+    rowsOf.forEach((text, i) => {
+      if (typeof text !== "string" || !/^[.R]{8}$/.test(text)) {
+        fail(name, `${where}.look.block.rows[${i}] is ${JSON.stringify(text)}; a blocked shot draws . and R only (the hostile hue)`);
+      }
+      const [left, right] = lookRow(name, `${where}.look.block.rows[${i}]`, text);
+      cell[from + i] = left;
+      cell[8 + from + i] = right;
+    });
+    block = [...cell.subarray(0, TIP_ROWS), ...cell.subarray(8, 8 + TIP_ROWS)];
+    for (const [key, other] of Object.entries({ look: base, armed, pulse, hit })) {
+      if (other !== null && block.every((byte, i) => byte === other[i])) {
+        fail(name, `${where}.look.block must differ from the ${key} cell`);
+      }
+    }
+  }
+  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base, pulse, hit, block }, noWhite };
 }
 
 // One type's phase script -> encoded phases (indices relative to the type).
@@ -423,6 +451,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     const needsTelegraph = encoded.some((phase) => (phase.lat & (LAT.blink | LAT.steady)) !== 0);
     const { look, armed, noWhite } = compileLook(name, where, typeSource.look, needsTelegraph,
       levelHighlight(compiledLevels.get(level)));
+    if (armed.block && !encoded.some((phase) => (phase.end & END.shield) !== 0)) {
+      fail(name, `${where}.look.block needs a shield phase: only a blocked shot shows it`);
+    }
     const first = phases.length;
     phases.push(...encoded.map((phase) => ({ ...phase, next: phase.next + first })));
     const score = integer(name, `${where}.score`, typeSource.score, 1, 99);
@@ -547,8 +578,20 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   // fills its pulse and hit with its armed cell (never asked for: type_off and
   // type_hit hold 0 for it).
   const tipTables = hasFrames ? 3 : 1;
-  const tipBytes = tipTables * types.length * TIP_GROUP;
-  if ((1 + tipTables) * types.length * TIP_GROUP > 256) {
+  // VS65-216 (critic VS65-214 G1): the block frame, tip state 4 - only in a
+  // run whose shield type has one (the region kit's KIT_HAS_BLOCK). Its table
+  // holds the cells of the block types' span only (a type between two block
+  // types without one gets its look, never asked for): state 4's offset is
+  // the table's start less the first block type's group, so state + group
+  // still lands on the type's cell (one-byte arithmetic, as for the others).
+  const blockTypes = types.filter((t) => t.armed.block);
+  const hasBlock = blockTypes.length > 0;
+  if (hasBlock && !hasFrames) fail(name, "a block frame needs the armed pulse and hit frames in its run");
+  if (blockTypes.length > 1) fail(name, "one block type a run: the shot hook guards one look");
+  const blockSpan = hasBlock ? types.slice(blockTypes[0].index, blockTypes.at(-1).index + 1) : [];
+  const blockStart = (1 + tipTables) * types.length * TIP_GROUP;
+  const tipBytes = tipTables * types.length * TIP_GROUP + blockSpan.length * TIP_GROUP;
+  if (blockStart + blockSpan.length * TIP_GROUP > 256) {
     fail(name, `${types.length} types' looks and telegraph groups exceed the one-byte index of the look table`);
   }
   const header = [
@@ -565,6 +608,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_HAS_HIT ${hasHit ? 1 : 0}`,
     `#define KIT_HAS_SHIELD ${hasShield ? 1 : 0}`,
     `#define KIT_HAS_CAP ${hasCap ? 1 : 0}`,
+    // VS65-216: a shield type's blocked-shot frame (tip state 4).
+    `#define KIT_HAS_BLOCK ${hasBlock ? 1 : 0}`,
     `#define KIT_TYPES ${types.length}u`,
     `#define KIT_TYPE_HP ${list(types.map((t) => t.hp))}`,
     `#define KIT_TYPE_SCORE ${types.map((t) => hexByte(t.scoreBcd)).join(",")}`,
@@ -615,18 +660,22 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     "",
   ].join("\n");
   const tipStates = Array.from({ length: 1 + tipTables }, (_, state) => state * types.length * TIP_GROUP);
+  if (hasBlock) tipStates.push((blockStart - blockTypes[0].index * TIP_GROUP) & 0xff);
   const tipTable = (key, label) => types.map((type) =>
     `        .byte ${hex(type.armed[key] ?? type.armed.armed)} ; ${type.name} ${label}`);
   const tips = [
     `; Generated by scripts/region-content.mjs from ${from} - do not edit.`,
     `KIT_TIP_ROWS = ${TIP_ROWS}`,
     `KIT_TIP_GROUP = ${TIP_GROUP}`,
-    "; Per tip state (plain, armed, pulse, hit): its table's offset from the look table.",
+    "; Per tip state (plain, armed, pulse, hit; VS65-216: block): its table's offset from the look table.",
     "kit_tip_state:",
     `        .byte ${tipStates.map(String).join(", ")}`,
     "; Per type: its group's offset in each table.",
     "kit_tip_group:",
     `        .byte ${types.map((_, i) => String(i * TIP_GROUP)).join(", ")}`,
+    // VS65-216: the block type's look key - the shot-render hook's guard
+    // (region-run.s region_install, src/main.s region_shot_hook).
+    ...(hasBlock ? [`KIT_BLOCK_LOOK = $${blockTypes[0].lookKey.toString(16).toUpperCase()}`] : []),
     "",
   ].join("\n");
   // The tables that follow the look table (state 0, plain, is the look).
@@ -636,17 +685,21 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     "; each the left glyph's rows, then the right glyph's.",
     ...tipTable("armed", "armed"),
     ...(hasFrames ? [...tipTable("pulse", "pulse"), ...tipTable("hit", "hit")] : []),
+    // VS65-216: the block frames of the block types' span (tip state 4).
+    ...blockSpan.map((type) => `        .byte ${hex(type.armed.block ?? type.armed.base)} ; ${type.name} block`),
     "",
   ].join("\n");
   const dataBytes = types.length * 6 + (emptyBindings ? 6 : bindings.length * 6) + Math.max(1, diffArgs.length) +
-    phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes;
+    phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes +
+    (hasBlock ? 1 : 0);
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips),
     tipTables: Buffer.from(tipTablesSource), kit,
     summary: {
       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
         dataBytes, lookBytes: types.length * 16,
-        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap },
+        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap,
+          block: hasBlock },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
         look, armed, longestLifeFrames, highlightAsHostile, spreadCap }) => ({ name: typeName, lookKey, hp, score, count,

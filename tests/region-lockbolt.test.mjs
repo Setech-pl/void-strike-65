@@ -361,9 +361,9 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
   // level 3's now binds wave 1 too, the Scuttle's reveal; VS65-204: and
   // level 4's, the Spire's reveal): installed, it claims nothing.
   // VS65-213: L6's run carries the Shutter too, so it patches the hit site
-  // as well - eleven bytes.
+  // as well - eleven bytes; VS65-216: and the shot site - thirteen.
   const { memory } = machine({ image: runImage(6), id: 6 });
-  assert.equal(memory[L("region_hook_count")], 11);
+  assert.equal(memory[L("region_hook_count")], 13);
   assert.equal(memory[L("_light_wave_archetype")], 24);
   assert.equal(memory[L("_light_wave_remaining")], 4);
 });

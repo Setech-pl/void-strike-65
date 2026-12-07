@@ -352,7 +352,8 @@ test("levels 1-3's runs: a starved token delays the bolt, a whole wait without o
 });
 
 test("the kit probe (two types, every verb) matches the model on the 6502", () => {
-  assert.deepEqual(probeSummary.kit.verbs, { player: true, bottom: true, frames: false, hit: false, shield: false, cap: false });
+  assert.deepEqual(probeSummary.kit.verbs,
+    { player: true, bottom: true, frames: false, hit: false, shield: false, cap: false, block: false });
   for (let binding = 0; binding < probeSummary.bindings.length; binding += 1) {
     for (let difficulty = 0; difficulty < 3; difficulty += 1) {
       for (const playerX of [60, 180]) {
@@ -387,7 +388,9 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     // disposition (VS65-202) - and no cap.
     const framed = run.content.types.filter((type) => type.armed.pulse).length;
     const shield = SHUTTER_LEVELS.includes(run.level);
-    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: framed > 0, hit: shield, shield, cap: false });
+    // VS65-216: the Shutter's block frame comes with its shield.
+    assert.deepEqual(run.content.kit.verbs,
+      { player: false, bottom: false, frames: framed > 0, hit: shield, shield, cap: false, block: shield });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
     assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
     assert.ok(run.payloadBytes <= WINDOW_BYTES);
@@ -403,11 +406,12 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     // and 6 a binding (each member's admission column); the telegraph cells
     // are 16 B (no row byte) and the plain one is the look itself, so a type
     // carries its armed cell - 48 B with the pulse and hit frames - and its
-    // group offset.
+    // group offset. VS65-216: a run with a block type carries its block cell
+    // (16 B, one type in every shipped run) and its tip state's offset.
     const { types, phases, bindings, diffArgs } = run.content.kit;
     assert.equal(run.content.kit.constantFrames, framed === types);
     assert.equal(run.content.kit.dataBytes, types * 6 + phases * 5 + bindings * 6 + diffArgs + types * 17 +
-      (framed > 0 ? types * 2 * 16 : 0) + (framed > 0 && framed < types ? types * 2 : 0));
+      (framed > 0 ? types * 2 * 16 : 0) + (framed > 0 && framed < types ? types * 2 : 0) + (shield ? 16 + 1 : 0));
   }
   // VS65-195: the Lockbolt is 6 phases, the Scuttle 4; L3 carries both.
   // VS65-204: the Spire is 7; L4 carries it with the Scuttle, L5 and L7 with

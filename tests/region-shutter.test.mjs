@@ -27,6 +27,11 @@
 //     shot is a miss for accuracy), the survived-hit flash; open, the stock
 //     hit, shown by the hit frame for one frame; as the reference model
 //     (kitHitDisposition) says for every phase;
+//   * VS65-216 (critic VS65-214 G1-G3): a blocked shot shows the type's own
+//     block frame on the shut box for three frames, never the streak, and
+//     ends the frame the lens opens (the lens clean, never the hit frame);
+//     the pulse keeps the lens's centre; the run's shot hook keeps both
+//     halves of the shut box while a bolt overlaps it before contact;
 //   * kill: two basic hits in the open window, the second lethal; 25 points;
 //   * run absent (or disarmed) -> the wave flies as the level authors it;
 //   * the tick's and the hits' measured cost on the harness.
@@ -114,7 +119,7 @@ function call(memory, address, { a = 0, x = 0, y = 0 } = {}) {
     cpu.step();
   }
   assert.equal(cpu.pc, stop, `$${address.toString(16)} did not return`);
-  return { a: cpu.a, carry: (cpu.p & nmos6502Flags.carry) !== 0, cycles: cpu.cycles, window };
+  return { a: cpu.a, x: cpu.x, y: cpu.y, carry: (cpu.p & nmos6502Flags.carry) !== 0, cycles: cpu.cycles, window };
 }
 
 // A one-sector level whose WaveDef `index` is a four-member Interceptor wave
@@ -177,7 +182,7 @@ const live = (memory) => [0, 1, 2, 3].filter((index) => memory[L("light_state") 
 const pool = (memory) => LIGHT_POOL.map((address) => memory[address]);
 // The telegraph's cell (both glyphs, all eight rows) of the slot's pair: its
 // tip state - 0 plain (the shut box), 1 armed, 2 the pulse frame, 3 the hit
-// frame - or none of them (asserted).
+// frame, 4 (VS65-216) the block frame - or none of them (asserted).
 const tipState = (memory, index, armed) => {
   const k = (memory[L("_light_code") + index] & 7) >> 1;
   const at = PAIR0 + 16 * k + armed.fromRow;
@@ -186,6 +191,7 @@ const tipState = (memory, index, armed) => {
   if (same(armed.base)) return 0;
   if (same(armed.pulse)) return 2;
   if (same(armed.hit)) return 3;
+  if (armed.block && same(armed.block)) return 4;
   assert.deepEqual(bytes, armed.armed, "the telegraph is one of the type's cells");
   return 1;
 };
@@ -280,7 +286,8 @@ test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 
     }
     // The hit disposition (VS65-202): a shield phase, no Spread cap; the
     // run patches the hit site too.
-    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false });
+    assert.deepEqual(run.content.kit.verbs,
+      { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true });
     assert.equal(type.spreadCap, false);
     assert.ok(run.payloadBytes <= WINDOW_PAYLOAD, `level ${id}: ${run.payloadBytes} B in the window`);
     assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
@@ -291,13 +298,15 @@ test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 
     // VS65-213: L9's highlight is white - the lens draws in the hostile hue.
     const white = id === 9;
     assert.equal(type.highlightAsHostile, white, `level ${id}: highlight as hostile`);
-    for (const frame of ["base", "armed", "pulse", "hit"]) {
+    for (const frame of ["base", "armed", "pulse", "hit", "block"]) {
       const lit = pixels(type.armed[frame]);
       assert.ok(!lit.includes(2), `level ${id} ${frame}: no allied-steel pixel`);
       if (white) assert.ok(!lit.includes(1), `level ${id} ${frame}: no highlight pixel`);
     }
     assert.equal(pixels(type.armed.armed).includes(1), !white, `level ${id}: the lens's highlight pixels`);
     assert.ok(!pixels(type.look).includes(1), `level ${id}: the shut box is all hostile hue`);
+    // VS65-216: the block frame too - hostile hue only, on every level.
+    assert.ok(pixels(type.armed.block).every((p) => p === 0 || p === 3), `level ${id}: the block frame is all hostile hue`);
   }
   // No other level's run carries it.
   for (const run of manifest.regionRuns.runs.filter((entry) => !SHUTTER_LEVELS.includes(entry.level))) {
@@ -342,7 +351,8 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
   for (const id of SHUTTER_LEVELS) {
     const type = shutterOf(id);
     const { memory } = machine({ id });
-    assert.equal(memory[L("region_hook_count")], 11, "INSTALL patched the nine P2 site bytes and the hit site's two");
+    assert.equal(memory[L("region_hook_count")], 13,
+      "INSTALL patched the nine P2 site bytes, the hit site's two and (VS65-216) the shot site's two");
     assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
     assert.equal(memory[L("_light_wave_look")], type.lookKey);
     assert.equal(memory[L("_light_wave_spacing_frames")], type.spacing);
@@ -445,16 +455,18 @@ test("the shield on the 6502: shut, every shot is absorbed (a miss); open, the s
         assert.equal(shot.flash, FLASH_PATTERN, "the survived-hit flash on the shut box");
         assert.notEqual(shot.state, 0, "alive");
       }
-      // The shut box shows the common streak for the blocked shot (no
-      // telegraph on screen), then the box again.
-      memory[L("light_flash") + s] = FLASH_PATTERN;
+      // VS65-216 (critic VS65-214 G1): the shut box shows the type's block
+      // frame for the blocked shots, never the common streak, then the box
+      // again (tests below: three frames, ended by the lens opening).
       let streak = 0;
+      const states = [];
       for (let n = 0; n < 4; n += 1) {
         frame(memory);
         if ((memory[L("light_flash") + s] & 0x80) !== 0) streak += 1;
+        states.push(tipState(memory, s, type.armed));
       }
-      assert.equal(streak, 3, `L${id} phase ${phase}: the blocked shot's three-frame streak`);
-      assert.equal(tipState(memory, s, type.armed), 0, "still the shut box");
+      assert.equal(streak, 0, `L${id} phase ${phase}: no streak frame for a blocked shot`);
+      assert.deepEqual(states, [4, 4, 4, 0], `L${id} phase ${phase}: the block frame, then the shut box`);
     }
     // Open (the warning, the fire wait, the recoil): the stock hit - one
     // point and one hit stat for the basic gun, the Spread's bonus for a
@@ -491,6 +503,199 @@ test("the shield on the 6502: shut, every shot is absorbed (a miss); open, the s
     // Before its first tick (phase 255) a member is no shield's.
     assert.deepEqual(kitHitDisposition(kit, { type: typeIndex, phase: 255, hp: type.hp, spread: 0 }), { absorb: false, spread: 0 });
   }
+});
+
+// VS65-216 (critic VS65-214 G1): a blocked shot's reaction is the type's own
+// block frame - the shut louvres with a spark on the struck slat, hostile hue
+// only - on the shut box for the three frames the streak took; it never runs
+// on into the open lens (the hit frame there read as an open-lens hit on an
+// opening, attacking Shutter, L6 h6501-h6502, L9 h8136-h8137).
+test("the block frame: a blocked shot shows the type's own frame on the shut box for three frames, never the streak; it ends the frame the lens opens - the lens clean, never the hit frame", () => {
+  for (const id of SHUTTER_LEVELS) {
+    const type = shutterOf(id);
+    const PHASE = phaseOf(type);
+    // Shut and still descending (the hold row is 4+ frames away), and shut and
+    // climbing (4+ frames from the top exit): three block frames, then the box.
+    const cases = [
+      [PHASE.enter, (y) => y >= 32 && y <= HOLD_Y - 10],
+      [PHASE.exit, (y) => y >= 40],
+    ];
+    for (const [phase, rowOk] of cases) {
+      const { memory } = machine({ id });
+      const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === phase &&
+        rowOk(memory[L("light_y") + index]));
+      const shot = shoot(memory, s, BASIC);
+      assert.equal(shot.hp, type.hp, `L${id} phase ${phase}: absorbed`);
+      const seen = [];
+      for (let n = 0; n < 4; n += 1) {
+        frame(memory);
+        seen.push({ tip: tipState(memory, s, type.armed), streak: (memory[L("light_flash") + s] & 0x80) !== 0,
+          column: memory[L("light_column") + s] });
+      }
+      assert.deepEqual(seen.map((f) => f.tip), [4, 4, 4, 0], `L${id} phase ${phase}: three block frames, then the shut box`);
+      assert.ok(seen.every((f) => !f.streak), `L${id} phase ${phase}: never the streak`);
+      // A straddling member draws its pair on a cell boundary while the block
+      // frame shows (the quad holds the look): the column mark, render only.
+      assert.ok(seen.slice(0, 3).every((f) => f.column !== 0), `L${id} phase ${phase}: the block frame's column mark`);
+    }
+    // A block on the shut box's last frame - the hold ends on the next tick
+    // and the warning opens: the warning's first frame (the shut box, timer 0)
+    // shows the block frame, and the next the clean lens - never the hit
+    // frame, never the streak; the whole warning keeps its two cells.
+    {
+      const { memory } = machine({ id });
+      let before = null;
+      let s = -1;
+      for (let n = 0; n < 400 && before === null; n += 1) {
+        const snapshot = memory.slice();
+        frame(memory);
+        for (let index = 0; index < 4; index += 1) {
+          if (memory[L("light_state") + index] !== 0 && memory[L("_light_archetype") + index] === 0 &&
+              memory[L("_light_burst_left") + index] === PHASE.warn) {
+            before = snapshot;
+            s = index;
+          }
+        }
+      }
+      assert.ok(before !== null, `L${id}: the warning opened`);
+      assert.equal(before[L("_light_burst_left") + s], PHASE.enter, `L${id}: shut on the frame before`);
+      const shot = shoot(before, s, BASIC);
+      assert.equal(shot.hp, type.hp, `L${id}: the last shut frame's shot is absorbed`);
+      const tips = [];
+      for (let n = 0; n < 12; n += 1) {
+        frame(before);
+        assert.equal(before[L("light_flash") + s] & 0x80, 0, `L${id} frame ${n}: no streak`);
+        tips.push(tipState(before, s, type.armed));
+      }
+      assert.equal(before[L("_light_burst_left") + s], PHASE.warn, `L${id}: still warning`);
+      assert.equal(tips[0], 4, `L${id}: the warning's first frame (the shut box) shows the block frame`);
+      assert.ok(tips.slice(1).every((t) => t === 1 || t === 2), `L${id}: then the clean lens and its pulse, never the hit frame (${tips})`);
+      assert.equal(tips[1], 1, `L${id}: the first open frame is the clean lens`);
+    }
+  }
+});
+
+test("the block frame's art: the shut louvres and brackets stay, a spark on the struck slat; unlike the shut box and every open frame; the pulse keeps the lens's centre lit (critic VS65-214 G2)", () => {
+  for (const id of SHUTTER_LEVELS) {
+    const type = shutterOf(id);
+    const lit = (bytes) => pixels(bytes).map(Boolean);
+    const row = (cell, r) => cell.slice(r * 8, r * 8 + 8);
+    const pattern = (cell, r) => row(cell, r).map((pixel) => (pixel ? "#" : ".")).join("");
+    const rest = lit(type.look);
+    const block = lit(type.armed.block);
+    // Shut: the corner brackets (rows 0, 6) and the top two slats (rows 1, 3)
+    // as at rest - never the open casing's full edges.
+    for (const r of [0, 1, 3, 6]) assert.equal(pattern(block, r), pattern(rest, r), `L${id} block row ${r}: as shut`);
+    assert.ok([0, 6].every((r) => pattern(block, r) !== "########"), `L${id}: no open casing edge`);
+    const diff = (a, b) => a.filter((pixel, i) => pixel !== b[i]).length;
+    assert.ok(diff(block, rest) >= 6, `L${id}: the spark shows (${diff(block, rest)} pixels from the shut box)`);
+    for (const frame of ["armed", "pulse", "hit"]) {
+      assert.ok(diff(block, lit(type.armed[frame])) >= 16, `L${id}: the block frame is ${diff(block, lit(type.armed[frame]))} pixels from the ${frame} frame`);
+    }
+    // The lens's centre (columns 3-4, rows 2-4) is lit in every open frame:
+    // on one-colour L9 the pulse never reads as thin bars like the louvres.
+    for (const frame of ["armed", "pulse", "hit"]) {
+      const cell = lit(type.armed[frame]);
+      for (const r of [2, 3, 4]) {
+        assert.ok(row(cell, r)[3] && row(cell, r)[4], `L${id} ${frame}: the lens's centre lit on row ${r}`);
+      }
+    }
+    // The pulse swells the lens to a band across the casing - never a single
+    // slit between dark rows.
+    const pulse = lit(type.armed.pulse);
+    assert.ok([2, 3, 4].every((r) => row(pulse, r).filter(Boolean).length >= 6), `L${id}: the pulse's lens fills the casing`);
+  }
+});
+
+// VS65-216 (critic VS65-214 G3): the Light ticks run after the frame's hit
+// scan, so a Shutter that steps sideways into a player bolt's column was
+// drawn with the bolt over one of its two cells for the frame before the
+// contact registered (L5 h5389). The Shutter's runs install a shot hook
+// over the PairShot render's solid test: a bolt over a cell of the pair the
+// Shutter wears publishes nothing that frame (it stays live: next frame's
+// scan takes it, the block); any other cell takes the stock test.
+test("the shot hook: only the Shutter's runs install it; a bolt over the Shutter's pair or quad cells publishes nothing and stays live; other cells take the stock test; restore puts the site back", () => {
+  const site = L("region_site_shot");
+  const operand = (memory) => memory[site] | (memory[site + 1] << 8);
+  const stock = new Uint8Array(0x10000);
+  installRuntimeSegments(stock, root);
+  assert.equal(stock[site - 1], 0x20, "a JSR");
+  assert.equal(operand(stock), L("player_projectile_solid_backing"), "the stock solid test");
+  const QUAD = [96, 104, 52];                                // weapon-roles-abi.inc LIGHT_QUAD_CODE_PAIR0-2
+  let worst = 0;
+  for (const id of SHUTTER_LEVELS) {
+    const type = shutterOf(id);
+    const { memory } = machine({ id });
+    assert.equal(operand(memory), L("region_shot_hook"), `L${id}: the render calls the shot hook`);
+    assert.equal(memory[L("region_shot_guard")], type.lookKey, `L${id}: the guard is the Shutter's look`);
+    const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === phaseOf(type).enter &&
+      memory[L("light_y") + index] >= 32);
+    const k = (memory[L("_light_code") + s] & 7) >> 1;
+    assert.equal(memory[L("_light_pair_key") + k], type.lookKey, `L${id}: the Shutter wears pair ${k}`);
+    const probe = (code) => {
+      memory[L("FIGHTER_PROJECTILE_ACTIVE") + SHOT] = BASIC;
+      const result = call(memory, L("region_shot_hook"), { a: code, x: SHOT, y: 0 });
+      worst = Math.max(worst, result.cycles);
+      assert.equal(result.x, SHOT, "X kept");
+      assert.equal(result.y, 0, "Y = 0 on return");
+      return { hidden: result.carry, live: memory[L("FIGHTER_PROJECTILE_ACTIVE") + SHOT] !== 0 };
+    };
+    // Its pair's two codes and its quad's four (as drawn: hostile attribute).
+    const own = [0x80 | (120 + 2 * k), 0x80 | (121 + 2 * k), ...[0, 1, 2, 3].map((c) => 0x80 | (QUAD[k] + c))];
+    for (const code of own) assert.deepEqual(probe(code), { hidden: true, live: true }, `L${id}: $${code.toString(16)} hides the bolt, which stays live`);
+    // Another pair's codes (a stock Light, another region type) and the shell
+    // streak: the stock test passes them; a capital hull glyph is solid.
+    for (const other of [0, 1, 2].filter((p) => p !== k)) {
+      for (const code of [0x80 | (120 + 2 * other), 0x80 | (QUAD[other] + 1)]) {
+        assert.deepEqual(probe(code), { hidden: false, live: true }, `L${id}: pair ${other}'s $${code.toString(16)} is the stock pass`);
+      }
+    }
+    assert.deepEqual(probe(0x80 | 126), { hidden: false, live: true }, `L${id}: the shell streak passes`);
+    assert.deepEqual(probe(60), { hidden: true, live: false }, `L${id}: a hull glyph is still solid (the shot is spent)`);
+    // Through the real render: the Light published, a bolt laid over its left
+    // cell without contact (the step-into case) - the cell keeps the Light.
+    // The bolt's row is the one whose render cell is the Light's left cell.
+    call(memory, L("light_publish"));
+    const screen = memory[L("light_screen_lo") + s] | (memory[L("light_screen_hi") + s] << 8);
+    assert.ok(screen !== 0, `L${id}: the Shutter is published`);
+    const code = memory[screen];
+    assert.equal(code & 0x7e, 120 + 2 * k, `L${id}: its pair's left glyph on screen`);
+    let rendered = null;
+    for (let dy = -16; dy <= 16 && rendered === null; dy += 2) {
+      const copy = memory.slice();
+      for (let other = 0; other < 16; other += 1) copy[L("FIGHTER_PROJECTILE_ACTIVE") + other] = 0;
+      copy[L("FIGHTER_PROJECTILE_ACTIVE") + SHOT] = BASIC;
+      copy[L("FIGHTER_PROJECTILE_X") + SHOT] = memory[L("light_x") + s];
+      copy[L("FIGHTER_PROJECTILE_Y") + SHOT] = (memory[L("light_y") + s] + dy) & 0xff;
+      call(copy, L("render_fighter_projectile_overlays"));
+      const cell = copy[L("FIGHTER_PROJECTILE_SCREEN_LO") + SHOT] | (copy[L("FIGHTER_PROJECTILE_SCREEN_HI") + SHOT] << 8);
+      if (cell === screen) rendered = copy;
+    }
+    assert.ok(rendered !== null, `L${id}: a bolt row over the Shutter's left cell`);
+    assert.equal(rendered[screen], code, `L${id}: the Shutter's left cell keeps its glyph`);
+    assert.equal(rendered[L("FIGHTER_PROJECTILE_RENDERED") + SHOT], 0, `L${id}: the bolt published nothing`);
+    assert.notEqual(rendered[L("FIGHTER_PROJECTILE_ACTIVE") + SHOT], 0, `L${id}: and stays live`);
+    // Restored (boss entry, menu): the stock JSR again.
+    call(memory, L("region_hooks_restore"));
+    assert.equal(operand(memory), L("player_projectile_solid_backing"), `L${id}: restored`);
+  }
+  // Every other run leaves the site stock.
+  for (const id of [2, 3, 4, 7]) {
+    const memory = new Uint8Array(0x10000);
+    installRuntimeSegments(memory, root);
+    memory[L2_VALID] = 1;
+    memory[L("game_state")] = 6;
+    memory[LEVEL_ID] = id;
+    memory.set(runImage(id), WINDOW);
+    memory[ARM] = ARMED_BYTE;
+    const installed = call(memory, L("region_run_call"), { x: FN_INSTALL });
+    assert.equal(installed.carry, false, `L${id}: INSTALL answered`);
+    assert.equal(memory[L("region_hook_count")], 9, `L${id}: the nine P2 bytes only`);
+    assert.equal(operand(memory), L("player_projectile_solid_backing"), `L${id}: the render's stock solid test`);
+  }
+  // MEASURED 108: the hook's worst call (three pairs, then a hull cell's
+  // stock test); only a non-space backing cell pays it, while installed.
+  assert.ok(worst > 0 && worst <= 120, `the shot hook's worst call ${worst} cycles`);
 });
 
 test("kill: two basic hits in the open window, the second lethal; 25 points; the window is long", () => {

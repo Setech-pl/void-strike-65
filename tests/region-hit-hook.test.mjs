@@ -184,9 +184,12 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
   const { hitHook, undoListBytes } = manifest.regionHooks;
   assert.equal(hitHook.bytes, L("region_hit_hook_end") - L("region_hit_hook"));
   assert.ok(hitHook.bytes <= 30, `the plan's 20-30 B (${hitHook.bytes})`);
-  assert.equal(undoListBytes, 11, "nine P2 bytes and the hit site's two");
+  // VS65-216: and the shot site's two (a blocking run's, region_shot_hook).
+  assert.equal(undoListBytes, 13, "nine P2 bytes, the hit site's two and the shot site's two");
   const reclaimed = manifest.menuFrontend.reclaimed.find((span) => span.name === "c1_free_handle_options_input_resident");
-  assert.equal(reclaimed.address, L("region_hit_hook_end"), "the rest of the hole stays reserved");
+  // VS65-216: the shot hook follows the hit hook in the hole.
+  assert.equal(L("region_shot_hook"), L("region_hit_hook_end"), "the shot hook follows the hit hook");
+  assert.equal(reclaimed.address, L("region_shot_hook_end"), "the rest of the hole stays reserved");
   const memory = new Uint8Array(0x10000);
   installRuntimeSegments(memory, root);
   assert.equal(memory[L("region_site_hit") - 1], 0x20, "a JSR");
@@ -201,13 +204,15 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
 const SHUTTER_LEVELS = [5, 6, 9]; // VS65-212: L5; VS65-213: the L6 and L9 recurrences
 test("only the Shutter's run installs the hit site and compiles the hit disposition", () => {
   for (const run of manifest.regionRuns.runs.filter((entry) => SHUTTER_LEVELS.includes(entry.level))) {
-    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false },
-      `level ${run.level}: shield, no cap`);
+    assert.deepEqual(run.content.kit.verbs,
+      { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true },
+      `level ${run.level}: shield, no cap; VS65-216: the block frame`);
     const runLabels = readLabels(`region-run-l${run.level}.lbl`);
     assert.ok(runLabels.has("_region_c_hit") && runLabels.has("_rk_spread"), `level ${run.level}: the hit C`);
     const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${run.level}.bin`)), index: 0 });
     assert.equal(installed.carry, false, `level ${run.level}: INSTALL answered`);
-    assert.equal(memory[L("region_hook_count")], 11, `level ${run.level}: the nine P2 bytes and the hit site's two`);
+    assert.equal(memory[L("region_hook_count")], 13,
+      `level ${run.level}: the nine P2 bytes, the hit site's two and (VS65-216) the shot site's two`);
     assert.equal(sitePointsTo(memory), L("region_hit_hook"), `level ${run.level}: light_shot calls the hit hook`);
   }
   for (const run of manifest.regionRuns.runs.filter((entry) => !SHUTTER_LEVELS.includes(entry.level))) {
@@ -228,7 +233,8 @@ test("only the Shutter's run installs the hit site and compiles the hit disposit
 });
 
 test("the hit probe installs eleven site bytes; the undo list puts each back", () => {
-  assert.deepEqual(probeSummary.kit.verbs, { player: false, bottom: false, frames: false, hit: true, shield: true, cap: true });
+  assert.deepEqual(probeSummary.kit.verbs,
+    { player: false, bottom: false, frames: false, hit: true, shield: true, cap: true, block: false });
   assert.ok(probeLabels.has("_region_c_hit") && probeLabels.has("_rk_spread"));
   assert.match(fs.readFileSync(build("region-run-hit-probe.lst"), "utf8"), /^\S+\s+\d\s+region_hit:\s*\n\S+\s+\d\s+[0-9A-F]{2} /m);
   const { memory, installed } = machine();

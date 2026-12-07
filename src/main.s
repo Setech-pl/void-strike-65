@@ -2015,8 +2015,64 @@ region_hit_hook:
 region_hit_hook_end:
 .export region_hit_hook, region_hit_hook_end
 .assert REGION_LIGHT_RECORD = 0, error, "the hit hook's discriminator is a BEQ"
+; VS65-216 (critic VS65-214 G3): the shot-render hook, in the same hole. The
+; Light ticks run after the frame's hit scan, so a Shutter that steps sideways
+; into a player bolt's column draws, and the bolt is then drawn over one of its
+; two cells, for the one frame before next frame's scan registers the contact
+; (the block): half the shut silhouette dropped out. A run whose type blocks
+; shots (REGION_RUN_BLOCK: the Shutter's) patches
+; render_fighter_projectile_overlays' JSR player_projectile_solid_backing
+; operand to here (undo list) and writes that type's look key to
+; region_shot_guard; disarmed, the site holds its stock bytes again and the
+; guard is never read. A = the shot's backing (not space), X = the shot, Y = 0
+; on entry and on return. A cell of a pair that wears the guarded look (its
+; pair codes or its quad's) publishes nothing this frame - C=1, like solid
+; art, but the shot stays live (the scan takes it next frame) - so the
+; Shutter keeps both halves; every other cell takes the stock solid test.
+; Render only. Cost while installed, per bolt over a non-space cell (MEASURED,
+; tests/region-shutter.test.mjs): at most 108 cycles (three pairs, then the
+; stock test of a hull cell); a bolt over space never calls it.
+region_shot_hook:
+    pha
+    ldy #(LIGHT_APPEARANCE_PAIRS_ABI-1)
+@pair:
+    lda LIGHT_PAIR_KEY,y
+    cmp region_shot_guard
+    bne @next
+    pla
+    pha
+    and #$7E                     ; the pair's glyph: no attribute, no cell bit
+    cmp region_shot_pair_glyph,y
+    beq @hide
+    and #$7C                     ; the quad's four
+    cmp region_shot_quad_glyph,y
+    beq @hide
+@next:
+    dey
+    bpl @pair
+    pla
+    iny                          ; Y = 0
+    jmp player_projectile_solid_backing
+@hide:
+    pla
+    ldy #$00
+    sec
+    rts
+region_shot_pair_glyph:
+    .byte WEAPON_PICKUP_GLYPH_BASE, WEAPON_PICKUP_GLYPH_BASE+2, WEAPON_PICKUP_GLYPH_BASE+4
+region_shot_quad_glyph:
+    .byte LIGHT_QUAD_CODE_PAIR0 & $7C, LIGHT_QUAD_CODE_PAIR1 & $7C, LIGHT_QUAD_CODE_PAIR2 & $7C
+; The guarded look key (a region look, $C0 | n): the blocking run's INSTALL
+; writes it. 0 while no such run was ever installed.
+region_shot_guard:
+    .byte $00
+region_shot_hook_end:
+.export region_shot_hook, region_shot_hook_end, region_shot_guard
+LIGHT_APPEARANCE_PAIRS_ABI = 3   ; light-kernel.s LIGHT_APPEARANCE_PAIRS
+.assert (LIGHT_QUAD_CODE_PAIR0 | LIGHT_QUAD_CODE_PAIR1 | LIGHT_QUAD_CODE_PAIR2) & $83 = 0, error, "a quad's base glyph is a multiple of 4 below 128"
+.assert WEAPON_PICKUP_GLYPH_BASE = 120, error, "the Light pairs are glyphs 120-125"
 c1_free_handle_options_input_resident:
-    .res 93 - (region_hit_hook_end - region_hit_hook), $00
+    .res 93 - (region_shot_hook_end - region_hit_hook), $00
 .else
 c1_free_handle_options_input_resident:
     .res 93, $00
@@ -5067,6 +5123,10 @@ enemy_projectile_effect_backing_resolve = *
     bcs @draw_top
     cmp #CH_SPACE
     beq @draw_top
+@shot_site:
+    ; VS65-216: a blocking region run patches this JSR's operand
+    ; (region_site_shot, below: a global label here would fence this scope's
+    ; cheap locals) to region_shot_hook in BROADSIDE.
     jsr player_projectile_solid_backing
     bcs render_fighter_projectile_next
     lda FIGHTER_PROJECTILE_ACTIVE,x
@@ -5084,6 +5144,7 @@ enemy_projectile_effect_backing_resolve = *
     lda loader_repeat_value
     sta (dst_ptr),y
 @rendered:
+REGION_SHOT_SITE_OFFSET = @shot_site - render_fighter_projectile_overlays   ; VS65-216
 render_fighter_projectile_next:
     inx
     cpx #FIGHTER_PROJECTILE_SLOT_COUNT
@@ -5093,6 +5154,8 @@ render_fighter_projectile_next:
     rts
 
 render_fighter_projectile_overlays_end = *
+region_site_shot = render_fighter_projectile_overlays + REGION_SHOT_SITE_OFFSET + 1   ; VS65-216: @shot_site's JSR operand
+.export region_site_shot
 
 .export render_fighter_projectile_slot
 .export render_fighter_projectile_overlays_end

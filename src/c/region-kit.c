@@ -80,10 +80,18 @@ extern unsigned char player_x;
 /* The kernel's survived-hit pattern (lifecycle.c light_flash: bit 7 is this
  * frame's hit streak, shifted left before the tick). */
 extern unsigned char light_flash[4];
+#if KIT_HAS_BLOCK
+/* VS65-216: the render's column mark (light-kernel.s: set, the slot draws its
+ * pair on a cell boundary, never its quad). light_update clears it before the
+ * tick; a block frame sets it, so a straddling member shows the frame (the
+ * quad still holds the look) - on the row its top is in, as the common streak
+ * did. Render only. */
+extern unsigned char light_column[4];
+#endif
 extern unsigned char light_take_token(void);
 /* ASM (region-kit.s): the type's telegraph rows by tip state (A: 0 as its
- * look has them, 1 armed, 2 the pulse frame, 3 the hit frame) into the ticked
- * slot's pair. */
+ * look has them, 1 armed, 2 the pulse frame, 3 the hit frame; VS65-216: 4 the
+ * block frame) into the ticked slot's pair. */
 extern void __fastcall__ region_kit_tip(unsigned char on);
 
 #define LAT_CADENCE   0x03u
@@ -107,6 +115,10 @@ extern void __fastcall__ region_kit_tip(unsigned char on);
 
 #define CELL_HPOS     4u
 #define M3_NO_PATH    255u
+/* VS65-216 (critic VS65-214 G1): a blocked shot's own frame, tip state 4, for
+ * as many frames as the kernel's streak lasted - on the shut box only. */
+#define KIT_TIP_BLOCK     4u
+#define KIT_BLOCK_FRAMES  3u
 
 #pragma code-name ("REGION_RUN")
 #pragma rodata-name ("REGION_RUN")
@@ -154,6 +166,9 @@ static unsigned char rk_bind;       /* 2 x the claimed binding */
 static unsigned char rk_flank;      /* the next member's flank */
 static unsigned char rk_tip;        /* the telegraph's tip state on screen (0 none) */
 static unsigned char rk_want;       /* tip()'s argument: a static, not the C stack */
+#if KIT_HAS_BLOCK
+static unsigned char rk_block;      /* block frames left (region_c_hit sets it) */
+#endif
 #if KIT_HAS_FRAMES && !KIT_ALL_FRAMES
 static unsigned char rk_off;        /* the claimed type's dark-half tip state */
 #define KIT_OFF_TIP rk_off
@@ -318,7 +333,11 @@ telegraph:
      * blinking 4 on / 4 off with the last KIT_STEADY_FRAMES steady; nothing
      * to do for a phase without one while the tip is off. */
     if ((rk_lat & (LAT_BLINK | LAT_STEADY)) == 0u) {
+#if KIT_HAS_BLOCK
+        if ((unsigned char)(rk_tip | rk_block) == 0u) return;
+#else
         if (rk_tip == 0u) return;
+#endif
         rk_want = 0u;
     } else if ((rk_lat & LAT_STEADY) != 0u) {
         rk_want = 1u;
@@ -338,6 +357,24 @@ telegraph:
 #endif
         }
     }
+#if KIT_HAS_BLOCK
+    /* VS65-216 (critic VS65-214 G1: a block's streak ran on into the open
+     * lens and turned into its hit frame, so the opening Shutter looked hit):
+     * a blocked shot shows the type's block frame while the shut box is what
+     * this frame shows (tip 0: the shut phases and the warning's first
+     * frame), never the common streak; the frame the lens opens it ends and
+     * the open frame shows clean. One write a change, as every tip. */
+    if (rk_block != 0u) {
+        light_flash[light_slot] = 0u;
+        if (rk_want == 0u) {
+            rk_want = KIT_TIP_BLOCK;
+            --rk_block;
+            light_column[light_slot] = 1u;
+        } else {
+            rk_block = 0u;
+        }
+    }
+#endif
     tip();
 }
 
@@ -367,6 +404,9 @@ void region_c_tick(void)
         /* VS65-212 (kit trim): the plain cell straight, not through tip(). */
         rk_timer = 0u;
         rk_tip = 0u;
+#if KIT_HAS_BLOCK
+        rk_block = 0u;
+#endif
         region_kit_tip(0u);
     } else {
         --rk_phase;
@@ -437,6 +477,11 @@ void region_c_hit(void)
     if (rk_phase < KIT_PHASES) {
         if ((ph_end[rk_phase] & END_SHIELD) != 0u) {
             rk_spread = KIT_ABSORB;
+#if KIT_HAS_BLOCK
+            /* VS65-216: the block frame from this frame's tick on (the hit
+             * scan runs before the ticks). */
+            rk_block = KIT_BLOCK_FRAMES;
+#endif
         }
     }
 #endif

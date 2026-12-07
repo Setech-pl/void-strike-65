@@ -26,6 +26,7 @@ _light_fire_timer           = LIGHT_FIRE_TIMER
 _light_burst_left           = LIGHT_BURST_LEFT
 _light_loops                = LIGHT_LOOPS
 _light_flash                = LIGHT_FLASH  ; VS65-194/198: the armed telegraph's hit streak or hit frame
+_light_column               = LIGHT_COLUMN ; VS65-216: a block frame draws its pair on a cell boundary
 _region_light_score         = REGION_LIGHT_SCORE
 _light_wave_archetype       = LIGHT_WAVE_ARCHETYPE
 _light_wave_look            = LIGHT_WAVE_LOOK
@@ -109,7 +110,9 @@ region_hit:
 ; The generic telegraph: both glyphs of the ticked slot's pair, all
 ; KIT_TIP_ROWS rows, from the claimed type's cell for the tip state in A: 0 as
 ; the type's look has them, 1 armed, 2 the armed pulse frame, 3 the armed hit
-; frame (VS65-198; C asks for 2 and 3 only of a type that has them).
+; frame (VS65-198; C asks for 2 and 3 only of a type that has them); VS65-216:
+; 4 the block frame (only of a type that has one: its table spans the block
+; types alone).
 ; VS65-212 (kit trim): the cells are indexed from the run's look table
 ; (region-run.s): state s of type t is at kit_tip_state[s] + kit_tip_group[t]
 ; (16 x (types x s + t)), so state 0 is the type's look itself and the armed,
@@ -139,6 +142,28 @@ _region_kit_tip:
         asl
         asl                             ; 16k
         tay
+.ifdef REGION_RUN_BLOCK
+; VS65-216: a run with the block frame (L5, L6, L9) needs the room - one glyph
+; unrolled, run twice (the left glyph's rows, then the right one's): 34 B
+; less, ~40 cycles more a call (ESTIMATE: two passes of the 15-cycle step).
+; Every other run keeps the fully unrolled copy, byte for byte.
+@glyph:
+.repeat KIT_TIP_ROWS, row
+        lda region_run_looks+row,x
+        sta REGION_LIGHT_GLYPHS+row,y
+.endrepeat
+        txa
+        clc
+        adc #KIT_TIP_ROWS
+        tax
+        tya
+        adc #KIT_TIP_ROWS               ; C = 0: 16k + 8 < 256
+        tay
+        and #KIT_TIP_ROWS               ; 16k + 8 after the left glyph, 16k + 16 after the right
+        bne @glyph
+        rts
+.assert KIT_TIP_ROWS = 8, error, "the two-pass copy steps a glyph by bit 3"
+.else
 .repeat KIT_TIP_ROWS, row
         lda region_run_looks+row,x      ; the left glyph's rows
         sta REGION_LIGHT_GLYPHS+row,y
@@ -148,6 +173,7 @@ _region_kit_tip:
         sta REGION_LIGHT_GLYPHS+8+row,y
 .endrepeat
         rts
+.endif
 .assert KIT_TIP_GROUP = 2 * KIT_TIP_ROWS, error, "a telegraph cell is both glyphs' rows"
 .assert KIT_TIP_GROUP = REGION_RUN_LOOK_BYTES, error, "a telegraph cell is a look's size: state 0 is the look"
 .assert region_run_tips = region_run_looks_end, error, "the telegraph tables follow the look table"

@@ -249,8 +249,9 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
   for (const id of SCUTTLE_LEVELS) {
     const type = scuttleOf(id);
     const { memory } = machine({ id });
-    // VS65-213: L6's run (the Shutter's too) patches the hit site as well.
-    assert.equal(memory[L("region_hook_count")], id === 6 ? 11 : 9, "INSTALL patched the site bytes");
+    // VS65-213: L6's run (the Shutter's too) patches the hit site as well;
+    // VS65-216: and the shot site.
+    assert.equal(memory[L("region_hook_count")], id === 6 ? 13 : 9, "INSTALL patched the site bytes");
     assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
     assert.equal(memory[L("_light_wave_look")], type.lookKey);
     assert.equal(memory[L("_light_wave_spacing_frames")], type.spacing);

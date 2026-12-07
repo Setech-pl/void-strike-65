@@ -134,6 +134,13 @@ export function model(read = reader(), { legacy = false } = {}) {
         source.rows.forEach((row, i) => { rows[(source.fromRow ?? 0) + i] = row; });
         light(`${binding.type} ${frame} armed`, look(tint(rows)), "region");
       }
+      // VS65-216: a blocked shot's own frame on the shut box (the Shutter's),
+      // hostile hue only; named an impact like the streak it replaces.
+      if (type.look.block) {
+        const rows = [...type.look.rows];
+        type.look.block.rows.forEach((row, i) => { rows[(type.look.block.fromRow ?? 0) + i] = row; });
+        light(`${binding.type} block impact`, look(tint(rows)), "region");
+      }
       if (usesImpactStreak) light(`${binding.type} impact`, shell, "region");
       else enemies.push({ name: `${binding.type} impact`, kind: "allied", pixels: look(type.look.rows) });
     }

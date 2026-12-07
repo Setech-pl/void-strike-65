@@ -164,7 +164,9 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // The dispatcher follows the look table (16 B a look) and, VS65-212 (kit
     // trim), the telegraph tables indexed from it: the armed, pulse and hit
     // cells, 16 B each a look (every shipped type has both frames).
-    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5] * (kit ? 4 : 1), 0x0c],
+    // VS65-216: and in the Shutter's runs its block cell (16 B).
+    const block = SHUTTER_LEVELS.includes(run.level) ? 16 : 0;
+    assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5] * (kit ? 4 : 1) + block, 0x0c],
       "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);
   }
@@ -251,7 +253,8 @@ test("START GAME on every level reads its own run between L2 and L2_INIT and arm
         WINDOW + i < runLabels.get("region_kit_asm")), `level ${level}: only INSTALL's operands`);
       assert.ok(run.windowFetches > 0, `level ${level}: INSTALL ran`);
       assert.equal(early, 0, `level ${level}: the run executed before L2 was valid`);
-      assert.equal(run.memory[label("main", "region_hook_count")], SHUTTER_LEVELS.includes(level) ? 11 : 9,
+      // VS65-216: the Shutter's runs patch the shot site too (13).
+      assert.equal(run.memory[label("main", "region_hook_count")], SHUTTER_LEVELS.includes(level) ? 13 : 9,
         `level ${level}: the hooks installed`);
       assert.equal(siteState(run.memory), "hooked", `level ${level}: every site hooked`);
     } else {
@@ -288,7 +291,7 @@ test("one session: a cold START GAME, then every level in campaign order through
     assert.equal(memory[ARM], ARMED, `level ${level}: armed`);
     assert.deepEqual(ask(memory), { carry: false, a: level }, `level ${level}: the run answers its level`);
     const kit = KIT_LEVELS.includes(level);
-    assert.equal(memory[label("main", "region_hook_count")], kit ? (SHUTTER_LEVELS.includes(level) ? 11 : 9) : 0,
+    assert.equal(memory[label("main", "region_hook_count")], kit ? (SHUTTER_LEVELS.includes(level) ? 13 : 9) : 0,
       `level ${level}: hooks`);
     assert.equal(siteState(memory), kit ? "hooked" : "stock", `level ${level}: sites`);
   }

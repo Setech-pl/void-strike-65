@@ -498,3 +498,18 @@ beam hits vs one (its route diverges at f5408; it reaches the boss with hull 10,
 Route divergence, like the three cells accepted for v0.6.0; no tuning was
 made. Five boss-curve cells moved (L7 M, L9 M, L10 M/H, L12 H) and still
 meet boss-order-scale.
+
+## Spire follow-up (VS65-208, 2026-12-07) - for M8
+
+- **Owner decisions** ([2026-12-07](decisions/2026-12-07-spire-follow-up.md)):
+  no Lockbolt on L5; the Spire's re-arm is 48 / 40 / 32 frames (was 24);
+  the five Spire route-divergence cells (P5 L5/L7 PILOT, P8 L5 PILOT, P8 L7
+  ROOKIE/ACE) and VS65-203's P5 L9 PILOT are accepted.
+- **Lane-holder**: the aggressive L4 ROOKIE route now takes 1 Spire tenth
+  (was 3); P3's ROOKIE limit (2) holds on that profile too.
+- **Open on hardware**: the Lockbolt's wing beat (pulse frame) at speed on
+  L7, where it is one colour; whether the longer Spire hold on ROOKIE makes
+  it too easy a kill (natural kill share unchanged, 9 of 18).
+- **Shutter room**: L5's run has 149 B; a measured Shutter sketch beside the
+  Spire is 55 B over ([overlays v2 §20.2](plans/overlays-v2.md#202-run-bytes-measured-of-1405)).
+

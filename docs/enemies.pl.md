@@ -30,7 +30,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Bomber](#bomber) | Ciężki | 4 | 50 | pociski | pierwszy sektor, po przelocie korytarzem |
 | [Wingman](#wingman) | Lekki | 1 | 5 | pojedynczy impuls | eskorta Raiderów, rój |
 | [Interceptor](#interceptor) | Lekki | 3 | 15 | strzał laserowy | rój, z Raiderami, eskorta bossa |
-| [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3, 5 i 7 |
+| [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3 i 7 |
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
 
@@ -177,8 +177,10 @@ skierowane w dół z jasnym wylotem lufy. Jest jedynym lekkim myśliwcem ze
 skrzydłami w postaci prostej belki. Nie goni Cię. Wybiera tor,
 ostrzega i strzela wzdłuż niego raz.
 
-- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, błyska - gdy jest
-  uzbrojony, tylko przez jedną klatkę, więc jego ostrzeżenie pozostaje czytelne.
+- **Trafień do zniszczenia:** 2. Gdy przeżyje trafienie, będąc uzbrojony,
+  jego skrzydła rozpadają się na jedną klatkę na odłamki, a oba zęby
+  zostają, więc jego ostrzeżenie nigdy nie znika; w innych chwilach błyska
+  jak każdy lekki myśliwiec.
 - **Punkty:** 20.
 - **Broń:** jeden cienki strzał laserowy, prosto w dół jego toru - ten sam,
   co u Interceptora, jedna dziesiąta kadłuba.
@@ -187,21 +189,20 @@ ostrzega i strzela wzdłuż niego raz.
     mocno hamuje tuż przed zatrzymaniem: trzy linie na klatkę, potem jedna.
   - Na torze stoi w miejscu i się uzbraja. Prosta belka rozchyla się w
     szerokie widły, a łoże rozdziela się na dwa zęby z ciemną szczeliną
-    pośrodku.
-    Przeskakuje między tymi sylwetkami przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
-    PILOT / ACE, a przez ostatnie 8 klatek zostaje uzbrojony. Jasna lufa
+    pośrodku. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
+    PILOT / ACE końce jego skrzydeł opadają i unoszą się, a oba zęby
+    zostają; przez ostatnie 8 klatek trzyma otwarte widły. Jasna lufa
     wskazuje dokładnie kolumnę, którą poleci strzał.
   - Potem strzela, stoi jeszcze 28 klatek (ok. 0,6 s) i odlatuje ukośnie w
     górę, z powrotem na swoją stronę.
   - Przylatują parami, jeden z lewej i jeden z prawej, nigdy dwa naraz.
-- **Jak go pokonać:** zejdź z jego kolumny, gdy przeskakuje między
-  kształtami, i wróć, gdy strzał przeleci - albo zostań pod nim i strzel
+- **Jak go pokonać:** zejdź z jego kolumny, gdy porusza skrzydłami, i wróć, gdy strzał przeleci - albo zostań pod nim i strzel
   pierwszy: zwykłe działko zdąży trafić w trakcie ostrzeżenia albo gdy stoi
   po strzale.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.
-- **Gdzie:** raz na poziom na poziomach 2, 3, 5 i 7, w roju, zamiast fali
-  Interceptorów: na poziomach 2 i 7 w pierwszym roju, na poziomach 3 i 5 po
+- **Gdzie:** raz na poziom na poziomach 2, 3 i 7, w roju, zamiast fali
+  Interceptorów: na poziomach 2 i 7 w pierwszym roju, na poziomie 3 po
   przelocie korytarzem. Na poziomie 7, którego wyróżnienie jest białe,
   rysowany jest tylko kolorem regionu.
 - **Co daje:** nic.
@@ -252,7 +253,7 @@ Zanurkuje, strzeli raz i się wycofa.
 
 Wieżyczka torów Pustej Cytadeli (Void Citadel), pierwszy przeciwnik
 własnego regionu Cytadeli. Pojawia się po raz pierwszy na poziomie 4 i wraca
-na poziomach 5 i 7, gdzie wraca też Lockbolt. W spoczynku to mała wieża:
+na poziomach 5 i 7; na poziomie 7 wraca też Lockbolt. W spoczynku to mała wieża:
 wąski maszt z jasnym szczytem na szerokiej, rozdzielonej podstawie - jedyny
 lekki myśliwiec wyższy niż szerszy, z ciężarem na dole. (Na poziomach 4 i 7,
 których wyróżnienie jest białe, rysowany jest tylko kolorem regionu.)
@@ -275,8 +276,9 @@ Odbiera Ci tor na dwa strzały.
     którą zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na
     ROOKIE / PILOT / ACE soczewka zamyka się i otwiera, a czubek igły
     rozbłyskuje; przez ostatnie 8 klatek trzyma soczewkę otwartą.
-  - Strzela jednym impulsem, na chwilę pokazuje wieżę, przez pół sekundy
-    znów otwiera soczewkę i strzela drugim impulsem wzdłuż tego samego toru.
+  - Strzela jednym impulsem, na chwilę pokazuje wieżę, znów otwiera
+    soczewkę na tyle samo co przy pierwszym ostrzeżeniu - 48 / 40 / 32
+    klatki - i strzela drugim impulsem wzdłuż tego samego toru.
   - Potem wznosi się prosto w górę ze swojego toru.
   - Przylatują parami, najpierw po prawej, potem po lewej, nigdy dwa naraz.
 - **Jak go pokonać:** trzymaj się z dala od jego toru, aż przeleci drugi

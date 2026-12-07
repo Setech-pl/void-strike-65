@@ -1412,3 +1412,84 @@ normal build unless marked.
 - L4's run has 9 B left: Shutter does not recur there. L5's and L7's 33 B
   will not hold Shutter (L5's reveal, +107 B hit extension) or Barb Mine
   (L7's): T7 and T9 need room - trims in the kit or fewer recurrences.
+
+## 20. Spire follow-up (VS65-208)
+
+Owner decisions of 2026-12-07
+([decisions](../decisions/2026-12-07-spire-follow-up.md)) on VS65-204, the
+play tester VS65-206 and the graphics critic VS65-207 (G1, major). Built on
+`feat/vs65-204-spire` with `fix/vs65-203-broadside-row28` (`b09a092`, the
+broadside row-28 bound) merged in. An **OWNER-SMOKE CANDIDATE**. MEASURED on
+the normal build unless marked.
+
+### 20.1 What changed
+
+- **No Lockbolt on L5** (owner #1): VS65-204's s5 w2 binding (Interceptor
+  `breach-recoil`, lanes 100/148) is gone; that wave flies as authored again.
+  The Lockbolt flies L2, L3 and L7; the Spire is L5's only region type.
+- **Spire re-arm** (owner #2): the `rearm` phase takes the warning's
+  difficulty triple, 48 / 40 / 32 frames (was a fixed 24), so the second
+  PULSE warns as long as the first. The triple is shared in the run: 0 B.
+  The longest life grows 154 -> 178 frames (ROOKIE, the token refused), so
+  the spacing goes 160 -> 180 (one Spire live).
+- **Lockbolt warning frames** (critic VS65-207 G1): on L7 (white highlight,
+  the Lockbolt drawn in one hostile colour) a survived hit while armed showed
+  the common streak and the blink's dark half the rest look - five frames
+  without the cue. The Lockbolt gains the kit's armed frames (VS65-198): a
+  **pulse** frame (the wing ends beat down a row, the bridge closes) as the
+  blink's dark half and a **hit** frame (the shoulders break into shards) for
+  one frame on a survived armed hit. Both keep the two long prongs (rows 4-7
+  of the armed cell, test-checked), so the warning never shows the rest look
+  on any level. Same 8 x 8 cell, same hostile index and level highlight; on
+  L7 every pixel is the hostile hue.
+- **Kit: constant tip states** (bytes for the frames): a run whose every type
+  has both frames (every shipped run now) compiles the tip states as the
+  constants 2 / 3 - no per-type `type_off` / `type_hit` tables, no `rk_off`
+  and its load at wave arm (`KIT_ALL_FRAMES`, `scripts/region-content.mjs`).
+  -22 to -24 B a run; behaviour identical (the 6502 matches the model on
+  every binding).
+
+### 20.2 Run bytes (MEASURED, of 1,405)
+
+| Level | Types | VS65-204 | VS65-208 | Free |
+| ---: | --- | ---: | ---: | ---: |
+| 2 | Lockbolt | 1,184 | 1,251 | 154 |
+| 3 | Lockbolt, Scuttle | 1,357 | 1,367 | 38 |
+| 4 | Scuttle, Spire | 1,396 | 1,372 | 33 |
+| 5 | Spire | 1,372 | 1,256 | 149 |
+| 6 | Scuttle | 1,263 | 1,241 | 164 |
+| 7 | Spire, Lockbolt | 1,372 | 1,382 | 23 |
+
+- L2: +67 (the Lockbolt's 2 x 17 B frames and the frame C, first run with
+  frames). L3 / L7: +34 frames -24 constants. L4 / L6: -24 / -22 constants.
+  L5: -116 (the Lockbolt's type, phases and binding) -22 constants.
+- **Shutter on L5** (T7, ESTIMATE from a MEASURED sketch, not committed): a
+  six-phase shielded type with pulse and hit frames (step and guard
+  shielded, open blink, fire, recoil, exit; HP 3) bound beside the Spire
+  overflows L5's run by **55 B** (1,460 of 1,405): the type ~130 B plus the
+  hit disposition's shield path ~74 B against 149 free. T7 needs about 55 B
+  more: a kit trim, a smaller Shutter (fewer phases, no frames: about -45 B,
+  still short) or the Spire's L5 recurrence (about 137 B) given up.
+
+### 20.3 Cycles and gates (MEASURED)
+
+- **Tick** (`_asm_m3_tick` to RTS, harness, worst per phase, bound 860):
+  Lockbolt enter 729, warn 766, fire 797, exit 482; Spire enter 728, warn
+  783, fire 813, settle 631, rearm 783, fire2 813, exit 409; Scuttle warn 844
+  (unchanged order of magnitude: the constants trade a table load for an
+  immediate).
+- **Gauntlet** (round 3, against play-review round 3): 0 misses, worst
+  natural 32,162, aggressive 32,061, quick Spread 31,539 / capital-960
+  31,876. P1-P4, P6, P7 (smallest step 8.86 s, ACE L4 -> L5), P9, P10 pass;
+  P5 and P8 fail only on owner-accepted cells (P5 L3 ACE, L5 PILOT, L9
+  PILOT; P8 L3 PILOT, L4 ACE, L5 PILOT, L7 ROOKIE, L7 ACE). P5 L7 PILOT
+  passes again.
+- **Spire vs a lane-holder** (aggressive profile, not gated): L4 ROOKIE
+  3 -> **1** hull tenth from the Spire; all aggressive Spire damage 10 -> 8.
+  Natural: Spire 9 of 18 killed, 5 tenths in all, no death; Lockbolt 11 of
+  18, Scuttle 7 of 18.
+- **Route moves**: L6 ACE, L8 PILOT and L9 PILOT match VS65-203 (the
+  broadside fix); L4, L5 and L7 move with this task's content.
+- **Boss curve** re-measured (216 replays): against VS65-204, L4 E/H and
+  L5 E/H move (this task), L7 M, L9 M, L10 M/H and L12 H (the broadside fix,
+  as VS65-203 measured); `boss-order-scale` 8/8.

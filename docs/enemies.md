@@ -30,7 +30,7 @@ The bosses have [a page of their own](bosses.md).
 | [Bomber](#bomber) | Heavy | 4 | 50 | shells | the first sector, after the capital run |
 | [Wingman](#wingman) | Light | 1 | 5 | single pulse | escorting Raiders, in the swarm |
 | [Interceptor](#interceptor) | Light | 3 | 15 | laser bolt | the swarm, with Raiders, the boss escort |
-| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3, 5 and 7 |
+| [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3 and 7 |
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
 
@@ -172,8 +172,9 @@ bright tips, a bright sight, and a long stock pointing down with a bright
 muzzle. It is the only light fighter with a straight bar for wings. It does not chase you. It picks a lane, warns you, and fires down
 it once.
 
-- **Hits to kill:** 2. When it survives a hit, it flashes - for a single frame
-  while it is armed, so its warning stays readable.
+- **Hits to kill:** 2. When it survives a hit while armed, its wings break
+  into shards for one frame while the two prongs stay, so its warning never
+  drops out; otherwise it flashes like every light fighter.
 - **Points:** 20.
 - **Weapon:** one thin laser bolt, straight down its lane - the Interceptor's
   bolt, one tenth of your hull.
@@ -182,23 +183,22 @@ it once.
     brakes hard just before it stops: three lines a frame, then one.
   - On the lane it holds still and arms. The straight bar opens into a
     wide fork and the stock splits into two prongs with a dark channel
-    between them. It flicks
-    between the two silhouettes for 48 /
-    40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE, and
-    stays armed for the last 8 frames. The bright barrel points exactly down
+    between them. For 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on
+    ROOKIE / PILOT / ACE its wing ends beat down and up while the two prongs
+    stay, and it holds the open fork for the last 8 frames. The bright barrel points exactly down
     the column the bolt will take.
   - Then it fires, holds still for 28 frames (about 0.6 s) and climbs away
     diagonally back toward its flank.
   - They come in twos, one from the left and one from the right, and never
     two at once.
-- **How to beat it:** leave its column while it flicks and come back once
+- **How to beat it:** leave its column while it beats its wings and come back once
   the bolt has passed - or stay under it and shoot first: the standard gun
   lands its hits during the warning, or while it holds after the shot.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
-- **Where:** once a level on levels 2, 3, 5 and 7, in a swarm, instead of an
-  Interceptor wave: levels 2 and 7 in the opening swarm, levels 3 and 5 after
-  the capital run. On level 7, whose highlight is white, it is drawn in the
+- **Where:** once a level on levels 2, 3 and 7, in a swarm, instead of an
+  Interceptor wave: levels 2 and 7 in the opening swarm, level 3 after the
+  capital run. On level 7, whose highlight is white, it is drawn in the
   region's colour alone.
 - **Drops:** nothing.
 
@@ -246,7 +246,7 @@ backs away.
 ### Spire <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 A Void Citadel lane turret, the first enemy of the Citadel's own. It first
-appears on level 4 and comes back on levels 5 and 7, where the Lockbolt
+appears on level 4 and comes back on levels 5 and 7; on level 7 the Lockbolt
 returns too. At rest it is a small tower: a narrow mast with a bright tip on
 a wide, split base - the only light fighter taller than it is wide, with its
 weight at the bottom. (On levels 4 and 7, whose highlight is white, it is
@@ -270,7 +270,8 @@ shots.
     0.6 s) on ROOKIE / PILOT / ACE the lens snaps shut and open while the
     needle's tip flares; it holds the open lens for the last 8 frames.
   - It fires one pulse, shows the tower for a moment, opens the lens again
-    for half a second and fires a second pulse down the same lane.
+    for as long as the first warning - 48 / 40 / 32 frames - and fires a
+    second pulse down the same lane.
   - Then it climbs straight up out of its lane.
   - They come in twos, first on the right and then on the left, and never two
     at once.

@@ -20,6 +20,30 @@ the values below.
 
 ## Checkpoint
 
+### Spire follow-up and the broadside fix (VS65-208) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-208-spire-followup` on VS65-204 (`c5ff13c`) with
+`fix/vs65-203-broadside-row28` (`b09a092`) merged in. Owner decisions of
+2026-12-07 ([decisions](decisions/2026-12-07-spire-follow-up.md)); critic
+VS65-207 G1. [As built](plans/overlays-v2.md#20-spire-follow-up-vs65-208).
+- **L5**: the Lockbolt no longer recurs there (L2, L3, L7 only); the Spire is
+  L5's only region type. L5's run 1,372 -> 1,256 B (149 free).
+- **Spire re-arm**: the second PULSE warns 48 / 40 / 32 frames like the
+  first (was 24); spacing 160 -> 180. The aggressive L4 ROOKIE lane-holder
+  takes 1 Spire tenth (was 3).
+- **Lockbolt warning** (G1): pulse and hit frames keep its two prongs through
+  the blink and a survived armed hit - never the rest look (L7 one colour).
+  Paid by the kit's constant tip states (`KIT_ALL_FRAMES`, -22..-24 B a
+  run). Runs L2 1,251, L3 1,367, L4 1,372, L5 1,256, L6 1,241, L7 1,382 of
+  1,405 B; boot 97 + 111 = 208 sectors unchanged.
+- **Gauntlet** (round 3 vs play-review round 3): 0 misses, worst 32,162 /
+  32,061, quick 31,539 / 31,876. P5/P8 fail only on owner-accepted cells;
+  all other gates pass. Boss curve re-measured, `boss-order-scale` 8/8.
+- **Shutter on L5** (T7): a measured sketch beside the Spire is 55 B over the
+  run (needs a trim, a smaller Shutter or the Spire's L5 recurrence).
+**NEXT TASK:** owner smoke (plain and god ATRs) and merge; then T7 (Shutter)
+with a decision on the 55 B.
+
 ### The Spire, the L4 reveal (VS65-204, T6) — OWNER-SMOKE CANDIDATE
 
 Branch `feat/vs65-204-spire` on VS65-202 (`9ccced3`). Plan: campaign enemies
@@ -41,8 +65,8 @@ v2 §3.4 / §5 T6; design: region enemies v1 "Spire".
   tenths, no death; P1-P4, P7, P9, P10 pass; P5 L5/L7 PILOT, P6 L7 ROOKIE,
   P8 L7 ROOKIE/ACE fail on route divergence ([balance notes](balance-backlog.md)).
   Boss curve re-measured (L4, L5 moved); `boss-order-scale` 8/8.
-**NEXT TASK:** owner smoke (plain and god ATRs), an independent critic and
-play tester; then T7 (Shutter) - L5's run has 33 B left, so T7 needs kit room.
+**NEXT TASK:** superseded by VS65-208 (owner decisions, the critic's G1
+and the play tester's cells handled there).
 
 ### Hit-disposition hook (VS65-202, T4) — OWNER-SMOKE CANDIDATE
 
@@ -68,8 +92,6 @@ Sever, Gatekeeper get the hook; a blocked shot is a miss for accuracy:
   +16 while installed (0 on every shipped level).
 **NEXT TASK:** superseded by VS65-204 (the Spire on top); the owner smoke
 (no visible change expected) still stands.
-
-### Scuttle gauntlet round 1 (VS65-198) — OWNER-SMOKE CANDIDATE
 
 ### Broadside row-28 fix (VS65-203) — prepared for the owner's release choice
 
@@ -108,7 +130,8 @@ not pushed; the local tag `v0.6.0` still points to `7070795`.
 
 **NEXT TASK:** owner: publish v0.6.0 as prepared (`7070795`), re-tag v0.6.0
 on this branch, or release it as v0.6.1 (VS65-203 report); then hardware
-smoke.
+smoke. Merged into VS65-208 (owner decision 2026-12-07); its P5 L9 PILOT
+cell is accepted.
 
 ### Release v0.6.0 (VS65-201) — prepared, tagged locally, not pushed
 

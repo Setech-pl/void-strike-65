@@ -1,32 +1,33 @@
 // VS65-212 (campaign enemies v2 T7, docs/plans/region-enemies-v1.md
 // "Shutter"): the fourth region enemy, pure phase-kit data
 // (assets/regions/types/shutter.json) and the first shipped user of the
-// hit-disposition hook (VS65-202, T4): revealed on L5, recurring on L6 and
-// L9, driven on the 6502 harness through the real Light kernel, Director and
-// light_shot with the shipped build/region-run-l<level>.bin.
+// hit-disposition hook (VS65-202, T4): revealed on L5 (its L6 and L9
+// recurrences are not bound: the gauntlet's P7 step, VS65-212 report), driven
+// on the 6502 harness through the real Light kernel, Director and light_shot
+// with the shipped build/region-run-l5.bin.
 //
-//   * the runs: L5 carries it as look $C1 after the Spire's $C0 (whose
-//     waves stay RAM-identical to VS65-208's), L6 as $C1 after the
-//     Scuttle's $C0, L9 alone as $C0; every binding resolved against the
-//     compiled campaign level (L5 s1 w2, L6 s2 w1, L9 s1 w2, each an
-//     Interceptor wave), the level images untouched; the runs compile the
-//     shield (no cap) and patch the hit site; on L9 (a white highlight) no
-//     highlight pixel;
+//   * the run: L5 carries it as look $C1 after the Spire's $C0 (whose waves
+//     stay RAM-identical to VS65-208's); the binding resolved against the
+//     compiled campaign level (L5 s1 w2, an Interceptor wave), the level
+//     image untouched; the run compiles the shield (no cap) and patches the
+//     hit site; no allied-steel pixel, and on a white-highlight level none of
+//     the highlight either;
 //   * the look: a shut, barred box at rest; an open box with a bright lens
 //     while armed - told from every same-level Light by its shape;
-//   * admission: the bound wave is claimed on arm, the first tick sets HP 3
-//     and the 25-point score, the member starts on its own flank;
+//   * admission: the bound wave is claimed on arm, the first tick sets HP 2
+//     and the 25-point score, the member starts across the centre from its
+//     lane (the right lane first);
 //   * the flight: shut, it steps a cell every fourth frame toward its lane,
 //     down to the hold row, then along it; open, the lens blinks with its
 //     pulse frame (never the shut box), one PULSE as the warning ends, open
-//     through a 20-frame recoil; shut again, it climbs out toward its flank;
+//     through a 48-frame recoil; shut again, it climbs out toward its flank;
 //     one Shutter at a time over the whole wave;
 //   * the shield, through the real light_shot: shut, every shot is absorbed -
 //     spent, no damage, no hit stat (the owner rule of 2026-12-03: a blocked
 //     shot is a miss for accuracy), the survived-hit flash; open, the stock
 //     hit, shown by the hit frame for one frame; as the reference model
 //     (kitHitDisposition) says for every phase;
-//   * kill: three basic hits in the open window, the third lethal; 25 points;
+//   * kill: two basic hits in the open window, the second lethal; 25 points;
 //   * run absent (or disarmed) -> the wave flies as the level authors it;
 //   * the tick's and the hits' measured cost on the harness.
 import assert from "node:assert/strict";
@@ -67,7 +68,7 @@ const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
 const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/shutter.json"), "utf8"));
 const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
 const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
-const SHUTTER_LEVELS = [5, 6, 9];
+const SHUTTER_LEVELS = [5];
 const typeOf = (level, name = "shutter") => runOf(level).content.types.find((type) => type.name === name);
 const shutterOf = (level) => typeOf(level);
 const bindingOf = (level, name = "shutter") => runOf(level).content.bindings.find((binding) => binding.type === name);
@@ -242,11 +243,13 @@ const pixels = (look) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((row) => [look[row], l
 const phaseOf = (type) => Object.fromEntries(Object.entries(type.phaseIndex).map(([name, index]) => [name, index + 1]));
 const shielded = (level, burstLeft) => (runOf(level).content.phases[burstLeft - 1].end & 0x80) !== 0;
 
-test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 alone; bindings resolved on the compiled levels", () => {
-  // [level, sector, wave, level-wide WaveDef index] as the build compiles each level.
-  const expected = { 5: [5, 1, 2, 1], 6: [6, 2, 1, 3], 9: [9, 1, 2, 1] };
-  const types = { 5: ["spire", "shutter"], 6: ["scuttle", "shutter"], 9: ["shutter"] };
-  const lanes = { 5: [112, 136], 6: [104, 144], 9: [108, 140] };
+test("the Shutter's run: L5's reveal after the Spire; the binding resolved on the compiled level; no other level binds it", () => {
+  // [level, sector, wave, level-wide WaveDef index] as the build compiles the level.
+  const expected = { 5: [5, 1, 2, 1] };
+  const types = { 5: ["spire", "shutter"] };
+  // The right lane first: each member steps in across the centre (VS65-212
+  // gauntlet: lanes under the natural bot's two park columns).
+  const lanes = { 5: [148, 100] };
   for (const id of SHUTTER_LEVELS) {
     const image = runImage(id);
     const run = runOf(id);
@@ -254,7 +257,7 @@ test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 
     const looks = types[id].length;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, looks, 1, 0], `format 3, level ${id}, ${looks} look(s), hooks`);
     assert.deepEqual(run.content.types.map((t) => t.name), types[id]);
-    assert.equal(type.lookKey, id === 9 ? 0xc0 : 0xc1, `level ${id}: the look key`);
+    assert.equal(type.lookKey, 0xc1, `level ${id}: the look key`);
     const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
     assert.deepEqual([...image.subarray(at, at + 16)], type.look, `level ${id}: the run's look table holds the type's look`);
     const bound = bindingOf(id);
@@ -271,11 +274,11 @@ test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 
     assert.equal(type.spreadCap, false);
     assert.ok(run.payloadBytes <= WINDOW_PAYLOAD, `level ${id}: ${run.payloadBytes} B in the window`);
     assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
-    assert.deepEqual([type.hp, type.score, type.count], [3, 25, 2]);
+    assert.deepEqual([type.hp, type.score, type.count], [2, 25, 2]);
     assert.deepEqual(type.armed.base, type.look);
-    // The friend/foe rule: never COLPF1 (S); on L9 (white highlight) no W
-    // either; L5's and L6's highlights are tints (scripts/friend-foe-colours.mjs).
-    const white = id === 9;
+    // The friend/foe rule: never COLPF1 (S); L5's highlight is a tint
+    // (scripts/friend-foe-colours.mjs), so the open lens keeps it.
+    const white = false;
     assert.equal(type.highlightAsHostile, white, `level ${id}: highlight as hostile`);
     for (const frame of ["base", "armed", "pulse", "hit"]) {
       const lit = pixels(type.armed[frame]);
@@ -285,11 +288,14 @@ test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 
     assert.equal(pixels(type.armed.armed).includes(1), !white, `level ${id}: the lens's highlight pixels`);
     assert.ok(!pixels(type.look).includes(1), `level ${id}: the shut box is all hostile hue`);
   }
+  // No other level's run carries it.
+  for (const run of manifest.regionRuns.runs.filter((entry) => !SHUTTER_LEVELS.includes(entry.level))) {
+    assert.ok(!(run.content?.types ?? []).some((t) => t.name === "shutter"), `level ${run.level}`);
+  }
 });
 
 test("the look: three shut slats at rest; an open casing with a lens - a change of silhouette, told from every same-level Light", () => {
-  // On L9 (one colour) the warning is shape alone.
-  const type = shutterOf(9);
+  const type = shutterOf(5);
   const lit = (bytes) => pixels(bytes).map(Boolean);
   const rest = lit(type.look);
   const cells = Object.fromEntries(["armed", "pulse", "hit"].map((frame) => [frame, lit(type.armed[frame])]));
@@ -334,10 +340,10 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
     frame(memory);
     assert.deepEqual(live(memory), [0], "one admitted");
     assert.equal(slot(memory, "_light_archetype"), 0);
-    assert.equal(slot(memory, "_light_hp"), type.hp, "HP 3 on the first tick");
+    assert.equal(slot(memory, "_light_hp"), type.hp, "HP 2 on the first tick");
     assert.equal(memory[L("region_light_score")], 0x25, "25 points, BCD");
     const lane = bindingOf(id).lanes[0];
-    assert.equal(slot(memory, "light_x"), lane - type.entryOffset, "outside its left lane, on its flank");
+    assert.equal(slot(memory, "light_x"), lane - type.entryOffset, "left of its right lane, across the centre");
     let installedLook = false;
     for (let n = 0; n < 6 && !installedLook; n += 1) {
       frame(memory);
@@ -399,6 +405,7 @@ test("the flight: shut steps to the lane, the lens opens and blinks, one PULSE, 
       assert.ok(after.length > 0 && after.every((entry) => entry.phase === PHASE.exit && shielded(id, entry.phase)), `${label}: shielded out`);
       assert.ok(after.every((entry, i) => entry.y === HOLD_Y - 2 * i && entry.tipState === 0), `${label}: climbs out shut`);
       assert.ok(after.every((entry, i) => entry.x <= (i === 0 ? lane : after[i - 1].x)), `${label}: toward its (left) flank`);
+      assert.ok(log.length <= type.spacing, `${label}: gone before the next member`);
       assert.equal(log.at(-1).state, 0, `${label}: retired`);
       assert.ok(log.length <= type.longestLifeFrames, `${label}: life ${log.length} frames`);
     }
@@ -449,9 +456,14 @@ test("the shield on the 6502: shut, every shot is absorbed (a miss); open, the s
         const shot = shoot(memory, s, active);
         assert.deepEqual(kitHitDisposition(kit, { type: typeIndex, phase: phase - 1, hp: type.hp, spread: active & 0x70 }),
           { absorb: false, spread: active & 0x70 }, `L${id} phase ${phase}: the model's stock hit`);
-        assert.equal(shot.hp, type.hp - damage, `L${id} phase ${phase}: ${damage} point(s)`);
+        assert.equal(shot.hp, Math.max(0, type.hp - damage), `L${id} phase ${phase}: ${damage} point(s)`);
         assert.equal(shot.hits, shot.before.hits + 1, "one hit stat");
         assert.equal(shot.spent, true);
+        if (shot.hp === 0) {
+          // The Spread hit (1 + its bonus) is lethal on HP 2.
+          assert.ok(shot.state === 0 || shot.state === 3, "dead (or its breakup deferred)");
+          continue;
+        }
         assert.equal(shot.flash, FLASH_PATTERN);
         const states = [];
         let streak = 0;
@@ -470,19 +482,19 @@ test("the shield on the 6502: shut, every shot is absorbed (a miss); open, the s
   }
 });
 
-test("kill: three basic hits in the open window, the third lethal; 25 points; the window outlasts three hits", () => {
+test("kill: two basic hits in the open window, the second lethal; 25 points; the window is long", () => {
   for (const id of SHUTTER_LEVELS) {
     const type = shutterOf(id);
     const PHASE = phaseOf(type);
     const { memory } = machine({ id, difficulty: 2 });
     const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === PHASE.warn);
     const results = [];
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < type.hp; i += 1) {
       for (let n = 0; n < 4; n += 1) frame(memory);
       results.push(shoot(memory, s, BASIC));
     }
-    assert.deepEqual(results.map((shot) => shot.hp), [2, 1, 0], `level ${id}: three basic hits`);
-    assert.ok(results[2].state === 0 || results[2].state === 3, "dead (or its breakup deferred)");
+    assert.deepEqual(results.map((shot) => shot.hp), [1, 0], `level ${id}: two basic hits`);
+    assert.ok(results[1].state === 0 || results[1].state === 3, "dead (or its breakup deferred)");
     memory[L("light_slot")] = s;
     memory[L("score_bcd_lo")] = 0;
     memory[L("score_bcd_hi")] = 0;
@@ -490,11 +502,13 @@ test("kill: three basic hits in the open window, the third lethal; 25 points; th
     assert.equal(memory[L("score_bcd_lo")], 0x25, `level ${id}: the slot's 25 BCD`);
   }
   // The open window - the warning, the shot's frame and the recoil - is at
-  // least 53 frames on every difficulty (ACE 32 + 1 + 20).
-  for (const [difficulty, warn] of WARN.entries()) assert.ok(warn + 1 + RECOIL >= 53, `d${difficulty}: ${warn + 1 + RECOIL}`);
+  // least 81 frames on every difficulty (ACE 32 + 1 + 48): the VS65-212
+  // gauntlet's natural bot (one shot climbs ~30 frames to the hold row)
+  // killed none with a 53-frame window and HP 3.
+  for (const [difficulty, warn] of WARN.entries()) assert.ok(warn + 1 + RECOIL >= 81, `d${difficulty}: ${warn + 1 + RECOIL}`);
 });
 
-test("despawn: two members, left lane then right, never two live; the wave lock lifts after both", () => {
+test("despawn: two members, right lane then left, never two live; the wave lock lifts after both", () => {
   for (const id of SHUTTER_LEVELS) {
     const type = shutterOf(id);
     const { memory } = machine({ id });
@@ -515,7 +529,7 @@ test("despawn: two members, left lane then right, never two live; the wave lock 
     assert.equal(maxLive, 1, `level ${id}: one Shutter at a time`);
     const lanes = bindingOf(id).lanes;
     assert.deepEqual(admitted.map((entry) => entry.x), [lanes[0] - type.entryOffset, lanes[1] + type.entryOffset],
-      `level ${id}: from the left flank, then from the right`);
+      `level ${id}: toward the right lane, then toward the left`);
     assert.ok(admitted[1].n - admitted[0].n >= type.spacing, "the spacing between them");
     assert.deepEqual(live(memory), []);
   }
@@ -543,7 +557,7 @@ test("the Shutter tick's and hits' measured cost on the harness", () => {
     const name = Object.fromEntries(Object.entries(type.phaseIndex).map(([phase, index]) => [index + 1, phase]));
     for (const difficulty of [0, 2]) {
       const { memory } = machine({ id, difficulty });
-      for (let n = 0; n < 160; n += 1) {
+      for (let n = 0; n < 200; n += 1) {
         frame(memory);
         if (slot(memory, "light_state") === 0 || slot(memory, "_light_archetype") !== 0) continue;
         const phase = name[slot(memory, "_light_burst_left")] ?? "admission";
@@ -564,7 +578,7 @@ test("the Shutter tick's and hits' measured cost on the harness", () => {
   }
   if (process.env.VS65_SHUTTER_COST_REPORT) {
     fs.writeFileSync(process.env.VS65_SHUTTER_COST_REPORT, `${JSON.stringify({
-      method: "MEASURED _asm_m3_tick entry-through-RTS for a Shutter slot (cc2_valid, the tick hook, the veneer, the dispatcher, the C), worst per phase over L5/L6/L9 ROOKIE and ACE, no DMA; light_shot entry-through-RTS for a basic shot on the same frames",
+      method: "MEASURED _asm_m3_tick entry-through-RTS for a Shutter slot (cc2_valid, the tick hook, the veneer, the dispatcher, the C), worst per phase over L5 ROOKIE and ACE, no DMA; light_shot entry-through-RTS for a basic shot on the same frames",
       cycles: costs, byLevel, lightShot: hits,
     }, null, 2)}\n`);
   }

@@ -479,11 +479,10 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
     frame(memory);
     assert.equal(slot(memory, "_light_archetype"), INTERCEPTOR_RECORD, "a stock Interceptor");
   }
-  // Level 6's run (the Scuttle's, binding wave 12; VS65-212: and the
-  // Shutter's, wave 3, so eleven site bytes) under level 4's bound wave 11:
-  // installed, it claims nothing.
+  // Level 6's run (the Scuttle's, binding wave 12) under level 4's bound wave
+  // 11: installed, it claims nothing.
   const { memory } = machine({ id: 4, image: runImage(6) });
-  assert.equal(memory[L("region_hook_count")], 11);
+  assert.equal(memory[L("region_hook_count")], 9);
   assert.equal(memory[L("_light_wave_archetype")], INTERCEPTOR_RECORD);
 });
 

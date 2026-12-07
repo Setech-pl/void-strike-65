@@ -193,9 +193,8 @@ test("the Scuttle's runs: L3 after the Lockbolt, L4 and L6 alone; bindings resol
     const image = runImage(id);
     const run = runOf(id);
     const type = scuttleOf(id);
-    // VS65-204: L4's run carries the Spire too, after the Scuttle (look $C1);
-    // VS65-212: L6's the Shutter (look $C1).
-    const looks = 2;
+    // VS65-204: L4's run carries the Spire too, after the Scuttle (look $C1).
+    const looks = id === 6 ? 1 : 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, looks, 1, 0], `format 3, level ${id}, ${looks} look(s), hooks`);
     assert.equal(type.lookKey, id === 3 ? 0xc1 : 0xc0, `level ${id}: the look key`);
     const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
@@ -249,8 +248,7 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
   for (const id of SCUTTLE_LEVELS) {
     const type = scuttleOf(id);
     const { memory } = machine({ id });
-    // VS65-212: L6's run (the Shutter's too) patches the hit site as well.
-    assert.equal(memory[L("region_hook_count")], id === 6 ? 11 : 9, "INSTALL patched the site bytes");
+    assert.equal(memory[L("region_hook_count")], 9, "INSTALL patched the nine site bytes");
     assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
     assert.equal(memory[L("_light_wave_look")], type.lookKey);
     assert.equal(memory[L("_light_wave_spacing_frames")], type.spacing);

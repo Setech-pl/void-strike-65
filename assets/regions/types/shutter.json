@@ -57,15 +57,15 @@
     },
     "_armed": "Open: the slats fold back into a square casing (top and bottom edges, the sides) and a bright horizontal lens fills it - the only pose in which it takes damage. The blink alternates the open lens with its pulse frame (the lens narrows to one bright slit across the whole box, charging), so the warning never shows the shut box and still moves where it is one colour. A survived hit while open shows the hit frame for one frame instead of the common streak: the lens cracks into shards and the casing's corners break, the box stays open. Steady (the open lens) for the last eight frames before the shot, through the fire wait and the recoil; it shuts as it leaves."
   },
-  "hp": 3,
-  "_hp": "One more than the Lockbolt, the Scuttle and the Spire: the open window is long enough for three basic hits from under it (ROOKIE 48 + 1 + 20 frames, ACE 32 + 1 + 20), and Rapid Fire lands them early. Spread is not capped (the Sever's verb): an open-lens Spread hit deals its normal damage.",
+  "hp": 2,
+  "_hp": "The Lockbolt's, the Scuttle's and the Spire's durability: two basic hits, but only in the open window (ROOKIE 48 + 1 + 32 frames, ACE 32 + 1 + 32). VS65-212 gauntlet: HP 3 with a 20-frame recoil on lanes 112/136 (between the natural bot's two park columns) let the bot kill 0 of 18. Spread is not capped (the Sever's verb): an open-lens Spread hit deals its normal damage.",
   "score": 25,
   "_score": "Above the 20-point region Lights for its extra hit point and the shield (the VS65-165 probe's 25).",
   "count": 2,
-  "spacing": 150,
-  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, the token refused for the fire wait), so at most one Shutter is live.",
+  "spacing": 180,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (166 frames, ROOKIE with the token refused for the fire wait; the build simulates it), so at most one Shutter is live.",
   "entryOffset": 48,
-  "_entryOffset": "Twelve cells outside its lane, on its own flank (L5's lanes 112/136: from 64 and 184): the sideways step closes them by the hold row, the last two along it.",
+  "_entryOffset": "Twelve cells outside its lane, on its own flank (lanes 100/148: from 52 and 196): the step closes them by the hold row, the last six along it.",
   "args": {
     "warn": {
       "easy": 48,
@@ -85,8 +85,8 @@
       },
       "shield": true,
       "end": "hold",
-      "arg": 40,
-      "_": "Shut and shielded: 2 lines a frame down and one cell toward its lane every fourth frame from its flank - a deliberate step, not the Spire's smooth slide - then step by step sideways along the hold row 40 (24 + 16, a whole ring row; reached after 5 of its 12 cells) until it stands on its lane. Every player shot is absorbed: spent, no damage, the survived-hit flash on the shut box."
+      "arg": 48,
+      "_": "Shut and shielded: 2 lines a frame down and one cell toward its lane every fourth frame from its flank - a deliberate step, not the Spire's smooth slide - then step by step sideways along the hold row 48 (24 + 24, a whole ring row; reached after 6 of its 12 cells) until it stands on its lane. Every player shot is absorbed: spent, no damage, the survived-hit flash on the shut box."
     },
     {
       "name": "warn",
@@ -107,8 +107,8 @@
       "name": "recoil",
       "telegraph": "steady",
       "end": "frames",
-      "arg": 20,
-      "_": "Open and still on the lane for 20 frames after the shot - the rest of the window. Steady like the fire wait, so the shot's frame writes no glyph."
+      "arg": 48,
+      "_": "Open and still on the lane for 48 frames after the shot - the rest of the window. Steady like the fire wait, so the shot's frame writes no glyph."
     },
     {
       "name": "exit",

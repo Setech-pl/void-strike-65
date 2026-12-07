@@ -8,7 +8,7 @@
 // proved on the 6502 harness with the test-only hit probe
 // (assets/regions/hit-probe.json, build/region-run-hit-probe.bin):
 //
-//   * only the Shutter's runs (VS65-212: L5, L6, L9) install the hit site:
+//   * only the Shutter's run (VS65-212: L5) installs the hit site:
 //     light_shot keeps its stock bytes on every other level, and the
 //     Lockbolt's, the Scuttle's and the Spire's runs compile no hit code;
 //   * the probe installs eleven site bytes; the undo list puts each back;
@@ -195,11 +195,11 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
 });
 
 // VS65-212 (T7): the Shutter (a shield phase, no cap) is the hook's first
-// shipped user - its runs, L5, L6 and L9, compile the disposition and patch
-// the hit site (tests/region-shutter.test.mjs); every other run stays as
-// VS65-202 built it.
-const SHUTTER_LEVELS = [5, 6, 9];
-test("only the Shutter's runs install the hit site and compile the hit disposition", () => {
+// shipped user - its run, L5's, compiles the disposition and patches the hit
+// site (tests/region-shutter.test.mjs); every other run stays as VS65-202
+// built it.
+const SHUTTER_LEVELS = [5];
+test("only the Shutter's run installs the hit site and compiles the hit disposition", () => {
   for (const run of manifest.regionRuns.runs.filter((entry) => SHUTTER_LEVELS.includes(entry.level))) {
     assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false },
       `level ${run.level}: shield, no cap`);
@@ -219,7 +219,7 @@ test("only the Shutter's runs install the hit site and compile the hit dispositi
     assert.doesNotMatch(fs.readFileSync(build(`region-run-l${run.level}.lst`), "utf8"),
       /^\S+\s+\d\s+region_hit:\s*\n\S+\s+\d\s+[0-9A-F]{2} /m, `level ${run.level}: no hit veneer`);
   }
-  for (const level of [2, 3, 4, 7]) {
+  for (const level of [2, 3, 4, 6, 7]) {
     const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${level}.bin`)), index: 0 });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);
     assert.equal(memory[L("region_hook_count")], 9, `level ${level}: the nine P2 bytes only`);

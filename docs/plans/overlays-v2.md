@@ -1648,8 +1648,10 @@ Director arms them one after the other (0 frames with both live on L6's six
 gauntlet routes). Boot is 97 + 111 = 208 sectors, unchanged.
 
 Flown (focused natural + aggressive routes of the changed level, against
-round 3): L5 6 waves; L6 8 waves and 16 lane pairs; L9 6 waves and 9 lane
-pairs. Only the chosen bindings keep every cell of their level clean.
+round 3): L5 6 waves; L6 8 waves at 148/100 and 14 further lane variants on
+s1 w1-s5 w1; L9 6 waves and 9 lane pairs. The L6 boss curve was measured on
+16 L6 bindings (15 lane pairs on s5 w1, s5 w3). The chosen bindings keep
+every gauntlet cell of their level clean.
 
 ### 22.4 Gates (against play-review round 3)
 

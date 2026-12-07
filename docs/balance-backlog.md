@@ -527,3 +527,22 @@ meet boss-order-scale.
 - P6 L5 PILOT: boss-entry hull 9 (round 3) -> 1 with the Shutter wave in the
   opening swarm (route divergence; owner decision pending).
 
+
+## Shutter placement and recurrences (VS65-213, 2026-12-07) - for M8
+
+- **Owner decisions** ([2026-12-07 ~16:40](decisions/2026-12-07-shutter-recurrences.md)):
+  P8 L4 ACE re-accepted at 52.8 s; the Shutter moved to L5's post-capital
+  swarm (s5 w2) and recurs on L6 (s5 w1) and L9 (s5 w1); P7 relaxed for L6
+  and L9 (not needed: every step is still at least 8 s).
+- **L6's boss fight is the most route-sensitive cell**: every L6 Shutter
+  binding flown that keeps the gauntlet clean puts the Citadel tier 2
+  ROOKIE fight at 71.6 s (band 73.4-89.8, VS65-212 73.7 s); every binding
+  that keeps the curve in band adds P5 L6 cells. Revisit L6's Citadel tier
+  2 EASY tuning (or the curve's L6 arrival states) in M8.
+- Shutter kill share 6 / 18 (33 %), 7 blocked shots across L5, L6, L9; on
+  L9 (white highlight) the open lens is the hostile hue - judge the warning
+  on hardware.
+- A respawn inside a capital redraws the hull map (one 63,169-cycle frame,
+  one missed frame) - seen on a discarded L9 Shutter binding (ROOKIE, lanes
+  144 / 156 on s1 w1), and on the base build with the same binding. No
+  shipped route hits it.

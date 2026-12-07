@@ -1,0 +1,45 @@
+# Shutter placement and recurrences — owner decisions of 2026-12-07 ~16:40
+
+| # | Decision | Source |
+| --- | --- | --- |
+| 1 | **Accept P8 L4 ACE at 52.8 s** (whole-road weapon drought; accepted at 50.5 s for v0.6.0, VS65-204 52.4 s, VS65-208 52.8 s - the Spire wave lengthens L4's post-capital swarm, VS65-211 F1). The accepted-cells record below carries the new value | Owner, 2026-12-07 ~16:40 (VS65-213 brief; play tester VS65-211) |
+| 2 | **Find another L5 placement for the Shutter** so P6 L5 PILOT (boss-entry hull 9 -> 1 in VS65-212) recovers; the Shutter stays L5's reveal | Owner, 2026-12-07 ~16:40 (VS65-213 brief; VS65-212 note 1) |
+| 3 | **Bind the Shutter's L6 and L9 recurrences. The +8 s rule (P7) is relaxed for L6 and L9 only**: each must still be longer than the level before it (strictly), by any margin; report the actual steps. Every other level keeps +8 s | Owner, 2026-12-07 ~16:40 (VS65-213 brief; VS65-212 note 2) |
+| 4 | **Fix the Spire's warning tip** (critic VS65-210 G1): keep the tip in both warning frames, move the pulse to the lens outline. **Remove the amber pixels over SCORE** on L8 (G2) | Owner, 2026-12-07 ~16:40 (VS65-213 brief; critic VS65-210) |
+
+As built (VS65-213, [overlays v2 §22](../plans/overlays-v2.md#22-shutter-placement-recurrences-and-the-critics-fixes-vs65-213)):
+
+- **L5**: the post-capital swarm's breach-recoil Interceptors (s5 w2, lanes
+  148/100; was the opening swarm's s1 w2). P6 L5 PILOT: boss-entry hull 6
+  (round 3: 9); L5 PILOT's accepted P5 and P8 cells exactly at their
+  accepted values.
+- **L6**: the post-capital swarm's rampart-sweep Wingmen (s5 w1, lanes
+  148/100), the wave before the Scuttle. **L9**: the post-capital swarm's
+  pincer Wingmen (s5 w1, lanes 144/104).
+- **P7**: with these placements every step, the relaxed ones included, is
+  at least 8 s (smallest PILOT L7 -> L8 9.06 s; L5 -> L6 17.3 / 20.0 /
+  18.5 s, L8 -> L9 12.1 / 22.4 / 19.9 s). The gauntlet tool's P7 applies the
+  relaxed rule (`--relaxed-levels`, default 6,9).
+- **The boss curve**: L6's Citadel tier 2 ROOKIE fight measures 71.6 s
+  against the 73.4-89.8 s band (`tests/boss-order-scale.test.mjs`); every
+  L6 lane pair that keeps it in the band adds P5 / P6 cells on L6. Left for
+  the owner (VS65-213 report).
+
+## Accepted cells (current values)
+
+Every accepted cell is measured against play-review round 3
+(`route-results.json`); an accepted cell that later fails by a different
+margin stays accepted, a new cell does not
+([2026-12-07 Spire follow-up](2026-12-07-spire-follow-up.md)).
+
+| Cell | Accepted value | Accepted | VS65-213 |
+| --- | --- | --- | --- |
+| P5 L3 ACE | 4.82 /min, 3 beams | [2026-12-06 #2](2026-12-06-release-v0.6.0.md) | 4.82, 3 |
+| P8 L3 PILOT | 63.0 s | 2026-12-06 #2 | 63.0 s |
+| P8 L4 ACE | **52.8 s** (was 50.5 s) | 2026-12-06 #2; **this record #1** | 52.8 s |
+| P5 L5 PILOT | 1.27 /min, 1 beam | [2026-12-07 #3](2026-12-07-spire-follow-up.md) | 1.27, 1 |
+| P8 L5 PILOT | 67.8 s | 2026-12-07 #3 | 67.8 s |
+| P5 L7 PILOT | 1 beam | 2026-12-07 #3 | passes |
+| P8 L7 ROOKIE | 82.4 s | 2026-12-07 #3 | 82.4 s |
+| P8 L7 ACE | 73.0 s | 2026-12-07 #3 | 73.0 s |
+| P5 L9 PILOT | 2.47 /min, 2 beams | 2026-12-07 #4 | passes |

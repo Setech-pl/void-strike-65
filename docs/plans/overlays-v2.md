@@ -1592,3 +1592,83 @@ kill share.
   broke P7 in all four placements flown; not bound.
 - **Boss curve**: re-measured (L5, L6, L9 sessions); every cell's figures
   unchanged, the evidence stamp moves; `boss-order-scale` 8/8.
+
+## 22. Shutter placement, recurrences and the critic's fixes (VS65-213)
+
+Owner decisions of 2026-12-07 ~16:40
+([decisions](../decisions/2026-12-07-shutter-recurrences.md)): P8 L4 ACE
+re-accepted at 52.8 s; another L5 placement so P6 L5 PILOT recovers; the
+L6 and L9 recurrences bound, with P7 relaxed for L6 and L9 (longer than the
+level before, by any margin); the critic VS65-210's two findings fixed.
+Built on `feat/vs65-212-shutter` (`7ae5291`). An **OWNER-SMOKE CANDIDATE**.
+MEASURED unless marked.
+
+### 22.1 The Spire's tip (critic VS65-210 G1)
+
+The pulse frame closed the lens into a solid core and flared the needle's
+tip into two feet, so on L4 (one colour) every pulse removed the pixels that
+name the lane for 4 frames. The new pulse frame keeps the open lens's
+diamond and its needle and tip (rows 5-7 are the open lens's own pixels);
+the pulse is the rim thickening inward by 8 pixels (rows 1-4). The cells are
+16 B as before: 0 run bytes, 0 cycles, and the Lockbolt's, Scuttle's and
+Spire's waves stay RAM-identical to VS65-212's after every frame on the
+6502 harness (81 of 81 cases, 34,551 frames, 144 hits; only the charset's
+glyph bytes differ, on Spire frames). `tests/region-spire.test.mjs` asserts
+the needle in the pulse frame, its tip rows equal to the open lens's, and
+no pulse pixel outside the diamond.
+
+### 22.2 The capsule under the HUD (G2)
+
+The weapon and LIFE capsule (PLAYER3, 16 rows at PMG line `ENTITY_Y + 8`)
+falls until `ENTITY_Y` reaches `GAMEPLAY_BOTTOM`, so over its last 23 lines
+it drew rows over the HUD (L8: amber on SCORE). `render_fighter_pickup_pmg`
+now draws no row at or below the HUD's first PMG line (`cpy
+#GAMEPLAY_BOTTOM / bcs` before each store): the capsule slides under the
+HUD. Byte-neutral: the drawn flag and the top row moved into
+`pickup_pmg_top`, the nine dead bytes after `boss_enter_head`'s JMP (every
+PICKUP_CODE label stays put). Cost: +4 cycles a drawn row, +12 for the JSR
+(ESTIMATE, at most +76 a frame with a capsule live, post-playfield window).
+Collision is by coordinates, so play is unchanged (an L8 PILOT replay is
+frame-identical in every gameplay column). The trace harness and its
+clauses count the capsule's visible rows (`pickupVisibleRows` /
+`pickupCapsuleDrawn`, `scripts/trace-clause-observers.mjs`; the native
+static-capsule, sequence and traversal gates).
+
+### 22.3 Where the Shutter flies
+
+| Level | Binding | Replaces | Lanes | Look | Run bytes (of 1,405) |
+| --- | --- | --- | --- | --- | ---: |
+| 5 | s5 w2 (was s1 w2) | breach-recoil Interceptors, after the rampart-sweep Wingmen | 148 / 100 | $C1, after the Spire | 1,345 |
+| 6 | s5 w1 | rampart-sweep Wingmen, the wave before the Scuttle | 148 / 100 | $C1, after the Scuttle | 1,330 |
+| 9 | s5 w1 | pincer Wingmen, before the talon and rake Interceptors | 144 / 104 | $C0 (alone; white highlight: the lens in the hostile hue) | 1,233 |
+
+All three are post-capital swarms, the last stretch before the boss. On L6
+the Shutter and the Scuttle are consecutive waves of one swarm; the
+Director arms them one after the other (0 frames with both live on L6's six
+gauntlet routes). Boot is 97 + 111 = 208 sectors, unchanged.
+
+Flown (focused natural + aggressive routes of the changed level, against
+round 3): L5 6 waves; L6 8 waves and 16 lane pairs; L9 6 waves and 9 lane
+pairs. Only the chosen bindings keep every cell of their level clean.
+
+### 22.4 Gates (against play-review round 3)
+
+- **P1**: 36 natural + 36 aggressive + 2 quick routes, 0 misses, 0 frames
+  over 32,568; worst natural 32,170, aggressive 32,091, quick 31,247 /
+  31,876.
+- **P2**: Shutter 6 of 18 killed (33 %), 12 escapes, 18 player hits, 7
+  blocked shots. Lockbolt 11/18, Scuttle 8/18, Spire 9/18.
+- **P6**: L5 PILOT boss-entry hull 6 (round 3: 9; VS65-212: 1). No new cell.
+- **P7**: every step at least 8 s, the relaxed ones included (smallest
+  PILOT L7 -> L8 9.06 s; L5 -> L6 17.3 / 20.0 / 18.5 s, L6 -> L7 26.7 /
+  20.6 / 12.7 s, L8 -> L9 12.1 / 22.4 / 19.9 s, L9 -> L10 15.7 / 15.0 /
+  11.1 s).
+- **P5, P8**: fail only on accepted cells, each at its accepted value
+  (P5 L3 ACE, L5 PILOT; P8 L3 PILOT, L4 ACE 52.8 s, L5 PILOT, L7 ROOKIE,
+  L7 ACE). P5 L9 PILOT passes now.
+- **Boss curve**: re-measured; **L6 Citadel tier 2 ROOKIE 71.6 s** against
+  its 73.4-89.8 s band (VS65-212: 73.7 s). The L6 Shutter's left lane sets
+  it: a left lane of 100 or 96 gives 71.6-71.7 s; 104 or 108 gives
+  73.1-75.7 s but adds P5 L6 ROOKIE / ACE and P6 L6 ROOKIE cells and
+  shortens ACE L6 -> L7 to 7.0-7.5 s. Waves in L6's first two sectors leave
+  the curve alone but every one flown adds P5 L6 cells. Left for the owner.

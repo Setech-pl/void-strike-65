@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-07 (VS65-212 on VS65-208: kit trim and the Shutter, the L5 reveal)
+Last update: 2026-12-07 (VS65-213 on VS65-212: Shutter placement and recurrences, Spire tip, capsule under the HUD)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,31 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Shutter placement, recurrences and the critic's fixes (VS65-213) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-213-shutter-spire-fixes` on VS65-212 (`7ae5291`). Owner
+decisions of 2026-12-07 ~16:40 ([decisions](decisions/2026-12-07-shutter-recurrences.md)).
+[As built](plans/overlays-v2.md#22-shutter-placement-recurrences-and-the-critics-fixes-vs65-213).
+- **Spire tip** (critic VS65-210 G1): the pulse frame keeps the open lens's
+  needle and tip; the pulse is the lens rim (0 B, 0 cycles; Lockbolt /
+  Scuttle / Spire waves RAM-identical, 81/81 harness cases).
+- **Capsule under the HUD** (G2): the PLAYER3 capsule draws no row from the
+  HUD's first line on (byte-neutral; +4 cycles a row); trace clauses count
+  its visible rows.
+- **Shutter**: L5 s5 w2 (post-capital breach-recoil, 148/100; P6 L5 PILOT
+  hull 6), L6 s5 w1 (rampart-sweep, 148/100, before the Scuttle), L9 s5 w1
+  (pincer, 144/104). Runs L5 1,345, **L6 1,330, L9 1,233** of 1,405 B; boot
+  208 sectors unchanged.
+- **Gauntlet** (round 3 vs play-review round 3): 0 misses, worst 32,170 /
+  32,091, quick 31,247 / 31,876; P5 / P8 fail only on accepted cells at
+  their accepted values (P8 L4 ACE re-accepted at 52.8 s); P6 and P7 pass
+  (every step at least 8 s; the tool relaxes L6 / L9 per the decision).
+- **Boss curve**: re-measured; **L6 Citadel tier 2 ROOKIE 71.6 s** below its
+  73.4-89.8 s band (`boss-order-scale` 7/8) - every L6 binding that keeps
+  the curve in band adds P5 L6 cells. Owner decision.
+**NEXT TASK:** owner smoke (plain and god ATRs); owner decision on the L6
+boss-curve cell; then merge.
 
 ### Kit trim and the Shutter (VS65-212, T7) — OWNER-SMOKE CANDIDATE
 
@@ -44,9 +69,8 @@ Branch `feat/vs65-212-shutter` on VS65-208 (`1477fa1`). Owner decisions of
   Boss curve figures unchanged (stamp re-measured), `boss-order-scale` 8/8.
 - **L6 / L9 recurrences** fit the bytes but broke P7 in every placement
   flown: not bound.
-**NEXT TASK:** owner smoke (plain and god ATRs); owner decisions on P6 L5
-PILOT and on the Shutter's L6 / L9 recurrences (level-length budget); then
-merge.
+**NEXT TASK:** superseded by VS65-213 (the owner's decisions on P6 L5 PILOT
+and the recurrences); the owner smoke still stands.
 
 ### Spire follow-up and the broadside fix (VS65-208) — OWNER-SMOKE CANDIDATE
 

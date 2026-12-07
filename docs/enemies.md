@@ -33,7 +33,7 @@ The bosses have [a page of their own](bosses.md).
 | [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3 and 7 |
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
-| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on level 5 |
+| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5, 6 and 9 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -268,8 +268,10 @@ shots.
   - On the lane it plants and arms: the tower folds into an open lens with a
     bright needle through it, reaching down to its lowest line - the column
     it is about to fire into. For 48 / 40 / 32 frames (about 1.0 / 0.8 /
-    0.6 s) on ROOKIE / PILOT / ACE the lens snaps shut and open while the
-    needle's tip flares; it holds the open lens for the last 8 frames.
+    0.6 s) on ROOKIE / PILOT / ACE the lens's rim pulses - thick, then thin
+    again - while the needle and its tip stay exactly where they are, so the
+    lane it names never drops out; it holds the open lens for the last 8
+    frames.
   - It fires one pulse, shows the tower for a moment, opens the lens again
     for as long as the first warning - 48 / 40 / 32 frames - and fires a
     second pulse down the same lane.
@@ -289,10 +291,12 @@ shots.
 ### Shutter <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 A Void Citadel sentry behind an armoured shutter, the Citadel's second enemy
-of its own and the first with a shield. It appears on level 5. Shut, it is
-three horizontal slats between four corner brackets - the only light fighter
-drawn as separate bars - in the region's colour alone; the open lens is the
-level's highlight. While it is shut, your shots cannot hurt it; it opens only
+of its own and the first with a shield. It first appears on level 5 and
+comes back on levels 6 and 9. Shut, it is three horizontal slats between four
+corner brackets - the only light fighter drawn as separate bars - in the
+region's colour alone; the open lens is the level's highlight (on level 9,
+whose highlight is white, the region's colour too: there its warning is the
+change of shape alone). While it is shut, your shots cannot hurt it; it opens only
 to fire.
 
 - **Hits to kill:** 2, and only while it is open. A shot that hits the shut
@@ -325,8 +329,10 @@ to fire.
   out of its lane before the pulse, or take it.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter. The shield does not stop a ram.
-- **Where:** level 5, in the opening swarm, instead of the breach-recoil
-  Interceptors - before the Spire's second swarm.
+- **Where:** once a level, in the swarm after the capital run, on the way to
+  the boss: level 5 instead of the breach-recoil Interceptors (after the
+  Spire's second swarm), level 6 instead of the rampart-sweep Wingmen (just
+  before the Scuttle), level 9 instead of the pincer Wingmen.
 - **Drops:** nothing.
 
 ---

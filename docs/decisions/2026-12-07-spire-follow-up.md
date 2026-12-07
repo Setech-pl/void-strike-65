@@ -9,7 +9,9 @@
 
 Earlier accepted cells (owner, 2026-12-06,
 [release v0.6.0](2026-12-06-release-v0.6.0.md) #2): P5 L3 ACE, P8 L3 PILOT,
-P8 L4 ACE. Every accepted cell is measured against play-review round 3
+P8 L4 ACE (re-accepted at 52.8 s on 2026-12-07 ~16:40:
+[current values](2026-12-07-shutter-recurrences.md#accepted-cells-current-values)).
+Every accepted cell is measured against play-review round 3
 (`route-results.json`); an accepted cell that later fails by a different
 margin stays accepted, a new cell does not.
 

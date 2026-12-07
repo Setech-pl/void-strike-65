@@ -33,7 +33,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3 i 7 |
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
-| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomie 5 |
+| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5, 6 i 9 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -275,8 +275,9 @@ Odbiera Ci tor na dwa strzały.
   - Na torze osiada i się uzbraja: wieża składa się w otwartą soczewkę z
     jasną igłą przez środek, sięgającą jego najniższej linii - to kolumna, w
     którą zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na
-    ROOKIE / PILOT / ACE soczewka zamyka się i otwiera, a czubek igły
-    rozbłyskuje; przez ostatnie 8 klatek trzyma soczewkę otwartą.
+    ROOKIE / PILOT / ACE obrys soczewki pulsuje - gruby, potem znów cienki -
+    a igła i jej czubek zostają dokładnie na miejscu, więc wskazany tor nigdy
+    nie znika; przez ostatnie 8 klatek trzyma soczewkę otwartą.
   - Strzela jednym impulsem, na chwilę pokazuje wieżę, znów otwiera
     soczewkę na tyle samo co przy pierwszym ostrzeżeniu - 48 / 40 / 32
     klatki - i strzela drugim impulsem wzdłuż tego samego toru.
@@ -294,10 +295,12 @@ Odbiera Ci tor na dwa strzały.
 ### Shutter <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 Wartownik Pustej Cytadeli (Void Citadel) za pancerną przesłoną, drugi
-przeciwnik własnego regionu Cytadeli i pierwszy z tarczą. Pojawia się na
-poziomie 5. Zamknięty to trzy poziome listwy między czterema narożnymi
-klamrami - jedyny lekki myśliwiec narysowany jako osobne belki - tylko w
-kolorze regionu; otwarta soczewka ma kolor wyróżnienia poziomu. Póki jest
+przeciwnik własnego regionu Cytadeli i pierwszy z tarczą. Pojawia się po raz
+pierwszy na poziomie 5 i wraca na poziomach 6 i 9. Zamknięty to trzy poziome
+listwy między czterema narożnymi klamrami - jedyny lekki myśliwiec narysowany
+jako osobne belki - tylko w kolorze regionu; otwarta soczewka ma kolor
+wyróżnienia poziomu (na poziomie 9, którego wyróżnienie jest białe, też kolor
+regionu: tam ostrzeżeniem jest sama zmiana kształtu). Póki jest
 zamknięty, Twoje strzały nie mogą go zranić; otwiera się tylko po to, by
 strzelić.
 
@@ -331,8 +334,10 @@ strzelić.
   toru przed impulsem albo go przyjmij.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec. Tarcza nie chroni przed taranowaniem.
-- **Gdzie:** poziom 5, w pierwszym roju, zamiast Interceptorów breach-recoil -
-  przed drugim rojem ze Spire'em.
+- **Gdzie:** raz na poziom, w roju po przelocie korytarzem, w drodze do
+  bossa: na poziomie 5 zamiast Interceptorów breach-recoil (po drugim roju ze
+  Spire'em), na poziomie 6 zamiast Wingmanów rampart-sweep (tuż przed
+  Scuttle'em), na poziomie 9 zamiast Wingmanów pincer.
 - **Co daje:** nic.
 
 ---

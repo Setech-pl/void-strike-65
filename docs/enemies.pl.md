@@ -305,8 +305,11 @@ zamknięty, Twoje strzały nie mogą go zranić; otwiera się tylko po to, by
 strzelić.
 
 - **Trafień do zniszczenia:** 2, i tylko gdy jest otwarty. Strzał w zamknięte
-  listwy zostaje zablokowany: znika, a Shutter błyska, ale nie traci
-  wytrzymałości, a strzał liczy się jako pudło w Twojej celności. Gdy przeżyje
+  listwy zostaje zablokowany: znika w iskrze na trafionej dolnej listwie -
+  listwy zostają zamknięte, w kolorze regionu - ale Shutter nie traci
+  wytrzymałości, a strzał liczy się jako pudło w Twojej celności. Iskra nigdy
+  nie przechodzi na otwartą soczewkę: gdy tylko się otworzy, widzisz czystą
+  soczewkę. Gdy przeżyje
   trafienie, będąc otwarty, jego soczewka pęka na jedną klatkę na odłamki, a
   obudowa zostaje otwarta, więc widać, że trafienie weszło.
 - **Punkty:** 25.
@@ -319,9 +322,9 @@ strzelić.
     niego, aż stanie na torze: około sekundy zamkniętych, rozważnych kroków.
   - Na torze hamuje i się otwiera: listwy składają się w kwadratową obudowę,
     którą wypełnia jasna soczewka. To jest ostrzeżenie. Przez 48 / 40 / 32
-    klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE soczewka zwęża się
-    do jasnej szczeliny i znów otwiera; przez ostatnie 8 klatek trzyma ją
-    otwartą.
+    klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE soczewka pęcznieje,
+    wypełniając obudowę, i znów się kurczy - jej środek świeci przez cały
+    czas - a przez ostatnie 8 klatek trzyma ją otwartą.
   - Strzela jednym impulsem wzdłuż toru i zostaje otwarty jeszcze przez 48
     klatek (ok. 1 s).
   - Potem się zamyka i wylatuje górą, dryfując z powrotem w stronę, z której

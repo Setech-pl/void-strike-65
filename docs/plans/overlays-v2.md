@@ -1674,3 +1674,91 @@ every gauntlet cell of their level clean.
   73.1-75.7 s but adds P5 L6 ROOKIE / ACE and P6 L6 ROOKIE cells and
   shortens ACE L6 -> L7 to 7.0-7.5 s. Waves in L6's first two sectors leave
   the curve alone but every one flown adds P5 L6 cells. Left for the owner.
+
+## 23. Shutter readability (VS65-216)
+
+Owner decisions of 2026-12-07 ~19:15
+([decisions](../decisions/2026-12-07-shutter-readability.md)): the L6
+Citadel tier-2 ROOKIE boss fight accepted at 71.6 s (option A of §22.4);
+the graphics gauntlet VS65-214's three Shutter findings fixed, graphics
+only. Built on `feat/vs65-213-shutter-spire-fixes` (`8bc63bc`). An
+**OWNER-SMOKE CANDIDATE**. MEASURED unless marked.
+
+### 23.1 The block frame (G1, major)
+
+An absorbed shot set the kernel's survived-hit flash (three frames of the
+common streak, the filled shell pair). When the lens opened within those
+frames, the kit's "hit while armed" branch turned the streak's leftover bit
+into the open-lens hit frame (L6 h6501-h6502, L9 h8136-h8137): a block read
+as a hit on an opening, attacking Shutter.
+
+- **Art** (`assets/regions/types/shutter.json` `look.block`, hostile hue
+  only): the shut look's brackets and louvres, the struck bottom slat split
+  at the centre, sparks above and below it.
+- **Kit** (`src/c/region-kit.c`, `KIT_HAS_BLOCK`): tip state 4.
+  `region_c_hit`'s absorb sets `rk_block = 3`; `flight()` shows the block
+  frame while the frame would show the shut box (tip 0: the shut phases and
+  the warning's first frame), clears the slot's flash (no streak), and marks
+  the slot's render column so a straddling member draws its pair, not its
+  quad (which holds the look), on a cell boundary, as the streak did. The
+  first frame that wants an open frame ends it: the clean lens, never the
+  hit frame. The admission clears it.
+- **Generator** (`scripts/region-content.mjs`): `look.block` (`.` and `R`
+  only, unlike the look and every open frame, needs a shield phase); state
+  4's table holds the block types' span only (16 B on L5, L6, L9); at most
+  one block type a run. `KIT_BLOCK_LOOK` names its look for the shot hook.
+- **Gauntlet observer**: tip state 4 is not "armed".
+
+### 23.2 The pulse frame (G2)
+
+The pulse frame narrowed the lens to one slit between dark rows; on L9 (one
+colour) the casing plus slit read as three thin bars, like the shut
+louvres. The pulse now swells the lens to a band across the casing (rows
+2-4 full); the lens's centre (columns 3-4, rows 2-4) is lit in the armed,
+pulse and hit frames on every level. 0 bytes, 0 cycles.
+
+### 23.3 Both halves before a block (G3)
+
+The Light ticks run after the frame's hit scan, so a Shutter stepping
+sideways into a bolt's column was drawn, then the bolt over one of its two
+cells, for the frame before the next scan registered the contact (L5
+h5389). The Shutter's runs (`REGION_RUN_BLOCK`) patch the PairShot render's
+`JSR player_projectile_solid_backing` operand (`region_site_shot`, two more
+undo-list bytes: 13) to `region_shot_hook` (BROADSIDE's C1 hole, 47 B with
+the guard) and write the Shutter's look key to `region_shot_guard`. A bolt
+over a cell of the pair wearing that look (its pair or quad codes)
+publishes nothing that frame; it stays live and the next scan blocks or hits
+it as before. Any other cell takes the stock test. Worst call 108 cycles
+(MEASURED, harness), only for a bolt over a non-space cell while installed.
+Every other run leaves the site stock (0 cycles).
+
+### 23.4 Room
+
+| Run | VS65-213 | VS65-216 | Free (of 1,405) |
+| --- | ---: | ---: | ---: |
+| L5 (Spire, Shutter) | 1,345 | 1,392 | 13 |
+| L6 (Scuttle, Shutter) | 1,330 | 1,377 | 28 |
+| L9 (Shutter) | 1,233 | 1,280 | 125 |
+
++64 B of content and code (block cell and state 17, C ~36, site table 6,
+guard write 5) less 34 B: in `REGION_RUN_BLOCK` runs the telegraph copy
+runs one unrolled glyph twice (ESTIMATE +40 cycles a tip write; the Spire's
+and Scuttle's ticks on L5 / L6 stay under the kit's 860-cycle bound).
+L2 / L3 / L4 / L7 keep their sizes and code; two INSTALL operands differ
+(the moved undo list). Resident: region core +6 B (STARFIELD hole), shot
+hook +47 B (BROADSIDE hole); boot 97 + 111 = 208 sectors, unchanged.
+
+### 23.5 Gates
+
+- **Gameplay identical**: the 36 natural, 36 aggressive, 13 alternate and 2
+  quick gauntlet routes equal VS65-213's in every gameplay field (deaths,
+  kills, blocks, hull, lengths, droughts, boss rates); only region-frame
+  peaks move by a few cycles on L5 / L6 / L9. P1: worst natural 32,170,
+  aggressive 32,091, quick 31,247 / 31,876, 0 misses; worst frame with a
+  Shutter live 29,935 (VS65-213: 29,932). P5 / P8 fail on the accepted
+  cells only, at their accepted values.
+- **Lockbolt, Scuttle, Spire**: RAM-identical to `8bc63bc` on the 6502
+  harness, charset included (81 of 81 cases, 34,551 frames, 144 hits).
+- **Boss curve**: re-measured (the type file is a curve input): every cell
+  identical; L6 Citadel tier 2 ROOKIE 71.6 s passes as the accepted cell
+  (`tests/boss-order-scale.test.mjs`).

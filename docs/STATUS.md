@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-07 (VS65-213 on VS65-212: Shutter placement and recurrences, Spire tip, capsule under the HUD)
+Last update: 2026-12-07 (VS65-216 on VS65-213: Shutter readability - block frame, pulse, both halves; L6 boss-curve cell accepted)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Shutter readability (VS65-216) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-216-shutter-readability` on VS65-213 (`8bc63bc`). Owner
+decisions of 2026-12-07 ~19:15 ([decisions](decisions/2026-12-07-shutter-readability.md)).
+[As built](plans/overlays-v2.md#23-shutter-readability-vs65-216).
+- **Block frame** (graphics gauntlet VS65-214 G1): a blocked shot shows the
+  Shutter's own frame - the shut louvres with a spark on the struck slat,
+  hostile hue only - for three frames on the shut box, never the streak; it
+  ends the frame the lens opens (the clean lens, never the hit frame).
+- **Pulse** (G2): the lens swells to a band; its centre is lit in every open
+  frame (L9 no longer pulses into thin bars).
+- **Both halves** (G3): the Shutter's runs hook the PairShot render: a bolt
+  over the Shutter's cells before contact publishes nothing for that frame.
+- **Gameplay identical**: 36 natural + 36 aggressive + 13 alternate + 2
+  quick routes equal VS65-213's in every gameplay field; Lockbolt / Scuttle
+  / Spire waves RAM-identical (81/81, charset included). Runs L5 1,392,
+  L6 1,377, L9 1,280 of 1,405 B; boot 208 sectors unchanged.
+- **Boss curve**: re-measured identical; **L6 Citadel tier 2 ROOKIE 71.6 s
+  accepted** (owner, option A); `boss-order-scale` passes on that cell alone.
+**NEXT TASK:** owner smoke (plain and god ATRs); then merge (VS65-213 first,
+this branch builds on it).
 
 ### Shutter placement, recurrences and the critic's fixes (VS65-213) — OWNER-SMOKE CANDIDATE
 
@@ -40,10 +62,10 @@ decisions of 2026-12-07 ~16:40 ([decisions](decisions/2026-12-07-shutter-recurre
   their accepted values (P8 L4 ACE re-accepted at 52.8 s); P6 and P7 pass
   (every step at least 8 s; the tool relaxes L6 / L9 per the decision).
 - **Boss curve**: re-measured; **L6 Citadel tier 2 ROOKIE 71.6 s** below its
-  73.4-89.8 s band (`boss-order-scale` 7/8) - every L6 binding that keeps
-  the curve in band adds P5 L6 cells. Owner decision.
-**NEXT TASK:** owner smoke (plain and god ATRs); owner decision on the L6
-boss-curve cell; then merge.
+  73.4-89.8 s band - every L6 binding that keeps the curve in band adds P5
+  L6 cells. Accepted by the owner 2026-12-07 ~19:15 (VS65-216).
+**NEXT TASK:** superseded by VS65-216 (the L6 boss-curve cell accepted
+2026-12-07 ~19:15; graphics gauntlet VS65-214's findings fixed there).
 
 ### Kit trim and the Shutter (VS65-212, T7) — OWNER-SMOKE CANDIDATE
 

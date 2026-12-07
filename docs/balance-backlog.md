@@ -538,10 +538,13 @@ meet boss-order-scale.
   binding flown that keeps the gauntlet clean puts the Citadel tier 2
   ROOKIE fight at 71.6 s (band 73.4-89.8, VS65-212 73.7 s); every binding
   that keeps the curve in band adds P5 L6 cells. Revisit L6's Citadel tier
-  2 EASY tuning (or the curve's L6 arrival states) in M8.
+  2 EASY tuning (or the curve's L6 arrival states) in M8. VS65-216: the owner
+  accepted the cell at 71.6 s ([2026-12-07 ~19:15](decisions/2026-12-07-shutter-readability.md));
+  `boss-order-scale` passes it at that value or nearer the band.
 - Shutter kill share 6 / 18 (33 %), 7 blocked shots across L5, L6, L9; on
   L9 (white highlight) the open lens is the hostile hue - judge the warning
-  on hardware.
+  on hardware. VS65-216 (graphics only, play unchanged): the warning's pulse
+  is a full lens band now, and a blocked shot sparks on the shut slats.
 - A respawn inside a capital redraws the hull map (one 63,169-cycle frame,
   one missed frame) - seen on a discarded L9 Shutter binding (ROOKIE, lanes
   144 / 156 on s1 w1), and on the base build with the same binding. No

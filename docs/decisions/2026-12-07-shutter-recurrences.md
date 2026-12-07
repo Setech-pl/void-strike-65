@@ -23,7 +23,8 @@ As built (VS65-213, [overlays v2 §22](../plans/overlays-v2.md#22-shutter-placem
 - **The boss curve**: L6's Citadel tier 2 ROOKIE fight measures 71.6 s
   against the 73.4-89.8 s band (`tests/boss-order-scale.test.mjs`); every
   L6 lane pair that keeps it in the band adds P5 / P6 cells on L6. Left for
-  the owner (VS65-213 report).
+  the owner (VS65-213 report); **accepted at 71.6 s** on 2026-12-07 ~19:15
+  ([Shutter readability #1](2026-12-07-shutter-readability.md)).
 
 ## Accepted cells (current values)
 
@@ -43,3 +44,4 @@ margin stays accepted, a new cell does not
 | P8 L7 ROOKIE | 82.4 s | 2026-12-07 #3 | 82.4 s |
 | P8 L7 ACE | 73.0 s | 2026-12-07 #3 | 73.0 s |
 | P5 L9 PILOT | 2.47 /min, 2 beams | 2026-12-07 #4 | passes |
+| Boss curve L6 Citadel tier 2 ROOKIE | 71.6 s (band 73.4-89.8 s) | [2026-12-07 ~19:15 #1](2026-12-07-shutter-readability.md) | 71.6 s (VS65-216: 71.6 s) |

@@ -300,8 +300,10 @@ change of shape alone). While it is shut, your shots cannot hurt it; it opens on
 to fire.
 
 - **Hits to kill:** 2, and only while it is open. A shot that hits the shut
-  slats is blocked: it vanishes and the Shutter flashes, but it takes no
-  damage, and the shot counts as a miss in your accuracy. When it survives a
+  slats is blocked: it vanishes in a spark on the struck bottom slat - the
+  slats stay shut, in the region's colour - but the Shutter takes no damage,
+  and the shot counts as a miss in your accuracy. The spark never carries on
+  into the open lens: the moment it opens, you see the clean lens. When it survives a
   hit while open, its lens cracks into shards for one frame while the casing
   stays open, so you can see the hit landed.
 - **Points:** 25.
@@ -314,8 +316,9 @@ to fire.
     until it stands on its lane: about a second of shut, deliberate steps.
   - On the lane it brakes and opens: the slats fold back into a square casing
     and a bright lens fills it. That is the warning. For 48 / 40 / 32 frames
-    (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the lens narrows to a
-    bright slit and opens again; it holds the open lens for the last 8 frames.
+    (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the lens swells to fill
+    the casing and shrinks back again - its centre stays lit throughout - and
+    it holds the open lens for the last 8 frames.
   - It fires one pulse down its lane and stays open for 48 more frames
     (about 1 s).
   - Then it shuts and climbs out of the top, drifting back toward the side it

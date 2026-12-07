@@ -1,0 +1,126 @@
+{
+  "_file": "VS65-212 (campaign enemies v2 T7): the Shutter, the fourth region enemy type of the phase kit (src/c/region-kit.c) and the first that uses the hit-disposition hook (VS65-202, T4): its closed phases absorb player shots. Revealed on L5 (assets/regions/bindings.json, campaign-enemies-v2 section 3.4). Pure kit data: no kit verb was added for it. scripts/region-content.mjs documents the fields.",
+  "name": "shutter",
+  "_": "Overshield sentry (docs/plans/region-enemies-v1.md, VS65-165): drops in shut from its own flank and steps sideways to its lane behind its shutter, which blocks every shot; it brakes there and opens its lens - the warning - fires one PULSE down the lane, holds open for a short recoil, then shuts and climbs out toward its flank. Open is the only time it can be hurt: the shut box blocks (a blocked shot is a miss for accuracy, owner decision 2026-12-03), the open lens takes damage. The dodge: wait for the stop, get under it, hit the open lens, and step out of the lane before the PULSE (docs/enemies.md#shutter).",
+  "look": {
+    "_": "Shut: three horizontal louvre slats between four corner brackets - a closed shutter, blocking. Hostile hue only (R, COLPF3), 26 R pixels; no highlight and no COLPF1 (the allied steel) pixel. The only Light drawn as separate horizontal bars: the Spire is a tower, the Lockbolt a bar on a stock, the Scuttle a wide flat crab, the stock Lights are hulls and wings; at least 56 % of its silhouette differs from every Light of L5, L6 and L9 (friend/foe shape measure; the solid guard and sentry blocks 58 %).",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. Where the level highlight is white or grey (L9 of its levels) the open lens's W pixels draw in the hostile hue; the warning there is a pure change of shape (the bars part). L5's and L6's highlights are tints and stay (the friend/foe colour check, scripts/friend-foe-colours.mjs).",
+    "rows": [
+      "RR....RR",
+      ".RRRRRR.",
+      "........",
+      ".RRRRRR.",
+      "........",
+      ".RRRRRR.",
+      "RR....RR",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "RRRRRRRR",
+        "R......R",
+        "..WWWW..",
+        ".WWWWWW.",
+        "..WWWW..",
+        "R......R",
+        "RRRRRRRR",
+        "........"
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "RRRRRRRR",
+          "R......R",
+          "........",
+          "WWWWWWWW",
+          "........",
+          "R......R",
+          "RRRRRRRR",
+          "........"
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          "RRR..RRR",
+          "R......R",
+          ".W.WW.W.",
+          "W.WWWW.W",
+          ".W.WW.W.",
+          "R......R",
+          "RRR..RRR",
+          "........"
+        ]
+      }
+    },
+    "_armed": "Open: the slats fold back into a square casing (top and bottom edges, the sides) and a bright horizontal lens fills it - the only pose in which it takes damage. The blink alternates the open lens with its pulse frame (the lens narrows to one bright slit across the whole box, charging), so the warning never shows the shut box and still moves where it is one colour. A survived hit while open shows the hit frame for one frame instead of the common streak: the lens cracks into shards and the casing's corners break, the box stays open. Steady (the open lens) for the last eight frames before the shot, through the fire wait and the recoil; it shuts as it leaves."
+  },
+  "hp": 3,
+  "_hp": "One more than the Lockbolt, the Scuttle and the Spire: the open window is long enough for three basic hits from under it (ROOKIE 48 + 1 + 20 frames, ACE 32 + 1 + 20), and Rapid Fire lands them early. Spread is not capped (the Sever's verb): an open-lens Spread hit deals its normal damage.",
+  "score": 25,
+  "_score": "Above the 20-point region Lights for its extra hit point and the shield (the VS65-165 probe's 25).",
+  "count": 2,
+  "spacing": 150,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, the token refused for the fire wait), so at most one Shutter is live.",
+  "entryOffset": 48,
+  "_entryOffset": "Twelve cells outside its lane, on its own flank (L5's lanes 112/136: from 64 and 184): the sideways step closes them by the hold row, the last two along it.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple (the Lockbolt's, the Scuttle's and the Spire's: one shared triple in a run). It starts the blink dark, so no glyph write lands on the step's last frame.",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 2,
+      "lateral": {
+        "every": 4,
+        "on": 0,
+        "to": "lane"
+      },
+      "shield": true,
+      "end": "hold",
+      "arg": 40,
+      "_": "Shut and shielded: 2 lines a frame down and one cell toward its lane every fourth frame from its flank - a deliberate step, not the Spire's smooth slide - then step by step sideways along the hold row 40 (24 + 16, a whole ring row; reached after 5 of its 12 cells) until it stands on its lane. Every player shot is absorbed: spent, no damage, the survived-hit flash on the shut box."
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "Braked on its lane: the lens opens and blinks with its pulse frame 4 / 4 for the difficulty's warning, steady for the last 8. No shield: the window opens here."
+    },
+    {
+      "name": "fire",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "One PULSE down the lane (the stock Light shot, stock damage) with the frame's token; none within 16 frames, no shot. Still open."
+    },
+    {
+      "name": "recoil",
+      "telegraph": "steady",
+      "end": "frames",
+      "arg": 20,
+      "_": "Open and still on the lane for 20 frames after the shot - the rest of the window. Steady like the fire wait, so the shot's frame writes no glyph."
+    },
+    {
+      "name": "exit",
+      "dy": -2,
+      "lateral": {
+        "every": 2,
+        "on": 1,
+        "to": "flank"
+      },
+      "shield": true,
+      "end": "top",
+      "_": "Shuts (the box comes back) and climbs out 2 lines a frame, drifting a cell toward its flank every other frame; shielded again. Retired once it would pass the first drawn line."
+    }
+  ]
+}

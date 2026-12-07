@@ -129,6 +129,9 @@ async function observerEnvironment(directory) {
       BOLT: "profile_interceptor_projectile_update_begin", BOLT_END: "player_fighter_projectile_hits_enemy",
     },
     "repair-dock": { DOCK: "_dock_repair", DOCK_END: "dock_end", DOCK_STATE: "_dock_state" },
+    // VS65-212: the region run window (every level's run links there): a
+    // shot its hit veneer absorbs is a blocked shot.
+    "region-run-l1": { RUN: "__REGION_RUN_RUN__", RUN_END: "region_run_entry" },
   };
   const env = {};
   for (const [file, names] of Object.entries(groups)) {

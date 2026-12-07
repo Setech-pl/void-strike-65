@@ -15,10 +15,13 @@ const row = (frame, overrides = {}) => ({
   ...overrides,
 });
 
-test("gauntlet separates kills, escapes, deferred breakup, and delayed damage by look", () => {
+// VS65-212: a shot the Shutter's shield absorbs is a `block` event - counted
+// apart from the player's hits (a miss for accuracy, owner rule 2026-12-03).
+test("gauntlet separates kills, escapes, deferred breakup, blocked shots, and delayed damage by look", () => {
   const events = parseEvents(`
 live,0,0,192,1,25,0
 live,1,0,192,2,64,1
+block,1,0,192,0
 fire,2,0,192,5
 hit,2,0,192,0
 live,2,0,192,4,64,0
@@ -35,13 +38,13 @@ live,7,2,192,1,28,0
   const result = regionObservations(rows, events);
   assert.deepEqual(result.types[192], {
     encounters: 2, kills: 1, escapes: 0, unresolved: 1, shots: 1, boltHull: 1,
-    contactHull: 3, deathsCaused: 1, killFrames: [3], peak: 32000,
+    contactHull: 3, deathsCaused: 1, killFrames: [3], peak: 32000, hits: 2, blocked: 1,
   });
   assert.equal(result.types[193].escapes, 1);
-  assert.deepEqual(result.encounters[0].poses, { enter: 0, telegraph: 1, fire: 2, hit: 2, death: 4 });
+  assert.deepEqual(result.encounters[0].poses, { enter: 0, telegraph: 1, block: 1, fire: 2, hit: 2, death: 4 });
   assert.deepEqual(typeTotals([{ region: result.types }, { region: result.types }])[192], {
     encounters: 4, kills: 2, escapes: 0, unresolved: 2, shots: 2, boltHull: 2,
-    contactHull: 6, deathsCaused: 2, killFrames: [3, 3], peak: 32000,
+    contactHull: 6, deathsCaused: 2, killFrames: [3, 3], peak: 32000, hits: 4, blocked: 2,
     killShare: 0.5, medianKillFrames: 3,
   });
 });

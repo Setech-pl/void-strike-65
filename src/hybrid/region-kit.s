@@ -106,53 +106,51 @@ region_hit:
         rts
 .endif
 
-; The generic telegraph: KIT_TIP_ROWS glyph rows of both glyphs of the ticked
-; slot's pair, from the claimed type's row, by the tip state in A: 0 as the
-; type's look has them, 1 armed, 2 the armed pulse frame, 3 the armed hit frame
-; (VS65-198; C asks for 2 and 3 only of a type that has them). Each type has
-; two to four KIT_TIP_GROUP-byte groups in kit_tip_bytes
-; (build/region-kit-tips.inc): armed, plain, then pulse and hit; a group is the
-; glyph row, the left glyph's rows, the right glyph's rows. The slot's
-; left screen code is LIGHT_SCREEN_CODE + 2k (light_code, src/c/lifecycle.c),
-; whose low three bits are 2k (the kernel asserts LIGHT_SCREEN_CODE & 7 = 0),
-; so pair k's glyphs start 16k bytes past REGION_LIGHT_GLYPHS. Only this slot
-; wears the pair: the kernel hands a pair to one look, and one member of a
-; region wave is live at a time. Called only when the state changes (C's
-; tip()). VS65-181 (critic G1): all eight rows, so the armed look changes the
-; silhouette. Unrolled (96 B; VS65-178's five rows were 60 B): a loop was
-; 25 B but put the warn tick at 820 cycles; unrolled it costs ~55 more than
-; five rows did (ESTIMATE 16 x 9 cycles for the stores, ~185 a call).
+; The generic telegraph: both glyphs of the ticked slot's pair, all
+; KIT_TIP_ROWS rows, from the claimed type's cell for the tip state in A: 0 as
+; the type's look has them, 1 armed, 2 the armed pulse frame, 3 the armed hit
+; frame (VS65-198; C asks for 2 and 3 only of a type that has them).
+; VS65-212 (kit trim): the cells are indexed from the run's look table
+; (region-run.s): state s of type t is at kit_tip_state[s] + kit_tip_group[t]
+; (16 x (types x s + t)), so state 0 is the type's look itself and the armed,
+; pulse and hit tables follow it (region_run_tips) - no plain copy and no row
+; byte (every telegraph writes the whole cell from row 0, VS65-181). A cell is
+; the left glyph's rows, then the right glyph's. The slot's left screen code is
+; LIGHT_SCREEN_CODE + 2k (light_code, src/c/lifecycle.c), whose low three bits
+; are 2k (the kernel asserts LIGHT_SCREEN_CODE & 7 = 0), so pair k's glyphs
+; start 16k bytes past REGION_LIGHT_GLYPHS. Only this slot wears the pair: the
+; kernel hands a pair to one look, and one member of a region wave is live at a
+; time. Called only when the state changes (C's tip()). VS65-181 (critic G1):
+; all eight rows, so the armed look changes the silhouette. Unrolled (96 B;
+; VS65-178's five rows were 60 B): a loop was 25 B but put the warn tick at 820
+; cycles; unrolled it costs ~55 more than five rows did (ESTIMATE 16 x 9
+; cycles for the stores, ~175 a call).
 _region_kit_tip:
         tay                             ; the state
-        lda kit_tip_state,y             ; its group's offset from the armed one
+        lda kit_tip_state,y             ; its table's offset from the looks
         ldx _rk_type
         clc
-        adc kit_tip_group,x             ; + the type's armed group
-        sta kit_tip_at
+        adc kit_tip_group,x             ; + the type's cell in it
+        tax
         ldy LIGHT_SLOT
         lda LIGHT_CODE,y
         and #$07
         asl
         asl
         asl                             ; 16k
-        ldx kit_tip_at
-        clc
-        adc kit_tip_bytes,x             ; + the type's first telegraph row
         tay
 .repeat KIT_TIP_ROWS, row
-        lda kit_tip_bytes+1+row,x       ; the left glyph's rows
+        lda region_run_looks+row,x      ; the left glyph's rows
         sta REGION_LIGHT_GLYPHS+row,y
 .endrepeat
 .repeat KIT_TIP_ROWS, row
-        lda kit_tip_bytes+1+KIT_TIP_ROWS+row,x ; the right glyph's rows
+        lda region_run_looks+KIT_TIP_ROWS+row,x ; the right glyph's rows
         sta REGION_LIGHT_GLYPHS+8+row,y
 .endrepeat
         rts
-kit_tip_at:
-        .byte $00
-kit_tip_state:                          ; plain, armed, pulse, hit
-        .byte KIT_TIP_GROUP, 0, 2 * KIT_TIP_GROUP, 3 * KIT_TIP_GROUP
-.assert KIT_TIP_GROUP = 1 + 2 * KIT_TIP_ROWS, error, "a telegraph group is the row and both glyphs' rows"
+.assert KIT_TIP_GROUP = 2 * KIT_TIP_ROWS, error, "a telegraph cell is both glyphs' rows"
+.assert KIT_TIP_GROUP = REGION_RUN_LOOK_BYTES, error, "a telegraph cell is a look's size: state 0 is the look"
+.assert region_run_tips = region_run_looks_end, error, "the telegraph tables follow the look table"
 
 region_kit_c:
         .include "region-kit-c.inc"

@@ -119,8 +119,8 @@ static const unsigned char type_score[KIT_TYPES] = { KIT_TYPE_SCORE };
 static const unsigned char type_look[KIT_TYPES] = { KIT_TYPE_LOOK };
 static const unsigned char type_count[KIT_TYPES] = { KIT_TYPE_COUNT };
 static const unsigned char type_spacing[KIT_TYPES] = { KIT_TYPE_SPACING };
-static const unsigned char type_entry[KIT_TYPES] = { KIT_TYPE_ENTRY };
-static const unsigned char type_first[KIT_TYPES] = { KIT_TYPE_FIRST };
+/* VS65-212 (kit trim): the type's first phase + 1 (light_burst_left's). */
+static const unsigned char type_start[KIT_TYPES] = { KIT_TYPE_START };
 #if KIT_HAS_FRAMES && !KIT_ALL_FRAMES
 /* VS65-198: the tip state of the blink's dark half and of a survived hit
  * while armed (region_kit_tip's A: 0 the look, 2 pulse, 3 hit). VS65-208:
@@ -137,6 +137,9 @@ static const unsigned char bind_wave[KIT_BINDINGS] = { KIT_BIND_WAVE };
 static const unsigned char bind_type[KIT_BINDINGS] = { KIT_BIND_TYPE };
 /* Two lanes per binding: [2b] the left member's, [2b+1] the right one's. */
 static const unsigned char bind_lane[KIT_BINDINGS * 2u] = { KIT_BIND_LANE };
+/* VS65-212 (kit trim): and the members' admission columns (the lane less or
+ * plus the type's entry offset, by the generator). */
+static const unsigned char bind_start[KIT_BINDINGS * 2u] = { KIT_BIND_START };
 static const unsigned char kit_diff_arg[KIT_DIFF_ARGS] = { KIT_DIFF_ARG };
 static const unsigned char ph_dy[KIT_PHASES] = { KIT_PH_DY };
 static const unsigned char ph_lat[KIT_PHASES] = { KIT_PH_LAT };
@@ -237,10 +240,16 @@ static void flight(void)
         /* the exits: retire before the move, never advance */
 #if KIT_HAS_BOTTOM
         if (rk_kind == END_BOTTOM) {
-            if (rk_y >= rk_arg) goto retire;
+            if (rk_y >= rk_arg) {
+                light_state[light_slot] = 0u;
+                return;
+            }
         } else
 #endif
-        if (rk_y < rk_arg) goto retire;
+        if (rk_y < rk_arg) {
+            light_state[light_slot] = 0u;
+            return;
+        }
     }
     rk_y += ph_dy[rk_phase];
     rk_target = rk_x;
@@ -264,9 +273,7 @@ static void flight(void)
                 rk_target = KIT_X_LAST;
             }
         }
-        rk_i = (unsigned char)(rk_lat >> 2);
-        rk_i ^= rk_timer;
-        if ((unsigned char)(rk_i & rk_lat & LAT_CADENCE) == 0u) {
+        if ((unsigned char)(((unsigned char)(rk_lat >> 2) ^ rk_timer) & rk_lat & LAT_CADENCE) == 0u) {
             if (rk_x < rk_target) {
                 rk_x += CELL_HPOS;
             } else if (rk_x != rk_target) {
@@ -332,9 +339,6 @@ telegraph:
         }
     }
     tip();
-    return;
-retire:
-    light_state[light_slot] = 0u;
 }
 
 /* REGION_RUN_FN_TICK, behind the ASM veneer (region-kit.s region_tick), which
@@ -357,18 +361,13 @@ void region_c_tick(void)
         rk_side = rk_flank;
         light_loops[light_slot] = rk_side;
         rk_i = (unsigned char)(rk_bind + rk_side);
-        rk_x = bind_lane[rk_i];
-        if (rk_side == 0u) {
-            rk_x -= type_entry[rk_type];
-        } else {
-            rk_x += type_entry[rk_type];
-        }
+        rk_x = bind_start[rk_i];
         rk_flank ^= 1u;
-        rk_phase = (unsigned char)(type_first[rk_type] + 1u);
+        rk_phase = type_start[rk_type];
+        /* VS65-212 (kit trim): the plain cell straight, not through tip(). */
         rk_timer = 0u;
-        rk_tip = 1u;
-        rk_want = 0u;
-        tip();
+        rk_tip = 0u;
+        region_kit_tip(0u);
     } else {
         --rk_phase;
         flight();
@@ -379,6 +378,18 @@ void region_c_tick(void)
      * hit shows its streak for one frame only, so the warning's silhouette
      * stays readable. (Through rk_i: see the admission's note.) */
     if (rk_tip != 0u) {
+#if KIT_ALL_FRAMES
+        /* VS65-208: every type of the run has its hit frame. VS65-212 (kit
+         * trim): so the streak byte is always cleared - with no hit it held
+         * no streak bit, and the low bits went too - and a hit shows the
+         * frame. */
+        if ((light_flash[light_slot] & 0x80u) != 0u) {
+            rk_want = 3u;
+            tip();
+        }
+        light_flash[light_slot] = 0u;
+    }
+#else
         rk_i = (unsigned char)(light_flash[light_slot] & 0x80u);
 #if KIT_HAS_FRAMES
         /* VS65-198 (critic VS65-196 G1: the streak still replaced the
@@ -388,22 +399,16 @@ void region_c_tick(void)
          * only this test; a hit on a blink edge writes the cell twice
          * (ESTIMATE ~190 cycles more, that frame only). */
         if (rk_i != 0u) {
-#if KIT_ALL_FRAMES
-            /* VS65-208: every type of the run has its hit frame. */
-            rk_want = 3u;
-            tip();
-            rk_i = 0u;
-#else
             rk_want = type_hit[rk_type];
             if (rk_want != 0u) {
                 tip();
                 rk_i = 0u;
             }
-#endif
         }
 #endif
         light_flash[light_slot] = rk_i;
     }
+#endif
 }
 
 #if KIT_HAS_HIT

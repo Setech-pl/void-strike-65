@@ -8,6 +8,9 @@ static struct {
     unsigned bolt, bolt_end, dock, dock_end, dock_state, tip;
     unsigned shot_look[DFTRACE_INTERCEPTOR_SLOT_COUNT];
     unsigned damage_look, damage_is_contact, armed, seen_host;
+    /* VS65-212: the region run window, and a shot the run's hit veneer just
+     * absorbed (a shield phase: region-kit.s region_hit's spent shot). */
+    unsigned run, run_end, blocked;
     const char *shots, *prefix;
 } gauntlet;
 
@@ -57,6 +60,7 @@ static void gauntlet_observe(unsigned pc, unsigned a, unsigned x, unsigned s)
         G1(damage, "DAMAGE"); G1(damage_end, "DAMAGE_END");
         G1(bolt, "BOLT"); G1(bolt_end, "BOLT_END"); G1(dock, "DOCK");
         G1(dock_end, "DOCK_END"); G1(dock_state, "DOCK_STATE"); G1(tip, "TIP");
+        G1(run, "RUN"); G1(run_end, "RUN_END");
 #undef G1
         gauntlet.prefix = getenv("VS65_G1_SHOT_PREFIX");
         gauntlet.shots = getenv("VS65_G1_SHOT_HOSTS");
@@ -84,7 +88,12 @@ static void gauntlet_observe(unsigned pc, unsigned a, unsigned x, unsigned s)
         look = gauntlet_look(slot);
         if (look != 0u) {
             if (pc == gauntlet.tip) gauntlet.armed = a != 0u;
-            else if (pc == gauntlet.hit) gauntlet_event(a ? "kill" : "hit", slot, look, a);
+            else if (pc == gauntlet.hit) {
+                /* VS65-212: light_hit_landed after an absorbed shot (A = 0,
+                 * the survived-hit flash) is a blocked shot, not a hit. */
+                gauntlet_event(gauntlet.blocked ? "block" : a ? "kill" : "hit", slot, look, a);
+                gauntlet.blocked = 0u;
+            }
             else gauntlet_event("death", slot, look, 0u);
         }
     }
@@ -104,6 +113,11 @@ static void gauntlet_observe(unsigned pc, unsigned a, unsigned x, unsigned s)
     opcode = MEMORY_mem[pc];
     if (opcode != 0x8du && opcode != 0x9du) return; /* STA abs and STA abs,X */
     operand = MEMORY_mem[(pc + 1u) & 65535u] | (MEMORY_mem[(pc + 2u) & 65535u] << 8);
+    /* VS65-212: the only store of 0 to a PairShot's active byte from the region
+     * run window is the hit veneer's absorb (region-kit.s region_hit). */
+    if (opcode == 0x9du && operand == dftrace_projectile_active && a == 0u &&
+        pc >= gauntlet.run && pc < gauntlet.run_end)
+        gauntlet.blocked = 1u;
     if (opcode == 0x9du && operand == dftrace_projectile_active &&
         x >= DFTRACE_INTERCEPTOR_SLOT_BASE &&
         x < DFTRACE_INTERCEPTOR_SLOT_BASE + DFTRACE_INTERCEPTOR_SLOT_COUNT) {

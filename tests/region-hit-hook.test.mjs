@@ -8,9 +8,9 @@
 // proved on the 6502 harness with the test-only hit probe
 // (assets/regions/hit-probe.json, build/region-run-hit-probe.bin):
 //
-//   * no shipped run installs the hit site: light_shot keeps its stock bytes
-//     on every level, and the Lockbolt's and the Scuttle's runs compile no
-//     hit code;
+//   * only the Shutter's runs (VS65-212: L5, L6, L9) install the hit site:
+//     light_shot keeps its stock bytes on every other level, and the
+//     Lockbolt's, the Scuttle's and the Spire's runs compile no hit code;
 //   * the probe installs eleven site bytes; the undo list puts each back;
 //   * a PairShot through the real light_shot on a shield phase is absorbed:
 //     spent, no damage, no hit stat (a miss for accuracy), the survived-hit
@@ -194,8 +194,23 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
   assert.equal(L("region_site_hit"), L("light_shot") + 76, "the site's offset (light-kernel.s asserts it)");
 });
 
-test("no shipped run installs the hit site or compiles the hit disposition", () => {
-  for (const run of manifest.regionRuns.runs) {
+// VS65-212 (T7): the Shutter (a shield phase, no cap) is the hook's first
+// shipped user - its runs, L5, L6 and L9, compile the disposition and patch
+// the hit site (tests/region-shutter.test.mjs); every other run stays as
+// VS65-202 built it.
+const SHUTTER_LEVELS = [5, 6, 9];
+test("only the Shutter's runs install the hit site and compile the hit disposition", () => {
+  for (const run of manifest.regionRuns.runs.filter((entry) => SHUTTER_LEVELS.includes(entry.level))) {
+    assert.deepEqual(run.content.kit.verbs, { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false },
+      `level ${run.level}: shield, no cap`);
+    const runLabels = readLabels(`region-run-l${run.level}.lbl`);
+    assert.ok(runLabels.has("_region_c_hit") && runLabels.has("_rk_spread"), `level ${run.level}: the hit C`);
+    const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${run.level}.bin`)), index: 0 });
+    assert.equal(installed.carry, false, `level ${run.level}: INSTALL answered`);
+    assert.equal(memory[L("region_hook_count")], 11, `level ${run.level}: the nine P2 bytes and the hit site's two`);
+    assert.equal(sitePointsTo(memory), L("region_hit_hook"), `level ${run.level}: light_shot calls the hit hook`);
+  }
+  for (const run of manifest.regionRuns.runs.filter((entry) => !SHUTTER_LEVELS.includes(entry.level))) {
     assert.equal(run.content?.kit.verbs.hit ?? false, false, `level ${run.level}: no shield, no cap`);
     const runLabels = readLabels(`region-run-l${run.level}.lbl`);
     assert.equal(runLabels.has("_region_c_hit"), false, `level ${run.level}: no hit C`);
@@ -204,7 +219,7 @@ test("no shipped run installs the hit site or compiles the hit disposition", () 
     assert.doesNotMatch(fs.readFileSync(build(`region-run-l${run.level}.lst`), "utf8"),
       /^\S+\s+\d\s+region_hit:\s*\n\S+\s+\d\s+[0-9A-F]{2} /m, `level ${run.level}: no hit veneer`);
   }
-  for (const level of [2, 3, 4, 6]) {
+  for (const level of [2, 3, 4, 7]) {
     const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${level}.bin`)), index: 0 });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);
     assert.equal(memory[L("region_hook_count")], 9, `level ${level}: the nine P2 bytes only`);

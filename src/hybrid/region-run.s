@@ -30,8 +30,8 @@
 ; block or cap shots (a shield phase, a Spread cap): it also patches the hit
 ; site (light_shot's JSR WEAPON_ROLES_LIGHT_HIT operand -> the resident
 ; region_hit_hook) and answers REGION_RUN_FN_HIT (region-kit.s region_hit).
-; No shipped run before T7 does; the test-only hit probe
-; (assets/regions/hit-probe.json) does.
+; VS65-212 (T7): the Shutter's runs (L5, L6, L9) do, as does the test-only hit
+; probe (assets/regions/hit-probe.json).
 
 .setcpu "6502"
 .include "region-run-abi.inc"
@@ -76,6 +76,12 @@ region_run_looks:
         .include "region-kit-looks.inc"
 .endif
 region_run_looks_end:
+.ifdef REGION_RUN_KIT
+; VS65-212 (kit trim): the kit's telegraph groups, indexed from the look table
+; (region-kit.s _region_kit_tip; the plain group is the look itself).
+region_run_tips:
+        .include "region-kit-tip-tables.inc"
+.endif
 
 ; X = the function code. C=1: this run does not implement it.
 region_run_dispatch:

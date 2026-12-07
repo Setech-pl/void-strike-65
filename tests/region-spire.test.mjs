@@ -207,10 +207,11 @@ test("the Spire's runs: L4 after the Scuttle, L5 and L7 before the Lockbolt; bin
     const image = runImage(id);
     const run = runOf(id);
     const type = spireOf(id);
-    const looks = id === 5 ? 1 : 2;
+    // VS65-212: L5's run carries the Shutter (its reveal) after the Spire ($C1).
+    const looks = 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, looks, 1, 0], `format 3, level ${id}, ${looks} look(s), hooks`);
     assert.equal(type.lookKey, id === 4 ? 0xc1 : 0xc0, `level ${id}: the look key`);
-    assert.deepEqual(run.content.types.map((t) => t.name), { 4: ["scuttle", "spire"], 5: ["spire"], 7: ["spire", "lockbolt"] }[id]);
+    assert.deepEqual(run.content.types.map((t) => t.name), { 4: ["scuttle", "spire"], 5: ["spire", "shutter"], 7: ["spire", "lockbolt"] }[id]);
     const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
     assert.deepEqual([...image.subarray(at, at + 16)], type.look, `level ${id}: the run's look table holds the type's look`);
     const bound = bindingOf(id);
@@ -284,7 +285,8 @@ test("admission: the bound wave is claimed on arm and the stock admission takes 
   for (const id of SPIRE_LEVELS) {
     const type = spireOf(id);
     const { memory } = machine({ id });
-    assert.equal(memory[L("region_hook_count")], 9, "INSTALL patched the nine site bytes");
+    // VS65-212: L5's run (the Shutter's too) patches the hit site as well.
+    assert.equal(memory[L("region_hook_count")], id === 5 ? 11 : 9, "INSTALL patched the site bytes");
     assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
     assert.equal(memory[L("_light_wave_look")], type.lookKey);
     assert.equal(memory[L("_light_wave_spacing_frames")], type.spacing);
@@ -477,10 +479,11 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
     frame(memory);
     assert.equal(slot(memory, "_light_archetype"), INTERCEPTOR_RECORD, "a stock Interceptor");
   }
-  // Level 6's run (the Scuttle's, binding wave 12) under level 4's bound wave
-  // 11: installed, it claims nothing.
+  // Level 6's run (the Scuttle's, binding wave 12; VS65-212: and the
+  // Shutter's, wave 3, so eleven site bytes) under level 4's bound wave 11:
+  // installed, it claims nothing.
   const { memory } = machine({ id: 4, image: runImage(6) });
-  assert.equal(memory[L("region_hook_count")], 9);
+  assert.equal(memory[L("region_hook_count")], 11);
   assert.equal(memory[L("_light_wave_archetype")], INTERCEPTOR_RECORD);
 });
 

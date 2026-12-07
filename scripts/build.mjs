@@ -3205,6 +3205,7 @@ async function build() {
     "/project/build/region-kit-c.inc": content.cInclude,
     "/project/build/region-kit-looks.inc": content.looks,
     "/project/build/region-kit-tips.inc": content.tips,
+    "/project/build/region-kit-tip-tables.inc": content.tipTables,
     "/cc65/asminc/longbranch.mac": fs.readFileSync(path.join(shareDir, "asminc/longbranch.mac")),
   });
   // VS65-174 (T2): one run per level - the kit with the types that level

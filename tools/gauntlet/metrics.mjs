@@ -62,7 +62,7 @@ const legacyPhases = { 1: "enter", 2: "warn", 5: "exit" };
 export function parseEvents(text, phases = {}, lookMap = {}) {
   return text.trim().split(/\r?\n/).filter(Boolean).map((line) => {
     const [kind, ...fields] = line.split(",");
-    if (!["live", "hit", "kill", "death", "fire", "bolt", "contact", "dock", "heal"].includes(kind) ||
+    if (!["live", "hit", "kill", "block", "death", "fire", "bolt", "contact", "dock", "heal"].includes(kind) ||
         fields.length !== (kind === "live" ? 6 : 4) || fields.some((x) => !/^\d+$/.test(x))) {
       throw new Error(`Invalid region trace event: ${line}`);
     }
@@ -84,6 +84,9 @@ export function regionObservations(rows, events) {
   const get = (look) => types[look] ??= {
     encounters: 0, kills: 0, escapes: 0, unresolved: 0, shots: 0,
     boltHull: 0, contactHull: 0, deathsCaused: 0, killFrames: [], peak: 0,
+    // VS65-212: player shots that hurt it (survived or lethal) and shots its
+    // shield blocked (a miss for accuracy, owner rule 2026-12-03).
+    hits: 0, blocked: 0,
   };
   for (const row of rows) {
     const frameEvents = byFrame.get(row.frame) ?? [];
@@ -123,10 +126,13 @@ export function regionObservations(rows, events) {
         if (e.kind === "kill") {
           current.outcome = "kill";
           stats.kills++;
+          stats.hits++;
           stats.killFrames.push(row.frame - current.admission);
         } else {
           current.poses[e.kind] ??= row.frame;
           if (e.kind === "fire") stats.shots++;
+          if (e.kind === "hit") stats.hits++;
+          if (e.kind === "block") stats.blocked++;
         }
       }
     }
@@ -245,7 +251,8 @@ export function typeTotals(routes) {
         totalsByLook[look] = { ...stats, killFrames: [...stats.killFrames] };
         continue;
       }
-      for (const key of ["encounters", "kills", "escapes", "unresolved", "shots", "boltHull", "contactHull", "deathsCaused"]) {
+      for (const key of ["encounters", "kills", "escapes", "unresolved", "shots", "boltHull", "contactHull", "deathsCaused",
+        "hits", "blocked"]) {
         result[key] += stats[key];
       }
       result.peak = Math.max(result.peak, stats.peak);
@@ -346,10 +353,10 @@ export function markdown(report) {
     lines.push(`| ${r.level} | ${difficulties[r.difficulty]} | ${r.deaths} | ${fmt(r.bossDeathsPerMin, 2)} | ${r.laserHits} / ${r.laserDeaths} | ${r.dockUses} / ${r.dockHull} | ${r.summary?.grade ?? "—"} / ${r.summary?.score ?? "—"} | ${r.bossEntry?.hull ?? "—"} | ${seconds(r.wholeRoadDroughtFrames)} / ${seconds(r.roadWeaponGapMax)} | ${fmt(r.boostUptimePct)} | ${fmt(r.flightSeconds)} / ${fmt(r.fightSeconds)} / ${fmt(r.seconds)} | ${r.peak} |`);
   }
   lines.push("", "## Region enemies", "",
-    "| Type | Encounters | Kills | Escapes | Unresolved | Shots | Bolt hull | Contact hull | Deaths caused | Median frames to kill | Peak live |",
-    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+    "| Type | Encounters | Kills | Escapes | Unresolved | Shots | Player hits | Blocked shots | Bolt hull | Contact hull | Deaths caused | Median frames to kill | Peak live |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
   for (const [look, r] of Object.entries(report.region)) {
-    lines.push(`| ${report.types[look]?.name ?? `Look ${look}`} | ${r.encounters} | ${r.kills} | ${r.escapes} | ${r.unresolved} | ${r.shots} | ${r.boltHull} | ${r.contactHull} | ${r.deathsCaused} | ${r.medianKillFrames ?? "—"} | ${r.peak} |`);
+    lines.push(`| ${report.types[look]?.name ?? `Look ${look}`} | ${r.encounters} | ${r.kills} | ${r.escapes} | ${r.unresolved} | ${r.shots} | ${r.hits ?? "—"} | ${r.blocked ?? "—"} | ${r.boltHull} | ${r.contactHull} | ${r.deathsCaused} | ${r.medianKillFrames ?? "—"} | ${r.peak} |`);
   }
   if (report.aggressive?.length) {
     lines.push("", "## Aggressive routes (P1 timing)", "", "| Route | Complete | Deaths | Peak | Over 32,568 | Misses |",

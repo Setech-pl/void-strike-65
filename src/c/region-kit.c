@@ -121,9 +121,10 @@ static const unsigned char type_count[KIT_TYPES] = { KIT_TYPE_COUNT };
 static const unsigned char type_spacing[KIT_TYPES] = { KIT_TYPE_SPACING };
 static const unsigned char type_entry[KIT_TYPES] = { KIT_TYPE_ENTRY };
 static const unsigned char type_first[KIT_TYPES] = { KIT_TYPE_FIRST };
-#if KIT_HAS_FRAMES
+#if KIT_HAS_FRAMES && !KIT_ALL_FRAMES
 /* VS65-198: the tip state of the blink's dark half and of a survived hit
- * while armed (region_kit_tip's A: 0 the look, 2 pulse, 3 hit). */
+ * while armed (region_kit_tip's A: 0 the look, 2 pulse, 3 hit). VS65-208:
+ * a run whose every type has both frames uses the constants instead. */
 static const unsigned char type_off[KIT_TYPES] = { KIT_TYPE_OFF };
 static const unsigned char type_hit[KIT_TYPES] = { KIT_TYPE_HIT };
 #endif
@@ -150,8 +151,11 @@ static unsigned char rk_bind;       /* 2 x the claimed binding */
 static unsigned char rk_flank;      /* the next member's flank */
 static unsigned char rk_tip;        /* the telegraph's tip state on screen (0 none) */
 static unsigned char rk_want;       /* tip()'s argument: a static, not the C stack */
-#if KIT_HAS_FRAMES
+#if KIT_HAS_FRAMES && !KIT_ALL_FRAMES
 static unsigned char rk_off;        /* the claimed type's dark-half tip state */
+#define KIT_OFF_TIP rk_off
+#else
+#define KIT_OFF_TIP 2u              /* VS65-208: every type's pulse frame */
 #endif
 /* The ticked slot's fields: the ASM veneer (region-kit.s region_tick) copies
  * them in before the C tick and back after it, with one slot index (cc65
@@ -193,7 +197,7 @@ void region_c_wave_arm(void)
             m3_armed_path = M3_NO_PATH;
             rk_bind = (unsigned char)(rk_i + rk_i);
             rk_flank = 0u;
-#if KIT_HAS_FRAMES
+#if KIT_HAS_FRAMES && !KIT_ALL_FRAMES
             rk_off = type_off[rk_type];
 #endif
             return;
@@ -322,7 +326,7 @@ telegraph:
              * phase's first frame (timer 0) keeps the look - no glyph write
              * on the transition frame. */
             if (rk_want == 0u && rk_timer != 0u) {
-                rk_want = rk_off;
+                rk_want = KIT_OFF_TIP;
             }
 #endif
         }
@@ -384,11 +388,18 @@ void region_c_tick(void)
          * only this test; a hit on a blink edge writes the cell twice
          * (ESTIMATE ~190 cycles more, that frame only). */
         if (rk_i != 0u) {
+#if KIT_ALL_FRAMES
+            /* VS65-208: every type of the run has its hit frame. */
+            rk_want = 3u;
+            tip();
+            rk_i = 0u;
+#else
             rk_want = type_hit[rk_type];
             if (rk_want != 0u) {
                 tip();
                 rk_i = 0u;
             }
+#endif
         }
 #endif
         light_flash[light_slot] = rk_i;

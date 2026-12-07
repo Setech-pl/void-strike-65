@@ -153,9 +153,9 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // dispatcher at $0C08. Levels 2-3 ship the Lockbolt - one look, hooks;
     // VS65-195: the Scuttle adds L3's second look and is L4's and L6's one.
     // VS65-204: the Spire adds L4's second look; L5 and L7 carry it and the
-    // Lockbolt.
+    // Lockbolt; VS65-208: L5 the Spire alone.
     const kit = KIT_LEVELS.includes(run.level);
-    const looks = run.level === 2 || run.level === 6 ? 1 : 2;
+    const looks = run.level === 2 || run.level === 5 || run.level === 6 ? 1 : 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [looks, 1] : [0, 0]), 0],
       kit ? `RG, format 3, the level, unarmed, ${looks} look(s), hooks` : "RG, format 3, the level, unarmed, no looks, no hooks");
     assert.equal(run.content !== null, kit, `level ${run.level}: kit content`);

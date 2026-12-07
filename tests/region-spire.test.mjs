@@ -84,8 +84,11 @@ const INTERCEPTOR_RECORD = 24;
 const LIGHT_POOL = [5, 6, 7, 8].map((slot) => 0x5400 + slot);
 const HOLD_Y = phaseArg("enter");
 const SETTLE = phaseArg("settle");
-const REARM = phaseArg("rearm");
 const WARN = [asset.args.warn.easy, asset.args.warn.medium, asset.args.warn.hard];
+// VS65-208 (owner decision 2026-12-07): the re-arm is the warning's
+// difficulty triple (was a fixed 24 frames).
+const REARM_ARG = phaseArg("rearm");
+const REARM = (d) => (typeof REARM_ARG === "string" ? ["easy", "medium", "hard"].map((k) => asset.args[REARM_ARG][k])[d] : REARM_ARG);
 
 function call(memory, address, { a = 0, x = 0, y = 0 } = {}) {
   const cpu = new Nmos6502(memory);
@@ -199,14 +202,15 @@ const phaseOf = (type) => Object.fromEntries(Object.entries(type.phaseIndex).map
 test("the Spire's runs: L4 after the Scuttle, L5 and L7 before the Lockbolt; bindings resolved on the compiled levels", () => {
   // [level, sector, wave, level-wide WaveDef index] as the build compiles each level.
   const expected = { 4: [4, 5, 3, 11], 5: [5, 2, 1, 2], 7: [7, 2, 2, 5] };
-  const lockbolt = { 5: [5, 5, 2, 11], 7: [7, 1, 4, 3] };
+  const lockbolt = { 7: [7, 1, 4, 3] }; // VS65-208: no Lockbolt on L5 (owner decision 2026-12-07)
   for (const id of SPIRE_LEVELS) {
     const image = runImage(id);
     const run = runOf(id);
     const type = spireOf(id);
-    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, 2, 1, 0], `format 3, level ${id}, 2 looks, hooks`);
+    const looks = id === 5 ? 1 : 2;
+    assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, looks, 1, 0], `format 3, level ${id}, ${looks} look(s), hooks`);
     assert.equal(type.lookKey, id === 4 ? 0xc1 : 0xc0, `level ${id}: the look key`);
-    assert.deepEqual(run.content.types.map((t) => t.name), id === 4 ? ["scuttle", "spire"] : ["spire", "lockbolt"]);
+    assert.deepEqual(run.content.types.map((t) => t.name), { 4: ["scuttle", "spire"], 5: ["spire"], 7: ["spire", "lockbolt"] }[id]);
     const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
     assert.deepEqual([...image.subarray(at, at + 16)], type.look, `level ${id}: the run's look table holds the type's look`);
     const bound = bindingOf(id);
@@ -216,7 +220,7 @@ test("the Spire's runs: L4 after the Scuttle, L5 and L7 before the Lockbolt; bin
     // The right lane first: each member starts on the other side of the
     // centre and slides across it to its lane.
     assert.deepEqual(bound.lanes, [152, 96]);
-    if (id !== 4) {
+    if (id === 7) {
       const other = bindingOf(id, "lockbolt");
       assert.deepEqual([other.level, other.sector, other.wave, other.index], lockbolt[id]);
       assert.equal(typeOf(id, "lockbolt").lookKey, 0xc1, `level ${id}: the Lockbolt is look $C1`);
@@ -334,12 +338,13 @@ test("the hold: slide across to the lane, the lens blinks, PULSE, the tower, the
       }
       const [first, second] = shots;
       assert.equal(first - hold, WARN[difficulty] + 1, `${label}: the first PULSE as the warning ends`);
-      assert.equal(second - first, SETTLE + REARM + 1, `${label}: the second after the recoil and the re-arm`);
+      assert.equal(second - first, SETTLE + REARM(difficulty) + 1, `${label}: the second after the recoil and the re-arm`);
+      assert.equal(REARM(difficulty), WARN[difficulty], `${label}: the re-arm is as long as the first warning`);
       assert.ok(log.slice(first, first + 1 + SETTLE).every((entry) => !entry.tip), `${label}: the tower through the recoil`);
       assert.ok(log.slice(hold, second + 1).every((entry) => entry.x === lane && entry.y === HOLD_Y), `${label}: holds the lane`);
       // Each warning alternates the lens and its pulse frame 4 / 4 - never the
       // rest pose - and holds the lens for its last 8 frames.
-      for (const [from, to, length] of [[hold + 1, first, WARN[difficulty]], [first + 1 + SETTLE, second, REARM]]) {
+      for (const [from, to, length] of [[hold + 1, first, WARN[difficulty]], [first + 1 + SETTLE, second, REARM(difficulty)]]) {
         const warn = log.slice(from, to);
         assert.equal(warn.length, length);
         assert.ok(warn.every((entry) => entry.tip), `${label}: the warning never shows the rest pose`);

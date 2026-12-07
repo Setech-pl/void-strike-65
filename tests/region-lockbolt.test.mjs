@@ -170,6 +170,8 @@ const tipBytes = (memory, index) => {
 const tipOn = (memory, index) => {
   const bytes = tipBytes(memory, index);
   if (bytes.every((byte, i) => byte === ARMED.base[i])) return false;
+  // VS65-208 (critic VS65-207 G1): the blink's dark half is the pulse frame.
+  if (ARMED.pulse && bytes.every((byte, i) => byte === ARMED.pulse[i])) return "pulse";
   assert.deepEqual(bytes, ARMED.armed, "the telegraph is the asset's");
   return true;
 };
@@ -275,9 +277,11 @@ test("telegraph -> fire: brake onto the lane, blink, steady, one LASER bolt as t
     // The tip: blinks 4 on / 4 off, then steady for the last 8 frames, off with the shot.
     const warn = log.slice(hold + 1, shot);
     assert.equal(warn.length, WARN[difficulty]);
-    assert.ok(warn.slice(-8).every((entry) => entry.tip), "steady before the shot");
+    assert.ok(warn.slice(-8).every((entry) => entry.tip === true), "steady before the shot");
     const blink = warn.slice(0, -8).map((entry) => entry.tip);
-    assert.ok(blink.includes(true) && blink.includes(false), "it blinks");
+    // VS65-208: with the pulse frame - the rest look only on the first frame.
+    assert.ok(blink.includes(true) && blink.includes("pulse"), "it blinks");
+    assert.ok(blink.slice(1).every((tip) => tip !== false), "never the rest look after the first frame");
     for (let i = 4; i < blink.length; i += 1) assert.notEqual(blink[i], blink[i - 4], "a 4-frame blink");
     assert.equal(log[shot].tip, false, "the tip goes out with the shot");
     assert.ok(log.slice(0, hold).every((entry) => !entry.tip), "no tip before the hold");
@@ -379,6 +383,44 @@ test("disarm before the boss: region_disarm puts every hooked byte back with a L
   assert.deepEqual(sites.map((address) => memory[address]), saved, "every site holds its stock byte again");
   assert.equal(memory[L("region_hook_count")], 0);
   assert.equal(memory[L2_VALID], 0, "and L2 is disarmed");
+});
+
+// VS65-208 (critic VS65-207 G1, major: on L7 a survived hit while armed
+// showed the common streak, then the blink's dark half the rest look - five
+// frames without the cue): the Lockbolt's own pulse and hit frames keep the
+// two prongs through the blink and the hit.
+test("a survived hit during the warning shows the hit frame for one frame, then the warning; never the rest look", () => {
+  const cell = (memory) => {
+    const k = (memory[L("_light_code")] & 7) >> 1;
+    const at = PAIR0 + 16 * k + ARMED.fromRow;
+    return [...memory.subarray(at, at + ARMED.rows), ...memory.subarray(at + 8, at + 8 + ARMED.rows)];
+  };
+  const stateOf = (memory) => {
+    const bytes = cell(memory);
+    const index = ["base", "armed", "pulse", "hit"].findIndex((key) => bytes.every((byte, i) => byte === ARMED[key][i]));
+    assert.ok(index >= 0, "the telegraph is one of the type's cells");
+    return index;
+  };
+  // The prongs (rows 4-7) are the same in the armed, pulse and hit frames.
+  const prongs = (bytes) => [...bytes.slice(4, 8), ...bytes.slice(12, 16)];
+  assert.deepEqual(prongs(ARMED.pulse), prongs(ARMED.armed));
+  assert.deepEqual(prongs(ARMED.hit), prongs(ARMED.armed));
+  for (const want of [1, 2]) {
+    const { memory } = machine({ difficulty: 0 });
+    while (!(slot(memory, "_light_burst_left") === PHASE.warn && stateOf(memory) === want)) frame(memory);
+    memory[L("light_flash")] = 0x70;
+    const states = [];
+    let streak = 0;
+    for (let n = 0; n < 6; n += 1) {
+      frame(memory);
+      if ((memory[L("light_flash")] & 0x80) !== 0) streak += 1;
+      states.push(stateOf(memory));
+    }
+    assert.equal(streak, 0, `from ${want}: no streak frame while the warning shows`);
+    assert.equal(states[0], 3, `from ${want}: the hit frame on the streak's frame`);
+    assert.ok(states.slice(1).every((state) => state === 1 || state === 2), `from ${want}: then the warning again (${states})`);
+    assert.equal(slot(memory, "_light_burst_left"), PHASE.warn, "still warning");
+  }
 });
 
 test("the Lockbolt tick's measured cost on the harness", () => {

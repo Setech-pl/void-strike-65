@@ -28,9 +28,35 @@
         "..W..W..",
         "..W..W..",
         "..W..W.."
-      ]
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "........",
+          "W......W",
+          "WW....WW",
+          ".WWWWWW.",
+          "..WWWW..",
+          "..W..W..",
+          "..W..W..",
+          "..W..W.."
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          "W.W..W.W",
+          "........",
+          ".W....W.",
+          "W.W..W.W",
+          "..WWWW..",
+          "..W..W..",
+          "..W..W..",
+          "..W..W.."
+        ]
+      }
     },
-    "_armed": "The warning flares open to the full eight pixels and splits the central barrel into two long prongs with a dark channel between them. The dark gap and wider tips distinguish the warning even when the regional highlight is close to the resting body. It blinks 4/4 and holds for the last eight frames."
+    "_armed": "The warning flares open to the full eight pixels and splits the central barrel into two long prongs with a dark channel between them. The dark gap and wider tips distinguish the warning even when the regional highlight is close to the resting body. It blinks 4/4 and holds for the last eight frames. VS65-208 (critic VS65-207 G1, major: on L7, where the highlight draws in the hostile hue, a survived hit showed the common streak and the blink's dark half the rest look, so the cue left for five frames): the blink alternates the open fork with its pulse frame (the wing ends beat down a row and the bridge closes) and a survived hit while armed shows the hit frame for one frame (the shoulders break into shards); both keep the two long prongs, rows 4-7 unchanged, so the warning never shows the rest look on any level."
   },
   "hp": 2,
   "_hp": "VS65-178 (gauntlet round 1, P2): 3 -> 2. With 3 (the Interceptor's durability) the natural routes killed 1 of 18 Lockbolts; with 2, central lanes and the longer recoil, 7 of 18 (39 %), damage unchanged at 0-1 tenths a level.",

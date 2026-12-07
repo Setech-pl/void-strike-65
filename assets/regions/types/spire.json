@@ -55,15 +55,15 @@
         ]
       }
     },
-    "_armed": "The warning turns the tower into a lens on a needle: the tip and the base fold into an open diamond (the Citadel's gated lens) with a bright needle through it, down to the bottom row - the lane it is about to fire into. The blink alternates the open lens with its pulse frame (the lens closes into a solid core and the needle's tip flares), so the warning never shows the rest tower and still moves where it is one colour (L4, L7). A survived hit while armed shows the hit frame for one frame instead of the common streak: the lens shatters to four corner shards while the needle stays, so the threat stays readable. Steady (the open lens) for the last eight frames before each shot; the tower comes back for 4 frames after the first shot (the recoil) before the lens opens again for the second pulse."
+    "_armed": "The warning turns the tower into a lens on a needle: the tip and the base fold into an open diamond (the Citadel's gated lens) with a bright needle through it, down to the bottom row - the lane it is about to fire into. The blink alternates the open lens with its pulse frame (the lens closes into a solid core and the needle's tip flares), so the warning never shows the rest tower and still moves where it is one colour (L4, L7). A survived hit while armed shows the hit frame for one frame instead of the common streak: the lens shatters to four corner shards while the needle stays, so the threat stays readable. Steady (the open lens) for the last eight frames before each shot; the tower comes back for 4 frames after the first shot (the recoil) before the lens opens again for the second pulse (VS65-208: for the difficulty's warning again, 48 / 40 / 32 frames)."
   },
   "hp": 2,
   "_hp": "The Lockbolt's and the Scuttle's durability: two basic hits during the hold.",
   "score": 20,
   "_score": "The region-Light score of the plan (the Lockbolt's and the Scuttle's 20 points).",
   "count": 2,
-  "spacing": 160,
-  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, the token refused for both fire waits), so at most one Spire is live.",
+  "spacing": 180,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, the token refused for both fire waits), so at most one Spire is live. VS65-208: 160 -> 180 with the difficulty-scaled re-arm (the longest life 154 -> 178 frames, ROOKIE with the token refused).",
   "entryOffset": 48,
   "_entryOffset": "Twelve cells from its lane, on the far side of the centre (lanes 152/96: from 104 and 144): the slide closes them by the hold row.",
   "args": {
@@ -112,8 +112,8 @@
       "name": "rearm",
       "telegraph": "blink",
       "end": "frames",
-      "arg": 24,
-      "_": "The lens re-opens and blinks again with its pulse frame, steady for its last 8 frames. 24 frames: the blink starts dark, as the warning's does, so no glyph write lands on the transition frame."
+      "arg": "warn",
+      "_": "The lens re-opens and blinks again with its pulse frame, steady for its last 8 frames; the blink starts dark, as the warning's does, so no glyph write lands on the transition frame. VS65-208 (owner decision 2026-12-07, play tester VS65-206 F3: a lane-holding ROOKIE took both pulses, 3 tenths on L4): the first warning's difficulty triple, 48 / 40 / 32 frames (was a fixed 24) - shared in the run, no byte."
     },
     {
       "name": "fire2",

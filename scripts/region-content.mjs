@@ -525,6 +525,10 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   // VS65-198: the armed frames (pulse, hit) are compiled only into a run with
   // a type that has them; every other run's C is unchanged.
   const hasFrames = types.some((t) => t.armed.pulse !== null && t.armed.pulse !== undefined);
+  // VS65-208: when every type of the run has both frames, the tip states are
+  // the constants 2 and 3 - the per-type tables, rk_off and their loads go
+  // (the room the Lockbolt's own frames take on L7).
+  const allFrames = hasFrames && types.every((t) => t.armed.pulse && t.armed.hit);
   // VS65-202 (T4): the hit disposition (src/c/region-kit.c region_c_hit, the
   // resident hit hook's site) only in a run with a shield phase or a capped
   // type; every other run installs the nine P2 site bytes it had.
@@ -545,6 +549,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_HAS_PLAYER ${hasPlayer ? 1 : 0}`,
     `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
     `#define KIT_HAS_FRAMES ${hasFrames ? 1 : 0}`,
+    `#define KIT_ALL_FRAMES ${allFrames ? 1 : 0}`,
     `#define KIT_HAS_HIT ${hasHit ? 1 : 0}`,
     `#define KIT_HAS_SHIELD ${hasShield ? 1 : 0}`,
     `#define KIT_HAS_CAP ${hasCap ? 1 : 0}`,
@@ -609,13 +614,14 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     "",
   ].join("\n");
   const dataBytes = types.length * 7 + (emptyBindings ? 4 : bindings.length * 4) + Math.max(1, diffArgs.length) +
-    phases.length * 5 + types.length * (1 + (hasFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes;
+    phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes;
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips), kit,
     summary: {
       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
         dataBytes, lookBytes: types.length * 16,
-        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap } },
+        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap },
+        constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
         look, armed, longestLifeFrames, highlightAsHostile, spreadCap }) => ({ name: typeName, lookKey, hp, score, count,
         spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed })),

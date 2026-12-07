@@ -193,9 +193,10 @@ test("every shipped run is format 3; levels without a binding have no looks and 
   // Lockbolt debuts on level 2. VS65-195: the Scuttle's runs (L3's second
   // look, L4's and L6's only one) install the same way. VS65-204: the
   // Spire's (L4's second look; L5's and L7's first, the Lockbolt's second).
+  // VS65-208: the Lockbolt no longer recurs on L5 - the Spire is its only look.
   for (const level of [2, 3, 4, 5, 6, 7]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
-    const looks = level === 2 || level === 6 ? 1 : 2;
+    const looks = level === 2 || level === 5 || level === 6 ? 1 : 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, looks, 1, 0], `level ${level}: ${looks} look(s), hooks`);
     const { memory, installed } = machine({ run: level });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);

@@ -9,7 +9,7 @@
     "artifact_binding": "boot BIN and ATR SHA-256"
   },
   "determinism": {
-    "replay_fingerprint_sha256": "6f465af1241485c3fccbc6daea5d335fcf5b473ab87d03c401ddf445d95f070b",
+    "replay_fingerprint_sha256": "fe12cfb24a2657f52b6565531399eb59d2b4863dc67070dbaaeb2d508bb184da",
     "ordered_frames": 148834,
     "basis": "ordered decoded CSV rows from every required legal replay"
   },
@@ -17,23 +17,23 @@
     "void-strike-65-boot.bin": {
       "path": "dist/void-strike-65-boot.bin",
       "bytes": 26624,
-      "sha256": "ba9ce11bb5e551b8f9d346a622b15432b895ad0f3c64b0a5223417268d3e9844"
+      "sha256": "dd85b48e374f080c21d3695fb7a7039703288be466dbeda11fd42b326c2334a1"
     },
     "void-strike-65.atr": {
       "path": "dist/void-strike-65.atr",
       "bytes": 133136,
-      "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+      "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
     },
     "void-strike-65-manifest.json": {
       "path": "dist/void-strike-65-manifest.json",
-      "bytes": 927826,
-      "sha256": "554ca7e7ab09f1469544be095376ad0e44e26ce671b026e14b1e344fed2f2d45"
+      "bytes": 927825,
+      "sha256": "33476aef5905c835c34ed3ea30ba41f181dd13ccfd2bfc178a3160afdaee3a95"
     }
   },
   "artifact": {
     "path": "dist/void-strike-65.atr",
     "bytes": 133136,
-    "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+    "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
   },
   "emulator": {
     "name": "Atari800",
@@ -234,24 +234,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -307,14 +307,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -338,14 +338,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -369,14 +369,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3974704543,
-            "frontend_dlist_checksum": 4067106672,
+            "frontend_dlist_checksum": 2673795912,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -400,14 +400,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 4089296642,
+            "frontend_dlist_checksum": 2695985882,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "5653010110f80709",
             "level_checksum": 394340083,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 706380173,
             "l2_checksum": 1107760475
           }
@@ -583,24 +583,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -656,14 +656,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -687,14 +687,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -718,14 +718,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3974704543,
-            "frontend_dlist_checksum": 4067106672,
+            "frontend_dlist_checksum": 2673795912,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -749,14 +749,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 4089296642,
+            "frontend_dlist_checksum": 2695985882,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "5653010110f80709",
             "level_checksum": 394340083,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 706380173,
             "l2_checksum": 1107760475
           }
@@ -932,24 +932,24 @@
         "basic_enabled": true,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-pinned.cfg",
             "-nopatch",
             "-basic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -1005,14 +1005,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1036,14 +1036,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1067,14 +1067,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 2121919817,
-            "frontend_dlist_checksum": 1837087004,
+            "frontend_dlist_checksum": 443776244,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1098,14 +1098,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 256537094,
+            "frontend_dlist_checksum": 3158193630,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "5653010110f80709",
             "level_checksum": 394340083,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 706380173,
             "l2_checksum": 1107760475
           }
@@ -1281,24 +1281,24 @@
         "basic_enabled": true,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-pinned.cfg",
             "-nopatch",
             "-basic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -1354,14 +1354,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1385,14 +1385,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1416,14 +1416,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 2121919817,
-            "frontend_dlist_checksum": 1837087004,
+            "frontend_dlist_checksum": 443776244,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1447,14 +1447,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 256537094,
+            "frontend_dlist_checksum": 3158193630,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "5653010110f80709",
             "level_checksum": 394340083,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 706380173,
             "l2_checksum": 1107760475
           }
@@ -1632,24 +1632,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-trace/src/atari800",
           "arguments": [
             "-xl",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -1705,14 +1705,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1736,14 +1736,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1767,14 +1767,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3974704543,
-            "frontend_dlist_checksum": 4067106672,
+            "frontend_dlist_checksum": 2673795912,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -1798,14 +1798,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 4089296642,
+            "frontend_dlist_checksum": 2695985882,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "5653010110f80709",
             "level_checksum": 394340083,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 706380173,
             "l2_checksum": 1107760475
           }
@@ -1992,24 +1992,24 @@
         "basic_enabled": false,
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "launch": {
-          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-trace/src/atari800",
+          "emulator_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-trace/src/atari800",
           "arguments": [
             "-xe",
             "-pal",
             "-config",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/build/atari800-pinned.cfg",
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/build/atari800-pinned.cfg",
             "-nopatch",
             "-nobasic",
             "-nosound",
             "-turbo",
             "-no-video-accel",
             "-no-vsync",
-            "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr"
+            "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr"
           ],
           "mode": "disk-image-d1"
         },
@@ -2065,14 +2065,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 4,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -2096,14 +2096,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 789117222,
-            "frontend_dlist_checksum": 3410376825,
+            "frontend_dlist_checksum": 575516569,
             "loader_dli_count": 104,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -2127,14 +2127,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 3974704543,
-            "frontend_dlist_checksum": 4067106672,
+            "frontend_dlist_checksum": 2673795912,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "0000000000000000",
             "level_checksum": 0,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 2444943456,
             "l2_checksum": 0
           },
@@ -2158,14 +2158,14 @@
             "initad": 0,
             "dosvec": 8222,
             "screen_checksum": 441014469,
-            "frontend_dlist_checksum": 4089296642,
+            "frontend_dlist_checksum": 2695985882,
             "loader_dli_count": 502,
             "portb": 255,
             "window": "acfc86b97f9d8dfd86adf880cdfd86b0",
             "level_header": "5653010110f80709",
             "level_checksum": 394340083,
-            "slot_checksum": 1982013495,
-            "table_checksum": 3080542529,
+            "slot_checksum": 1780030851,
+            "table_checksum": 2040131171,
             "splash_checksum": 706380173,
             "l2_checksum": 1107760475
           }
@@ -2339,13 +2339,13 @@
       "slot_a": {
         "address": 28136,
         "bytes": 2048,
-        "checksum": 1982013495,
-        "sha256": "2f016b63688f7cf87cf5ceaabb50df4e9e1713d4ba5e2f8e15e74f3c050208f9"
+        "checksum": 1780030851,
+        "sha256": "5720da693b71baef2d3cb3dd4dd413f56ad757a294201fd14d95024b3cd37759"
       },
       "capital_vectors": {
         "address": 13906,
         "bytes": 36,
-        "checksum": 3080542529
+        "checksum": 2040131171
       },
       "restore_run": {
         "start_sector": 512,
@@ -2387,36 +2387,36 @@
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "sha256": "6d069b0e885bb1ae655e5e21e0a857e4df85bb5af9d813384614c1d7cada7268"
       },
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "sha256": "6d069b0e885bb1ae655e5e21e0a857e4df85bb5af9d813384614c1d7cada7268"
       },
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "sha256": "6d069b0e885bb1ae655e5e21e0a857e4df85bb5af9d813384614c1d7cada7268"
       },
       {
         "artifact": {
           "path": "dist/void-strike-65.atr",
-          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-201/dist/void-strike-65.atr",
+          "absolute_path": "/Users/marcinkrzetowski/Projects/wt/vs65-203/dist/void-strike-65.atr",
           "bytes": 133136,
-          "sha256": "f1c4628dd91e27e93f10c924491d0d5b74a29e39ad464d163a8780d5f9611d92"
+          "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
         },
         "sha256": "6d069b0e885bb1ae655e5e21e0a857e4df85bb5af9d813384614c1d7cada7268"
       }
@@ -2424,11 +2424,11 @@
     "passed": true
   },
   "semantics": {
-    "cpu_cycles_dma_off": 16043,
-    "cpu_comparison_headroom": 19525,
+    "cpu_cycles_dma_off": 16030,
+    "cpu_comparison_headroom": 19538,
     "measured_wall_cycles_dma_on": 32195,
     "measured_physical_headroom": 3373,
-    "estimated_additive_cycles": 28943
+    "estimated_additive_cycles": 28930
   },
   "heaviest_frame_cost_breakdown": {
     "session": "campaign-escort-level-3",
@@ -4166,15 +4166,11 @@
     "baseline_9040_host_vbi_boundary_crossings": 707,
     "targeted_active_frames_crossing_host_vbi": 69,
     "targeted_host_vbi_boundary_crossings": 69,
-    "active_frames_crossing_host_vbi": 33435,
-    "host_vbi_boundary_crossings": 33435,
+    "active_frames_crossing_host_vbi": 33427,
+    "host_vbi_boundary_crossings": 33427,
     "extra_vbi_boundaries": 0,
-    "behavioural_clause_failure_count": 2,
+    "behavioural_clause_failure_count": 1,
     "behavioural_clause_failures": [
-      {
-        "session": "capital-muzzle-ring-2-sweep-fire4",
-        "message": "capital-muzzle-ring-2-sweep-fire4 observed a stale muzzle/flash code or invalid derived pointer"
-      },
       {
         "session": "campaign-1-flight",
         "message": "campaign-1-flight: iteration exceeds 31500\n\n1 !== 0\n"
@@ -7404,7 +7400,7 @@
     },
     "director_world_row": {
       "observed": true,
-      "matching_frames": 54677,
+      "matching_frames": 54664,
       "heaviest": {
         "trace_kind": "campaign-escort",
         "session": "campaign-escort-level-3",
@@ -7515,7 +7511,7 @@
     },
     "director_request": {
       "observed": true,
-      "matching_frames": 69732,
+      "matching_frames": 69733,
       "heaviest": {
         "trace_kind": "campaign-escort",
         "session": "campaign-escort-level-3",
@@ -8148,7 +8144,7 @@
     },
     "director_heaviest_frame": {
       "clause": "the heaviest frame with a Director request, event or world-row tick fits the gates: fence margin >= 500, DMA-on <= 32,568",
-      "director_frames": 104646,
+      "director_frames": 104639,
       "fence_margin_cycles": 7537,
       "passed": true,
       "frame": {
@@ -9129,7 +9125,7 @@
             "$6d78"
           ],
           "sessions": 63,
-          "count": 3128
+          "count": 3140
         },
         {
           "routine": "main:init_screen+10",
@@ -9225,7 +9221,7 @@
             "$6d65"
           ],
           "sessions": 63,
-          "count": 782
+          "count": 785
         },
         {
           "routine": "main:frontend_input_poll+14",
@@ -9519,8 +9515,8 @@
         "frame": 1577,
         "gameplay_frame": 41,
         "difficulty": 2,
-        "wall_cycles": 25506,
-        "physical_headroom": 10062,
+        "wall_cycles": 25530,
+        "physical_headroom": 10038,
         "start": {
           "clock": 93356639,
           "host_frame": 2624,
@@ -9528,13 +9524,13 @@
           "cycle": 101
         },
         "end": {
-          "clock": 93382145,
+          "clock": 93382169,
           "host_frame": 2625,
           "scanline": 141,
-          "cycle": 71
+          "cycle": 95
         },
         "next_start": {
-          "clock": 93392259,
+          "clock": 93392251,
           "host_frame": 2625
         },
         "host_vbi_boundaries": 1,
@@ -9742,15 +9738,15 @@
     },
     "broadside_projectiles": {
       "observed": true,
-      "matching_frames": 21365,
+      "matching_frames": 21279,
       "heaviest": {
         "trace_kind": "debris-effects-coverage",
         "session": "debris-effects-2-sweep-fire4",
         "frame": 1577,
         "gameplay_frame": 41,
         "difficulty": 2,
-        "wall_cycles": 25506,
-        "physical_headroom": 10062,
+        "wall_cycles": 25530,
+        "physical_headroom": 10038,
         "start": {
           "clock": 93356639,
           "host_frame": 2624,
@@ -9758,13 +9754,13 @@
           "cycle": 101
         },
         "end": {
-          "clock": 93382145,
+          "clock": 93382169,
           "host_frame": 2625,
           "scanline": 141,
-          "cycle": 71
+          "cycle": 95
         },
         "next_start": {
-          "clock": 93392259,
+          "clock": 93392251,
           "host_frame": 2625
         },
         "host_vbi_boundaries": 1,
@@ -9967,7 +9963,7 @@
     },
     "fighter_explosion": {
       "observed": true,
-      "matching_frames": 9719,
+      "matching_frames": 9743,
       "heaviest": {
         "trace_kind": "baseline-9040",
         "session": "2-sweep-fire2",
@@ -10074,15 +10070,15 @@
     },
     "capital_explosion": {
       "observed": true,
-      "matching_frames": 8891,
+      "matching_frames": 8896,
       "heaviest": {
         "trace_kind": "debris-effects-coverage",
         "session": "debris-effects-2-sweep-fire4",
         "frame": 1577,
         "gameplay_frame": 41,
         "difficulty": 2,
-        "wall_cycles": 25506,
-        "physical_headroom": 10062,
+        "wall_cycles": 25530,
+        "physical_headroom": 10038,
         "start": {
           "clock": 93356639,
           "host_frame": 2624,
@@ -10090,13 +10086,13 @@
           "cycle": 101
         },
         "end": {
-          "clock": 93382145,
+          "clock": 93382169,
           "host_frame": 2625,
           "scanline": 141,
-          "cycle": 71
+          "cycle": 95
         },
         "next_start": {
-          "clock": 93392259,
+          "clock": 93392251,
           "host_frame": 2625
         },
         "host_vbi_boundaries": 1,
@@ -10184,7 +10180,7 @@
     },
     "music_with_sfx_preemption": {
       "observed": true,
-      "matching_frames": 87718,
+      "matching_frames": 87679,
       "heaviest": {
         "trace_kind": "campaign-escort",
         "session": "campaign-escort-level-3",
@@ -12476,8 +12472,8 @@
           "frame": 1975,
           "gameplay_frame": 183,
           "difficulty": 2,
-          "wall_cycles": 30034,
-          "physical_headroom": 5534,
+          "wall_cycles": 30037,
+          "physical_headroom": 5531,
           "start": {
             "clock": 107488442,
             "host_frame": 3022,
@@ -12485,10 +12481,10 @@
             "cycle": 8
           },
           "end": {
-            "clock": 107518476,
+            "clock": 107518479,
             "host_frame": 3022,
             "scanline": 280,
-            "cycle": 60
+            "cycle": 63
           },
           "next_start": {
             "clock": 107524001,

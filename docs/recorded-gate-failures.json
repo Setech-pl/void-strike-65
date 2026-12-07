@@ -210,14 +210,6 @@
       "class": "c-real-failure",
       "measurement": "docs/runtime-wall-trace.json",
       "baseline_comparison": "VS65-161 base-campaign-1-flight.log: 2,984 measured frames on both f3f6909 and the candidate, one frame at 31,632 cycles, zero misses and no frame over 32,568."
-    },
-    {
-      "session": "capital-muzzle-ring-2-sweep-fire4",
-      "message": "capital-muzzle-ring-2-sweep-fire4 observed a stale muzzle/flash code or invalid derived pointer",
-      "class": "c-real-failure",
-      "measurement": "docs/runtime-wall-trace.json",
-      "diagnosis": "VS65-201 (release v0.6.0): 47 frames (f5686-f5729 and the impact) with broad_pointer_errors on broadside slot 1. An allied shell warned at row 26-27 is advanced by scroll_broadside_scene's flash pass (advance_broadside_row, no bound) to PLAYFIELD_BROAD_ROW 28, one past the last gameplay row (GAMEPLAY_SCREEN_ROWS = 28), and flies there (y 228) to its impact. set_gameplay_row_ptr(28) yields an off-screen pointer ($6B8x / $118x, alternating with the ring), so render_capital_shell_overlay and erase_broadside_slot save, draw and restore two cells per frame through it: pause_screen_data / pause_quit_screen_data ($6B4C-$6BCF) and the menu code run ($1180+). MEASURED: the pointers and rows (trace CSV); ESTIMATE: the bytes left changed after the shell ends (save and restore use different pointers on alternate frames).",
-      "baseline_comparison": "Bisect log: VS65-201 task evidence (bisect-muzzle.log). Latent since before v0.5.1: scroll_broadside_scene, advance_broadside_row, render_capital_shell_overlays and erase_broadside_slot are byte-identical at b3036a5 (v0.5.1). First-parent bisect of this session, b3036a5 (0 rows) .. 93e7739 (47 rows): first bad 05a016e (VS65-190), which changes no broadside code; its route change puts a warning on the bottom row. Owner decision of 2026-12-06 (VS65-201): v0.6.0 releases the VS65-198 candidate unchanged; the fix (release a warning whose flash advance reaches GAMEPLAY_SCREEN_ROWS) is proposed as a follow-up task in the VS65-201 report; the owner decides before publishing."
     }
   ],
   "removed_2026_10_01": {
@@ -348,6 +340,21 @@
         "class": "a-stale-scenario",
         "fix": "Scenario (a) replaced: the hostile capital shell of level 1 cannot reach the lower rows on HARD (stops at Y 180; F5/F6 in the note), the boss's laser reaches them on every firing. lower-playfield-laser-contact-atr-hard: the sweep bot to level 1's boss (lives held), then under the first laser that warns; MEASURED on the candidate ATR: warning 25 frames, beam at f8,266, contact f8,267 (beam HPOS 133 over player x 132, y 225), hull 10 -> 0 through apply_player_damage from boss_laser_damage alone, lasers held through the death, 16 contact rasters, 0 misses.",
         "epitaph": "MEASURED 2026-10-01: on HARD the hostile shells of level 1 stop at Y 180, under the policy's shell_y >= 191; on MEDIUM (probe) they follow the player and stop at Y 156, so a difficulty change does not repair it. RENAMED 2026-09-30 with its session (owner decision 1, docs/plans/atr-only-build.md §5): the XEX-only session switched to the ATR as -atr-hard. Owner decision 2026-10-01 (trace-clause-repairs, Q3): stays recorded, reclassified from pre-existing-unclassified to (a); the redesign of the contact scenarios is chore/contact-scenario-redesign. RE-DIAGNOSED 2026-10-02 (contact-scenario-redesign, owner decision Q1: kept as it is, class (a)): (1) its steering `target_y = shell_y - 7` predates the final-raster collision of 4753399, so even a qualifying shell cannot give the mode-1 raster contact; (2) on HARD level 1 a low hostile shell (BROAD_Y >= 191) is rare and late: with the contact preamble and a passive player the hostile launches after the sector opens are fixed (116, 180, 180, 116, 172, 172, 180, 180 through +908) whatever the preamble row, and low ones appeared only after ~+840 frames (220 at 1504, 212 at 1582, 220 at +917), each time behind a debris hit or a low Allied damage call. The lower-row contact raster is gated since then by the Allied session lower-playfield-allied-contact-atr-hard. Follow-up: the hostile lower-row contact gets an honest scenario in M5, where the boss's lasers make low hostile shells frequent; the M5 plan must cover it."
+      }
+    ]
+  },
+  "removed_2026_12_07": {
+    "note": "Fixed in VS65-203 (fix/vs65-203-broadside-row28, owner request after VS65-201): advance_broadside_row holds GAMEPLAY_SCREEN_ROWS-1, so a launch flash can no longer carry its shell past the last gameplay row. The clause's assertion is unchanged and passes on the regenerated evidence.",
+    "count": 1,
+    "entries": [
+      {
+        "session": "capital-muzzle-ring-2-sweep-fire4",
+        "message": "capital-muzzle-ring-2-sweep-fire4 observed a stale muzzle/flash code or invalid derived pointer",
+        "recorded_class": "c-real-failure",
+        "class": "c-real-failure",
+        "fix": "advance_broadside_row: lda PLAYFIELD_BROAD_ROW,x / cmp #(GAMEPLAY_SCREEN_ROWS-1) / bcs set_broadside_row_ptr before the inc (+7 B, paid in scroll_broadside_scene and launch_flash_layout_pad). MEASURED on the regenerated trace: the session's shell launched on row 26 at f5684 flies on row 27 (raster top 225), 0 frames with broad_pointer_errors (was 47), 0 failing rows; a per-frame RAM probe of $6B4C-$6BCF and $1180-$11FF shows 0 writes during the shell (base 42 frames, f5686-f5727, each restored the next frame). The held shell meets the player on the bottom row (friendly fire by rule) at f5702. The same defect, unflagged, also ran in memory-integrity-atr-2-evasive-fire4 (enemy shell at row 28 from f1656), which now hits the player at f1657.",
+        "epitaph": "VS65-201 (release v0.6.0): 47 frames (f5686-f5729 and the impact) with broad_pointer_errors on broadside slot 1. An allied shell warned at row 26-27 is advanced by scroll_broadside_scene's flash pass (advance_broadside_row, no bound) to PLAYFIELD_BROAD_ROW 28, one past the last gameplay row (GAMEPLAY_SCREEN_ROWS = 28), and flies there (y 228) to its impact. set_gameplay_row_ptr(28) yields an off-screen pointer ($6B8x / $118x, alternating with the ring), so render_capital_shell_overlay and erase_broadside_slot save, draw and restore two cells per frame through it: pause_screen_data / pause_quit_screen_data ($6B4C-$6BCF) and the menu code run ($1180+). MEASURED: the pointers and rows (trace CSV); ESTIMATE: the bytes left changed after the shell ends (save and restore use different pointers on alternate frames).",
+        "baseline_comparison": "Bisect log: VS65-201 task evidence (bisect-muzzle.log). Latent since before v0.5.1: scroll_broadside_scene, advance_broadside_row, render_capital_shell_overlays and erase_broadside_slot are byte-identical at b3036a5 (v0.5.1). First-parent bisect of this session, b3036a5 (0 rows) .. 93e7739 (47 rows): first bad 05a016e (VS65-190), which changes no broadside code; its route change puts a warning on the bottom row. Owner decision of 2026-12-06 (VS65-201): v0.6.0 releases the VS65-198 candidate unchanged; the fix (release a warning whose flash advance reaches GAMEPLAY_SCREEN_ROWS) is proposed as a follow-up task in the VS65-201 report; the owner decides before publishing."
       }
     ]
   },

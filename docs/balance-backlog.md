@@ -549,3 +549,21 @@ meet boss-order-scale.
   one missed frame) - seen on a discarded L9 Shutter binding (ROOKIE, lanes
   144 / 156 on s1 w1), and on the base build with the same binding. No
   shipped route hits it.
+
+## The Bracket (VS65-221, 2026-12-08) - for M8
+
+- **HP 1 is a gauntlet tune, not the mockup's 3.** The natural bot parks on
+  two road columns and the Bracket's stops sit 16 HPOS from the column it
+  samples, so at HP 3 and HP 2 the bot killed 0 of 6 L6 Brackets on every
+  placement flown; with the slow cross (one cell every fourth frame) and HP 1
+  it kills 5 of 12 (L6 + L8). A human player can step under a stop between
+  the shots; judge on hardware whether HP 2 reads better (the slow cross
+  stays either way).
+- **P8 L8 ACE 63.4 s** (round 3 50.6 s, limit 55.7 s): every L8 binding
+  flown that keeps the +8 s step from L7 (both second-swarm waves, three lane
+  pairs) has it; the opening-swarm waves keep the drought but shorten L8
+  under the step. Open for the owner (VS65-221).
+- **L7 -> L8 PILOT** is the tightest step on the road (+9.4 s with the
+  Bracket on s2 w2; +8.3 s on s2 w1).
+- The Bracket never damaged the natural bot (it parks, both pulses fall
+  beside it); the aggressive bot took at most 2 tenths a route (L6 ACE).

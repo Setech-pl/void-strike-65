@@ -4,6 +4,11 @@
 the Bracket links at **1,579 B of 1,405 B (174 B over)**. The owner chooses
 the recovery (section 5).
 
+> **Resolved 2026-12-08:** the owner chose option A; VS65-221 applied the
+> patch, dropped the Shutter's L6 binding and bound the Bracket on L6 and L8
+> ([decision](../decisions/2026-12-08-bracket.md),
+> [as built](../plans/overlays-v2.md#24-t8-as-built-vs65-221--the-bracket-on-l6-and-l8)).
+
 - **Base:** `fix/vs65-216-shutter-readability` `6478da0`. Branch
   `feat/vs65-218-bracket`.
 - **Measured** on the normal build's linker output (`__REGION_RUN_SIZE__`, the

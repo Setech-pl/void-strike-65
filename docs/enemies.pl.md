@@ -33,7 +33,8 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3 i 7 |
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
-| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5, 6 i 9 |
+| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5 i 9 |
+| [Bracket](#bracket) | Lekki | 1 | 20 | dwa impulsy, obok Ciebie | rój na poziomach 6 i 8 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -296,7 +297,7 @@ Odbiera Ci tor na dwa strzały.
 
 Wartownik Pustej Cytadeli (Void Citadel) za pancerną przesłoną, drugi
 przeciwnik własnego regionu Cytadeli i pierwszy z tarczą. Pojawia się po raz
-pierwszy na poziomie 5 i wraca na poziomach 6 i 9. Zamknięty to trzy poziome
+pierwszy na poziomie 5 i wraca na poziomie 9. Zamknięty to trzy poziome
 listwy między czterema narożnymi klamrami - jedyny lekki myśliwiec narysowany
 jako osobne belki - tylko w kolorze regionu; otwarta soczewka ma kolor
 wyróżnienia poziomu (na poziomie 9, którego wyróżnienie jest białe, też kolor
@@ -339,8 +340,53 @@ strzelić.
   ACE, jak każdy lekki myśliwiec. Tarcza nie chroni przed taranowaniem.
 - **Gdzie:** raz na poziom, w roju po przelocie korytarzem, w drodze do
   bossa: na poziomie 5 zamiast Interceptorów breach-recoil (po drugim roju ze
-  Spire'em), na poziomie 6 zamiast Wingmanów rampart-sweep (tuż przed
-  Scuttle'em), na poziomie 9 zamiast Wingmanów pincer.
+  Spire'em), na poziomie 9 zamiast Wingmanów pincer.
+- **Co daje:** nic.
+
+### Bracket <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Flankowy emiter Pustej Cytadeli (Void Citadel), trzeci przeciwnik własnego
+regionu Cytadeli. Pojawia się po raz pierwszy na poziomie 6 i wraca na
+poziomie 8. W spoczynku to klamra: dwie szczęki rozchylone u góry, połączone
+na dole mostkiem i stępką, z otwartym wcięciem między nimi - jedyny lekki
+myśliwiec otwarty u góry i zamknięty u dołu. Nigdy nie strzela tam, gdzie
+jesteś: strzela po obu Twoich stronach.
+
+- **Trafień do zniszczenia:** 1 - jest kruchy, ale nigdy nie czeka tam, gdzie
+  celuje Twoje działko.
+- **Punkty:** 20.
+- **Broń:** dwa impulsy, ten sam strzał co u Wingmana, prosto w dół -
+  zabierają po jednej dziesiątej kadłuba.
+- **Ruch:**
+  - Opada na górną krawędź ekranu przy jednym z boków i sunie wzdłuż niej o
+    komórkę na klatkę w stronę kolumny, w której jesteś, gdy się pojawia - i
+    hamuje o szerokość statku przed nią: pierwszy (z lewej) staje po Twojej
+    lewej, drugi (z prawej) po prawej. Zapamiętuje tę kolumnę; nie podąża za
+    Tobą.
+  - Po zahamowaniu uzbraja się: szczęki się zaciskają, zapalają się dwie
+    lampki w kolorze wyróżnienia poziomu, a pod mostkiem wysuwa się lufa -
+    kolumna, w którą zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 /
+    0,6 s) na ROOKIE / PILOT / ACE lampki i lufa migają - gasną, a lufa się
+    rozdwaja - a przez ostatnie 8 klatek świecą bez przerwy.
+  - Strzela jednym impulsem prosto w dół, obok zapamiętanej kolumny.
+  - Potem powoli przesuwa się nad tą kolumną, o komórkę co czwartą klatkę
+    (ok. 0,6 s), na tę samą odległość po drugiej stronie, znów uzbraja się
+    równie długo i strzela drugim impulsem.
+  - Potem wznosi się prosto w górę i odlatuje.
+  - Jeśli w chwili jego przylotu byłeś przy ścianie, postój, który
+    wypadłby poza ekran, zostaje pominięty razem z ostrzeżeniem i
+    impulsem: strzela tylko po wewnętrznej stronie.
+  - Przylatują parami, najpierw z lewej, potem z prawej, nigdy dwa naraz.
+- **Jak go pokonać:** zostań w kolumnie, w której byłeś, gdy przyleciał - oba
+  impulsy spadną obok Ciebie. Ginie od jednego trafienia: zestrzel go, gdy
+  powoli przelatuje nad Tobą, albo wsuń się pod niego między jego dwoma
+  impulsami - ale nie wtedy, gdy świecą mu lampki.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** raz na poziom, w roju, zamiast fali lekkich myśliwców: na
+  poziomie 6 w roju po przelocie korytarzem, zamiast Wingmanów
+  rampart-sweep, tuż przed Scuttle'em; na poziomie 8 w drugim roju, zamiast Interceptorów fan-climb,
+  przed przelotem korytarzem.
 - **Co daje:** nic.
 
 ---

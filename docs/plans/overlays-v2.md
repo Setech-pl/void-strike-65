@@ -1762,3 +1762,97 @@ hook +47 B (BROADSIDE hole); boot 97 + 111 = 208 sectors, unchanged.
 - **Boss curve**: re-measured (the type file is a curve input): every cell
   identical; L6 Citadel tier 2 ROOKIE 71.6 s passes as the accepted cell
   (`tests/boss-order-scale.test.mjs`).
+
+## 24. T8 as built (VS65-221) — the Bracket on L6 and L8
+
+Owner decision of 2026-12-08 ~09:05
+([decisions](../decisions/2026-12-08-bracket.md)): option A of VS65-218 - the
+Shutter no longer recurs on L6, so L6 carries the Scuttle and the Bracket; the
+Bracket recurs on L8. Built on VS65-218's measured patch
+(`docs/diagnostics/vs65-218-bracket.patch`: the type, the `KIT_HAS_STOP` verb,
+the reference model) on `fix/vs65-216-shutter-readability` (`6478da0`). An
+**OWNER-SMOKE CANDIDATE**. MEASURED unless marked.
+
+### 24.1 The type and the verb
+
+- **Type** (`assets/regions/types/bracket.json`; mockup
+  `docs/plans/new-enemy-mockups.md`, variant A "Split jaws"): HP 1, 20
+  points, two members 176 frames apart, the binding's lanes are the edges
+  they start from (48 / 200). Seven phases in the kit's names (the gauntlet
+  tools read `enter`, `warn`, `exit`): `enter` (drop to the top rail, row 24,
+  and slide a cell a frame to the first stop), `warn` (the region warning
+  triple, blinking with the pulse frame), `fire` (one PULSE), `cross` (one
+  cell every fourth frame to the other stop), `rearm`, `fire2`, `exit`.
+  Longest life 159 frames (`KIT_ALL_FRAMES`: look, armed, pulse and hit
+  cells, hostile hue plus the level's highlight for the lamps).
+- **Verb** `KIT_HAS_STOP` (`src/c/region-kit.c`): the player's column is
+  sampled once, at admission (`(player_x + 6) & $FC`, the stock aim), and the
+  stops are 16 HPOS either side of it; the member's flank picks the first, bit
+  2 of the lateral byte the other side. A stop off 48-200 skips its phase and
+  the two after it (its warning and its shot). Only the Bracket's runs
+  compile it; every other run is byte-identical to VS65-216's.
+- **Generator** (`scripts/region-content.mjs`): `"lateral": { "to": "stop" }`;
+  VS65-221 lets a stop move at a 2- or 4-frame cadence - the other side is
+  then `on`'s low bit (odd), checked, so `cross` can be slow at 0 bytes.
+- **Look**: the mockup's square jaws were 48 % from L6's Scuttle on the
+  friend/foe shape measure (rule: at least 50 %); the jaws are one pixel
+  thinner below their flared tips (54-84 % from every L6 and L8 Light).
+
+### 24.2 Placement
+
+| Level | Binding | Chosen from | Why |
+| --- | --- | --- | --- |
+| L6 | s5 w1, the post-capital rampart-sweep Wingmen (the Shutter's old slot), before the Scuttle; look $C1 | s2 w1 (the plan's; four tunes), s2 w1 with reversed lanes, s5 w1, s5 w1 reversed | s2 w1 added P5 or P8 L6 cells against round 3 in every tune and stretched L6 ACE to 179 s (L6 -> L7 3.2 s); s5 w1 flies every L6 cell clean |
+| L8 | s2 w2, the second swarm's fan-climb Interceptors; look $C0 | s1 w1-w3, s2 w1, s2 w2 (lanes 48/200, 64/184, 80/168 on s2) | the s1 waves shortened L8 under the +8 s step from L7 (PILOT 198.3-200.8 s); every s2 binding moves P8 L8 ACE to 63.4-63.5 s (limit 55.7 s); s2 w2 has the widest step (PILOT +9.4 s) |
+
+**Open for the owner:** P8 L8 ACE (whole-road weapon drought 63.4 s, round 3
+50.6 s, limit 55.7 s). The alternative is an empty L8 run.
+
+### 24.3 Tune toward P2
+
+The natural bot parks on two road columns (HPOS 94 / 154) and swaps every 72
+frames; the Bracket's stops are 16 HPOS from the column it sampled, so the
+bot only hits it as it passes. On L6 it killed 0 of 6 at the mockup's HP 3
+and at HP 2 on every placement flown (s2 w1: 4 hits in 12 encounters). A
+slow cross (one cell every fourth frame) doubled the hits; HP 1 turns them
+into kills. Gauntlet: Bracket 5 of 12 natural kills (42 %), 0 hull to the
+natural bot; aggressive 7 of 12, at most 2 tenths a route (L6 ACE).
+
+### 24.4 Room and cost
+
+| Run | VS65-216 | VS65-221 | Free (of 1,405) |
+| --- | ---: | ---: | ---: |
+| L6 (Scuttle + Shutter -> Scuttle + Bracket) | 1,377 | 1,349 | 56 |
+| L8 (empty -> Bracket) | 18 | 1,252 | 153 |
+
+Boot 97 + 111 = 208 sectors, initial block 12,416 B, unchanged; no resident
+byte. Bracket tick (`_asm_m3_tick`, harness, worst per phase): enter 742,
+warn 744, fire 785, cross 753, rearm 744, fire2 785, exit 409 cycles, under
+the kit's 860. Worst native frame with a Bracket live 29,945 cycles.
+
+### 24.5 Gates
+
+- **Gauntlet** (round 3 vs play-review round 3): 0 misses; worst natural
+  32,170, aggressive 32,091, quick 31,247 / 31,876. Every route of every
+  level but L6 and L8 equals VS65-216's in every gameplay field. P5 / P8 fail
+  on the accepted cells at their accepted values and on P8 L8 ACE (new, open).
+  P7: L5 -> L6 +13.5 s at least (L6 relaxed), L6 -> L7 +12.7 s at least,
+  L7 -> L8 +9.4 s at least, L8 -> L9 +7.5 s at least (L9 relaxed).
+- **Boss curve**: re-measured (216 replays; L6's s5 w1 binding and the type
+  are curve inputs). Only L6 moves: tier 2 ROOKIE 71.6 -> 71.7 s, PILOT 97.7
+  -> 96.2 s, ACE 127.7 -> 124.0 s; L8 (its binding is before the capital, no
+  curve input) and every other cell identical. **The L6 ROOKIE exception is
+  still needed** (band 73.4-89.8 s): 71.7 s passes it (at or above the
+  accepted 71.6 s), and `boss-order-scale` passes 8 of 8.
+- **Critic capture** (round 3, `--verify-repeat`): every pose of the four
+  earlier types and of every boss; the Bracket's enter, telegraph, fire, exit
+  and death on L6 and L8. A 1-HP type has no survived hit, so
+  `tools/gauntlet.mjs capture` no longer asks for its `hit` pose (types whose
+  every bound copy has 1 HP; `tests/gauntlet.test.mjs`).
+- **Region tests**: `tests/region-bracket.test.mjs` (new: runs and verbs,
+  look, admission, the flight at three sampled columns and every difficulty,
+  the wall skip, the 6502 flight against the reference model for ten sampled
+  columns x three difficulties x three token patterns x both members, kill,
+  hit frame, generator rules, run absent, tick cost); the other region tests'
+  L6 expectations follow the Shutter's move (L6: nine hook bytes, no block
+  cell).

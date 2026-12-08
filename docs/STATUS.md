@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-07 (VS65-216 on VS65-213: Shutter readability - block frame, pulse, both halves; L6 boss-curve cell accepted)
+Last update: 2026-12-08 (VS65-221 on VS65-216: the Bracket - L6 reveal for the Shutter's L6 recurrence, L8 recurrence)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,32 @@ the values below.
 ---
 
 ## Checkpoint
+
+### The Bracket on L6 and L8 (VS65-221, T8) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-221-bracket` on VS65-216 (`6478da0`) with VS65-218's
+measured patch. Owner decision of 2026-12-08 ~09:05
+([decisions](decisions/2026-12-08-bracket.md)): option A - the Shutter no
+longer recurs on L6. [As built](plans/overlays-v2.md#24-t8-as-built-vs65-221--the-bracket-on-l6-and-l8).
+- **Bracket** (`assets/regions/types/bracket.json`, kit verb `KIT_HAS_STOP`):
+  samples the player's column at admission, slides along the top rail to 16
+  HPOS beside it, warns, one PULSE, crosses slowly over the column (a cell
+  every fourth frame), warns, a second PULSE on the other side, climbs out; a
+  stop off the playfield is skipped with its shot. HP 1 (tune toward P2: at
+  the mockup's HP 3 and at HP 2 the natural bot killed none), 20 points.
+- **Placement**: L6 s5 w1 (the post-capital rampart-sweep Wingmen, before
+  the Scuttle; the plan's s2 w1 added L6 cells and broke L6 -> L7); L8 s2 w2
+  (the second swarm's fan-climb wave). Runs L6 1,349, L8 1,252 of 1,405 B;
+  every other run byte-identical; boot 208 sectors unchanged.
+- **Gauntlet** (round 3): 0 misses, worst 32,170 / 32,091, quick 31,247 /
+  31,876; P2 Bracket 5 of 12 natural kills; P7 holds (L6 / L9 relaxed);
+  P5 / P8 fail on the accepted cells and on **P8 L8 ACE 63.4 s** (limit
+  55.7 s): new, every L8 binding flown that keeps P7 has it - owner's call.
+- **Boss curve**: re-measured; only L6 moves (ROOKIE 71.7 s, PILOT 96.2 s,
+  ACE 124.0 s). The L6 ROOKIE exception (accepted at 71.6 s) is still needed
+  and passes; `boss-order-scale` 8/8.
+**NEXT TASK:** owner smoke (plain and god ATRs); the owner's call on P8 L8
+ACE (accept, or leave L8's run empty).
 
 ### Shutter readability (VS65-216) — OWNER-SMOKE CANDIDATE
 
@@ -40,7 +66,7 @@ decisions of 2026-12-07 ~19:15 ([decisions](decisions/2026-12-07-shutter-readabi
 - **Boss curve**: re-measured identical; **L6 Citadel tier 2 ROOKIE 71.6 s
   accepted** (owner, option A); `boss-order-scale` passes on that cell alone.
 **NEXT TASK:** owner smoke (plain and god ATRs); then merge (VS65-213 first,
-this branch builds on it).
+this branch builds on it). VS65-221 builds on it (the Shutter leaves L6).
 
 ### Shutter placement, recurrences and the critic's fixes (VS65-213) — OWNER-SMOKE CANDIDATE
 

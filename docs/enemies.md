@@ -33,7 +33,8 @@ The bosses have [a page of their own](bosses.md).
 | [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3 and 7 |
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
-| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5, 6 and 9 |
+| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5 and 9 |
+| [Bracket](#bracket) | Light | 1 | 20 | two pulses, beside you | a swarm on levels 6 and 8 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -292,7 +293,7 @@ shots.
 
 A Void Citadel sentry behind an armoured shutter, the Citadel's second enemy
 of its own and the first with a shield. It first appears on level 5 and
-comes back on levels 6 and 9. Shut, it is three horizontal slats between four
+comes back on level 9. Shut, it is three horizontal slats between four
 corner brackets - the only light fighter drawn as separate bars - in the
 region's colour alone; the open lens is the level's highlight (on level 9,
 whose highlight is white, the region's colour too: there its warning is the
@@ -334,8 +335,53 @@ to fire.
   like every light fighter. The shield does not stop a ram.
 - **Where:** once a level, in the swarm after the capital run, on the way to
   the boss: level 5 instead of the breach-recoil Interceptors (after the
-  Spire's second swarm), level 6 instead of the rampart-sweep Wingmen (just
-  before the Scuttle), level 9 instead of the pincer Wingmen.
+  Spire's second swarm), level 9 instead of the pincer Wingmen.
+- **Drops:** nothing.
+
+### Bracket <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A Void Citadel flank emitter, the Citadel's third enemy of its own. It first
+appears on level 6 and comes back on level 8. At rest it is a clamp: two
+jaws flared at the top, joined below by a bridge and a keel, with an open
+notch between them - the only light fighter open at the top and closed at
+the bottom. It never shoots where you are: it shoots on either side of you.
+
+- **Hits to kill:** 1 - it is fragile, but it never waits where your gun
+  points.
+- **Points:** 20.
+- **Weapon:** two pulses, the Wingman's shot, straight down - one tenth of
+  your hull each.
+- **Movement:**
+  - It drops onto the top of the screen at one edge and slides along it, a
+    cell a frame, towards the column you are in when it arrives - and brakes
+    one ship's width short of it: the first one (from the left) stops on
+    your left, the second (from the right) on your right. It remembers that
+    column; it does not follow you.
+  - Braked, it arms: the jaws clamp shut, two lamps light in the level's
+    highlight colour and a muzzle drops under the bridge - the column it is
+    about to fire into. For 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on
+    ROOKIE / PILOT / ACE the lamps and muzzle blink - dark, the muzzle split
+    - and it holds them lit for the last 8 frames.
+  - It fires one pulse straight down, beside the column it remembered.
+  - Then it crosses slowly over that column, one cell every fourth frame
+    (about 0.6 s), to the same distance on the other side, arms again for as
+    long and fires a second pulse.
+  - Then it climbs straight up and out.
+  - If you were near a wall when it arrived, the stop that would be off the
+    screen is skipped with its warning and its pulse: it fires only on the
+    inner side.
+  - They come in twos, first from the left and then from the right, and
+    never two at once.
+- **How to beat it:** stay in the column you held when it arrived - both
+  pulses fall beside you. It dies to one hit: shoot it as it crosses slowly
+  over you, or slide under it between its two pulses - but not while its
+  lamps are lit.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter.
+- **Where:** once a level, in a swarm, instead of a wave of light fighters:
+  level 6 in the swarm after the capital run, instead of the rampart-sweep
+  Wingmen, just before the Scuttle; level 8 in the second swarm, instead of the
+  fan-climb Interceptors, before the capital run.
 - **Drops:** nothing.
 
 ---

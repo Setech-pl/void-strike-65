@@ -6,7 +6,7 @@
   3,
   2
  ],
- "inputsSha256": "63b1ae1657d9b7db8caf4be33b38115601884723f86e2fc4e426fd18aaa8ce2f",
+ "inputsSha256": "ffa771059c139fd77fd4a8f46411a083d575db607b430df2976cb720239e12ca",
  "bots": [
   "boss-aim",
   "boss-aim-careful-dodge"
@@ -488,21 +488,21 @@
     5
    ],
    "replays": 3,
-   "seconds": 71.6,
+   "seconds": 71.7,
    "secondsRange": [
     63.9,
     75.9
    ],
-   "rawSeconds": 34.5,
+   "rawSeconds": 34.6,
    "rawSecondsRange": [
     30.8,
     36.6
    ],
-   "aimHitsPerMinute": 9.2,
+   "aimHitsPerMinute": 8.6,
    "aimDeaths": 1,
-   "aimBossFirePerMinute": 4.1,
+   "aimBossFirePerMinute": 3.5,
    "aimEscortLaserPerMinute": 5.1,
-   "dodgeHitsPerMinute": 10.2,
+   "dodgeHitsPerMinute": 9.7,
    "dodgeDeaths": 0.3,
    "finished": true,
    "entryHostFrames": 339,
@@ -519,21 +519,21 @@
     5
    ],
    "replays": 3,
-   "seconds": 97.7,
+   "seconds": 96.2,
    "secondsRange": [
-    96,
-    98.7
+    95.2,
+    97.4
    ],
-   "rawSeconds": 47.3,
+   "rawSeconds": 46.5,
    "rawSecondsRange": [
-    46.4,
-    47.8
+    46.1,
+    47.1
    ],
-   "aimHitsPerMinute": 13.5,
+   "aimHitsPerMinute": 12.9,
    "aimDeaths": 2.7,
-   "aimBossFirePerMinute": 6.3,
-   "aimEscortLaserPerMinute": 6.8,
-   "dodgeHitsPerMinute": 12.4,
+   "aimBossFirePerMinute": 6.5,
+   "aimEscortLaserPerMinute": 6.4,
+   "dodgeHitsPerMinute": 11.4,
    "dodgeDeaths": 1,
    "finished": true,
    "entryHostFrames": 339,
@@ -550,22 +550,22 @@
     5
    ],
    "replays": 3,
-   "seconds": 127.7,
+   "seconds": 124,
    "secondsRange": [
-    125.6,
+    115.7,
     129.7
    ],
-   "rawSeconds": 57,
+   "rawSeconds": 55.4,
    "rawSecondsRange": [
-    56.1,
+    51.7,
     57.9
    ],
-   "aimHitsPerMinute": 15.5,
+   "aimHitsPerMinute": 16.6,
    "aimDeaths": 2.7,
-   "aimBossFirePerMinute": 8.4,
-   "aimEscortLaserPerMinute": 7,
-   "dodgeHitsPerMinute": 13.7,
-   "dodgeDeaths": 1.7,
+   "aimBossFirePerMinute": 7.5,
+   "aimEscortLaserPerMinute": 9.2,
+   "dodgeHitsPerMinute": 14,
+   "dodgeDeaths": 1.3,
    "finished": true,
    "entryHostFrames": 339,
    "dodgeEntryHostFrames": 339

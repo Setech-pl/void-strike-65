@@ -1,5 +1,19 @@
 # Current memory map
 
+## Bracket gauntlet round 1 — VS65-224 (2026-12-08)
+
+MEASURED from the build. No address, segment, range or size changes outside
+the two Bracket runs: total 208 sectors (97 + 111), initial block 12,416 B,
+no pinned address moves.
+
+| Range | Bytes | Owner | Phase |
+| --- | ---: | --- | --- |
+| region run L6 | +20 | 1,369 B of 1,405 (36 free): the stop follows the player's column while the approach slides (`flight()`, the re-sample under the every-frame cadence test); the stop offsets and sample bias are generated constants (`KIT_STOP_SAMPLE` / `KIT_STOP_LEFT` / `KIT_STOP_SPAN`, 0 B); the Bracket's warning cells change content, not size | `level` |
+| region run L8 | +20 | 1,272 B of 1,405 (133 free): the same; the binding's lanes 64 / 184 | `level` |
+| region runs L2 / L3 / L4 / L5 / L7 / L9 | 0 | byte-identical (`KIT_HAS_STOP 0`) | `level` |
+| BROADSIDE `advance_tracked_muzzles` | 0 | `tay` replaces `ldy #$00` (the muzzle cell's column, not column 0); one never-executed pad byte after its `jmp` keeps `@deactivate` and every later BROADSIDE address | `resident` (BROADSIDE) |
+| level images L3 / L6 / L9 / L12, capital hull glyph bytes | 0 | the enemy hull greebles draw no pixel 2 (the allied steel); same 56 glyph bytes, other values | `level` |
+
 ## The Bracket on L6 and L8 — VS65-221 (2026-12-08)
 
 MEASURED from the build. Only the per-level region runs in the menu window

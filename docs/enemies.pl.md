@@ -349,8 +349,9 @@ Flankowy emiter Pustej Cytadeli (Void Citadel), trzeci przeciwnik własnego
 regionu Cytadeli. Pojawia się po raz pierwszy na poziomie 6 i wraca na
 poziomie 8. W spoczynku to klamra: dwie szczęki rozchylone u góry, połączone
 na dole mostkiem i stępką, z otwartym wcięciem między nimi - jedyny lekki
-myśliwiec otwarty u góry i zamknięty u dołu. Nigdy nie strzela tam, gdzie
-jesteś: strzela po obu Twoich stronach.
+myśliwiec otwarty u góry i zamknięty u dołu. Nigdy nie strzela w linię
+Twojego działka: strzela w końcówki Twoich skrzydeł, po jednej z każdej
+strony.
 
 - **Trafień do zniszczenia:** 1 - jest kruchy, ale nigdy nie czeka tam, gdzie
   celuje Twoje działko.
@@ -358,28 +359,33 @@ jesteś: strzela po obu Twoich stronach.
 - **Broń:** dwa impulsy, ten sam strzał co u Wingmana, prosto w dół -
   zabierają po jednej dziesiątej kadłuba.
 - **Ruch:**
-  - Opada na górną krawędź ekranu przy jednym z boków i sunie wzdłuż niej o
-    komórkę na klatkę w stronę kolumny, w której jesteś, gdy się pojawia - i
-    hamuje o szerokość statku przed nią: pierwszy (z lewej) staje po Twojej
-    lewej, drugi (z prawej) po prawej. Zapamiętuje tę kolumnę; nie podąża za
-    Tobą.
-  - Po zahamowaniu uzbraja się: szczęki się zaciskają, zapalają się dwie
-    lampki w kolorze wyróżnienia poziomu, a pod mostkiem wysuwa się lufa -
-    kolumna, w którą zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 /
-    0,6 s) na ROOKIE / PILOT / ACE lampki i lufa migają - gasną, a lufa się
-    rozdwaja - a przez ostatnie 8 klatek świecą bez przerwy.
-  - Strzela jednym impulsem prosto w dół, obok zapamiętanej kolumny.
-  - Potem powoli przesuwa się nad tą kolumną, o komórkę co czwartą klatkę
-    (ok. 0,6 s), na tę samą odległość po drugiej stronie, znów uzbraja się
-    równie długo i strzela drugim impulsem.
+  - Opada na szynę tuż pod górną krawędzią ekranu przy jednym z boków i
+    sunie wzdłuż niej o komórkę na klatkę, podążając za kolumną, w której
+    jesteś - i hamuje nad końcówką Twojego skrzydła, tuż obok linii
+    działka: pierwszy (z lewej) nad lewym skrzydłem, drugi (z prawej) nad
+    prawym. Po zahamowaniu trzyma tę kolumnę; już za Tobą nie podąża.
+  - Po zahamowaniu uzbraja się: szczęki się zaciskają, a ich zęby spotykają
+    się nad wcięciem, zapalają się dwie lampki w kolorze wyróżnienia
+    poziomu, a pod mostkiem wysuwa się lufa - kolumna, w którą zaraz
+    strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE /
+    PILOT / ACE lampki, zęby i lufa migają - gasną, lufa się rozdwaja, a
+    szczęki zostają zaciśnięte - a przez ostatnie 8 klatek świecą bez
+    przerwy.
+  - Strzela jednym impulsem prosto w dół, w końcówkę skrzydła: jeśli się
+    nie ruszyłeś, trafia.
+  - Potem powoli przesuwa się nad linią Twojego działka, o komórkę co
+    czwartą klatkę (ok. 0,2 s), nad drugie skrzydło - tam, gdzie było, gdy
+    hamował, a nie tam, gdzie jesteś teraz - znów uzbraja się równie długo
+    i strzela drugim impulsem.
   - Potem wznosi się prosto w górę i odlatuje.
-  - Jeśli w chwili jego przylotu byłeś przy ścianie, postój, który
-    wypadłby poza ekran, zostaje pominięty razem z ostrzeżeniem i
-    impulsem: strzela tylko po wewnętrznej stronie.
+  - Jeśli jesteś przy prawej ścianie, postój, który wypadłby poza ekran,
+    zostaje pominięty razem z ostrzeżeniem i impulsem: strzela tylko po
+    wewnętrznej stronie.
   - Przylatują parami, najpierw z lewej, potem z prawej, nigdy dwa naraz.
-- **Jak go pokonać:** zostań w kolumnie, w której byłeś, gdy przyleciał - oba
-  impulsy spadną obok Ciebie. Ginie od jednego trafienia: zestrzel go, gdy
-  powoli przelatuje nad Tobą, albo wsuń się pod niego między jego dwoma
+- **Jak go pokonać:** gdy zapalą mu się lampki, ruszaj się - mniej więcej
+  o szerokość statku od skrzydła, nad którym wisi, i jeszcze raz przed
+  drugim impulsem. Ginie od jednego trafienia: zestrzel go, gdy powoli
+  przelatuje nad Twoim działkiem, albo wsuń się pod niego między jego dwoma
   impulsami - ale nie wtedy, gdy świecą mu lampki.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.

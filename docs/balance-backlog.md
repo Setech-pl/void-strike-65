@@ -550,6 +550,23 @@ meet boss-order-scale.
   144 / 156 on s1 w1), and on the base build with the same binding. No
   shipped route hits it.
 
+## The Bracket, gauntlet round 1 (VS65-224, 2026-12-08) - for M8
+
+- **The gun-line aim is the threat now** (owner decision 2026-12-08 ~12:00,
+  2): it brakes over a wingtip, just outside the gun's line, and follows the
+  player's column until it brakes; rail row 56. The natural bot lost 5
+  tenths to 14 shots (VS65-221: 0 to 18) and killed 6 of 12; 0 deaths. Judge
+  on hardware whether the two-beat dodge (a ship's width aside, twice) is too
+  busy on ACE's 32-frame warning; levers in data: the rail row, the stop
+  offsets (`stop`), the warning triple.
+- **The PULSE falls 2 rows a frame** (the stock Light shot): from a high rail
+  any region shooter's shot is ~85 frames from the ship. A faster shot is a
+  kernel change, not a tune.
+- **P8 L8 ACE 63.4 s** again: no L8 binding keeps the drop chain (14 flown,
+  57.6-69.5 s). Open for the owner (VS65-224).
+- **L6 PILOT** reaches its boss at 1 tenth on the natural route (VS65-221: 9;
+  P6 passes against round 3).
+
 ## The Bracket (VS65-221, 2026-12-08) - for M8
 
 - **HP 1 is a gauntlet tune, not the mockup's 3.** The natural bot parks on

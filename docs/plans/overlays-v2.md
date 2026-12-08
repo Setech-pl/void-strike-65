@@ -1856,3 +1856,90 @@ the kit's 860. Worst native frame with a Bracket live 29,945 cycles.
   hit frame, generator rules, run absent, tick cost); the other region tests'
   L6 expectations follow the Shutter's move (L6: nine hook bytes, no block
   cell).
+
+## 25. Bracket gauntlet round 1 (VS65-224)
+
+Owner decisions of 2026-12-08 ~12:00
+([decisions](../decisions/2026-12-08-bracket-gauntlet-r1.md)) on the graphics
+(VS65-222) and play (VS65-223) gauntlets of §24. An **OWNER-SMOKE
+CANDIDATE** on `fix/vs65-224-bracket-gauntlet-r1` (from `bd823e3`). MEASURED
+unless marked.
+
+### 25.1 The Bracket's aim (decision 2)
+
+- **Why it missed:** the stops were 16 HPOS either side of the column
+  sampled at admission, both outside the 16-HPOS hull; the column was stale
+  by the shot; and the PULSE (the stock Light shot, 2 rows a frame) fell
+  ~85 frames from row 24. Four offset pairs alone (4 / 4 to 8 / 8): 0 natural
+  hull.
+- **The stop data** (`bracket.json` `stop`, generator `KIT_STOP_SAMPLE`,
+  `KIT_STOP_LEFT`, `KIT_STOP_SPAN`; 0 B of C): the sampled cell is
+  `(player_x + 8) & $FC`, the cell of the ship's gun line; the left stop is
+  8 HPOS left of it, the right one 4 HPOS right. Each Bracket brakes over a
+  wingtip, outside the gun's line (the gun fires at `player_x + 8`), and its
+  PULSE (`x + 2`) lands on that wingtip: a ship that stays put is hit by
+  both. Default (no `stop`): VS65-221's 6 / 16 / 16, byte-identical runs.
+- **Tracking:** a stop phase that slides every frame (`enter`) re-samples the
+  column each frame until it brakes; the slower `cross` keeps it. The
+  warning shows the shot's column for 48 / 40 / 32 frames, as before. Cost:
+  +20 B in each Bracket run; ESTIMATE ~20 cycles per approach frame (the
+  harness bound test, under 860 cycles a tick, passes). The generator's life
+  bound now also flies players running at 2 HPOS a frame: longest life
+  174 frames, spacing 176 (one Bracket at a time).
+- **Rail row 56** (was 24; the Spire's hold): row 88 outlives the spacing
+  (190 frames).
+- **Natural routes:** 6 of 12 killed (50 %), 14 shots, 5 hull, 0 deaths;
+  aggressive: 1 hull, 0 deaths. Worst frame with a Bracket live 30,745.
+
+### 25.2 L8 (decision 1)
+
+14 L8 bindings flown with the new aim (`~/Projects/cache/vs65/VS65-224/variants`):
+
+| Binding | Lanes | L8 R / P / A s (need 202.1 / 202.8 / 190.5) | Cells |
+| --- | --- | --- | --- |
+| s1 w1 lash | 48/200 | 205.6 / 197.8 / 196.0 | P7 P; P4, P8 69.5 s A |
+| s1 w2 coil | 48/200 | 200.3 / 192.3 / 199.0 | P7 R, P; P5, P6 R |
+| s1 w3 stalk | 48/200 | 202.4 / 198.3 / 208.1 | P7 P; P4, P8 57.6 s A |
+| s2 w1 rake | 48/200, 56/192 | 209.3 / 205.9 / 200.4 | P4 R; P4, P8 59.5 s A |
+| s2 w1 rake | 64/184, 80/168 | 199.1 / 205.9 / 200.4 | P7 R; P4, P8 59.5 s A |
+| s2 w2 fan-climb | 48/200 | 205.5 / 199.1 / 203.0 | P7 P; P8 61.4 s A |
+| **s2 w2 fan-climb** | **56-120 (6 pairs), 64/184 bound** | 205.5 / 204.2 / 202.8 | **P8 63.4 s A only** |
+
+None keeps the drop chain; the candidate binds s2 w2, lanes 64 / 184. The
+owner's call: accept P8 L8 ACE 63.4 s or an empty L8 run.
+
+### 25.3 Graphics (decision 3)
+
+- **G1, the capital muzzle** (every level, not only L11 / L12): BROADSIDE's
+  `advance_tracked_muzzles` read the new muzzle cell's backing with
+  `ldy #$00` from the row pointer, i.e. column 0 - the allied hull `$3B`
+  (COLPF1, the level's steel). When `track_top_muzzles` claimed a newer muzzle
+  on the same side, the old one was restored to that byte: an 8 x 8 steel
+  block on the hostile gun, riding the hull to the HUD. Now `tay` (the muzzle's
+  column) and an unexecuted pad byte: 0 B, +1 cycle on a page crossing per
+  hull scroll. A 36-route scan (VS65-224 agent) found the leak on all 12
+  levels and 3 difficulties. Test: `broadside-fire` "an advanced muzzle backs
+  up its own cell" (fails on the old code).
+- **G1, the seams:** the enemy hull greebles of L3 (rungs), L6 (rivets), L9
+  (panel seam) and L12 (hazard steps, accent) drew pixel 2 (the allied steel):
+  now pixel 1 or 0, 0 B; `hull-greebles` refuses pixel 2 in any level's
+  greebles.
+- **G2, the Bracket's warning:** both frames shut the clamp - the teeth meet
+  across the notch for two rows (lit in the bright frame, hostile in the
+  dark one) - so the dark half is a closed clamp, never the open U.
+- **Deferred:** G3 (the Spire's armed hit frame) changes L4 / L5 / L7 run
+  bytes (the brief keeps the other region enemies RAM-identical) and reverses
+  VS65-208's shards; G4 (the 1-clock first third of the boss lane,
+  `boss.s` `@thin`) reverses owner decision S4b.5 F1; G5 (Breaker defeat
+  blue) is unconfirmed - lead: `death_dli_ring` restores the gameplay
+  COLPF1 (steel) below the band; G6 (ship feet on the HUD) moves
+  `PLAYER_Y_MAX` and every replay fixture.
+
+### 25.4 Effects off the Bracket's waves
+
+Other region waves are RAM-identical (their runs byte-identical). The muzzle
+fix and the greebles change boss fights on some routes (MEASURED,
+`metrics-vs-221.json`): natural L4 PILOT -1 frame, L10 PILOT -89 frames,
+aggressive L3 PILOT -82 frames; every road segment off L6 / L8 is
+frame-identical. Boss curve: L4 t1 PILOT 78.3 -> 77.5 s, L5 t2 PILOT 93.8 ->
+95.2 s; L6 t2 75.7 / 97.4 / 126.1 s (ROOKIE back inside its band).

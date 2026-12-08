@@ -344,7 +344,8 @@ A Void Citadel flank emitter, the Citadel's third enemy of its own. It first
 appears on level 6 and comes back on level 8. At rest it is a clamp: two
 jaws flared at the top, joined below by a bridge and a keel, with an open
 notch between them - the only light fighter open at the top and closed at
-the bottom. It never shoots where you are: it shoots on either side of you.
+the bottom. It never shoots into your gun's line: it shoots at your
+wingtips, one on each side.
 
 - **Hits to kill:** 1 - it is fragile, but it never waits where your gun
   points.
@@ -352,30 +353,33 @@ the bottom. It never shoots where you are: it shoots on either side of you.
 - **Weapon:** two pulses, the Wingman's shot, straight down - one tenth of
   your hull each.
 - **Movement:**
-  - It drops onto the top of the screen at one edge and slides along it, a
-    cell a frame, towards the column you are in when it arrives - and brakes
-    one ship's width short of it: the first one (from the left) stops on
-    your left, the second (from the right) on your right. It remembers that
-    column; it does not follow you.
-  - Braked, it arms: the jaws clamp shut, two lamps light in the level's
-    highlight colour and a muzzle drops under the bridge - the column it is
-    about to fire into. For 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on
-    ROOKIE / PILOT / ACE the lamps and muzzle blink - dark, the muzzle split
-    - and it holds them lit for the last 8 frames.
-  - It fires one pulse straight down, beside the column it remembered.
-  - Then it crosses slowly over that column, one cell every fourth frame
-    (about 0.6 s), to the same distance on the other side, arms again for as
-    long and fires a second pulse.
+  - It drops onto a rail a little below the top of the screen at one edge
+    and slides along it, a cell a frame, following the column you are in -
+    and brakes over your wingtip, just outside your gun's line: the first
+    one (from the left) over your left wingtip, the second (from the right)
+    over your right one. Once braked it keeps that column; it does not
+    follow you any more.
+  - Braked, it arms: the jaws clamp shut, their teeth meeting across the
+    notch, two lamps light in the level's highlight colour and a muzzle
+    drops under the bridge - the column it is about to fire into. For
+    48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the
+    lamps, teeth and muzzle blink - dark, the muzzle split, the jaws still
+    shut - and it holds them lit for the last 8 frames.
+  - It fires one pulse straight down onto that wingtip: if you have not
+    moved, it hits.
+  - Then it crosses slowly over your gun's line, one cell every fourth frame
+    (about 0.2 s), to your other wingtip - the column it braked beside, not
+    where you are now - arms again for as long and fires a second pulse.
   - Then it climbs straight up and out.
-  - If you were near a wall when it arrived, the stop that would be off the
-    screen is skipped with its warning and its pulse: it fires only on the
-    inner side.
+  - If you are near the right wall, the stop that would be off the screen
+    is skipped with its warning and its pulse: it fires only on the inner
+    side.
   - They come in twos, first from the left and then from the right, and
     never two at once.
-- **How to beat it:** stay in the column you held when it arrived - both
-  pulses fall beside you. It dies to one hit: shoot it as it crosses slowly
-  over you, or slide under it between its two pulses - but not while its
-  lamps are lit.
+- **How to beat it:** when its lamps light, move - about a ship's width
+  away from the wingtip it is over, and again before its second pulse. It
+  dies to one hit: shoot it as it crosses slowly over your gun, or slide
+  under it between its two pulses - but not while its lamps are lit.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
 - **Where:** once a level, in a swarm, instead of a wave of light fighters:

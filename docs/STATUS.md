@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-08 (VS65-221 on VS65-216: the Bracket - L6 reveal for the Shutter's L6 recurrence, L8 recurrence)
+Last update: 2026-12-08 (VS65-224 on VS65-221: Bracket gauntlet round 1 - gun-line aim, L8 options, capital muzzle and greeble colour leaks)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Bracket gauntlet round 1 (VS65-224) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-224-bracket-gauntlet-r1` on VS65-221 (`bd823e3`). Owner
+decisions of 2026-12-08 ~12:00 ([decisions](decisions/2026-12-08-bracket-gauntlet-r1.md)).
+[As built](plans/overlays-v2.md#25-bracket-gauntlet-round-1-vs65-224).
+- **Bracket aim** (VS65-223: 0 of 18 shots landed): it brakes over a
+  wingtip beside the ship's gun line (8 HPOS left / 4 right of the gun's
+  cell), following the player's column until it brakes; rail row 56 (was
+  24). Natural routes: 5 hull from 14 shots, 6 of 12 killed (50 %), 0 deaths;
+  the warning stays 48 / 40 / 32 frames. HP 1. Runs L6 1,369, L8 1,272 of
+  1,405 B; boot 208 sectors unchanged.
+- **L8:** no binding keeps the drop chain (14 flown): every one has P8 L8
+  ACE 57.6-69.5 s (limit 55.7 s). Bound: s2 w2, lanes 64 / 184 - P8 L8 ACE
+  63.4 s, every other L8 cell clean.
+- **Graphics:** the hostile capital muzzle's steel block (every level: the
+  muzzle tracker backed up column 0, the allied hull) fixed at the source,
+  0 B; L3 / L6 / L9 / L12 enemy greebles no longer draw the allied steel;
+  the Bracket's dark warning frame is a shut clamp. G3-G6 deferred.
+- **Gauntlet:** 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876; P5 /
+  P8 fail on the accepted cells and P8 L8 ACE only. Boss curve re-measured:
+  L6 tier 2 ROOKIE 75.7 s (back in its band), `boss-order-scale` 8/8.
+**NEXT TASK:** owner smoke (plain and god ATRs); the owner's call on P8 L8
+ACE 63.4 s (accept, or an empty L8 run).
 
 ### The Bracket on L6 and L8 (VS65-221, T8) — OWNER-SMOKE CANDIDATE
 

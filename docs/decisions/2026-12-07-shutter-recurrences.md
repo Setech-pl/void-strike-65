@@ -44,4 +44,4 @@ margin stays accepted, a new cell does not
 | P8 L7 ROOKIE | 82.4 s | 2026-12-07 #3 | 82.4 s |
 | P8 L7 ACE | 73.0 s | 2026-12-07 #3 | 73.0 s |
 | P5 L9 PILOT | 2.47 /min, 2 beams | 2026-12-07 #4 | passes |
-| Boss curve L6 Citadel tier 2 ROOKIE | 71.6 s (band 73.4-89.8 s) | [2026-12-07 ~19:15 #1](2026-12-07-shutter-readability.md) | 71.6 s (VS65-216: 71.6 s; VS65-221, the Bracket in the Shutter's L6 slot: 71.7 s, still needed) |
+| Boss curve L6 Citadel tier 2 ROOKIE | 71.6 s (band 73.4-89.8 s) | [2026-12-07 ~19:15 #1](2026-12-07-shutter-readability.md) | 71.6 s (VS65-216: 71.6 s; VS65-221, the Bracket in the Shutter's L6 slot: 71.7 s, still needed; VS65-224, the Bracket's gun-line aim: 75.7 s, inside the band - no longer needed) |

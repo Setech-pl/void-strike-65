@@ -24,7 +24,10 @@ As built (VS65-213, [overlays v2 §22](../plans/overlays-v2.md#22-shutter-placem
   against the 73.4-89.8 s band (`tests/boss-order-scale.test.mjs`); every
   L6 lane pair that keeps it in the band adds P5 / P6 cells on L6. Left for
   the owner (VS65-213 report); **accepted at 71.6 s** on 2026-12-07 ~19:15
-  ([Shutter readability #1](2026-12-07-shutter-readability.md)).
+  ([Shutter readability #1](2026-12-07-shutter-readability.md)); **withdrawn**
+  on 2026-12-08 ~23:00 ([Bracket final #2](2026-12-08-bracket-final.md)):
+  VS65-224 measured 75.7 s, inside the band, and the gate holds the full band
+  again.
 
 ## Accepted cells (current values)
 
@@ -32,6 +35,11 @@ Every accepted cell is measured against play-review round 3
 (`route-results.json`); an accepted cell that later fails by a different
 margin stays accepted, a new cell does not
 ([2026-12-07 Spire follow-up](2026-12-07-spire-follow-up.md)).
+
+The boss-curve exception for L6 Citadel tier 2 ROOKIE (accepted at 71.6 s
+on 2026-12-07 ~19:15) is withdrawn ([2026-12-08 ~23:00 #2](2026-12-08-bracket-final.md);
+VS65-227 measures 75.7 s, inside 73.4-89.8 s). `boss-order-scale` holds every
+cell to its band.
 
 | Cell | Accepted value | Accepted | VS65-213 |
 | --- | --- | --- | --- |
@@ -44,4 +52,3 @@ margin stays accepted, a new cell does not
 | P8 L7 ROOKIE | 82.4 s | 2026-12-07 #3 | 82.4 s |
 | P8 L7 ACE | 73.0 s | 2026-12-07 #3 | 73.0 s |
 | P5 L9 PILOT | 2.47 /min, 2 beams | 2026-12-07 #4 | passes |
-| Boss curve L6 Citadel tier 2 ROOKIE | 71.6 s (band 73.4-89.8 s) | [2026-12-07 ~19:15 #1](2026-12-07-shutter-readability.md) | 71.6 s (VS65-216: 71.6 s; VS65-221, the Bracket in the Shutter's L6 slot: 71.7 s, still needed; VS65-224, the Bracket's gun-line aim: 75.7 s, inside the band - no longer needed) |

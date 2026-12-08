@@ -1943,3 +1943,53 @@ fix and the greebles change boss fights on some routes (MEASURED,
 aggressive L3 PILOT -82 frames; every road segment off L6 / L8 is
 frame-identical. Boss curve: L4 t1 PILOT 78.3 -> 77.5 s, L5 t2 PILOT 93.8 ->
 95.2 s; L6 t2 75.7 / 97.4 / 126.1 s (ROOKIE back inside its band).
+
+## 26. Bracket final (VS65-227)
+
+Owner decisions of 2026-12-08 ~23:00
+([decisions](../decisions/2026-12-08-bracket-final.md)) on the graphics
+(VS65-225) and play (VS65-226) gauntlets of §25. An **OWNER-SMOKE
+CANDIDATE** on `fix/vs65-227-bracket-final` (from `9d2ae4f`). MEASURED
+unless marked.
+
+### 26.1 The Bracket on L6 only (decision 1)
+
+- The L8 binding (s2 w2, lanes 64 / 184) is removed; L8's region run is the
+  empty run again (18 B, 1,387 B free for the Sever). L6's run is
+  byte-identical to VS65-224's (1,369 B), and so is every other run.
+- Natural routes: L8 ROOKIE / PILOT / ACE 204.1 / 204.4 / 201.0 s; whole-road
+  droughts 76.4 / 63.5 / 50.6 s - VS65-226's no-Bracket counterfactual to the
+  frame. P8 L8 ACE passes (round 3 50.6 s). Every route off L8 (33 natural, 33
+  aggressive, 11 alternates, 2 quick) is identical to VS65-224 in every
+  metric.
+- The Bracket now: 6 natural encounters (L6), 3 killed (50 %, P2), 6 shots,
+  3 hull, 0 deaths (P3); worst frame with it live 29,945.
+
+### 26.2 The L6 boss exception (decision 2)
+
+`tests/boss-order-scale.test.mjs` no longer carries `ACCEPTED_SHORT`; every
+cell is held to its band. Boss curve re-measured (216 replays): no cell
+moves (L8's replays start after sector 2), only the inputs hash; L6 tier 2
+ROOKIE 75.7 s inside 73.4-89.8 s. The accepted-cells record drops the row.
+
+### 26.3 The player's white on the hostile capital (decision 3)
+
+VS65-225 G1: in the L1 Broadside sequence four tall strips on the hostile
+hull are `#D3D3D3`, the ship's and the HUD's white. Cause (MEASURED): an
+enemy capital glyph's pixel 1 is COLPF0, the level's highlight. VS65-192 made
+it the hostile hull's trim, which reads as a hostile hue on the six levels
+with a coloured highlight (L2 / L3 / L5 / L6 / L8 / L11) but is the player's
+white `$0E` on L1 / L4 / L7 / L10 and grey `$0C` on L9 / L12. Three sources
+drew it on the hostile side:
+
+| Source | Where | Fix |
+| --- | --- | --- |
+| Engine strip, dark phase (`copy_engine_animation_phase`, `ldy #$D7` = hostile/highlight/highlight/hostile) | the four strips G1 saw; every level's engine bank | `ldy #$C3` (hostile/black/black/hostile): black vents cut in the hull, every level. Same bytes, same cycles. `capital-hulls.json` `enemy_engine_energy` `3003` |
+| Enemy surface glyphs' edge trim (`wall`, `accent`, `chamfer_in`, `chamfer_out`; R2 `detail_b`) | the hull's corridor edge, every capital and BROADSIDE pass | on a level whose highlight has hue 0 the build draws every enemy-glyph pixel 1 in the hostile hue (`capital-hulls.mjs` `hostileHullTrim`, called in the level-block build after the greebles; manifest `capitalHulls.levelStyles[].hostileTrim`). Pixel-wise 1 -> 3, so the corridor extent and collision boundaries do not move. Coloured-highlight levels keep their trim |
+| L9 / L12 greebles (running lights, hazard steps) | L9 / L12 hull | the same build rule (they draw pixel 1; VS65-225 G2's grey zigzag on L12) |
+
+The capital explosion core (pixel 1 in both banks) is a shot-impact flash on
+either hull and stays (not a hull marking). Region enemies already follow
+the rule (`look.onWhiteHighlight`, VS65-195). `tests/hull-greebles.test.mjs`
+refuses a COLPF0 pixel in the shipped enemy glyphs of every white / grey
+level and checks the engine constants.

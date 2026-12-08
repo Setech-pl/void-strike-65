@@ -34,7 +34,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
 | [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5 i 9 |
-| [Bracket](#bracket) | Lekki | 1 | 20 | dwa impulsy, obok Ciebie | rój na poziomach 6 i 8 |
+| [Bracket](#bracket) | Lekki | 1 | 20 | dwa impulsy, obok Ciebie | rój na poziomie 6 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -346,8 +346,8 @@ strzelić.
 ### Bracket <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 Flankowy emiter Pustej Cytadeli (Void Citadel), trzeci przeciwnik własnego
-regionu Cytadeli. Pojawia się po raz pierwszy na poziomie 6 i wraca na
-poziomie 8. W spoczynku to klamra: dwie szczęki rozchylone u góry, połączone
+regionu Cytadeli. Pojawia się na poziomie 6. W spoczynku to klamra: dwie
+szczęki rozchylone u góry, połączone
 na dole mostkiem i stępką, z otwartym wcięciem między nimi - jedyny lekki
 myśliwiec otwarty u góry i zamknięty u dołu. Nigdy nie strzela w linię
 Twojego działka: strzela w końcówki Twoich skrzydeł, po jednej z każdej
@@ -389,10 +389,8 @@ strony.
   impulsami - ale nie wtedy, gdy świecą mu lampki.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec.
-- **Gdzie:** raz na poziom, w roju, zamiast fali lekkich myśliwców: na
-  poziomie 6 w roju po przelocie korytarzem, zamiast Wingmanów
-  rampart-sweep, tuż przed Scuttle'em; na poziomie 8 w drugim roju, zamiast Interceptorów fan-climb,
-  przed przelotem korytarzem.
+- **Gdzie:** poziom 6, w roju po przelocie korytarzem, zamiast Wingmanów
+  rampart-sweep, tuż przed Scuttle'em.
 - **Co daje:** nic.
 
 ---

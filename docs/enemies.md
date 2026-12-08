@@ -34,7 +34,7 @@ The bosses have [a page of their own](bosses.md).
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
 | [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5 and 9 |
-| [Bracket](#bracket) | Light | 1 | 20 | two pulses, beside you | a swarm on levels 6 and 8 |
+| [Bracket](#bracket) | Light | 1 | 20 | two pulses, beside you | a swarm on level 6 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -340,8 +340,8 @@ to fire.
 
 ### Bracket <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
-A Void Citadel flank emitter, the Citadel's third enemy of its own. It first
-appears on level 6 and comes back on level 8. At rest it is a clamp: two
+A Void Citadel flank emitter, the Citadel's third enemy of its own. It
+appears on level 6. At rest it is a clamp: two
 jaws flared at the top, joined below by a bridge and a keel, with an open
 notch between them - the only light fighter open at the top and closed at
 the bottom. It never shoots into your gun's line: it shoots at your
@@ -382,10 +382,8 @@ wingtips, one on each side.
   under it between its two pulses - but not while its lamps are lit.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter.
-- **Where:** once a level, in a swarm, instead of a wave of light fighters:
-  level 6 in the swarm after the capital run, instead of the rampart-sweep
-  Wingmen, just before the Scuttle; level 8 in the second swarm, instead of the
-  fan-climb Interceptors, before the capital run.
+- **Where:** level 6, in the swarm after the capital run, instead of the
+  rampart-sweep Wingmen, just before the Scuttle.
 - **Drops:** nothing.
 
 ---

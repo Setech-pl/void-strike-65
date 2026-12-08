@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-08 (VS65-224 on VS65-221: Bracket gauntlet round 1 - gun-line aim, L8 options, capital muzzle and greeble colour leaks)
+Last update: 2026-12-08 (VS65-227 on VS65-224: Bracket final - L6 only, L6 boss exception withdrawn, no player white on the hostile capital)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Bracket final (VS65-227) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-227-bracket-final` on VS65-224 (`9d2ae4f`). Owner decisions
+of 2026-12-08 ~23:00 ([decisions](decisions/2026-12-08-bracket-final.md)).
+[As built](plans/overlays-v2.md#26-bracket-final-vs65-227).
+- **The Bracket on L6 only:** the L8 binding is gone, L8's run is empty
+  again (18 B). L8 droughts 76.4 / 63.5 / 50.6 s (P8 L8 ACE back to round
+  3's 50.6 s); every route off L8 is identical to VS65-224. Bracket: 3 of 6
+  killed (50 %), 3 hull from 6 shots, 0 deaths.
+- **L6 boss exception withdrawn:** `boss-order-scale` holds every cell to
+  its band (L6 tier 2 ROOKIE 75.7 s); boss curve re-measured, no cell moves.
+- **No player white on the hostile capital** (VS65-225 G1): the enemy
+  engine strip's dark phase is black vents (`ldy #$C3`, every level), and on
+  a white / grey highlight level (L1 / L4 / L7 / L9 / L10 / L12) the build
+  draws the enemy hull glyphs' COLPF0 trim in the hostile hue
+  (`hostileHullTrim`); coloured-highlight levels keep their trim. 0 B,
+  collision unchanged.
+- **Gauntlet:** 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876; P5 /
+  P8 fail only on the accepted cells at their accepted values; P7 smallest
+  step L7 -> L8 PILOT +9.6 s. Boot 208 sectors unchanged.
+**NEXT TASK:** owner smoke (plain and god ATRs).
 
 ### Bracket gauntlet round 1 (VS65-224) — OWNER-SMOKE CANDIDATE
 

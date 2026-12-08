@@ -550,6 +550,16 @@ meet boss-order-scale.
   144 / 156 on s1 w1), and on the base build with the same binding. No
   shipped route hits it.
 
+## Bracket final (VS65-227, 2026-12-08) - for M8
+
+- **The Bracket is an L6-only type** (owner decision 2026-12-08 ~23:00, 1):
+  6 natural encounters a campaign (two per difficulty), 3 killed, 3 hull from
+  6 shots, 0 deaths. P2's kill share now rests on six encounters - one kill
+  more or less moves it by 17 points; judge it on hardware, not on the bot.
+- **L8's run is empty again** (1,387 B free): L8 droughts 76.4 / 63.5 /
+  50.6 s, round 3's. The Sever's L8 binding will have to keep sector 2's drop
+  chain (VS65-224: no Bracket binding on L8 did).
+
 ## The Bracket, gauntlet round 1 (VS65-224, 2026-12-08) - for M8
 
 - **The gun-line aim is the threat now** (owner decision 2026-12-08 ~12:00,

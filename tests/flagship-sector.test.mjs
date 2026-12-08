@@ -315,14 +315,28 @@ test("engine banks are character-animated, non-weapon modules with no PMG alloca
     assert.equal(engineGlyph.animationBytes.length, 2);
     assert.equal(new Set(engineGlyph.animationBytes.map((frame) =>
       Buffer.from(frame).toString("hex"))).size, 2);
+    // VS65-227 (owner decision 2026-12-08 ~23:00, 3; critic VS65-225 G1): the
+    // enemy strip's dark phase is black vents cut in the hostile hull (its
+    // COLPF0 strips were the player's white on four levels); it never draws
+    // COLPF0 or COLPF1. The allied strip keeps no hole.
     assert.equal(engineGlyph.animationBytes.every((frame) =>
-      [...frame].flatMap(decodeAntic4Byte).every((pixel) => pixel !== 0)), true,
-    `${side} core glyph contains no checkerboard holes`);
+      [...frame].flatMap(decodeAntic4Byte).every((pixel) => side === "enemy" ? pixel === 0 || pixel === 3 : pixel !== 0)), true,
+    `${side} core glyph contains no checkerboard holes (enemy: only black vents and the hostile hue)`);
     assert.equal(asset.sector.cannonRowsBySide.get(side).some((row) => row >= 448), false);
     assert.ok(asset.sector.engineOverlayMasks.get(side).some((mask) => mask !== 0));
   }
+  // VS65-227: the enemy's dark phase cuts two black vents into every engine
+  // cell (hostile|black|black|hostile), so its cores split into vertical
+  // strips; its bright phase keeps the two whole cores.
+  {
+    const grid = engineEnergyPixels("enemy", 0);
+    const lit = grid.pixels.reduce((sum, pixel) => sum + (pixel !== 0), 0);
+    const bright = engineEnergyPixels("enemy", 1).pixels.reduce((sum, pixel) => sum + (pixel !== 0), 0);
+    assert.equal(lit * 2, bright, "the enemy vents are half of every engine cell");
+    assert.ok(connectedAreas(grid.pixels, grid.width, grid.height).length > 2, "the enemy vents split the cores");
+  }
   for (const [side, expectedApertures] of [["allied", 2], ["enemy", 2]]) {
-    for (let phase = 0; phase < 2; phase += 1) {
+    for (let phase = side === "enemy" ? 1 : 0; phase < 2; phase += 1) {
       const grid = engineEnergyPixels(side, phase);
       const areas = connectedAreas(grid.pixels, grid.width, grid.height);
       assert.equal(areas.length, expectedApertures,

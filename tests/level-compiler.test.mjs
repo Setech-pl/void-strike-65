@@ -584,8 +584,10 @@ test("the pages the plan marks unchanged are byte-identical to the image that sh
   // same byte, so the hash below is taken over bytes 0-3 and 7-1023.
   //
   // VS65-190 re-pins the hull block's hostile seam in the region palette.
+  // VS65-227 (owner decision 2026-12-08 ~23:00, 3; critic VS65-225 G1: no player white on the hostile capital):
+  // level 1's hull block draws the enemy glyphs' COLPF0 trim hostile (was b0d389bd).
   const UNCHANGED_PAGES_SHA256 =
-    "b0d389bd67484ecc855772ad832943002878f28405fa837c50a1280076ff6acd";
+    "a8bf5d3ea880b6c1629d5d78f490abede87c382d2c25589785df67e9b9a3e616";
   // VS65-33: LIFE and its neighbours ride two holes of the inert pattern
   // (manifest.lightKernel.levelTails); the image they shipped in had the
   // pattern there, so it is put back before the old hash is taken.

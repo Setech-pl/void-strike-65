@@ -128,15 +128,33 @@ export function loadRegionContent(rootDirectory, fileName) {
   return { file, source: JSON.parse(fs.readFileSync(file, "utf8")) };
 }
 
+// VS65-229 (T9): proposed bindings the owner has not decided
+// (assets/regions/candidates.json): never in a shipped run. The build links
+// each named level's run with its shipped bindings plus these, as a test-only
+// run (build/region-run-candidate-l<N>.bin, never on the disk), so a new
+// type's bytes are measured on its real levels and the harness can fly it
+// while every shipped run stays byte-identical. A decision moves a candidate
+// into bindings.json.
+export const REGION_CANDIDATES = "candidates.json";
+export function loadRegionCandidates(rootDirectory) {
+  const file = path.join(rootDirectory, REGION_ASSETS, REGION_CANDIDATES);
+  if (!fs.existsSync(file)) return [];
+  const candidates = JSON.parse(fs.readFileSync(file, "utf8")).candidates;
+  if (!Array.isArray(candidates)) fail(REGION_CANDIDATES, "candidates must be a list");
+  candidates.forEach((binding, index) => integer(REGION_CANDIDATES, `candidates[${index}].level`, binding.level, 1, 12));
+  return candidates;
+}
+
 // Level `level`'s content from the library: its bindings (in the file's
 // order) and the types they name (in order of first binding). null when the
-// level binds nothing: its run is empty.
-export function loadLevelContent(rootDirectory, level) {
+// level binds nothing: its run is empty. VS65-229: `extra` bindings follow
+// the level's own (a candidate run), so its shipped types keep their look keys.
+export function loadLevelContent(rootDirectory, level, { extra = [] } = {}) {
   const bindingsFile = path.join(rootDirectory, REGION_ASSETS, "bindings.json");
   const all = JSON.parse(fs.readFileSync(bindingsFile, "utf8")).bindings;
   if (!Array.isArray(all)) fail("bindings.json", "bindings must be a list");
   all.forEach((binding, index) => integer("bindings.json", `bindings[${index}].level`, binding.level, 1, 12));
-  const bindings = all.filter((binding) => binding.level === level);
+  const bindings = [...all, ...extra].filter((binding) => binding.level === level);
   if (bindings.length === 0) return null;
   const names = [...new Set(bindings.map((binding) => binding.type))];
   const types = names.map((name) => {

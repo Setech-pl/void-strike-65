@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-08 (VS65-227 on VS65-224: Bracket final - L6 only, L6 boss exception withdrawn, no player white on the hostile capital)
+Last update: 2026-12-09 (VS65-229 on VS65-227: the Barb Mine type committed unbound - run bytes on L7 / L8 / L10 and flown placements; bindings await the owner)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,26 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Barb Mine bytes and placements (VS65-229) — unbound, owner decision
+
+Branch `docs/vs65-229-barb-mine-l7-bytes` on VS65-227 (`0c39859`).
+[Measurements and options](diagnostics/vs65-229-barb-mine-bytes.md).
+- **Type** `assets/regions/types/barb-mine.json` (T9), pure kit data, no
+  verb: drifts onto its lane, anchors at row 88, warns, one PULSE, 24 spent
+  frames, expires in place (a still top exit). HP 2, 20 points, spacing 144.
+  **Not bound:** the normal build is byte-identical to VS65-227 (ATR and
+  every shipped run).
+- **Run bytes** (of 1,405): L7 with the Spire and the Lockbolt 1,371 (34
+  free; +102, of which 0 code), L8 alone 1,152, L10 alone 1,152. The
+  proposed bindings are `assets/regions/candidates.json`: the build links
+  them as test-only runs (`build/region-run-candidate-l<N>.bin`) and
+  `tests/region-barb-mine.test.mjs` flies them on the harness.
+- **Placements** (37 flown, natural routes vs VS65-227): L7 s5 w2 and L10 s5
+  w2 keep every cell and the boss curve; no L8 wave is clean (best: s2 w2,
+  P7 L7 -> L8 PILOT 7.3 s).
+**NEXT TASK:** the owner's choice of bindings (recommended: L7 + L10, L8's
+run stays empty); then bind, gauntlet, boss curve, owner smoke.
 
 ### Bracket final (VS65-227) — OWNER-SMOKE CANDIDATE
 

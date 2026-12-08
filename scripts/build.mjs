@@ -85,7 +85,7 @@ import {
   CORE_DEBUG_START_SECTOR_OFFSET,
 } from "./level-compiler.mjs";
 import {heavySmokeLevelSource} from './heavy-smoke-level.mjs';
-import { compileRegionContent, levelHighlight, loadLevelContent, loadRegionContent } from "./region-content.mjs";
+import { compileRegionContent, levelHighlight, loadLevelContent, loadRegionCandidates, loadRegionContent } from "./region-content.mjs";
 import {
   compileEnemyRoster,
   loadEnemyRosterDefinition,
@@ -3339,6 +3339,54 @@ async function build() {
     payloadBytes: hitProbeLabels.get("__REGION_RUN_SIZE__"),
     asmBytes: hitProbeLabels.get("region_kit_c") - hitProbeLabels.get("region_kit_asm"),
     cBytes: hitProbeLabels.get("region_kit_end") - hitProbeLabels.get("region_kit_c"),
+  }, null, 2)}\n`));
+  // VS65-229 (T9): the test-only candidate runs (assets/regions/candidates.json,
+  // bindings the owner has not decided): each named level's run linked with its
+  // shipped bindings plus its candidates, in the real window - a candidate that
+  // does not fit fails the build. Never on the disk and never in a shipped run;
+  // build/region-run-candidates.json records their bytes, and the harness flies
+  // them (tests/region-barb-mine.test.mjs). Campaign builds only (a debug level
+  // has no candidate waves).
+  const candidateRuns = [];
+  const candidates = regionContentStrict ? loadRegionCandidates(rootDirectory) : [];
+  for (const level of [...new Set(candidates.map((candidate) => candidate.level))].sort((a, b) => a - b)) {
+    const extra = candidates.filter((candidate) => candidate.level === level);
+    const content = await compileKitContent(loadLevelContent(rootDirectory, level, { extra }), level,
+      `region-candidate-l${level}`);
+    if (content.summary.bindings.length !== (regionContents.get(level)?.summary.bindings.length ?? 0) + extra.length) {
+      throw new Error(`VS65-229: a level ${level} candidate does not resolve on the compiled level`);
+    }
+    const module = await buildResidentModule({
+      sourcePath: path.join(rootDirectory, "src", "hybrid", "region-run.s"),
+      configPath: path.join(rootDirectory, "cfg", "region-run.cfg"),
+      stem: `region-run-candidate-l${level}`,
+      defines: [`REGION_RUN_LEVEL=${level}`, "REGION_RUN_KIT=1",
+        ...(content.summary.kit.verbs.hit ? ["REGION_RUN_HIT=1"] : []),
+        ...(content.summary.kit.verbs.block ? ["REGION_RUN_BLOCK=1"] : [])],
+      includeDirectories: ["/cc65/asminc"],
+      extraInputs: kitRunInputs(content),
+    });
+    if (module.raw.length !== behaviourRunBytes) {
+      throw new Error(`VS65-229: level ${level}'s candidate run is ${module.raw.length} B; the window is ${behaviourRunBytes}`);
+    }
+    const runLabels = parseViceLabels(module.labels.toString("utf8"));
+    const payloadBytes = runLabels.get("__REGION_RUN_SIZE__");
+    candidateRuns.push({
+      level, file: `region-run-candidate-l${level}.bin`, sha256: sha256(module.raw),
+      shippedPayloadBytes: behaviourRuns.find((run) => run.level === level).payloadBytes,
+      payloadBytes, freeBytes: behaviourRunBytes - payloadBytes - runLabels.get("__REGION_RUN_TAIL_SIZE__"),
+      content: {
+        ...content.summary,
+        asmBytes: runLabels.get("region_kit_c") - runLabels.get("region_kit_asm"),
+        cBytes: runLabels.get("region_kit_end") - runLabels.get("region_kit_c"),
+      },
+    });
+    writeFile(path.join(buildDirectory, `region-run-candidate-l${level}.bin`), module.raw);
+    writeFile(path.join(buildDirectory, `region-run-candidate-l${level}.lbl`), module.labels);
+    writeFile(path.join(buildDirectory, `region-run-candidate-l${level}.lst`), module.listing);
+  }
+  writeFile(path.join(buildDirectory, "region-run-candidates.json"), Buffer.from(`${JSON.stringify({
+    windowBytes: behaviourRunBytes, runs: candidateRuns,
   }, null, 2)}\n`));
   // VS65-174: levels 1-4 between the boss death's reservation and the menu
   // code's (752-795), levels 5-12 after the menu code's (836 on), on the disk.

@@ -1,0 +1,118 @@
+{
+  "_file": "VS65-229 (campaign enemies v2 T9): the Barb Mine, the sixth region enemy type of the phase kit (src/c/region-kit.c). Planned reveal L7, recurring on L8 and L10 (docs/plans/campaign-enemies-v2.md section 3.4); NOT BOUND - the level bindings wait for the owner's decision (docs/diagnostics/vs65-229-barb-mine-bytes.md has the measured run bytes and the flown placements). Pure kit data: no kit verb was added for it - its expiry is a top exit that never moves (dy 0, arg 255), which retires the member in place on the next tick. scripts/region-content.mjs documents the fields.",
+  "name": "barb-mine",
+  "_": "Single anchored hazard (docs/plans/region-enemies-v1.md, VS65-165): drifts in on a slow diagonal, anchors over its lane at row 88 - deeper than every other region Light, inside the player's climb - arms its core for the difficulty's warning, fires one ordinary PULSE straight down the lane, stays anchored (spent) for 24 frames and then expires where it is: it never climbs out. Take the neighbouring lane, or shoot the stationary core before it fires (two basic hits). Max one live: the spacing outlasts the longest life.",
+  "look": {
+    "_": "A spiked ring: a round casing with four barbs on the diagonals around the generator core (two W pixels, the level's highlight) - the mockup's 'thorn around a white generator core' (VS65-165 spine-barb-mine.png) without its four COLPF1 pixels (the allied steel; the owner's friend/foe rule) and as a hollow ring: the mockup's solid thorn is two pixels from the L7/L8 stock 'thorn' Wingman skin. 18 R / 2 W. Friend/foe shape measure (1 - shared / lit pixels of the rest looks): 62-73 % from every L7 and L8 Light, 54-70 % from every L10 Light (the visor 54 %); rule at least 50 %.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. On L7 and L10 (highlight $0E) the core draws in the hostile hue and the warning is a pure change of shape. L8's highlight ($2E) is a bright tint and stays.",
+    "rows": [
+      ".R....R.",
+      "..RRRR..",
+      ".RR..RR.",
+      "RR.WW.RR",
+      ".RR..RR.",
+      "..RRRR..",
+      ".R....R.",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "........",
+        "..RRRR..",
+        ".RRWWRR.",
+        "RRWWWWRR",
+        ".RRWWRR.",
+        "..RRRR..",
+        "...WW...",
+        "...WW..."
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "R......R",
+          ".R.RR.R.",
+          "..RRRR..",
+          "RRR..RRR",
+          "..RRRR..",
+          ".R.RR.R.",
+          "R..WW..R",
+          "...WW..."
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          ".R....R.",
+          "..R..R..",
+          ".R.WW..R",
+          "R.W..W.R",
+          ".R..W.R.",
+          "..R..R..",
+          "...WW...",
+          "...WW..."
+        ]
+      }
+    },
+    "_armed": "The warning arms the core: the barbs fold into the casing, the ring closes into a glowing disc (the core grows to the whole centre) and a needle drops below it to the bottom row - the lane the PULSE will take. The blink alternates it with the pulse frame: the barbs flare out to the cell's corners and the core goes dark, the needle stays - so the warning never shows the rest ring and still moves where it is one colour (L7, L10). A survived hit while armed shows the hit frame for one frame (the disc cracks, the needle stays). Steady (the disc) for the last eight frames before the shot. Unlike the Spire's warning (an open lens on a needle), the Barb Mine's is a closed disc."
+  },
+  "hp": 2,
+  "_hp": "Two basic hits while it holds still (the Spire's, the Scuttle's): the stationary core is the target; P2's natural kill share decides the tune (VS65-229 flew HP 2).",
+  "score": 20,
+  "_score": "The region-Light score of the plan.",
+  "count": 2,
+  "spacing": 144,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it: 134 frames, EASY with the token refused), so at most one mine is live.",
+  "entryOffset": 40,
+  "_entryOffset": "Ten cells outside its lane (the left member starts left of its lane, the right one right of it): the drift closes one cell every fourth frame, so the diagonal lasts 40 of the 44 frames down to the anchor row.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple (shared in a run, no byte).",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 2,
+      "lateral": {
+        "every": 4,
+        "on": 0,
+        "to": "lane"
+      },
+      "end": "hold",
+      "arg": 88,
+      "_": "The drift: 2 lines a frame and one cell toward its lane every fourth frame, down to the anchor row 88 (24 + 64, a whole ring row, so the hold draws from the pair the telegraph writes)."
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "Anchored over its lane for the difficulty's warning: the armed disc and the flared barbs blink 4 / 4, steady for the last 8. The blink starts on the look, so no glyph write lands on the anchoring frame."
+    },
+    {
+      "name": "fire",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "One PULSE (the stock Light shot, stock damage) with the frame's token; none within 16 frames, no shot."
+    },
+    {
+      "name": "spent",
+      "end": "frames",
+      "arg": 24,
+      "_": "Still anchored, the rest ring for 24 frames after the shot: a contact hazard in the lane and a last target. No telegraph, so the shot's frame only puts the look back."
+    },
+    {
+      "name": "exit",
+      "end": "top",
+      "arg": 255,
+      "_": "The expiry: a top exit that never moves (dy 0) and whose row 255 is below every row, so the member retires in place on the next tick - the kernel erases its cells. Named exit for the gauntlet tools (an escape is an observed exit)."
+    }
+  ]
+}

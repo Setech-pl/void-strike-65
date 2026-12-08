@@ -18,8 +18,9 @@
 //   * admission: the bound wave is claimed on arm, the first tick sets the HP
 //     and the 20-point score, the members start at the binding's edges;
 //   * the flight: the player's column P is sampled once, at admission; the
-//     member slides along the top rail to P - 16 (the left member) or P + 16
-//     (the right one), blinks its warning, one PULSE straight down, crosses
+//     member slides along the top rail to P - left (the left member) or
+//     P + right (the right one; VS65-224: the type's `stop`, 16 / 16 before),
+//     blinks its warning, one PULSE straight down, crosses
 //     over P to the other stop, warns again, a second PULSE, climbs out;
 //     never a shot into P itself; one Bracket at a time;
 //   * near a wall the outward stop is skipped with its warning and its shot:
@@ -74,8 +75,8 @@ const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
 // [level, sector, wave, level-wide WaveDef index, archetype, path, look key,
 // the run's types] as the build compiles each level.
 const BOUND = {
-  6: { at: [6, 5, 1, 11], replaces: ["wingman", "rampart-sweep"], key: 0xc1, types: ["scuttle", "bracket"] },
-  8: { at: [8, 2, 2, 4], replaces: ["interceptor", "fan-climb"], key: 0xc0, types: ["bracket"] },
+  6: { at: [6, 5, 1, 11], replaces: ["wingman", "rampart-sweep"], key: 0xc1, types: ["scuttle", "bracket"], lanes: [48, 200] },
+  8: { at: [8, 2, 2, 4], replaces: ["interceptor", "fan-climb"], key: 0xc0, types: ["bracket"], lanes: [64, 184] },
 };
 const BRACKET_LEVELS = Object.keys(BOUND).map(Number);
 const typeOf = (level, name = "bracket") => runOf(level).content.types.find((type) => type.name === name);
@@ -102,7 +103,10 @@ const X_LAST = 200;
 const RAIL = phaseArg("enter");
 const WARN = [asset.args.warn.easy, asset.args.warn.medium, asset.args.warn.hard];
 // The column a stock path aims at (lifecycle.c m3_target): the sample.
-const sample = (playerX) => (playerX + 6) & 0xfc;
+// VS65-224: the type's stop data (the summary's; the stock aim and 16 / 16
+// when it has none) and the column it samples.
+const stopOf = (type) => ({ sample: 6, left: STOP.offset, right: STOP.offset, ...(type.stop ?? {}) });
+const sample = (playerX, type) => (playerX + stopOf(type).sample) & 0xfc;
 
 function call(memory, address, { a = 0, x = 0, y = 0 } = {}) {
   const cpu = new Nmos6502(memory);
@@ -197,11 +201,13 @@ const tipState = (memory, index, armed) => {
 
 // Fly the claimed wave to its end; per member, one entry per tick from its
 // admission: column, row, phase, liveness, telegraph, shot.
-function flyWave(memory, type, denyAt = () => false) {
+function flyWave(memory, type, denyAt = () => false, move = null) {
   const members = [];
   const bySlot = new Map();
   let maxLive = 0;
   for (let n = 0; n < 900 && memory[L("_light_wave_lock")] !== 0; n += 1) {
+    // VS65-224: a moving player (the column the tick reads this frame).
+    if (move !== null) memory[L("player_x")] = move(n);
     const before = pool(memory);
     const was = live(memory);
     const denied = denyAt(n);
@@ -255,8 +261,9 @@ test("the Bracket's runs: L6 after the Scuttle, L8 alone; bindings resolved on t
     assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], expected.at);
     assert.deepEqual([bound.replaces.archetype, bound.replaces.path], expected.replaces);
     assert.ok(bound.replaces.count >= type.count, `level ${id}: enough members`);
-    // The lanes are the edges the members start from.
-    assert.deepEqual(bound.lanes, [X_FIRST, X_LAST]);
+    // The lanes are the columns the members start from, left one left of the
+    // right one (VS65-224: L8 starts them a cell group in, 64 / 184).
+    assert.deepEqual(bound.lanes, expected.lanes);
     assert.ok(run.payloadBytes <= WINDOW_PAYLOAD, `level ${id}: ${run.payloadBytes} B in the window`);
     assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
     assert.deepEqual([type.score, type.count], [20, 2]);
@@ -332,7 +339,7 @@ test("admission: the bound wave is claimed on arm and the members start at the b
     assert.equal(slot(memory, "_light_archetype"), 0);
     assert.equal(slot(memory, "_light_hp"), type.hp, "the HP on the first tick");
     assert.equal(memory[L("region_light_score")], 0x20, "20 points, BCD");
-    assert.equal(slot(memory, "light_x"), X_FIRST, "the left member from the left edge");
+    assert.equal(slot(memory, "light_x"), bindingOf(id).lanes[0], "the left member from its lane");
     let installedLook = false;
     for (let n = 0; n < 6 && !installedLook; n += 1) {
       frame(memory);
@@ -348,13 +355,13 @@ function shotsOf(log) {
   return log.map((entry, n) => ({ ...entry, n })).filter((entry) => entry.shots > 0);
 }
 
-test("the flight: to P - 16 / P + 16 on the top rail, warning, PULSE, across P, warning, PULSE, out; never into P", () => {
+test("the flight: to P - left / P + right on the top rail, warning, PULSE, across P, warning, PULSE, out; never into P", () => {
   for (const id of BRACKET_LEVELS) {
     const type = typeOf(id);
     const PHASE = phaseOf(type);
     for (const difficulty of [0, 1, 2]) {
       for (const playerX of [90, 118, 150]) {
-        const P = sample(playerX);
+        const P = sample(playerX, type);
         const label = `L${id} d${difficulty} P${P}`;
         const { memory } = machine({ id, difficulty, playerX });
         const { members, maxLive } = flyWave(memory, type);
@@ -363,9 +370,10 @@ test("the flight: to P - 16 / P + 16 on the top rail, warning, PULSE, across P, 
         assert.ok(members[1].start - members[0].start >= type.spacing, `${label}: the spacing`);
         members.forEach((member, side) => {
           const log = member.frames;
-          const first = side === 0 ? P - STOP.offset : P + STOP.offset;
-          const second = side === 0 ? P + STOP.offset : P - STOP.offset;
-          assert.equal(log[0].x, side === 0 ? X_FIRST : X_LAST, `${label} side ${side}: from its edge`);
+          const { left, right } = stopOf(type);
+          const first = side === 0 ? P - left : P + right;
+          const second = side === 0 ? P + right : P - left;
+          assert.equal(log[0].x, bindingOf(id).lanes[side], `${label} side ${side}: from its lane`);
           // The slide: along the rail, a cell a frame, toward the first stop.
           const hold = log.findIndex((entry) => entry.phase === PHASE.warn);
           assert.ok(hold > 0, `${label}: it reaches the first warning`);
@@ -397,7 +405,7 @@ test("the flight: to P - 16 / P + 16 on the top rail, warning, PULSE, across P, 
           assert.ok(cross.some((entry) => entry.x === P), `${label}: over the sampled column`);
           assert.deepEqual([log[rearm].x, log[rearm].y], [second, RAIL], `${label}: braked at the second stop`);
           // Eight steps, on the cross's frames 1, 5, ..., 29 (`on` 1).
-          assert.equal(rearm - shots[0].n, 4 * (2 * STOP.offset / 4 - 1) + 1, `${label}: 32 HPOS in 29 frames`);
+          assert.equal(rearm - shots[0].n, 4 * ((left + right) / 4 - 1) + 1, `${label}: a cell every fourth frame across both stops`);
           // The exit: straight up, retired off the top.
           const after = log.slice(shots[1].n + 1).filter((entry) => entry.state !== 0);
           assert.ok(after.every((entry) => entry.x === second && entry.tip === 0), `${label}: climbs straight out`);
@@ -412,20 +420,78 @@ test("the flight: to P - 16 / P + 16 on the top rail, warning, PULSE, across P, 
 test("near a wall the outward stop is skipped with its warning and shot; the inward one fires; every column on the playfield", () => {
   for (const id of BRACKET_LEVELS) {
     const type = typeOf(id);
-    for (const [playerX, inward] of [[42, 64], [44, 64], [202, 192], [204, 192]]) {
-      const P = sample(playerX);
+    const { left, right } = stopOf(type);
+    const onField = (x) => x >= X_FIRST && x <= X_LAST;
+    let skipped = 0;
+    // The player's whole reach (48-200) at both walls: a stop off the
+    // playfield (48-200) is skipped; at least the inward one fires.
+    for (const playerX of [48, 50, 52, 188, 192, 196, 198, 200]) {
+      const P = sample(playerX, type);
       const label = `L${id} P${P}`;
       const { memory } = machine({ id, difficulty: 0, playerX });
       const { members } = flyWave(memory, type);
       assert.equal(members.length, 2);
-      for (const member of members) {
+      for (const [side, member] of members.entries()) {
         const shots = shotsOf(member.frames);
-        assert.deepEqual(shots.map((shot) => shot.x), [inward], `${label}: one shot, at the inward stop`);
+        const stops = side === 0 ? [P - left, P + right] : [P + right, P - left];
+        const inward = stops.filter(onField);
+        skipped += stops.length - inward.length;
+        assert.ok(inward.length >= 1, `${label}: the inward stop is on the playfield`);
+        assert.deepEqual(shots.map((shot) => shot.x), inward, `${label} side ${side}: a shot at each stop on the playfield`);
         assert.ok(member.frames.every((entry) => entry.x >= X_FIRST && entry.x <= X_LAST), `${label}: on the playfield`);
         assert.equal(member.frames.at(-1).state, 0, `${label}: retired`);
       }
     }
+    assert.ok(skipped > 0, `level ${id}: a wall skips a stop`);
   }
+});
+
+test("VS65-224: the approach follows a moving player and brakes beside its gun line; the warning and the cross hold that column (6502 = model)", () => {
+  const clamp = (x) => Math.max(X_FIRST, Math.min(X_LAST, x));
+  const moves = {
+    "runs right": (n) => clamp(60 + 2 * n),
+    "runs left": (n) => clamp(190 - 2 * n),
+    "weaves": (n) => clamp(124 + (((n >> 4) & 1) === 0 ? 2 * (n & 15) : 32 - 2 * (n & 15)) - 16),
+    "swaps 94 / 154 every 72 frames": (n) => (Math.floor(n / 72) % 2 === 0 ? 94 : 154),
+  };
+  let cases = 0;
+  for (const id of BRACKET_LEVELS) {
+    const summary = runOf(id).content;
+    const kit = kitOf(summary);
+    const binding = bindingIndexOf(id);
+    const typeIndex = summary.bindings[binding].typeIndex;
+    const type = typeOf(id);
+    const PHASE = phaseOf(type);
+    const { left, right } = stopOf(type);
+    for (const difficulty of [0, 2]) {
+      for (const [how, move] of Object.entries(moves)) {
+        const label = `L${id} d${difficulty} player ${how}`;
+        const { memory } = machine({ id, difficulty, playerX: move(0) });
+        const { members, maxLive } = flyWave(memory, type, () => false, move);
+        assert.equal(maxLive, 1, `${label}: one Bracket at a time`);
+        members.forEach((member, side) => {
+          const want = simulateKitFlight(kit, { type: typeIndex, binding, side, difficulty,
+            player: (k) => move(member.start + k) });
+          const pick = (entry) => `x${entry.x} y${entry.y} live${entry.state} tip${entry.tip} fire${entry.fire}`;
+          const got = member.frames.map(pick);
+          const at = got.findIndex((entry, i) => entry !== pick(want[i] ?? {}));
+          assert.ok(at < 0 && got.length === want.length, `${label} side ${side}: frame ${at} is ${got[at]}, the model ${pick(want[at] ?? {})}`);
+          // Braked: the stop is beside the gun line of the column the player
+          // held on the brake frame, and holds through the warning.
+          const log = member.frames;
+          const hold = log.findIndex((entry) => entry.phase === PHASE.warn);
+          if (hold > 0) {
+            const G = sample(move(member.start + hold), type);
+            assert.equal(log[hold].x, side === 0 ? G - left : G + right, `${label} side ${side}: braked beside the gun line`);
+            const shot = log.findIndex((entry) => entry.shots > 0);
+            assert.ok(log.slice(hold, shot + 1).every((entry) => entry.x === log[hold].x), `${label}: the warning holds the column`);
+          }
+          cases += 1;
+        });
+      }
+    }
+  }
+  assert.equal(cases, BRACKET_LEVELS.length * 2 * 4 * 2);
 });
 
 test("the 6502 flight is the reference model's, frame for frame, for every sampled column, side, difficulty and token pattern", () => {
@@ -536,9 +602,18 @@ test("the generator: the other side is the cadence match bit, a stop ends by hol
   assert.throws(compile((type) => { at(type, "warn").next = "exit"; }), /three after it/);
   assert.throws(compile((type) => { at(type, "enter").lateral.opposite = 1; }), /must be true or false/);
   assert.throws(compile((type) => { at(type, "warn").lateral = { every: 1, to: "lane", opposite: true }; }), /belongs to a stop/);
+  // VS65-224: the stop data - whole cells beside the column, one pair a run,
+  // only on a type with a stop phase.
+  assert.throws(compile((type) => { type.stop.left = 0; }), /stop\.left/);
+  assert.throws(compile((type) => { type.stop.right = 6; }), /whole 4-HPOS cells/);
+  const twin = { ...structuredClone(asset), name: "twin" };
+  twin.stop.right = 8;
+  assert.throws(compile(() => {}, [twin]), /share their stop offsets/);
   const tracker = { ...structuredClone(asset), name: "tracker" };
   at(tracker, "enter").lateral = { every: 1, to: "player" };
   at(tracker, "cross").lateral = { every: 1, to: "player" };
+  assert.throws(compile(() => {}, [tracker]), /stop needs a stop phase/);
+  delete tracker.stop;
   assert.throws(compile(() => {}, [tracker]), /the player's column or the stop, not both/);
 });
 

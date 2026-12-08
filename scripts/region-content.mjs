@@ -19,8 +19,10 @@
 //   * VS65-216: a shielding type's `look.block` - the frame a blocked shot
 //     shows on the shut box (tip state 4) instead of the common hit streak;
 //   * VS65-218 (T8): `"lateral": { "to": "stop" }` - the player-relative stop
-//     (the Bracket's KIT_HAS_STOP): 16 HPOS beside the player's column as
-//     sampled at the member's admission, on its flank's side, or with
+//     (the Bracket's KIT_HAS_STOP): beside the player's column as sampled at
+//     the member's admission (VS65-224: the type's `"stop": { "left": L,
+//     "right": R }`, HPOS in whole cells, default 16 / 16), on its flank's
+//     side, or with
 //     `"opposite": true` on the other side (VS65-221: at a 2- or 4-frame
 //     cadence `on` must then be odd); a stop off the playfield skips the
 //     phase and the two after it;
@@ -77,6 +79,16 @@ export const TARGETS = { none: 0, lane: 1, flank: 2, player: 3 };
 // the other: KIT_HAS_STOP or KIT_HAS_PLAYER); `opposite` is the cadence
 // match bit 2, free when the stop moves every frame.
 export const STOP = { target: 3, opposite: 0x04, offset: 16, skip: 3 };
+// VS65-224 (gauntlet VS65-223: the Bracket landed 0 of 18 shots - its stops
+// 16 HPOS either side of the sampled column straddle the whole 16-HPOS hull):
+// a stop type's offsets left and right of the sampled column.
+// VS65-224: `sample`, the HPOS added to the player's column before its 4-HPOS
+// cell is taken: 6 (the default) is the stock aim, which centres an 8-HPOS
+// Light over the ship; 8 takes the cell of the ship's gun line (its shots
+// leave at player_x + 8).
+function stopOffsets(type) {
+  return { sample: 6, left: STOP.offset, right: STOP.offset, ...(type.stop ?? {}) };
+}
 export const ENDS = { frames: 0, passY: 1, hold: 2, fire: 3, top: 4, bottom: 5 };
 export const END = { kind: 0x07, weapon: 0x18, byDifficulty: 0x20, keepTimer: 0x40, shield: 0x80 };
 const WEAPONS = { pulse: 1, laser: 2, bomber: 3 };
@@ -392,7 +404,8 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
   let x = side === 0 ? lane(0) - t.entryOffset : lane(1) + t.entryOffset;
   let y = 0;
   // VS65-218: the stop's base, the sampled column less the offset, at admission.
-  const stopBase = (((player(0) + 6) & 0xfc) - STOP.offset) & 0xff;
+  const stops = stopOffsets(t);
+  let stopBase = (((player(0) + stops.sample) & 0xfc) - stops.left) & 0xff;
   let phase = t.first;
   let timer = 0;
   let tip = 0;
@@ -420,8 +433,11 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
       if (mode === TARGETS.lane) target = lane(side);
       else if (mode === TARGETS.flank) target = side === 0 ? LIGHT_X_FIRST : LIGHT_X_LAST;
       else if (ph[phase].stop) {
+        // VS65-224: an every-frame stop phase (the approach) follows the
+        // player's column until it brakes; a slower one keeps the sample.
+        if ((lat & LAT.cadence) === 0) stopBase = (((player(n) + stops.sample) & 0xfc) - stops.left) & 0xff;
         target = stopBase;
-        if ((((lat >> 2) ^ side) & 1) !== 0) target = (target + 2 * STOP.offset) & 0xff;
+        if ((((lat >> 2) ^ side) & 1) !== 0) target = (target + stops.left + stops.right) & 0xff;
         if (target < LIGHT_X_FIRST || target > LIGHT_X_LAST) {
           phase += STOP.skip;
           timer = 0;
@@ -480,6 +496,20 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
 // no hit stat (owner decision 2026-12-03: a blocked shot is a miss for
 // accuracy); otherwise the stock hit with these tags - 0 makes a Spread hit
 // a plain one-point hit (weapon_roles_light_hit).
+// The players the build flies every type against: still at either edge or the
+// centre; VS65-224: a stop type's approach follows the player's column, so it
+// also meets one running from either edge or the centre to a wall at the
+// ship's top speed (2 HPOS a frame), which lengthens its slide.
+const PLAYER_SPEED = 2;
+function probePlayers(type) {
+  const still = [LIGHT_X_FIRST, 124, LIGHT_X_LAST].map((column) => () => column);
+  if (type.stop === undefined) return still;
+  const clamp = (x) => Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, x));
+  const running = [[LIGHT_X_FIRST, 1], [LIGHT_X_LAST, -1], [124, 1], [124, -1]]
+    .map(([from, way]) => (n) => clamp(from + way * PLAYER_SPEED * n));
+  return [...still, ...running];
+}
+
 export function kitHitDisposition(kit, { type, phase, hp, spread }) {
   const t = kit.types[type];
   if (phase < kit.phases.length && (kit.phases[phase].end & END.shield) !== 0) return { absorb: true, spread: 0 };
@@ -516,6 +546,18 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     const score = integer(name, `${where}.score`, typeSource.score, 1, 99);
     const entryOffset = integer(name, `${where}.entryOffset`, typeSource.entryOffset ?? 0, 0, 64);
     if (entryOffset % 4 !== 0) fail(name, `${where}.entryOffset must be whole 4-HPOS cells`);
+    // VS65-224: a stop type's offsets beside the sampled column (whole cells,
+    // never 0: the stops are beside the column, never on it).
+    let stop;
+    if (typeSource.stop !== undefined) {
+      if (!encoded.some((phase) => phase.stop)) fail(name, `${where}.stop needs a stop phase`);
+      stop = Object.fromEntries(["left", "right"].map((key) => {
+        const value = integer(name, `${where}.stop.${key}`, typeSource.stop[key], 4, 32);
+        if (value % 4 !== 0) fail(name, `${where}.stop.${key} must be whole 4-HPOS cells`);
+        return [key, value];
+      }));
+      stop.sample = integer(name, `${where}.stop.sample`, typeSource.stop.sample ?? 6, 0, 15);
+    }
     return {
       name: typeSource.name, index: typeIndex, lookKey: REGION_LOOK_KEY | typeIndex,
       hp: integer(name, `${where}.hp`, typeSource.hp, 1, 15),
@@ -523,6 +565,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
       count: integer(name, `${where}.count`, typeSource.count, 1, 4),
       spacing: integer(name, `${where}.spacing`, typeSource.spacing, 1, 255),
       entryOffset, first, phaseCount: encoded.length, highlightAsHostile: noWhite,
+      ...(stop ? { stop } : {}),
       phaseIndex: Object.fromEntries([...index].map(([key, value]) => [key, value + first])),
       look: [...look], armed,
       // VS65-202 (T4): a Spread hit at full HP deals one point.
@@ -585,9 +628,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     for (const binding of probes.length > 0 ? probes : [0]) {
       for (const side of [0, 1]) {
         for (let difficulty = 0; difficulty < 3; difficulty += 1) {
-          for (const column of [LIGHT_X_FIRST, 124, LIGHT_X_LAST]) {
+          for (const player of probePlayers(type)) {
             const log = simulateKitFlight(probeKit, { type: type.index, binding, side, difficulty,
-              token: () => false, player: () => column });
+              token: () => false, player });
             const last = log.at(-1);
             if (last.state !== 0) {
               fail(name, `${type.name} does not retire within ${MAX_LIFE} frames (binding ${binding}, side ${side}, difficulty ${difficulty})`);
@@ -616,6 +659,11 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   // code with the player's column, so a run has one or the other.
   const hasStop = phases.some((phase) => phase.stop);
   if (hasPlayer && hasStop) fail(name, "a run's types use the player's column or the stop, not both");
+  // VS65-224: one pair of stop offsets a run (the kit's constants).
+  const stopTypes = types.filter((t) => phases.some((phase, i) => phase.stop && i >= t.first && i < t.first + t.phaseCount));
+  const stopPairs = new Set(stopTypes.map((t) => JSON.stringify(stopOffsets(t))));
+  if (stopPairs.size > 1) fail(name, "the stop types of a run must share their stop offsets");
+  const runStop = stopOffsets(stopTypes[0] ?? {});
   const hasBottom = phases.some((phase) => (phase.end & END.kind) === ENDS.bottom);
   // VS65-198: the armed frames (pulse, hit) are compiled only into a run with
   // a type that has them; every other run's C is unchanged.
@@ -664,6 +712,10 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     // The optional verbs, compiled only into a run whose scripts use them.
     `#define KIT_HAS_PLAYER ${hasPlayer ? 1 : 0}`,
     `#define KIT_HAS_STOP ${hasStop ? 1 : 0}`,
+    // VS65-224: the stops, left of the sampled column and left to right.
+    `#define KIT_STOP_SAMPLE ${runStop.sample}u`,
+    `#define KIT_STOP_LEFT ${runStop.left}u`,
+    `#define KIT_STOP_SPAN ${runStop.left + runStop.right}u`,
     `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
     `#define KIT_HAS_FRAMES ${hasFrames ? 1 : 0}`,
     `#define KIT_ALL_FRAMES ${allFrames ? 1 : 0}`,
@@ -764,8 +816,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
           block: hasBlock },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
-        look, armed, longestLifeFrames, highlightAsHostile, spreadCap }) => ({ name: typeName, lookKey, hp, score, count,
-        spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed })),
+        look, armed, longestLifeFrames, highlightAsHostile, spreadCap, stop }) => ({ name: typeName, lookKey, hp, score, count,
+        spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed,
+        ...(stop ? { stop } : {}) })),
       phases: phases.map(({ name: phaseName, dy, lat, end, arg, next, stop }) => ({ name: phaseName, dy, lat, end, arg, next,
         ...(stop ? { stop } : {}) })),
       diffArgs,

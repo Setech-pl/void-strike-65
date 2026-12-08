@@ -1,7 +1,7 @@
 {
   "_file": "VS65-218 / VS65-221 (campaign enemies v2 T8): the Bracket, the fifth region enemy type of the phase kit (src/c/region-kit.c). Revealed on L6, recurring on L8 (docs/plans/campaign-enemies-v2.md section 3; the owner's mockup choice, docs/plans/new-enemy-mockups.md, variant A 'Split jaws'). Kit data plus one verb, the player-relative stop (KIT_HAS_STOP): the player's column is sampled once, at admission, and the two stops are 16 HPOS either side of it. scripts/region-content.mjs documents the fields.",
   "name": "bracket",
-  "_": "Split-jaw flank emitter: slides in along the top rail from one side, brakes 16 HPOS beside the column the player held when it arrived, lights its jaw lamps and fires one PULSE straight down there; crosses slowly over the sampled column to the other side and fires again, then climbs out. Standing still in the sampled column is safe, drifting into either bracket stop is not - the inverse of the Lockbolt, whose committed column is the dangerous one (docs/enemies.md#bracket). A stop off the playfield (the player near a wall) is skipped with its hold and shot; the inward stop survives.",
+  "_": "Split-jaw flank emitter: slides in along a rail from one side, following the player's column, brakes over the wingtip beside the ship's gun line, lights its jaw lamps and fires one PULSE straight down onto that wingtip; crosses slowly over the gun line to the other wingtip and fires again, then climbs out. A ship that stays put is hit twice; step a ship's width aside after each warning (VS65-224, owner decision 2026-12-08 ~12:00, 2: VS65-221's stops, 16 HPOS either side of the column sampled at admission, landed 0 of 18 shots - docs/enemies.md#bracket). A stop off the playfield (the player near the right wall) is skipped with its hold and shot; the other stop survives.",
   "look": {
     "_": "Two jaws flared at the top and joined by a low bridge and keel, an open notch between them down to the bridge: a clamp, hostile hue only (R, COLPF3). VS65-221: the jaws are one pixel thinner below their flared tips than the mockup's square jaws - the friend/foe shape measure put the mockup's clamp 48 % from L6's Scuttle (rule: at least 50 %); this one is 54-84 % from every L6 and L8 Light. The mockup's steel shading (COLPF1, the allied steel) is drawn in the hostile hue: the owner's friend/foe rule. The only region Light that is closed at the bottom and open at the top.",
     "onWhiteHighlight": "R",
@@ -20,15 +20,17 @@
       "fromRow": 2,
       "rows": [
         "RRR..RRR",
-        "RRR..RRR",
-        "RRR..RRR",
+        "RRRWWRRR",
+        "RRRWWRRR",
         "RWW..WWR",
         ".RRRRRR.",
         "...WW..."
       ],
       "pulse": {
-        "fromRow": 5,
+        "fromRow": 3,
         "rows": [
+          "RRRRRRRR",
+          "RRRRRRRR",
           "RRR..RRR",
           ".RRRRRR.",
           "..R..R.."
@@ -47,16 +49,22 @@
         ]
       }
     },
-    "_armed": "Mark: the jaws clamp in (the hollow closes to the notch), both jaw lamps light (W, the level's highlight) and the muzzle glows under the bridge - the shot's column. The blink alternates it with the pulse frame (lamps and muzzle dark, the muzzle split), so the warning never shows the travelling look and still moves where it is one colour. A survived hit while marked shows the hit frame (the jaws crack, the lamps scatter) for one frame. Steady for the last eight frames, through the release."
+    "_armed": "Mark: the jaws clamp in (the hollow closes to the notch) and their teeth meet across it for two rows (VS65-224, graphics gauntlet VS65-222 G2: the dark half rested on two small changes along the U's lower edge; now both warning frames are a shut clamp, the rest look an open U - the tooth tips lit in the bright half, hostile in the dark one), both jaw lamps light (W, the level's highlight) and the muzzle glows under the bridge - the shot's column. The blink alternates it with the pulse frame (lamps and muzzle dark, the muzzle split), so the warning never shows the travelling look and still moves where it is one colour. A survived hit while marked shows the hit frame (the jaws crack, the lamps scatter) for one frame. Steady for the last eight frames, through the release."
   },
   "hp": 1,
-  "_hp": "1 on every difficulty. VS65-221 (gauntlet tune toward P2's 25-90 % kill share): the mockup's 3 - and 2 - were killed 0 of 6 times by the natural bot on every L6 placement flown; it holds the stops beside the column the player is in, so a player kills it by crossing under a stop between its shots or as it crosses over the sampled column. With 1 HP the natural bot kills 3 of 6 on L6 (VS65-221 report).",
+  "_hp": "1 on every difficulty. VS65-221 (gauntlet tune toward P2's 25-90 % kill share): the mockup's 3 - and 2 - were killed 0 of 6 times by the natural bot on every L6 placement flown; it holds the stops beside the column the player is in, so a player kills it by crossing under a stop between its shots or as it crosses over the sampled column. With 1 HP the natural bot kills 3 of 6 on L6 (VS65-221 report). VS65-224 (owner decision 2026-12-08 ~12:00, 2): HP stays 1.",
   "score": 20,
   "count": 2,
   "spacing": 176,
-  "_spacing": "Frames between the two members' admissions (mockup): longer than the longest life (the build simulates it), so at most one Bracket is live. The left member starts from the left edge (its first stop is left of the sampled column), the right one from the right edge.",
+  "_spacing": "Frames between the two members' admissions (mockup): longer than the longest life (the build simulates it, VS65-224: also against a player running at full speed, whom the approach follows; 174 frames), so at most one Bracket is live. The left member starts from the left edge (its first stop is left of the gun line), the right one from the right edge.",
   "entryOffset": 0,
   "_entryOffset": "The binding's lanes are the edges the members start from (48 / 200); the Bracket aims at no lane.",
+  "stop": {
+    "sample": 8,
+    "left": 8,
+    "right": 4
+  },
+  "_stop": "VS65-224 (owner decision 2026-12-08 ~12:00, 2; play gauntlet VS65-223: 0 of 18 shots landed): the stops bracket the ship's gun line. The sampled column is the cell of the ship's gun (player_x + 8, where its shots leave); the left stop is 8 HPOS left of it and the right one 4 HPOS right, so each Bracket brakes over a wingtip, just outside the gun's line, and its PULSE (x + 2) lands on that wingtip: a ship that stays put is hit by both. It follows the player's column while it slides in and keeps the column it braked beside (the warning shows the shot's column); the cross keeps it. VS65-221's stops were 16 HPOS either side of the stock aim (player_x + 6), both outside the 16-HPOS hull.",
   "args": {
     "warn": {
       "easy": 48,
@@ -74,8 +82,8 @@
         "to": "stop"
       },
       "end": "hold",
-      "arg": 24,
-      "_": "Drops onto the top rail (row 24, above the player's lowest reach) and slides one cell a frame to its first stop: the sampled column less 16 (the left member) or plus 16 (the right one). A stop off the playfield skips to the cross. (VS65-221: the kit's phase names - enter, warn, fire, ..., exit - which the gauntlet tools read; the mockup called them approach, mark, release, cross, mark2, release2, climb.)"
+      "arg": 56,
+      "_": "Drops onto its rail (row 56, VS65-224: was 24 - the PULSE falls 2 rows a frame, so from row 24 it took ~85 frames to reach the ship and the natural bot had always moved; row 56 is the Spire's hold) and slides one cell a frame to its first stop: the cell of the ship's gun line less 8 (the left member) or plus 4 (the right one), following the player's column until it brakes (VS65-224). A stop off the playfield skips to the cross. (VS65-221: the kit's phase names - enter, warn, fire, ..., exit - which the gauntlet tools read; the mockup called them approach, mark, release, cross, mark2, release2, climb.)"
     },
     {
       "name": "warn",
@@ -102,8 +110,8 @@
         "opposite": true
       },
       "end": "hold",
-      "arg": 24,
-      "_": "Over the sampled column to the other stop, one cell every fourth frame (32 HPOS, 32 frames: VS65-221 - the slow cross is the moment it hangs over the player, the shot that kills it; every frame, 8 frames, the natural bot hit it half as often). `on` 1 is the other side (scripts/region-content.mjs). A stop off the playfield skips to the exit."
+      "arg": 56,
+      "_": "Over the gun line to the other stop, one cell every fourth frame (12 HPOS, 9 frames; the column it braked beside, not followed). `on` 1 is the other side (scripts/region-content.mjs). A stop off the playfield skips to the exit."
     },
     {
       "name": "rearm",
@@ -122,7 +130,7 @@
       "name": "exit",
       "dy": -2,
       "end": "top",
-      "_": "Climbs off the top rail and retires."
+      "_": "Climbs off its rail and retires."
     }
   ]
 }

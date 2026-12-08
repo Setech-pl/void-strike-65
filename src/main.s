@@ -7413,6 +7413,7 @@ advance_tracked_muzzles:
 @enemy_column:
     lda #(CORRIDOR_CENTRAL_END-1)
 @derive_pointer:
+    tay                          ; VS65-224: Y = the muzzle's column
     clc
     adc dst_ptr
     sta MUZZLE_SCREEN_LO,x
@@ -7422,10 +7423,14 @@ advance_tracked_muzzles:
     ; The projection may advance on a hull-only event while the central stars
     ; remain stationary. Capture the exact new cell instead of maintaining and
     ; shifting two complete 28-byte logical backing tables every world event.
-    ldy #$00
+    ; VS65-224 (graphics gauntlet VS65-222 G1): the cell itself - dst_ptr is
+    ; the row's column 0 (set_gameplay_row_ptr), and `ldy #0` saved the
+    ; allied hull there ($3B, COLPF1 = the level's steel); a muzzle left
+    ; untracked when a newer one was claimed was restored to that steel block.
     lda (dst_ptr),y
     sta MUZZLE_BACKING,x
     jmp @next
+    .byte $00                    ; never executed: keeps @deactivate and every later BROADSIDE address
 @deactivate:
     lda #$00
     sta MUZZLE_ROW_DOMAIN,x

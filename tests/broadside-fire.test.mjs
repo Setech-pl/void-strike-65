@@ -1164,6 +1164,44 @@ test("assembled muzzle records preserve backing and complete the full visible li
   assert.deepEqual(Array.from(memory.subarray(muzzleDomain, muzzleDomain + 2)), [0, 0]);
 });
 
+// VS65-224 (graphics gauntlet VS65-222 G1): advancing a tracked muzzle saves
+// its own new cell - not the row's column 0, the allied hull ($3B, COLPF1 =
+// the level's steel), which a muzzle left untracked was then restored to: a
+// steel-blue block on the hostile gun on every level.
+test("an advanced muzzle backs up its own cell, never the row's column 0", () => {
+  const memory = createLinkedRuntimeMemory();
+  const muzzleDomain = labels.get("MUZZLE_ROW_DOMAIN");
+  const muzzleRow = labels.get("MUZZLE_VISIBLE_ROW");
+  const muzzleLo = labels.get("MUZZLE_SCREEN_LO");
+  const muzzleHi = labels.get("MUZZLE_SCREEN_HI");
+  const muzzleBacking = labels.get("CORRIDOR_BOUNDARY_LEFT") + 1;
+  const gameplayScreen = 0x4028;
+  const logicalAddress = (row) => row === 0 ? gameplayScreen :
+    memory[labels.get("PLAYFIELD_ROW_LO") + row - 1] |
+      memory[labels.get("PLAYFIELD_ROW_HI") + row - 1] << 8;
+  const alliedColumn = 8;
+  const enemyColumn = 31;
+  for (let row = 0; row < canonicalPlayfield.gameplayRows; row += 1) {
+    const at = logicalAddress(row);
+    memory[at] = 0x3b;
+    memory[at + alliedColumn] = 0x50 + row;
+    memory[at + enemyColumn] = 0x70 + row;
+  }
+  for (const slot of [0, 1]) {
+    const column = slot === 0 ? alliedColumn : enemyColumn;
+    memory[muzzleDomain + slot] = 1;
+    memory[muzzleRow + slot] = 0;
+    memory[muzzleLo + slot] = (gameplayScreen + column) & 0xff;
+    memory[muzzleHi + slot] = (gameplayScreen + column) >> 8;
+  }
+  for (let row = 1; row < canonicalPlayfield.gameplayRows; row += 1) {
+    runAssembledRoutine(memory, "advance_tracked_muzzles");
+    assert.equal(memory[muzzleLo + 1] | memory[muzzleHi + 1] << 8, logicalAddress(row) + enemyColumn);
+    assert.deepEqual([memory[muzzleBacking], memory[muzzleBacking + 1]], [0x50 + row, 0x70 + row],
+      `row ${row}: each muzzle's backing is its own cell, not column 0's $3B`);
+  }
+});
+
 test("fixed divider muzzles and launch flashes remap without trails through repeated ring wraps", () => {
   const memory = createLinkedRuntimeMemory();
   const muzzleDomain = labels.get("MUZZLE_ROW_DOMAIN");

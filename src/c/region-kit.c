@@ -101,9 +101,11 @@ extern void __fastcall__ region_kit_tip(unsigned char on);
 #define LAT_TO_PLAYER 0x30u
 /* VS65-218 (T8): the Bracket's stop shares the player's code (a run has one
  * or the other); bit 2 - the cadence match, free at every frame - takes the
- * other side. */
+ * other side. VS65-224: the stops are the type's data - the sampled column
+ * is the cell of player_x + KIT_STOP_SAMPLE (6 the stock aim, 8 the ship's
+ * gun line), the left stop KIT_STOP_LEFT left of it, the right one
+ * KIT_STOP_SPAN from there. */
 #define LAT_TO_STOP   0x30u
-#define STOP_OFFSET   16u
 #define STOP_SKIP     3u
 #define LAT_BLINK     0x40u
 #define LAT_STEADY    0x80u
@@ -205,7 +207,7 @@ static unsigned char rk_target;
 static unsigned char rk_kind;
 #if KIT_HAS_STOP
 /* VS65-218: the live member's left stop - the player's column as sampled at
- * its admission, less STOP_OFFSET (one member of a wave is live at a time). */
+ * its admission, less KIT_STOP_LEFT (one member of a wave is live at a time). */
 static unsigned char rk_stop;
 #endif
 
@@ -288,13 +290,22 @@ static void flight(void)
             rk_target = bind_lane[rk_i];
 #if KIT_HAS_STOP
         } else if (rk_i == LAT_TO_STOP) {
-            /* VS65-218 (T8, the Bracket): STOP_OFFSET beside the sampled
-             * column, on the member's flank's side or (bit 2) the other; a
+            /* VS65-218 (T8, the Bracket): beside the sampled column, on the
+             * member's flank's side or (bit 2) the other (VS65-224: the
+             * type's KIT_STOP_LEFT / KIT_STOP_SPAN); a
              * stop off the playfield skips this phase and the two after it
-             * (its warning and its shot) - the generator checks the chain. */
+             * (its warning and its shot) - the generator checks the chain.
+             * VS65-224 (play gauntlet VS65-223: 0 of 18 shots landed - the
+             * column sampled at admission was stale by the shot): a stop
+             * phase that slides every frame (the approach) follows the
+             * player's column until it brakes; a slower one (the cross)
+             * keeps it. The warning still shows the shot's column. */
+            if ((rk_lat & LAT_CADENCE) == 0u) {
+                rk_stop = (unsigned char)(((unsigned char)(player_x + KIT_STOP_SAMPLE) & 0xFCu) - KIT_STOP_LEFT);
+            }
             rk_target = rk_stop;
             if ((unsigned char)(((unsigned char)(rk_lat >> 2) ^ rk_side) & 1u) != 0u) {
-                rk_target += (unsigned char)(STOP_OFFSET + STOP_OFFSET);
+                rk_target += KIT_STOP_SPAN;
             }
             if (rk_target < KIT_X_FIRST || rk_target > KIT_X_LAST) {
                 rk_phase += STOP_SKIP;
@@ -431,7 +442,7 @@ void region_c_tick(void)
 #if KIT_HAS_STOP
         /* VS65-218: the Bracket samples the player's column once (the stock
          * aim, lifecycle.c m3_target) and keeps both stops from it. */
-        rk_stop = (unsigned char)(((unsigned char)(player_x + 6u) & 0xFCu) - STOP_OFFSET);
+        rk_stop = (unsigned char)(((unsigned char)(player_x + KIT_STOP_SAMPLE) & 0xFCu) - KIT_STOP_LEFT);
 #endif
         rk_phase = type_start[rk_type];
         /* VS65-212 (kit trim): the plain cell straight, not through tip(). */

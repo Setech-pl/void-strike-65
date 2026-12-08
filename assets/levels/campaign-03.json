@@ -40,8 +40,8 @@
     "turrets": 3
   },
   "hullGreebles": {
-    "_": "VS65-107: L3's own Breaker hull greebles (L1/L2 keep the region art): steel rungs in the slot grooves and a lit edge that widens two lines per plate.",
-    "enemy_hull_detail_a": ["3033", "3033", "3233", "3233", "3033", "3033", "3233", "3233"],
+    "_": "VS65-107: L3's own Breaker hull greebles (L1/L2 keep the region art): steel rungs in the slot grooves and a lit edge that widens two lines per plate. VS65-224 (graphics gauntlet VS65-222 G1, the faction split): no pixel 2 (COLPF1, the allied steel) in an enemy hull - the rungs are lit (pixel 1).",
+    "enemy_hull_detail_a": ["3033", "3033", "3133", "3133", "3033", "3033", "3133", "3133"],
     "enemy_hull_wall": ["3331", "3331", "3331", "3331", "3331", "3311", "3311", "3331"]
   },
   "payload": {

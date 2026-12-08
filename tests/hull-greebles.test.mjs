@@ -87,3 +87,21 @@ test("the pairs the critic found identical now differ on the enemy hull", () => 
     assert.notEqual(glyphs(a), glyphs(b), `levels ${a} and ${b} share their hull glyphs`);
   }
 });
+
+// VS65-224 (graphics gauntlet VS65-222 G1, the faction colour split): an
+// enemy hull greeble never draws pixel 2 - COLPF1, the level's allied steel -
+// so no hostile hull carries the allied blue (L3 rungs, L6 rivets, L9 seam,
+// L12 hazard steps and accent drew it until VS65-224).
+test("no level's enemy hull greeble draws the allied steel (pixel 2)", () => {
+  let checked = 0;
+  for (let level = 1; level <= 12; level += 1) {
+    const greebles = levelSource(level).hullGreebles ?? {};
+    for (const [glyph, rows] of Object.entries(greebles)) {
+      if (glyph === "_") continue;
+      assert.ok(glyph.startsWith("enemy_"), `level ${level}: ${glyph} is an enemy glyph`);
+      rows.forEach((row, i) => assert.ok(!row.includes("2"), `level ${level}: ${glyph} row ${i} "${row}" draws pixel 2`));
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 5, `${checked} greeble glyphs checked`);
+});

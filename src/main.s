@@ -9797,8 +9797,11 @@ copy_engine_animation_phase:
     ; streaks drew steel COLPF1 ($96), the allied blue, and the allied pulse
     ; COLPF0, the hostile trim on six levels ($D7). Each side now keeps to its
     ; own registers (assets/graphics/capital-hulls.json animationFrames).
+    ; VS65-227 (critic VS65-225 G1, owner decision 2026-12-08 ~23:00, 3): the
+    ; highlight is the player's white on L1/L4/L7/L10 (grey on L9/L12), so the
+    ; enemy's streaks are black vents cut in its hostile hull on every level.
     lda #$BE                    ; allied steel|cyan|cyan|steel nozzle streaks
-    ldy #$D7                    ; enemy hostile|highlight|highlight|hostile
+    ldy #$C3                    ; enemy hostile|black|black|hostile
     bne @values
 @bright:
     lda #$FF                    ; both: the side's own colour, solid (allied cyan, enemy hostile; no hole)

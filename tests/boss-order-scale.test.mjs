@@ -94,29 +94,16 @@ test("the curve evidence was measured on this data, three replays a cell, every 
   }
 });
 
-// Owner decision 2026-12-07 ~19:15 (VS65-216; option A of the VS65-213
-// report, docs/decisions/2026-12-07-shutter-readability.md #1): the L6
-// Citadel tier 2 ROOKIE fight is accepted at 71.6 s, under its 73.4-89.8 s
-// band - the L6 Shutter's arrival state decides it, and every binding that
-// keeps it in the band adds gauntlet cells on L6. The exception is this cell
-// alone, at its accepted value or nearer the band (never shorter), and never
-// past the band's upper edge; every other cell keeps the band.
-const ACCEPTED_SHORT = new Map([["L6 citadel tier 2 E", 71.6]]);
+// Owner decision 2026-12-08 ~23:00 (VS65-227, 2): the L6 Citadel tier 2
+// ROOKIE exception (accepted at 71.6 s on 2026-12-07 ~19:15, VS65-216) is
+// withdrawn - VS65-224 measured the cell at 75.7 s, inside its band. Every
+// cell keeps the band again.
 test("the fight's length meets the owner's target in every (boss, tier) and difficulty, and rises at every step", () => {
   const { cells } = curve();
   for (const c of [...cells].sort((a, b) => a.level - b.level || a.difficulty - b.difficulty)) {
     const target = TARGET(c);
-    const accepted = ACCEPTED_SHORT.get(name(c));
-    if (accepted !== undefined && Math.abs(c.seconds - target) > target * TOLERANCE) {
-      assert.ok(c.seconds >= accepted && c.seconds <= target * (1 + TOLERANCE),
-        `${name(c)}: ${c.seconds} s, accepted at ${accepted} s (target ${target.toFixed(1)} +- ${(target * TOLERANCE).toFixed(1)})`);
-      continue;
-    }
     assert.ok(Math.abs(c.seconds - target) <= target * TOLERANCE,
       `${name(c)}: ${c.seconds} s, target ${target.toFixed(1)} +- ${(target * TOLERANCE).toFixed(1)}`);
-  }
-  for (const key of ACCEPTED_SHORT.keys()) {
-    assert.ok(cells.some((c) => name(c) === key), `the accepted cell ${key} is in the curve`);
   }
   for (const level of CELLS.map((cell) => cell.level)) {
     const row = cells.filter((c) => c.level === level).sort((a, b) => a.difficulty - b.difficulty);

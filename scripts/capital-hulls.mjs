@@ -1445,6 +1445,31 @@ export function applyHullGreebles(definition, styleBlock, styleId, overrides) {
   return { block, changes };
 }
 
+// VS65-227 (graphics gauntlet VS65-225 G1; owner decision 2026-12-08 ~23:00,
+// 3: the player's white belongs to the player): an enemy surface glyph's
+// pixel 1 is COLPF0, the level's highlight - the hostile hull trim on the six
+// levels with a coloured highlight (VS65-192), but the player's white or grey
+// on the others. On a level whose highlight has hue 0 every such pixel is
+// drawn in the hostile hue (pixel 3, the pf3 bank's COLPF3), the rule the
+// region enemies follow (scripts/region-content.mjs, look.onWhiteHighlight).
+// Pixel-wise, so the corridor-side extent and the collision boundaries stay.
+export function hostileHullTrim(block, highlight) {
+  const out = Uint8Array.from(block);
+  invariant(out.length === HULL_STYLE_BLOCK_BYTES, "A hull trim base must be a 280-byte block");
+  const changes = [];
+  if (highlight === null || highlight === undefined || (highlight >> 4) !== 0) return { block: out, changes };
+  for (let slot = 0; slot < ENEMY_SURFACE_GLYPH_COUNT; slot += 1) {
+    const offset = HULL_GREEBLE_GLYPH_OFFSET + slot * 8;
+    const before = Uint8Array.from(out.subarray(offset, offset + 8));
+    const after = before.map((byte) => [6, 4, 2, 0]
+      .reduce((value, shift) => ((byte >> shift) & 3) === 1 ? value | (2 << shift) : value, byte));
+    if (Buffer.compare(Buffer.from(before), Buffer.from(after)) === 0) continue;
+    out.set(after, offset);
+    changes.push({ slot, offset, before, after });
+  }
+  return { block: out, changes };
+}
+
 export function compileCapitalHulls(definition, options = {}) {
   invariant(definition?.formatVersion === 2, "Unsupported capital-hulls formatVersion");
   invariant(definition.allied && Array.isArray(definition.allied.glyphs) &&

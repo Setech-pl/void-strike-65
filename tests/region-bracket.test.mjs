@@ -3,12 +3,13 @@
 // (assets/regions/types/bracket.json) plus one kit verb, the player-relative
 // stop (KIT_HAS_STOP, src/c/region-kit.c): revealed on L6 beside the
 // recurring Scuttle (owner decision 2026-12-08 ~09:05, option A of VS65-218:
-// the Shutter no longer recurs on L6) and recurring on L8, driven on the 6502
+// the Shutter no longer recurs on L6; VS65-221 to VS65-224 also bound it on
+// L8 - VS65-227, owner decision 2026-12-08 ~23:00, 1: L6 only), driven on the 6502
 // harness through the real Light kernel and Director with the shipped
 // build/region-run-l<level>.bin.
 //
-//   * the runs: L6 carries it as look $C1 after the Scuttle's $C0, L8 alone as
-//     $C0; every binding resolved against the compiled campaign level, the
+//   * the runs: L6 carries it as look $C1 after the Scuttle's $C0 (L8's run
+//     is empty); every binding resolved against the compiled campaign level, the
 //     level images untouched; only the Bracket's runs compile the stop verb;
 //     no allied-steel pixel, and on a white-highlight level no highlight
 //     pixel either;
@@ -76,7 +77,6 @@ const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
 // the run's types] as the build compiles each level.
 const BOUND = {
   6: { at: [6, 5, 1, 11], replaces: ["wingman", "rampart-sweep"], key: 0xc1, types: ["scuttle", "bracket"], lanes: [48, 200] },
-  8: { at: [8, 2, 2, 4], replaces: ["interceptor", "fan-climb"], key: 0xc0, types: ["bracket"], lanes: [64, 184] },
 };
 const BRACKET_LEVELS = Object.keys(BOUND).map(Number);
 const typeOf = (level, name = "bracket") => runOf(level).content.types.find((type) => type.name === name);
@@ -245,7 +245,7 @@ const kitOf = (summary) => ({
   phases: summary.phases, bindings: summary.bindings, diffArgs: summary.diffArgs,
 });
 
-test("the Bracket's runs: L6 after the Scuttle, L8 alone; bindings resolved on the compiled levels; only its runs compile the stop", () => {
+test("the Bracket's run: L6 after the Scuttle; bindings resolved on the compiled levels; only its runs compile the stop", () => {
   for (const id of BRACKET_LEVELS) {
     const expected = BOUND[id];
     const image = runImage(id);
@@ -262,7 +262,7 @@ test("the Bracket's runs: L6 after the Scuttle, L8 alone; bindings resolved on t
     assert.deepEqual([bound.replaces.archetype, bound.replaces.path], expected.replaces);
     assert.ok(bound.replaces.count >= type.count, `level ${id}: enough members`);
     // The lanes are the columns the members start from, left one left of the
-    // right one (VS65-224: L8 starts them a cell group in, 64 / 184).
+    // right one.
     assert.deepEqual(bound.lanes, expected.lanes);
     assert.ok(run.payloadBytes <= WINDOW_PAYLOAD, `level ${id}: ${run.payloadBytes} B in the window`);
     assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");

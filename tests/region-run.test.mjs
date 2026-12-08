@@ -41,7 +41,7 @@ const runOf = (level) => runs.find((run) => run.level === level);
 const runImage = (level) => readBuild(`region-run-l${level}.bin`);
 const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
 // VS65-185 (owner decision 2026-12-04): no Lockbolt on L1 - it debuts on L2.
-const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9];   // the Lockbolt's (L2, L3, L7), the Scuttle's (L3, L4, L6: VS65-195), the Spire's (L4, L5, L7: VS65-204), the Shutter's (L5: VS65-212; L9: VS65-213) and the Bracket's (L6, L8: VS65-221; assets/regions/bindings.json)
+const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 9];   // the Lockbolt's (L2, L3, L7), the Scuttle's (L3, L4, L6: VS65-195), the Spire's (L4, L5, L7: VS65-204), the Shutter's (L5: VS65-212; L9: VS65-213) and the Bracket's (L6: VS65-221, VS65-227; assets/regions/bindings.json)
 const SHUTTER_LEVELS = [5, 9];           // VS65-212: its run patches the hit site too (eleven bytes)
 const runSectors = new Set(runs.flatMap((run) => Array.from({ length: run.sectors }, (_, i) => run.startSector + i)));
 const readsARun = (drive) => drive.readSectors.some((sector) => runSectors.has(sector));
@@ -156,9 +156,9 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // VS65-204: the Spire adds L4's second look; L5 and L7 carry it and the
     // Lockbolt; VS65-208: L5 the Spire alone. VS65-212: the Shutter joins L5
     // (after the Spire). VS65-213: and L6 (after the Scuttle); L9's only look.
-    // VS65-221: the Bracket replaces it on L6 and is L8's only look.
+    // VS65-221: the Bracket replaces it on L6 (VS65-227: L8's run is empty again).
     const kit = KIT_LEVELS.includes(run.level);
-    const looks = run.level === 2 || run.level === 8 || run.level === 9 ? 1 : 2;
+    const looks = run.level === 2 || run.level === 9 ? 1 : 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [looks, 1] : [0, 0]), 0],
       kit ? `RG, format 3, the level, unarmed, ${looks} look(s), hooks` : "RG, format 3, the level, unarmed, no looks, no hooks");
     assert.equal(run.content !== null, kit, `level ${run.level}: kit content`);

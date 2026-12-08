@@ -35,6 +35,7 @@ import {
 } from "./boot-splash-assets.mjs";
 import {
   applyHullGreebles,
+  hostileHullTrim,
   compileCapitalHulls,
   loadCapitalHullsDefinition,
   renderCapitalHullsCa65Include,
@@ -84,7 +85,7 @@ import {
   CORE_DEBUG_START_SECTOR_OFFSET,
 } from "./level-compiler.mjs";
 import {heavySmokeLevelSource} from './heavy-smoke-level.mjs';
-import { compileRegionContent, loadLevelContent, loadRegionContent } from "./region-content.mjs";
+import { compileRegionContent, levelHighlight, loadLevelContent, loadRegionContent } from "./region-content.mjs";
 import {
   compileEnemyRoster,
   loadEnemyRosterDefinition,
@@ -3057,19 +3058,24 @@ async function build() {
   // VS65-107: a level's own enemy surface glyphs over its region's block (the
   // map, codebook and boundaries stay the region's). A --hull-style=Rn review
   // build shows that region's plain art, so it takes no level override.
+  // VS65-227: then, on a white- or grey-highlight level, the enemy glyphs'
+  // COLPF0 trim in the hostile hue (capital-hulls.mjs hostileHullTrim).
   const hullGreebleChanges = new Map();
-  const hullBlockForRun = (id, hullGreebles) => {
+  const hullTrimChanges = new Map();
+  const hullBlockForRun = (id, compiled) => {
     const styleId = hullStyleIdForRun(id);
     const { block, changes } = applyHullGreebles(capitalHullsDefinition,
       capitalHullsAsset.hullStyleBlocks[styleId - 1], styleId,
-      hullStyleValue === null ? hullGreebles : null);
+      hullStyleValue === null ? compiled.hullGreebles : null);
     if (changes.length > 0) hullGreebleChanges.set(id, changes);
-    return Buffer.from(block);
+    const trimmed = hostileHullTrim(block, levelHighlight(compiled));
+    if (trimmed.changes.length > 0) hullTrimChanges.set(id, trimmed.changes);
+    return Buffer.from(trimmed.block);
   };
   const levelImages = new Map(levelRuns.map((run) =>
     [run.id, buildLevelImage({
       id: run.id, sectors: run.sectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: hullBlockForRun(run.id, compiledLevels.get(run.id).hullGreebles),
+      hullBlock: hullBlockForRun(run.id, compiledLevels.get(run.id)),
       alliedColpf1: alliedColpf1ForRun(run.id),
       levelPages: compiledLevels.get(run.id).pages, levelTails,
     })]));
@@ -3365,7 +3371,7 @@ async function build() {
       m3Tempo ?? "normal"), { file, hullAsset: capitalHullsAsset });
     return buildLevelImage({
       id: 1, sectors: levelOneSectors, musicBytes: gameplayMusicModule.raw,
-      hullBlock: hullBlockForRun(1, compiled.hullGreebles),
+      hullBlock: hullBlockForRun(1, compiled),
       alliedColpf1: alliedColpf1ForRun(1), levelPages: compiled.pages, levelTails,
     });
   })();
@@ -7257,6 +7263,13 @@ ${proc}`);
             hullGreebles: hullGreebleChanges.get(level).map(({ name, slot, before, after }) => ({
               name, slot, before: Buffer.from(before).toString("hex"),
               after: Buffer.from(after).toString("hex"),
+            })),
+          } : {}),
+          // VS65-227: the enemy glyphs' COLPF0 trim drawn hostile on a white-
+          // or grey-highlight level (after any greebles), as shipped.
+          ...(hullTrimChanges.has(level) ? {
+            hostileTrim: hullTrimChanges.get(level).map(({ slot, before, after }) => ({
+              slot, before: Buffer.from(before).toString("hex"), after: Buffer.from(after).toString("hex"),
             })),
           } : {}),
         };

@@ -221,8 +221,9 @@ test("levels 1-3's runs carry the Lockbolt: header, look, C, each its level's bi
   // The levels without a binding stay empty (no looks, no hooks); VS65-195:
   // L4 and L6 carry the Scuttle (tests/region-scuttle.test.mjs); VS65-204: L5
   // and L7 the Spire and the Lockbolt (tests/region-spire.test.mjs); VS65-213:
-  // L9 the Shutter (tests/region-shutter.test.mjs).
-  for (const level of [1, 8, 10, 11, 12]) {
+  // L9 the Shutter (tests/region-shutter.test.mjs); VS65-221: L8 the Bracket
+  // (tests/region-bracket.test.mjs).
+  for (const level of [1, 10, 11, 12]) {
     assert.deepEqual([...runImage(level).subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0]);
   }
 });
@@ -362,8 +363,9 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
   // level 4's, the Spire's reveal): installed, it claims nothing.
   // VS65-213: L6's run carries the Shutter too, so it patches the hit site
   // as well - eleven bytes; VS65-216: and the shot site - thirteen.
+  // VS65-221: L6's second type is the Bracket (no shield): the nine P2 bytes.
   const { memory } = machine({ image: runImage(6), id: 6 });
-  assert.equal(memory[L("region_hook_count")], 13);
+  assert.equal(memory[L("region_hook_count")], 9);
   assert.equal(memory[L("_light_wave_archetype")], 24);
   assert.equal(memory[L("_light_wave_remaining")], 4);
 });

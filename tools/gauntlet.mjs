@@ -175,7 +175,13 @@ async function main() {
         console.log(`${route.tag}: ${selected.length} pictures`);
         return selected;
       });
-      const coverage = phaseCoverage(pictures.flat());
+      // VS65-221: a type with 1 HP on every level that binds it has no
+      // survived hit (the critic still sees its death).
+      const keys = regionTypeKeys(context.manifest);
+      const copies = (context.manifest.regionRuns?.runs ?? []).flatMap((run) => run.content?.types ?? []);
+      const oneHit = new Set([...keys].filter(([name]) => copies.filter((type) => type.name === name)
+        .every((type) => type.hp === 1)).map(([, { key }]) => key));
+      const coverage = phaseCoverage(pictures.flat(), oneHit);
       console.log(JSON.stringify(coverage));
       const bosses = bossCoverage(pictures.flat());
       console.log(JSON.stringify({ boss: bosses }));

@@ -108,11 +108,15 @@ export function bossCoverage(pictures) {
     missing: bossPhases.filter((phase) => !observed.has(phase)) };
 }
 
-export function phaseCoverage(pictures) {
+// VS65-221: `oneHit` - the look keys of region types whose every bound copy
+// has 1 HP (the Bracket): every hit kills, so no survived-hit pose exists;
+// their `death` pose is still required.
+export function phaseCoverage(pictures, oneHit = new Set()) {
   const byLook = Map.groupBy(pictures.filter((p) => p.look !== "boss"), (p) => p.look);
   return Object.fromEntries([...byLook].map(([look, entries]) => {
     const observed = new Set(entries.map((p) => p.phase));
-    return [look, { pictures: entries.length, missing: phases.filter((phase) => !observed.has(phase)),
+    const required = oneHit.has(Number(look)) ? phases.filter((phase) => phase !== "hit") : phases;
+    return [look, { pictures: entries.length, missing: required.filter((phase) => !observed.has(phase)),
       concurrentHeavy: observed.has("heavy"), heavyContext: observed.has("context-heavy") }];
   }));
 }

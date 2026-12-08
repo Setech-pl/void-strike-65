@@ -73,7 +73,9 @@ const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
 const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/shutter.json"), "utf8"));
 const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
 const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
-const SHUTTER_LEVELS = [5, 6, 9]; // VS65-213: the L6 and L9 recurrences
+// VS65-213: the L6 and L9 recurrences. VS65-221 (owner decision 2026-12-08
+// ~09:05, option A of VS65-218): L6's recurrence dropped for the Bracket.
+const SHUTTER_LEVELS = [5, 9];
 const typeOf = (level, name = "shutter") => runOf(level).content.types.find((type) => type.name === name);
 const shutterOf = (level) => typeOf(level);
 const bindingOf = (level, name = "shutter") => runOf(level).content.bindings.find((binding) => binding.type === name);
@@ -249,18 +251,18 @@ const pixels = (look) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((row) => [look[row], l
 const phaseOf = (type) => Object.fromEntries(Object.entries(type.phaseIndex).map(([name, index]) => [name, index + 1]));
 const shielded = (level, burstLeft) => (runOf(level).content.phases[burstLeft - 1].end & 0x80) !== 0;
 
-test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 alone; bindings resolved on the compiled levels", () => {
+test("the Shutter's runs: L5's reveal after the Spire, L9 alone; bindings resolved on the compiled levels", () => {
   // [level, sector, wave, level-wide WaveDef index] as the build compiles the
   // level. VS65-213 (owner decision 2026-12-07 ~16:40): the reveal moves to
   // L5's post-capital swarm (was s1 w2, index 1) and the Shutter recurs in
-  // L6's and L9's post-capital swarms.
-  const expected = { 5: [5, 5, 2, 11], 6: [6, 5, 1, 11], 9: [9, 5, 1, 12] };
-  const types = { 5: ["spire", "shutter"], 6: ["scuttle", "shutter"], 9: ["shutter"] };
-  const archetypes = { 5: "interceptor", 6: "wingman", 9: "wingman" };
+  // L6's and L9's post-capital swarms; VS65-221: not on L6 any more.
+  const expected = { 5: [5, 5, 2, 11], 9: [9, 5, 1, 12] };
+  const types = { 5: ["spire", "shutter"], 9: ["shutter"] };
+  const archetypes = { 5: "interceptor", 9: "wingman" };
   // The right lane first: each member steps in across the centre (VS65-212
   // gauntlet: lanes under the natural bot's two park columns; VS65-213: L9
   // one cell inside them).
-  const lanes = { 5: [148, 100], 6: [148, 100], 9: [144, 104] };
+  const lanes = { 5: [148, 100], 9: [144, 104] };
   for (const id of SHUTTER_LEVELS) {
     const image = runImage(id);
     const run = runOf(id);
@@ -287,7 +289,7 @@ test("the Shutter's runs: L5's reveal after the Spire, L6 after the Scuttle, L9 
     // The hit disposition (VS65-202): a shield phase, no Spread cap; the
     // run patches the hit site too.
     assert.deepEqual(run.content.kit.verbs,
-      { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true });
+      { player: false, stop: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true });
     assert.equal(type.spreadCap, false);
     assert.ok(run.payloadBytes <= WINDOW_PAYLOAD, `level ${id}: ${run.payloadBytes} B in the window`);
     assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");

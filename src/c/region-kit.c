@@ -99,6 +99,12 @@ extern void __fastcall__ region_kit_tip(unsigned char on);
 #define LAT_TO_LANE   0x10u
 #define LAT_TO_FLANK  0x20u
 #define LAT_TO_PLAYER 0x30u
+/* VS65-218 (T8): the Bracket's stop shares the player's code (a run has one
+ * or the other); bit 2 - the cadence match, free at every frame - takes the
+ * other side. */
+#define LAT_TO_STOP   0x30u
+#define STOP_OFFSET   16u
+#define STOP_SKIP     3u
 #define LAT_BLINK     0x40u
 #define LAT_STEADY    0x80u
 
@@ -197,6 +203,11 @@ static unsigned char rk_end;
 static unsigned char rk_arg;
 static unsigned char rk_target;
 static unsigned char rk_kind;
+#if KIT_HAS_STOP
+/* VS65-218: the live member's left stop - the player's column as sampled at
+ * its admission, less STOP_OFFSET (one member of a wave is live at a time). */
+static unsigned char rk_stop;
+#endif
 
 /* REGION_RUN_FN_WAVE_ARM: claim the wave the Director is arming if a binding
  * names it: the region record, the type's look, member count and spacing; the
@@ -275,6 +286,23 @@ static void flight(void)
         if (rk_i == LAT_TO_LANE) {
             rk_i = (unsigned char)(rk_bind + rk_side);
             rk_target = bind_lane[rk_i];
+#if KIT_HAS_STOP
+        } else if (rk_i == LAT_TO_STOP) {
+            /* VS65-218 (T8, the Bracket): STOP_OFFSET beside the sampled
+             * column, on the member's flank's side or (bit 2) the other; a
+             * stop off the playfield skips this phase and the two after it
+             * (its warning and its shot) - the generator checks the chain. */
+            rk_target = rk_stop;
+            if ((unsigned char)(((unsigned char)(rk_lat >> 2) ^ rk_side) & 1u) != 0u) {
+                rk_target += (unsigned char)(STOP_OFFSET + STOP_OFFSET);
+            }
+            if (rk_target < KIT_X_FIRST || rk_target > KIT_X_LAST) {
+                rk_phase += STOP_SKIP;
+                rk_timer = 0u;
+                rk_lat = ph_lat[rk_phase];
+                goto telegraph;
+            }
+#endif
 #if KIT_HAS_PLAYER
         } else if (rk_i == LAT_TO_PLAYER) {
             /* the column a stock path aims at (lifecycle.c m3_target) */
@@ -400,6 +428,11 @@ void region_c_tick(void)
         rk_i = (unsigned char)(rk_bind + rk_side);
         rk_x = bind_start[rk_i];
         rk_flank ^= 1u;
+#if KIT_HAS_STOP
+        /* VS65-218: the Bracket samples the player's column once (the stock
+         * aim, lifecycle.c m3_target) and keeps both stops from it. */
+        rk_stop = (unsigned char)(((unsigned char)(player_x + 6u) & 0xFCu) - STOP_OFFSET);
+#endif
         rk_phase = type_start[rk_type];
         /* VS65-212 (kit trim): the plain cell straight, not through tip(). */
         rk_timer = 0u;

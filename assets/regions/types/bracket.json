@@ -1,0 +1,128 @@
+{
+  "_file": "VS65-218 / VS65-221 (campaign enemies v2 T8): the Bracket, the fifth region enemy type of the phase kit (src/c/region-kit.c). Revealed on L6, recurring on L8 (docs/plans/campaign-enemies-v2.md section 3; the owner's mockup choice, docs/plans/new-enemy-mockups.md, variant A 'Split jaws'). Kit data plus one verb, the player-relative stop (KIT_HAS_STOP): the player's column is sampled once, at admission, and the two stops are 16 HPOS either side of it. scripts/region-content.mjs documents the fields.",
+  "name": "bracket",
+  "_": "Split-jaw flank emitter: slides in along the top rail from one side, brakes 16 HPOS beside the column the player held when it arrived, lights its jaw lamps and fires one PULSE straight down there; crosses slowly over the sampled column to the other side and fires again, then climbs out. Standing still in the sampled column is safe, drifting into either bracket stop is not - the inverse of the Lockbolt, whose committed column is the dangerous one (docs/enemies.md#bracket). A stop off the playfield (the player near a wall) is skipped with its hold and shot; the inward stop survives.",
+  "look": {
+    "_": "Two jaws flared at the top and joined by a low bridge and keel, an open notch between them down to the bridge: a clamp, hostile hue only (R, COLPF3). VS65-221: the jaws are one pixel thinner below their flared tips than the mockup's square jaws - the friend/foe shape measure put the mockup's clamp 48 % from L6's Scuttle (rule: at least 50 %); this one is 54-84 % from every L6 and L8 Light. The mockup's steel shading (COLPF1, the allied steel) is drawn in the hostile hue: the owner's friend/foe rule. The only region Light that is closed at the bottom and open at the top.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "On a white or grey highlight level (L8, its recurrence) the lamps draw in the hostile hue; the warning stays a change of shape (the jaws close in and the muzzle drops).",
+    "rows": [
+      "........",
+      "RR....RR",
+      "RRR..RRR",
+      ".RR..RR.",
+      ".RR..RR.",
+      ".RRRRRR.",
+      "..RRRR..",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 2,
+      "rows": [
+        "RRR..RRR",
+        "RRR..RRR",
+        "RRR..RRR",
+        "RWW..WWR",
+        ".RRRRRR.",
+        "...WW..."
+      ],
+      "pulse": {
+        "fromRow": 5,
+        "rows": [
+          "RRR..RRR",
+          ".RRRRRR.",
+          "..R..R.."
+        ]
+      },
+      "hit": {
+        "fromRow": 1,
+        "rows": [
+          ".R...RR.",
+          "RR.W.RR.",
+          "R.R..R.R",
+          "RR.W.RRR",
+          "R.W..W.R",
+          ".R.RR.R.",
+          "...WW..."
+        ]
+      }
+    },
+    "_armed": "Mark: the jaws clamp in (the hollow closes to the notch), both jaw lamps light (W, the level's highlight) and the muzzle glows under the bridge - the shot's column. The blink alternates it with the pulse frame (lamps and muzzle dark, the muzzle split), so the warning never shows the travelling look and still moves where it is one colour. A survived hit while marked shows the hit frame (the jaws crack, the lamps scatter) for one frame. Steady for the last eight frames, through the release."
+  },
+  "hp": 1,
+  "_hp": "1 on every difficulty. VS65-221 (gauntlet tune toward P2's 25-90 % kill share): the mockup's 3 - and 2 - were killed 0 of 6 times by the natural bot on every L6 placement flown; it holds the stops beside the column the player is in, so a player kills it by crossing under a stop between its shots or as it crosses over the sampled column. With 1 HP the natural bot kills 3 of 6 on L6 (VS65-221 report).",
+  "score": 20,
+  "count": 2,
+  "spacing": 176,
+  "_spacing": "Frames between the two members' admissions (mockup): longer than the longest life (the build simulates it), so at most one Bracket is live. The left member starts from the left edge (its first stop is left of the sampled column), the right one from the right edge.",
+  "entryOffset": 0,
+  "_entryOffset": "The binding's lanes are the edges the members start from (48 / 200); the Bracket aims at no lane.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple (shared in the run).",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 4,
+      "lateral": {
+        "every": 1,
+        "to": "stop"
+      },
+      "end": "hold",
+      "arg": 24,
+      "_": "Drops onto the top rail (row 24, above the player's lowest reach) and slides one cell a frame to its first stop: the sampled column less 16 (the left member) or plus 16 (the right one). A stop off the playfield skips to the cross. (VS65-221: the kit's phase names - enter, warn, fire, ..., exit - which the gauntlet tools read; the mockup called them approach, mark, release, cross, mark2, release2, climb.)"
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "Braked: the jaws clamp and the lamps blink with the pulse frame for the difficulty's warning, steady for the last 8."
+    },
+    {
+      "name": "fire",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 8,
+      "_": "One PULSE straight down (the stock Light shot, stock damage) with the frame's token; none within 8 frames, no shot."
+    },
+    {
+      "name": "cross",
+      "dy": 4,
+      "lateral": {
+        "every": 4,
+        "on": 1,
+        "to": "stop",
+        "opposite": true
+      },
+      "end": "hold",
+      "arg": 24,
+      "_": "Over the sampled column to the other stop, one cell every fourth frame (32 HPOS, 32 frames: VS65-221 - the slow cross is the moment it hangs over the player, the shot that kills it; every frame, 8 frames, the natural bot hit it half as often). `on` 1 is the other side (scripts/region-content.mjs). A stop off the playfield skips to the exit."
+    },
+    {
+      "name": "rearm",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn"
+    },
+    {
+      "name": "fire2",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 8
+    },
+    {
+      "name": "exit",
+      "dy": -2,
+      "end": "top",
+      "_": "Climbs off the top rail and retires."
+    }
+  ]
+}

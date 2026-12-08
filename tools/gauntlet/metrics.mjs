@@ -266,7 +266,9 @@ export function typeTotals(routes) {
 // VS65-213 (owner decision 2026-12-07 ~16:40, 3): with the Shutter's L6 and
 // L9 recurrences the +8 s rule is relaxed for L6 and L9 only - each must still
 // be longer than the level before it (strictly), by any margin. Every other
-// level keeps the full step.
+// level keeps the full step. VS65-221 (owner brief of 2026-12-08, option A
+// of VS65-218): L6 is the Scuttle and the Bracket now; the relaxation stands
+// for L6 and L9.
 export const relaxedStepLevels = [6, 9];
 
 export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false, relaxed = relaxedStepLevels } = {}) {

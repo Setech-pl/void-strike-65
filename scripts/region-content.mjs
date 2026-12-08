@@ -18,6 +18,12 @@
 //     at full HP deals one point (the first-Spread-hit resistance);
 //   * VS65-216: a shielding type's `look.block` - the frame a blocked shot
 //     shows on the shut box (tip state 4) instead of the common hit streak;
+//   * VS65-218 (T8): `"lateral": { "to": "stop" }` - the player-relative stop
+//     (the Bracket's KIT_HAS_STOP): 16 HPOS beside the player's column as
+//     sampled at the member's admission, on its flank's side, or with
+//     `"opposite": true` on the other side (VS65-221: at a 2- or 4-frame
+//     cadence `on` must then be odd); a stop off the playfield skips the
+//     phase and the two after it;
 //   * bindings: which compiled wave of which level a type claims, and its
 //     two lanes (left member, right member); optionally a tune of the type's
 //     HP and phase arguments for that level's copy (VS65-181, tuneType).
@@ -67,6 +73,10 @@ const MAX_LIFE = 255;
 // The encoding (src/c/region-kit.c).
 export const LAT = { cadence: 0x03, match: 0x0c, target: 0x30, blink: 0x40, steady: 0x80 };
 export const TARGETS = { none: 0, lane: 1, flank: 2, player: 3 };
+// VS65-218 (T8): the stop shares the player's target code (a run has one or
+// the other: KIT_HAS_STOP or KIT_HAS_PLAYER); `opposite` is the cadence
+// match bit 2, free when the stop moves every frame.
+export const STOP = { target: 3, opposite: 0x04, offset: 16, skip: 3 };
 export const ENDS = { frames: 0, passY: 1, hold: 2, fire: 3, top: 4, bottom: 5 };
 export const END = { kind: 0x07, weapon: 0x18, byDifficulty: 0x20, keepTimer: 0x40, shield: 0x80 };
 const WEAPONS = { pulse: 1, laser: 2, bomber: 3 };
@@ -272,6 +282,7 @@ function compilePhases(name, where, source, diffArgs) {
     }
     index.set(phase.name, i);
   });
+  const stops = new Set();
   const encoded = phases.map((phase, i) => {
     const at = `${where}.phases[${i}] (${phase.name})`;
     const dy = integer(name, `${at}.dy`, phase.dy ?? 0, -8, 8);
@@ -280,9 +291,27 @@ function compilePhases(name, where, source, diffArgs) {
       const every = phase.lateral.every ?? 1;
       if (!(every in CADENCE)) fail(name, `${at}.lateral.every must be 1, 2 or 4`);
       const on = integer(name, `${at}.lateral.on`, phase.lateral.on ?? 0, 0, every - 1);
-      const target = TARGETS[phase.lateral.to];
-      if (target === undefined || target === 0) fail(name, `${at}.lateral.to must be lane, flank or player`);
+      const isStop = phase.lateral.to === "stop";
+      const target = isStop ? STOP.target : TARGETS[phase.lateral.to];
+      if (target === undefined || target === 0) fail(name, `${at}.lateral.to must be lane, flank, player or stop`);
       lat |= CADENCE[every] | (on << 2) | (target << 4);
+      if (isStop) {
+        // VS65-221: the other side is the cadence match bit 2 - free at every
+        // frame; at every 2nd or 4th frame it is `on`'s low bit, so `on` is odd
+        // for the other side and even for the member's own.
+        if (phase.lateral.opposite !== undefined && typeof phase.lateral.opposite !== "boolean") {
+          fail(name, `${at}.lateral.opposite must be true or false`);
+        }
+        const opposite = phase.lateral.opposite === true;
+        if (every === 1) {
+          if (opposite) lat |= STOP.opposite;
+        } else if ((on & 1) !== Number(opposite)) {
+          fail(name, `${at}: a stop's lateral.on must be ${opposite ? "odd (the other side)" : "even (its own side)"}`);
+        }
+      } else if (phase.lateral.opposite !== undefined) {
+        fail(name, `${at}.lateral.opposite belongs to a stop`);
+      }
+      if (isStop) stops.add(i);
     }
     if (phase.telegraph === "blink") lat |= LAT.blink;
     else if (phase.telegraph === "steady") lat |= LAT.steady;
@@ -333,8 +362,22 @@ function compilePhases(name, where, source, diffArgs) {
     const isExit = kind === ENDS.top || kind === ENDS.bottom;
     const nextName = phase.next ?? (isExit ? phase.name : phases[i + 1]?.name);
     if (!index.has(nextName)) fail(name, `${at}.next ${JSON.stringify(nextName)} is not a phase of this type`);
-    return { name: phase.name, dy: dy & 0xff, lat, end, arg, next: index.get(nextName) };
+    return { name: phase.name, dy: dy & 0xff, lat, end, arg, next: index.get(nextName), stop: stops.has(i) };
   });
+  // VS65-218: a stop that is off the playfield skips its phase and the two
+  // that follow it in the chain (its hold, its shot), to the phase three
+  // after it in the list - which must be that chain's third successor and
+  // must not blink (the skip loads no argument).
+  for (const [i, phase] of encoded.entries()) {
+    if (!phase.stop) continue;
+    const at = `${where}.phases[${i}] (${phase.name})`;
+    const skip = i + STOP.skip;
+    if (encoded[skip] === undefined || encoded[encoded[encoded[i].next].next].next !== skip) {
+      fail(name, `${at}: a stop skips to the phase three after it, which must follow its next two`);
+    }
+    if ((encoded[skip].lat & LAT.blink) !== 0) fail(name, `${at}: a stop's skip phase must not blink`);
+    if ((phase.end & END.kind) !== ENDS.hold) fail(name, `${at}: a stop ends by hold`);
+  }
   return { encoded, index };
 }
 
@@ -348,6 +391,8 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
   const ph = kit.phases;
   let x = side === 0 ? lane(0) - t.entryOffset : lane(1) + t.entryOffset;
   let y = 0;
+  // VS65-218: the stop's base, the sampled column less the offset, at admission.
+  const stopBase = (((player(0) + 6) & 0xfc) - STOP.offset) & 0xff;
   let phase = t.first;
   let timer = 0;
   let tip = 0;
@@ -370,17 +415,29 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
     y = (y + ph[phase].dy) & 0xff;
     let target = x;
     const mode = (lat & LAT.target) >> 4;
+    let skipped = false;
     if (mode !== 0) {
       if (mode === TARGETS.lane) target = lane(side);
       else if (mode === TARGETS.flank) target = side === 0 ? LIGHT_X_FIRST : LIGHT_X_LAST;
-      else target = Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc));
-      if ((((lat >> 2) ^ timer) & lat & LAT.cadence) === 0) {
+      else if (ph[phase].stop) {
+        target = stopBase;
+        if ((((lat >> 2) ^ side) & 1) !== 0) target = (target + 2 * STOP.offset) & 0xff;
+        if (target < LIGHT_X_FIRST || target > LIGHT_X_LAST) {
+          phase += STOP.skip;
+          timer = 0;
+          ({ lat, end, arg } = load(phase));
+          kind = end & END.kind;
+          skipped = true;
+        }
+      } else target = Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc));
+      if (!skipped && (((lat >> 2) ^ timer) & lat & LAT.cadence) === 0) {
         if (x < target) x += 4;
         else if (x !== target) x -= 4;
       }
     }
     let advance = false;
-    if (kind === ENDS.frames) advance = timer >= arg;
+    if (skipped) advance = false;
+    else if (kind === ENDS.frames) advance = timer >= arg;
     else if (kind === ENDS.passY) advance = y >= arg;
     else if (kind === ENDS.hold) {
       if (y >= arg) {
@@ -554,7 +611,11 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   const list = (values) => values.map((v) => `${v}u`).join(",");
   const hexByte = (byte) => `0x${byte.toString(16).toUpperCase().padStart(2, "0")}u`;
   const emptyBindings = bindings.length === 0;
-  const hasPlayer = phases.some((phase) => ((phase.lat & LAT.target) >> 4) === TARGETS.player);
+  const hasPlayer = phases.some((phase) => ((phase.lat & LAT.target) >> 4) === TARGETS.player && !phase.stop);
+  // VS65-218 (T8): the player-relative stop (the Bracket) shares the target
+  // code with the player's column, so a run has one or the other.
+  const hasStop = phases.some((phase) => phase.stop);
+  if (hasPlayer && hasStop) fail(name, "a run's types use the player's column or the stop, not both");
   const hasBottom = phases.some((phase) => (phase.end & END.kind) === ENDS.bottom);
   // VS65-198: the armed frames (pulse, hit) are compiled only into a run with
   // a type that has them; every other run's C is unchanged.
@@ -602,6 +663,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_STEADY_FRAMES ${KIT_STEADY_FRAMES}u`,
     // The optional verbs, compiled only into a run whose scripts use them.
     `#define KIT_HAS_PLAYER ${hasPlayer ? 1 : 0}`,
+    `#define KIT_HAS_STOP ${hasStop ? 1 : 0}`,
     `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
     `#define KIT_HAS_FRAMES ${hasFrames ? 1 : 0}`,
     `#define KIT_ALL_FRAMES ${allFrames ? 1 : 0}`,
@@ -698,13 +760,14 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     summary: {
       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
         dataBytes, lookBytes: types.length * 16,
-        verbs: { player: hasPlayer, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap,
+        verbs: { player: hasPlayer, stop: hasStop, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap,
           block: hasBlock },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
         look, armed, longestLifeFrames, highlightAsHostile, spreadCap }) => ({ name: typeName, lookKey, hp, score, count,
         spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed })),
-      phases: phases.map(({ name: phaseName, dy, lat, end, arg, next }) => ({ name: phaseName, dy, lat, end, arg, next })),
+      phases: phases.map(({ name: phaseName, dy, lat, end, arg, next, stop }) => ({ name: phaseName, dy, lat, end, arg, next,
+        ...(stop ? { stop } : {}) })),
       diffArgs,
       bindings,
     },

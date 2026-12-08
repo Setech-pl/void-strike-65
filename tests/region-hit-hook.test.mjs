@@ -201,11 +201,11 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
 // shipped user - its run, L5's, compiles the disposition and patches the hit
 // site (tests/region-shutter.test.mjs); every other run stays as VS65-202
 // built it.
-const SHUTTER_LEVELS = [5, 6, 9]; // VS65-212: L5; VS65-213: the L6 and L9 recurrences
+const SHUTTER_LEVELS = [5, 9]; // VS65-212: L5; VS65-213: the L6 and L9 recurrences; VS65-221: not L6
 test("only the Shutter's run installs the hit site and compiles the hit disposition", () => {
   for (const run of manifest.regionRuns.runs.filter((entry) => SHUTTER_LEVELS.includes(entry.level))) {
     assert.deepEqual(run.content.kit.verbs,
-      { player: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true },
+      { player: false, stop: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true },
       `level ${run.level}: shield, no cap; VS65-216: the block frame`);
     const runLabels = readLabels(`region-run-l${run.level}.lbl`);
     assert.ok(runLabels.has("_region_c_hit") && runLabels.has("_rk_spread"), `level ${run.level}: the hit C`);
@@ -234,7 +234,7 @@ test("only the Shutter's run installs the hit site and compiles the hit disposit
 
 test("the hit probe installs eleven site bytes; the undo list puts each back", () => {
   assert.deepEqual(probeSummary.kit.verbs,
-    { player: false, bottom: false, frames: false, hit: true, shield: true, cap: true, block: false });
+    { player: false, stop: false, bottom: false, frames: false, hit: true, shield: true, cap: true, block: false });
   assert.ok(probeLabels.has("_region_c_hit") && probeLabels.has("_rk_spread"));
   assert.match(fs.readFileSync(build("region-run-hit-probe.lst"), "utf8"), /^\S+\s+\d\s+region_hit:\s*\n\S+\s+\d\s+[0-9A-F]{2} /m);
   const { memory, installed } = machine();

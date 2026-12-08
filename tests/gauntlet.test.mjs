@@ -57,6 +57,9 @@ test("critic takes the completed PAL raster, records Heavy context and exposes m
   assert.deepEqual(phaseCoverage(pictures)[192], {
     pictures: 3, missing: ["telegraph", "fire", "hit", "death"], concurrentHeavy: true, heavyContext: false,
   });
+  // VS65-221: a 1-HP type (every hit kills) needs no survived-hit pose; its death still counts.
+  assert.deepEqual(phaseCoverage(pictures, new Set([192]))[192].missing, ["telegraph", "fire", "death"]);
+  assert.deepEqual(phaseCoverage(pictures, new Set([193]))[192].missing, ["telegraph", "fire", "hit", "death"]);
 });
 
 test("a Heavy context frame shows a drawn Heavy, not a formation entering or leaving (VS65-178)", () => {

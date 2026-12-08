@@ -59,8 +59,12 @@ const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
 // joins L5's run (its reveal, after the Spire); its L6 and L9 recurrences are
 // not bound (the gauntlet's P7 step, VS65-212 report).
 const LOCKBOLT_LEVELS = [2, 3];
-const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 9];
-const SHUTTER_LEVELS = [5, 6, 9]; // VS65-213: the L6 and L9 recurrences
+// VS65-221 (T8): the Bracket's reveal on L6 (after the Scuttle; the
+// Shutter's L6 recurrence dropped, owner decision 2026-12-08 ~09:05) and its
+// recurrence on L8 (alone).
+const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9];
+const SHUTTER_LEVELS = [5, 9]; // VS65-213: the L6 and L9 recurrences; VS65-221: not L6
+const BRACKET_LEVELS = [6, 8]; // VS65-221: the player-relative stop
 const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
 const kitRuns = LOCKBOLT_LEVELS.map(runOf);
 const allKitRuns = KIT_LEVELS.map(runOf);
@@ -330,7 +334,7 @@ test("every shipped run: each bound type on the 6502 matches the model, every le
       }
     }
   }
-  assert.equal(waves, 36, "twelve bindings x three difficulties"); // VS65-208: no Lockbolt on L5; VS65-212: the Shutter on L5; VS65-213: and on L6, L9
+  assert.equal(waves, 39, "thirteen bindings x three difficulties"); // VS65-208: no Lockbolt on L5; VS65-212: the Shutter on L5; VS65-213: and on L6, L9; VS65-221: the Bracket on L6 (for the Shutter) and L8
 });
 
 test("levels 1-3's runs: a starved token delays the bolt, a whole wait without one cancels it", () => {
@@ -353,7 +357,7 @@ test("levels 1-3's runs: a starved token delays the bolt, a whole wait without o
 
 test("the kit probe (two types, every verb) matches the model on the 6502", () => {
   assert.deepEqual(probeSummary.kit.verbs,
-    { player: true, bottom: true, frames: false, hit: false, shield: false, cap: false, block: false });
+    { player: true, stop: false, bottom: true, frames: false, hit: false, shield: false, cap: false, block: false });
   for (let binding = 0; binding < probeSummary.bindings.length; binding += 1) {
     for (let difficulty = 0; difficulty < 3; difficulty += 1) {
       for (const playerX of [60, 180]) {
@@ -389,10 +393,14 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     const framed = run.content.types.filter((type) => type.armed.pulse).length;
     const shield = SHUTTER_LEVELS.includes(run.level);
     // VS65-216: the Shutter's block frame comes with its shield.
+    // VS65-221: the Bracket's runs (L6, L8) compile the stop, which samples
+    // the player's column at admission - the only runs that read player_x.
+    const stop = BRACKET_LEVELS.includes(run.level);
     assert.deepEqual(run.content.kit.verbs,
-      { player: false, bottom: false, frames: framed > 0, hit: shield, shield, cap: false, block: shield });
+      { player: false, stop, bottom: false, frames: framed > 0, hit: shield, shield, cap: false, block: shield });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
-    assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
+    if (stop) assert.match(c, /_player_x/, `the stop's sample in level ${run.level}'s run`);
+    else assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
     assert.ok(run.payloadBytes <= WINDOW_BYTES);
     // The generated data: 7 B a type, 5 a phase, 4 a binding (VS65-174: no
     // level byte), the difficulty arguments, 2 x 17 of telegraph a type
@@ -417,8 +425,9 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   // VS65-204: the Spire is 7; L4 carries it with the Scuttle, L5 and L7 with
   // the Lockbolt. VS65-208: L5 the Spire alone. VS65-212: the Shutter is 5,
   // with the Spire on L5. VS65-213: with the Scuttle on L6, alone on L9.
+  // VS65-221: the Bracket is 7, with the Scuttle on L6, alone on L8.
   assert.deepEqual(allKitRuns.map((run) => [run.content.kit.types, run.content.kit.phases, run.content.kit.bindings]),
-    [[1, 6, 1], [2, 10, 2], [2, 11, 2], [2, 12, 2], [2, 9, 2], [2, 13, 2], [1, 5, 1]]);
+    [[1, 6, 1], [2, 10, 2], [2, 11, 2], [2, 12, 2], [2, 11, 2], [2, 13, 2], [1, 7, 1], [1, 5, 1]]);
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
   assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);
   // Runs with the same types are one kit: the same bytes but for the level
@@ -458,13 +467,13 @@ test("a level's run takes that level's bindings and the types they name, from th
   // look and phase numbers). VS65-213: its recurrences on L6 (after the
   // Scuttle) and L9 (alone).
   const expected = { 2: ["lockbolt"], 3: ["lockbolt", "scuttle"], 4: ["scuttle", "spire"], 5: ["spire", "shutter"],
-    6: ["scuttle", "shutter"], 7: ["spire", "lockbolt"], 9: ["shutter"] };
+    6: ["scuttle", "bracket"], 7: ["spire", "lockbolt"], 8: ["bracket"], 9: ["shutter"] };
   for (const level of KIT_LEVELS) {
     const content = loadLevelContent(root, level);
     assert.deepEqual(content.source.types.map((type) => type.name), expected[level]);
     assert.deepEqual(content.source.bindings.map((binding) => binding.level), expected[level].map(() => level));
   }
-  for (const level of [1, 8, 10, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
+  for (const level of [1, 10, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
   const content = loadLevelContent(root, 2);
   const other = structuredClone(content.source);
   other.bindings[0].level = 3;

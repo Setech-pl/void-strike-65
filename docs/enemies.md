@@ -445,7 +445,9 @@ lane on the way in, fires once and climbs back out.
   hull.
 - **Armour:** its plate turns the first Spread hit. A Spread hit on an
   undamaged Sever deals one point instead of two, and sparks fly off the
-  sickle for a moment instead of the usual hit flash. After any first hit
+  sickle for a moment instead of the usual hit flash. If it is already
+  showing its claw, the whole claw flashes bright with sparks off its
+  corners, the needle still under it. After any first hit
   the plate is gone: the second hit of any weapon kills it - two basic
   shots, or two Spread volleys.
 - **Movement:**
@@ -456,7 +458,8 @@ lane on the way in, fires once and climbs back out.
     column it is about to fire into. For 48 / 40 / 32 frames (about
     1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the claw blinks while it
     closes on the lane, and it holds it lit for the last 8 frames, on the
-    lane.
+    lane. A hit while it warns cracks the claw's top for a frame; the claw,
+    its two tips and the needle stay.
   - It fires one laser bolt straight down the lane.
   - It climbs back out fast toward the side it came from.
   - They come in twos, one on each side of the centre, and never two at

@@ -453,7 +453,9 @@ swój tor, strzela raz i odlatuje z powrotem.
 - **Pancerz:** jego płyta odbija pierwsze trafienie Spreadem. Trafienie
   Spreadem w nieuszkodzonego Severa zabiera mu jeden punkt zamiast dwóch, a
   zamiast zwykłego błysku trafienia przez chwilę sypią się z sierpa iskry.
-  Po pierwszym trafieniu czymkolwiek płyty już nie ma: drugie trafienie
+  Jeśli pokazuje już szpon, cały szpon rozbłyskuje jasno, a z jego rogów
+  lecą iskry - igła wciąż jest pod spodem. Po pierwszym trafieniu czymkolwiek
+  płyty już nie ma: drugie trafienie
   dowolną bronią go niszczy - dwa strzały zwykłym działkiem albo dwie salwy
   Spreadu.
 - **Ruch:**
@@ -463,7 +465,9 @@ swój tor, strzela raz i odlatuje z powrotem.
     uzbraja: sierp otwiera się w szpon z igłą pod spodem - kolumna, w którą
     zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na
     ROOKIE / PILOT / ACE szpon miga, gdy zbliża się do toru, a przez
-    ostatnie 8 klatek świeci bez przerwy, już na torze.
+    ostatnie 8 klatek świeci bez przerwy, już na torze. Trafienie w czasie
+    ostrzeżenia na jedną klatkę pęka wierzch szponu; szpon, oba jego końce i
+    igła zostają.
   - Oddaje jeden strzał laserowy prosto w dół wzdłuż toru.
   - Szybko odlatuje w górę, w stronę boku, z którego przyleciał.
   - Przylatują parami, po jednym z każdej strony środka, nigdy dwa naraz.

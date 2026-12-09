@@ -2164,3 +2164,68 @@ L8 / L11 PILOT with the Spread booster staged by RAM pokes (diagnostic
 pictures, `*-staged-*`): the sickle sheds sparks in the hostile hue, the
 first Spread hit is capped.
 
+
+## 30. The Sever round 2: readability, the Spread fixture, L11 ACE accepted (VS65-239)
+
+Owner decisions of 2026-12-09 ~21:50
+([decisions](../decisions/2026-12-09-sever-round-2.md)), on VS65-236
+(`4256fe2`). An **OWNER-SMOKE CANDIDATE** on `fix/vs65-239-sever-readability`.
+MEASURED unless marked.
+
+**30.1 The warning on every frame (critic VS65-237 G1).** The L8 "hit that
+erased the tooth" was the quad. A Light whose top is 4 lines into a ring row
+draws four cells from its pair's quad (light smoothing R1), which the
+weapon-roles shifter generates once after the install; the kit's telegraph
+wrote only the pair. Every other region type holds its row while it warns;
+the Sever sinks (dy 1), so it straddled on every other 4 frames and there
+showed the installed rest sickle - its claw, pulse and hit frames alternated
+with the sickle (VS65-236's L8 hit capture fell on a straddled frame). A run
+whose type telegraphs while it sinks gets `KIT_HAS_SINK` /
+`REGION_RUN_SINK` (the Sever's L8 and L11 runs only): `region_kit_tip` falls
+into `region_kit_quad`, which copies the pair's 16 rows into the quad's data
+lines (self-modified source and quad bases, a 16-byte line table; the quad's
+blank halves are the shifter's). The drawn positions, the hit scan and the
+shot are the kernel's, so gameplay is identical (L8 PILOT: the same events
+on the same frames before and after). Cost ~345 cycles on a tick that writes
+a tip (harness: the Sever's warn tick 838 -> 1,184, fire 831 -> 1,175;
+dive / exit unchanged), in `light_update` before the fence. The hit frame
+(tip 3) keeps the claw's outline, both tips and the needle; only the crown
+and the hollow crack (`tests/region-sever.test.mjs` asserts the outline).
+
+**30.2 The armed deflect (G2).** A Spread hit the plate caps while the
+warning is on screen shows tip state 5, the type's `look.armed.deflect`, for
+the deflect's remaining frames - the claw and needle with the plate flashed
+bright (outline in W: the level's highlight, `$2E` on L8 and `$3E` on L11,
+hostile tints; ribs dark) and four sparks off its corners - then the warning
+(it was one hit frame and two warning frames, identical to the warning). The
+generator requires `look.armed.deflect` of every deflect type and puts its
+table after the block table (`kit_tip_state` gets a sixth entry). The
+transit deflect (tip 4) is unchanged; a deflect that starts on the dive's
+last frame shows 4, then 5, 5.
+
+**30.3 Bytes.** L8 and L11 runs 1,286 -> 1,372 of 1,405 B (33 B free): the
+quad refresh 58 B, the armed deflect cell and its tip-state byte 17 B, the
+C 11 B. Every other run, every other region enemy's data and the resident
+code are byte-identical (the disk guard's sums and the CRCs of the two runs
+change); boot 208 sectors.
+
+**30.4 L11 ACE accepted** (owner #1): P4 11 deaths, P5 3.47 /min and 4
+beams, P6 boss-entry hull 1; the gauntlet's P4 and P6 take accepted cells
+(deaths at most, hull at least).
+
+**30.5 The Spread fixture** (owner #4): both gauntlet modes fly, on every
+difficulty of a level that binds a capped type, the natural route again
+with the Spread booster staged by RAM pokes (slot 2, state 4, 600 frames)
+60 frames before the type's first admission. Metrics lists each hit on the
+capped type - capped (with the deflect it showed), passed or basic - with
+its frame; capture writes the warning, hits and deflect frames and one sheet
+per encounter side by side with the warning.
+
+**30.6 Gates.** Gauntlet round 3 (`--previous` play-review round 3): P1-P10
+all PASS. Every natural, alternate and aggressive route equals VS65-236's
+in every gameplay field and in its peak; only the Sever's per-type peak
+moves (-12 to +3 cycles, the quad refresh). Worst frames: natural 32,170,
+aggressive 32,091, Spread fixture 32,103; quick capital Spread NORMAL
+31,247, capital-960 31,876; 0 misses. Spread fixture: 14 Spread hits on the
+Sever over the six cells, 10 capped (each showed its deflect: 2 in transit,
+8 armed), 4 passed (kills).

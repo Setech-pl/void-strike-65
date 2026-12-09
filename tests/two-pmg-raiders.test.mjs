@@ -76,8 +76,10 @@ test("runtime assigns one monochrome body to P1 and P2 and leaves player PMG int
   // about -- the Heavy owns P1/P2 and must not disturb the player's planes --
   // is unchanged and is asserted more directly: draw_player touches neither
   // P1/P2 nor P3.
-  const drawPlayer = source.slice(source.indexOf("draw_player:"),
-    source.indexOf("draw_player_for_lifecycle:"));
+  // VS65-230: draw_player_for_lifecycle falls through into draw_player now,
+  // so draw_player runs to the explosion's begin.
+  const drawPlayer = source.slice(source.indexOf("\ndraw_player:"),
+    source.indexOf("begin_player_fighter_explosion:"));
   assert.match(drawPlayer, /sta PLAYER0,y[\s\S]+cpx #PLAYER_H/);
   assert.doesNotMatch(drawPlayer, /PLAYER1|PLAYER2|PLAYER3/);
   assert.match(source, /RAIDER_PMG_SLOT_COUNT = 2/);

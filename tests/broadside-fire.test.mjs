@@ -1600,16 +1600,25 @@ test("optimized PlayerFighter PMG keeps horizontal pixels and clears only the de
     assert.deepEqual(memory.subarray(player3 + 100, player3 + 116), sentinel);
   }
 
-  const hiddenBlink = prepared();
-  hiddenBlink[lifecycle] = 2;
-  hiddenBlink[blinkFrame] = 8;
-  hiddenBlink[frame] = 2;
-  hiddenBlink[stick0] = 0x0f;
-  runAssembledRoutine(hiddenBlink, "read_input");
-  assert.deepEqual([...hiddenBlink.subarray(player0 + 100, player0 + 116)],
-    Array(16).fill(0));
-  assert.deepEqual([...hiddenBlink.subarray(player3 + 100, player3 + 116)], [...sentinel],
-    "the respawn blink hides the ship without blanking the capsule");
+  // VS65-230 (owner decision 2026-12-09, VS65-228 G2): the respawn blink no
+  // longer hides the ship - each eight-frame phase redraws it in its colour,
+  // the hull's white (blink bit set) or the dim grey (clear) - and still
+  // leaves the capsule's plane alone. tests/respawn-visibility.test.mjs flies
+  // the whole protection.
+  const colpm0 = 0xd012;
+  for (const [blink, colour] of [[8, 0x0e], [16, 0x06]]) {
+    const pulse = prepared();
+    pulse[lifecycle] = 2;
+    pulse[blinkFrame] = blink;
+    pulse[frame] = 2;
+    pulse[stick0] = 0x0f;
+    runAssembledRoutine(pulse, "read_input");
+    assert.deepEqual([...pulse.subarray(player0 + 100, player0 + 115)], [...shape.subarray(0, 15)],
+      `blink ${blink}: the ship stays drawn`);
+    assert.equal(pulse[colpm0], colour, `blink ${blink}: the phase's colour`);
+    assert.deepEqual([...pulse.subarray(player3 + 100, player3 + 116)], [...sentinel],
+      "the respawn pulse never touches the capsule's plane");
+  }
 });
 
 test("muzzle tracking resets with a new sector/game but survives a same-sector life loss", () => {

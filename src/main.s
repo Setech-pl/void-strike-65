@@ -676,6 +676,11 @@ PLAYER_NORMAL_HULL_COLOR = $0E
 PLAYER_NORMAL_ENGINE_COLOR = $28
 ; The Shield pulse uses a neutral luminance change on the white fighter.
 PLAYER_SHIELD_HULL_COLOR = $0A
+; VS65-230 (owner decision 2026-12-09, VS65-228 G2: the ship vanished for at
+; least four frames in combat - the respawn blink erased it on every other
+; eight-frame phase for five seconds): the respawn protection pulses the ship's
+; luminance instead, the full white and this dim grey, every frame drawn.
+PLAYER_RESPAWN_DIM_HULL_COLOR = $06
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 1-2): the
 ; pickup capsule is one P3 image and owns COLPM3 for the whole of OPEN, so a
 ; booster mark can never wear an enemy's colour again. The colour is GOLD $1C,
@@ -1072,6 +1077,8 @@ PLAYER_FIGHTER_COMPOSITE_GLYPH_BASE = PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE+PLAYE
 .assert EFFECT_GROWTH_GLYPH_BASE = 108, error, "the break-up's growth glyphs are codes 108-109"
 .assert RESPAWN_INVULNERABLE_FRAMES = 250, error, "respawn invulnerability must be exactly five PAL seconds"
 .assert RESPAWN_BLINK_HALF_PERIOD_FRAMES = 8, error, "respawn blink must toggle every eight PAL frames"
+.assert (PLAYER_RESPAWN_DIM_HULL_COLOR | RESPAWN_BLINK_HALF_PERIOD_FRAMES) = PLAYER_NORMAL_HULL_COLOR && (PLAYER_RESPAWN_DIM_HULL_COLOR & RESPAWN_BLINK_HALF_PERIOD_FRAMES) = 0, error, "the respawn pulse is blink-bit | dim: the dim grey and the hull's white"
+.assert (RESPAWN_INVULNERABLE_FRAMES & RESPAWN_BLINK_HALF_PERIOD_FRAMES) <> 0, error, "the respawn protection must end on a white phase (tick_respawn_invulnerability's last draw writes no colour)"
 .assert BROADSIDE_WARNING_PULSE_FRAMES = 2, error, "warning pulse routine requires two-frame groups"
 .assert CAPITAL_HULL_CONTACT_DAMAGE = BROADSIDE_PLAYER_DAMAGE, error, "contact damage must use shared 20-point path"
 .assert CAPITAL_HULL_CONTACT_COOLDOWN = BROADSIDE_DAMAGE_COOLDOWN, error, "contact cooldown must use shared damage gate"
@@ -4355,6 +4362,21 @@ erase_player:
     bne @loop
     rts
 
+; VS65-230 (VS65-228 G2): the ship is drawn on every frame of the respawn
+; protection; its phase is the colour - the dim grey on the phases the blink
+; used to hide the ship on, the hull's white on the others (the last phase is
+; white, see the asserts). The phase's blink bit ORed into the dim grey gives
+; the white. Falls through into draw_player (one byte shorter than the hide;
+; the byte is the pad after draw_player's rts, so CODE stays byte-neutral).
+draw_player_for_lifecycle:
+    lda PLAYER_LIFECYCLE
+    cmp #PLAYER_RESPAWN_INVULNERABLE
+    bne draw_player
+    lda RESPAWN_BLINK_FRAME
+    and #RESPAWN_BLINK_HALF_PERIOD_FRAMES
+    ora #PLAYER_RESPAWN_DIM_HULL_COLOR
+    sta COLPM0
+
 draw_player:
     ldy player_y
     ldx #$00
@@ -4366,18 +4388,7 @@ draw_player:
     cpx #PLAYER_H
     bne @loop
     rts
-
-draw_player_for_lifecycle:
-    lda PLAYER_LIFECYCLE
-    cmp #PLAYER_RESPAWN_INVULNERABLE
-    bne @visible
-    lda RESPAWN_BLINK_FRAME
-    and #RESPAWN_BLINK_HALF_PERIOD_FRAMES
-    bne @hidden
-@visible:
-    jmp draw_player
-@hidden:
-    rts
+    .byte $EA                   ; VS65-230 size pad: never executed
 
 ; P0/P3 and P1/P2 each form one fighter-class render pair. The two fixed
 ; The adapters capture a stable PMG origin from each craft's established
@@ -8978,7 +8989,7 @@ respawn_player:
     sta RESPAWN_INVULNERABLE_TIMER
     lda #PLAYER_RESPAWN_INVULNERABLE
     sta PLAYER_LIFECYCLE
-    jsr draw_player
+    jsr draw_player_for_lifecycle ; VS65-230: the first phase's dim grey
     rts
 
 tick_respawn_invulnerability:

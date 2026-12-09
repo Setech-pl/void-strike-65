@@ -113,8 +113,10 @@ test("no shield path writes COLPM3", () => {
 test("only the capsule and the player explosion write PLAYER3", () => {
   // draw_player/erase_player published an amber P3 "plume" that reached no
   // pixel (docs/plans/pickup-colour.md §1.4) and would now erase the capsule.
-  for (const [name, to] of [["erase_player:", "draw_player:"],
-    ["draw_player:", "draw_player_for_lifecycle:"]]) {
+  // VS65-230: draw_player_for_lifecycle (between them now) falls through into
+  // draw_player, which runs to the explosion's begin.
+  for (const [name, to] of [["erase_player:", "\ndraw_player:"],
+    ["\ndraw_player:", "begin_player_fighter_explosion:"]]) {
     assert.doesNotMatch(section(name, to), /PLAYER3|HPOSP3|player_engine_shape/,
       `${name} must not touch the plane the capsule owns`);
   }

@@ -53,8 +53,10 @@ an **OWNER-SMOKE CANDIDATE**; values MEASURED.
 
 ## Left as they are (owner's call)
 
-- The kill sparks (the break-up's fragment glyphs) keep their white core for
-  their few frames: an explosion effect, like the allied torpedo's white core
-  and its impact flash on the hostile hull (VS65-227).
+- ~~The kill sparks (the break-up's fragment glyphs) keep their white core for
+  their few frames~~ - superseded 2026-12-09 ~10:30: hostile break-ups are
+  the hostile hue ([decisions](2026-12-09-hostile-sparks.md), VS65-233). The
+  allied torpedo's white core and its impact flash on the hostile hull
+  (VS65-227) stay.
 - The boss ring's COLPF0 stays `$0E` on every level: no hostile art draws it
   any more (every boss escort is the stock Interceptor).

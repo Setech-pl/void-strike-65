@@ -560,6 +560,10 @@ meet boss-order-scale.
 - **The respawn protection now shows the ship** (a dim / white pulse instead
   of a blink): a player may find the 5-s protection easier to use. Judge on
   hardware; the length (250 frames) is unchanged.
+- **PILOT boss-entry hull median 8 -> 5.5** (VS65-232 F3: L3 8 -> 3, L11
+  10 -> 3, L12 9 -> 4; road divergence, no region hull). P6 stays measured
+  overall (8 = 8, owner decision 2026-12-09 ~10:30, 2): an observation for
+  M8, not a failure.
 
 ## Bracket final (VS65-227, 2026-12-08) - for M8
 

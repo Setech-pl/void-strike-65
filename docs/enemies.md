@@ -52,7 +52,8 @@ on the levels whose highlight is white or grey (1, 4, 7, 9, 10 and 12) no
 enemy shows white or grey - its bright details (wingtips, cockpits) are its
 region's colour there - and on the other levels they are the level's pale
 warm tint. Enemy shots, the Interceptor and debris have no bright parts on
-any level.
+any level, and neither do the sparks and fragments of an enemy you destroy:
+they burst in the enemy's own colour.
 The Bomber has its own colour in each
 region (below). The pictures on this page were captured before these colours:
 in them the light fighters still have steel-blue parts, and the Bomber is

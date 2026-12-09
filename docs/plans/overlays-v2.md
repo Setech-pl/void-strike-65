@@ -2056,3 +2056,35 @@ the protection (one more draw); P1 holds. `tests/respawn-visibility.test.mjs`
 flies the protection on the harness; a capture check found the ship in all
 8,715 protected frames of five natural routes (L10 PILOT / ACE, L1 PILOT,
 L7 ACE, L12 PILOT).
+
+## 28. Hostile break-up sparks in the hostile hue (VS65-233)
+
+Owner decisions of 2026-12-09 ~10:30
+([decisions](../decisions/2026-12-09-hostile-sparks.md)) on the VS65-231
+graphics gauntlet. An **OWNER-SMOKE CANDIDATE** on
+`fix/vs65-233-hostile-sparks` (from VS65-230 `41dea89`). MEASURED unless
+marked.
+
+VS65-231 (major): the break-up crosses of hostile units keep a centre in the
+player's white for a few frames. Every break-up (Light, Heavy, region type,
+debris) is the same five cells - the core (109, then the sparks 108) and
+four fragments (118 / 119) - published inverse in the enemy bank; their
+centres were selector 1, COLPF0: `$0E` on L1 / L4 / L7 / L10 and in every
+boss fight, `$0C` on L9 / L12.
+
+| Glyph | Authored | Emitted |
+| --- | --- | --- |
+| 108 sparks | `H` only | unchanged |
+| 109 core | `HWWH` centre | `HHHH` (selector 1 -> 3) |
+| 118 / 119 fragments | two `W` middle pixels | `H` |
+
+The rule is the debris bank's (§27.2, `entity-effects.mjs` `hostileOnly`):
+shapes, lit-pixel counts, spread and timing unchanged; the authored shapes
+and the validator stay. 0 B of code, initial block 12,380 B, 208 sectors.
+The life capsule's collect burst reuses these cells and takes the region hue
+too; allied explosions (the player's PMG death fire, the allied torpedo's
+core and impact flash) do not use them. `tests/friend-foe-colours.test.mjs`
+refuses a highlight pixel in the emitted break-up glyphs. Recorded with the
+owner's decisions: P6 stays measured overall (the PILOT median 8 -> 5.5 is an
+observation); the shared hostile art's lost pale tint on the coloured
+levels is accepted.

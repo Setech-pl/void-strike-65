@@ -53,7 +53,8 @@ albo szarym wyróżnieniem (1, 4, 7, 9, 10 i 12) żaden przeciwnik nie ma bieli
 ani szarości - jego jasne detale (końcówki skrzydeł, kabiny) mają tam kolor
 regionu - a na pozostałych poziomach mają blady, ciepły odcień wyróżnienia.
 Wrogie strzały, Interceptor i szczątki nie mają jasnych części na żadnym
-poziomie.
+poziomie, podobnie iskry i odłamki zestrzelonego przeciwnika: rozpryskują się
+w jego własnym kolorze.
 Bomber ma w każdym regionie własny kolor (niżej). Obrazy na tej
 stronie pochodzą sprzed tych kolorów: lekkie myśliwce mają na nich jeszcze
 stalowoniebieskie części, a Bomber jest zielony.

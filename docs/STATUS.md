@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-09 (VS65-230 on VS65-229: the Barb Mine bound on L7 and L10; no player white on hostile fighters, shots or debris; the respawn protection pulses instead of hiding the ship)
+Last update: 2026-12-09 (VS65-233 on VS65-230: hostile kill sparks and break-up fragments in the hostile hue, never the player white)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,22 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Hostile break-up sparks (VS65-233) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-233-hostile-sparks` on VS65-230 (`41dea89`). Owner
+decisions of 2026-12-09 ~10:30 ([decisions](decisions/2026-12-09-hostile-sparks.md)).
+[As built](plans/overlays-v2.md#28-hostile-break-up-sparks-in-the-hostile-hue-vs65-233).
+- **Break-ups in the hostile hue** (VS65-231 major): the break-up core (109)
+  and fragments (118 / 119) are emitted with their white centres as the
+  hostile selector 3, the debris bank's rule; every hostile break-up (Light,
+  Heavy, region type, debris; road and boss fight) is the region hue on
+  every level. 0 B of code, initial block 12,380 B, 208 sectors.
+- **Gameplay identical:** all 87 gauntlet routes (36 natural, 36 aggressive,
+  13 alternate, 2 quick) equal VS65-230 field for field, peaks included.
+- Recorded: P6 stays overall (PILOT median 8 -> 5.5 an observation); the
+  shared hostile art's lost pale tint on coloured levels is accepted.
+**NEXT TASK:** owner smoke (plain and god ATRs).
 
 ### Barb Mine bound, hostile whites, respawn pulse (VS65-230) — OWNER-SMOKE CANDIDATE
 

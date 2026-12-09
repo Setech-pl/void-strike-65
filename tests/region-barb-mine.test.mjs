@@ -1,29 +1,28 @@
 // VS65-229 (campaign enemies v2 T9, docs/plans/region-enemies-v1.md "Barb
 // Mine"): the sixth region enemy, pure phase-kit data
-// (assets/regions/types/barb-mine.json, no kit verb) - NOT BOUND: the owner
-// decides the levels. The proposed placements are candidates
-// (assets/regions/candidates.json): the build links each candidate level's run
-// with its shipped bindings plus the candidate in the real window, as a
-// test-only run (build/region-run-candidate-l<N>.bin, never on the disk), and
-// this file flies those runs on the 6502 harness through the real Light kernel
-// and Director (docs/diagnostics/vs65-229-barb-mine-bytes.md).
+// (assets/regions/types/barb-mine.json, no kit verb). VS65-230 (owner decision
+// 2026-12-09 ~07:50, option A of VS65-229): bound on L7 s5 w2 and L10 s5 w2;
+// L8's run stays empty (reserved for the Sever) and no candidate is left
+// (assets/regions/candidates.json). This file flies the shipped runs on the
+// 6502 harness through the real Light kernel and Director
+// (docs/diagnostics/vs65-229-barb-mine-bytes.md).
 //
-//   * unbound: no shipped run carries it; L7's shipped run is the Spire and
-//     the Lockbolt's, L8's and L10's are empty;
-//   * the candidate runs: L7 after the Spire and the Lockbolt (look $C2; their
-//     data unchanged), L8 and L10 alone ($C0); the same kit code as the
-//     shipped L7 run (no verb) - the increment is the type's data;
+//   * bound: the shipped L7 run is the Spire's, the Lockbolt's and the Barb
+//     Mine's, L10's the Barb Mine's alone, L8's empty;
+//   * the runs: L7 after the Spire and the Lockbolt (look $C2; their data as
+//     VS65-227 shipped it), L10 alone ($C0); the same kit code as VS65-227's
+//     L7 run (no verb) - the increment is the type's data;
 //   * the look: a spiked ring, hostile hue plus the core; never the allied
 //     steel, never the highlight on a white-highlight level; the warning is a
 //     change of silhouette (a closed disc with a needle); told from every L7,
-//     L8 and L10 Light by its shape;
-//   * admission: the candidate wave claimed on arm, HP 2 and 20 points, the
+//     and L10 Light by its shape;
+//   * admission: the bound wave claimed on arm, HP 2 and 20 points, the
 //     members ten cells outside their lanes;
 //   * the flight: a slow diagonal drift onto its lane, anchored at row 88, the
 //     difficulty's warning, exactly one PULSE down the lane, 24 spent frames
 //     at the anchor, then it expires where it is (no climb); one at a time;
 //   * the 6502 flight equals the reference model (simulateKitFlight) frame for
-//     frame for every candidate, side, difficulty and token pattern;
+//     frame for every bound level, side, difficulty and token pattern;
 //   * kill: two basic hits, 20 points; a survived hit while armed shows the
 //     hit frame;
 //   * the generator: a lane the drift cannot reach on the playfield is
@@ -66,21 +65,22 @@ const L = (name) => {
 };
 const NAME = "barb-mine";
 const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
-const candidateRuns = JSON.parse(fs.readFileSync(build("region-run-candidates.json"), "utf8"));
 const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/barb-mine.json"), "utf8"));
 const candidates = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/candidates.json"), "utf8")).candidates;
 const shippedBindings = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/bindings.json"), "utf8")).bindings;
 const shippedRunOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
-const runOf = (level) => candidateRuns.runs.find((run) => run.level === level);
-const runImage = (level) => fs.readFileSync(build(`region-run-candidate-l${level}.bin`));
+const runOf = shippedRunOf;
+const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
 // [level, sector, wave, level-wide WaveDef index], what it replaces, its look
-// key and the candidate run's types, as the build compiles each level.
-const CANDIDATE = {
+// key and the run's types, as the build compiles each level.
+const BOUND = {
   7: { at: [7, 5, 2, 12], replaces: ["interceptor", "talon"], key: 0xc2, types: ["spire", "lockbolt", NAME] },
-  8: { at: [8, 2, 2, 4], replaces: ["interceptor", "fan-climb"], key: 0xc0, types: [NAME] },
   10: { at: [10, 5, 2, 15], replaces: ["interceptor", "recall"], key: 0xc0, types: [NAME] },
 };
-const LEVELS = Object.keys(CANDIDATE).map(Number);
+const LEVELS = Object.keys(BOUND).map(Number);
+// VS65-227's shipped L7 run (the Spire and the Lockbolt; VS65-229 measured the
+// Barb Mine against it): payload, ASM and C halves, kit data, phase count.
+const L7_BEFORE = { payloadBytes: 1269, asmBytes: 196, cBytes: 780, dataBytes: 190, phases: 13 };
 const typeOf = (level, name = NAME) => runOf(level).content.types.find((type) => type.name === name);
 const bindingIndexOf = (level) => runOf(level).content.bindings.findIndex((binding) => binding.type === NAME);
 const bindingOf = (level) => runOf(level).content.bindings[bindingIndexOf(level)];
@@ -136,9 +136,9 @@ function level(id, index) {
   };
 }
 
-// The fighter phase with L2 valid, the level's candidate run read and armed
-// (or not), INSTALL asked as the loader asks it, the Director opened on the
-// sector and the cursor put on the Barb Mine's candidate wave.
+// The fighter phase with L2 valid, the level's run read and armed (or not),
+// INSTALL asked as the loader asks it, the Director opened on the sector and
+// the cursor put on the Barb Mine's wave.
 function machine({ id = 7, run = true, armed = true, difficulty = 1, image = runImage(id), playerX = 118 } = {}) {
   const index = bindingOf(id).index;
   const memory = new Uint8Array(0x10000);
@@ -241,21 +241,20 @@ const kitOf = (summary) => ({
   phases: summary.phases, bindings: summary.bindings, diffArgs: summary.diffArgs,
 });
 
-test("unbound: no shipped run carries the Barb Mine; L7 ships the Spire and the Lockbolt, L8 and L10 ship empty runs", () => {
-  assert.ok(!shippedBindings.some((binding) => binding.type === NAME), "bindings.json names no Barb Mine");
+test("bound (VS65-230, option A): the Barb Mine ships on L7 and L10 only; L8's run is empty; no candidate is left", () => {
+  assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((binding) => binding.level), LEVELS);
   for (const run of manifest.regionRuns.runs) {
-    assert.ok(!(run.content?.types ?? []).some((type) => type.name === NAME), `level ${run.level}: no Barb Mine shipped`);
+    const ships = (run.content?.types ?? []).some((type) => type.name === NAME);
+    assert.equal(ships, LEVELS.includes(run.level), `level ${run.level}: the Barb Mine ${ships ? "shipped" : "absent"}`);
   }
-  assert.deepEqual(shippedRunOf(7).content.types.map((type) => type.name), ["spire", "lockbolt"]);
-  assert.equal(shippedRunOf(8).content, null, "L8: an empty run");
-  assert.equal(shippedRunOf(10).content, null, "L10: an empty run");
-  // Every candidate is the Barb Mine's, on its three planned levels.
-  assert.deepEqual(candidates.map((candidate) => [candidate.type, candidate.level]), LEVELS.map((id) => [NAME, id]));
+  assert.deepEqual(shippedRunOf(7).content.types.map((type) => type.name), ["spire", "lockbolt", NAME]);
+  assert.equal(shippedRunOf(8).content, null, "L8: an empty run, reserved for the Sever");
+  assert.deepEqual(candidates, [], "the candidates are decided");
 });
 
-test("the candidate runs: L7 after the Spire and the Lockbolt, L8 and L10 alone; pure data - the shipped kit code, the type's bytes", () => {
+test("the runs: L7 after the Spire and the Lockbolt, L10 alone; pure data - VS65-227's kit code, the type's bytes", () => {
   for (const id of LEVELS) {
-    const expected = CANDIDATE[id];
+    const expected = BOUND[id];
     const image = runImage(id);
     const run = runOf(id);
     const type = typeOf(id);
@@ -280,44 +279,39 @@ test("the candidate runs: L7 after the Spire and the Lockbolt, L8 and L10 alone;
       shield: false, cap: false, block: false }, `level ${id}: no optional verb`);
     assert.equal(run.content.kit.constantFrames, true);
   }
-  // L7: the shipped types keep their look keys, phases and data; the run grows
-  // by the Barb Mine's data only (look and three telegraph cells 64, type 6,
-  // binding 6, five phases 25, its telegraph group 1) - the kit's code is the
-  // shipped run's.
-  const shipped = shippedRunOf(7).content;
-  const candidate = runOf(7).content;
-  for (const name of ["spire", "lockbolt"]) {
-    assert.deepEqual(typeOf(7, name), shipped.types.find((t) => t.name === name), `${name}: unchanged`);
-  }
-  assert.deepEqual(candidate.phases.slice(0, shipped.phases.length), shipped.phases, "their phases first, unchanged");
-  assert.deepEqual(candidate.diffArgs, shipped.diffArgs, "the warning triple is shared: no new byte");
+  // L7: the Spire and the Lockbolt keep looks $C0 / $C1 and their phases come
+  // first; the run grows over VS65-227's by the Barb Mine's data only (look
+  // and three telegraph cells 64, type 6, binding 6, five phases 25, its
+  // telegraph group 1) - the kit's code is VS65-227's.
+  const content = runOf(7).content;
+  assert.deepEqual(content.types.slice(0, 2).map((t) => [t.name, t.lookKey]), [["spire", 0xc0], ["lockbolt", 0xc1]]);
+  assert.equal(content.phases.length - L7_BEFORE.phases, 5, "the Barb Mine's five phases follow theirs");
+  assert.deepEqual(content.diffArgs, [48, 40, 32], "the warning triple is shared: no new byte");
   const grow = 64 + 6 + 6 + 5 * 5 + 1;
-  assert.equal(runOf(7).payloadBytes - runOf(7).shippedPayloadBytes, grow, `L7 +${grow} B`);
-  assert.equal(candidate.kit.dataBytes - shipped.kit.dataBytes, grow - 16, "data (the look table holds the other 16)");
-  assert.equal(candidate.asmBytes - shipped.asmBytes, 1, "the ASM half: one telegraph group byte");
-  assert.equal(candidate.cBytes - shipped.cBytes, 6 + 6 + 5 * 5, "the C half: its type, binding and phase tables, no code");
-  // L8 and L10: the same Barb-only run.
-  assert.equal(runOf(8).payloadBytes, runOf(10).payloadBytes);
+  assert.equal(runOf(7).payloadBytes - L7_BEFORE.payloadBytes, grow, `L7 +${grow} B`);
+  assert.equal(content.kit.dataBytes - L7_BEFORE.dataBytes, grow - 16, "data (the look table holds the other 16)");
+  assert.equal(content.asmBytes - L7_BEFORE.asmBytes, 1, "the ASM half: one telegraph group byte");
+  assert.equal(content.cBytes - L7_BEFORE.cBytes, 6 + 6 + 5 * 5, "the C half: its type, binding and phase tables, no code");
 });
 
-test("the look: a spiked ring around the core, closing into a disc with a needle on the warning; hostile; told from every L7, L8 and L10 Light", () => {
+test("the look: a spiked ring around the core, closing into a disc with a needle on the warning; hostile; told from every L7 and L10 Light", () => {
   // Hostile hue and the level's highlight only: never the allied steel (S).
   const allRows = [asset.look.rows, asset.look.armed.rows, asset.look.armed.pulse.rows, asset.look.armed.hit.rows].flat();
   assert.ok(allRows.every((row) => /^[.WR]{8}$/.test(row)), "no S pixel");
   assert.equal(asset.look.onWhiteHighlight, "R");
   for (const id of LEVELS) {
     const type = typeOf(id);
-    const white = id !== 8;
-    assert.equal(type.highlightAsHostile, white, `level ${id}: white highlight`);
+    assert.equal(type.highlightAsHostile, true, `level ${id}: white highlight`);
     for (const frame of ["base", "armed", "pulse", "hit"]) {
       const lit = pixels(type.armed[frame]);
       assert.ok(!lit.includes(2), `level ${id} ${frame}: no allied-steel pixel`);
-      if (white) assert.ok(!lit.includes(1), `level ${id} ${frame}: no highlight pixel`);
+      assert.ok(!lit.includes(1), `level ${id} ${frame}: no highlight pixel`);
     }
-    // Off a white level (L8, $2E) the core and the needle are the highlight.
-    if (!white) assert.ok(pixels(type.armed.armed).includes(1) && pixels(type.look).includes(1), `level ${id}: the core lit`);
   }
-  const type = typeOf(8);
+  // Off a white level the core and the needle would be the highlight (W).
+  assert.ok(asset.look.rows.some((row) => row.includes("W")) && asset.look.armed.rows.some((row) => row.includes("W")));
+  // The silhouette (lit pixels) is the same on every level.
+  const type = typeOf(7);
   const lit = (bytes) => pixels(bytes).map(Boolean);
   const rest = lit(type.look);
   const cells = Object.fromEntries(["armed", "pulse", "hit"].map((frame) => [frame, lit(type.armed[frame])]));
@@ -352,7 +346,8 @@ test("the look: a spiked ring around the core, closing into a disc with a needle
   const state = model();
   for (const id of LEVELS) {
     const others = state.levels.find((entry) => entry.id === id).enemies
-      .filter((e) => (e.kind === "light" || e.kind === "region") && !e.name.includes("armed") && !e.name.endsWith("impact"));
+      .filter((e) => (e.kind === "light" || e.kind === "region") && !e.name.includes("armed") && !e.name.endsWith("impact")
+        && !e.name.startsWith(NAME));
     assert.ok(others.length >= 5, `level ${id}: ${others.length} Lights`);
     for (const other of others) {
       const value = shape(rest, other.pixels.flat().map(Boolean));
@@ -361,7 +356,7 @@ test("the look: a spiked ring around the core, closing into a disc with a needle
   }
 });
 
-test("admission: the candidate wave is claimed on arm; HP 2, 20 points; the members start ten cells outside their lanes", () => {
+test("admission: the bound wave is claimed on arm; HP 2, 20 points; the members start ten cells outside their lanes", () => {
   for (const id of LEVELS) {
     const type = typeOf(id);
     const { memory } = machine({ id });
@@ -442,7 +437,7 @@ test("the flight: a slow diagonal drift onto the lane, anchored at row 88, the w
   }
 });
 
-test("the 6502 flight is the reference model's, frame for frame, for every candidate, side, difficulty and token pattern", () => {
+test("the 6502 flight is the reference model's, frame for frame, for every bound level, side, difficulty and token pattern", () => {
   let cases = 0;
   for (const id of LEVELS) {
     const summary = runOf(id).content;
@@ -496,7 +491,7 @@ test("kill: two basic hits, the second lethal; 20 points", () => {
 });
 
 test("a survived hit while armed shows the hit frame for one frame, never the streak; three streak frames on the drift", () => {
-  const id = 8;
+  const id = 10;
   const type = typeOf(id);
   const PHASE = phaseOf(type);
   for (const want of [1, 2]) {
@@ -578,7 +573,7 @@ test("the Barb Mine tick's measured cost on the harness", () => {
   }
   if (process.env.VS65_BARB_MINE_COST_REPORT) {
     fs.writeFileSync(process.env.VS65_BARB_MINE_COST_REPORT, `${JSON.stringify({
-      method: "MEASURED _asm_m3_tick entry-through-RTS for a Barb Mine slot, worst per phase over its candidate levels, ROOKIE and ACE, no DMA",
+      method: "MEASURED _asm_m3_tick entry-through-RTS for a Barb Mine slot, worst per phase over its bound levels, ROOKIE and ACE, no DMA",
       cycles: costs,
     }, null, 2)}\n`);
   }

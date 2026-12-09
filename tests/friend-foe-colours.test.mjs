@@ -83,20 +83,19 @@ test("hostile shots are hostile-hue bodies, never the player's cyan or the allie
 // fighter, Light look, region type, shot or capital draws a neutral (hue 0)
 // colour on those levels, and the art every level shares - the stock Wingman
 // and Interceptor, the shot classes - draws no highlight at all (every boss
-// escort is the stock Interceptor). Open, the owner's call (VS65-230 report):
-// the debris bank keeps its highlight / hostile two-tone (entity-effects.mjs
-// requires both fields), so debris is excluded here.
-test("no hostile fighter, Light look, region type, shot or capital wears the player's white or grey (VS65-228 G1)", () => {
+// escort is the stock Interceptor), nor the debris bank (shared too: its
+// authored highlight field is emitted in the hostile hue, entity-effects.mjs).
+test("no hostile fighter, Light look, region type, shot, debris or capital wears the player's white or grey (VS65-228 G1)", () => {
   for (const level of state.levels) {
     const neutralHighlight = (level.palette[1] >> 4) === 0;
-    for (const sprite of level.enemies.filter((e) => e.kind !== "debris")) {
+    for (const sprite of level.enemies) {
       const colours = spriteColours(sprite, level.palette).flat().filter((v) => v !== null);
       const neutral = colours.filter((v) => (v >> 4) === 0);
       if (neutralHighlight) {
         assert.deepEqual(neutral, [], `L${level.id} ${sprite.name}: ${neutral.map((v) => `$${v.toString(16)}`).join(" ")}`);
       }
       // Shared art (every level, every boss fight): never the highlight.
-      if (["wingman", "interceptor"].includes(sprite.name) || sprite.kind === "shot") {
+      if (["wingman", "interceptor"].includes(sprite.name) || ["shot", "debris"].includes(sprite.kind)) {
         assert.ok(!sprite.pixels.flat().includes(1), `L${level.id} ${sprite.name}: a highlight pixel`);
       }
     }

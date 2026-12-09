@@ -154,7 +154,8 @@ export function model(read = reader(), { legacy = false } = {}) {
     // selectors showed the highlight and steel (legacy: the allied attribute).
     const effects = read.json("assets/graphics/entity-effects.json");
     for (const variant of effects.debrisVisuals.variants) {
-      const pixels = pairPixels(variant.phases[0].flat());
+      // VS65-230: the build emits the bank's highlight (1) as the hostile 3.
+      const pixels = pairPixels(variant.phases[0].flat()).map((row) => row.map((v) => (!legacy && v === 1 ? 3 : v)));
       if (legacy || pixels.flat().includes(2)) enemies.push({ name: `debris ${variant.id}`, kind: "allied", pixels });
       else enemies.push({ name: `debris ${variant.id}`, kind: "debris", pixels });
     }

@@ -355,9 +355,19 @@ export function compileEntityEffects(definition) {
     archetype.sfxEventId,
   ]);
   invariant(descriptor.length === 16, "Entity archetype descriptor must remain 16 bytes");
+  // VS65-230 (owner decision 2026-12-09, VS65-228 G1: "player white is
+  // reserved for the player"): the debris bank is shared by every level, and
+  // its highlight pixels (selector 1, COLPF0) are the player's white on L1 /
+  // L4 / L7 / L10 and grey on L9 / L12 - the reviewer's L10 "salmon oval". The
+  // authored phases keep their two fields (the validator above); the bank the
+  // build emits draws selector 1 as the hostile selector 3 (COLPF3 under the
+  // inverse codes), so debris is the region's hostile hue on every level, with
+  // its silhouette, lit-pixel count and tumble unchanged.
+  const hostileOnly = (byte) => [0, 2, 4, 6]
+    .reduce((value, shift) => (((byte >> shift) & 3) === 1 ? value | (3 << shift) : value), byte);
   const glyphs = Uint8Array.from(
     definition.debrisVisuals.variants.flatMap(({ phases }) =>
-      phases.flatMap((phase) => phase.flat())),
+      phases.flatMap((phase) => phase.flat())).map(hostileOnly),
   );
   invariant(glyphs.length === 64, "Two 2x1 debris variants must compile to eight glyphs");
   const effectGlyphs = Uint8Array.from(definition.debrisDestruction.fragmentPhases.flat());

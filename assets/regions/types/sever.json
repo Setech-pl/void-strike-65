@@ -46,16 +46,29 @@
         "rows": [
           "..R..R..",
           ".RW..WR.",
-          "R.....R.",
+          "RR..R.RR",
           "R..R...R",
-          ".R....RR",
-          ".R.WW...",
+          "RR....RR",
+          ".R.WW.R.",
           "...WW...",
+          "...WW..."
+        ]
+      },
+      "deflect": {
+        "fromRow": 0,
+        "rows": [
+          "W.WWWW.W",
+          ".WRRRRW.",
+          "WW....WW",
+          "W......W",
+          "WW....WW",
+          ".W.WW.W.",
+          "W..WW..W",
           "...WW..."
         ]
       }
     },
-    "_armed": "The warning turns the hook down: the sickle opens into a symmetric claw facing the player with a bright needle between its tips (rows 5-7, columns 3-4) - the column the LASER will take. The blink alternates it with the pulse frame (the claw's tips close in on the needle and the emitter widens), so the warning never shows the rest sickle and still moves where it is one colour (L9). A survived hit while armed shows the hit frame for one frame (the claw cracks, the needle stays). Steady (the claw) for the last eight frames before the shot and through the fire wait; it turns back into the sickle as it climbs out.",
+    "_armed": "The warning turns the hook down: the sickle opens into a symmetric claw facing the player with a bright needle between its tips (rows 5-7, columns 3-4) - the column the LASER will take. The blink alternates it with the pulse frame (the claw's tips close in on the needle and the emitter widens), so the warning never shows the rest sickle and still moves where it is one colour (L9). A survived hit while armed shows the hit frame for one frame: VS65-239 (critic VS65-237 G1) - the claw's outline, both tips and the needle stay solid, only the crown and the hollow crack, so the warning reads straight through the hit. A Spread hit the plate caps while armed shows the armed deflect (VS65-239, critic VS65-237 G2, tip state 5) for the deflect's frames: the claw and its needle with the plate flashed bright (the outline in W, the ribs dark) and four sparks thrown off its corners - unlike every warning frame in shape and brightness. VS65-239: the Sever sinks while it warns, so every telegraph write also refreshes the pair's quad (KIT_HAS_SINK): the claw shows on every row phase, never the rest sickle. Steady (the claw) for the last eight frames before the shot and through the fire wait; it turns back into the sickle as it climbs out.",
     "block": {
       "fromRow": 0,
       "rows": [
@@ -69,7 +82,7 @@
         ".R....RR"
       ]
     },
-    "_block": "The deflect (VS65-235, KIT_HAS_DEFLECT; the kit's block frame, tip state 4, here shown by a capped Spread hit, never by a shield): the plate sheds sparks off its outer curve - the sickle stays, its ribs go dark and four sparks fly off the blade's back - for three frames instead of the common hit streak, so a Spread hit that does not kill reads as turned, not as missed. Hostile hue only (R), the same on every level. If the warning comes on while it shows, it ends in the hit frame for one frame (the warning's shape stays)."
+    "_block": "The deflect (VS65-235, KIT_HAS_DEFLECT; the kit's block frame, tip state 4, here shown by a capped Spread hit, never by a shield): the plate sheds sparks off its outer curve - the sickle stays, its ribs go dark and four sparks fly off the blade's back - for three frames instead of the common hit streak, so a Spread hit that does not kill reads as turned, not as missed. Hostile hue only (R), the same on every level. If the warning comes on while it shows, its remaining frames are the armed deflect (look.armed.deflect; VS65-239), then the warning."
   },
   "hp": 2,
   "_hp": "Two hits of anything after the plate: two basic hits, or two Spread hits (the first capped to one point, the second the stock Spread damage). One Spread volley kills every other 2-HP Light; the Sever needs two - the plate's whole verb. Two pellets of one volley on the same frame still kill (the second is no longer at full HP).",

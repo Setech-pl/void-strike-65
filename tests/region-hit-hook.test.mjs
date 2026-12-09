@@ -220,7 +220,7 @@ test("only the Shutter's and the Sever's runs install the hit site and compile t
   }
   for (const run of manifest.regionRuns.runs.filter((entry) => SEVER_LEVELS.includes(entry.level))) {
     assert.deepEqual(run.content.kit.verbs, { player: false, stop: false, bottom: false, frames: true, hit: true,
-      shield: false, cap: true, block: true, deflect: true, guard: false }, `level ${run.level}: the cap and the deflect`);
+      shield: false, cap: true, block: true, deflect: true, guard: false, sink: true }, `level ${run.level}: the cap and the deflect (VS65-239: and the sink)`);
     const runLabels = readLabels(`region-run-l${run.level}.lbl`);
     assert.ok(runLabels.has("_region_c_hit") && runLabels.has("_rk_spread"), `level ${run.level}: the hit C`);
     const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${run.level}.bin`)), index: 0 });

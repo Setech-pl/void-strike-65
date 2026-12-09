@@ -161,7 +161,11 @@ _region_kit_tip:
         tay
         and #KIT_TIP_ROWS               ; 16k + 8 after the left glyph, 16k + 16 after the right
         bne @glyph
+.ifdef REGION_RUN_SINK
+        ; falls into region_kit_quad
+.else
         rts
+.endif
 .assert KIT_TIP_ROWS = 8, error, "the two-pass copy steps a glyph by bit 3"
 .else
 .repeat KIT_TIP_ROWS, row
@@ -172,7 +176,61 @@ _region_kit_tip:
         lda region_run_looks+KIT_TIP_ROWS+row,x ; the right glyph's rows
         sta REGION_LIGHT_GLYPHS+8+row,y
 .endrepeat
+.ifdef REGION_RUN_SINK
+        ; falls into region_kit_quad
+.else
         rts
+.endif
+.endif
+.ifdef REGION_RUN_SINK
+; VS65-239 (critic VS65-237 G1: an L8 hit "erased" the Sever's warning): a
+; Light 4 lines into a ring row draws its pair's QUAD (light-kernel.s; the
+; pair's art shifted down 4 lines, which weapon-roles.s generates once after
+; the install). A telegraph that changes only the pair is therefore seen on
+; the cell-boundary frames alone; a type that warns while it sinks (the
+; Sever, dy 1) straddles every other 4 frames, and there the installed rest
+; sickle showed - the claw, its pulse and its hit frame alternated with it.
+; So in a run with such a type (KIT_HAS_SINK) every telegraph write also
+; copies the pair's 16 rows into the quad's data lines (the blank halves are
+; the shifter's and stay): the same picture on every row phase, gameplay
+; untouched (the drawn positions, the hit scan and the shot are the
+; kernel's). A quad still being shifted is rewritten by the shifter from the
+; same pair. ESTIMATE ~330 cycles a telegraph change (16 x 18 + set-up), the
+; ticks that write a tip only.
+region_kit_quad:
+        ldy LIGHT_SLOT
+        lda LIGHT_CODE,y
+        and #$07                        ; 2k
+        tay
+        asl
+        asl
+        asl                             ; 16k; C = 0
+        adc #<REGION_LIGHT_GLYPHS
+        sta @get+1                      ; the pair's rows (same page: 16k + 15 < $40)
+        lda kit_quad_cell,y
+        sta @put+1
+        lda kit_quad_cell+1,y
+        sta @put+2                      ; the pair's quad
+        ldx #(2*KIT_TIP_ROWS-1)
+@line:
+        ldy kit_quad_line,x
+@get:
+        lda REGION_LIGHT_GLYPHS,x
+@put:
+        sta $FFFF,y
+        dex
+        bpl @line
+        rts
+; Per pair (2k): its quad's first cell (weapon-roles.s light_quad_cells).
+kit_quad_cell:
+        .word REGION_CHARSET+REGION_QUAD_CODE_PAIR0*8, REGION_CHARSET+REGION_QUAD_CODE_PAIR1*8
+        .word REGION_CHARSET+REGION_QUAD_CODE_PAIR2*8
+; Per pair row (the left glyph's 8, then the right one's): its quad line -
+; the upper cells take rows 0-3 on their lines 4-7, the lower ones rows 4-7
+; on their lines 0-3 (cells upper-left, upper-right, lower-left, lower-right).
+kit_quad_line:
+        .byte 4, 5, 6, 7, 16, 17, 18, 19, 12, 13, 14, 15, 24, 25, 26, 27
+.assert <REGION_LIGHT_GLYPHS + 2*16 + 15 < $100, error, "the quad copy reads the pairs in one page"
 .endif
 .assert KIT_TIP_GROUP = 2 * KIT_TIP_ROWS, error, "a telegraph cell is both glyphs' rows"
 .assert KIT_TIP_GROUP = REGION_RUN_LOOK_BYTES, error, "a telegraph cell is a look's size: state 0 is the look"

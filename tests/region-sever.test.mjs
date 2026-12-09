@@ -197,7 +197,7 @@ const slot = (memory, name, index = 0) => memory[L(name) + index];
 const live = (memory) => [0, 1, 2, 3].filter((index) => memory[L("light_state") + index] !== 0);
 const pool = (memory) => LIGHT_POOL.map((address) => memory[address]);
 // The telegraph's cell (both glyphs, all eight rows) of the slot's pair: 0
-// the look, 1 armed, 2 the pulse frame, 3 the hit frame, 4 the deflect frame.
+// the look, 1 armed, 2 the pulse frame, 3 the hit frame, 4 the deflect frame, 5 the armed deflect (VS65-239).
 const tipState = (memory, index, armed) => {
   const k = (memory[L("_light_code") + index] & 7) >> 1;
   const at = PAIR0 + 16 * k + armed.fromRow;
@@ -207,6 +207,7 @@ const tipState = (memory, index, armed) => {
   if (same(armed.pulse)) return 2;
   if (same(armed.hit)) return 3;
   if (same(armed.block)) return 4;
+  if (same(armed.deflect)) return 5;
   assert.deepEqual(bytes, armed.armed, "the telegraph is one of the type's cells");
   return 1;
 };
@@ -332,7 +333,7 @@ test("the runs: the kit with the hit disposition, the cap and the deflect - no s
     assert.ok(type.longestLifeFrames < type.spacing, "spacing outlasts a life: one live at a time");
     assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.spreadCap], [2, 25, 2, 128, true]);
     assert.deepEqual(run.content.kit.verbs, { player: false, stop: false, bottom: false, frames: true, hit: true,
-      shield: false, cap: true, block: true, deflect: true, guard: false }, `level ${id}: the hit, the cap, the deflect`);
+      shield: false, cap: true, block: true, deflect: true, guard: false, sink: true }, `level ${id}: the hit, the cap, the deflect, the sink`);
     assert.equal(run.content.kit.constantFrames, true);
     const own = runLabels(id);
     assert.ok(own.has("_region_c_hit") && own.has("_rk_spread"), `level ${id}: the hit disposition is linked`);
@@ -340,18 +341,18 @@ test("the runs: the kit with the hit disposition, the cap and the deflect - no s
   }
   // L8 and L11: the same Sever-only run, measured (docs/diagnostics/vs65-235-sever-bytes.md).
   assert.equal(runOf(8).payloadBytes, runOf(11).payloadBytes);
-  assert.equal(runOf(8).payloadBytes, 1286, "the Sever alone: 1,286 B");
+  assert.equal(runOf(8).payloadBytes, 1372, "the Sever alone: 1,372 B (VS65-239: + the armed deflect 17 B and the quad refresh)");
 });
 
 test("the look: a sickle with pale ribs; the warning a claw with a needle; the deflect hostile only; told from every L8, L9 and L11 Light", () => {
-  const allRows = [asset.look.rows, asset.look.armed.rows, asset.look.armed.pulse.rows, asset.look.armed.hit.rows].flat();
+  const allRows = [asset.look.rows, asset.look.armed.rows, asset.look.armed.pulse.rows, asset.look.armed.hit.rows, asset.look.armed.deflect.rows].flat();
   assert.ok(allRows.every((row) => /^[.WR]{8}$/.test(row)), "no S pixel (the allied steel)");
   assert.ok(asset.look.block.rows.every((row) => /^[.R]{8}$/.test(row)), "the deflect: hostile hue only");
   assert.equal(asset.look.onWhiteHighlight, "R");
   for (const id of LEVELS) {
     const type = typeOf(id);
     assert.equal(type.highlightAsHostile, false, `level ${id}: a hostile-tint highlight (L8 $2E, L11 $3E) keeps the ribs`);
-    for (const frame of ["base", "armed", "pulse", "hit", "block"]) {
+    for (const frame of ["base", "armed", "pulse", "hit", "block", "deflect"]) {
       assert.ok(!pixels(type.armed[frame]).includes(2), `level ${id} ${frame}: no allied-steel pixel`);
     }
     assert.ok(pixels(type.armed.block).every((p) => p === 0 || p === 3), `level ${id}: the deflect frame is all hostile hue`);
@@ -382,6 +383,19 @@ test("the look: a sickle with pale ribs; the warning a claw with a needle; the d
   }
   assert.ok(diff(cells.pulse, cells.armed) >= 8, "the pulse frame closes the claw on the needle");
   assert.ok(diff(cells.hit, cells.armed) >= 6, "the hit frame cracks the claw");
+  // VS65-239 (critic VS65-237 G1): the hit keeps the claw's outline (columns 0-1 and 6-7 of rows 2-5: both tips) and the needle.
+  const outline = (cell) => [2, 3, 4, 5].map((r) => row(cell, r).slice(0, 2) + row(cell, r).slice(6)).join("|");
+  assert.equal(outline(cells.hit), outline(cells.armed), "the hit keeps the claw's outline and both tips");
+  // VS65-239 (critic VS65-237 G2): the armed deflect keeps the warning's shape and needle and is unlike every warning frame
+  // in brightness (pixel values, not only lit pixels) - the plate flashes, sparks off its corners.
+  const values = (bytes) => pixels(bytes);
+  const deflect = values(type.armed.deflect);
+  for (const r of [6, 7]) assert.ok(row(lit(type.armed.deflect), r).slice(3, 5) === "11", `armed deflect row ${r}: the needle stays`);
+  for (const frame of ["armed", "pulse", "hit"]) {
+    const changed = deflect.filter((p, i) => p !== values(type.armed[frame])[i]).length;
+    assert.ok(changed >= 16, `the armed deflect is unlike the ${frame} frame (${changed} pixels)`);
+  }
+  assert.ok(diff(lit(type.armed.deflect), cells.armed) >= 4, "the armed deflect's sparks show");
   // The deflect: the sickle stays recognisable (most of its lit pixels kept)
   // with sparks off its back, and is unlike every armed frame.
   const kept = rest.filter((pixel, i) => pixel && cells.block[i]).length;
@@ -571,7 +585,7 @@ test("the plate: the first Spread hit deals one point and shows the deflect for 
   }
 });
 
-test("the plate: a basic hit at full HP is the stock hit (the streak, no deflect); a deflect meeting the warning ends in the hit frame once", () => {
+test("the plate: a basic hit at full HP is the stock hit (the streak, no deflect); a deflect meeting the warning shows the armed deflect (VS65-239)", () => {
   const id = 8;
   const type = typeOf(id);
   const PHASE = phaseOf(type);
@@ -587,8 +601,9 @@ test("the plate: a basic hit at full HP is the stock hit (the streak, no deflect
     assert.equal(seen.filter((f) => f.streak).length, 3, "the common three-frame streak");
     assert.ok(seen.every((f) => f.tip === 0), "no deflect frame: the plate is stripped by an ordinary hit");
   }
-  // A Spread hit during the warning: the hit frame for one frame (the
-  // warning's shape stays), never the deflect's rest pose, never the streak.
+  // A Spread hit during the warning: VS65-239 (critic VS65-237 G2) the armed
+  // deflect for the deflect's three frames (the warning's shape stays, the
+  // plate flashes), never the deflect's rest pose, never the streak.
   for (const want of [1, 2]) {
     const { memory } = machine({ id, difficulty: 0 });
     const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === PHASE.warn &&
@@ -597,12 +612,12 @@ test("the plate: a basic hit at full HP is the stock hit (the streak, no deflect
     assert.equal(shot.hp, type.hp - 1, `from ${want}: capped`);
     const seen = reactions(memory, s, type, 4);
     assert.ok(seen.every((f) => !f.streak), `from ${want}: never the streak`);
-    assert.equal(seen[0].tip, 3, `from ${want}: the hit frame`);
-    assert.ok(seen.slice(1).every((f) => f.tip === 1 || f.tip === 2), `from ${want}: then the warning (${seen.map((f) => f.tip)})`);
+    assert.deepEqual(seen.slice(0, 3).map((f) => f.tip), [5, 5, 5], `from ${want}: the armed deflect (${seen.map((f) => f.tip)})`);
+    assert.ok(seen.slice(3).every((f) => f.tip === 1 || f.tip === 2), `from ${want}: then the warning (${seen.map((f) => f.tip)})`);
   }
   // A Spread hit on the dive's last frame: the warning starts on the next
   // tick - the deflect shows on its first frame (the sickle, timer 0), then
-  // ends in the hit frame once, then the warning; never silent.
+  // (VS65-239) the armed deflect for its other two, then the warning.
   {
     const { memory } = machine({ id, difficulty: 0 });
     let before = null;
@@ -624,8 +639,8 @@ test("the plate: a basic hit at full HP is the stock hit (the streak, no deflect
     assert.equal(shot.hp, type.hp - 1, "capped");
     const seen = reactions(before, s, type, 6);
     assert.ok(seen.every((f) => !f.streak), "never the streak");
-    assert.deepEqual(seen.slice(0, 2).map((f) => f.tip), [4, 3], `the deflect, then the hit frame (${seen.map((f) => f.tip)})`);
-    assert.ok(seen.slice(2).every((f) => f.tip === 1 || f.tip === 2), "then the warning");
+    assert.deepEqual(seen.slice(0, 3).map((f) => f.tip), [4, 5, 5], `the deflect, then the armed deflect (${seen.map((f) => f.tip)})`);
+    assert.ok(seen.slice(3).every((f) => f.tip === 1 || f.tip === 2), "then the warning");
   }
 });
 
@@ -644,7 +659,7 @@ test("kill: two basic hits, the second lethal; 25 points", () => {
   }
 });
 
-test("the generator: lanes 88-160; a block frame needs a shield or the cap; one shield block type a run; a deflect needs a hit frame", () => {
+test("the generator: lanes 88-160; a block frame needs a shield or the cap; one shield block type a run; a deflect needs its armed deflect", () => {
   const index = 3;
   const compiled = compileLevel(level(8, index), { hullAsset: defaultHullAsset(), file: "region-sever.json" });
   const binding = (type, lanes) => ({ type, level: 8, sector: 1, wave: index + 1,
@@ -660,11 +675,13 @@ test("the generator: lanes 88-160; a block frame needs a shield or the cap; one 
   delete uncapped.spreadCap;
   assert.throws(compile([uncapped], [binding(NAME, [96, 156])]), /needs a shield phase or spreadCap/);
   const noHit = structuredClone(asset);
-  delete noHit.look.armed.hit;
-  assert.throws(compile([noHit], [binding(NAME, [96, 156])]), /deflect frame ends on the warning/);
+  delete noHit.look.armed.deflect;                // VS65-239: the deflect that meets the warning shows it
+  assert.throws(compile([noHit], [binding(NAME, [96, 156])]), /needs its armed deflect frame/);
   // A capped type without a block frame (the hit probe's): the cap, no deflect.
   const capOnly = structuredClone(asset);
   delete capOnly.look.block;
+  assert.throws(compile([capOnly], [binding(NAME, [96, 156])]), /armed.deflect needs a deflect frame/);
+  delete capOnly.look.armed.deflect;
   const plain = compile([capOnly], [binding(NAME, [96, 156])])();
   assert.equal(plain.summary.kit.verbs.cap, true);
   assert.equal(plain.summary.kit.verbs.block, false);
@@ -735,9 +752,11 @@ test("the Sever's measured cycles on the harness: the tick per phase and the hit
       tick: costs, hit: hits,
     }, null, 2)}\n`);
   }
-  // The kit bound of the other types (tests/region-lockbolt.test.mjs): 860.
+  // The kit bound of the other types (tests/region-lockbolt.test.mjs): 860;
+  // VS65-239: a Sever tick that writes a telegraph also refreshes the quad
+  // (KIT_HAS_SINK, ~345 MEASURED: warn 838 -> 1,184), so its telegraph phases get 1,220.
   for (const phase of ["dive", "warn", "fire", "exit"]) {
-    assert.ok(costs[phase] > 0 && costs[phase] < 860, `${phase}: ${costs[phase]} cycles`);
+    assert.ok(costs[phase] > 0 && costs[phase] < (phase === "warn" || phase === "fire" ? 1220 : 860), `${phase}: ${costs[phase]} cycles`);
   }
   // The hit hook's bound (tests/region-hit-hook.test.mjs): at most ~200 over the stock hit.
   assert.ok(hits.basicDelta <= 200 && hits.cappedDelta <= 200, JSON.stringify(hits));

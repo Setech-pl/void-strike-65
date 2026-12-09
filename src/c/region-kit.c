@@ -39,7 +39,8 @@
  *              KIT_HAS_SHIELD) the phase absorbs player shots;
  *   VS65-235 (KIT_HAS_DEFLECT, the Sever's): a capped type's block frame is
  *              its deflect - a Spread hit the cap takes shows it (tip 4)
- *              instead of the common streak, as a block does;
+ *              instead of the common streak, as a block does; VS65-239:
+ *              while the warning shows, its armed deflect (tip 5);
  *   ph_arg[p]  frames, a row, or a kit_diff_arg triple;
  *   ph_next[p] the next phase.
  * The telegraph is evaluated after a transition, on the new phase: the tip
@@ -94,7 +95,8 @@ extern unsigned char light_column[4];
 extern unsigned char light_take_token(void);
 /* ASM (region-kit.s): the type's telegraph rows by tip state (A: 0 as its
  * look has them, 1 armed, 2 the pulse frame, 3 the hit frame; VS65-216: 4 the
- * block frame) into the ticked slot's pair. */
+ * block frame; VS65-239: 5 the armed deflect) into the ticked slot's pair
+ * (VS65-239, KIT_HAS_SINK: and its quad). */
 extern void __fastcall__ region_kit_tip(unsigned char on);
 
 #define LAT_CADENCE   0x03u
@@ -130,6 +132,9 @@ extern void __fastcall__ region_kit_tip(unsigned char on);
  * as many frames as the kernel's streak lasted - on the shut box only. */
 #define KIT_TIP_BLOCK     4u
 #define KIT_BLOCK_FRAMES  3u
+/* VS65-239 (critic VS65-237 G2): a deflect while the warning shows, tip
+ * state 5 - the warning's shape with the plate's flash and sparks. */
+#define KIT_TIP_ARMED_DEFLECT 5u
 
 #pragma code-name ("REGION_RUN")
 #pragma rodata-name ("REGION_RUN")
@@ -413,17 +418,19 @@ telegraph:
             --rk_block;
             light_column[light_slot] = 1u;
         } else {
-            rk_block = 0u;
 #if KIT_HAS_DEFLECT
-            /* VS65-235 (the Sever): a deflect still showing when the warning
-             * is on screen ends in the type's hit frame, once - the warning's
-             * shape stays (VS65-194) and the cue never drops silently. Only
-             * a capped type's (type_cap): a shield type's block ends clean on
-             * the open lens (VS65-216). */
+            /* VS65-239 (critic VS65-237 G2: on L11 the deflect's frames read
+             * as the warning itself): a deflect while the warning is on
+             * screen shows the type's armed deflect for its remaining frames
+             * - the warning's shape (VS65-194) with the plate's flash and
+             * sparks; then the warning. Only a capped type's (type_cap): a
+             * shield type's block ends clean on the open lens (VS65-216). */
             if (type_cap[rk_type] != 0u) {
-                rk_want = 3u;
-            }
+                rk_want = KIT_TIP_ARMED_DEFLECT;
+                --rk_block;
+            } else
 #endif
+            rk_block = 0u;
         }
     }
 #endif

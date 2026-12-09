@@ -3241,7 +3241,9 @@ async function build() {
       defines: [`REGION_RUN_LEVEL=${level}`, ...(content === null ? [] : ["REGION_RUN_KIT=1"]),
         ...(content?.summary.kit.verbs.hit ? ["REGION_RUN_HIT=1"] : []),
         ...(content?.summary.kit.verbs.block ? ["REGION_RUN_BLOCK=1"] : []),
-        ...(content?.summary.kit.verbs.block && content.summary.kit.verbs.guard !== false ? ["REGION_RUN_SHOT=1"] : [])],
+        ...(content?.summary.kit.verbs.block && content.summary.kit.verbs.guard !== false ? ["REGION_RUN_SHOT=1"] : []),
+        // VS65-239: a run whose type telegraphs while it sinks refreshes the quad.
+        ...(content?.summary.kit.verbs.sink ? ["REGION_RUN_SINK=1"] : [])],
       includeDirectories: content === null ? [] : ["/cc65/asminc"],
       extraInputs: content === null ? regionRunInputs : kitRunInputs(content),
     });
@@ -3366,7 +3368,8 @@ async function build() {
         ...(content.summary.kit.verbs.block ? ["REGION_RUN_BLOCK=1"] : []),
         // VS65-235: the shot-render hook guards a shield type's block frame
         // only; a run whose block frames are all deflects (the Sever's) has none.
-        ...(content.summary.kit.verbs.block && content.summary.kit.verbs.guard !== false ? ["REGION_RUN_SHOT=1"] : [])],
+        ...(content.summary.kit.verbs.block && content.summary.kit.verbs.guard !== false ? ["REGION_RUN_SHOT=1"] : []),
+        ...(content.summary.kit.verbs.sink ? ["REGION_RUN_SINK=1"] : [])],
       includeDirectories: ["/cc65/asminc"],
       extraInputs: kitRunInputs(content),
     });

@@ -404,7 +404,7 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     // cap (no shield) and its deflect frame - the only runs with KIT_HAS_DEFLECT.
     const sever = SEVER_LEVELS.includes(run.level);
     assert.deepEqual(run.content.kit.verbs, sever
-      ? { player: false, stop, bottom: false, frames: true, hit: true, shield: false, cap: true, block: true, deflect: true, guard: false }
+      ? { player: false, stop, bottom: false, frames: true, hit: true, shield: false, cap: true, block: true, deflect: true, guard: false, sink: true }
       : { player: false, stop, bottom: false, frames: framed > 0, hit: shield, shield, cap: false, block: shield });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
     if (stop) assert.match(c, /_player_x/, `the stop's sample in level ${run.level}'s run`);
@@ -428,7 +428,7 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     assert.equal(run.content.kit.constantFrames, framed === types);
     assert.equal(run.content.kit.dataBytes, types * 6 + phases * 5 + bindings * 6 + diffArgs + types * 17 +
       (framed > 0 ? types * 2 * 16 : 0) + (framed > 0 && framed < types ? types * 2 : 0) + (shield || sever ? 16 + 1 : 0) +
-      (sever ? types : 0)); // VS65-236: the cap's byte a type (scripts/region-content.mjs)
+      (sever ? types + 16 + 1 : 0)); // VS65-236: the cap's byte a type; VS65-239: the armed deflect cell and its tip state
   }
   // VS65-195: the Lockbolt is 6 phases, the Scuttle 4; L3 carries both.
   // VS65-204: the Spire is 7; L4 carries it with the Scuttle, L5 and L7 with

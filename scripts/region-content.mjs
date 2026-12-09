@@ -20,7 +20,13 @@
 //     shows on the shut box (tip state 4) instead of the common hit streak;
 //     VS65-235: a capped type's (`spreadCap`) `look.block` is its deflect
 //     frame - what a Spread hit the plate caps shows instead of the streak
-//     (KIT_HAS_DEFLECT; the Sever's);
+//     (KIT_HAS_DEFLECT; the Sever's); VS65-239: its `look.armed.deflect`, a
+//     span over the armed cell, is the deflect while the warning shows (tip
+//     state 5: the warning's shape with the plate's flash and sparks);
+//   * VS65-239: a type that telegraphs while it sinks (a blink or steady
+//     phase with dy != 0, the Sever's) gets KIT_HAS_SINK: every telegraph
+//     write also refreshes its pair's quad (src/hybrid/region-kit.s), so a
+//     member 4 lines into a row draws the telegraph, not the installed look;
 //   * VS65-218 (T8): `"lateral": { "to": "stop" }` - the player-relative stop
 //     (the Bracket's KIT_HAS_STOP): beside the player's column as sampled at
 //     the member's admission (VS65-224: the type's `"stop": { "left": L,
@@ -271,6 +277,15 @@ function compileLook(name, where, lookSource, needsTelegraph, highlight = null) 
   };
   const pulse = frame("pulse");
   const hit = frame("hit");
+  // VS65-239 (critic VS65-237 G2): a capped type's deflect while armed (tip
+  // state 5): the warning's shape stays, the plate flashes - unlike every
+  // other armed frame.
+  const deflect = frame("deflect");
+  for (const [key, other] of Object.entries({ pulse, hit })) {
+    if (deflect !== null && other !== null && deflect.every((byte, i) => byte === other[i])) {
+      fail(name, `${where}.look.armed.deflect must differ from the ${key} frame`);
+    }
+  }
   if (hit !== null && pulse === null) fail(name, `${where}.look.armed.hit needs a pulse frame`);
   if (pulse !== null && hit !== null && pulse.every((byte, i) => byte === hit[i])) {
     fail(name, `${where}.look.armed.hit must differ from the pulse frame`);
@@ -301,7 +316,8 @@ function compileLook(name, where, lookSource, needsTelegraph, highlight = null) 
       }
     }
   }
-  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base, pulse, hit, block }, noWhite };
+  if (deflect !== null && block === null) fail(name, `${where}.look.armed.deflect needs a deflect frame (look.block)`);
+  return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base, pulse, hit, block, ...(deflect ? { deflect } : {}) }, noWhite };
 }
 
 // One type's phase script -> encoded phases (indices relative to the type).
@@ -729,11 +745,21 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   const deflectTypes = blockTypes.filter((t) => t.spreadCap);
   const hasDeflect = deflectTypes.length > 0;
   if (guardTypes.length > 1) fail(name, "one shield block type a run: the shot hook guards one look");
-  if (deflectTypes.some((t) => !t.armed.hit)) fail(name, "a deflect frame ends on the warning in the type's hit frame: it needs one");
+  // VS65-239 (critic VS65-237 G2): a deflect that meets the warning shows
+  // the type's armed deflect frame (tip state 5) for its remaining frames;
+  // its table spans the deflect types, as the block table does.
+  if (deflectTypes.some((t) => !t.armed.deflect)) {
+    fail(name, "a deflect frame needs its armed deflect frame (look.armed.deflect): a deflect that meets the warning shows it");
+  }
   const blockSpan = hasBlock ? types.slice(blockTypes[0].index, blockTypes.at(-1).index + 1) : [];
+  const deflectSpan = hasDeflect ? types.slice(deflectTypes[0].index, deflectTypes.at(-1).index + 1) : [];
   const blockStart = (1 + tipTables) * types.length * TIP_GROUP;
-  const tipBytes = tipTables * types.length * TIP_GROUP + blockSpan.length * TIP_GROUP;
-  if (blockStart + blockSpan.length * TIP_GROUP > 256) {
+  const deflectStart = blockStart + blockSpan.length * TIP_GROUP;
+  const tipBytes = tipTables * types.length * TIP_GROUP + (blockSpan.length + deflectSpan.length) * TIP_GROUP;
+  // VS65-239 (critic VS65-237 G1): a type that telegraphs while it sinks.
+  const hasSink = types.some((t) => phases.some((phase, i) => i >= t.first && i < t.first + t.phaseCount &&
+    phase.dy !== 0 && (phase.lat & (LAT.blink | LAT.steady)) !== 0));
+  if (deflectStart + deflectSpan.length * TIP_GROUP > 256) {
     fail(name, `${types.length} types' looks and telegraph groups exceed the one-byte index of the look table`);
   }
   const header = [
@@ -757,7 +783,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_HAS_CAP ${hasCap ? 1 : 0}`,
     // VS65-216: a shield type's blocked-shot frame (tip state 4).
     `#define KIT_HAS_BLOCK ${hasBlock ? 1 : 0}`,
-    // VS65-235: a capped type's deflect frame (tip state 4, the Sever's).
+    // VS65-235: a capped type's deflect frame (tip state 4, the Sever's);
+    // VS65-239: and its armed deflect (tip state 5).
     `#define KIT_HAS_DEFLECT ${hasDeflect ? 1 : 0}`,
     `#define KIT_TYPES ${types.length}u`,
     `#define KIT_TYPE_HP ${list(types.map((t) => t.hp))}`,
@@ -810,13 +837,14 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   ].join("\n");
   const tipStates = Array.from({ length: 1 + tipTables }, (_, state) => state * types.length * TIP_GROUP);
   if (hasBlock) tipStates.push((blockStart - blockTypes[0].index * TIP_GROUP) & 0xff);
+  if (hasDeflect) tipStates.push((deflectStart - deflectTypes[0].index * TIP_GROUP) & 0xff);
   const tipTable = (key, label) => types.map((type) =>
     `        .byte ${hex(type.armed[key] ?? type.armed.armed)} ; ${type.name} ${label}`);
   const tips = [
     `; Generated by scripts/region-content.mjs from ${from} - do not edit.`,
     `KIT_TIP_ROWS = ${TIP_ROWS}`,
     `KIT_TIP_GROUP = ${TIP_GROUP}`,
-    "; Per tip state (plain, armed, pulse, hit; VS65-216: block): its table's offset from the look table.",
+    "; Per tip state (plain, armed, pulse, hit; VS65-216: block; VS65-239: armed deflect): its table's offset from the look table.",
     "kit_tip_state:",
     `        .byte ${tipStates.map(String).join(", ")}`,
     "; Per type: its group's offset in each table.",
@@ -836,11 +864,13 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     ...(hasFrames ? [...tipTable("pulse", "pulse"), ...tipTable("hit", "hit")] : []),
     // VS65-216: the block frames of the block types' span (tip state 4).
     ...blockSpan.map((type) => `        .byte ${hex(type.armed.block ?? type.armed.base)} ; ${type.name} ${type.spreadCap && type.armed.block ? "deflect" : "block"}`),
+    // VS65-239: the armed deflect frames of the deflect types' span (tip state 5).
+    ...deflectSpan.map((type) => `        .byte ${hex(type.armed.deflect ?? type.armed.armed)} ; ${type.name} armed deflect`),
     "",
   ].join("\n");
   const dataBytes = types.length * 6 + (emptyBindings ? 6 : bindings.length * 6) + Math.max(1, diffArgs.length) +
     phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes +
-    (hasBlock ? 1 : 0);
+    (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0);
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips),
     tipTables: Buffer.from(tipTablesSource), kit,
@@ -852,7 +882,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
           // VS65-235: only in a run with a deflect frame (every shipped run's
           // verbs are as before): the deflect, and whether a shield block
           // type's shot-render hook is installed beside it.
-          ...(hasDeflect ? { deflect: true, guard: guardTypes.length > 0 } : {}) },
+          ...(hasDeflect ? { deflect: true, guard: guardTypes.length > 0 } : {}),
+          // VS65-239: only in a run whose type telegraphs while it sinks.
+          ...(hasSink ? { sink: true } : {}) },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
         look, armed, longestLifeFrames, highlightAsHostile, spreadCap, stop }) => ({ name: typeName, lookKey, hp, score, count,

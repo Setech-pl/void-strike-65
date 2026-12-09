@@ -135,6 +135,12 @@ REGION_RUN_FN_LOOK      = 4
 REGION_RUN_FN_HIT       = 5
 REGION_SPREAD_TAGS      = $70           ; light_shot's AND: the three Spread launch tags
 REGION_LIGHT_GLYPHS     = $4400 + 120 * 8   ; CHARSET + the Light pairs' first glyph (asserted in main)
+; VS65-239 (KIT_HAS_SINK): the charset and the three pairs' quad codes, for
+; the telegraph's quad refresh (src/hybrid/weapon-roles-abi.inc; asserted in main).
+REGION_CHARSET          = $4400
+REGION_QUAD_CODE_PAIR0  = 96
+REGION_QUAD_CODE_PAIR1  = 104
+REGION_QUAD_CODE_PAIR2  = 52
 
 ; A region Light's record: the slot's light_archetype is the Raider's offset,
 ; which no stock Light can carry (the level compiler admits only Light-class

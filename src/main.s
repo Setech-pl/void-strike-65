@@ -6894,6 +6894,7 @@ REGION_LIGHT_SLOTS = 4          ; src/c/enemy-archetype.h LIGHT_SLOT_COUNT_ABI
 .assert REGION_LIGHT_RECORD = 0, error, "the tick hook's discriminator is a BEQ"
 .assert (REGION_LOOK_KEY & $3F) = 0 && REGION_RUN_LOOK_MAX = $0F, error, "a region look's key is $C0 | n, n < 16"
 .assert REGION_LIGHT_GLYPHS = CHARSET + WEAPON_PICKUP_GLYPH_BASE*8, error, "the run's look copy names the wrong glyphs"
+.assert REGION_CHARSET = CHARSET && REGION_QUAD_CODE_PAIR0 = LIGHT_QUAD_CODE_PAIR0 && REGION_QUAD_CODE_PAIR1 = LIGHT_QUAD_CODE_PAIR1 && REGION_QUAD_CODE_PAIR2 = LIGHT_QUAD_CODE_PAIR2, error, "VS65-239: the run's quad refresh names the wrong quads"
 region_core:
 ; The kill score of each slot whose record is REGION_LIGHT_RECORD, BCD. The
 ; run writes it no later than the slot's first tick.

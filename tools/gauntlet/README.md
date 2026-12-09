@@ -49,6 +49,17 @@ unobserved phase. `--verify-repeat` independently renders the same host frames
 again and compares their PNG hashes. Round 3 adds the existing stock critic
 poses.
 
+VS65-239 (owner decision 2026-12-09 ~21:50, 4): on every level whose run binds
+a capped type (`spreadCap`, the Sever), capture also flies the **Spread
+fixture** on each difficulty: the natural route again, with the Spread booster
+staged by RAM pokes 60 frames before the type's first admission (booster slot
+2, state 4, its 600-frame timer). Its pictures are named
+`<type>-spread-L<n>-D<d>-enc<k>-<pose>-h<host>.png` (staged, diagnostic): the
+warning, the hits, the death and the three frames from each deflect on
+(`deflect-f0..f2`), and one `...-enc<k>-sheet.png` per encounter with a deflect
+puts them side by side with the warning. The command exits nonzero when no
+Spread fixture route shows a deflect.
+
 ## Play tester
 
 Give the independent tester the ATRs, this usage, and the route tooling.
@@ -62,6 +73,16 @@ road between start and the last sector, including the opening and tail.
 Interior gap measures only gaps between weapon drops. Boss-entry hull is
 sampled before the handoff. The PAL timing audit treats the boss-entry load
 as a transition, outside the per-frame cycle gate.
+
+VS65-239: metrics also flies the Spread fixture (above) on each capped level
+and difficulty and reports, outside P1-P10, every hit on the capped type in
+order with its frame: `capped` (a Spread hit at full HP the plate took - the
+member survives, with the deflect frame it showed: 4 in transit, 5 the armed
+deflect), `passed` (a Spread hit that dealt the stock damage) or `basic`; and
+the route's peak, frames over 32,568 and misses (any of those, or a failed
+route, makes the command exit nonzero). The native observer writes a
+`deflect` event on every deflect-frame write. The accepted-cells record also
+takes P4 cells (deaths, at most) and P6 cells (boss-entry hull, at least).
 
 Region admission uses record 0 and the installed look key. Kills use the
 Light hit return code, and escapes require an observed exit before the slot

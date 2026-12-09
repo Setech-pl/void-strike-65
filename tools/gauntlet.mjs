@@ -1,8 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { bossCoverage, captureRoute, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
-import { aggressive, fixtures, gates, markdown, natural, readReplay, relaxedStepLevels, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
+import { bossCoverage, captureRoute, captureSpread, legacyPoses, phaseCoverage, regionRouteLevels } from "./gauntlet/capture.mjs";
+import { aggressive, fixtures, gates, markdown, natural, readReplay, relaxedStepLevels, SPREAD_STAGE, spreadFixtures, spreadObservations,
+  spreadPokes, summarize, totals, typeTotals } from "./gauntlet/metrics.mjs";
 import { fly, prepare, publishOutput, quickRoutes, readJson, regionTypeKeys, repo } from "./gauntlet/replay.mjs";
 
 const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=DIR --out=DIR [options]
@@ -29,6 +30,9 @@ other level's PILOT route too). Round 3 includes the stock poses.
 Metrics writes metrics.json and metrics.md. Rounds 2–3 include the alternate
 play-review fixtures, and every metrics run includes both quick timing routes
 and the 36 aggressive-bot routes that P1 times with them (VS65-184).
+VS65-239: both modes fly the Spread fixture (Spread staged before a capped
+type's wave) on every level that binds one: capture its deflect pictures and
+sheets, metrics its capped and passed hits (outside P1-P10).
 `;
 
 function options(args) {
@@ -121,10 +125,21 @@ async function metrics(config, context, types, output) {
     const source = await readJson(path.join(levels, level.source));
     return [level.id, source.sectors.length + Number(level.openingSector !== undefined)];
   })));
+  // VS65-239: the capped types (the Sever) and the levels that bind them, for
+  // the Spread fixture; each natural route's first admission of each.
+  const keys = regionTypeKeys(context.manifest);
+  const cappedRuns = (context.manifest.regionRuns?.runs ?? []).filter((run) => run.content?.types.some((t) => t.spreadCap));
+  const cappedLooks = [...new Set(cappedRuns.flatMap((run) => run.content.types.filter((t) => t.spreadCap)
+    .map((t) => keys.get(t.name).key)))];
+  const firstAdmission = new Map();
   const work = await Promise.allSettled([
     pool(routes, config.jobs, async (route) => {
       const replay = await fly(context, route);
       const { rows, events, session, timing } = await readReplay(replay);
+      if (!route.policy && !route.fixture) {
+        const admission = events.find((e) => e.kind === "live" && cappedLooks.includes(e.look));
+        if (admission) firstAdmission.set(route.tag, admission.frame);
+      }
       // The build's campaign manifest gives levels; Round 3's road endpoint
       // is the authored final sector, even when the fight itself times out.
       const sectors = sectorCounts.get(route.level);
@@ -140,9 +155,26 @@ async function metrics(config, context, types, output) {
   for (const result of work) if (result.status === "rejected") throw result.reason;
   const [results, quick] = work.map((result) => result.value);
   const naturalResults = results.slice(0, natural.length);
+  // VS65-239 (owner decision 2026-12-09 ~21:50, 4): the Spread fixture.
+  const spreadRoutes = spreadFixtures(new Set(cappedRuns.map((run) => run.level)))
+    .map((route) => {
+      const admission = firstAdmission.get(`L${route.level}-D${route.difficulty}`);
+      if (admission === undefined) throw new Error(`${route.tag}: the natural route never meets a capped type`);
+      const stagedAt = admission - SPREAD_STAGE.lead;
+      return { ...route, stagedAt, pokes: spreadPokes(context.labels, stagedAt) };
+    });
+  const spread = await pool(spreadRoutes, config.jobs, async (route) => {
+    const replay = await fly(context, route);
+    const { rows, events, session, timing } = await readReplay(replay);
+    const result = summarize(route, rows, events, session, timing, sectorCounts.get(route.level), replay.status);
+    result.spreadResult = spreadObservations(rows, events, cappedLooks);
+    const s = result.spreadResult;
+    console.log(`${route.tag}: staged f${route.stagedAt}, ${s.spreadHits} Spread hits: ${s.capped} capped, ${s.passed} passed, peak ${result.peak}`);
+    return result;
+  });
   const report = { version: 1, round: config.round, atrSha256: context.digest, types,
     natural: naturalResults, alternate: results.slice(natural.length, natural.length + alternate.length),
-    aggressive: results.slice(natural.length + alternate.length), quick,
+    aggressive: results.slice(natural.length + alternate.length), quick, spread,
     totals: totals(naturalResults), region: typeTotals(naturalResults) };
   const previous = config.previous ? await readJson(config.previous) : null;
   const reveal = Object.fromEntries(Object.entries(types).filter(([, t]) => t.reveal).map(([k, t]) => [k, t.reveal]));
@@ -156,7 +188,7 @@ async function metrics(config, context, types, output) {
   await fs.writeFile(path.join(output, "metrics.json"), JSON.stringify(report, null, 2) + "\n");
   await fs.writeFile(path.join(output, "metrics.md"), markdown(report) + `\nGauntlet disposition \`${report.next}\`\n`);
   if (report.gates[0].result !== "PASS" || naturalResults.some((r) => r.status !== 0) ||
-      report.aggressive.some((r) => r.status !== 0) ||
+      report.aggressive.some((r) => r.status !== 0) || spread.some((r) => r.status !== 0 || r.overHard > 0 || r.misses > 0) ||
       quick.some((r) => r.status !== 0)) process.exitCode = 1;
 }
 
@@ -194,6 +226,20 @@ async function main() {
       console.log(JSON.stringify({ boss: bosses }));
       if (Object.values(coverage).some(({ missing }) => missing.length) || bosses.missing.length ||
           Object.keys(types).some((look) => coverage[look] === undefined)) process.exitCode = 1;
+      // VS65-239: the Spread fixture's deflect pictures, every difficulty of a
+      // level that binds a capped type.
+      const capped = (context.manifest.regionRuns?.runs ?? []).filter((run) => run.content?.types.some((t) => t.spreadCap));
+      const cappedLooks = [...new Set(capped.flatMap((run) => run.content.types.filter((t) => t.spreadCap)
+        .map((t) => keys.get(t.name).key)))];
+      const spread = await pool(spreadFixtures(new Set(capped.map((run) => run.level))), config.jobs, async (route) => {
+        const result = await captureSpread(context, route, output, types, cappedLooks);
+        console.log(`${route.tag}: staged f${result.stagedAt}, ${result.pictures.length} pictures, ${result.deflects} deflect sheet(s)`);
+        return result;
+      });
+      if (capped.length && !spread.some((result) => result.deflects > 0)) {
+        console.error("No Spread fixture route showed a deflect");
+        process.exitCode = 1;
+      }
       if (config.round === 3) await legacyPoses(context, path.join(output, "classic"));
     } else {
       await metrics(config, context, types, output);

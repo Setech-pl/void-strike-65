@@ -88,7 +88,12 @@ static void gauntlet_observe(unsigned pc, unsigned a, unsigned x, unsigned s)
         look = gauntlet_look(slot);
         if (look != 0u) {
             /* VS65-216: tip state 4, a blocked shot's frame, is the shut box. */
-            if (pc == gauntlet.tip) gauntlet.armed = a != 0u && a != 4u;
+            if (pc == gauntlet.tip) {
+                gauntlet.armed = a != 0u && a != 4u;
+                /* VS65-239: a deflect frame's write (4 in transit, 5 the
+                 * armed deflect); after a block, 4 is the shield's frame. */
+                if (a == 4u || a == 5u) gauntlet_event("deflect", slot, look, a);
+            }
             else if (pc == gauntlet.hit) {
                 /* VS65-212: light_hit_landed after an absorbed shot (A = 0,
                  * the survived-hit flash) is a blocked shot, not a hit. */

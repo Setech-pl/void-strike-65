@@ -62,7 +62,7 @@ const legacyPhases = { 1: "enter", 2: "warn", 5: "exit" };
 export function parseEvents(text, phases = {}, lookMap = {}) {
   return text.trim().split(/\r?\n/).filter(Boolean).map((line) => {
     const [kind, ...fields] = line.split(",");
-    if (!["live", "hit", "kill", "block", "death", "fire", "bolt", "contact", "dock", "heal"].includes(kind) ||
+    if (!["live", "hit", "kill", "block", "death", "fire", "bolt", "contact", "dock", "heal", "deflect"].includes(kind) ||
         fields.length !== (kind === "live" ? 6 : 4) || fields.some((x) => !/^\d+$/.test(x))) {
       throw new Error(`Invalid region trace event: ${line}`);
     }
@@ -118,6 +118,10 @@ export function regionObservations(rows, events) {
         stats.deathsCaused += e.value >> 8;
       } else if (e.kind === "death") {
         if (current?.look === e.look) current.poses.death ??= row.frame;
+      } else if (e.kind === "deflect") {
+        // VS65-239: a capped type's deflect frame after a survived hit (a
+        // shield's block frame follows a block, not a hit: not a deflect).
+        if (current?.look === e.look && !current.outcome && current.lastHit === "hit") current.poses.deflect ??= row.frame;
       } else {
         if (!current || current.look !== e.look || current.outcome) {
           throw new Error(`Region ${e.kind} without admission at frame ${row.frame}, slot ${e.slot}, look ${e.look}`);
@@ -133,6 +137,7 @@ export function regionObservations(rows, events) {
           if (e.kind === "fire") stats.shots++;
           if (e.kind === "hit") stats.hits++;
           if (e.kind === "block") stats.blocked++;
+          if (e.kind === "hit" || e.kind === "block") current.lastHit = e.kind;
         }
       }
     }
@@ -214,6 +219,70 @@ export function summarize(route, rows, events, session, timing, sectors, status)
     peak: audit.maximum_wall_cycles, overHard: audit.rows_over_hard_gate,
     misses: audit.distinct_miss_events,
     region: region.types,
+  };
+}
+
+// VS65-239 (owner decision 2026-12-09 ~21:50, 4: "prove Spread resistance in
+// play"): the Spread fixture. The natural bot never meets a capped type with
+// Spread (VS65-238: 0 of 59 Sever hits), so each cell of a level that binds
+// one is flown again with the Spread booster STAGED by RAM pokes (booster slot
+// 2: state 4 = Spread, its 600-frame timer) `lead` frames before the type's
+// first admission on that cell's natural route - a diagnostic fixture, not
+// natural play, outside P1-P10. The bot is the natural one.
+export const SPREAD_STAGE = { lead: 60, slot: 2, state: 4, frames: 600 };
+export function spreadPokes(labels, frame) {
+  const { slot, state, frames } = SPREAD_STAGE;
+  const byte = (name, value) => `${(labels[name] + slot).toString(16).toUpperCase()}=${value.toString(16).toUpperCase().padStart(2, "0")}`;
+  return `${frame}:${byte("ENTITY_STATE", state)},${byte("ENTITY_TIMER", frames & 255)},${byte("ENTITY_MOVE_ACCUMULATOR", frames >> 8)}`;
+}
+export function spreadFixtures(cappedLevels) {
+  return [...cappedLevels].sort((a, b) => a - b).flatMap((level) => difficulties.map((_, difficulty) =>
+    ({ level, difficulty, tag: `spread-L${level}-D${difficulty}`, fixture: "spread" })));
+}
+// Every hit on the capped looks, in order, per encounter: a Spread hit at full
+// HP that the plate took (`capped`: the member survives - one point, the
+// deflect frame) or not (`passed`: the stock Spread damage, a kill), a Spread
+// hit after the plate (`passed`) and a basic hit (`basic`); with its frame,
+// and the deflect frame the hit showed (4 in transit, 5 the armed deflect).
+export function spreadObservations(rows, events, looks) {
+  const booster = new Map(rows.map((row) => [row.frame, row.pickup_booster_state]));
+  const encounters = [];
+  const open = new Map();
+  for (const e of events) {
+    if (!looks.includes(e.look)) continue;
+    let encounter = open.get(e.slot);
+    if (e.kind === "live") {
+      // A member is live on consecutive frames; a gap is the next member.
+      if (!encounter || encounter.closed || encounter.last !== e.frame - 1) {
+        encounter = { look: e.look, admission: e.frame, hits: [], closed: false };
+        encounters.push(encounter);
+        open.set(e.slot, encounter);
+      }
+      encounter.last = e.frame;
+      continue;
+    }
+    if (!encounter || encounter.closed) continue;
+    if (e.kind === "deflect") {
+      const last = encounter.hits.at(-1);
+      if (last && last.frame === e.frame && last.kind === "hit" && last.deflect === undefined) last.deflect = e.value;
+      else if (last?.deflect !== undefined) last.deflectFrames = [...(last.deflectFrames ?? []), e.frame];
+      continue;
+    }
+    if (e.kind !== "hit" && e.kind !== "kill") continue;
+    const spread = booster.get(e.frame) === SPREAD_STAGE.state;
+    const first = encounter.hits.length === 0;
+    const result = !spread ? "basic" : first && e.kind === "hit" ? "capped" : "passed";
+    encounter.hits.push({ frame: e.frame, kind: e.kind, weapon: spread ? "spread" : "basic", result });
+    if (e.kind === "kill") encounter.closed = true;
+  }
+  const all = encounters.flatMap((encounter) => encounter.hits);
+  const count = (result) => all.filter((hit) => hit.result === result).length;
+  return {
+    encounters: encounters.map(({ look, admission, last, hits }) => ({ look, admission, last, hits })),
+    spreadHits: all.filter((hit) => hit.weapon === "spread").length,
+    capped: count("capped"), passed: count("passed"), basic: count("basic"),
+    deflectsShown: all.filter((hit) => hit.deflect !== undefined).length,
+    kills: all.filter((hit) => hit.kind === "kill").length,
   };
 }
 
@@ -308,7 +377,8 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
   const acceptedNote = (gate) => {
     const cells = [...used].filter((c) => c.gate === gate);
     return cells.length ? `; accepted cells at their values: ${cells.map((c) =>
-      `${cellName(c)} ${c.gate === "P5" ? `${c.deathsPerMin ?? "rule"} /min, ${c.beams} beams` : `${c.seconds.toFixed(1)} s`}`).join(", ")}` : "";
+      `${cellName(c)} ${c.gate === "P5" ? `${c.deathsPerMin ?? "rule"} /min, ${c.beams} beams` :
+        c.gate === "P4" ? `${c.deaths} deaths` : c.gate === "P6" ? `hull ${c.hull}` : `${c.seconds.toFixed(1)} s`}`).join(", ")}` : "";
   };
   return [
     check("P1", "PAL frame and miss gate", complete && report.quick.length === 2 &&
@@ -333,8 +403,17 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
       return Object.values(r.region).every((s) => s.boltHull + s.contactHull <= limit &&
         (r.difficulty !== 0 || s.deathsCaused === 0));
     }) : null),
-    check("P4", "Deaths against previous round", comparable ? paired.every(([r, p]) => r.deaths <= deathReference(p) + 1) &&
-      currentTotals.every((r, i) => r.deaths <= prevTotals[i].deaths + 3) : null),
+    // VS65-239 (owner decision 2026-12-09 ~21:50, 1): P4 and P6 take
+    // accepted cells too - the deaths at the value or fewer, the boss-entry
+    // hull at the value or more.
+    check("P4", "Deaths against previous round", comparable ? paired.every(([r, p]) => {
+      if (r.deaths <= deathReference(p) + 1) return true;
+      const cell = acceptedCell(accepted, "P4", r);
+      if (!cell) return false;
+      used.add(cell);
+      return r.deaths <= cell.deaths;
+    }) && currentTotals.every((r, i) => r.deaths <= prevTotals[i].deaths + 3) : null,
+    "Per cell at most one more; per difficulty at most three more" + acceptedNote("P4")),
     // VS65-181 (owner default 2 of 2026-12-04): beam hits may fall; a cell
     // fails only when it takes more beams than before (was: exactly as many).
     check("P5", "Boss death rate and beam hits", comparable && !bossChanged ? paired.every(([r, p]) => {
@@ -348,9 +427,15 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
         r.laserHits <= cell.beams;
     }) : null,
     bossChanged ? "Boss change declared" : "Per cell; rate increase at most 0.5/min, beam hits not above" + acceptedNote("P5")),
-    check("P6", "Hull at boss entry", comparable ? paired.every(([r, p]) => r.bossEntry && p.bossEntry &&
-      (r.bossEntry.hull >= 3 || p.bossEntry.hull < 3)) &&
-      medianOf(current) >= medianOf(compared) - 1 : null),
+    check("P6", "Hull at boss entry", comparable ? paired.every(([r, p]) => {
+      if (!r.bossEntry || !p.bossEntry) return false;
+      if (r.bossEntry.hull >= 3 || p.bossEntry.hull < 3) return true;
+      const cell = acceptedCell(accepted, "P6", r);
+      if (!cell) return false;
+      used.add(cell);
+      return r.bossEntry.hull >= cell.hull;
+    }) && medianOf(current) >= medianOf(compared) - 1 : null,
+    "Per cell at least 3 unless below 3 before; median at most one lower" + acceptedNote("P6")),
     check("P7", "Level length progression", complete ? difficulties.every((_, d) => {
       const levels = current.filter((r) => r.difficulty === d).sort((a, b) => a.level - b.level);
       return levels.slice(1).every((r, i) => {
@@ -411,6 +496,17 @@ export function markdown(report) {
     lines.push("", "## Aggressive routes (P1 timing)", "", "| Route | Complete | Deaths | Peak | Over 32,568 | Misses |",
       "|---|---|---:|---:|---:|---:|");
     for (const r of report.aggressive) lines.push(`| ${r.tag} | ${r.complete ? "yes" : "no"} | ${r.deaths} | ${r.peak} | ${r.overHard} | ${r.misses} |`);
+  }
+  if (report.spread?.length) {
+    lines.push("", "## Spread fixture (VS65-239: Spread staged before the capped type's wave; diagnostic, outside P1-P10)", "",
+      "| Route | Staged at | Complete | Deaths | Peak | Over 32,568 | Misses | Spread hits | Capped (deflect shown) | Passed | Basic | Hits (frame: result) |",
+      "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|");
+    for (const r of report.spread) {
+      const s = r.spreadResult;
+      const hits = s.encounters.map((e) => e.hits.map((h) => `f${h.frame} ${h.weapon} ${h.result}${h.kind === "kill" ? " kill" : ""}` +
+        `${h.deflect !== undefined ? ` (deflect ${h.deflect === 5 ? "armed" : "transit"})` : ""}`).join(", ") || "no hit").join("; ");
+      lines.push(`| ${r.tag} | f${r.stagedAt} | ${r.complete ? "yes" : "no"} | ${r.deaths} | ${r.peak} | ${r.overHard} | ${r.misses} | ${s.spreadHits} | ${s.capped} (${s.deflectsShown}) | ${s.passed} | ${s.basic} | ${hits} |`);
+    }
   }
   if (report.alternate.length) {
     lines.push("", "## Alternate fixtures", "", "| Route | Complete | Deaths | Beam hits | Capsules collected | Dock uses / hull |",

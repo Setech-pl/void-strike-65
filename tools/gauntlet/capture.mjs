@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { upscalePng } from "../../scripts/critic/capture.mjs";
+import { sheetPng, upscalePng } from "../../scripts/critic/capture.mjs";
 import { fly, run, sha256 } from "./replay.mjs";
-import { heavyVisible, readReplay, regionObservations } from "./metrics.mjs";
+import { heavyVisible, readReplay, regionObservations, SPREAD_STAGE, spreadPokes } from "./metrics.mjs";
 
 const phases = ["enter", "telegraph", "fire", "exit", "hit", "death"];
 
@@ -100,6 +100,56 @@ export async function captureRoute(context, route, out, types, repeat) {
     await fs.writeFile(path.join(out, file), upscalePng(png));
   }
   return pictures;
+}
+
+// VS65-239 (owner decision 2026-12-09 ~21:50, 3-4): a capped type's deflect
+// frames never occur on a natural route (no Spread at its waves, VS65-238).
+// On each Spread fixture route (metrics.mjs spreadFixtures: the booster staged
+// SPREAD_STAGE.lead frames before the type's first admission on the natural
+// route) every encounter of a capped look gives its warning, its hits, its
+// death and the three frames from each deflect on, and one sheet per
+// encounter with a deflect puts them side by side with the warning
+// (`*-spread-*`: staged, diagnostic pictures).
+export async function captureSpread(context, route, out, types, looks) {
+  const natural = { level: route.level, difficulty: route.difficulty, tag: `${route.tag}-scan` };
+  const scan = await readReplay(await fly(context, natural));
+  const admission = scan.events.find((e) => e.kind === "live" && looks.includes(e.look));
+  if (!admission) throw new Error(`${route.tag}: the natural route never meets a capped type`);
+  const staged = { ...route, stagedAt: admission.frame - SPREAD_STAGE.lead,
+    pokes: spreadPokes(context.labels, admission.frame - SPREAD_STAGE.lead) };
+  const replay = await fly(context, staged);
+  const { rows, events } = await readReplay(replay);
+  const byFrame = new Map(rows.map((row) => [row.frame, row]));
+  const pictures = [];
+  regionObservations(rows, events).encounters.forEach((e, index) => {
+    if (!looks.includes(e.look)) return;
+    const poses = { telegraph: e.poses.telegraph, hit: e.poses.hit, death: e.poses.death };
+    if (e.poses.deflect !== undefined) for (const k of [0, 1, 2]) poses[`deflect-f${k}`] = e.poses.deflect + k;
+    for (const [phase, frame] of Object.entries(poses)) {
+      const row = byFrame.get(frame);
+      if (row && row.next_start_host_frame > 0) pictures.push({ look: e.look, encounter: index + 1, phase, host: row.next_start_host_frame });
+    }
+  });
+  if (!pictures.length) return { pictures, deflects: 0, stagedAt: staged.stagedAt };
+  const hosts = [...new Set(pictures.map(({ host }) => host))].sort((a, b) => a - b);
+  const shots = await fly(context, { ...staged, tag: `${route.tag}-shots` }, hosts);
+  if (shots.status !== 0) throw new Error(`Raster replay failed. See ${shots.dir}/route.log`);
+  const name = (look) => (types[look]?.name ?? `look-${look}`).toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  for (const p of pictures) {
+    await fs.writeFile(path.join(out, `${name(p.look)}-${route.tag}-enc${p.encounter}-${p.phase}-h${p.host}.png`),
+      upscalePng(await fs.readFile(shotName(shots.dir, p.host))));
+  }
+  let deflects = 0;
+  for (const [encounter, group] of Map.groupBy(pictures, (p) => p.encounter)) {
+    const order = ["telegraph", "deflect-f0", "deflect-f1", "deflect-f2", "hit"];
+    const tiles = order.map((phase) => group.find((p) => p.phase === phase)).filter(Boolean);
+    if (!tiles.some((p) => p.phase.startsWith("deflect"))) continue;
+    deflects++;
+    const sheet = sheetPng(await Promise.all(tiles.map(async (p) => ({ caption: `${p.phase} h${p.host}`,
+      bytes: await fs.readFile(shotName(shots.dir, p.host)) }))), { columns: tiles.length });
+    await fs.writeFile(path.join(out, `${name(group[0].look)}-${route.tag}-enc${encounter}-sheet.png`), sheet);
+  }
+  return { pictures, deflects, stagedAt: staged.stagedAt };
 }
 
 export function bossCoverage(pictures) {

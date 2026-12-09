@@ -110,7 +110,13 @@ export async function prepare(work, source, emulatorSource, suppliedAtr) {
     `--export-launch=${path.join(work, "launch.json")}`], path.join(work, "prepare.log"), {
     ...env, VS65_G1_LEVEL: "1", VS65_G1_TRACE: prepareOut,
   });
-  return { cwd, build, trace, env, digest, manifest: await readJson(path.join(cwd, "dist/void-strike-65-manifest.json")) };
+  // VS65-239: the booster slot's bytes the Spread fixture pokes.
+  const game = parseViceLabels(await fs.readFile(path.join(build, "void-strike-65.lbl"), "utf8"));
+  const labels = Object.fromEntries(["ENTITY_STATE", "ENTITY_TIMER", "ENTITY_MOVE_ACCUMULATOR"].map((name) => {
+    if (!game.has(name)) throw new Error(`Missing linked symbol ${name} in void-strike-65.lbl`);
+    return [name, game.get(name)];
+  }));
+  return { cwd, build, trace, env, digest, labels, manifest: await readJson(path.join(cwd, "dist/void-strike-65-manifest.json")) };
 }
 
 async function observerEnvironment(directory) {
@@ -199,6 +205,8 @@ export async function fly(context, route, hosts = []) {
       VS65_G1_EVENTS: path.join(dir, "region.csv"), VS65_CAMPAIGN_WIN_DIFFICULTY: String(difficulty),
       ...(policy ? { VS65_G1_POLICY: policy } : {}),
       ...(route.dock ? { DFTRACE_DOCK_TRAVERSAL: "1" } : {}),
+      // VS65-239: the Spread fixture's staged booster (metrics.mjs spreadPokes).
+      ...(route.pokes ? { DFTRACE_POKES: route.pokes } : {}),
     }, { allowFailure: true });
   const content = context.manifest.regionRuns?.runs
     ?.find((run) => run.content?.bindings?.some((binding) => binding.level === level))?.content;

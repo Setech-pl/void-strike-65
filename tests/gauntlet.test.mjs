@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { bossCoverage, bossPictures, phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
-import { acceptedCell, aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
+import { acceptedCell, aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, spreadFixtures,
+  spreadObservations, spreadPokes, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
 import { phaseNames, publishOutput, regionTypeKeys, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
 
 const row = (frame, overrides = {}) => ({
@@ -300,6 +301,8 @@ test("the accepted-cells record: the tool's copy is the decision file's table; a
     const cell = { gate, level: Number(level), difficulty: names.indexOf(difficulty) };
     const rate = /([\d.]+) \/min/.exec(plain), beams = /(\d+) beams?/.exec(plain), seconds = /([\d.]+) s/.exec(plain);
     if (gate === "P5") return { ...cell, ...(rate ? { deathsPerMin: Number(rate[1]) } : {}), beams: Number(beams[1]) };
+    if (gate === "P4") return { ...cell, deaths: Number(/(\d+) deaths/.exec(plain)[1]) };   // VS65-239
+    if (gate === "P6") return { ...cell, hull: Number(/hull (\d+)/.exec(plain)[1]) };
     return { ...cell, seconds: Number(seconds[1]) };
   });
   assert.deepEqual(record.map(({ accepted, ...cell }) => cell), rows);
@@ -330,10 +333,67 @@ test("the accepted-cells record: the tool's copy is the decision file's table; a
   assert.equal(acceptedCell(record, "P7", { level: 8, difficulty: 2 }), null, "only the PILOT cell is accepted");
 });
 
+// VS65-239 (owner decision 2026-12-09 ~21:50, 1): L11 ACE is accepted at its
+// measured values - P4 11 deaths, P5 3.47 /min and 4 beams, P6 boss-entry
+// hull 1; at those values or better PASS, worse FAIL.
+test("the accepted L11 ACE cell: P4, P5 and P6 pass at the owner's values or better only", async () => {
+  const record = JSON.parse(await fs.readFile(path.join(repo, "tools/gauntlet/accepted-cells.json"), "utf8")).cells;
+  const of = (gate) => acceptedCell(record, gate, { level: 11, difficulty: 2 });
+  assert.deepEqual([of("P4").deaths, of("P5").deathsPerMin, of("P5").beams, of("P6").hull], [11, 3.47, 4, 1]);
+  const base = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 8, bossDeaths: 2, fightFrames: 3000 * 2 / 2.31,
+    laserHits: 3, bossEntry: { hull: 6 }, seconds: 60 + r.level * 10, wholeRoadDroughtFrames: 2500, summary: { grade: "B" }, region: {} }));
+  const previous = { natural: base, quick: [], region: {}, alternate: [] };
+  const run = (change) => {
+    const current = structuredClone(base);
+    change(current.find((r) => r.level === 11 && r.difficulty === 2));
+    const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }], region: {}, alternate: [] };
+    return (id) => gates(report, { previous, accepted: record }).find((r) => r.id === id);
+  };
+  const measured = run((r) => Object.assign(r, { deaths: 11, bossDeaths: 2, fightFrames: Math.round(3000 * 2 / 3.47), laserHits: 4, bossEntry: { hull: 1 } }));
+  for (const id of ["P4", "P5", "P6"]) assert.equal(measured(id).result, "PASS", `${id} at the accepted value`);
+  assert.match(measured("P4").note, /P4 L11 ACE 11 deaths/);
+  assert.match(measured("P6").note, /P6 L11 ACE hull 1/);
+  assert.equal(run((r) => { r.deaths = 12; })("P4").result, "FAIL", "12 deaths is worse than 11");
+  assert.equal(run((r) => { r.laserHits = 5; })("P5").result, "FAIL", "5 beams is worse than 4");
+  assert.equal(run((r) => { r.bossEntry = { hull: 0 }; })("P6").result, "FAIL", "hull 0 is worse than 1");
+  assert.equal(run((r) => { r.bossEntry = { hull: 2 }; })("P6").result, "PASS", "hull 2 is better than 1");
+  assert.equal(acceptedCell(record, "P4", { level: 11, difficulty: 1 }), null, "only the ACE cell is accepted");
+});
+
 // VS65-236: the Sever's first phase is "dive"; the capture takes it as the
 // entry pose. A type with an "enter" phase keeps its names.
 test("a type without an enter phase enters on its first phase", () => {
   assert.deepEqual(phaseNames({ dive: 0, warn: 1, fire: 2, exit: 3 }), { 1: "enter", 2: "warn", 3: "fire", 4: "exit" });
   assert.deepEqual(phaseNames({ enter: 13, warn: 14, fire: 15, spent: 16, exit: 17 }),
     { 14: "enter", 15: "warn", 16: "fire", 17: "spent", 18: "exit" });
+});
+
+// VS65-239 (owner decision 2026-12-09 ~21:50, 4): the Spread fixture stages
+// the booster by pokes and sorts a capped type's hits - the first Spread hit
+// at full HP capped (with the deflect frame it showed), later ones passed.
+test("the Spread fixture: staged booster pokes, capped and passed hits with their deflect frames", () => {
+  const labels = { ENTITY_STATE: 0x8014, ENTITY_TIMER: 0x8030, ENTITY_MOVE_ACCUMULATOR: 0x802c };
+  assert.equal(spreadPokes(labels, 1057), "1057:8016=04,8032=58,802E=02", "slot 2: Spread, 600 frames");
+  assert.deepEqual(spreadFixtures(new Set([11, 8])).map((r) => r.tag),
+    ["spread-L8-D0", "spread-L8-D1", "spread-L8-D2", "spread-L11-D0", "spread-L11-D1", "spread-L11-D2"]);
+  const events = parseEvents([
+    ...[10, 11, 12].map((f) => `live,${f},0,198,1,${f * 4},0`),
+    "hit,12,0,198,0", "deflect,12,0,198,4",
+    ...[13, 14].map((f) => `live,${f},0,198,2,60,1`),
+    ...[30, 31].map((f) => `live,${f},0,198,2,60,1`),           // the next member: a gap
+    "hit,31,0,198,0", "deflect,31,0,198,5", "kill,33,0,198,1",
+    "deflect,40,1,195,4",                                       // another look (a shield's block frame)
+  ].join("\n"));
+  const rows = [10, 11, 12, 13, 14, 30, 31, 32, 33, 40].map((frame) => ({ frame, pickup_booster_state: frame === 33 ? 0 : 4 }));
+  const result = spreadObservations(rows, events, [198]);
+  assert.equal(result.encounters.length, 2, "a gap in the live frames is the next member");
+  assert.deepEqual(result.encounters.map((e) => e.hits.map((h) => [h.frame, h.result, h.deflect])),
+    [[[12, "capped", 4]], [[31, "capped", 5], [33, "basic", undefined]]]);
+  assert.deepEqual([result.spreadHits, result.capped, result.passed, result.basic, result.deflectsShown, result.kills], [2, 2, 0, 1, 2, 1]);
+  // A deflect event after a survived hit is the encounter's deflect pose; after a block it is not.
+  const observed = regionObservations([10, 11, 12, 13, 14].map((frame) => row(frame)), events.filter((e) => e.frame <= 14));
+  assert.equal(observed.encounters[0].poses.deflect, 12);
+  const blocked = regionObservations([10, 11, 12].map((frame) => row(frame)), parseEvents(
+    ["live,10,0,198,1,40,0", "live,11,0,198,1,44,0", "block,12,0,198,0", "deflect,12,0,198,4", "live,12,0,198,1,48,0"].join("\n")));
+  assert.equal(blocked.encounters[0].poses.deflect, undefined, "a block's frame is no deflect");
 });

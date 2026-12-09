@@ -45,7 +45,10 @@ VS65-236 (owner decision [2026-12-09 ~18:20 #1](2026-12-09-sever.md)): the
 gauntlet tool reads this table's copy, `tools/gauntlet/accepted-cells.json`
 (`tests/gauntlet.test.mjs` keeps the two equal). A cell that fails its gate's
 ordinary rule passes only at its accepted value or better, rounded as shown
-here; worse fails. A P7 value is the step from the level before.
+here; worse fails. A P7 value is the step from the level before. VS65-239
+(owner decision [2026-12-09 ~21:50 #1](2026-12-09-sever-round-2.md)): P4
+takes a cell too (its deaths, at most) and so does P6 (its boss-entry hull,
+at least).
 
 | Cell | Accepted value | Accepted | VS65-213 |
 | --- | --- | --- | --- |
@@ -61,3 +64,6 @@ here; worse fails. A P7 value is the step from the level before.
 | P7 L8 PILOT | 6.3 s step (L7 -> L8) | [2026-12-09 ~18:20 #1](2026-12-09-sever.md) (the Sever on L8) | — |
 | P8 L8 ACE | 57.2 s | 2026-12-09 ~18:20 #1 (the Sever on L8) | — |
 | P7 L11 PILOT | 7.9 s step (L10 -> L11) | 2026-12-09 ~18:20 #1 (the Sever on L11) | — |
+| P4 L11 ACE | 11 deaths | [2026-12-09 ~21:50 #1](2026-12-09-sever-round-2.md) (the Sever on L11) | — |
+| P5 L11 ACE | 3.47 /min, 4 beams | 2026-12-09 ~21:50 #1 (the Sever on L11) | — |
+| P6 L11 ACE | boss-entry hull 1 | 2026-12-09 ~21:50 #1 (the Sever on L11) | — |

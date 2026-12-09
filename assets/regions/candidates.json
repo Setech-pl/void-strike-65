@@ -1,35 +1,4 @@
 {
-  "_": "VS65-229 (campaign enemies v2 T9): proposed bindings the owner has NOT decided - never in a shipped run (scripts/region-content.mjs loadRegionCandidates). The build links each named level's run with its shipped bindings (assets/regions/bindings.json) plus these, in the real 1,405-B window, as a test-only run (build/region-run-candidate-l<N>.bin, never on the disk; bytes in build/region-run-candidates.json), so a candidate that does not fit fails the build. Fields as in bindings.json; a candidate follows its level's shipped bindings, so their types keep their look keys. An owner decision moves a candidate into bindings.json (and out of this file). VS65-230 (owner decision 2026-12-09 ~07:50, option A): the Barb Mine's L7 s5 w2 and L10 s5 w2 candidates are shipped bindings now; its L8 candidate (s2 w2) is withdrawn - L8's run stays empty, reserved for the Sever. The flown placements are docs/diagnostics/vs65-229-barb-mine-bytes.md; the L8 candidate is in git history (VS65-229, 045002d). VS65-235 (campaign enemies v2 T10): the Sever's proposed bindings (the owner decides; docs/diagnostics/vs65-235-sever-bytes.md has every flown placement and the L9 options - the Sever does not fit L9's run beside the Shutter with its deflect frame, 38 B over).",
-  "candidates": [
-    {
-      "type": "sever",
-      "level": 8,
-      "sector": 2,
-      "wave": 2,
-      "replaces": {
-        "archetype": "interceptor",
-        "path": "fan-climb"
-      },
-      "lanes": [
-        156,
-        96
-      ],
-      "_": "VS65-235: the Sever's reveal - the second swarm's fan-climb Interceptors, after the rake Wingmen, before the Heavy sector and the capital. Lanes 156/96, the right lane first: each member dives just off the centre and hooks outward onto its lane. No L8 wave keeps every gate (17 flown, the Bracket's and the Barb Mine's walls): here R clean, PILOT P7 L7 -> L8 6.3 s, ACE P8 57.2 s (limit 55.7); 3 of 6 killed."
-    },
-    {
-      "type": "sever",
-      "level": 11,
-      "sector": 5,
-      "wave": 2,
-      "replaces": {
-        "archetype": "wingman",
-        "path": "boomerang"
-      },
-      "lanes": [
-        100,
-        148
-      ],
-      "_": "VS65-235: the Sever recurs on L11 after the capital - the post-capital swarm's boomerang Wingmen, after the disperse Wingmen. R clean; PILOT P7 L10 -> L11 7.9 s (a shorter boss fight: the base's 78 s fight at hull 3 carries L11 PILOT's step); ACE P6; tier-3 boss curve 104.7 / 118.0 / 165.7 s, in band; 3 of 6 killed."
-    }
-  ]
+  "_": "VS65-229 (campaign enemies v2 T9): proposed bindings the owner has NOT decided - never in a shipped run (scripts/region-content.mjs loadRegionCandidates). The build links each named level's run with its shipped bindings (assets/regions/bindings.json) plus these, in the real 1,405-B window, as a test-only run (build/region-run-candidate-l<N>.bin, never on the disk; bytes in build/region-run-candidates.json), so a candidate that does not fit fails the build. Fields as in bindings.json; a candidate follows its level's shipped bindings, so their types keep their look keys. An owner decision moves a candidate into bindings.json (and out of this file). VS65-230 (owner decision 2026-12-09 ~07:50, option A): the Barb Mine's L7 s5 w2 and L10 s5 w2 candidates are shipped bindings now; its L8 candidate (s2 w2) is withdrawn - L8's run stays empty, reserved for the Sever. The flown placements are docs/diagnostics/vs65-229-barb-mine-bytes.md; the L8 candidate is in git history (VS65-229, 045002d). VS65-235 (campaign enemies v2 T10): the Sever's proposed bindings (the owner decides; docs/diagnostics/vs65-235-sever-bytes.md has every flown placement and the L9 options - the Sever does not fit L9's run beside the Shutter with its deflect frame, 38 B over). VS65-236 (owner decision 2026-12-09 ~18:20, option A of VS65-235): the Sever's L8 s2 w2 and L11 s5 w2 candidates are shipped bindings now; no Sever on L9 (option L9-1). The file is empty again.",
+  "candidates": []
 }

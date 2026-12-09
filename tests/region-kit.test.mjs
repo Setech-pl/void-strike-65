@@ -65,9 +65,10 @@ const LOCKBOLT_LEVELS = [2, 3];
 // the Bracket on L6 only; L8's run is empty again. VS65-230 (owner decision
 // 2026-12-09 ~07:50): the Barb Mine on L7 (after the Spire and the Lockbolt)
 // and L10 (alone).
-const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 9, 10];
+const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; // VS65-236: the Sever on L8 and L11
 const SHUTTER_LEVELS = [5, 9]; // VS65-213: the L6 and L9 recurrences; VS65-221: not L6
 const BRACKET_LEVELS = [6]; // VS65-221: the player-relative stop; VS65-227: L6 only
+const SEVER_LEVELS = [8, 11]; // VS65-236: the hit disposition's cap and the deflect, no shield
 const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
 const kitRuns = LOCKBOLT_LEVELS.map(runOf);
 const allKitRuns = KIT_LEVELS.map(runOf);
@@ -337,7 +338,7 @@ test("every shipped run: each bound type on the 6502 matches the model, every le
       }
     }
   }
-  assert.equal(waves, 42, "fourteen bindings x three difficulties"); // VS65-230: the Barb Mine on L7 and L10. VS65-208: no Lockbolt on L5; VS65-212: the Shutter on L5; VS65-213: and on L6, L9; VS65-221: the Bracket on L6 (for the Shutter) and L8; VS65-227: not L8
+  assert.equal(waves, 48, "sixteen bindings x three difficulties"); // VS65-236: the Sever on L8 and L11. VS65-230: the Barb Mine on L7 and L10. VS65-208: no Lockbolt on L5; VS65-212: the Shutter on L5; VS65-213: and on L6, L9; VS65-221: the Bracket on L6 (for the Shutter) and L8; VS65-227: not L8
 });
 
 test("levels 1-3's runs: a starved token delays the bolt, a whole wait without one cancels it", () => {
@@ -399,8 +400,12 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     // VS65-221: the Bracket's runs (L6; VS65-227: not L8) compile the stop, which samples
     // the player's column at admission - the only runs that read player_x.
     const stop = BRACKET_LEVELS.includes(run.level);
-    assert.deepEqual(run.content.kit.verbs,
-      { player: false, stop, bottom: false, frames: framed > 0, hit: shield, shield, cap: false, block: shield });
+    // VS65-236: the Sever's runs (L8, L11) compile the hit disposition with the
+    // cap (no shield) and its deflect frame - the only runs with KIT_HAS_DEFLECT.
+    const sever = SEVER_LEVELS.includes(run.level);
+    assert.deepEqual(run.content.kit.verbs, sever
+      ? { player: false, stop, bottom: false, frames: true, hit: true, shield: false, cap: true, block: true, deflect: true, guard: false }
+      : { player: false, stop, bottom: false, frames: framed > 0, hit: shield, shield, cap: false, block: shield });
     const c = fs.readFileSync(build(`region-l${run.level}-kit-c.s`), "utf8");
     if (stop) assert.match(c, /_player_x/, `the stop's sample in level ${run.level}'s run`);
     else assert.doesNotMatch(c, /_player_x/, `no player target in level ${run.level}'s run`);
@@ -422,16 +427,18 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
     const { types, phases, bindings, diffArgs } = run.content.kit;
     assert.equal(run.content.kit.constantFrames, framed === types);
     assert.equal(run.content.kit.dataBytes, types * 6 + phases * 5 + bindings * 6 + diffArgs + types * 17 +
-      (framed > 0 ? types * 2 * 16 : 0) + (framed > 0 && framed < types ? types * 2 : 0) + (shield ? 16 + 1 : 0));
+      (framed > 0 ? types * 2 * 16 : 0) + (framed > 0 && framed < types ? types * 2 : 0) + (shield || sever ? 16 + 1 : 0) +
+      (sever ? types : 0)); // VS65-236: the cap's byte a type (scripts/region-content.mjs)
   }
   // VS65-195: the Lockbolt is 6 phases, the Scuttle 4; L3 carries both.
   // VS65-204: the Spire is 7; L4 carries it with the Scuttle, L5 and L7 with
   // the Lockbolt. VS65-208: L5 the Spire alone. VS65-212: the Shutter is 5,
   // with the Spire on L5. VS65-213: with the Scuttle on L6, alone on L9.
   // VS65-221: the Bracket is 7, with the Scuttle on L6 (VS65-227: not on L8).
-  // VS65-230: the Barb Mine is 5, third on L7 and alone on L10.
+  // VS65-230: the Barb Mine is 5, third on L7 and alone on L10. VS65-236:
+  // the Sever is 4, alone on L8 and L11.
   assert.deepEqual(allKitRuns.map((run) => [run.content.kit.types, run.content.kit.phases, run.content.kit.bindings]),
-    [[1, 6, 1], [2, 10, 2], [2, 11, 2], [2, 12, 2], [2, 11, 2], [3, 18, 3], [1, 5, 1], [1, 5, 1]]);
+    [[1, 6, 1], [2, 10, 2], [2, 11, 2], [2, 12, 2], [2, 11, 2], [3, 18, 3], [1, 4, 1], [1, 5, 1], [1, 5, 1], [1, 4, 1]]);
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
   assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);
   // Runs with the same types are one kit: the same bytes but for the level
@@ -473,13 +480,14 @@ test("a level's run takes that level's bindings and the types they name, from th
   // look and phase numbers). VS65-213: its recurrences on L6 (after the
   // Scuttle) and L9 (alone).
   const expected = { 2: ["lockbolt"], 3: ["lockbolt", "scuttle"], 4: ["scuttle", "spire"], 5: ["spire", "shutter"],
-    6: ["scuttle", "bracket"], 7: ["spire", "lockbolt", "barb-mine"], 9: ["shutter"], 10: ["barb-mine"] }; // VS65-230
+    6: ["scuttle", "bracket"], 7: ["spire", "lockbolt", "barb-mine"], 8: ["sever"], 9: ["shutter"], 10: ["barb-mine"],
+    11: ["sever"] }; // VS65-230; VS65-236: the Sever
   for (const level of KIT_LEVELS) {
     const content = loadLevelContent(root, level);
     assert.deepEqual(content.source.types.map((type) => type.name), expected[level]);
     assert.deepEqual(content.source.bindings.map((binding) => binding.level), expected[level].map(() => level));
   }
-  for (const level of [1, 8, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
+  for (const level of [1, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
   const content = loadLevelContent(root, 2);
   const other = structuredClone(content.source);
   other.bindings[0].level = 3;

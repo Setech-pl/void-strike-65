@@ -2,23 +2,24 @@
 // branch docs/vs65-165-region-enemy-proposals): the seventh region enemy, a
 // plated hook - phase-kit data (assets/regions/types/sever.json), the Spread
 // cap of the hit-disposition hook (VS65-202) and one small kit verb,
-// KIT_HAS_DEFLECT. NOT BOUND: the proposed bindings are
-// assets/regions/candidates.json (L8 and L11; L9 does not fit beside the
-// Shutter - docs/diagnostics/vs65-235-sever-bytes.md), which the build links
-// as test-only runs (build/region-run-candidate-l<N>.bin). This file flies
-// them on the 6502 harness through the real Light kernel, light_shot and the
-// Director:
+// KIT_HAS_DEFLECT. VS65-236 (owner decision 2026-12-09 ~18:20, option A of
+// VS65-235, with the deflect frame): bound on L8 s2 w2 and L11 s5 w2, the
+// shipped runs byte-identical to VS65-235's candidates; no Sever on L9 (option
+// L9-1: it does not fit beside the Shutter - docs/diagnostics/vs65-235-sever-
+// bytes.md) and no candidate is left (assets/regions/candidates.json). This
+// file flies the shipped runs on the 6502 harness through the real Light
+// kernel, light_shot and the Director:
 //
-//   * unbound: no shipped run carries the Sever; L8 and L11 ship empty runs,
-//     L9 the Shutter alone; every candidate is the Sever's;
-//   * the candidate runs: the kit with the hit disposition, the cap and the
+//   * bound: L8 and L11 ship the Sever alone, L9 the Shutter alone; no other
+//     run carries the Sever or the deflect; no Sever candidate is left;
+//   * the runs: the kit with the hit disposition, the cap and the
 //     deflect, no shield and no shot-render hook; INSTALL patches the hit
 //     site (eleven undo bytes);
 //   * the look: a sickle, hostile hue plus the ribs; never the allied steel,
 //     never the highlight on a white / grey-highlight level; the warning is a
 //     claw with a needle (a change of silhouette); the deflect frame is
 //     hostile only; told from every L8, L9 and L11 Light by its shape;
-//   * admission: the candidate wave claimed on arm, HP 2 and 25 points, the
+//   * admission: the bound wave claimed on arm, HP 2 and 25 points, the
 //     members ten cells outside their lanes;
 //   * the flight: a fast dive down its flank, the hook onto its lane during
 //     the warning (never braking), on the lane for the steady frames, one
@@ -72,15 +73,14 @@ const L = (name) => {
 };
 const NAME = "sever";
 const manifest = JSON.parse(fs.readFileSync(build("manifest.json"), "utf8"));
-const candidateRuns = JSON.parse(fs.readFileSync(build("region-run-candidates.json"), "utf8"));
 const asset = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/types/sever.json"), "utf8"));
 const candidates = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/candidates.json"), "utf8")).candidates;
 const shippedBindings = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/bindings.json"), "utf8")).bindings;
 const shippedRunOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
-const runOf = (level) => candidateRuns.runs.find((run) => run.level === level);
-const runImage = (level) => fs.readFileSync(build(`region-run-candidate-l${level}.bin`));
-const runLabels = (level) => readLabels(`region-run-candidate-l${level}.lbl`);
-// The candidates: [level, sector, wave, level-wide WaveDef index], what each
+const runOf = shippedRunOf;
+const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
+const runLabels = (level) => readLabels(`region-run-l${level}.lbl`);
+// The bindings: [level, sector, wave, level-wide WaveDef index], what each
 // replaces, its look key and its run's types, as the build compiles the level.
 const CANDIDATE = {
   8: { at: [8, 2, 2, 4], replaces: ["interceptor", "fan-climb"], lanes: [156, 96], key: 0xc0, types: [NAME] },
@@ -148,9 +148,9 @@ function level(id, index) {
   };
 }
 
-// The fighter phase with L2 valid, the level's candidate run read and armed
-// (or not), INSTALL asked as the loader asks it, the Director opened on the
-// sector and the cursor put on the Sever's candidate wave.
+// The fighter phase with L2 valid, the level's run read and armed (or not),
+// INSTALL asked as the loader asks it, the Director opened on the sector and
+// the cursor put on the Sever's bound wave.
 function machine({ id = 8, run = true, armed = true, difficulty = 1, image = runImage(id), playerX = 118 } = {}) {
   const index = bindingOf(id).index;
   const memory = new Uint8Array(0x10000);
@@ -297,20 +297,20 @@ const kitOf = (summary) => ({
   phases: summary.phases, bindings: summary.bindings, diffArgs: summary.diffArgs,
 });
 
-test("unbound: no shipped run carries the Sever; L8 and L11 ship empty runs, L9 the Shutter alone; every candidate is the Sever's", () => {
-  assert.ok(!shippedBindings.some((binding) => binding.type === NAME), "bindings.json names no Sever");
+test("bound (VS65-236, option A): the Sever ships on L8 and L11 alone; L9 the Shutter alone; no other run carries the Sever or the deflect; no candidate is left", () => {
+  assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((binding) => binding.level), LEVELS,
+    "bindings.json names the Sever on L8 and L11");
   for (const run of manifest.regionRuns.runs) {
-    assert.ok(!(run.content?.types ?? []).some((type) => type.name === NAME), `level ${run.level}: no Sever shipped`);
-    // No shipped run compiles the deflect: every shipped run's verbs are as before.
-    assert.equal(run.content?.kit.verbs.deflect, undefined, `level ${run.level}: no deflect`);
+    const carries = (run.content?.types ?? []).some((type) => type.name === NAME);
+    assert.equal(carries, LEVELS.includes(run.level), `level ${run.level}: the Sever ${carries ? "shipped" : "absent"}`);
+    // Only a Sever run compiles the deflect: every other run's verbs are as before.
+    if (!LEVELS.includes(run.level)) assert.equal(run.content?.kit.verbs.deflect, undefined, `level ${run.level}: no deflect`);
   }
-  assert.equal(shippedRunOf(8).content, null, "L8: an empty run");
-  assert.equal(shippedRunOf(11).content, null, "L11: an empty run");
-  assert.deepEqual(shippedRunOf(9).content.types.map((type) => type.name), ["shutter"]);
-  assert.deepEqual(candidates.map((candidate) => [candidate.type, candidate.level]), LEVELS.map((id) => [NAME, id]));
+  assert.deepEqual(shippedRunOf(9).content.types.map((type) => type.name), ["shutter"], "L9: no Sever (option L9-1)");
+  assert.deepEqual(candidates, [], "no candidate is left");
 });
 
-test("the candidate runs: the kit with the hit disposition, the cap and the deflect - no shield, no shot hook; the bytes", () => {
+test("the runs: the kit with the hit disposition, the cap and the deflect - no shield, no shot hook; the bytes", () => {
   for (const id of LEVELS) {
     const expected = CANDIDATE[id];
     const image = runImage(id);
@@ -398,7 +398,8 @@ test("the look: a sickle with pale ribs; the warning a claw with a needle; the d
   const state = model();
   for (const id of [8, 9, 11]) {
     const others = state.levels.find((entry) => entry.id === id).enemies
-      .filter((e) => (e.kind === "light" || e.kind === "region") && !e.name.includes("armed") && !e.name.endsWith("impact"));
+      .filter((e) => (e.kind === "light" || e.kind === "region") && !e.name.includes("armed") && !e.name.endsWith("impact") &&
+        !e.name.startsWith(`${NAME} `));          // VS65-236: bound, the model lists the Sever's own looks too
     assert.ok(others.length >= 5, `level ${id}: ${others.length} Lights`);
     for (const other of others) {
       const value = shape(rest, other.pixels.flat().map(Boolean));
@@ -407,7 +408,7 @@ test("the look: a sickle with pale ribs; the warning a claw with a needle; the d
   }
 });
 
-test("admission: the candidate wave is claimed on arm, the hit site installed; HP 2, 25 points; the members ten cells outside their lanes", () => {
+test("admission: the bound wave is claimed on arm, the hit site installed; HP 2, 25 points; the members ten cells outside their lanes", () => {
   for (const id of LEVELS) {
     const type = typeOf(id);
     const { memory } = machine({ id });
@@ -492,7 +493,7 @@ test("the flight: a fast dive down its flank, the hook onto its lane while warni
   }
 });
 
-test("the 6502 flight is the reference model's, frame for frame, for every candidate, side, difficulty and token pattern", () => {
+test("the 6502 flight is the reference model's, frame for frame, for every bound level, side, difficulty and token pattern", () => {
   let cases = 0;
   for (const id of LEVELS) {
     const summary = runOf(id).content;
@@ -730,7 +731,7 @@ test("the Sever's measured cycles on the harness: the tick per phase and the hit
   hits.cappedDelta = hits.capped - hits.stockBasic;
   if (process.env.VS65_SEVER_COST_REPORT) {
     fs.writeFileSync(process.env.VS65_SEVER_COST_REPORT, `${JSON.stringify({
-      method: "MEASURED on the 6502 harness, no DMA: _asm_m3_tick entry-through-RTS for a Sever slot, worst per phase over its candidate levels, ROOKIE and ACE; light_shot entry-through-RTS for one hit",
+      method: "MEASURED on the 6502 harness, no DMA: _asm_m3_tick entry-through-RTS for a Sever slot, worst per phase over its bound levels, ROOKIE and ACE; light_shot entry-through-RTS for one hit",
       tick: costs, hit: hits,
     }, null, 2)}\n`);
   }

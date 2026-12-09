@@ -41,8 +41,10 @@ const runOf = (level) => runs.find((run) => run.level === level);
 const runImage = (level) => readBuild(`region-run-l${level}.bin`);
 const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
 // VS65-185 (owner decision 2026-12-04): no Lockbolt on L1 - it debuts on L2.
-const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 9, 10];   // VS65-230: the Barb Mine's (L7, L10). The Lockbolt's (L2, L3, L7), the Scuttle's (L3, L4, L6: VS65-195), the Spire's (L4, L5, L7: VS65-204), the Shutter's (L5: VS65-212; L9: VS65-213) and the Bracket's (L6: VS65-221, VS65-227; assets/regions/bindings.json)
+const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];   // VS65-236: the Sever's (L8, L11). VS65-230: the Barb Mine's (L7, L10). The Lockbolt's (L2, L3, L7), the Scuttle's (L3, L4, L6: VS65-195), the Spire's (L4, L5, L7: VS65-204), the Shutter's (L5: VS65-212; L9: VS65-213) and the Bracket's (L6: VS65-221, VS65-227; assets/regions/bindings.json)
 const SHUTTER_LEVELS = [5, 9];           // VS65-212: its run patches the hit site too (eleven bytes)
+const SEVER_LEVELS = [8, 11];            // VS65-236: its run patches the hit site, not the shot site (11), and carries its deflect cell
+const hookCount = (level) => (SHUTTER_LEVELS.includes(level) ? 13 : SEVER_LEVELS.includes(level) ? 11 : 9);
 const runSectors = new Set(runs.flatMap((run) => Array.from({ length: run.sectors }, (_, i) => run.startSector + i)));
 const readsARun = (drive) => drive.readSectors.some((sector) => runSectors.has(sector));
 const l2Valid = () => label("director", "l2_valid");
@@ -157,16 +159,18 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // Lockbolt; VS65-208: L5 the Spire alone. VS65-212: the Shutter joins L5
     // (after the Spire). VS65-213: and L6 (after the Scuttle); L9's only look.
     // VS65-221: the Bracket replaces it on L6 (VS65-227: L8's run is empty again).
+    // VS65-236: the Sever alone on L8 and L11.
     const kit = KIT_LEVELS.includes(run.level);
-    const looks = { 2: 1, 9: 1, 10: 1, 7: 3 }[run.level] ?? 2; // VS65-230: L7 + the Barb Mine, L10 the Barb Mine alone
+    const looks = { 2: 1, 8: 1, 9: 1, 10: 1, 11: 1, 7: 3 }[run.level] ?? 2; // VS65-230: L7 + the Barb Mine, L10 the Barb Mine alone
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [looks, 1] : [0, 0]), 0],
       kit ? `RG, format 3, the level, unarmed, ${looks} look(s), hooks` : "RG, format 3, the level, unarmed, no looks, no hooks");
     assert.equal(run.content !== null, kit, `level ${run.level}: kit content`);
     // The dispatcher follows the look table (16 B a look) and, VS65-212 (kit
     // trim), the telegraph tables indexed from it: the armed, pulse and hit
     // cells, 16 B each a look (every shipped type has both frames).
-    // VS65-216: and in the Shutter's runs its block cell (16 B).
-    const block = SHUTTER_LEVELS.includes(run.level) ? 16 : 0;
+    // VS65-216: and in the Shutter's runs its block cell (16 B). VS65-236: the
+    // Sever's runs carry its deflect cell there (16 B).
+    const block = SHUTTER_LEVELS.includes(run.level) || SEVER_LEVELS.includes(run.level) ? 16 : 0;
     assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5] * (kit ? 4 : 1) + block, 0x0c],
       "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);
@@ -254,8 +258,9 @@ test("START GAME on every level reads its own run between L2 and L2_INIT and arm
         WINDOW + i < runLabels.get("region_kit_asm")), `level ${level}: only INSTALL's operands`);
       assert.ok(run.windowFetches > 0, `level ${level}: INSTALL ran`);
       assert.equal(early, 0, `level ${level}: the run executed before L2 was valid`);
-      // VS65-216: the Shutter's runs patch the shot site too (13).
-      assert.equal(run.memory[label("main", "region_hook_count")], SHUTTER_LEVELS.includes(level) ? 13 : 9,
+      // VS65-216: the Shutter's runs patch the shot site too (13). VS65-236:
+      // the Sever's the hit site alone (11).
+      assert.equal(run.memory[label("main", "region_hook_count")], hookCount(level),
         `level ${level}: the hooks installed`);
       assert.equal(siteState(run.memory), "hooked", `level ${level}: every site hooked`);
     } else {
@@ -292,7 +297,7 @@ test("one session: a cold START GAME, then every level in campaign order through
     assert.equal(memory[ARM], ARMED, `level ${level}: armed`);
     assert.deepEqual(ask(memory), { carry: false, a: level }, `level ${level}: the run answers its level`);
     const kit = KIT_LEVELS.includes(level);
-    assert.equal(memory[label("main", "region_hook_count")], kit ? (SHUTTER_LEVELS.includes(level) ? 13 : 9) : 0,
+    assert.equal(memory[label("main", "region_hook_count")], kit ? hookCount(level) : 0,
       `level ${level}: hooks`);
     assert.equal(siteState(memory), kit ? "hooked" : "stock", `level ${level}: sites`);
   }
@@ -389,7 +394,7 @@ test("a run with hooks is installed by the loader after L2_INIT; every disarm pa
     cpu.pc = label("reader", "sector_reader_level_end");
     assert.equal(runUntil(cpu, { summary: label("summary", "summary_level_end") }), "summary");
     assert.equal(siteState(memory), "hooked", "the level end leaves them to the loader");
-    memory[campaign.get("_campaign_next")] = 11; // VS65-195: level 4's run binds the Scuttle; VS65-204: 5's the Spire; VS65-221: 8's the Bracket, 10's is empty; VS65-230: 10's binds the Barb Mine, 11's is empty
+    memory[campaign.get("_campaign_next")] = 12; // VS65-195: level 4's run binds the Scuttle; VS65-204: 5's the Spire; VS65-221: 8's the Bracket, 10's is empty; VS65-230: 10's binds the Barb Mine, 11's is empty; VS65-236: 11's binds the Sever, 12's is empty
     memory[LEVEL_BUFFER] = 0;
     const next = startGame(memory);
     assert.equal(next.end, "start_gameplay");
@@ -535,9 +540,9 @@ test("a damaged region run takes the failure screen (WRONG DISK) with L2 invalid
 
 test("another level's run under this level's sectors is refused by the fold, and by the marker", () => {
   // Level 2's run (the same kit and type as level 1's, another binding) and
-  // level 8's (an empty run; VS65-195: level 4's binds the Scuttle; VS65-204:
-  // level 5's the Spire) under level 1's sectors.
-  for (const other of [2, 8]) {
+  // level 12's (an empty run; VS65-195: level 4's binds the Scuttle; VS65-204:
+  // level 5's the Spire; VS65-236: level 8's the Sever) under level 1's sectors.
+  for (const other of [2, 12]) {
     const swapped = (number) => {
       const offset = number - runOf(1).startSector;
       return offset >= 0 && offset < 11 ? Buffer.from(atrSector(runOf(other).startSector + offset))

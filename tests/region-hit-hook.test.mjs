@@ -202,7 +202,10 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
 // site (tests/region-shutter.test.mjs); every other run stays as VS65-202
 // built it.
 const SHUTTER_LEVELS = [5, 9]; // VS65-212: L5; VS65-213: the L6 and L9 recurrences; VS65-221: not L6
-test("only the Shutter's run installs the hit site and compiles the hit disposition", () => {
+// VS65-236 (owner decision 2026-12-09 ~18:20): the Sever's runs (L8, L11) are
+// the second user - the cap and the deflect, no shield, no shot site.
+const SEVER_LEVELS = [8, 11];
+test("only the Shutter's and the Sever's runs install the hit site and compile the hit disposition", () => {
   for (const run of manifest.regionRuns.runs.filter((entry) => SHUTTER_LEVELS.includes(entry.level))) {
     assert.deepEqual(run.content.kit.verbs,
       { player: false, stop: false, bottom: false, frames: true, hit: true, shield: true, cap: false, block: true },
@@ -215,7 +218,17 @@ test("only the Shutter's run installs the hit site and compiles the hit disposit
       `level ${run.level}: the nine P2 bytes, the hit site's two and (VS65-216) the shot site's two`);
     assert.equal(sitePointsTo(memory), L("region_hit_hook"), `level ${run.level}: light_shot calls the hit hook`);
   }
-  for (const run of manifest.regionRuns.runs.filter((entry) => !SHUTTER_LEVELS.includes(entry.level))) {
+  for (const run of manifest.regionRuns.runs.filter((entry) => SEVER_LEVELS.includes(entry.level))) {
+    assert.deepEqual(run.content.kit.verbs, { player: false, stop: false, bottom: false, frames: true, hit: true,
+      shield: false, cap: true, block: true, deflect: true, guard: false }, `level ${run.level}: the cap and the deflect`);
+    const runLabels = readLabels(`region-run-l${run.level}.lbl`);
+    assert.ok(runLabels.has("_region_c_hit") && runLabels.has("_rk_spread"), `level ${run.level}: the hit C`);
+    const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${run.level}.bin`)), index: 0 });
+    assert.equal(installed.carry, false, `level ${run.level}: INSTALL answered`);
+    assert.equal(memory[L("region_hook_count")], 11, `level ${run.level}: the nine P2 bytes and the hit site's two`);
+    assert.equal(sitePointsTo(memory), L("region_hit_hook"), `level ${run.level}: light_shot calls the hit hook`);
+  }
+  for (const run of manifest.regionRuns.runs.filter((entry) => ![...SHUTTER_LEVELS, ...SEVER_LEVELS].includes(entry.level))) {
     assert.equal(run.content?.kit.verbs.hit ?? false, false, `level ${run.level}: no shield, no cap`);
     const runLabels = readLabels(`region-run-l${run.level}.lbl`);
     assert.equal(runLabels.has("_region_c_hit"), false, `level ${run.level}: no hit C`);

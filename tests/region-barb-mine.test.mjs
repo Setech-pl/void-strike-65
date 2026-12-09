@@ -241,14 +241,15 @@ const kitOf = (summary) => ({
   phases: summary.phases, bindings: summary.bindings, diffArgs: summary.diffArgs,
 });
 
-test("bound (VS65-230, option A): the Barb Mine ships on L7 and L10 only; L8's run is empty; no Barb Mine candidate is left", () => {
+test("bound (VS65-230, option A): the Barb Mine ships on L7 and L10 only; L8's run is the Sever's; no Barb Mine candidate is left", () => {
   assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((binding) => binding.level), LEVELS);
   for (const run of manifest.regionRuns.runs) {
     const ships = (run.content?.types ?? []).some((type) => type.name === NAME);
     assert.equal(ships, LEVELS.includes(run.level), `level ${run.level}: the Barb Mine ${ships ? "shipped" : "absent"}`);
   }
   assert.deepEqual(shippedRunOf(7).content.types.map((type) => type.name), ["spire", "lockbolt", NAME]);
-  assert.equal(shippedRunOf(8).content, null, "L8: an empty run, reserved for the Sever");
+  // VS65-236 (owner decision 2026-12-09 ~18:20): L8's run is the Sever's.
+  assert.deepEqual(shippedRunOf(8).content.types.map((type) => type.name), ["sever"], "L8: the Sever alone");
   // VS65-235: candidates.json holds the Sever's undecided bindings now; the
   // Barb Mine's are decided.
   assert.deepEqual(candidates.filter((candidate) => candidate.type === NAME), [], "the Barb Mine's candidates are decided");

@@ -173,6 +173,15 @@ export function regionTypeKeys(manifest) {
   return keys;
 }
 
+// The trace's phase number (index + 1) -> the pose name. VS65-236: a type
+// whose first phase is not called "enter" (the Sever's "dive") enters on that
+// phase - the capture's entry pose and the critic's `enter` file.
+export function phaseNames(phaseIndex) {
+  const first = Math.min(...Object.values(phaseIndex));
+  return Object.fromEntries(Object.entries(phaseIndex).map(([phase, index]) =>
+    [index + 1, index === first && !("enter" in phaseIndex) ? "enter" : phase]));
+}
+
 export async function fly(context, route, hosts = []) {
   const { level, difficulty, tag, policy } = route;
   const id = `campaign-win-${level}`;
@@ -196,7 +205,7 @@ export async function fly(context, route, hosts = []) {
   const typeKeys = regionTypeKeys(context.manifest);
   const lookMap = Object.fromEntries((content?.types ?? []).map(({ name, lookKey }) => [lookKey, typeKeys.get(name).key]));
   const phases = Object.fromEntries((content?.types ?? []).map(({ name, phaseIndex }) =>
-    [typeKeys.get(name).key, Object.fromEntries(Object.entries(phaseIndex).map(([phase, index]) => [index + 1, phase]))]));
+    [typeKeys.get(name).key, phaseNames(phaseIndex)]));
   return { dir, id, status, phases, lookMap };
 }
 

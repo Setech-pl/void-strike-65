@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { bossCoverage, bossPictures, phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
 import { acceptedCell, aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
-import { publishOutput, regionTypeKeys, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
+import { phaseNames, publishOutput, regionTypeKeys, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
 
 const row = (frame, overrides = {}) => ({
   frame, boss_entry: 0, boss_state: 0, director_sector: 2, next_start_host_frame: 101 + frame,
@@ -328,4 +328,12 @@ test("the accepted-cells record: the tool's copy is the decision file's table; a
   for (let level = 9; level <= 12; level += 1) cell(level, 1).seconds = cell(level - 1, 1).seconds + 10;
   assert.equal(result("P7").result, "FAIL", "a 6.2 s step is worse than 6.3 s");
   assert.equal(acceptedCell(record, "P7", { level: 8, difficulty: 2 }), null, "only the PILOT cell is accepted");
+});
+
+// VS65-236: the Sever's first phase is "dive"; the capture takes it as the
+// entry pose. A type with an "enter" phase keeps its names.
+test("a type without an enter phase enters on its first phase", () => {
+  assert.deepEqual(phaseNames({ dive: 0, warn: 1, fire: 2, exit: 3 }), { 1: "enter", 2: "warn", 3: "fire", 4: "exit" });
+  assert.deepEqual(phaseNames({ enter: 13, warn: 14, fire: 15, spent: 16, exit: 17 }),
+    { 14: "enter", 15: "warn", 16: "fire", 17: "spent", 18: "exit" });
 });

@@ -370,10 +370,20 @@ export function compileEntityEffects(definition) {
       phases.flatMap((phase) => phase.flat())).map(hostileOnly),
   );
   invariant(glyphs.length === 64, "Two 2x1 debris variants must compile to eight glyphs");
-  const effectGlyphs = Uint8Array.from(definition.debrisDestruction.fragmentPhases.flat());
+  // VS65-233 (owner decision 2026-12-09 ~10:30, VS65-231 major): kill sparks
+  // and break-up fragments of hostile units wear the hostile hue, never the
+  // player's white. Every break-up code is published inverse in the enemy
+  // bank, so the same rule as the debris bank applies: the authored white
+  // centres (selector 1, COLPF0) of the fragments (118-119) and of the core
+  // (109) are emitted as selector 3 (COLPF3). Silhouettes, lit-pixel counts,
+  // spread and timing are unchanged; the authored shapes and their validator
+  // are kept.
+  const effectGlyphs = Uint8Array.from(definition.debrisDestruction.fragmentPhases.flat())
+    .map(hostileOnly);
   invariant(effectGlyphs.length === 16,
     "Two fragment phases must compile to exactly two glyphs");
-  const growthGlyphs = Uint8Array.from(definition.debrisDestruction.growthPhases.flat());
+  const growthGlyphs = Uint8Array.from(definition.debrisDestruction.growthPhases.flat())
+    .map(hostileOnly);
   invariant(growthGlyphs.length === 16,
     "Two growth phases must compile to exactly two glyphs");
   const trajectoryVx = Uint8Array.from(definition.debrisMotion.trajectorySelector.map((id) =>

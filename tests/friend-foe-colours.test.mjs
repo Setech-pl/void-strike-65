@@ -9,6 +9,7 @@ import test from "node:test";
 
 import { FRIENDLY_HUES, HOSTILE_HUES, family, measure, model, planRegionTypes, spriteColours } from "../scripts/friend-foe-colours.mjs";
 import { atari800PalDistance } from "../scripts/atari800-pal-palette.mjs";
+import { compileEntityEffects, loadEntityEffectsDefinition } from "../scripts/entity-effects.mjs";
 
 const state = model();
 const measures = measure(state);
@@ -99,6 +100,28 @@ test("no hostile fighter, Light look, region type, shot, debris or capital wears
         assert.ok(!sprite.pixels.flat().includes(1), `L${level.id} ${sprite.name}: a highlight pixel`);
       }
     }
+  }
+});
+
+// VS65-233 (owner decision 2026-12-09 ~10:30, critic VS65-231 major): the
+// kill sparks and break-up fragments of hostile units (the core 109, the
+// sparks 108 and the fragments 118-119, published inverse in the enemy bank,
+// so selector 3 is the region's COLPF3) never draw the highlight (selector 1,
+// COLPF0): that is the player's white on L1/L4/L7/L10 and in every boss fight.
+// The authored shapes keep their white centres; the build emits them hostile,
+// with the same lit pixels.
+test("hostile break-up sparks, core and fragments wear the hostile hue, never the player's white (VS65-231)", () => {
+  const definition = loadEntityEffectsDefinition(new URL("../assets/graphics/entity-effects.json", import.meta.url));
+  const asset = compileEntityEffects(definition);
+  const selectors = (bytes) => [...bytes].flatMap((b) => [6, 4, 2, 0].map((s) => (b >> s) & 3));
+  for (const [name, bytes, authored] of [
+    ["growth (sparks, core)", asset.growthGlyphs, definition.debrisDestruction.growthPhases.flat()],
+    ["fragments", asset.effectGlyphs, definition.debrisDestruction.fragmentPhases.flat()],
+  ]) {
+    const emitted = selectors(bytes);
+    assert.ok(!emitted.includes(1), `${name}: a highlight (player white) pixel`);
+    assert.ok(!emitted.includes(2), `${name}: a COLPF2 pixel`);
+    assert.deepEqual(emitted.map((v) => v !== 0), selectors(authored).map((v) => v !== 0), `${name}: silhouette changed`);
   }
 });
 

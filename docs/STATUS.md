@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-09 (VS65-233 on VS65-230: hostile kill sparks and break-up fragments in the hostile hue, never the player white)
+Last update: 2026-12-09 (VS65-235 on VS65-233: the Sever's run bytes and placements, type unbound)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,28 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Sever bytes and placements (VS65-235) — measured, not bound
+
+Branch `docs/vs65-235-sever-bytes` on VS65-233 (`ef75d81`).
+[Measurements and options](diagnostics/vs65-235-sever-bytes.md).
+- **Type** `assets/regions/types/sever.json` (T10): a fast dive down its
+  flank, a hook onto its lane while it warns (it never brakes), one LASER,
+  the climb back out; a sickle look, a claw with a needle as the warning.
+  HP 2, 25 points, `spreadCap` (the first Spread hit deals one point) and one
+  kit verb, `KIT_HAS_DEFLECT`: the capped Spread hit shows the type's deflect
+  frame for three frames instead of the streak. **Not bound:** the normal
+  build is byte-identical to VS65-233 (ATR, boot image, every shipped run).
+- **Run bytes** (of 1,405): L8 alone 1,286 (119 free; the hit-hook install
+  and cap +85, the deflect +54), L11 alone 1,286, **L9 beside the Shutter
+  1,443 - 38 B over** (1,404 without the deflect). Candidates
+  (`assets/regions/candidates.json`, test-only runs): L8 s2 w2 156/96, L11
+  s5 w2 100/148.
+- **Placements** (39 flown): no L8 wave is clean (the L7 -> L8 PILOT step and
+  the L8 ACE drop chain, as for the Bracket and the Barb Mine); L11 PILOT's
+  step rests on a long base boss fight, so most L11 waves fail it.
+**NEXT TASK:** the owner's choice (section 5 of the diagnostics doc: A-C for
+L8 / L11, L9-1 to L9-4).
 
 ### Hostile break-up sparks (VS65-233) — OWNER-SMOKE CANDIDATE
 

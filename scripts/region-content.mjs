@@ -18,6 +18,9 @@
 //     at full HP deals one point (the first-Spread-hit resistance);
 //   * VS65-216: a shielding type's `look.block` - the frame a blocked shot
 //     shows on the shut box (tip state 4) instead of the common hit streak;
+//     VS65-235: a capped type's (`spreadCap`) `look.block` is its deflect
+//     frame - what a Spread hit the plate caps shows instead of the streak
+//     (KIT_HAS_DEFLECT; the Sever's);
 //   * VS65-218 (T8): `"lateral": { "to": "stop" }` - the player-relative stop
 //     (the Bracket's KIT_HAS_STOP): beside the player's column as sampled at
 //     the member's admission (VS65-224: the type's `"stop": { "left": L,
@@ -528,10 +531,14 @@ function probePlayers(type) {
   return [...still, ...running];
 }
 
+// VS65-235: `deflect` - a Spread hit the cap took on a type with a deflect
+// frame (look.block) shows that frame instead of the common streak.
 export function kitHitDisposition(kit, { type, phase, hp, spread }) {
   const t = kit.types[type];
   if (phase < kit.phases.length && (kit.phases[phase].end & END.shield) !== 0) return { absorb: true, spread: 0 };
-  if (t.spreadCap && hp === t.hp) return { absorb: false, spread: 0 };
+  if (t.spreadCap && hp === t.hp) {
+    return { absorb: false, spread: 0, ...(spread !== 0 && t.armed?.block ? { deflect: true } : {}) };
+  }
   return { absorb: false, spread };
 }
 
@@ -556,8 +563,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     const needsTelegraph = encoded.some((phase) => (phase.lat & (LAT.blink | LAT.steady)) !== 0);
     const { look, armed, noWhite } = compileLook(name, where, typeSource.look, needsTelegraph,
       levelHighlight(compiledLevels.get(level)));
-    if (armed.block && !encoded.some((phase) => (phase.end & END.shield) !== 0)) {
-      fail(name, `${where}.look.block needs a shield phase: only a blocked shot shows it`);
+    if (armed.block && !encoded.some((phase) => (phase.end & END.shield) !== 0) && typeSource.spreadCap !== true) {
+      fail(name, `${where}.look.block needs a shield phase or spreadCap: only a blocked or capped shot shows it`);
     }
     const first = phases.length;
     phases.push(...encoded.map((phase) => ({ ...phase, next: phase.next + first })));
@@ -714,7 +721,15 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   const blockTypes = types.filter((t) => t.armed.block);
   const hasBlock = blockTypes.length > 0;
   if (hasBlock && !hasFrames) fail(name, "a block frame needs the armed pulse and hit frames in its run");
-  if (blockTypes.length > 1) fail(name, "one block type a run: the shot hook guards one look");
+  // VS65-235: a capped type's block frame is its deflect (KIT_HAS_DEFLECT);
+  // a shield type's is a block, which the shot-render hook guards - one look
+  // a run (KIT_BLOCK_LOOK).
+  const shieldOf = (t) => phases.some((phase, i) => (phase.end & END.shield) !== 0 && i >= t.first && i < t.first + t.phaseCount);
+  const guardTypes = blockTypes.filter(shieldOf);
+  const deflectTypes = blockTypes.filter((t) => t.spreadCap);
+  const hasDeflect = deflectTypes.length > 0;
+  if (guardTypes.length > 1) fail(name, "one shield block type a run: the shot hook guards one look");
+  if (deflectTypes.some((t) => !t.armed.hit)) fail(name, "a deflect frame ends on the warning in the type's hit frame: it needs one");
   const blockSpan = hasBlock ? types.slice(blockTypes[0].index, blockTypes.at(-1).index + 1) : [];
   const blockStart = (1 + tipTables) * types.length * TIP_GROUP;
   const tipBytes = tipTables * types.length * TIP_GROUP + blockSpan.length * TIP_GROUP;
@@ -742,6 +757,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_HAS_CAP ${hasCap ? 1 : 0}`,
     // VS65-216: a shield type's blocked-shot frame (tip state 4).
     `#define KIT_HAS_BLOCK ${hasBlock ? 1 : 0}`,
+    // VS65-235: a capped type's deflect frame (tip state 4, the Sever's).
+    `#define KIT_HAS_DEFLECT ${hasDeflect ? 1 : 0}`,
     `#define KIT_TYPES ${types.length}u`,
     `#define KIT_TYPE_HP ${list(types.map((t) => t.hp))}`,
     `#define KIT_TYPE_SCORE ${types.map((t) => hexByte(t.scoreBcd)).join(",")}`,
@@ -807,7 +824,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `        .byte ${types.map((_, i) => String(i * TIP_GROUP)).join(", ")}`,
     // VS65-216: the block type's look key - the shot-render hook's guard
     // (region-run.s region_install, src/main.s region_shot_hook).
-    ...(hasBlock ? [`KIT_BLOCK_LOOK = $${blockTypes[0].lookKey.toString(16).toUpperCase()}`] : []),
+    ...(guardTypes.length > 0 ? [`KIT_BLOCK_LOOK = $${guardTypes[0].lookKey.toString(16).toUpperCase()}`] : []),
     "",
   ].join("\n");
   // The tables that follow the look table (state 0, plain, is the look).
@@ -818,7 +835,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     ...tipTable("armed", "armed"),
     ...(hasFrames ? [...tipTable("pulse", "pulse"), ...tipTable("hit", "hit")] : []),
     // VS65-216: the block frames of the block types' span (tip state 4).
-    ...blockSpan.map((type) => `        .byte ${hex(type.armed.block ?? type.armed.base)} ; ${type.name} block`),
+    ...blockSpan.map((type) => `        .byte ${hex(type.armed.block ?? type.armed.base)} ; ${type.name} ${type.spreadCap && type.armed.block ? "deflect" : "block"}`),
     "",
   ].join("\n");
   const dataBytes = types.length * 6 + (emptyBindings ? 6 : bindings.length * 6) + Math.max(1, diffArgs.length) +
@@ -831,7 +848,11 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
       kit: { types: types.length, phases: phases.length, bindings: bindings.length, diffArgs: diffArgs.length,
         dataBytes, lookBytes: types.length * 16,
         verbs: { player: hasPlayer, stop: hasStop, bottom: hasBottom, frames: hasFrames, hit: hasHit, shield: hasShield, cap: hasCap,
-          block: hasBlock },
+          block: hasBlock,
+          // VS65-235: only in a run with a deflect frame (every shipped run's
+          // verbs are as before): the deflect, and whether a shield block
+          // type's shot-render hook is installed beside it.
+          ...(hasDeflect ? { deflect: true, guard: guardTypes.length > 0 } : {}) },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
         look, armed, longestLifeFrames, highlightAsHostile, spreadCap, stop }) => ({ name: typeName, lookKey, hp, score, count,

@@ -1,0 +1,134 @@
+{
+  "_file": "VS65-235 (campaign enemies v2 T10): the Sever, the seventh region enemy type of the phase kit (src/c/region-kit.c) and the first that uses the Spread cap of the hit-disposition hook (VS65-202, T4). Planned reveal L8, recurring on L9 and L11 (docs/plans/campaign-enemies-v2.md section 3.4). NOT BOUND: the owner picks the bindings; the proposed ones are assets/regions/candidates.json (test-only runs), the measured run bytes and the flown placements docs/diagnostics/vs65-235-sever-bytes.md. Kit data plus one small verb, KIT_HAS_DEFLECT (compiled only into a run that binds a capped type with a deflect frame): a Spread hit the plate caps shows the type's deflect frame instead of the common streak. scripts/region-content.mjs documents the fields.",
+  "name": "sever",
+  "_": "Plated hook (docs/plans/region-enemies-v1.md, VS65-165, branch docs/vs65-165-region-enemy-proposals): dives fast down its flank, then swings in on a shallow hook onto its lane while it warns - it never brakes, the only region Light that warns on the move - fires one LASER bolt straight down the lane at the bottom of the hook and climbs back out toward the side it came from. Its plate turns the first Spread hit: a Spread hit at full HP deals one point instead of two and the plate sheds sparks (the deflect frame); after any first hit the plate is gone and every weapon takes the stock rules. The dodge: watch which side it dives on, step out of the lane it swings into before the steady frames; the answer: two basic hits, or two Spread hits (one Spread volley kills every other 2-HP Light).",
+  "look": {
+    "_": "A sickle: a hooked blade curling from a head at the top right round a hollow to a barb at the bottom right, with pale ribs on the inner curve (W, the level's highlight) - VS65-165's spine-sever.png (a hooked scarlet body with a pale ribbed centre) without its COLPF1 pixels (the allied steel; the owner's friend/foe rule). 19 R / 4 W. The only asymmetric region look: every stock Light and every other region type is mirror-symmetric. Friend/foe shape measure (1 - shared / lit pixels of the rest looks): 69-79 % from every L8 Light, 63-79 % from every L9 Light (the carapace 63 %, the Shutter 74 %), 69-79 % from every L11 Light; rule at least 50 %.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. On L9 (highlight $0C, grey) the ribs draw in the hostile hue and the warning is a pure change of shape. L8's ($2E) and L11's ($3E) highlights are hostile tints and stay.",
+    "rows": [
+      "....RRR.",
+      "...RWWRR",
+      "..RR..R.",
+      ".RW.....",
+      ".RW.....",
+      "..RR....",
+      "...RRRR.",
+      "......RR"
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "..RRRR..",
+        ".RWWWWR.",
+        "RR....RR",
+        "R......R",
+        "RR....RR",
+        ".R.WW.R.",
+        "...WW...",
+        "...WW..."
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "...RR...",
+          "..RWWR..",
+          ".RR..RR.",
+          "RR....RR",
+          ".RR..RR.",
+          "..RWWR..",
+          "...WW...",
+          "..WWWW.."
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          "..R..R..",
+          ".RW..WR.",
+          "R.....R.",
+          "R..R...R",
+          ".R....RR",
+          ".R.WW...",
+          "...WW...",
+          "...WW..."
+        ]
+      }
+    },
+    "_armed": "The warning turns the hook down: the sickle opens into a symmetric claw facing the player with a bright needle between its tips (rows 5-7, columns 3-4) - the column the LASER will take. The blink alternates it with the pulse frame (the claw's tips close in on the needle and the emitter widens), so the warning never shows the rest sickle and still moves where it is one colour (L9). A survived hit while armed shows the hit frame for one frame (the claw cracks, the needle stays). Steady (the claw) for the last eight frames before the shot and through the fire wait; it turns back into the sickle as it climbs out.",
+    "block": {
+      "fromRow": 0,
+      "rows": [
+        "R...RRR.",
+        ".R.R..RR",
+        "..RR..R.",
+        "RR......",
+        ".R.....R",
+        "R.RR....",
+        "...RRRR.",
+        ".R....RR"
+      ]
+    },
+    "_block": "The deflect (VS65-235, KIT_HAS_DEFLECT; the kit's block frame, tip state 4, here shown by a capped Spread hit, never by a shield): the plate sheds sparks off its outer curve - the sickle stays, its ribs go dark and four sparks fly off the blade's back - for three frames instead of the common hit streak, so a Spread hit that does not kill reads as turned, not as missed. Hostile hue only (R), the same on every level. If the warning comes on while it shows, it ends in the hit frame for one frame (the warning's shape stays)."
+  },
+  "hp": 2,
+  "_hp": "Two hits of anything after the plate: two basic hits, or two Spread hits (the first capped to one point, the second the stock Spread damage). One Spread volley kills every other 2-HP Light; the Sever needs two - the plate's whole verb. Two pellets of one volley on the same frame still kill (the second is no longer at full HP).",
+  "spreadCap": true,
+  "_spreadCap": "VS65-202 (T4): a Spread hit on a member at full HP deals one point (weapon_roles_light_hit without the Spread bonus); a hit stat like any hit. With the deflect frame (look.block) it shows.",
+  "score": 25,
+  "_score": "The Shutter's 25: above the 20-point region Lights for its plate.",
+  "count": 2,
+  "spacing": 128,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it, EASY with the token refused), so at most one Sever is live.",
+  "entryOffset": 40,
+  "_entryOffset": "Ten cells outside its lane (the left member left of its lane, the right one right of it): it dives down that flank column and the hook closes the ten cells, one every second frame, in the warning's first 20 frames - so on every difficulty it is on its lane for the steady frames and the shot. Lanes must be 88-160 (the generator refuses a flank column off the playfield).",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple (shared in a run, no byte). It starts the blink dark, so no glyph write lands on the dive's last frame.",
+  "phases": [
+    {
+      "name": "dive",
+      "dy": 4,
+      "end": "passY",
+      "arg": 56,
+      "_": "Straight down its flank column, 4 lines a frame (twice a stock Light's pace) to row 56: the slash before the hook. No telegraph."
+    },
+    {
+      "name": "warn",
+      "dy": 1,
+      "lateral": {
+        "every": 2,
+        "on": 0,
+        "to": "lane"
+      },
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "The hook: it slows to a line a frame and swings in a cell every second frame onto its lane (ten cells, twenty frames), then sinks along the lane - never braking - while the claw and its pulse frame blink 4 / 4 for the difficulty's warning, steady for the last 8 (on the lane on every difficulty)."
+    },
+    {
+      "name": "fire",
+      "dy": 1,
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "laser",
+      "arg": 16,
+      "_": "One LASER bolt (the Interceptor's and the Lockbolt's thin bolt, stock damage) straight down the lane with the frame's token, still sinking; none within 16 frames, no shot."
+    },
+    {
+      "name": "exit",
+      "dy": -4,
+      "lateral": {
+        "every": 1,
+        "to": "flank"
+      },
+      "end": "top",
+      "_": "The hook's return: the sickle again, climbing 4 lines a frame and swinging a cell a frame back toward the side it came from; retired once it would pass the first drawn line."
+    }
+  ]
+}

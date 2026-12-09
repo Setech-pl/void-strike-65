@@ -184,7 +184,7 @@ region_install:
         cpx #(region_site_hi - region_site_lo)
         bne @site
         stx REGION_HOOK_COUNT
-.ifdef REGION_RUN_BLOCK
+.ifdef REGION_RUN_SHOT
         lda #KIT_BLOCK_LOOK             ; VS65-216: the shot hook's guarded look
         sta REGION_SHOT_GUARD
 .endif
@@ -202,7 +202,7 @@ region_site_lo:
 .ifdef REGION_RUN_HIT
         .byte <REGION_SITE_HIT, <(REGION_SITE_HIT+1)
 .endif
-.ifdef REGION_RUN_BLOCK
+.ifdef REGION_RUN_SHOT
         .byte <REGION_SITE_SHOT, <(REGION_SITE_SHOT+1)
 .endif
 region_site_hi:
@@ -213,7 +213,7 @@ region_site_hi:
 .ifdef REGION_RUN_HIT
         .byte >REGION_SITE_HIT, >(REGION_SITE_HIT+1)
 .endif
-.ifdef REGION_RUN_BLOCK
+.ifdef REGION_RUN_SHOT
         .byte >REGION_SITE_SHOT, >(REGION_SITE_SHOT+1)
 .endif
 region_site_new:
@@ -224,11 +224,11 @@ region_site_new:
 .ifdef REGION_RUN_HIT
         .byte <REGION_HIT_HOOK, >REGION_HIT_HOOK
 .endif
-.ifdef REGION_RUN_BLOCK
+.ifdef REGION_RUN_SHOT
         .byte <REGION_SHOT_HOOK, >REGION_SHOT_HOOK
 .endif
 region_site_end:
-.if .defined(REGION_RUN_BLOCK)
+.if .defined(REGION_RUN_SHOT)
 REGION_RUN_SITE_BYTES = REGION_HOOK_SITE_BYTES
 .elseif .defined(REGION_RUN_HIT)
 REGION_RUN_SITE_BYTES = REGION_HOOK_BASE_SITE_BYTES + REGION_HOOK_HIT_SITE_BYTES
@@ -243,7 +243,13 @@ REGION_RUN_SITE_BYTES = REGION_HOOK_BASE_SITE_BYTES
         .error "REGION_RUN_HIT is the kit's (region-kit.s region_hit)"
 .endif
 .if .defined(REGION_RUN_BLOCK) && !.defined(REGION_RUN_HIT)
-        .error "REGION_RUN_BLOCK is a shield run's (it blocks shots: REGION_RUN_HIT)"
+        .error "REGION_RUN_BLOCK is a shield or capped run's (it blocks or caps shots: REGION_RUN_HIT)"
+.endif
+; VS65-235: the shot-render hook (REGION_RUN_SHOT) guards a shield type's
+; block frame only; a capped type's deflect frame (the Sever's) is a block
+; frame without it - its shot is a hit, not a block.
+.if .defined(REGION_RUN_SHOT) && !.defined(REGION_RUN_BLOCK)
+        .error "REGION_RUN_SHOT guards a block frame (REGION_RUN_BLOCK)"
 .endif
 
 .ifdef REGION_RUN_PROBE

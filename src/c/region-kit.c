@@ -37,6 +37,9 @@
  *              bit 5 arg indexes kit_diff_arg[arg + difficulty]; bit 6 the
  *              timer keeps counting into the next phase; bit 7 (VS65-202,
  *              KIT_HAS_SHIELD) the phase absorbs player shots;
+ *   VS65-235 (KIT_HAS_DEFLECT, the Sever's): a capped type's block frame is
+ *              its deflect - a Spread hit the cap takes shows it (tip 4)
+ *              instead of the common streak, as a block does;
  *   ph_arg[p]  frames, a row, or a kit_diff_arg triple;
  *   ph_next[p] the next phase.
  * The telegraph is evaluated after a transition, on the new phase: the tip
@@ -411,6 +414,16 @@ telegraph:
             light_column[light_slot] = 1u;
         } else {
             rk_block = 0u;
+#if KIT_HAS_DEFLECT
+            /* VS65-235 (the Sever): a deflect still showing when the warning
+             * is on screen ends in the type's hit frame, once - the warning's
+             * shape stays (VS65-194) and the cue never drops silently. Only
+             * a capped type's (type_cap): a shield type's block ends clean on
+             * the open lens (VS65-216). */
+            if (type_cap[rk_type] != 0u) {
+                rk_want = 3u;
+            }
+#endif
         }
     }
 #endif
@@ -514,6 +527,16 @@ void region_c_hit(void)
      * Light's HP). */
     rk_i = type_cap[rk_type];
     if (light_hp[light_slot] == rk_i) {
+#if KIT_HAS_DEFLECT
+        /* VS65-235 (the Sever): a Spread hit the plate caps shows the type's
+         * deflect frame (its look.block, tip state 4) for KIT_BLOCK_FRAMES
+         * from this frame's tick on, instead of the common streak - the
+         * resistance is seen, not only a hit that did not kill. A plain hit
+         * at full HP is the stock one (the streak). */
+        if (rk_spread != 0u) {
+            rk_block = KIT_BLOCK_FRAMES;
+        }
+#endif
         rk_spread = 0u;
     }
 #endif

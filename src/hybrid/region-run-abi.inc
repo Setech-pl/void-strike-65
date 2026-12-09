@@ -79,10 +79,13 @@ REGION_RUN_FN_INSTALL   = 1             ; C=0 installed; C=1 nothing to install
 ; operand. The resident undo list holds REGION_HOOK_SITE_BYTES; a run records
 ; REGION_HOOK_BASE_SITE_BYTES, or those and the hit site's.
 ; VS65-216 (critic VS65-214 G3): a run whose type blocks shots with a block
-; frame (REGION_RUN_BLOCK, the Shutter's) patches two more - the PairShot
+; frame (REGION_RUN_SHOT, the Shutter's) patches two more - the PairShot
 ; render's JSR player_projectile_solid_backing operand (region_site_shot, to
 ; region_shot_hook) - and writes its type's look key to region_shot_guard (no
-; undo: the hook is unreachable once the site is restored).
+; undo: the hook is unreachable once the site is restored). VS65-235: a capped
+; type's deflect frame (the Sever's) is a block frame too (REGION_RUN_BLOCK,
+; the kit's tables) but its shot is a hit, so a run whose block frames are all
+; deflects installs no shot site.
 REGION_HOOK_BASE_SITE_BYTES = 9
 REGION_HOOK_HIT_SITE_BYTES  = 2
 REGION_HOOK_SHOT_SITE_BYTES = 2

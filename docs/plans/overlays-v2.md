@@ -2154,3 +2154,13 @@ cycles (WSYNC alignment), gameplay identical.
 32,091; quick capital Spread NORMAL 31,247, capital-960 31,876 (as
 VS65-233).
 
+**29.5 Boss curve and critic.** Re-measured (216 replays): only L11 tier 3
+HARD moves, 161.8 -> 165.7 s (band 144.9-177.1); `boss-order-scale` passes.
+The critic capture (round 3, `--verify-repeat`) has every pose of all seven
+types and all 275 boss poses; the capture takes a type's first phase as its
+entry pose when it has no `enter` phase (the Sever's `dive`). The natural
+bot never meets the Sever with Spread, so the deflect frame was captured on
+L8 / L11 PILOT with the Spread booster staged by RAM pokes (diagnostic
+pictures, `*-staged-*`): the sickle sheds sparks in the hostile hue, the
+first Spread hit is capped.
+

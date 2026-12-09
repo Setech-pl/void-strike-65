@@ -40,7 +40,8 @@ of 2026-12-09 ~18:20 ([decisions](decisions/2026-12-09-sever.md)).
   208 sectors.
 - **Respawn grey** (G3): the protection pulses `$0A` / `$0E` (was `$06`),
   CODE byte-neutral.
-- Gauntlet: 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876.
+- Gauntlet: 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876. Boss
+  curve: only L11 tier 3 HARD moves (165.7 s, in band).
 **NEXT TASK:** owner smoke (plain and god ATRs); the owner's call on the
 L11 ACE cell.
 

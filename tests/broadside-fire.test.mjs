@@ -1602,11 +1602,11 @@ test("optimized PlayerFighter PMG keeps horizontal pixels and clears only the de
 
   // VS65-230 (owner decision 2026-12-09, VS65-228 G2): the respawn blink no
   // longer hides the ship - each eight-frame phase redraws it in its colour,
-  // the hull's white (blink bit set) or the dim grey (clear) - and still
-  // leaves the capsule's plane alone. tests/respawn-visibility.test.mjs flies
-  // the whole protection.
+  // the hull's white (blink bit set) or the dim grey (clear; VS65-236: $0A,
+  // was $06) - and still leaves the capsule's plane alone. The test file
+  // tests/respawn-visibility.test.mjs flies the whole protection.
   const colpm0 = 0xd012;
-  for (const [blink, colour] of [[8, 0x0e], [16, 0x06]]) {
+  for (const [blink, colour] of [[8, 0x0e], [16, 0x0a]]) {
     const pulse = prepared();
     pulse[lifecycle] = 2;
     pulse[blinkFrame] = blink;

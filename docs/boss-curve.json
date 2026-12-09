@@ -6,7 +6,7 @@
   3,
   2
  ],
- "inputsSha256": "c7008c29cf26ba76d7da3b2722dfc6957fa7a65a710bb426d3912b7ad447a1aa",
+ "inputsSha256": "fda607dddf35406ff5a319da9d6895f7f479b88f5970c8fe323b2713439b428c",
  "bots": [
   "boss-aim",
   "boss-aim-careful-dodge"
@@ -1015,22 +1015,22 @@
     6
    ],
    "replays": 3,
-   "seconds": 161.8,
+   "seconds": 165.7,
    "secondsRange": [
-    141.9,
+    144.1,
     178
    ],
-   "rawSeconds": 72.3,
+   "rawSeconds": 74,
    "rawSecondsRange": [
-    63.4,
+    64.3,
     79.5
    ],
-   "aimHitsPerMinute": 12.4,
-   "aimDeaths": 3.3,
-   "aimBossFirePerMinute": 9.2,
-   "aimEscortLaserPerMinute": 3,
-   "dodgeHitsPerMinute": 12.9,
-   "dodgeDeaths": 1.3,
+   "aimHitsPerMinute": 14.1,
+   "aimDeaths": 3.7,
+   "aimBossFirePerMinute": 9.3,
+   "aimEscortLaserPerMinute": 4,
+   "dodgeHitsPerMinute": 12.3,
+   "dodgeDeaths": 1.7,
    "finished": true,
    "entryHostFrames": 342,
    "dodgeEntryHostFrames": 342

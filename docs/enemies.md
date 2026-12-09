@@ -35,20 +35,25 @@ The bosses have [a page of their own](bosses.md).
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
 | [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5 and 9 |
 | [Bracket](#bracket) | Light | 1 | 20 | two pulses, beside you | a swarm on level 6 |
+| [Barb Mine](#barb-mine) | Light | 2 | 20 | single pulse | a swarm on levels 7 and 10 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
-PILOT / ACE. Neither hurts while the Shield is up or you are still blinking
-after a respawn.
+PILOT / ACE. Neither hurts while the Shield is up or you are still pulsing
+grey after a respawn.
 
 **Friend and foe colours.** Your side is blue and white: your ship, the
 allied capital hull and the stars, with your shots in cyan. No enemy wears
 blue. Every enemy except the Bomber wears its region's colour: rose-red on
 levels 1–3 (the Breaker region), violet on 4–6 (the Citadel), magenta on 7–9
 (the Spine) and rust on 10–12 (the Bastion). That covers the Raiders, the
-light fighters, the enemy capital hull and enemy shots. The bright details on
-enemies (wingtips, cockpits, the tip of a shot) are the level's highlight
-colour, white or a pale warm tint. The Bomber has its own colour in each
+light fighters, the enemy capital hull and enemy shots. White is yours alone:
+on the levels whose highlight is white or grey (1, 4, 7, 9, 10 and 12) no
+enemy shows white or grey - its bright details (wingtips, cockpits) are its
+region's colour there - and on the other levels they are the level's pale
+warm tint. Enemy shots, the Interceptor and debris have no bright parts on
+any level.
+The Bomber has its own colour in each
 region (below). The pictures on this page were captured before these colours:
 in them the light fighters still have steel-blue parts, and the Bomber is
 green.
@@ -139,8 +144,8 @@ A small escort fighter.
 <img src="media/enemies/interceptor.png" width="360" alt="The Interceptor: a small X-shaped fighter (captured with its old steel arms)">
 
 The fastest thing on the screen, and the only enemy that flies upward. It does
-not ram you: it holds above you and fires down. It is an X in the region's
-colour with bright rotor tips and a bright hub.
+not ram you: it holds above you and fires down. It is a solid X in the
+region's colour.
 
 - **Hits to kill:** 3. When it survives a hit, it flashes for a moment.
 - **Points:** 15.
@@ -388,6 +393,43 @@ wingtips, one on each side.
 
 ---
 
+### Barb Mine <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+An anchored mine. It appears on levels 7 and 10. At rest it is a spiked
+ring: four barbs at its corners around a hollow ring with a core in the
+middle. It does not chase you and it never leaves: it takes a lane, fires
+once and burns out there.
+
+- **Hits to kill:** 2.
+- **Points:** 20.
+- **Weapon:** one pulse, the Wingman's shot, straight down its lane - one
+  tenth of your hull.
+- **Movement:**
+  - It drifts in from above on a slow diagonal, ten cells outside its lane
+    and closing on it, and anchors over the lane lower down the screen than
+    any other light fighter stops - inside the space you climb into.
+  - Anchored, it arms: the barbs fold in, the ring closes into a disc and a
+    needle drops under it - the column it is about to fire into. For
+    48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the
+    disc and the needle blink with the barbs flared, and it holds them lit
+    for the last 8 frames.
+  - It fires one pulse straight down the lane.
+  - It stays anchored for 24 frames (about half a second) - still a target,
+    and still in your way - and then burns out where it is.
+  - They come in twos, one on each side of the centre, and never two at
+    once.
+- **How to beat it:** take the next lane before it fires, or shoot it while
+  it is anchored: it holds still, and two hits kill it. A hit while it warns
+  cracks the disc.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter.
+- **Where:** level 7, in the swarm after the capital run, instead of the
+  talon Interceptors; level 10, in the swarm after the capital run, instead
+  of the recall Interceptors.
+- **Drops:** nothing.
+
+---
+
 ## Markings
 
 Some waves send a Wingman or an Interceptor with different markings, or with a
@@ -496,8 +538,8 @@ colour, is the enemy's.
 
 ### Debris
 
-Tumbling wreckage, all through the level, in the region's enemy colour with
-bright edges: it hurts you, so it wears the enemy's colour.
+Tumbling wreckage, all through the level, all in the region's enemy colour:
+it hurts you, so it wears the enemy's colour.
 
 - **Hits to kill:** 3. **Points:** 25, whether you shoot it or ram it.
 - **Contact:** costs 2 / 5 / 7 tenths of your hull.

@@ -35,11 +35,12 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
 | [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5 i 9 |
 | [Bracket](#bracket) | Lekki | 1 | 20 | dwa impulsy, obok Ciebie | rój na poziomie 6 |
+| [Barb Mine](#barb-mine) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 7 i 10 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
 ROOKIE / PILOT / ACE. Ani jedno, ani drugie nie szkodzi, gdy działa tarcza
-(Shield) albo jeszcze migasz po odrodzeniu.
+(Shield) albo jeszcze pulsujesz szarością po odrodzeniu.
 
 **Kolory swoich i wrogów.** Twoja strona jest niebiesko-biała: Twój statek,
 sojuszniczy kadłub okrętu liniowego i gwiazdy, a Twoje strzały są błękitne.
@@ -47,9 +48,13 @@ sojuszniczy kadłub okrętu liniowego i gwiazdy, a Twoje strzały są błękitne
 kolor swojego regionu: różowoczerwony na poziomach 1–3 (region Breakera),
 fioletowy na 4–6 (Cytadela), purpurowy na 7–9 (Kręgosłup) i rdzawy na 10–12
 (Bastion). Dotyczy to Raiderów, lekkich myśliwców, wrogiego kadłuba okrętu
-liniowego i wrogich strzałów. Jasne detale przeciwników (końcówki skrzydeł,
-kabiny, czubek strzału) mają kolor wyróżnienia poziomu: biały albo blady,
-ciepły odcień. Bomber ma w każdym regionie własny kolor (niżej). Obrazy na tej
+liniowego i wrogich strzałów. Biel jest tylko Twoja: na poziomach z białym
+albo szarym wyróżnieniem (1, 4, 7, 9, 10 i 12) żaden przeciwnik nie ma bieli
+ani szarości - jego jasne detale (końcówki skrzydeł, kabiny) mają tam kolor
+regionu - a na pozostałych poziomach mają blady, ciepły odcień wyróżnienia.
+Wrogie strzały, Interceptor i szczątki nie mają jasnych części na żadnym
+poziomie.
+Bomber ma w każdym regionie własny kolor (niżej). Obrazy na tej
 stronie pochodzą sprzed tych kolorów: lekkie myśliwce mają na nich jeszcze
 stalowoniebieskie części, a Bomber jest zielony.
 
@@ -143,8 +148,8 @@ Mały myśliwiec eskorty.
 <img src="media/enemies/interceptor.png" width="360" alt="Interceptor: mały myśliwiec w kształcie X (obraz z dawnymi stalowymi ramionami)">
 
 Najszybsza rzecz na ekranie i jedyny przeciwnik, który lata w górę. Nie
-taranuje Cię: zawisa nad Tobą i strzela w dół. To X w kolorze regionu z
-jasnymi końcówkami wirników i jasną piastą.
+taranuje Cię: zawisa nad Tobą i strzela w dół. To pełny X w kolorze
+regionu.
 
 - **Trafień do zniszczenia:** 3. Gdy przeżyje trafienie, na chwilę błyska.
 - **Punkty:** 15.
@@ -395,6 +400,43 @@ strony.
 
 ---
 
+### Barb Mine <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Zakotwiczona mina. Pojawia się na poziomach 7 i 10. W spoczynku to najeżony
+pierścień: cztery kolce w narożnikach wokół pustego pierścienia z rdzeniem w
+środku. Nie goni Cię i nigdy nie odlatuje: zajmuje tor, strzela raz i tam się
+wypala.
+
+- **Trafień do zniszczenia:** 2.
+- **Punkty:** 20.
+- **Broń:** jeden impuls, ten sam strzał co u Wingmana, prosto w dół wzdłuż
+  toru - zabiera jedną dziesiątą kadłuba.
+- **Ruch:**
+  - Wpływa z góry powoli po skosie, zaczynając dziesięć komórek obok swojego
+    toru i zbliżając się do niego, i kotwiczy nad torem niżej na ekranie niż
+    zatrzymuje się jakikolwiek inny lekki myśliwiec - w przestrzeni, w którą
+    się wznosisz.
+  - Zakotwiczona uzbraja się: kolce się składają, pierścień zamyka się w
+    dysk, a pod nim wysuwa się igła - kolumna, w którą zaraz strzeli. Przez
+    48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE dysk
+    i igła migają przy rozchylonych kolcach, a przez ostatnie 8 klatek
+    świecą bez przerwy.
+  - Strzela jednym impulsem prosto w dół wzdłuż toru.
+  - Wisi jeszcze 24 klatki (ok. pół sekundy) - wciąż jest celem i wciąż
+    stoi Ci na drodze - po czym wypala się w miejscu.
+  - Przylatują parami, po jednej z każdej strony środka, nigdy dwie naraz.
+- **Jak ją pokonać:** zanim strzeli, przejdź na sąsiedni tor albo zestrzel
+  ją, gdy wisi: stoi w miejscu, a dwa trafienia ją niszczą. Trafienie w
+  czasie ostrzeżenia pęka dysk.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** poziom 7, w roju po przelocie korytarzem, zamiast Interceptorów
+  talon; poziom 10, w roju po przelocie korytarzem, zamiast Interceptorów
+  recall.
+- **Co daje:** nic.
+
+---
+
 ## Oznaczenia
 
 Niektóre fale wysyłają Wingmana albo Interceptora z innymi oznaczeniami lub w
@@ -512,8 +554,8 @@ wroga.
 
 ### Szczątki
 
-Koziołkujące wraki, przez cały poziom, w kolorze wroga z danego regionu, z
-jasnymi krawędziami: ranią Cię, więc noszą barwę wroga.
+Koziołkujące wraki, przez cały poziom, całe w kolorze wroga z danego
+regionu: ranią Cię, więc noszą barwę wroga.
 
 - **Trafień do zniszczenia:** 3. **Punkty:** 25, czy je zestrzelisz, czy w
   nie wlecisz.

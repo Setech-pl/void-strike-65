@@ -158,6 +158,7 @@ Each point adds 99 to the bonus.
 | Spire | Light | Levels 4, 5 and 7: a small tower that slides diagonally across the middle to a lane off the centre, opens a lens with a bright needle pointing down the lane, fires a pulse, opens it again for as long as the first warning and fires a second pulse down the same lane, then climbs straight away; two per wave, one at a time. Keep out of its lane until the second pulse, or shoot it while it stands. Dies to two hits | 20 |
 | Shutter | Light | Levels 5 and 9, after the capital run: three shut slats that step in sideways across the middle to a lane, then open into a square casing with a bright lens (the warning), fire one pulse down the lane, stay open a moment and shut again as they climb away; two per wave, one at a time. Shut, it blocks every shot - the shot sparks on the slats (a blocked shot is a miss for accuracy); hit the open lens. Dies to two hits | 25 |
 | Bracket | Light | Level 6: a clamp that slides along a rail near the top of the screen, following your column, and brakes over one of your wingtips, just outside your gun's line; it clamps its jaws and lights two lamps and a muzzle (the warning) and fires one pulse onto that wingtip, crosses slowly over your gun to your other wingtip, warns and fires again, then climbs away; two per wave, one at a time. Once braked it holds its column: when its lamps light, move a ship's width aside - twice. Dies to one hit - shoot it as it crosses over your gun | 20 |
+| Barb Mine | Light | Levels 7 and 10, after the capital run: a spiked ring that drifts in on a slow diagonal and anchors over a lane, lower down the screen than any other light fighter stops; it closes into a disc with a needle pointing down the lane (the warning), fires one pulse down the lane, stays anchored for half a second and then burns out where it is - it never climbs away; two per wave, one at a time. Take the next lane, or shoot it while it is anchored. Dies to two hits | 20 |
 | Boss | — | End of every level | each module 20-99; 1,000 / 2,000 / 3,000 for defeating it (levels 1-4 / 5-8 / 9-12) |
 
 Raiders keep tracking your column every frame while their vertical movement
@@ -180,7 +181,7 @@ Some waves send Wingmen or Interceptors with different markings or a different
 shape. Their weapon and points stay the same, but some variants take more
 hits than others. In the level 2 pilot, hunter takes two hits and lancer four.
 The stars are a dim steel blue in every sector, so a small bright dot or dash is always a shot.
-Your fighter is white. Player fire, allied broadside shells and the allied turrets' charging glow are cyan; an enemy turret charges in gold. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust), with bright tips. An enemy shot is a short dash in that colour with a bright head.
+Your fighter is white. Player fire, allied broadside shells and the allied turrets' charging glow are cyan; an enemy turret charges in gold. Enemies never wear blue: every enemy, enemy shots included, wears its region's colour (rose-red, violet, magenta or rust). White is yours alone: on levels whose highlight is white or grey (1, 4, 7, 9, 10 and 12) no enemy shows white or grey, and elsewhere an enemy's bright details are a pale tint, never white. An enemy shot is a short dash in its region's colour.
 The near stars also speed up within each group of three levels: the first level
 of a group scrolls them slowest, the third fastest.
 
@@ -358,6 +359,7 @@ Remember which side you are on. And remember that the shell does not care.
 | Spire | 20 |
 | Shutter | 25 |
 | Bracket | 20 |
+| Barb Mine | 20 |
 | Debris | 25 |
 | Bomber | 50 |
 | Boss module | 20-99 |

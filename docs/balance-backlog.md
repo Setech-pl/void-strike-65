@@ -550,6 +550,17 @@ meet boss-order-scale.
   144 / 156 on s1 w1), and on the base build with the same binding. No
   shipped route hits it.
 
+## Barb Mine bound (VS65-230, 2026-12-09) - for M8
+
+- **L7 s5 w2 and L10 s5 w2**, HP 2, lanes 96 / 156 (owner decision
+  2026-12-09 ~07:50, option A): 12 natural encounters, 9 killed (75 %), 2 hull
+  from 6 shots, 0 deaths. It anchors deeper than any other region Light (row
+  88) and holds still: the bot kills it often. If hardware finds it too easy,
+  HP 3 or a later anchor are the levers; P2's upper bound is 90 %.
+- **The respawn protection now shows the ship** (a dim / white pulse instead
+  of a blink): a player may find the 5-s protection easier to use. Judge on
+  hardware; the length (250 frames) is unchanged.
+
 ## Bracket final (VS65-227, 2026-12-08) - for M8
 
 - **The Bracket is an L6-only type** (owner decision 2026-12-08 ~23:00, 1):

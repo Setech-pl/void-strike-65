@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-09 (VS65-229 on VS65-227: the Barb Mine type committed unbound - run bytes on L7 / L8 / L10 and flown placements; bindings await the owner)
+Last update: 2026-12-09 (VS65-230 on VS65-229: the Barb Mine bound on L7 and L10; no player white on hostile fighters, shots or debris; the respawn protection pulses instead of hiding the ship)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,31 @@ the values below.
 
 ## Checkpoint
 
-### Barb Mine bytes and placements (VS65-229) — unbound, owner decision
+### Barb Mine bound, hostile whites, respawn pulse (VS65-230) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-230-barb-mine-whites-l10` on VS65-229 (`045002d`). Owner
+decisions of 2026-12-09 ~07:50 ([decisions](decisions/2026-12-09-barb-mine-whites.md)).
+[As built](plans/overlays-v2.md#27-barb-mine-bound-hostile-whites-respawn-pulse-vs65-230).
+- **Barb Mine** bound on L7 s5 w2 (look $C2, after the Spire and the
+  Lockbolt) and L10 s5 w2 (alone), HP 2, lanes 96 / 156; L8's run stays
+  empty, `candidates.json` is empty. Runs L7 1,371 / L10 1,152 of 1,405 B;
+  boot 208 sectors. Natural: 12 encounters, 9 killed (75 %), 2 hull, 0
+  deaths. Boss curve: L10 tier 3 88.5 / 108.1 / 146.1 s; `boss-order-scale`
+  8/8.
+- **No player white on hostiles** (VS65-228 G1): the stock fighters' and
+  every shot's highlight pixels, and the debris bank's, are the hostile hue
+  on every level (shared art; the boss ring's COLPF0 is $0E everywhere); a
+  level look's W is hostile where the highlight is white / grey (L1 / L4 /
+  L7 / L9 / L10 / L12). 0 B of code.
+- **Respawn** (VS65-228 G2, the L10 "vanishing"): the protection's blink
+  erased the ship on every other 8-frame phase for 5 s; now it pulses dim
+  grey $06 / white $0E and is drawn on every frame. CODE byte-neutral.
+- **Gauntlet:** 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876; P5 /
+  P8 fail only on the accepted cells at their accepted values; P7 smallest
+  step L7 -> L8 PILOT +9.4 s.
+**NEXT TASK:** owner smoke (plain and god ATRs).
+
+### Barb Mine bytes and placements (VS65-229) — decided (VS65-230: option A)
 
 Branch `docs/vs65-229-barb-mine-l7-bytes` on VS65-227 (`0c39859`).
 [Measurements and options](diagnostics/vs65-229-barb-mine-bytes.md).
@@ -37,8 +61,8 @@ Branch `docs/vs65-229-barb-mine-l7-bytes` on VS65-227 (`0c39859`).
 - **Placements** (37 flown, natural routes vs VS65-227): L7 s5 w2 and L10 s5
   w2 keep every cell and the boss curve; no L8 wave is clean (best: s2 w2,
   P7 L7 -> L8 PILOT 7.3 s).
-**NEXT TASK:** the owner's choice of bindings (recommended: L7 + L10, L8's
-run stays empty); then bind, gauntlet, boss curve, owner smoke.
+**NEXT TASK:** done - the owner chose option A (L7 + L10, L8 empty); bound
+in VS65-230.
 
 ### Bracket final (VS65-227) — OWNER-SMOKE CANDIDATE
 

@@ -1993,3 +1993,66 @@ either hull and stays (not a hull marking). Region enemies already follow
 the rule (`look.onWhiteHighlight`, VS65-195). `tests/hull-greebles.test.mjs`
 refuses a COLPF0 pixel in the shipped enemy glyphs of every white / grey
 level and checks the engine constants.
+
+## 27. Barb Mine bound, hostile whites, respawn pulse (VS65-230)
+
+Owner decisions of 2026-12-09 ~07:50
+([decisions](../decisions/2026-12-09-barb-mine-whites.md)) on VS65-229's
+options and the VS65-228 graphics review. An **OWNER-SMOKE CANDIDATE** on
+`feat/vs65-230-barb-mine-whites-l10` (from `045002d`). MEASURED unless
+marked.
+
+### 27.1 The Barb Mine on L7 and L10 (decision 1)
+
+- Bindings (`assets/regions/bindings.json`): L7 s5 w2 (the post-capital
+  talon Interceptors; look $C2 after the Spire and the Lockbolt) and L10 s5
+  w2 (the post-capital recall Interceptors; look $C0). HP 2, lanes 96 / 156,
+  as flown in VS65-229. `assets/regions/candidates.json` is empty; L8's run
+  stays empty (reserved for the Sever).
+- Runs: L7 1,371 B (34 free), L10 1,152 B (253 free) of 1,405 - byte-identical
+  to VS65-229's candidate runs. Boot 208 sectors unchanged.
+- Natural routes: 12 encounters, 9 killed (75 %, P2 band 25-90 %), 6 shots,
+  2 hull, 0 deaths; worst frame with a mine live 29,398. Lengths: L7
+  194.0 / 195.0 / 182.1 s, L10 unchanged; smallest P7 step L7 -> L8 PILOT
+  +9.4 s. Boss curve re-measured: L10 tier 3 88.5 / 108.1 / 146.1 s, L7 and
+  every other cell's means unchanged; `boss-order-scale` 8/8.
+
+### 27.2 No player white on hostile fighters, shots and debris (decision 2a)
+
+VS65-228 G1: white endcaps on hostile shots (on every boss fight, coloured
+levels included), white rotor tips on the boss escort, a white-trimmed
+"salmon oval" on L10. Every one is pixel 1, COLPF0: the level's highlight
+on the road (the player's white `$0E` on L1 / L4 / L7 / L10, grey `$0C` on
+L9 / L12) and `$0E` below the boss band on every level (the boss DLI loads
+`GAMEPLAY_COLPF0`).
+
+| Source | Where | Fix (0 B of code) |
+| --- | --- | --- |
+| Stock Interceptor, six W pixels (rotor tips, hub) | resident art; every boss escort | the hostile hue (R) on every level: `light_interceptor_glyph` |
+| Hostile shot tip (`%01` on each run's leading row, VS65-185) | every shot class, every level weapon look | `fighter-weapons.mjs` `highlightToHostile`: every drawn pixel `%11` |
+| Level appearances' W | per level (L10 trident / visor / mantlet, L1 flight-lead, ...) | `level-compiler.mjs` `lightLookPixel`: W = R where the highlight has hue 0; coloured levels keep the trim |
+| Debris bank, selector 1 | shared; the L10 "salmon oval" | `entity-effects.mjs`: the emitted bank draws selector 1 as 3; the authored two-tone phases and their validator stay |
+
+Shared art has no level palette, so the stock Interceptor, the shots and the
+debris lose their pale tint on the six coloured-highlight levels too. Left
+as they are: the kill sparks' white core (an explosion effect, a few
+frames), the allied torpedo's core and impact flash (VS65-227), the boss
+ring's `$0E` (no hostile art draws it now). Checked on the round-3 critic
+pack, 12 levels' capital passes and the respawn captures (white / grey
+component scan); `tests/friend-foe-colours.test.mjs` refuses the leak.
+
+### 27.3 The respawn protection pulses instead of hiding the ship (decision 2b)
+
+VS65-228 G2's four frames (L10 PILOT h4135-h4138): the bot died at host 4055
+and respawned at 4080; `draw_player_for_lifecycle` left the ship erased on
+every other eight-frame phase of the five-second protection. Now the ship is
+drawn on every frame and the phase is COLPM0: the dim grey `$06`
+(`PLAYER_RESPAWN_DIM_HULL_COLOR`) and the hull's white `$0E` - the blink bit
+ORed into the grey. It starts dim and ends white (asserted: the last draw
+writes no colour). CODE byte-neutral (the routine falls through into
+`draw_player`; a never-executed pad keeps every later address). Cost
+ESTIMATE: +~250 cycles on a dim-phase boundary or a vertical move during
+the protection (one more draw); P1 holds. `tests/respawn-visibility.test.mjs`
+flies the protection on the harness; a capture check found the ship in all
+8,715 protected frames of five natural routes (L10 PILOT / ACE, L1 PILOT,
+L7 ACE, L12 PILOT).

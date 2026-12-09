@@ -46,7 +46,7 @@ const ART = Object.freeze({
   "entity-effects.inc": "3bae896548885d3b829d6913c96e72b9962e4bc7f53da423c6b95912797cec90", // VS65-105: the generated include carries the two redrawn truss-fragment phases. VS65-192 (critic VS65-191 G1): the debris steel selector is the hostile one (was 0866e46c).
   // RE-PINNED M6 stage 1b with the owner's decision §BK 1 (the HUD at the
   // bottom): HUD_TOP / HUD_BOTTOM 8 / 16 -> 240 / 248, no art byte changed.
-  "fighter-weapons.inc": "727ec70641e781d117c586671eef44f9a70c7ff003d969470812a7cce4379406", // VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a one-row highlight tip, no steel %10 (was 23466d6e).
+  "fighter-weapons.inc": "59ecb618f92b674ab42297a832989d9e185f144b31617f985579131ae601378d", // VS65-230 (owner decision 2026-12-09, VS65-228 G1: the player's white is reserved for the player): the hostile shot classes' highlight tips (%01) are the hostile hue (%11) - those rows only (was 727ec706). VS65-83: three redrawn player death phases and a narrower white core. VS65-185 (owner 2026-12-04, the friend/foe rule; critic round 3 M2): the three hostile shot classes' rows only - a hostile-hue %11 body and a one-row highlight tip, no steel %10 (was 23466d6e).
   "starfield.inc": "ff5ab447499777a9f54b37bbf27accc6cd2788dea40ff6fe4e79cf1f65adb4e8",
   "frontend-h31.inc": "302722f628ac7c816d5263580fb7f4847e6e10313bf19d4c88c9b0c3e7cb4ae3", // VS65-121 (owner request, critic round 6): 4x2 menu emblem, four-line rules, thicker hint slash
   "loader-screen.inc": "33d4b84377685b500bf3637fadcc592e20a7f867b21bf51c4bebaeab3f67e2ba", // VS65-122: menu-face logo, plated bow, shaded hull, star, footer glyphs and $DC.
@@ -57,7 +57,7 @@ const ART = Object.freeze({
   "hull-style-R3.bin": "d563df679c4e3e73650dbd0f76924a1563d3921566fe12db819a737e0b91d419",
   "hull-style-R4.bin": "52a051b1fe1a386465659bbe4996c68743e22bfa966f5252935f2e913c7a9519",
   "level-hull-block.bin": "17c4857e4d1651de87a44193dbb2ace9455af5ec8a9550107c225bc4575758ee", // VS65-227 (owner decision 2026-12-08 ~23:00, 3; critic VS65-225 G1: no player white on the hostile capital): level 1 (white highlight) draws the enemy glyphs' COLPF0 trim in the hostile hue, glyph bytes 192-247 only (was bf96a15b). VS65-132 (owner palette table 2026-11-26): level 1's allied steel $88 -> $86, byte 2 only (was e9e39ec1).
-  "level-payload.bin": "8ce514c35a3bf2653d0e83e2b6581faff995aca3ca7c161d92a3ac7952c41e8b", // VS65-185 (owner 2026-12-04, the friend/foe rule and the Bomber colours): level 1's look bytes 0-15 (the flight-lead's S pixels draw the hostile register) and look-block bytes 215-220 (the Breaker Bomber ramp $50 $28 $56 $58 $58 $58) only (was 0fe2396c). VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
+  "level-payload.bin": "d1ca79b172f538eff530eda0daac820652a0fe7fe11ee4fc6d8defd4b0203548", // VS65-230 (owner decision 2026-12-09, VS65-228 G1): level 1's white highlight - the flight-lead look's W pixels draw the hostile register; look bytes 0-15 only (was 8ce514c3). VS65-185 (owner 2026-12-04, the friend/foe rule and the Bomber colours): level 1's look bytes 0-15 (the flight-lead's S pixels draw the hostile register) and look-block bytes 215-220 (the Breaker Bomber ramp $50 $28 $56 $58 $58 $58) only (was 0fe2396c). VS65-149: the level's star parameter occupies one former look-reserve byte. Owner 2026-10-31: armoured colour $46 -> $68; sole payload byte 178 changes. Owner 2026-11-19: level 1's boss tier 1 - boss_def bytes 196-198 (hpScale) and 212 (gun mask) only; level-01.json's own payload is still 683c4625. VS65-52 (M8 T3, owner answers 2026-11-21): tier 1 80 % - bytes 197-198 only (MEDIUM x 3/4, HARD x 1; was aa05fce1).
   "level-summary-art-1.bin": "425b09c6216e88a75e1feb54274ca9c48b0604a830d500caf91d1ccbb16064bb", // VS65-192: the allied hull's cyan edge/trim shows as the white rim on this screen; the accent and turret housing dots white, not black (was c0238dd9). VS65-58: brighter text and redesigned percent sign. VS65-123 (owner, critic round 6): GRADE label at wide column 4, enemy barrel in the rim colour, hull marks, the finale record (was b491ef67).
   "boot-splash.bin": "26c9bfb96e61994651b80ffec5d286273fc6beccef7b71f32a4d1b96bd0557be", // VS65-122: fade drops the hue below q $40 (black last frame), studio $DC.
 });
@@ -96,10 +96,12 @@ test("the Light glyphs: the Wingman's and the Interceptor's two cells, byte for 
   assert.equal(label("main", "light_glyph_end") - label("main", "light_glyph"), 32);
   assert.equal(label("main", "light_interceptor_glyph") - label("main", "light_glyph"), 16);
   // VS65-185 (owner smoke 2026-12-04: the friend/foe rule): the Interceptor's
-  // arms are the hostile hue, its rotor tips and hub the highlight; no steel.
+  // arms are the hostile hue; no steel. VS65-230 (owner decision 2026-12-09,
+  // VS65-228 G1): its rotor tips and hub too - no highlight pixel (was
+  // ...70f03c0d3cf070000d0f3c703c0f0d00).
   assert.equal(image.subarray(from, from + 32).toString("hex"),
     "f0fc3f0f0f0303000f3ffcf0f0c0c000" + // Wingman, cells 120 / 121
-    "70f03c0d3cf070000d0f3c703c0f0d00", // Interceptor (was f0e0280928e0f0000f0b2860280b0f00)
+    "f0f03c0f3cf0f0000f0f3cf03c0f0f00", // Interceptor (VS65-230; was 70f03c0d3cf070000d0f3c703c0f0d00, before that f0e0280928e0f0000f0b2860280b0f00)
     `the Light glyphs changed: ${REPIN}`);
 });
 

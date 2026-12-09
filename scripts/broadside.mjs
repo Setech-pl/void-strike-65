@@ -736,6 +736,7 @@ export function advancePlayerLifecycle(state, asset) {
     state.respawnInvulnerabilityTimer = asset.broadside.respawnInvulnerableFrames;
     state.respawnBlinkFrame = 0;
     state.playerVisible = true;
+    state.playerDim = true;
     state.latchedPlayerCollision = false;
     state.playerLifecycle = PLAYER_LIFECYCLE_STATES.RESPAWN_INVULNERABLE;
     return "respawn";
@@ -743,13 +744,17 @@ export function advancePlayerLifecycle(state, asset) {
   if (state.playerLifecycle !== PLAYER_LIFECYCLE_STATES.RESPAWN_INVULNERABLE) {
     return "unchanged";
   }
+  // VS65-230 (VS65-228 G2): the ship stays drawn through the protection; the
+  // blink is its colour - dim grey on the phases it used to be hidden on.
   const halfPeriod = asset.broadside.respawnBlinkHalfPeriodFrames;
-  state.playerVisible = (state.respawnBlinkFrame & halfPeriod) === 0;
+  state.playerVisible = true;
+  state.playerDim = (state.respawnBlinkFrame & halfPeriod) === 0;
   state.respawnBlinkFrame = (state.respawnBlinkFrame + 1) & 0xff;
   state.respawnInvulnerabilityTimer -= 1;
   if (state.respawnInvulnerabilityTimer > 0) return "invulnerable";
   state.latchedPlayerCollision = false;
   state.playerVisible = true;
+  state.playerDim = false;
   state.playerLifecycle = PLAYER_LIFECYCLE_STATES.ALIVE;
   return "alive";
 }

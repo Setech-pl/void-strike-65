@@ -14042,8 +14042,9 @@ boot_chunk_manifest_end:
 ; contiguous at the ENTITY_CODE tail so the kernel's install reads both through
 ; one indexed operand without a page crossing. Codes stay 120|$80 / 121|$80, so
 ; bit pattern %11 is COLPF3 (the region's hostile hue); %01 COLPF0 (the level's
-; highlight). %10 would be COLPF1, the allied steel: no enemy wears it
-; (VS65-185, the owner's friend/foe rule of 2026-12-04).
+; highlight; since VS65-230 neither stock look draws it). %10 would be COLPF1,
+; the allied steel: no enemy wears it (VS65-185, the owner's friend/foe rule of
+; 2026-12-04).
 ; They stay in THIS link (step 1b): they are art, not kernel, and ENTITY_CODE
 ; is where the art tables of every other class live.
 .segment "ENTITY_CODE"
@@ -14052,24 +14053,30 @@ boot_chunk_manifest_end:
 light_glyph:
     .byte $F0,$FC,$3F,$0F,$0F,$03,$03,$00
     .byte $0F,$3F,$FC,$F0,$F0,$C0,$C0,$00
-; Interceptor: X/quad silhouette in the hostile hue, highlight rotor tips and
-; hub (. black, R hostile COLPF3, W highlight COLPF0; left cell | right cell):
-;   W R . . | . . R W
+; Interceptor: X/quad silhouette in the hostile hue (. black, R hostile
+; COLPF3; left cell | right cell):
+;   R R . . | . . R R
 ;   R R . . | . . R R
 ;   . R R . | . R R .
-;   . . R W | W R . .
+;   . . R R | R R . .
 ;   . R R . | . R R .
 ;   R R . . | . . R R
-;   W R . . | . . R W
+;   R R . . | . . R R
 ;   . . . . | . . . .
 ; VS65-185 (owner smoke 2026-12-04: "the enemy was meant to be purple and the
 ; friendly blue; now they are two shades of blue"): the arms were steel COLPF1,
 ; the allied capital's blue; they are the hostile hue now, so the whole X reads
 ; as the enemy. A survived hit uses the common hostile impact streak. The Wingman stays solid hostile; the
-; Interceptor is told apart by its X and its six highlight pixels.
+; Interceptor is told apart by its X.
+; VS65-230 (owner decision 2026-12-09, VS65-228 G1: "player white is reserved
+; for the player"): the six rotor-tip and hub pixels were W, COLPF0 - the
+; level's highlight, the player's white on L1 / L4 / L7 / L10 and grey on L9 /
+; L12, and white in every boss fight (the ring's COLPF0 is $0E; every boss
+; escort is this stock Interceptor). This art is shared by every level, so
+; they are the hostile hue (R) everywhere: solid tips and a closed hub.
 light_interceptor_glyph:
-    .byte $70,$F0,$3C,$0D,$3C,$F0,$70,$00
-    .byte $0D,$0F,$3C,$70,$3C,$0F,$0D,$00
+    .byte $F0,$F0,$3C,$0F,$3C,$F0,$F0,$00
+    .byte $0F,$0F,$3C,$F0,$3C,$0F,$0F,$00
 light_glyph_end:
 LIGHT_GLYPH_BYTES_MAIN = 16
 .assert light_interceptor_glyph - light_glyph = LIGHT_GLYPH_BYTES_MAIN, error, "Light art tables must be contiguous"

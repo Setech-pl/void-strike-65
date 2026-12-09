@@ -222,8 +222,9 @@ test("levels 1-3's runs carry the Lockbolt: header, look, C, each its level's bi
   // L4 and L6 carry the Scuttle (tests/region-scuttle.test.mjs); VS65-204: L5
   // and L7 the Spire and the Lockbolt (tests/region-spire.test.mjs); VS65-213:
   // L9 the Shutter (tests/region-shutter.test.mjs); VS65-221: L8 the Bracket
-  // (tests/region-bracket.test.mjs) - VS65-227: L8 empty again.
-  for (const level of [1, 8, 10, 11, 12]) {
+  // (tests/region-bracket.test.mjs) - VS65-227: L8 empty again. VS65-230:
+  // L10 the Barb Mine (tests/region-barb-mine.test.mjs).
+  for (const level of [1, 8, 11, 12]) {
     assert.deepEqual([...runImage(level).subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0]);
   }
 });

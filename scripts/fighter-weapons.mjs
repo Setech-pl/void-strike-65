@@ -79,7 +79,7 @@ function hostileWeaponStepPeriods(visuals) {
 // L1's white bolts read like the player's mint shots, 1.12:1): hostile fire
 // wears the hostile hue. A hostile shot is always published with bit 7 (the
 // hostile attribute), so its %11 pixels show COLPF3, the region's hue, and its
-// %01 pixels COLPF0, the level's highlight (the leading tip). %10 would show
+// %01 pixels COLPF0, the level's highlight (VS65-230: drawn hostile too). %10 would show
 // COLPF1, the allied steel, so a steel pixel compiles to %11 - a level look
 // authored before VS65-185 keeps its shape and loses the ally's blue.
 export function steelToHostile(value) {
@@ -90,24 +90,24 @@ export function steelToHostile(value) {
   return out;
 }
 
-// The highlight (%01, COLPF0) is only the leading tip: within each run of
-// drawn rows (a pulse; shots fall down the screen) the last row keeps its %01
-// pixels and every earlier row draws them in the hostile hue. A level look
-// authored white-first (VS65-50's rule) keeps its shape and becomes a
-// hostile-hue bolt with a bright head.
-export function leadingTipOnly(values) {
-  return values.map((value, row) => {
-    const leading = value !== 0 && (row === values.length - 1 || values[row + 1] === 0);
-    if (leading) return value;
-    let out = value;
-    for (const shift of [0, 2, 4, 6]) if (((value >> shift) & 3) === 1) out |= 3 << shift;
-    return out;
-  });
+// VS65-230 (owner decision 2026-12-09, VS65-228 G1: "player white is reserved
+// for the player"): a hostile shot draws no highlight at all. Its %01 pixels
+// were COLPF0, the level's highlight, kept on the leading row of each run as a
+// bright head (VS65-185) - the player's own white on L1 / L4 / L7 / L10, grey
+// on L9 / L12, and white in every boss fight (the boss ring's COLPF0 is $0E on
+// every level). The shot glyphs are shared by every level (one resident bank,
+// plus a level's own weapon looks), so the rule holds everywhere: every drawn
+// pixel is the hostile hue, and a run of rows keeps its shape (the PULSE's two
+// dashes stay apart by their dark row).
+export function highlightToHostile(value) {
+  let out = value;
+  for (const shift of [0, 2, 4, 6]) if (((value >> shift) & 3) === 1) out |= 3 << shift;
+  return out;
 }
 
 export function hostileWeaponGlyphRows(rows, name) {
   invariant(Array.isArray(rows) && rows.length === 8, `${name} must contain 8 rows`);
-  const values = leadingTipOnly(rows.map((mask, row) => steelToHostile(binaryMask(mask, `${name}[${row}]`))));
+  const values = rows.map((mask, row) => highlightToHostile(steelToHostile(binaryMask(mask, `${name}[${row}]`))));
   values.forEach((value, row) => {
     invariant((value & 0x0f) === 0,
       `${name}[${row}] must stay in the high nibble (two colour clocks)`);

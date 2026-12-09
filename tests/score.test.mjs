@@ -555,6 +555,9 @@ test("assembled death and respawn preserve whole-game SCORE before the next awar
     "clear_player_collision_latches",
     "clear_transient_effects",
     "draw_player",
+    // VS65-230: the respawn draws through draw_player_for_lifecycle (its
+    // first phase's colour), which falls into draw_player.
+    "draw_player_for_lifecycle",
   ].map((label) => labels.get(label)));
 
   memory[addresses.scoreLow] = 0x23;

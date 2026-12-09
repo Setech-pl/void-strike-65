@@ -57,12 +57,15 @@ const OFFSET_INTERCEPTOR = 24;
 const WINGMAN_ART = [0xf0, 0xfc, 0x3f, 0x0f, 0x0f, 0x03, 0x03, 0x00,
   0x0f, 0x3f, 0xfc, 0xf0, 0xf0, 0xc0, 0xc0, 0x00];
 // VS65-185: hostile arms, highlight rotor tips and hub (was steel arms).
-const INTERCEPTOR_ART = [0x70, 0xf0, 0x3c, 0x0d, 0x3c, 0xf0, 0x70, 0x00,
-  0x0d, 0x0f, 0x3c, 0x70, 0x3c, 0x0f, 0x0d, 0x00];
+// VS65-230 (owner decision 2026-12-09, VS65-228 G1): the stock Interceptor's
+// rotor tips and hub are the hostile hue on every level.
+const INTERCEPTOR_ART = [0xf0, 0xf0, 0x3c, 0x0f, 0x3c, 0xf0, 0xf0, 0x00,
+  0x0f, 0x0f, 0x3c, 0xf0, 0x3c, 0x0f, 0x0f, 0x00];
 // fighter-weapons.json, the shipped defaults (classes 1-3, then the BOMBER phase).
-// VS65-185: hostile-hue bodies, highlight tips (VS65-50: steel tail, white rows).
-const DEFAULT_PULSE = [0xf0, 0xf0, 0x50, 0x00, 0xf0, 0xf0, 0x50, 0x00];
-const DEFAULT_LASER = [0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x00];
+// VS65-185: hostile-hue bodies (VS65-50: steel tail, white rows); VS65-230:
+// no highlight tip - the tips are the hostile hue too.
+const DEFAULT_PULSE = [0xf0, 0xf0, 0xf0, 0x00, 0xf0, 0xf0, 0xf0, 0x00];
+const DEFAULT_LASER = [0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x00];
 
 // Eight characters per row, left cell then right cell: . black, W white
 // (COLPF0), S steel (COLPF1), R hostile red (COLPF3 under the hostile bit).
@@ -72,18 +75,21 @@ const LOOK_B = ["...RR...", "..RSSR..", ".RS..SR.", "RS.WW.SR",
   "RS.WW.SR", ".RS..SR.", "..RSSR..", "........"];
 // VS65-185 (the owner's friend/foe rule): an enemy look's S draws the hostile
 // register like R; the allied steel (%10) never appears in enemy art.
+// VS65-230 (owner decision 2026-12-09): on a level whose highlight has hue 0
+// (the default white, these fixtures) W draws the hostile hue too; a coloured
+// highlight keeps W as COLPF0.
 const PIXEL = { ".": 0, W: 1, S: 3, R: 3 };
-function lookBytes(rows) {
+function lookBytes(rows, neutralHighlight = true) {
   const cell = (row, half) => [...row.slice(half * 4, half * 4 + 4)]
-    .reduce((byte, character) => (byte << 2) | PIXEL[character], 0);
+    .reduce((byte, character) => (byte << 2) | (neutralHighlight && character === "W" ? 3 : PIXEL[character]), 0);
   return [...rows.map((row) => cell(row, 0)), ...rows.map((row) => cell(row, 1))];
 }
 const PULSE_LOOK = ["00000000", "10000000", "01000000", "00000000",
   "00100000", "00010000", "00000000", "00000000"];
-// VS65-185: a hostile shot's steel pixel (%10) compiles to the hostile %11,
-// and its highlight (%01) stays only on the leading row of each run of rows.
-import { leadingTipOnly, steelToHostile } from "../scripts/fighter-weapons.mjs";
-const maskBytes = (rows) => leadingTipOnly(rows.map((row) => steelToHostile(Number.parseInt(row, 2))));
+// VS65-185: a hostile shot's steel pixel (%10) compiles to the hostile %11;
+// VS65-230 (owner decision 2026-12-09): so does its highlight (%01) - no head.
+import { highlightToHostile, steelToHostile } from "../scripts/fighter-weapons.mjs";
+const maskBytes = (rows) => rows.map((row) => highlightToHostile(steelToHostile(Number.parseInt(row, 2))));
 
 function swarmLevel({ appearance = "beta", skies = ["white", "steel", "yellow"] } = {}) {
   return {
@@ -152,6 +158,13 @@ test("T13: a wave's appearance is wave_flags bits 0-1 and the looks fill the pay
   // A number still works, and names the slot directly.
   const numbered = swarmLevel({ appearance: 2 });
   assert.equal(compile(numbered).core[WAVE_ARRAY_OFFSET.flags] & 0x03, 2);
+  // VS65-230: a coloured highlight keeps W as the highlight (COLPF0); white
+  // ($0E, the default) and grey ($0C) draw it in the hostile hue.
+  for (const [highlight, neutral] of [[0x3e, false], [0x0e, true], [0x0c, true]]) {
+    const coloured = compile({ ...swarmLevel(), look: { highlight } }).pages.payload;
+    assert.deepEqual([...coloured.subarray(PAYLOAD_OFFSET.appearance, PAYLOAD_OFFSET.appearance + 16)],
+      lookBytes(LOOK_A, neutral), `highlight $${highlight.toString(16)}`);
+  }
 });
 
 test("T13: a weapon look is eight glyph rows and its target class, 9 B per record", () => {

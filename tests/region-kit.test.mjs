@@ -62,8 +62,10 @@ const LOCKBOLT_LEVELS = [2, 3];
 // VS65-221 (T8): the Bracket's reveal on L6 (after the Scuttle; the
 // Shutter's L6 recurrence dropped, owner decision 2026-12-08 ~09:05) and its
 // recurrence on L8 (alone). VS65-227 (owner decision 2026-12-08 ~23:00, 1):
-// the Bracket on L6 only; L8's run is empty again.
-const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 9];
+// the Bracket on L6 only; L8's run is empty again. VS65-230 (owner decision
+// 2026-12-09 ~07:50): the Barb Mine on L7 (after the Spire and the Lockbolt)
+// and L10 (alone).
+const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 9, 10];
 const SHUTTER_LEVELS = [5, 9]; // VS65-213: the L6 and L9 recurrences; VS65-221: not L6
 const BRACKET_LEVELS = [6]; // VS65-221: the player-relative stop; VS65-227: L6 only
 const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
@@ -335,7 +337,7 @@ test("every shipped run: each bound type on the 6502 matches the model, every le
       }
     }
   }
-  assert.equal(waves, 36, "twelve bindings x three difficulties"); // VS65-208: no Lockbolt on L5; VS65-212: the Shutter on L5; VS65-213: and on L6, L9; VS65-221: the Bracket on L6 (for the Shutter) and L8; VS65-227: not L8
+  assert.equal(waves, 42, "fourteen bindings x three difficulties"); // VS65-230: the Barb Mine on L7 and L10. VS65-208: no Lockbolt on L5; VS65-212: the Shutter on L5; VS65-213: and on L6, L9; VS65-221: the Bracket on L6 (for the Shutter) and L8; VS65-227: not L8
 });
 
 test("levels 1-3's runs: a starved token delays the bolt, a whole wait without one cancels it", () => {
@@ -427,8 +429,9 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   // the Lockbolt. VS65-208: L5 the Spire alone. VS65-212: the Shutter is 5,
   // with the Spire on L5. VS65-213: with the Scuttle on L6, alone on L9.
   // VS65-221: the Bracket is 7, with the Scuttle on L6 (VS65-227: not on L8).
+  // VS65-230: the Barb Mine is 5, third on L7 and alone on L10.
   assert.deepEqual(allKitRuns.map((run) => [run.content.kit.types, run.content.kit.phases, run.content.kit.bindings]),
-    [[1, 6, 1], [2, 10, 2], [2, 11, 2], [2, 12, 2], [2, 11, 2], [2, 13, 2], [1, 5, 1]]);
+    [[1, 6, 1], [2, 10, 2], [2, 11, 2], [2, 12, 2], [2, 11, 2], [3, 18, 3], [1, 5, 1], [1, 5, 1]]);
   assert.match(fs.readFileSync(build("region-kit-probe-kit-c.s"), "utf8"), /_player_x/);
   assert.ok(probeSummary.payloadBytes <= WINDOW_BYTES);
   // Runs with the same types are one kit: the same bytes but for the level
@@ -441,7 +444,9 @@ test("a run compiles only the verbs its scripts use; the run fits its window", (
   // highlight level: look.onWhiteHighlight), L5's Spire keeps its tint.
   const images = KIT_LEVELS.map((level) => fs.readFileSync(build(`region-run-l${level}.bin`)));
   const hostile = (level) => allKitRuns.find((run) => run.level === level).content.types.map((type) => type.highlightAsHostile);
-  assert.deepEqual([hostile(5), hostile(7)], [[false, false], [true, true]], "L7's looks are the hostile-only copies");
+  // VS65-230: L7's third look (the Barb Mine) and L10's only one are white-level copies too.
+  assert.deepEqual([hostile(5), hostile(7), hostile(10)], [[false, false], [true, true, true], [true]],
+    "L7's and L10's looks are the hostile-only copies");
   assert.deepEqual(images.map((image) => image[3]), KIT_LEVELS);
 });
 
@@ -468,13 +473,13 @@ test("a level's run takes that level's bindings and the types they name, from th
   // look and phase numbers). VS65-213: its recurrences on L6 (after the
   // Scuttle) and L9 (alone).
   const expected = { 2: ["lockbolt"], 3: ["lockbolt", "scuttle"], 4: ["scuttle", "spire"], 5: ["spire", "shutter"],
-    6: ["scuttle", "bracket"], 7: ["spire", "lockbolt"], 9: ["shutter"] };
+    6: ["scuttle", "bracket"], 7: ["spire", "lockbolt", "barb-mine"], 9: ["shutter"], 10: ["barb-mine"] }; // VS65-230
   for (const level of KIT_LEVELS) {
     const content = loadLevelContent(root, level);
     assert.deepEqual(content.source.types.map((type) => type.name), expected[level]);
     assert.deepEqual(content.source.bindings.map((binding) => binding.level), expected[level].map(() => level));
   }
-  for (const level of [1, 8, 10, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
+  for (const level of [1, 8, 11, 12]) assert.equal(loadLevelContent(root, level), null, `level ${level} binds nothing`);
   const content = loadLevelContent(root, 2);
   const other = structuredClone(content.source);
   other.bindings[0].level = 3;

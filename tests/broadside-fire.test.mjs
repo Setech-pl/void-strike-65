@@ -2364,7 +2364,7 @@ test("death decrements one life and respawns atomically at canonical corridor ce
   assert.doesNotMatch(spawnRoutine, /lda #\$00\s+sta (?:player_x|HPOSP0|HPOSP3)/);
 });
 
-test("respawn is invulnerable for exactly 250 controlled blinking PAL frames", () => {
+test("respawn is invulnerable for exactly 250 controlled pulsing PAL frames", () => {
   const state = createBroadsideState(asset);
   state.health = 20;
   applyPlayerDamage(state, asset, 20, 25, 0);
@@ -2375,6 +2375,7 @@ test("respawn is invulnerable for exactly 250 controlled blinking PAL frames", (
   }
   const positions = [];
   const visibility = [];
+  const dim = [];
   for (let frame = 0; frame < 250; frame += 1) {
     state.damageCooldown = 0;
     assert.equal(applyPlayerDamage(state, asset, 20, 25, 1000 + frame), false,
@@ -2382,6 +2383,7 @@ test("respawn is invulnerable for exactly 250 controlled blinking PAL frames", (
     positions.push([state.playerX, state.playerY]);
     const result = advancePlayerLifecycle(state, asset);
     visibility.push(state.playerVisible);
+    dim.push(state.playerDim);
     if (frame < 249) {
       assert.equal(result, "invulnerable");
       assert.equal(state.playerLifecycle, PLAYER_LIFECYCLE_STATES.RESPAWN_INVULNERABLE);
@@ -2390,11 +2392,16 @@ test("respawn is invulnerable for exactly 250 controlled blinking PAL frames", (
     }
   }
   assert.ok(positions.every(([x, y]) => x === 124 && y === PLAYER_RESPAWN_Y));
-  assert.deepEqual(visibility.slice(0, 16), [
+  // VS65-230 (owner decision 2026-12-09, VS65-228 G2): the ship is visible on
+  // every frame; the blink is its colour - the dim grey on the first phase,
+  // then white and dim every eight frames, white at the end.
+  assert.ok(visibility.every(Boolean), "the ship is drawn on every frame of the protection");
+  assert.deepEqual(dim.slice(0, 16), [
     true, true, true, true, true, true, true, true,
     false, false, false, false, false, false, false, false,
   ]);
   assert.equal(state.playerVisible, true);
+  assert.equal(state.playerDim, false);
   assert.equal(state.latchedPlayerCollision, false);
   assert.equal(applyPlayerDamage(state, asset, 20, 25, 1250), true,
     "first genuine post-expiry collision must damage normally");
@@ -2402,10 +2409,12 @@ test("respawn is invulnerable for exactly 250 controlled blinking PAL frames", (
 
   assert.match(routine("main_loop", "wait_frame"),
     /cmp #PLAYER_DYING[\s\S]+jsr read_input[\s\S]+jsr update_player_fighter_weapon/);
+  // VS65-230: the phase is COLPM0 (the hull's white or the dim grey), then the
+  // fall-through into draw_player; no other register.
   assert.match(routine("draw_player_for_lifecycle", "begin_player_fighter_explosion"),
-    /RESPAWN_BLINK_FRAME[\s\S]+RESPAWN_BLINK_HALF_PERIOD_FRAMES[\s\S]+jmp draw_player/);
+    /RESPAWN_BLINK_FRAME[\s\S]+RESPAWN_BLINK_HALF_PERIOD_FRAMES[\s\S]+sta COLPM0\s+draw_player:/);
   assert.doesNotMatch(routine("draw_player_for_lifecycle", "begin_player_fighter_explosion"),
-    /HPOSP|GRACTL|COLPM|NMIEN|DLI/);
+    /HPOSP|GRACTL|COLPM[1-3]|NMIEN|DLI/);
 });
 
 test("heavy, hull, and fighter damage share the lifecycle gate without pausing the sector", () => {

@@ -746,9 +746,10 @@ test("weapon_class visuals: Raider PULSE publishes $DA/$E4, the Interceptor LASE
   run(image, "init_fighter_projectiles");
   run(image, "build_hostile_weapon_glyphs");
   // Authored per class: left phase at 89+c, right phase (>> 4) at 99+c.
-  // VS65-185 (the owner's friend/foe rule): hostile-hue bodies, highlight tips.
-  const pulse = [0xf0, 0xf0, 0x50, 0x00, 0xf0, 0xf0, 0x50, 0x00];
-  const laser = [0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x10, 0x00];
+  // VS65-185 (the owner's friend/foe rule): hostile-hue bodies; VS65-230: no
+  // highlight tip.
+  const pulse = [0xf0, 0xf0, 0xf0, 0x00, 0xf0, 0xf0, 0xf0, 0x00];
+  const laser = [0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x00];
   const glyph = (index) => [...image.subarray(CHARSET + index * 8, CHARSET + (index + 1) * 8)];
   assert.deepEqual(glyph(90), pulse);
   assert.deepEqual(glyph(91), laser);

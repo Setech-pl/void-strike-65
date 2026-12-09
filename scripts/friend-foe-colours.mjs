@@ -93,7 +93,7 @@ export function model(read = reader(), { legacy = false } = {}) {
   const letter = { ".": 0, W: 1, S: legacy ? 2 : 3, R: 3 };
   const look = (rows) => rows.map((row) => [...row].map((c) => letter[c]));
   // A hostile shot as the compiler builds it (VS65-185: steel draws the hostile
-  // hue, the highlight only on each run's leading row); the legacy rows raw.
+  // hue; VS65-230: the highlight too - no bright head); the legacy rows raw.
   const shot = (rows) => (legacy ? rows.map((row) => parseInt(row, 2)) : hostileWeaponGlyphRows(rows, "shot"))
     .map((value) => [6, 4].map((s) => (value >> s) & 3));
   const classRows = Object.fromEntries(weapons.hostileWeaponVisuals.classes.map((c) => [c.id.toLowerCase(), c.leftPhaseRows]));
@@ -112,7 +112,12 @@ export function model(read = reader(), { legacy = false } = {}) {
     const light = (name, pixels, kind = "light") => enemies.push({ name, kind, pixels });
     light("wingman", pairPixels(glyph.slice(0, 16)));
     light("interceptor", pairPixels(glyph.slice(16, 32)));
-    for (const appearance of source.payload.appearances ?? []) light(appearance.name, look(appearance.rows));
+    // VS65-230: on a white- or grey-highlight level a level look's W draws the
+    // hostile hue (level-compiler.mjs lightLookPixel), as a region type's does.
+    const neutral = !legacy && (palette[1] >> 4) === 0;
+    for (const appearance of source.payload.appearances ?? []) {
+      light(appearance.name, look(neutral ? appearance.rows.map((row) => row.replaceAll("W", "R")) : appearance.rows));
+    }
     // VS65-195: each bound type's own look (the Scuttle joined the Lockbolt);
     // the armed rows replace the look's from fromRow (scripts/region-content.mjs).
     for (const binding of bindings.filter((b) => b.level === entry.id)) {
@@ -165,8 +170,11 @@ export function model(read = reader(), { legacy = false } = {}) {
     }
     const style = hulls.enemyStyles[region.hullStyle - 1];
     const hullGlyphs = style.glyphs.filter((g) => g.pixels.join("").replace(/0/g, "").length > 0).slice(0, 5);
+    // VS65-227 hostileHullTrim: on a white- or grey-highlight level the hull's
+    // pixel 1 draws the hostile hue.
+    const trim = (v) => (!legacy && v === 1 && (palette[1] >> 4) === 0 ? 3 : v);
     enemies.push({ name: "enemy capital", kind: "hull", pixels: Array.from({ length: 8 }, (_, row) =>
-      hullGlyphs.flatMap((g) => [...g.pixels[row]].map(Number))) });
+      hullGlyphs.flatMap((g) => [...g.pixels[row]].map(Number).map(trim))) });
     const turret = (side, kind, glyphs) => ({ name: `${side} turret`, kind,
       pixels: Array.from({ length: 8 }, (_, row) => glyphs.flatMap((g) => [...g.pixels[row]].map(Number))) });
     enemies.push(turret("enemy", "hull", hulls.core.enemyTurret));

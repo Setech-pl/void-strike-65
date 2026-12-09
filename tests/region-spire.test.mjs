@@ -208,10 +208,11 @@ test("the Spire's runs: L4 after the Scuttle, L5 and L7 before the Lockbolt; bin
     const run = runOf(id);
     const type = spireOf(id);
     // VS65-212: L5's run carries the Shutter (its reveal) after the Spire ($C1).
-    const looks = 2;
+    // VS65-230: L7's carries the Barb Mine after the Lockbolt ($C2).
+    const looks = id === 7 ? 3 : 2;
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, id, 0, looks, 1, 0], `format 3, level ${id}, ${looks} look(s), hooks`);
     assert.equal(type.lookKey, id === 4 ? 0xc1 : 0xc0, `level ${id}: the look key`);
-    assert.deepEqual(run.content.types.map((t) => t.name), { 4: ["scuttle", "spire"], 5: ["spire", "shutter"], 7: ["spire", "lockbolt"] }[id]);
+    assert.deepEqual(run.content.types.map((t) => t.name), { 4: ["scuttle", "spire"], 5: ["spire", "shutter"], 7: ["spire", "lockbolt", "barb-mine"] }[id]);
     const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
     assert.deepEqual([...image.subarray(at, at + 16)], type.look, `level ${id}: the run's look table holds the type's look`);
     const bound = bindingOf(id);

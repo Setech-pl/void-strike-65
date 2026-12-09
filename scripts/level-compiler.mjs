@@ -151,6 +151,15 @@ export const WAVE_FLAG_APPEARANCE_MASK = 0x03;
 // compiler's, so no level (L7's included, VS65-186's branch) can bring the
 // ally's blue back (tests/friend-foe-colours.test.mjs).
 export const LIGHT_LOOK_PIXEL = Object.freeze({ ".": 0, W: 1, S: 3, R: 3 });
+// VS65-230 (owner decision 2026-12-09, VS65-228 G1: "player white is reserved
+// for the player"): on a level whose highlight has hue 0 - white $0E on L1 /
+// L4 / L7 / L10, grey $0C on L9 / L12 - COLPF0 is the player's own white, so
+// a look's W draws the hostile hue there (pixel 3), as the region types'
+// look.onWhiteHighlight "R" and the capital's hostileHullTrim do. Coloured-
+// highlight levels keep their W trim.
+export const highlightIsNeutral = (highlight) => (highlight >> 4) === 0;
+export const lightLookPixel = (pixel, neutralHighlight) =>
+  (neutralHighlight && pixel === "W" ? LIGHT_LOOK_PIXEL.R : LIGHT_LOOK_PIXEL[pixel]);
 // Two weapon looks of 9 B: eight glyph rows, then the weapon_class they
 // replace. The ninth byte is the TARGET CLASS, not design-4.6 §1.1's step
 // period - a level look is not a speed (plan §8.3 item 5, a §10 departure).
@@ -771,7 +780,7 @@ function requireAppearance(context, where, value) {
   return slot;
 }
 
-function lightLookBytes(context, where, rows) {
+function lightLookBytes(context, where, rows, neutralHighlight = false) {
   if (!Array.isArray(rows) || rows.length !== 8) {
     fail(context, where, "rows must be eight strings of eight pixels (. W S R)");
   }
@@ -784,7 +793,7 @@ function lightLookBytes(context, where, rows) {
     }
     for (const half of [0, 1]) {
       bytes[half * 8 + row] = [...text.slice(half * 4, half * 4 + 4)]
-        .reduce((byte, pixel) => (byte << 2) | LIGHT_LOOK_PIXEL[pixel], 0);
+        .reduce((byte, pixel) => (byte << 2) | lightLookPixel(pixel, neutralHighlight), 0);
     }
   }
   if (bytes.every((byte) => byte === 0)) fail(context, where, "draws no pixel");
@@ -804,6 +813,7 @@ function compilePayload(source, context) {
       "Light looks (appearance slots 1-3)");
   }
   const names = [];
+  const neutralHighlight = highlightIsNeutral(source.look?.highlight ?? LEVEL_LOOK_DEFAULT_HIGHLIGHT);
   for (const [index, look] of appearances.entries()) {
     const where = `payload appearance ${index + 1}`;
     if (typeof look?.name !== "string" || !/^[a-z][a-z0-9-]*$/.test(look.name)) {
@@ -812,7 +822,7 @@ function compilePayload(source, context) {
     }
     if (names.includes(look.name)) fail(context, where, `"${look.name}" is named twice`);
     names.push(look.name);
-    lightLookBytes(context, where, look.rows)
+    lightLookBytes(context, where, look.rows, neutralHighlight)
       .copy(page, PAYLOAD_OFFSET.appearance + index * LIGHT_LOOK_BYTES);
   }
   const weapons = payload.weapons ?? [];

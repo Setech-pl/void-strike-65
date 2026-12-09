@@ -66,12 +66,39 @@ test("each region's Bomber is its own hostile hue, apart from its region's Light
   for (let i = 1; i < bombers.length; i += 1) assert.ok(atari800PalDistance(bombers[i - 1], bombers[i]) >= 55);
 });
 
-test("hostile shots are hostile-hue bodies with a highlight tip, never the player's cyan or the allied steel", () => {
+test("hostile shots are hostile-hue bodies, never the player's cyan or the allied steel", () => {
   for (const m of measures) {
     for (const shot of m.shots) {
       assert.equal(shot.blue, 0, `L${m.level} ${shot.name}`);
-      assert.ok(shot.hostile >= 50, `L${m.level} ${shot.name}: ${shot.hostile} % hostile`);
+      // VS65-230: no highlight head - the whole shot is the hostile hue.
+      assert.equal(shot.hostile, 100, `L${m.level} ${shot.name}: ${shot.hostile} % hostile`);
       assert.ok(shot.toMint >= 60, `L${m.level} ${shot.name}: ${shot.toMint} from the cyan`);
+    }
+  }
+});
+
+// VS65-230 (owner decision 2026-12-09, VS65-228 G1): "player white is reserved
+// for the player". COLPF0 is the player's white $0E on L1 / L4 / L7 / L10 and
+// grey $0C on L9 / L12, and $0E in every boss fight's ring, so no hostile
+// fighter, Light look, region type, shot or capital draws a neutral (hue 0)
+// colour on those levels, and the art every level shares - the stock Wingman
+// and Interceptor, the shot classes - draws no highlight at all (every boss
+// escort is the stock Interceptor). Open, the owner's call (VS65-230 report):
+// the debris bank keeps its highlight / hostile two-tone (entity-effects.mjs
+// requires both fields), so debris is excluded here.
+test("no hostile fighter, Light look, region type, shot or capital wears the player's white or grey (VS65-228 G1)", () => {
+  for (const level of state.levels) {
+    const neutralHighlight = (level.palette[1] >> 4) === 0;
+    for (const sprite of level.enemies.filter((e) => e.kind !== "debris")) {
+      const colours = spriteColours(sprite, level.palette).flat().filter((v) => v !== null);
+      const neutral = colours.filter((v) => (v >> 4) === 0);
+      if (neutralHighlight) {
+        assert.deepEqual(neutral, [], `L${level.id} ${sprite.name}: ${neutral.map((v) => `$${v.toString(16)}`).join(" ")}`);
+      }
+      // Shared art (every level, every boss fight): never the highlight.
+      if (["wingman", "interceptor"].includes(sprite.name) || sprite.kind === "shot") {
+        assert.ok(!sprite.pixels.flat().includes(1), `L${level.id} ${sprite.name}: a highlight pixel`);
+      }
     }
   }
 });

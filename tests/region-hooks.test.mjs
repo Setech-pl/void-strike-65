@@ -199,10 +199,11 @@ test("every shipped run is format 3; levels without a binding have no looks and 
   // its L6 (L6's second look, after the Scuttle) and L9 (its only) runs.
   const hit = L("region_site_hit");
   // VS65-221: L6's second look is the Bracket (no shield). VS65-227: L8's
-  // run is empty again (owner decision 2026-12-08 ~23:00, 1).
-  for (const level of [2, 3, 4, 5, 6, 7, 9]) {
+  // run is empty again (owner decision 2026-12-08 ~23:00, 1). VS65-230 (owner
+  // decision 2026-12-09): the Barb Mine is L7's third look and L10's only one.
+  for (const level of [2, 3, 4, 5, 6, 7, 9, 10]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
-    const looks = level === 2 || level === 9 ? 1 : 2;
+    const looks = { 2: 1, 9: 1, 10: 1, 7: 3 }[level] ?? 2;
     const shutter = [5, 9].includes(level);
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, looks, 1, 0], `level ${level}: ${looks} look(s), hooks`);
     const { memory, installed } = machine({ run: level });
@@ -215,7 +216,7 @@ test("every shipped run is format 3; levels without a binding have no looks and 
       : [L("weapon_roles_light_hit") & 0xff, L("weapon_roles_light_hit") >> 8], `level ${level}: the hit site`);
     assert.equal(memory[L("_light_wave_archetype")], 24, "the row-0 wave stays an Interceptor wave");
   }
-  for (const level of [1, 8, 10, 11, 12]) { // VS65-227: L8 empty again
+  for (const level of [1, 8, 11, 12]) { // VS65-227: L8 empty again; VS65-230: L10 binds the Barb Mine
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0], `level ${level}'s header: no looks, no hooks`);
     const { memory, installed } = machine({ run: level });

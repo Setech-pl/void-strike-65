@@ -35,7 +35,9 @@ of 2026-12-09 ~18:20 ([decisions](decisions/2026-12-09-sever.md)).
   P6 (boss-entry hull 1) - not among the accepted cells.
 - **Boss wrecks** (VS65-234 G1/G2): the death-load strobe keeps the hull's
   hue (no ally blue on L1/L10, no player white on L7/L11); the breakup's
-  final flash is a warm `$24`, not `$0E`. Boot 208 sectors.
+  final flash is a warm `$24`, not `$0E`; the rising crown's first line no
+  longer shows the HUD's white (death code 2,583 B, 21 disk sectors). Boot
+  208 sectors.
 - **Respawn grey** (G3): the protection pulses `$0A` / `$0E` (was `$06`),
   CODE byte-neutral.
 - Gauntlet: 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876.

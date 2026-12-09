@@ -2131,8 +2131,17 @@ four steps of four frames (`and #$0C` / `eor BOSS_T_PALETTE+1`, +2 cycles in
 that DLI, no frame budget: VBI off during the load). The boss-head card is
 48 of its 68 B (`boss_read_run` unmoved). The breakup's final flash filled
 the band with `$0E`; it is a warm `$24` darker than the wreck (`$2C` /
-`$28`), asserted in `boss-death.s`. `tests/boss-death.test.mjs` runs the
-strobe for all 256 counter values on every boss.
+`$28`), asserted in `boss-death.s`. A third leak on every boss: once the
+breakup's crown rises into the divider, its first scanline was drawn before
+the top DLI's stores landed - the HUD's font and white COLPF1, a full-width
+`$0E` line for about 12 frames; `death_publish` presets the band's font and
+COLPF0-2 in vblank after the backdrop (death code 2,560 -> 2,583 B, 20 -> 21
+disk sectors of its 720-751 reservation, 0 B resident). A scan of every
+level's PILOT route (130 frames from the defeat, the upper 40 % of the
+screen) finds 0 player-white and 0 allied-blue wreck pixels (the base: up to
+26,880 white, 806 blue on L1); the HUD's white is unchanged in every frame.
+`tests/boss-death.test.mjs` runs the strobe for all 256 counter values on
+every boss and checks the preset.
 
 **29.3 The respawn grey** (G3). The protection pulses `$0A` / `$0E` (was
 `$06` / `$0E`), the Shield's pulse - both mark a ship that cannot be hurt.

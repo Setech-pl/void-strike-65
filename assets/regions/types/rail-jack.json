@@ -1,0 +1,132 @@
+{
+  "_file": "VS65-242 (campaign enemies v2 T12): the Rail Jack, the ninth region enemy type of the phase kit (src/c/region-kit.c). Planned reveal L10, recurring on L11 (docs/plans/campaign-enemies-v2.md section 3.4; design docs/plans/region-enemies-v1.md 'Rail Jack - stepped broadside', branch docs/vs65-165-region-enemy-proposals). NOT BOUND: the owner picks the bindings; the proposed one is assets/regions/candidates.json (a test-only run), the measured run bytes and the flown placements docs/diagnostics/vs65-242-bytes.md. Pure kit data, the Spire's two-shot script with a step between the shots: no kit verb is added. scripts/region-content.mjs documents the fields.",
+  "name": "rail-jack",
+  "_": "Stepped broadside (docs/plans/region-enemies-v1.md, VS65-165): drops in on its flank rail to row 56, warns and fires one PULSE from that outer station, steps six cells inward along the rail to its lane, warns again and fires its second PULSE from the inner station, then climbs out. Two known positions in sequence (the Bastion's sliding rail): pass through the gap after the first shot, and shoot the inner station before its second shot.",
+  "look": {
+    "_": "A low turret riding two guide rails: a full-width rail above and below a small chassis with a bright core (W, the level's highlight) - VS65-165's bastion-rail-jack.png (a wide red chassis between two steel guide rails) without its COLPF1 pixels (the allied steel; the owner's friend/foe rule) and opened up: the mockup's filled chassis is 25-45 % from the L10/L11 visor, tower and Wingman. 26 R / 2 W. Friend/foe shape measure (1 - shared / lit pixels of the rest looks): 54-67 % from every L9 Light, 55-75 % from every L10 Light, 55-71 % from every L11 Light, 55-82 % from every L12 Light; rule at least 50 %.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. On L10 (highlight $0E) and L12 ($0C) the core draws in the hostile hue and the warning is a pure change of shape. L11's highlight ($3E) is a hostile tint and stays.",
+    "rows": [
+      "RRRRRRRR",
+      "........",
+      "..RRRR..",
+      ".RRWWRR.",
+      "..RRRR..",
+      "........",
+      "RRRRRRRR",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "RRRRRRRR",
+        "R......R",
+        ".R....R.",
+        "..RRRR..",
+        ".RRWWRR.",
+        "..RWWR..",
+        "RRRWWRRR",
+        "...WW..."
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "R......R",
+          "RRRRRRRR",
+          "..RRRR..",
+          ".RRWWRR.",
+          "..RRRR..",
+          "...WW...",
+          "RRRWWRRR",
+          "..W..W.."
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          "RRR..RRR",
+          "R......R",
+          "..R..R..",
+          ".R.WW.R.",
+          "..R..R..",
+          "...WW...",
+          "RR.WW.RR",
+          "...WW..."
+        ]
+      }
+    },
+    "_armed": "The warning clamps the rails and runs the gun down: the upper rail drops its clamps, the chassis sinks a row and a bright barrel (rows 5-7, columns 3-4) crosses the lower rail - the column the PULSE will take. The blink alternates it with the pulse frame (the clamps close on the upper rail, the chassis back up and the muzzle flares), so the warning never shows the rest turret and still moves where it is one colour (L10, L12). A survived hit while armed shows the hit frame for one frame (the chassis cracks, the barrel stays). Steady (the clamped gun) for the last eight frames before each shot and through the fire wait; the step between the stations shows the rest turret."
+  },
+  "hp": 2,
+  "_hp": "Two basic hits (or one Spread volley) at either station: the Spire's.",
+  "score": 20,
+  "_score": "The region-Light score of the plan.",
+  "count": 2,
+  "spacing": 184,
+  "_spacing": "Frames between the two members' admissions: longer than the longest life (the build simulates it: 177 frames, EASY with the token refused), so at most one Rail Jack is live.",
+  "entryOffset": 24,
+  "_entryOffset": "The step between its stations: the outer station is six cells outside its lane (the left member left of its lane, the right one right of it), the inner one its lane.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple, for both stations (shared in a run, no byte).",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 2,
+      "end": "hold",
+      "arg": 56,
+      "_": "Straight down its outer column (its flank rail) to row 56 (24 + 32, a whole ring row: the hold draws from the pair the telegraph writes) - the Spire's row."
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "At the outer station: the clamped gun and its pulse frame blink 4 / 4 for the difficulty's warning, steady for the last 8."
+    },
+    {
+      "name": "fire",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "One PULSE (the stock Light shot, stock damage) with the frame's token; none within 16 frames, no shot."
+    },
+    {
+      "name": "step",
+      "lateral": {
+        "every": 1,
+        "to": "lane"
+      },
+      "end": "hold",
+      "arg": 56,
+      "_": "Along the rail to its lane, a cell a frame (six frames), the rest turret: the gap opens behind it."
+    },
+    {
+      "name": "rearm",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "At the inner station: the same warning, the same steady last 8."
+    },
+    {
+      "name": "fire2",
+      "telegraph": "steady",
+      "end": "fire",
+      "weapon": "pulse",
+      "arg": 16,
+      "_": "The second PULSE, as the first."
+    },
+    {
+      "name": "exit",
+      "dy": -2,
+      "end": "top",
+      "_": "Climbs straight out, 2 lines a frame; retired once it would pass the first drawn line."
+    }
+  ]
+}

@@ -307,7 +307,7 @@ test("bound (VS65-236, option A): the Sever ships on L8 and L11 alone; L9 the Sh
     if (!LEVELS.includes(run.level)) assert.equal(run.content?.kit.verbs.deflect, undefined, `level ${run.level}: no deflect`);
   }
   assert.deepEqual(shippedRunOf(9).content.types.map((type) => type.name), ["shutter"], "L9: no Sever (option L9-1)");
-  assert.deepEqual(candidates, [], "no candidate is left");
+  assert.ok(!candidates.some((c) => c.type === "sever"), "no Sever candidate is left (VS65-242: the file holds other types')");
 });
 
 test("the runs: the kit with the hit disposition, the cap and the deflect - no shield, no shot hook; the bytes", () => {

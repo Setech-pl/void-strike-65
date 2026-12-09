@@ -121,9 +121,11 @@ test("the boss kill reads the death boot (720-723) and death code (724-) while g
   const f = fixture();
   assert.equal(f.end, "animation");
   record("normal", { end: f.end, commands: f.commands, nmienAtKill: hex(f.before.NMIEN), dmactlAtKill: hex(f.before.DMACTL), gractlAtKill: hex(f.before.GRACTL) });
-  // 720-723: the death boot to $5200 (boss_death_read); 724-743: the death
+  // 720-723: the death boot to $5200 (boss_death_read); 724-744: the death
   // code to $1000 (death_load_begin). One command each, no retries.
-  assert.deepEqual(f.commands.map((c) => c.sector), Array.from({ length: 24 }, (_, i) => 720 + i));
+  // VS65-236: 21 code sectors (was 20) - the publish presets the band's font
+  // and palette for the crown's first line (2,583 B).
+  assert.deepEqual(f.commands.map((c) => c.sector), Array.from({ length: 25 }, (_, i) => 720 + i));
   assert.equal(f.before.NMIEN, 0x80);       // DLIs live through both reads
   assert.equal(f.before.GRACTL, 0x03);
   assert.ok(f.commands.every((c) => c.command === "R" && c.device === "$31"));

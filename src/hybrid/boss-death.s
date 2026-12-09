@@ -68,6 +68,7 @@ COLPF3 = $D019
 VDSLST = $0200
 DEATH_FLASH_FILL = $24          ; VS65-236: the flash's band fill (was $0E)
 DEATH_FLASH_WRECK1 = $2C
+DEATH_BAND_FONT = $0C00                ; the band's font page (the top DLI's CHBASE)
 DEATH_FLASH_WRECK3 = $28
 .assert (DEATH_FLASH_FILL & $0F) < (DEATH_FLASH_WRECK3 & $0F) && (DEATH_FLASH_FILL & $F0) <> 0, error, "the death flash's fill is a hue darker than the wreck, never white"
 
@@ -810,6 +811,19 @@ death_publish:
     lda BACKDROP                ; publish before visible lines, including the top blank
     sta $D01A
     jsr death_secondary
+    ; VS65-236 (owner decision 2026-12-09 ~18:20 #3): the band's font and
+    ; palette from here (the HUD is done) to the top DLI. When the crown has
+    ; risen into the divider, its first scanline is drawn before the top
+    ; DLI's stores land - in the HUD's font and the HUD's white COLPF1, a
+    ; full-width player-white line over the wreck on every boss.
+    lda #>DEATH_BAND_FONT
+    sta CHBASE
+    lda PAL0
+    sta COLPF0
+    lda PALETTE1
+    sta COLPF1
+    lda PAL2
+    sta COLPF2
     lda sound_enabled
     beq :+
     lda _death_frame
@@ -963,7 +977,7 @@ death_dli_top:
     sta WSYNC
     sta COLPF3
     cld
-    lda #$0C
+    lda #>DEATH_BAND_FONT
     sta CHBASE
     lda PAL0
     sta COLPF0

@@ -176,6 +176,28 @@ test("death flash publishes the backdrop before display and clears it at the rin
   }
 });
 
+// VS65-236 (owner decision 2026-12-09 ~18:20 #3): once the crown rises into
+// the divider its first scanline is drawn before the top DLI's stores land.
+// The HUD leaves its font and its white COLPF1 there - a full-width player-
+// white line over the wreck on every boss. The publish presets the band's
+// font and COLPF0-2 after the backdrop (vblank, the HUD done).
+test("the publish presets the band's font and palette for the crown's first line, after the backdrop", () => {
+  for (const region of [1, 3]) {
+    const {m} = deathFixture(region);
+    const writes = [];
+    const hooks = {write: (address, value) => { if (address >= 0xD000 && address < 0xD800) writes.push([address, value]); }};
+    m[D("_death_flash")] = 0;
+    call(m, D("death_layout"));
+    call(m, D("death_publish"), {hooks});
+    const last = (address) => writes.findLastIndex(([a]) => a === address);
+    const value = (address) => writes[last(address)][1];
+    assert.deepEqual([value(0xD409), value(0xD016), value(0xD017), value(0xD018)],
+      [0x0C, m[0x4D0A], m[0x4C00], m[0x4D0B]], `region ${region}: the band's font, COLPF0, COLPF1 (slot 0), COLPF2`);
+    assert.ok([0xD409, 0xD016, 0xD017, 0xD018].every((address) => last(address) > last(0xD01A)), "after the backdrop");
+    assert.notEqual(value(0xD017), 0x0E, "never the HUD's white");
+  }
+});
+
 test("seeded motion reproduces a kill frame and varies with different kill timing", () => {
   const {m}=deathFixture(1);
   const profiles=[];

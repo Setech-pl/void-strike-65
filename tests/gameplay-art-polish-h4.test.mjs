@@ -30,7 +30,7 @@ const interceptor = enemies.implemented.find(({ id }) => id === "INTERCEPTOR");
 
 const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const streams = Object.freeze({
-  debris: [entities.glyphs, "ba6653b832ef6271cd5e994a0069036f2a4909cec48650ca9eec622c63ab1925"], // VS65-192: steel selector -> hostile (was c35c4dc8). VS65-105: both truss-fragment phases use the jagged wreckage silhouette.
+  debris: [entities.glyphs, "7acf47e81a0a0df3ea355f5bed3a611cbc36c94a340dbe3cb4926117874aaf71"], // VS65-230 (owner decision 2026-12-09, VS65-228 G1): the emitted bank draws the authored highlight (selector 1) as the hostile selector 3 (was ba6653b8). VS65-192: steel selector -> hostile (was c35c4dc8). VS65-105: both truss-fragment phases use the jagged wreckage silhouette.
   // RE-PINNED VS65-124 (critic round 6 #10): the redrawn ship; the engine plume is
   // empty (the ship publishes PLAYER0 alone, its old bytes are the L2 island mask).
   player_fighterBody: [graphics.playerShape, "df8077495b837e68063091b16bac716abf6bcf68c4d5c0127a039df7dac8f0ac"],

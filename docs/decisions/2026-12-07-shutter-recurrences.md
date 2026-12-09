@@ -41,6 +41,12 @@ on 2026-12-07 ~19:15) is withdrawn ([2026-12-08 ~23:00 #2](2026-12-08-bracket-fi
 VS65-227 measures 75.7 s, inside 73.4-89.8 s). `boss-order-scale` holds every
 cell to its band.
 
+VS65-236 (owner decision [2026-12-09 ~18:20 #1](2026-12-09-sever.md)): the
+gauntlet tool reads this table's copy, `tools/gauntlet/accepted-cells.json`
+(`tests/gauntlet.test.mjs` keeps the two equal). A cell that fails its gate's
+ordinary rule passes only at its accepted value or better, rounded as shown
+here; worse fails. A P7 value is the step from the level before.
+
 | Cell | Accepted value | Accepted | VS65-213 |
 | --- | --- | --- | --- |
 | P5 L3 ACE | 4.82 /min, 3 beams | [2026-12-06 #2](2026-12-06-release-v0.6.0.md) | 4.82, 3 |
@@ -52,3 +58,6 @@ cell to its band.
 | P8 L7 ROOKIE | 82.4 s | 2026-12-07 #3 | 82.4 s |
 | P8 L7 ACE | 73.0 s | 2026-12-07 #3 | 73.0 s |
 | P5 L9 PILOT | 2.47 /min, 2 beams | 2026-12-07 #4 | passes |
+| P7 L8 PILOT | 6.3 s step (L7 -> L8) | [2026-12-09 ~18:20 #1](2026-12-09-sever.md) (the Sever on L8) | — |
+| P8 L8 ACE | 57.2 s | 2026-12-09 ~18:20 #1 (the Sever on L8) | — |
+| P7 L11 PILOT | 7.9 s step (L10 -> L11) | 2026-12-09 ~18:20 #1 (the Sever on L11) | — |

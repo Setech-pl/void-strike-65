@@ -17,6 +17,8 @@ const help = `Usage: node tools/gauntlet.mjs capture|metrics --atari800-source=D
   --relaxed-levels=LIST  Levels P7 only requires longer than the level before
                     (default: 6,9 - owner decision 2026-12-07; empty for none)
   --boss-changed    Record that the comparison changes a boss (P5 skipped)
+  --accepted=FILE   Accepted-cells record P5/P7/P8 pass at their values only
+                    (default: tools/gauntlet/accepted-cells.json; "none" for none)
   --critic=PASS|FAIL  Include the independent critic's verdict in the stop rule
   --verify-repeat   Replay each selected region raster twice and verify PNG identity
   --help            Show this help
@@ -36,6 +38,7 @@ function options(args) {
       atr: { type: "string" }, round: { type: "string", default: "1" },
       jobs: { type: "string", default: "3" }, types: { type: "string" }, previous: { type: "string" },
       step: { type: "string", default: "8" }, "boss-changed": { type: "boolean" },
+      accepted: { type: "string", default: path.join(repo, "tools/gauntlet/accepted-cells.json") },
       "relaxed-levels": { type: "string", default: relaxedStepLevels.join(",") },
       critic: { type: "string" }, "verify-repeat": { type: "boolean" }, help: { type: "boolean" },
     },
@@ -143,8 +146,12 @@ async function metrics(config, context, types, output) {
     totals: totals(naturalResults), region: typeTotals(naturalResults) };
   const previous = config.previous ? await readJson(config.previous) : null;
   const reveal = Object.fromEntries(Object.entries(types).filter(([, t]) => t.reveal).map(([k, t]) => [k, t.reveal]));
+  // VS65-236 (owner decision 2026-12-09 ~18:20, 1): accepted cells pass at
+  // their values only.
+  const accepted = config.accepted === "none" ? [] : (await readJson(config.accepted)).cells;
+  report.accepted = accepted;
   report.gates = gates(report, { previous, reveal, step: config.step, bossChanged: config["boss-changed"],
-    relaxed: config.relaxed });
+    relaxed: config.relaxed, accepted });
   report.next = nextStep(report, config.critic);
   await fs.writeFile(path.join(output, "metrics.json"), JSON.stringify(report, null, 2) + "\n");
   await fs.writeFile(path.join(output, "metrics.md"), markdown(report) + `\nGauntlet disposition \`${report.next}\`\n`);

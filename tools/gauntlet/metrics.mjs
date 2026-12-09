@@ -271,7 +271,19 @@ export function typeTotals(routes) {
 // for L6 and L9.
 export const relaxedStepLevels = [6, 9];
 
-export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false, relaxed = relaxedStepLevels } = {}) {
+// VS65-236 (owner decision 2026-12-09 ~18:20, 1): the accepted-cells record
+// (tools/gauntlet/accepted-cells.json, a copy of the decision file's table).
+// A cell that fails its gate's ordinary rule passes only at its accepted value
+// or better, rounded as the record shows it; worse fails. The CLI passes the
+// record; gates() alone accepts nothing.
+const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
+export function acceptedCell(accepted, gate, route) {
+  return accepted.find((c) => c.gate === gate && c.level === route.level && c.difficulty === route.difficulty) ?? null;
+}
+const cellName = (c) => `${c.gate} L${c.level} ${difficulties[c.difficulty]}`;
+
+export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false, relaxed = relaxedStepLevels,
+  accepted = [] } = {}) {
   const current = report.natural;
   const complete = current.length === 36 && current.every((r) => r.complete);
   const compared = previous?.natural ?? [];
@@ -290,6 +302,14 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
   const timings = [...current, ...aggressiveTimings, ...report.quick];
   // Round 3's stored rate divided by 100. Recompute from the source counts.
   const deathRate = (r) => r.fightFrames > 0 ? 3000 * r.bossDeaths / r.fightFrames : r.bossDeathsPerMin;
+  // The accepted cells a gate leaned on, named in its note (filled while the
+  // checks run; each note is built after its own check's test).
+  const used = new Set();
+  const acceptedNote = (gate) => {
+    const cells = [...used].filter((c) => c.gate === gate);
+    return cells.length ? `; accepted cells at their values: ${cells.map((c) =>
+      `${cellName(c)} ${c.gate === "P5" ? `${c.deathsPerMin ?? "rule"} /min, ${c.beams} beams` : `${c.seconds.toFixed(1)} s`}`).join(", ")}` : "";
+  };
   return [
     check("P1", "PAL frame and miss gate", complete && report.quick.length === 2 &&
       aggressiveTimings.length === aggressive.length &&
@@ -317,22 +337,41 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
       currentTotals.every((r, i) => r.deaths <= prevTotals[i].deaths + 3) : null),
     // VS65-181 (owner default 2 of 2026-12-04): beam hits may fall; a cell
     // fails only when it takes more beams than before (was: exactly as many).
-    check("P5", "Boss death rate and beam hits", comparable && !bossChanged ? paired.every(([r, p]) =>
-      Number.isFinite(deathRate(r)) && Number.isFinite(deathRate(p)) &&
-      deathRate(r) <= deathRate(p) + 0.5 && r.laserHits <= p.laserHits) : null,
-    bossChanged ? "Boss change declared" : "Per cell; rate increase at most 0.5/min, beam hits not above"),
+    check("P5", "Boss death rate and beam hits", comparable && !bossChanged ? paired.every(([r, p]) => {
+      if (!Number.isFinite(deathRate(r)) || !Number.isFinite(deathRate(p))) return false;
+      const rate = deathRate(r) <= deathRate(p) + 0.5;
+      if (rate && r.laserHits <= p.laserHits) return true;
+      const cell = acceptedCell(accepted, "P5", r);
+      if (!cell) return false;
+      used.add(cell);
+      return (cell.deathsPerMin === undefined ? rate : round(deathRate(r), 2) <= cell.deathsPerMin) &&
+        r.laserHits <= cell.beams;
+    }) : null,
+    bossChanged ? "Boss change declared" : "Per cell; rate increase at most 0.5/min, beam hits not above" + acceptedNote("P5")),
     check("P6", "Hull at boss entry", comparable ? paired.every(([r, p]) => r.bossEntry && p.bossEntry &&
       (r.bossEntry.hull >= 3 || p.bossEntry.hull < 3)) &&
       medianOf(current) >= medianOf(compared) - 1 : null),
     check("P7", "Level length progression", complete ? difficulties.every((_, d) => {
       const levels = current.filter((r) => r.difficulty === d).sort((a, b) => a.level - b.level);
-      return levels.slice(1).every((r, i) => relaxed.includes(r.level)
-        ? r.seconds > levels[i].seconds : r.seconds - levels[i].seconds + 1e-9 >= step);
+      return levels.slice(1).every((r, i) => {
+        const gap = r.seconds - levels[i].seconds;
+        if (relaxed.includes(r.level) ? gap > 0 : gap + 1e-9 >= step) return true;
+        const cell = acceptedCell(accepted, "P7", r);
+        if (!cell) return false;
+        used.add(cell);
+        return round(gap, 1) >= cell.seconds;
+      });
     }) : null, `At least ${step}s per level and difficulty` +
-      (relaxed.length ? `; ${relaxed.map((l) => `L${l}`).join(", ")} only longer than the level before (owner 2026-12-07)` : "")),
-    check("P8", "Whole-road weapon drought", comparable ? paired.every(([r, p]) =>
-      Number.isFinite(r.wholeRoadDroughtFrames) && Number.isFinite(p.wholeRoadDroughtFrames) &&
-      r.wholeRoadDroughtFrames <= p.wholeRoadDroughtFrames * 1.10) : null),
+      (relaxed.length ? `; ${relaxed.map((l) => `L${l}`).join(", ")} only longer than the level before (owner 2026-12-07)` : "") +
+      acceptedNote("P7")),
+    check("P8", "Whole-road weapon drought", comparable ? paired.every(([r, p]) => {
+      if (!Number.isFinite(r.wholeRoadDroughtFrames) || !Number.isFinite(p.wholeRoadDroughtFrames)) return false;
+      if (r.wholeRoadDroughtFrames <= p.wholeRoadDroughtFrames * 1.10) return true;
+      const cell = acceptedCell(accepted, "P8", r);
+      if (!cell) return false;
+      used.add(cell);
+      return round(r.wholeRoadDroughtFrames / 50, 1) <= cell.seconds;
+    }) : null, acceptedNote("P8").replace(/^; /, "")),
     check("P9", "Grades against previous round", comparable ? paired.every(([r, p]) =>
       /^[A-F]$/.test(r.summary?.grade) && /^[A-F]$/.test(p.summary?.grade) &&
       r.summary.grade.charCodeAt(0) <= p.summary.grade.charCodeAt(0) + 1) : null),

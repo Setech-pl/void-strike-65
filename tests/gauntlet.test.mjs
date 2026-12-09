@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { bossCoverage, bossPictures, phaseCoverage, regionRouteLevels, selectPictures } from "../tools/gauntlet/capture.mjs";
-import { aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
+import { acceptedCell, aggressive, aggressivePolicy, fixtures, gates, natural, parseEvents, parseRows, regionObservations, summarize, typeTotals } from "../tools/gauntlet/metrics.mjs";
 import { publishOutput, regionTypeKeys, replaceOnce, repo } from "../tools/gauntlet/replay.mjs";
 
 const row = (frame, overrides = {}) => ({
@@ -286,4 +286,46 @@ test("a run's look key maps to its type's campaign-wide key, with the type's rev
   const [event] = parseEvents("live,7,1,192,1,30,0", { 193: { 1: "enter" } }, { 192: 193 });
   assert.deepEqual([event.look, event.phase], [193, "enter"], "L4's $C0 is the Scuttle's 193");
   assert.equal(parseEvents("live,7,1,192,1,30,0", { 192: { 1: "enter" } })[0].look, 192, "no map: the raw key");
+});
+
+// VS65-236 (owner decision 2026-12-09 ~18:20, 1): the accepted cells pass at
+// their values only. The tool's copy is the decision file's table, row for row.
+test("the accepted-cells record: the tool's copy is the decision file's table; a cell passes at its value only", async () => {
+  const record = JSON.parse(await fs.readFile(path.join(repo, "tools/gauntlet/accepted-cells.json"), "utf8")).cells;
+  const markdown = await fs.readFile(path.join(repo, "docs/decisions/2026-12-07-shutter-recurrences.md"), "utf8");
+  const section = markdown.slice(markdown.indexOf("## Accepted cells (current values)"));
+  const names = ["ROOKIE", "PILOT", "ACE"];
+  const rows = [...section.matchAll(/^\| (P\d+) L(\d+) (ROOKIE|PILOT|ACE) \| ([^|]+) \|/gm)].map(([, gate, level, difficulty, value]) => {
+    const plain = value.replace(/\*\*/g, "").replace(/\(was [^)]*\)/, "");
+    const cell = { gate, level: Number(level), difficulty: names.indexOf(difficulty) };
+    const rate = /([\d.]+) \/min/.exec(plain), beams = /(\d+) beams?/.exec(plain), seconds = /([\d.]+) s/.exec(plain);
+    if (gate === "P5") return { ...cell, ...(rate ? { deathsPerMin: Number(rate[1]) } : {}), beams: Number(beams[1]) };
+    return { ...cell, seconds: Number(seconds[1]) };
+  });
+  assert.deepEqual(record.map(({ accepted, ...cell }) => cell), rows);
+  for (const cell of [{ gate: "P7", level: 8, difficulty: 1, seconds: 6.3 }, { gate: "P8", level: 8, difficulty: 2, seconds: 57.2 },
+    { gate: "P7", level: 11, difficulty: 1, seconds: 7.9 }]) {
+    assert.ok(rows.some((row) => JSON.stringify(row) === JSON.stringify(cell)), `${cell.gate} L${cell.level}: the owner's value`);
+  }
+  // A P8 and a P7 cell: at the value PASS, worse FAIL, an unlisted cell FAIL.
+  const current = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0, bossDeathsPerMin: 0,
+    laserHits: 0, bossEntry: { hull: 4 }, seconds: 60 + r.level * 10, wholeRoadDroughtFrames: 2500, summary: { grade: "B" }, region: {} }));
+  const report = { natural: current, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }], region: {}, alternate: [] };
+  const previous = structuredClone(report);
+  const cell = (level, difficulty) => current.find((r) => r.level === level && r.difficulty === difficulty);
+  const result = (id) => gates(report, { previous, accepted: record }).find((r) => r.id === id);
+  cell(8, 2).wholeRoadDroughtFrames = 57.2 * 50;
+  assert.equal(result("P8").result, "PASS");
+  assert.match(result("P8").note, /P8 L8 ACE 57\.2 s/);
+  assert.equal(gates(report, { previous }).find((r) => r.id === "P8").result, "FAIL", "no record: the ordinary rule");
+  cell(8, 2).wholeRoadDroughtFrames = 57.3 * 50;
+  assert.equal(result("P8").result, "FAIL", "worse than the accepted value");
+  cell(8, 2).wholeRoadDroughtFrames = 2500;
+  cell(8, 1).seconds = cell(7, 1).seconds + 6.3;
+  for (let level = 9; level <= 12; level += 1) cell(level, 1).seconds = cell(level - 1, 1).seconds + 10;
+  assert.equal(result("P7").result, "PASS");
+  cell(8, 1).seconds = cell(7, 1).seconds + 6.2;
+  for (let level = 9; level <= 12; level += 1) cell(level, 1).seconds = cell(level - 1, 1).seconds + 10;
+  assert.equal(result("P7").result, "FAIL", "a 6.2 s step is worse than 6.3 s");
+  assert.equal(acceptedCell(record, "P7", { level: 8, difficulty: 2 }), null, "only the PILOT cell is accepted");
 });

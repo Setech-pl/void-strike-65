@@ -159,8 +159,10 @@ test("death flash publishes the backdrop before display and clears it at the rin
     call(m, D("death_layout"));
     call(m, D("death_publish"), {hooks});
     // Publication covers the blank lines above the band before any DLI runs.
+    // VS65-236 (critic VS65-234 G2): the flash fills the band with a warm
+    // ember ($24) darker than the wreck, never the player's white $0E.
     assert.deepEqual(writes.splice(0).filter(([address]) => address === colbk),
-      [[colbk, flash ? 0x0E : 0]]);
+      [[colbk, flash ? 0x24 : 0]]);
 
     nmi(m, D("death_dli_top_entry"), {hooks});
     // The top DLI keeps its palette timing and leaves the backdrop alone.
@@ -213,5 +215,31 @@ test("breakup publishes two fixed 8×10 spark masks from the checked bootstrap",
   call(m, D("death_sparks"));
   for (const {plane} of sides) {
     assert.deepEqual(m.slice(plane, plane + 24), new Uint8Array(24));
+  }
+});
+
+// VS65-236 (owner decision 2026-12-09 ~18:20, critic VS65-234 G1): while the
+// death code loads, the strobe steps the band's COLPF3 through the luminance
+// of the hull's hue (COLPF1) only. It XORed a free counter into COLPF3, so
+// the wreck's insets ran through every hue - the ally's blue on L1, the
+// player's white on L7 / L11 (the Spine's COLPF3 is grey). Every counter
+// value on every boss: the hull's hue, never grey or white.
+test("the death strobe stays in the hull's hue on every boss and counter value (no blue, no white)", () => {
+  const strobe = B("boss_death_strobe");
+  for (let region = 1; region <= 4; region += 1) {
+    const { memory: m, end } = runBossEntry({ prepare: (memory) => { memory[0xA603] = 3 * region - 2; } });
+    assert.equal(end, "main_loop");
+    const hull = m[B("_boss_tables") + 1];
+    assert.notEqual(hull >> 4, 0, `region ${region}: the hull has a hue`);
+    const seen = new Set();
+    for (let counter = 0; counter < 256; counter += 1) {
+      m[strobe + 1] = counter;
+      const writes = [];
+      call(m, strobe, { hooks: { write: (address, value) => { if (address === 0xD019) writes.push(value); } } });
+      assert.equal(writes.length, 1, "one COLPF3 store");
+      assert.equal(writes[0] >> 4, hull >> 4, `region ${region} counter ${counter}: $${writes[0].toString(16)} in the hull's hue`);
+      seen.add(writes[0] & 0x0e);
+    }
+    assert.equal(seen.size, 4, `region ${region}: four luminance steps`);
   }
 });

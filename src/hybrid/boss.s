@@ -269,19 +269,26 @@ boss_death_hud:
     lda #<boss_dli
     sta VDSLST
     jmp gameplay_dli_hud
+; VS65-236 (owner decision 2026-12-09 ~18:20, critic VS65-234 G1): the strobe
+; steps only the luminance, in the hue of the band's hull (COLPF1, hostile on
+; every boss). It XORed the whole counter into the band's COLPF3, so the
+; wreck's insets ran through every hue while the death code loaded - the
+; ally's blue on L1, the player's white on L7 / L11 (the Spine's COLPF3 is
+; grey $04). The AND takes one byte of the head's spare one (68 below).
 boss_death_strobe:
 @counter:
     lda #0
     inc @counter+1
-    eor BOSS_T_PALETTE+3
+    and #$0C                            ; four luminance steps, four frames each
+    eor BOSS_T_PALETTE+1                ; the hull's hue and luminance
     sta COLPF3
     lda #<boss_death_dli
     sta VDSLST
     rts
 boss_death_dli_end:
-    .assert boss_death_dli_end - boss_death_dli <= 47, error, "death strobe exceeds the card's 47 surviving bytes"
+    .assert boss_death_dli_end - boss_death_dli <= 48, error, "death strobe exceeds the card's 48 bytes"
     .assert >boss_death_hud = >boss_dli && >boss_death_dli = >boss_dli, error, "atomic DLI low-byte publication needs one page"
-    .res 47 - (* - boss_death_dli), $EA
+    .res 48 - (* - boss_death_dli), $EA
 boss_death_spec:
     ldx #4
 :   lda boss_death_boot_spec,x

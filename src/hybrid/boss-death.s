@@ -66,6 +66,10 @@ COLPF1 = $D017
 COLPF2 = $D018
 COLPF3 = $D019
 VDSLST = $0200
+DEATH_FLASH_FILL = $24          ; VS65-236: the flash's band fill (was $0E)
+DEATH_FLASH_WRECK1 = $2C
+DEATH_FLASH_WRECK3 = $28
+.assert (DEATH_FLASH_FILL & $0F) < (DEATH_FLASH_WRECK3 & $0F) && (DEATH_FLASH_FILL & $F0) <> 0, error, "the death flash's fill is a hue darker than the wreck, never white"
 
 .segment "DEATH_HEAD"
 death_entry:
@@ -719,14 +723,16 @@ death_layout:
     sta BACKDROP
     lda _death_flash
     beq @done
-    lda #$0E
+    ; VS65-236 (critic VS65-234 G2): the flash fills the band with a warm
+    ; ember darker than the wreck ($2C / $28), never the player's white $0E.
+    lda #DEATH_FLASH_FILL
     sta BACKDROP
     sta PAL0
     sta PAL2
     ldx #8
-:   lda #$2C
+:   lda #DEATH_FLASH_WRECK1
     sta NEXT1,x
-    lda #$28
+    lda #DEATH_FLASH_WRECK3
     sta NEXT3,x
     dex
     bpl :-

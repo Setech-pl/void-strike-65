@@ -103,9 +103,14 @@ function fly(stick) {
 }
 
 test("the respawn protection draws the ship on every frame; its pulse is white and a dim grey, never black (VS65-228 G2)", () => {
-  assert.equal(DIM | 8, WHITE, "the phase bit ORed into the dim grey is the white");
-  assert.ok((DIM & 0x0f) >= 4 && DIM >> 4 === 0, "the dim grey is the player's own neutral hue, visible on black");
-  assert.notEqual(DIM, SHIELD, "the respawn pulse is not the Shield's");
+  // VS65-236 (critic VS65-234 G3): the phase bit, halved, ORed into the dim
+  // grey is the white; the dim phase is the light grey $0A (was $06), silver-
+  // white on black. It is the Shield pulse's grey on purpose - both mark a
+  // ship that cannot be hurt (VS65-230 kept them apart with the charcoal).
+  assert.equal(DIM | 4, WHITE, "the phase bit, halved, ORed into the dim grey is the white");
+  assert.equal(DIM & 4, 0);
+  assert.ok((DIM & 0x0f) >= 0x0a && DIM >> 4 === 0, "the dim grey is the player's own neutral hue, silver-white on black");
+  assert.equal(DIM, SHIELD, "the respawn pulse's grey is the Shield's: protected either way");
   for (const [name, stick] of Object.entries(PATTERNS)) {
     const { frames, timer } = fly(stick);
     const protectedFrames = frames.filter((frame) => frame.lifecycle === INVULNERABLE);

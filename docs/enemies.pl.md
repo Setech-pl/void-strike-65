@@ -36,6 +36,7 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5 i 9 |
 | [Bracket](#bracket) | Lekki | 1 | 20 | dwa impulsy, obok Ciebie | rój na poziomie 6 |
 | [Barb Mine](#barb-mine) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 7 i 10 |
+| [Sever](#sever) | Lekki | 2 | 25 | strzał laserowy | rój na poziomach 8 i 11 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -434,6 +435,46 @@ wypala.
 - **Gdzie:** poziom 7, w roju po przelocie korytarzem, zamiast Interceptorów
   talon; poziom 10, w roju po przelocie korytarzem, zamiast Interceptorów
   recall.
+- **Co daje:** nic.
+
+---
+
+### Sever <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Opancerzony hak. Pojawia się na poziomach 8 i 11. W spoczynku to sierp:
+zakrzywione ostrze z jasnymi żebrami - jedyny lekki myśliwiec, który nie
+jest symetryczny. Jako jedyny ostrzega jeszcze w ruchu: wchodzi łukiem na
+swój tor, strzela raz i odlatuje z powrotem.
+
+- **Trafień do zniszczenia:** 2.
+- **Punkty:** 25.
+- **Broń:** jeden strzał laserowy prosto w dół wzdłuż toru - zabiera jedną
+  dziesiątą kadłuba.
+- **Pancerz:** jego płyta odbija pierwsze trafienie Spreadem. Trafienie
+  Spreadem w nieuszkodzonego Severa zabiera mu jeden punkt zamiast dwóch, a
+  zamiast zwykłego błysku trafienia przez chwilę sypią się z sierpa iskry.
+  Po pierwszym trafieniu czymkolwiek płyty już nie ma: drugie trafienie
+  dowolną bronią go niszczy - dwa strzały zwykłym działkiem albo dwie salwy
+  Spreadu.
+- **Ruch:**
+  - Nurkuje prosto w dół wzdłuż boku, dziesięć komórek obok swojego toru,
+    dwa razy szybciej niż zwykle lekki myśliwiec.
+  - Nie hamując, wchodzi płaskim hakiem na swój tor i po drodze się
+    uzbraja: sierp otwiera się w szpon z igłą pod spodem - kolumna, w którą
+    zaraz strzeli. Przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na
+    ROOKIE / PILOT / ACE szpon miga, gdy zbliża się do toru, a przez
+    ostatnie 8 klatek świeci bez przerwy, już na torze.
+  - Oddaje jeden strzał laserowy prosto w dół wzdłuż toru.
+  - Szybko odlatuje w górę, w stronę boku, z którego przyleciał.
+  - Przylatują parami, po jednym z każdej strony środka, nigdy dwa naraz.
+- **Jak go pokonać:** patrz, którym bokiem nurkuje - stamtąd zakręca do
+  środka - i zejdź z tego toru, zanim szpon przestanie migać. Strzelaj
+  zwykłym działkiem albo daj mu dwie salwy Spreadu.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** poziom 8, w drugim roju, zamiast Interceptorów fan-climb, przed
+  sektorem ciężkich myśliwców i przelotem korytarzem; poziom 11, w roju po
+  przelocie korytarzem, zamiast Wingmanów boomerang.
 - **Co daje:** nic.
 
 ---

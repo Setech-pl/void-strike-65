@@ -164,6 +164,7 @@ Każdy punkt dodaje 99 do premii.
 | Shutter | Lekki | Poziomy 5 i 9, po przelocie korytarzem: trzy zamknięte listwy, które kroczą bokiem przez środek na tor, potem otwierają się w kwadratową obudowę z jasną soczewką (ostrzeżenie), strzelają raz impulsem wzdłuż toru, zostają chwilę otwarte i zamykają się, odlatując w górę; dwa na falę, po jednym. Zamknięty blokuje każdy strzał - strzał iskrzy na listwach (zablokowany strzał to pudło w celności); trafiaj w otwartą soczewkę. Ginie od dwóch trafień | 25 |
 | Bracket | Lekki | Poziom 6: klamra, która sunie po szynie tuż pod górną krawędzią ekranu, podążając za Twoją kolumną, i hamuje nad końcówką jednego z Twoich skrzydeł, tuż obok linii działka; zaciska szczęki i zapala dwie lampki i lufę (ostrzeżenie), strzela jednym impulsem w to skrzydło, powoli przelatuje nad Twoim działkiem nad drugie skrzydło, znów ostrzega i strzela, potem odlatuje w górę; dwa na falę, po jednym. Po zahamowaniu trzyma swoją kolumnę: gdy zapalą mu się lampki, odsuń się o szerokość statku - dwa razy. Ginie od jednego trafienia - zestrzel go, gdy przelatuje nad Twoim działkiem | 20 |
 | Barb Mine | Lekki | Poziomy 7 i 10, po przelocie korytarzem: najeżony kolcami pierścień, który wpływa powoli po skosie i kotwiczy nad torem - niżej na ekranie niż zatrzymuje się jakikolwiek inny lekki myśliwiec; zamyka się w dysk z igłą skierowaną wzdłuż toru (ostrzeżenie), strzela raz impulsem wzdłuż toru, wisi jeszcze pół sekundy i wypala się w miejscu - nigdy nie odlatuje; dwa na falę, po jednym. Przejdź na sąsiedni tor albo zestrzel go, gdy wisi. Ginie od dwóch trafień | 20 |
+| Sever | Lekki | Poziomy 8 i 11: hak w kształcie sierpa, który szybko nurkuje wzdłuż boku, a potem, nie hamując, wchodzi płaskim łukiem na tor - jedyny lekki myśliwiec, który ostrzega w ruchu: otwiera się w szpon z igłą skierowaną wzdłuż toru (ostrzeżenie), oddaje jeden strzał laserowy wzdłuż toru i odlatuje w górę w stronę swojego boku; dwa na falę, po jednym. Zejdź z toru, na który zakręca, zanim szpon przestanie migać. Jego płyta odbija pierwsze trafienie Spreadem (jeden punkt i iskry zamiast błysku trafienia); po pierwszym trafieniu następne trafienie dowolną bronią go niszczy. Ginie od dwóch trafień | 25 |
 | Boss | — | Koniec każdego poziomu | każdy moduł 20-99; 1000 / 2000 / 3000 za pokonanie (poziomy 1-4 / 5-8 / 9-12) |
 
 Raider śledzi Twoją kolumnę w każdej klatce, choć w pionie porusza się co
@@ -370,6 +371,7 @@ pocisku.
 | Shutter | 25 |
 | Bracket | 20 |
 | Barb Mine | 20 |
+| Sever | 25 |
 | Szczątki | 25 |
 | Bomber | 50 |
 | Moduł bossa | 20-99 |

@@ -2088,3 +2088,60 @@ refuses a highlight pixel in the emitted break-up glyphs. Recorded with the
 owner's decisions: P6 stays measured overall (the PILOT median 8 -> 5.5 is an
 observation); the shared hostile art's lost pale tint on the coloured
 levels is accepted.
+
+## 29. The Sever bound, boss-wreck colours, the respawn grey (VS65-236)
+
+Owner decisions of 2026-12-09 ~18:20
+([decisions](../decisions/2026-12-09-sever.md)). An **OWNER-SMOKE
+CANDIDATE** on `feat/vs65-236-sever-gfx` (from VS65-235 `6cca686`).
+MEASURED unless marked.
+
+**29.1 The Sever (T10) bound.** L8 s2 w2 (the second swarm's fan-climb
+Interceptors, lanes 156/96) and L11 s5 w2 (the post-capital swarm's
+boomerang Wingmen, lanes 100/148), each run the Sever alone with its deflect
+frame: 1,286 of 1,405 B, byte-identical to VS65-235's candidates; every
+other run byte-identical; 0 B resident, boot 208 sectors. No Sever on L9.
+Gauntlet (36 natural routes): 12 encounters, 6 killed (50 %), 1 hull from 7
+shots, 0 deaths caused. Only L8 and L11 routes change (and the per-type
+peak cycles of routes with respawns elsewhere, 29.3); every other route's
+gameplay is identical to VS65-233.
+
+| Cell | Measured | Rule | Status |
+| --- | --- | --- | --- |
+| P7 L7 -> L8 PILOT | 6.3 s step | 8 s | accepted at 6.3 s (owner #1) |
+| P8 L8 ACE | 57.2 s | 55.7 s | accepted at 57.2 s (owner #1) |
+| P7 L10 -> L11 PILOT | 7.9 s step | 8 s | accepted at 7.9 s (owner #1) |
+| L11 ACE: P4 deaths | 11 | round 3 8 + 1 | **open** - not accepted |
+| L11 ACE: P5 boss deaths / beams | 3.47 /min, 4 | 2.31 + 0.5, 3 | **open** |
+| L11 ACE: P6 boss-entry hull | 1 | >= 3 (round 3: 3) | **open** (VS65-235's table had it; its summary did not) |
+
+The L11 ACE cell takes no Sever damage: the hull goes on the road the
+Sever's wave reshapes (VS65-235 flew 18 L11 placements; none keeps both
+PILOT and ACE). The gauntlet's P5 / P7 / P8 read the accepted-cells record
+(`tools/gauntlet/accepted-cells.json`, the decision file's table) and pass a
+cell only at its value or better.
+
+**29.2 Boss wrecks: no ally blue, no player white** (critic VS65-234 G1,
+G2). While the breakup code loads after the defeat, `boss_death_strobe`
+XORed a free-running counter into the band's COLPF3: the wreck's insets ran
+through every hue (blue / violet on L1 and L10, the player's white on L7 /
+L11, where the Spine's COLPF3 is grey `$04`). It now keeps the hue of the
+band's COLPF1 (the hull, hostile on every boss) and steps its luminance,
+four steps of four frames (`and #$0C` / `eor BOSS_T_PALETTE+1`, +2 cycles in
+that DLI, no frame budget: VBI off during the load). The boss-head card is
+48 of its 68 B (`boss_read_run` unmoved). The breakup's final flash filled
+the band with `$0E`; it is a warm `$24` darker than the wreck (`$2C` /
+`$28`), asserted in `boss-death.s`. `tests/boss-death.test.mjs` runs the
+strobe for all 256 counter values on every boss.
+
+**29.3 The respawn grey** (G3). The protection pulses `$0A` / `$0E` (was
+`$06` / `$0E`), the Shield's pulse - both mark a ship that cannot be hurt.
+`and #8 / lsr / ora #$0A`: the LSR takes back VS65-230's pad, CODE
+byte-neutral (`draw_player` moves one byte inside its page). +2 cycles on a
+protection frame; routes with respawns move their peak by -15 to +12 wall
+cycles (WSYNC alignment), gameplay identical.
+
+**29.4 PAL.** 36 natural + 36 aggressive routes: 0 misses, worst 32,170 /
+32,091; quick capital Spread NORMAL 31,247, capital-960 31,876 (as
+VS65-233).
+

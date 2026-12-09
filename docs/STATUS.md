@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-09 (VS65-235 on VS65-233: the Sever's run bytes and placements, type unbound)
+Last update: 2026-12-09 (VS65-236 on VS65-235: the Sever bound on L8 and L11, boss-wreck colours, the respawn grey)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,29 @@ the values below.
 
 ## Checkpoint
 
-### Sever bytes and placements (VS65-235) — measured, not bound
+### Sever bound, boss-wreck colours, respawn grey (VS65-236) — OWNER-SMOKE CANDIDATE
+
+Branch `feat/vs65-236-sever-gfx` on VS65-235 (`6cca686`). Owner decisions
+of 2026-12-09 ~18:20 ([decisions](decisions/2026-12-09-sever.md)).
+[As built](plans/overlays-v2.md#29-the-sever-bound-boss-wreck-colours-the-respawn-grey-vs65-236).
+- **Sever bound** on L8 s2 w2 (lanes 156/96) and L11 s5 w2 (lanes 100/148)
+  with its deflect frame; runs 1,286 of 1,405 B each, byte-identical to the
+  VS65-235 candidates; no Sever on L9; `candidates.json` empty. Natural: 12
+  encounters, 6 killed, 1 hull, 0 deaths. Accepted cells (record + the
+  gauntlet's copy `tools/gauntlet/accepted-cells.json`, passed at their
+  values only): P7 L8 PILOT 6.3 s step, P8 L8 ACE 57.2 s, P7 L11 PILOT 7.9 s
+  step. **Open:** L11 ACE fails P4 (11 deaths), P5 (3.47 /min, 4 beams) and
+  P6 (boss-entry hull 1) - not among the accepted cells.
+- **Boss wrecks** (VS65-234 G1/G2): the death-load strobe keeps the hull's
+  hue (no ally blue on L1/L10, no player white on L7/L11); the breakup's
+  final flash is a warm `$24`, not `$0E`. Boot 208 sectors.
+- **Respawn grey** (G3): the protection pulses `$0A` / `$0E` (was `$06`),
+  CODE byte-neutral.
+- Gauntlet: 0 misses, worst 32,170 / 32,091, quick 31,247 / 31,876.
+**NEXT TASK:** owner smoke (plain and god ATRs); the owner's call on the
+L11 ACE cell.
+
+### Sever bytes and placements (VS65-235) — decided (VS65-236: option A, L9-1)
 
 Branch `docs/vs65-235-sever-bytes` on VS65-233 (`ef75d81`).
 [Measurements and options](diagnostics/vs65-235-sever-bytes.md).
@@ -39,8 +61,8 @@ Branch `docs/vs65-235-sever-bytes` on VS65-233 (`ef75d81`).
 - **Placements** (39 flown): no L8 wave is clean (the L7 -> L8 PILOT step and
   the L8 ACE drop chain, as for the Bracket and the Barb Mine); L11 PILOT's
   step rests on a long base boss fight, so most L11 waves fail it.
-**NEXT TASK:** the owner's choice (section 5 of the diagnostics doc: A-C for
-L8 / L11, L9-1 to L9-4).
+**NEXT TASK:** done - the owner chose option A (L8 + L11) and L9-1; bound in
+VS65-236.
 
 ### Hostile break-up sparks (VS65-233) — OWNER-SMOKE CANDIDATE
 

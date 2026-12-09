@@ -609,3 +609,18 @@ meet boss-order-scale.
   Bracket on s2 w2; +8.3 s on s2 w1).
 - The Bracket never damaged the natural bot (it parks, both pulses fall
   beside it); the aggressive bot took at most 2 tenths a route (L6 ACE).
+
+## The Sever bound (VS65-236, 2026-12-09) - for M8
+
+- **L7 -> L8 PILOT +6.3 s** and **L10 -> L11 PILOT +7.9 s** (accepted cells,
+  owner 2026-12-09 ~18:20): L8 and L11 need a length pass whatever the
+  region type - L8's drop chain and the Bracket's / Barb Mine's walls, L11
+  PILOT's step resting on the base's 78 s boss fight at hull 3.
+- **P8 L8 ACE 57.2 s** (accepted; limit 55.7 s).
+- **L11 ACE** (open, not accepted): 11 deaths (round 3: 8), boss-entry hull
+  1, the fight 3.47 boss deaths a minute and 4 beam hits - with no Sever hit
+  on the ship (road divergence after the boomerang wave).
+- The Sever: 6 of 12 killed on the natural routes, 1 hull from 7 shots, 0
+  deaths. Judge on hardware whether the hook warning (the only region Light
+  that warns on the move) reads at ACE's 32 frames.
+

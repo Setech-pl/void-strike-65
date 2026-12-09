@@ -36,6 +36,7 @@ The bosses have [a page of their own](bosses.md).
 | [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5 and 9 |
 | [Bracket](#bracket) | Light | 1 | 20 | two pulses, beside you | a swarm on level 6 |
 | [Barb Mine](#barb-mine) | Light | 2 | 20 | single pulse | a swarm on levels 7 and 10 |
+| [Sever](#sever) | Light | 2 | 25 | laser bolt | a swarm on levels 8 and 11 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -427,6 +428,47 @@ once and burns out there.
 - **Where:** level 7, in the swarm after the capital run, instead of the
   talon Interceptors; level 10, in the swarm after the capital run, instead
   of the recall Interceptors.
+- **Drops:** nothing.
+
+---
+
+### Sever <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A plated hook. It appears on levels 8 and 11. At rest it is a sickle: a
+curved blade with pale ribs, the only light fighter that is not symmetric.
+It is the only one that warns while it is still moving: it swings onto its
+lane on the way in, fires once and climbs back out.
+
+- **Hits to kill:** 2.
+- **Points:** 25.
+- **Weapon:** one laser bolt straight down its lane - one tenth of your
+  hull.
+- **Armour:** its plate turns the first Spread hit. A Spread hit on an
+  undamaged Sever deals one point instead of two, and sparks fly off the
+  sickle for a moment instead of the usual hit flash. After any first hit
+  the plate is gone: the second hit of any weapon kills it - two basic
+  shots, or two Spread volleys.
+- **Movement:**
+  - It dives straight down a flank, ten cells outside its lane, at twice a
+    light fighter's usual pace.
+  - Without braking it swings in on a shallow hook onto its lane and arms
+    on the way: the sickle opens into a claw with a needle under it - the
+    column it is about to fire into. For 48 / 40 / 32 frames (about
+    1.0 / 0.8 / 0.6 s) on ROOKIE / PILOT / ACE the claw blinks while it
+    closes on the lane, and it holds it lit for the last 8 frames, on the
+    lane.
+  - It fires one laser bolt straight down the lane.
+  - It climbs back out fast toward the side it came from.
+  - They come in twos, one on each side of the centre, and never two at
+    once.
+- **How to beat it:** watch which flank it dives down - it hooks in toward
+  the centre from there - and step out of that lane before the claw stops
+  blinking. Shoot it with the basic gun, or give it two Spread volleys.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter.
+- **Where:** level 8, in the second swarm, instead of the fan-climb
+  Interceptors, before the heavy sector and the capital run; level 11, in
+  the swarm after the capital run, instead of the boomerang Wingmen.
 - **Drops:** nothing.
 
 ---

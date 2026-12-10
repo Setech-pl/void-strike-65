@@ -16,7 +16,8 @@
 ;                torpedo_blast's own inc): a lance is ready when it is full -
 ;                one, no stacking - and only a kill empties it (journal §BL 5).
 ;                Its HUD cells (journal §BL 3): page 4's lance_hud_meter on
-;                the filling frames - the glyphs on the fight's first frame,
+;                the filling frames - the T, the glyphs and the empty cells at
+;                the install (VS65-246; the glyphs were the first frame's),
 ;                the four cells by the meter's quarters, written only when the
 ;                count changes; a ready lance's four stay full.
 ;   readiness    the indicator (decision BG 4; C, the owner's choice of
@@ -604,20 +605,24 @@ lance_ramp:     .byte LANCE_READY_COLOUR, $06, $08, $08, $0A, $0A, $0C, $0E
 .segment "LANCE_PAGE"
 
 ; The meter's HUD cells (journal §BL 3; filling frames only - a ready lance's
-; four stay full): the fight's first frame writes the two glyphs into the HUD
-; charset; a frame whose meter shows another quarter count (lance_quarter_*:
-; the k-th at ceil(k * frames / 4), the 4th the full meter) writes the four
-; cells - the second frame's too; nothing otherwise.
+; four stay full): a frame whose meter shows another quarter count
+; (lance_quarter_*: the k-th at ceil(k * frames / 4), the 4th the full meter)
+; writes the four cells; nothing otherwise. VS65-246 (owner order 2026-12-10,
+; critic VS65-240/244 G3: a bare `T` on the fight's first frame): the install
+; calls it once, with the display off - the T, the two glyphs into the HUD
+; charset, then the four cells (the empty meter) - so the first frame shows
+; the whole meter. (It was the fight's first frame's glyphs, the second's cells.)
 lance_hud_meter:
     lda lance_meter_shown
     bne @quarters
+    lda #('T' - $20)                    ; as hud_ascii's text (the install's SBC #$20)
+    sta LANCE_METER_SCREEN - 1          ; HUD_LANCE_LABEL_OFFSET
     ldx #15
 :   lda lance_meter_glyphs,x
     sta LANCE_HUD_CHARSET + LANCE_METER_FULL * 8,x
     dex
     bpl :-
-    stx lance_meter_shown               ; $FF: the cells from the next frame
-    rts
+    stx lance_meter_shown               ; $FF: the cells now
 @quarters:
     lda _boss_difficulty
     asl
@@ -668,13 +673,6 @@ lance_reticle:
     stx lance_hollow
     rts
 
-; The meter's glyphs (codes 59 full, 60 hollow; the first row blank, as every
-; HUD glyph's since journal §BL 1). VS65-124 (critic round 6 B11): rows 2-7,
-; so the diamonds end on the letters' baseline (row 7), as `T` does.
-lance_meter_glyphs:
-    .byte $00, $00, $18, $3C, $7E, $7E, $3C, $18
-    .byte $00, $00, $18, $24, $42, $42, $24, $18
-.assert LANCE_METER_HOLLOW = LANCE_METER_FULL + 1, error, "the meter's glyphs are one pair"
 ; The explosion: TORPEDO_BLAST_FRAMES frames at the impact - its first
 ; TORPEDO_BLAST_INTO rows the module's last lines (lance_top), the rest under
 ; it, where the band's playfield does not cover P1 - from the frame after the
@@ -775,4 +773,14 @@ torpedo_blast_shapes:                   ; an expanding ring (the owner's pick: a
     .byte $00, $00, $18, $24
     .byte $00, $00, $00, $18
 .assert * - torpedo_blast_shapes = TORPEDO_BLAST_FRAMES * TORPEDO_BLAST_ROWS / 2, error, "the explosion's frames"
+; The meter's glyphs (codes 59 full, 60 hollow; the first row blank, as every
+; HUD glyph's since journal §BL 1). VS65-124 (critic round 6 B11): rows 2-7,
+; so the diamonds end on the letters' baseline (row 7), as `T` does.
+; VS65-246: the full glyph's first three rows ($00, $00, $18) are the
+; explosion's last three bytes - 3 B for the T's store above.
+lance_meter_glyphs = * - 3
+.assert lance_meter_glyphs >= torpedo_blast_shapes, error, "the meter's glyphs overlap the explosion's table"
+    .byte $3C, $7E, $7E, $3C, $18
+    .byte $00, $00, $18, $24, $42, $42, $24, $18
+.assert LANCE_METER_HOLLOW = LANCE_METER_FULL + 1, error, "the meter's glyphs are one pair"
 

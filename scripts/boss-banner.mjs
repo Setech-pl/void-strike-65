@@ -30,15 +30,35 @@ export const BANNER_PAYLOAD_BYTES = BANNER_KEPT_BYTES * BANNER_HEIGHT;   // 768
 // The screen (narrow playfield, DMACTL $21: 32 B a mode F line, the picture's
 // 20 in the middle). A line is 26 B apart in RAM - its 6 blank bytes, the 20,
 // and the next line's 6 blank shown as its right margin - each with its own
-// LMS. Lines 0-48 in the PMG area (cleared at every boss entry and idle until
-// the install), lines 49-63 from $4000 (the text screen's rows 0-9, the
-// WARNING screen's; the summary's dotted row at $4190, which the reader steps
-// once a sector, is not on this screen), so no line crosses the 4 KB edge.
+// LMS. Until VS65-246 lines 0-48 filled the PMG area ($3B00-$3FF9) and lines
+// 49-63 ran from $4000 (the text screen's rows 0-9; the summary's dotted row
+// at $4190, which the reader steps once a sector, is not on this screen).
+// VS65-246 (owner order 2026-12-10, critic VS65-244 G1: the ship stays on the
+// warning screen): P0's page ($3C00-$3CFF) holds the ship through the banner,
+// so the picture's lines skip it, in four runs of lines, each line whole on
+// one side of the 4 KB edge:
+//   A  lines 0-8   from $3B16 (the missiles' page; line 8's right margin is
+//                  P0's bytes 0-5, which no scanline shows and the ship never
+//                  reaches);
+//   B  lines 9-37  from $3D00 (P1-P3's pages: those players sit at HPOS 0);
+//   C  lines 38-52 from $4000 (up to the summary's row at $4190);
+//   D  lines 53-63 from $4286 (behind the text and bar rows).
+// The set-up (src/hybrid/boss.s boss_banner) builds them with one rule and two
+// switches: a line that would start in P0's page starts a page on; after line
+// 37 the next starts at $4000; after line 52 the next starts a page on.
 export const BANNER_LINE_STRIDE = 26;
 export const BANNER_MARGIN_BYTES = 6;
-export const BANNER_PICTURE_HIGH = 0x3b00;
-export const BANNER_PICTURE_HIGH_LINES = 49;
-export const BANNER_PICTURE_LOW = 0x4000;
+export const BANNER_SHIP_PAGE = 0x3c;                          // PMG_BASE + $400: P0's page
+export const BANNER_PICTURE_RUNS = Object.freeze([
+  Object.freeze({ address: 0x3b16, lines: 9 }),
+  Object.freeze({ address: 0x3d00, lines: 29 }),
+  Object.freeze({ address: 0x4000, lines: 15 }),
+  Object.freeze({ address: 0x4286, lines: 11 }),
+]);
+export const BANNER_PICTURE_HIGH = BANNER_PICTURE_RUNS[0].address;
+export const BANNER_PICTURE_B_LAST = BANNER_PICTURE_RUNS[0].lines + BANNER_PICTURE_RUNS[1].lines - 1;   // 37
+export const BANNER_PICTURE_C_LAST = BANNER_PICTURE_B_LAST + BANNER_PICTURE_RUNS[2].lines;              // 52
+export const BANNER_SUMMARY_ROW = 0x4190;                      // the reader's per-sector step (level-summary-abi.inc)
 export const BANNER_ROWS_ADDRESS = 0x41b8;                     // behind the dotted row
 // The text rows: ANTIC 7 / 6 glyphs from the frontend charset (CHBASE $48, its
 // codes 0-63 are the glyph contract's), COLPF0. A row with the HSCROL bit
@@ -76,7 +96,8 @@ export const BANNER_BAR_SIDE_LEFT = 0x02;
 export const BANNER_BAR_SIDE_RIGHT = 0x40;
 export const BANNER_HSCROL = 4;
 export const BANNER_WHITE = 0x0e;
-export const BANNER_DMACTL = 0x21;                              // narrow playfield, list DMA, no PMG
+// VS65-246: + single-line player DMA ($18) for the ship (P0); GRACTL shows players only.
+export const BANNER_DMACTL = 0x39;                              // narrow playfield, list DMA, single-line PMG
 // The frontend charset (src/main.s FRONTEND_CHARSET, $4800): the glyph
 // contract's codes 0-63 are its first 512 B.
 export const BANNER_CHBASE = 0x48;
@@ -261,9 +282,66 @@ export function expandBannerPayload(payload) {
 }
 
 // The screen address of a picture line's first (blank) byte: its LMS.
-export const bannerLineAddress = (line) => (line < BANNER_PICTURE_HIGH_LINES
-  ? BANNER_PICTURE_HIGH + line * BANNER_LINE_STRIDE
-  : BANNER_PICTURE_LOW + (line - BANNER_PICTURE_HIGH_LINES) * BANNER_LINE_STRIDE);
+export const bannerLineAddress = (line) => {
+  let first = 0;
+  for (const run of BANNER_PICTURE_RUNS) {
+    if (line < first + run.lines) return run.address + (line - first) * BANNER_LINE_STRIDE;
+    first += run.lines;
+  }
+  throw new RangeError(`the banner has no picture line ${line}`);
+};
+
+// VS65-246: the set-up's list rule (src/hybrid/boss.s boss_banner), replayed:
+// it must give every line the address above.
+export function bannerBuilderAddresses() {
+  const addresses = [];
+  let lo = BANNER_PICTURE_HIGH & 0xff;
+  let hi = BANNER_PICTURE_HIGH >> 8;
+  for (let line = 0; line < BANNER_HEIGHT; line += 1) {
+    addresses.push((hi << 8) | lo);
+    lo += BANNER_LINE_STRIDE;
+    if (lo > 0xff) {
+      lo &= 0xff;
+      hi += 1;
+      if (hi === BANNER_SHIP_PAGE) hi += 1;
+    }
+    if (line === BANNER_PICTURE_B_LAST) { lo = 0; hi += 1; }
+    if (line === BANNER_PICTURE_C_LAST) hi += 1;
+  }
+  return addresses;
+}
+{
+  const built = bannerBuilderAddresses();
+  const shipPage = BANNER_SHIP_PAGE << 8;
+  for (let line = 0; line < BANNER_HEIGHT; line += 1) {
+    const at = bannerLineAddress(line);
+    if (built[line] !== at) throw new Error(`the banner's list rule puts line ${line} at ${built[line]}, not ${at}`);
+    // The 32 bytes a line shows, inside one 4 KB block.
+    if ((at & 0xf000) !== ((at + 31) & 0xf000)) throw new Error(`banner line ${line} crosses a 4 KB edge`);
+    // P0's page: no picture byte; only blank margin bytes that no scanline shows (0-7).
+    for (let k = 0; k < 32; k += 1) {
+      const byte = at + k;
+      if (byte >= shipPage && byte < shipPage + 0x100 &&
+        (k >= BANNER_MARGIN_BYTES && k < BANNER_MARGIN_BYTES + BANNER_BYTES_PER_LINE || byte - shipPage >= 8)) {
+        throw new Error(`banner line ${line} reaches the ship's page`);
+      }
+    }
+  }
+  const last = (run) => bannerLineAddress(BANNER_PICTURE_RUNS.slice(0, run + 1).reduce((n, r) => n + r.lines, 0) - 1) + 31;
+  if (last(2) >= BANNER_SUMMARY_ROW) throw new Error("the banner's run C reaches the summary's row");
+  if (BANNER_PICTURE_RUNS[3].address < BANNER_SCREEN_END || last(3) > 0x43ff) {
+    throw new Error("the banner's run D is not between the text rows and the screen's end");
+  }
+}
+// The picture's runs as [first, last] byte ranges (the memory map's rows).
+export const bannerPictureRanges = () => {
+  let first = 0;
+  return BANNER_PICTURE_RUNS.map((run) => {
+    const range = [run.address, bannerLineAddress(first + run.lines - 1) + 31];
+    first += run.lines;
+    return range;
+  });
+};
 
 // The bar's step: 8.8 pixels a sector, so the last sector of the boss data
 // fills the 160th pixel and no earlier one does.
@@ -333,8 +411,9 @@ export function renderBossBannerInclude() {
     `BANNER_KEEP              = ${hex(BANNER_KEEP)}`,
     `BANNER_KEEP_END          = ${hex(BANNER_KEEP_END)}`,
     `BANNER_PICTURE_HIGH      = ${hex(BANNER_PICTURE_HIGH)}`,
-    `BANNER_PICTURE_HIGH_LINES = ${BANNER_PICTURE_HIGH_LINES}`,
-    `BANNER_PICTURE_LOW       = ${hex(BANNER_PICTURE_LOW)}`,
+    `BANNER_SHIP_PAGE         = ${hex(BANNER_SHIP_PAGE)}`,
+    `BANNER_PICTURE_B_LAST    = ${BANNER_PICTURE_B_LAST}`,
+    `BANNER_PICTURE_C_LAST    = ${BANNER_PICTURE_C_LAST}`,
     `BANNER_LINES             = ${BANNER_HEIGHT}`,
     `BANNER_LINE_STRIDE       = ${BANNER_LINE_STRIDE}`,
     `BANNER_MARGIN            = ${BANNER_MARGIN_BYTES}`,

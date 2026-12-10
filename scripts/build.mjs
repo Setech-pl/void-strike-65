@@ -182,7 +182,7 @@ import {
   BANNER_DL,
   BANNER_HEIGHT,
   BANNER_PAYLOAD_BYTES,
-  BANNER_PICTURE_HIGH,
+  BANNER_SHIP_PAGE,
   BANNER_REGION_SECTORS,
   BANNER_RUN_ADDRESS,
   BANNER_RUN_MAX_SECTORS,
@@ -190,7 +190,7 @@ import {
   BANNER_SCREEN_SECTORS,
   BANNER_HEAD_BYTES,
   BANNER_WARNING_ROW,
-  bannerLineAddress,
+  bannerPictureRanges,
   compileBossBanner,
   layoutBossBannerRun,
   renderBossBannerInclude,
@@ -4317,6 +4317,8 @@ ${proc}`);
       "PMG_Y_SHIFT", "MISSILES", "PLAYER1", "PLAYER2"],
     reader: ["sr_sectors_left", "sr_sector_lo", "sr_sector_hi", "sr_dst",
       "sector_reader_read_sectors", "sector_reader_failure_screen", "sector_reader_level_end",
+      // VS65-246: the banner's hand-over blanks as the head did (GRACTL off).
+      "sector_reader_blank",
       "sr_slot_a_overlaid",
       // feat/boss-banners: the boss code's run, read under the banner.
       "overlay_directory"],
@@ -6593,7 +6595,8 @@ ${proc}`);
         keepAddress: bossLabels.get("__BOSS_BANNER_KEEP_RUN__"), keepBytes: bossLabels.get("__BOSS_BANNER_KEEP_SIZE__") +
           bossLabels.get("__BOSS_BANNER_KEEP_BSS_SIZE__"),
         buffer: BANNER_BUFFER, bufferBytes: BANNER_PAYLOAD_BYTES,
-        picture: [BANNER_PICTURE_HIGH, bannerLineAddress(BANNER_HEIGHT - 1) + 31],
+        // VS65-246: four runs of lines around P0's page, which holds the ship.
+        picture: bannerPictureRanges(), shipPage: [BANNER_SHIP_PAGE << 8, (BANNER_SHIP_PAGE << 8) + 0xff],
         rows: [BANNER_WARNING_ROW, BANNER_SCREEN_END - 1],
         displayList: BANNER_DL, displayListBytes: bossLabels.get("banner_dl_tail_end") - bossLabels.get("banner_dl_tail") + 5 + BANNER_HEIGHT * 3,
         baseSector: BANNER_BASE_SECTOR, regionSectors: BANNER_REGION_SECTORS },

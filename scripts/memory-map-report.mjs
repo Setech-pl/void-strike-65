@@ -606,7 +606,10 @@ function collectRows(build) {
     const b = m.boss.banner;
     add(b.runAddress, b.runAddress + b.largestRunBytes - 1, "transient", "boss banner run (the largest region's), landed in slot C's area before slot C is read", "boss-entry", "manifest `boss.banner`");
     add(b.buffer, b.buffer + b.bufferBytes - 1, "transient", "boss banner picture's stored half, unpacked (12 B a line), mirrored into the screen", "boss-entry", "manifest `boss.banner`");
-    add(b.picture[0], b.picture[1], "transient", "boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9)", "boss-entry", "manifest `boss.banner`");
+    // VS65-246: the picture's four runs of lines around P0's page.
+    const runs = ["lines 0-8 in the missiles' page", "lines 9-37 in P1-P3's pages", "lines 38-52 over the text screen's rows 0-9", "lines 53-63 behind the text and bar rows"];
+    b.picture.forEach(([first, last], k) => add(first, last, "transient", `boss banner picture: mode F lines 26 B apart, ${runs[k]} (VS65-246: around P0's page)`, "boss-entry", "manifest `boss.banner`"));
+    add(b.shipPage[0], b.shipPage[1], "state", "P0's page through the banner: the ship (`draw_player`), shown with single-line player DMA (VS65-246)", "boss-entry", "manifest `boss.banner`");
     add(b.rows[0], b.rows[1], "transient", "boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123)", "boss-entry", "manifest `boss.banner`");
     add(b.displayList, b.displayList + b.displayListBytes - 1, "transient", "boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar)", "boss-entry", "manifest `boss.banner`");
   }

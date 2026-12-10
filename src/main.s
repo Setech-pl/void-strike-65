@@ -2259,7 +2259,6 @@ capital_prebuild_end:
 ; so every later BROADSIDE address stays put; BROADSIDE is its own boot
 ; record (packed slack 49 B), not the initial block.
 .assert capital_prebuild_end - capital_lookup_prebuild = 34 + 3, error, "the capital lookup prebuild must fill C1's hole and 3 B of the next"
-c1_free_select_previous_difficulty_end = capital_prebuild_end
 .segment "CODE"
 enter_main_menu:
     lda #STATE_MAIN_MENU
@@ -7284,9 +7283,10 @@ region_hooks_end:
 .export region_hooks, region_hooks_end, region_disarm, region_wave_arm_hook
 .export region_tick_hook, region_look_hook, region_add_score
 .assert region_hooks_end - region_hooks <= c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, error, "the region hooks outgrew PICKUP_CODE's C1 hole"
-.if region_hooks_end - region_hooks < c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES
+; VS65-246: the hole's last byte went to render_fighter_pickup_pmg's sliver
+; cut (G6); its labels name only bytes still free.
+.if region_hooks_end - region_hooks < c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - 1
 c1_free_menu_star_tick:
-    ; VS65-246: one byte to render_fighter_pickup_pmg's sliver cut (G6).
     .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - (region_hooks_end - region_hooks) - 1, $00
 c1_free_menu_star_tick_end:
 .endif

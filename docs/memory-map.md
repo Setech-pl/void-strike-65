@@ -1637,7 +1637,7 @@ By topic: capital ship 53%, frontend and HUD 14%, Heavy, Raider and Interceptor 
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `c1_free_menu_star_tick` / `turret_layout_pickup_compat_pad` / `capital_shell_collision_flags_shared` | `$88D5` | 129 B | 12.8% | padding and slack |
+| `turret_layout_pickup_compat_pad` / `capital_shell_collision_flags_shared` | `$88D5` | 129 B | 12.8% | padding and slack |
 | `update_enemy_weapon_runtime` / `update_enemy_weapon` | `$8776` | 124 B | 12.3% | Heavy, Raider and Interceptor |
 | `allocate_interceptor_projectile` | `$87F2` | 92 B | 9.1% | Heavy, Raider and Interceptor |
 | `heavy_spawn_breakup` | `$8A9B` | 87 B | 8.6% | Heavy, Raider and Interceptor |

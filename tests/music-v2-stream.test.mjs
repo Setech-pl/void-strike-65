@@ -82,7 +82,8 @@ test("the menu theme compiles to format 2 and loops in 15.36 PAL seconds", () =>
     [manifest.menuMusic.formatVersion, manifest.menuMusic.loopFrames,
       manifest.menuMusic.runtimeCodeBytes, manifest.menuMusic.runtimeDataBytes,
       manifest.menuMusic.runtimeStateBytes, manifest.menuMusic.runtimeZeroPageBytes],
-    [2, 768, 353, 514, 20, 10],
+    // VS65-246: the C1 hole counted with the music runtime gave 6 B to the exhaust cut (353 -> 347).
+    [2, 768, 347, 514, 20, 10],
   );
 });
 

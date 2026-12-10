@@ -73,7 +73,7 @@ test("pending COPY drains before F is overwritten; an unrelated module flash end
 });
 
 test("death reads only after defeat, preserves HUD/player, and stays inside freed overlays", () => {
-  assert.equal(manifest.boss.install.bytes,383);
+  assert.equal(manifest.boss.install.bytes,381); // VS65-246 (G3): the T store moved into lance_hud_meter, -2 B
   assert.equal(manifest.boss.slotC.sectors,15);
   // Owner decision 2026-11-19: slot C's pins moved 41 B up for the tier's code
   // (cfg/boss.cfg); the death overlay reads none of them.

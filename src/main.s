@@ -2214,9 +2214,52 @@ set_difficulty:
     jmp draw_difficulty_value
 
 .segment "BROADSIDE"
-c1_free_select_previous_difficulty:
-    .res 34, $00
-c1_free_select_previous_difficulty_end:
+; VS65-246 (owner order 2026-12-10, item 2: the capital-entry fence hot spot,
+; VS65-242). The capital's entry frame is a fence-bound fighter frame, and
+; on it l2_c_enter built the island lookup (L2_LOOKUP: 120 entries cleared,
+; then the sector's spans filled) - up to 3,526 CPU cycles, ~7,000 of fence
+; margin under the playfield's DMA - before that frame's first hull row,
+; whose draw reads it. The Director raises CAPITAL_DUE in a frame's world
+; segment and tests the entry in a later frame's player segment, so the
+; lookup is built here, in the sector segment of the frame the flag rose in,
+; for the sector the Director has just entered: the same bytes the entry
+; would write (the build reads only that index and the level's island page,
+; and nothing reads or writes the lookup outside a capital). The lookup
+; half's first opcode then becomes an RTS, so the entry's l2_c_enter
+; (direct, or through the repair dock's dock_enter) sets the capital's phase
+; and returns; once the flag is consumed (the entry, in the player segment),
+; the next frame here puts the LDA back. Only while L2 is valid: its overlay
+; is resident then (a boss slot holds $1C08 after L2_DISARM). A capital whose
+; flag rose while the previous sector state still held builds at its entry
+; as before. Gameplay identical; 22 cycles a frame with no capital due.
+L2_C_ENTER_LOOKUP = $1C08       ; l2_c_enter + 27: LDA #CLEAR_STRIPE (scripts/build.mjs checks it)
+L2_C_ENTER_LOOKUP_OPCODE = $A9  ; LDA #imm; bit 7 set (the RTS's, $60, clear)
+.export L2_C_ENTER_LOOKUP
+capital_lookup_prebuild:
+    lda L2_VALID
+    beq @drain
+    bit DIRECTOR_STATE_FLAGS
+    bpl @restore                ; no capital due (any more)
+    lda CAPITAL_SECTOR_STATE
+    cmp #CAPITAL_HULL_STATE_OPEN
+    bne @drain                  ; the sector state the entry waits for
+    bit L2_C_ENTER_LOOKUP
+    bpl @drain                  ; the RTS: built already
+    jsr L2_C_ENTER_LOOKUP       ; the lookup for the capital sector just entered
+    lda #$60                    ; RTS: the entry's l2_c_enter stops after its phase
+    bne @store                  ; always
+@restore:
+    lda #L2_C_ENTER_LOOKUP_OPCODE
+@store:
+    sta L2_C_ENTER_LOOKUP
+@drain:
+    jmp HYBRID_SECTOR_FORCE_FINAL_DRAIN
+capital_prebuild_end:
+; It takes C1's 34-B hole here and 3 B of the next one (c1_free_draw_difficulty_value),
+; so every later BROADSIDE address stays put; BROADSIDE is its own boot
+; record (packed slack 49 B), not the initial block.
+.assert capital_prebuild_end - capital_lookup_prebuild = 34 + 3, error, "the capital lookup prebuild must fill C1's hole and 3 B of the next"
+c1_free_select_previous_difficulty_end = capital_prebuild_end
 .segment "CODE"
 enter_main_menu:
     lda #STATE_MAIN_MENU
@@ -2967,7 +3010,7 @@ draw_difficulty_value:
 
 .segment "BROADSIDE"
 c1_free_draw_difficulty_value:
-    .res 26, $00
+    .res 26 - 3, $00            ; VS65-246: 3 B to capital_lookup_prebuild above
 c1_free_draw_difficulty_value_end:
 .segment "CODE"
 .segment "MENU_CODE"
@@ -12838,7 +12881,7 @@ integration_update_player_death:
 
 integration_update_sector_completion:
     jsr CAPITAL_VECTOR_SECTOR_COMPLETION
-    jsr HYBRID_SECTOR_FORCE_FINAL_DRAIN
+    jsr capital_lookup_prebuild ; VS65-246: the capital's lookup, then HYBRID_SECTOR_FORCE_FINAL_DRAIN
     beq @done
     jmp weapon_pickup_clear_sector
 @done:

@@ -3728,6 +3728,20 @@ ${proc}`);
   const l2Labels = parseViceLabels(l2Module.labels.toString());
   if (!l2Module.labels.equals(initialL2.labels)) throw new Error("Repair dock fold moved linked L2 labels");
   const l2Used = l2Labels.get("l2_end") - 0x1900;
+  // VS65-246 (item 2): main's capital_lookup_prebuild calls l2_c_enter's
+  // lookup half and patches its first opcode (LDA #CLEAR_STRIPE, then STA
+  // _l2_i) to an RTS: both must be where main's L2_C_ENTER_LOOKUP says.
+  {
+    const lookupHalf = labels.get("L2_C_ENTER_LOOKUP");
+    const at = lookupHalf - 0x1900;
+    const raw = l2Module.raw;
+    const l2i = l2Labels.get("_l2_i");
+    if (lookupHalf !== l2Labels.get("_l2_c_enter") + 27 || raw[at] !== 0xa9 || raw[at + 1] !== 0x1e ||
+        raw[at + 2] !== 0x8d || (raw[at + 3] | (raw[at + 4] << 8)) !== l2i) {
+      throw new Error("VS65-246: L2_C_ENTER_LOOKUP no longer names l2_c_enter's lookup half " +
+        `(LDA #CLEAR_STRIPE; STA _l2_i at _l2_c_enter + 27): set it in src/main.s`);
+    }
+  }
   for(const [name,pin] of [["profile_after_player",0x5eef],["integration_update_enemy",0x3114],["pin_sector_reader_blank",0xa03d]]) {
     const actual=labels.get(name) ?? (name==="pin_sector_reader_blank"?0xa03d:undefined);
     if(actual!==pin) throw new Error(`L2 lifetime cross-link ${name} moved`);

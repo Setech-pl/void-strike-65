@@ -45,7 +45,7 @@ const streams = Object.freeze({
   // mass with the texture cut into it. Same 248 bytes, same codes, new pixels.
   capitalGlyphs: [capital.glyphBytes, "4ddaea77c26e10d078459e327b87fd231818ce52327d1c84837395be4edaeb47"], // VS65-227 (owner decision 2026-12-08 ~23:00, 3; critic VS65-225 G1: no player white on the hostile capital): the enemy engine strip hostile/black (was f60ffaaf). VS65-192: allied edge/trim cyan, enemy engine strip hostile (was e9bd4c70). VS65-190: hostile turret and hull accents use enemy registers.
   fighterExplosionOuter: [weapons.sharedFighterExplosion.outerBytes, "c345fe95ffdb45c8f2d2bfc365695e08109a42a3211649ae785a8636c747f52e"], // VS65-83: broader first three P3 masks.
-  fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "e3d2848cd8c2a3b368244da6feb219d44db6730ab7ba52d2ced8cd668336819f"], // VS65-83: phase three uses the narrow P0 core.
+  fighterExplosionCore: [weapons.sharedFighterExplosion.coreMasks, "19bd105e15b498485d88cdaaf3c51645895e3048055dbc862929a15a91a0848d"], // VS65-243: the P0 hull mask a phase - whole, then split (was VS65-83 narrow core).
 });
 
 test("production H4/H4.1/H4.2 graphic streams match the owner-approved raw bytes", () => {

@@ -442,26 +442,21 @@ export function renderSharedFighterExplosionPmg(asset, state, {
 } = {}) {
   invariant(outer.length === 256 && core.length === 256,
     "Shared fighter explosion PMG buffers must contain 256 scanlines");
+  // VS65-243: `core` is P0, the ship as drawn on the death frame. A live
+  // phase masks it in place with the phase's coreMask (the hull whole, then
+  // split) - it is never cleared or cut from the outer mask while the
+  // explosion runs; the expiry clears both players' rows.
   const nextOuter = Uint8Array.from(outer);
   const nextCore = Uint8Array.from(core);
   const explosion = asset.sharedFighterExplosion;
-  for (let row = 0; row < explosion.heightScanlines; row += 1) {
-    const y = state.y + row;
-    if (y < asset.viewport.gameplayTop || y >= asset.viewport.gameplayBottom) continue;
-    nextOuter[y] = 0;
-    nextCore[y] = 0;
-  }
-  if (!state.active || state.frame >= explosion.frameCount) {
-    return { outer: nextOuter, core: nextCore };
-  }
+  const live = state.active && state.frame < explosion.frameCount;
   const frameOffset = state.frame * explosion.heightScanlines;
-  const coreMask = explosion.coreMasks[state.frame];
+  const coreMask = live ? explosion.coreMasks[state.frame] : 0;
   for (let row = 0; row < explosion.heightScanlines; row += 1) {
     const y = state.y + row;
     if (y < asset.viewport.gameplayTop || y >= asset.viewport.gameplayBottom) continue;
-    const mask = explosion.outerBytes[frameOffset + row];
-    nextOuter[y] = mask;
-    nextCore[y] = mask & coreMask;
+    nextOuter[y] = live ? explosion.outerBytes[frameOffset + row] : 0;
+    nextCore[y] &= coreMask;
   }
   return { outer: nextOuter, core: nextCore };
 }

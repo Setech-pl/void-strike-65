@@ -4397,8 +4397,12 @@ draw_player:
 ; P0/P3 and P1/P2 each form one fighter-class render pair. The two fixed
 ; The adapters capture a stable PMG origin from each craft's established
 ; collision centre. The radial mask never samples a moving live coordinate.
+; VS65-243 (critic VS65-240 G1, the owner's rule: the ship is white and always
+; visible): the ship is no longer erased - P0 keeps the drawn hull at HPOSP0 =
+; player_x for the whole death, and the renderer only masks it per phase (the
+; split). The fire on P3 is centred on the hull's 16 clocks, so it burns
+; behind the white ship evenly (P0 has priority over P3).
 begin_player_fighter_explosion:
-    jsr erase_player
     ; The outer mask is published to P3 at P0's double width and is aligned to
     ; it, so P3 leaves the capsule's one-clock size for the explosion's 24
     ; frames. The capsule is already released: apply_player_damage sets
@@ -4407,8 +4411,7 @@ begin_player_fighter_explosion:
     lda #$01
     sta SIZEP3
     lda player_x
-    sec
-    sbc #((SHARED_FIGHTER_EXPLOSION_WIDTH_BITS*2-PLAYER_COLLISION_WIDTH)/2)
+    .assert SHARED_FIGHTER_EXPLOSION_WIDTH_BITS*2 = PLAYER_VISIBLE_WIDTH_HPOS, error, "the fire is as wide as the drawn hull: its X is player_x"
     sta FIGHTER_EXPLOSION_X+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
     lda player_y
     clc
@@ -4417,6 +4420,9 @@ begin_player_fighter_explosion:
     lda #SHARED_FIGHTER_EXPLOSION_TOTAL
     sta FIGHTER_EXPLOSION_TIMER+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
     rts
+    ; VS65-243: the former erase_player call (3 B) and the -4 centring (3 B);
+    ; never executed - CODE stays byte-neutral, every later address in place.
+    .res 6
 
 tick_shared_fighter_explosions:
     ldx #(SHARED_FIGHTER_EXPLOSION_SLOT_COUNT-1)
@@ -5251,6 +5257,10 @@ erase_shared_fighter_explosion_slot:
 ; Plasma FX decision 3 (docs/plans/plasma-fx.md): the player's death stays FIRE
 ; and 24 frames, drawn 16 lines tall - each mask row twice - and P3's outer
 ; mask cycles yellow, orange, red, dark red through COLPM3, one colour a phase.
+; VS65-243 (critic VS65-240 G1): P0 is no longer a white core cut from the
+; outer mask: it keeps the ship as drawn on the death frame, ANDed with the
+; phase's mask (sharedFighterExplosion.coreMasks: whole, then the hull split
+; down its spine), so the white silhouette stays readable over the fire.
 ; COLPM3 is published once a frame after the playfield (publish_fighter_
 ; projectile_overlays), so the cycle patches that store's two operands; every
 ; frame without a death explosion - a respawn, a new game after a QUIT while
@@ -5284,8 +5294,7 @@ render_shared_fighter_explosions:
     asl
     tax
     lda FIGHTER_EXPLOSION_X+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
-    sta HPOSP0
-    sta HPOSP3
+    sta HPOSP3                  ; VS65-243: P0 stays at player_x (the drawn hull's)
     lda FIGHTER_EXPLOSION_Y+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
     sta row_counter
     lda #PLAYER_DEATH_EXPLOSION_LINES
@@ -5298,7 +5307,8 @@ render_shared_fighter_explosions:
     cpy #GAMEPLAY_BOTTOM
     bcs @row_done
     sta PLAYER3,y
-    and BROAD_WORK_COUNT
+    lda PLAYER0,y               ; VS65-243: the drawn hull, masked in place - white
+    and BROAD_WORK_COUNT        ; on every frame of the death, split by the last phases
     sta PLAYER0,y
 @row_done:
     inc row_counter

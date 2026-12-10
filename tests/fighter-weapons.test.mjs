@@ -214,8 +214,8 @@ test("shared explosion remains fixed, holds every phase four frames, and clears 
 });
 
 test("explosion adapters keep a stable centre and clear the full eight-row union", () => {
-  const player_fighterCollisionLeft = 124;
-  const player_fighterOrigin = player_fighterCollisionLeft - 4;
+  // VS65-243: the fire is centred on the drawn hull, whose left is player_x.
+  const player_fighterOrigin = 124;
   const player_fighterY = 184 + 4;
   let state = createSharedFighterExplosion(weapons,
     { x: player_fighterOrigin, y: player_fighterY, owner: "PLAYER_FIGHTER" });
@@ -241,8 +241,12 @@ test("explosion adapters keep a stable centre and clear the full eight-row union
   assert.deepEqual([...core.subarray(player_fighterY, player_fighterY + 8)], Array(8).fill(0));
   assert.deepEqual([outer[player_fighterY - 1], core[player_fighterY - 1]], beforeGuard);
   assert.deepEqual([outer[player_fighterY + 8], core[player_fighterY + 8]], afterGuard);
-  assert.match(source,
-    /begin_player_fighter_explosion:[\s\S]+sbc #\(\(SHARED_FIGHTER_EXPLOSION_WIDTH_BITS\*2-PLAYER_COLLISION_WIDTH\)\/2\)/);
+  // VS65-243 (critic VS65-240 G1): the ship stays drawn - no erase - and the
+  // fire's X is player_x (as wide as the hull, asserted in the source).
+  const begin = source.slice(source.indexOf("begin_player_fighter_explosion:"),
+    source.indexOf("tick_shared_fighter_explosions:"));
+  assert.doesNotMatch(begin, /jsr erase_player/);
+  assert.match(begin, /lda player_x\n[^\n]*\.assert SHARED_FIGHTER_EXPLOSION_WIDTH_BITS\*2 = PLAYER_VISIBLE_WIDTH_HPOS[^\n]*\n\s+sta FIGHTER_EXPLOSION_X\+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT/);
 });
 
 test("assembled explosion bank stays on PlayerFighter PMGs and cannot commandeer either Raider", () => {

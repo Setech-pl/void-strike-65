@@ -26,6 +26,8 @@ const capitalHullsDefinition = JSON.parse(fs.readFileSync(
   path.join(root, "assets", "graphics", "capital-hulls.json"), "utf8"));
 const starfieldDefinition = JSON.parse(fs.readFileSync(
   path.join(root, "assets", "graphics", "starfield.json"), "utf8"));
+const weaponsAsset = JSON.parse(fs.readFileSync(
+  path.join(root, "assets", "graphics", "fighter-weapons.json"), "utf8"));
 const source = fs.readFileSync(path.join(root, "src", "main.s"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "build", "manifest.json"), "utf8"));
 const broadsideRuntime = fs.readFileSync(path.join(root, "build", "broadside-runtime.bin"));
@@ -1510,9 +1512,20 @@ test("the deferred death sequence publishes exactly one PlayerFighter image from
   // 16-line ship, so its window is 16 rows from its origin, which now sits on
   // the ship's top row (was 8 rows, origin 4 rows down). Timing is unchanged.
   const DEATH_LINES = 16;
+  // VS65-243 (critic VS65-240 G1, owner: the ship is white and always visible):
+  // P0 keeps the ship drawn at its HPOS on every DYING frame - whole for the
+  // first four phases, then the phase mask's split hull - over P3's fire.
+  const shipRows = [...memory.subarray(PLANE_P0 + deathY, PLANE_P0 + deathY + DEATH_LINES)];
+  const hullMasks = weaponsAsset.sharedFighterExplosion.coreMasks;
+  assert.ok(shipRows.some(Boolean), "the ship is drawn before the death");
   for (let frame = 1; frame <= 24; frame += 1) {
     runDeathSequenceFrame(memory);
     assert.equal(memory[addresses.playerLifecycle], 1, `frame N+${frame} must still be DYING`);
+    const hullMask = [...hullMasks.slice(0, Math.floor((frame - 1) / 4) + 1)].reduce((a, b) => a & b, 0xff);
+    assert.deepEqual([...memory.subarray(PLANE_P0 + deathY, PLANE_P0 + deathY + DEATH_LINES)],
+      shipRows.map((row) => row & hullMask), `frame N+${frame}: PLAYER0 must hold the ship (mask ${hullMask})`);
+    assert.equal(memory[HPOSP0], deathX, `frame N+${frame}: the ship stays at its HPOS`);
+    assert.ok(hullMask !== 0 && shipRows.some((row) => row & hullMask), `frame N+${frame}: the hull stays visible`);
     for (const [name, base] of [["PLAYER0", PLANE_P0], ["PLAYER3", PLANE_P3]]) {
       for (const run of publishedImageRuns(memory, base)) {
         assert.ok(run.start >= memory[explosionY] && run.end < memory[explosionY] + DEATH_LINES,
@@ -1546,7 +1559,8 @@ test("the deferred death sequence publishes exactly one PlayerFighter image from
     "the respawn frame must end with the ship at the respawn HPOS");
   assert.equal(memory[COLBK], GAMEPLAY_BACKGROUND_COLOR,
     "no death flash may replay in the respawn frame");
-  assert.deepEqual([memory[explosionX], memory[explosionY]], [deathX - 4, deathY],
+  // VS65-243: the origin is the drawn hull's left (player_x), the fire centred on it.
+  assert.deepEqual([memory[explosionX], memory[explosionY]], [deathX, deathY],
     "the finished explosion record must stay at the pre-death origin, unrestarted");
 
   // The 24 frames that carried the second image: still one ship, still centred.

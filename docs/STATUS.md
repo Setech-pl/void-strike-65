@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-09 (VS65-239 on VS65-236: the Sever's warning and deflect readability, the Spread fixture, L11 ACE accepted)
+Last update: 2026-12-10 (VS65-243 on VS65-239: the ship stays white and visible through a beam kill, critic VS65-240 G1)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,26 @@ the values below.
 
 ## Checkpoint
 
-### Sever round 2: readability, Spread fixture, L11 ACE accepted (VS65-239) — OWNER-SMOKE CANDIDATE
+### The ship stays white through a beam kill (VS65-243) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-243-player-visible-beam-hit` on VS65-239 (`d20de7d`).
+Critic VS65-240 G1 (major) under the owner's rule (the ship is white and
+always visible). [As built](plans/overlays-v2.md#31-the-ship-stays-white-through-a-beam-kill-vs65-243).
+- **The death keeps the ship.** G1's "beam impact" was the player's death
+  explosion, which erased `P0` and drew a white bar inside amber fire. Now
+  `P0` keeps the drawn hull at its HPOS for all 24 frames - whole for 16,
+  split down its spine (`coreMasks` `$E7`) for 8 - with the unchanged FIRE
+  (`P3`, colours, timing) centred behind it. Every death (beam, contact,
+  capital) on every level; the beam, warning and flashes are unchanged.
+- **Byte-neutral, gameplay identical:** every global label at its base
+  address, boot 208 sectors; gauntlet round 3: all 36 natural, 36
+  aggressive, 13 alternate, 2 quick and 6 Spread routes field for field
+  (peaks included) as VS65-239, P1-P10 PASS, worst 32,170, 0 misses.
+- Critic minors G2 (right-edge clip: a movement change) and G3 (bare `T` at
+  boss entry: the lance page is full) not done - not cheap.
+**NEXT TASK:** owner smoke (plain and god ATRs).
+
+### Sever round 2: readability, Spread fixture, L11 ACE accepted (VS65-239) — base of VS65-243
 
 Branch `fix/vs65-239-sever-readability` on VS65-236 (`4256fe2`). Owner
 decisions of 2026-12-09 ~21:50 ([decisions](decisions/2026-12-09-sever-round-2.md)).
@@ -41,7 +60,8 @@ decisions of 2026-12-09 ~21:50 ([decisions](decisions/2026-12-09-sever-round-2.m
   deflect frame), 4 passed (kills); worst frame 32,103.
 - Respawn dim phase stays `$0A` (owner #2). HUD minors G5 / G6 deferred (not
   cheap). Gauntlet worst 32,170 / 32,091, quick 31,247 / 31,876.
-**NEXT TASK:** owner smoke (plain and god ATRs).
+**NEXT TASK:** done - critic VS65-240 (G1: the ship lost at a beam kill);
+fixed in VS65-243.
 
 ### Sever bound, boss-wreck colours, respawn grey (VS65-236) — base of VS65-239
 

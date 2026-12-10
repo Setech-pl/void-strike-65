@@ -2229,3 +2229,57 @@ aggressive 32,091, Spread fixture 32,103; quick capital Spread NORMAL
 31,247, capital-960 31,876; 0 misses. Spread fixture: 14 Spread hits on the
 Sever over the six cells, 10 capped (each showed its deflect: 2 in transit,
 8 armed), 4 passed (kills).
+
+## 31. The ship stays white through a beam kill (VS65-243)
+
+Critic VS65-240 G1 (major), on VS65-239 (`d20de7d`). An **OWNER-SMOKE
+CANDIDATE** on `fix/vs65-243-player-visible-beam-hit`. MEASURED unless marked.
+
+**31.1 What G1 was.** Every "beam impact" picture is the frame two after a
+laser kill: the player's death explosion. `begin_player_fighter_explosion`
+erased the ship's `P0` rows and the renderer drew a white core cut from the
+fire mask (`coreMasks` 24 = two columns) at the fire's X, four clocks left of
+the hull, with the amber/red fire on `P3` around it - the white triangle
+became a short white bar with amber lobes, on every boss and every other
+death (Heavy contact, capital, Light). A non-lethal hit never hid the ship
+(only `COLBK` flashes); it was the kill.
+
+**31.2 The fix.** The ship is no longer erased. `P0` keeps the hull exactly
+as drawn on the death frame at `HPOSP0 = player_x` (the renderer no longer
+writes `HPOSP0`); on each phase boundary the renderer ANDs the drawn rows
+with the phase's mask (`sharedFighterExplosion.coreMasks`, now the hull mask:
+`$FF` for phases 0-3, `$E7` for 4-5). So the white silhouette is whole for
+the first 16 frames and split down its spine for the last 8, then the
+existing timer-1 erase clears it in the respawn frame (no frame without a
+ship). The fire is unchanged (owner Plasma FX decision 3: FIRE, 24 frames,
+the same masks and `COLPM3` cycle) but centred on the hull (`FIGHTER_
+EXPLOSION_X = player_x`, was -4): `P0` has priority, so it burns behind the
+white ship - through the cockpit, the wing gaps and the crack - and around
+it from phase 2. `COLPM0` is not touched (white `$0E`). The beam, its
+warning and the hit / death `COLBK` flashes are unchanged.
+
+**31.3 Bytes and cycles.** Byte-neutral in both segments: CODE drops the
+`jsr erase_player` and the `sec / sbc #4` (6 B, a `.res 6` after the rts,
+never executed); the BROADSIDE renderer trades `sta HPOSP0` for an
+`lda PLAYER0,y` (0 B, the 182-B explosion slot keeps its 7-B pad). Every
+global label in every link is at its base address; boot 208 sectors. The
+renderer runs on phase boundaries only (every 4 frames): +4 cycles a drawn
+row, ~+64 on such a frame, -3 for the dropped store; the begin frame saves
+the erase (~150 cycles). ESTIMATE from the instruction counts; the routes
+below measure it.
+
+**31.4 Gameplay identical.** Nothing reads the `P0` bitmap during DYING
+(no hardware collision register is used; read_input and gravity skip a
+dying ship). The critic capture's 1,280 pictures are the same host frames;
+1,230 are byte-identical, the 50 that differ are all player-death frames
+(20 beam impacts, 9 first-hit, 6 beam, 3 road contexts, the classic
+capital death). The death sequences of the 12 bosses
+(`death-sequence-*.png` in the task cache) die on the same frames at the
+same X before and after.
+
+**31.5 Not done (critic minors, not cheap).** G2 (the wing clipped at the
+right edge) needs a smaller `PLAYER_X_MAX`: a movement change, so every
+route would move. G3 (the bare `T` at boss entry) needs the hollow-pip glyph
+in the HUD charset before the fight's first frame; the lance page that
+installs it is full (254 of 256 B) and the entry code is in a packed boss
+slot. Both stay in the critic backlog.

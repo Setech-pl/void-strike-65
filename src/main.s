@@ -608,7 +608,14 @@ CAPITAL_SHELL_FIRST_VISIBLE_GLYPH_ROW = 1
 CAPITAL_SHELL_LAST_VISIBLE_GLYPH_ROW = 6
 CAPITAL_SHELL_VISIBLE_SCANLINES = CAPITAL_SHELL_LAST_VISIBLE_GLYPH_ROW-CAPITAL_SHELL_FIRST_VISIBLE_GLYPH_ROW+1
 PLAYER_X_MIN = 48
-PLAYER_X_MAX = 200
+; VS65-246 (owner order 2026-12-10, critic VS65-240/244 G2): the ship's whole
+; double-width silhouette (16 clocks) stays on screen at the right edge - its
+; right edge at clock 207, the normal playfield's last, as its left edge sits
+; on the first (48) at PLAYER_X_MIN: the limits are symmetric about the
+; playfield's centre. Was 200 (the outer wing past the visible window).
+PLAYER_X_MAX = 192
+.assert PLAYER_X_MIN - 48 = 208 - (PLAYER_X_MAX + PLAYER_VISIBLE_WIDTH_HPOS), error, "the ship's X limits must stay symmetric about the playfield"
+.assert (PLAYER_X_MAX - PLAYER_X_MIN) .mod 2 = 0, error, "read_input steps the ship two clocks: PLAYER_X_MAX must be reachable from PLAYER_X_MIN"
 PLAYER_Y_MIN = GAMEPLAY_TOP+16
 PLAYER_Y_MAX = GAMEPLAY_BOTTOM-PLAYER_OPAQUE_HEIGHT
 
@@ -4257,7 +4264,7 @@ read_input:
     bne @not_right
     lda player_x
     cmp #PLAYER_X_MAX
-    beq @not_right
+    bcs @not_right              ; VS65-246: at or past the limit (a contact push)
     inc player_x
     inc player_x
 @not_right:
@@ -4778,8 +4785,9 @@ player_fighter_pairshot_burst_counts:
 ; Last HPOS whose one-HPOS projectile still lies in ANTIC column
 ; GAMEPLAY_SCREEN_COLUMNS-1. The renderer maps (X-GAMEPLAY_LEFT_HPOS)/4 to a
 ; column without a bound, so X=LEFT+COLUMNS*4 would draw into column 0 of the
-; next row. The silhouette centre player_x+PLAYER_VISIBLE_WIDTH_HPOS/2 reaches
-; that value at PLAYER_X_MAX, and Spread's right offset reaches it earlier.
+; next row. The silhouette centre player_x+PLAYER_VISIBLE_WIDTH_HPOS/2 reached
+; that value at the old PLAYER_X_MAX (200; since VS65-246 it stops 8 short), and
+; Spread's right offset reaches it earlier.
 PLAYER_FIGHTER_PROJECTILE_X_LIMIT = GAMEPLAY_LEFT_HPOS+GAMEPLAY_SCREEN_COLUMNS*4-PLAYER_FIGHTER_PROJECTILE_WIDTH_HPOS
 .assert PLAYER_X_MAX+PLAYER_VISIBLE_WIDTH_HPOS/2+PLAYER_FIGHTER_SPREAD_INITIAL_OFFSET < 256, error, "PlayerFighter emission X must not wrap before its playfield clamp"
 

@@ -4398,9 +4398,9 @@ draw_player:
 ; The adapters capture a stable PMG origin from each craft's established
 ; collision centre. The radial mask never samples a moving live coordinate.
 ; VS65-243 (critic VS65-240 G1, the owner's rule: the ship is white and always
-; visible): the ship is no longer erased - P0 keeps the drawn hull at HPOSP0 =
-; player_x for the whole death, and the renderer only masks it per phase (the
-; split). The fire on P3 is centred on the hull's 16 clocks, so it burns
+; visible): the ship is no longer erased - P0 keeps the drawn hull at its
+; position (player_x) for the whole death, and the renderer only masks it per
+; phase (the split). The fire on P3 is centred on the hull's 16 clocks, so it burns
 ; behind the white ship evenly (P0 has priority over P3).
 begin_player_fighter_explosion:
     ; The outer mask is published to P3 at P0's double width and is aligned to
@@ -5294,7 +5294,8 @@ render_shared_fighter_explosions:
     asl
     tax
     lda FIGHTER_EXPLOSION_X+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
-    sta HPOSP3                  ; VS65-243: P0 stays at player_x (the drawn hull's)
+    ; VS65-243: only P3 moves - P0 stays at player_x (the drawn hull's).
+    sta HPOSP3
     lda FIGHTER_EXPLOSION_Y+FIGHTER_EXPLOSION_PLAYER_FIGHTER_SLOT
     sta row_counter
     lda #PLAYER_DEATH_EXPLOSION_LINES

@@ -6442,6 +6442,13 @@ continuous_white_star_a2_layout_pad:
 publish_player_thrust:
     sta HPOSP0
     ldx player_y
+    ; VS65-246 (owner order 2026-12-10, critic VS65-237 G5): on the lowest row
+    ; the exhaust (the ship's row 15) is the HUD's blank first scanline, right
+    ; over the text - it is cut there, so one dark line always separates the
+    ; ship from the HUD. The hull and its hit box are unchanged. +6 B, 7 cycles.
+    lda #$00
+    cpx #PLAYER_Y_MAX
+    bcs @write
     lda stick_value
     lsr                         ; carry: UP released, bit 0: DOWN released
     and #$01
@@ -6675,7 +6682,7 @@ music_start_menu:
 
 .segment "STARFIELD"
 c1_free_music_start_menu:
-    .res 29, $00
+    .res 29-6, $00                  ; VS65-246: 6 B to publish_player_thrust's exhaust cut
 c1_free_music_start_menu_end:
 music_stop:
     lda #$00
@@ -7236,12 +7243,13 @@ region_hooks_end:
 .assert region_hooks_end - region_hooks <= c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, error, "the region hooks outgrew PICKUP_CODE's C1 hole"
 .if region_hooks_end - region_hooks < c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES
 c1_free_menu_star_tick:
-    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - (region_hooks_end - region_hooks), $00
+    ; VS65-246: one byte to render_fighter_pickup_pmg's sliver cut (G6).
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - (region_hooks_end - region_hooks) - 1, $00
 c1_free_menu_star_tick_end:
 .endif
 .else
 c1_free_menu_star_tick:
-    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, $00
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - 1, $00   ; VS65-246: 1 B to G6
 c1_free_menu_star_tick_end:
 .endif
 .segment "STARFIELD"
@@ -12007,12 +12015,10 @@ resolve_effect_backing_below_interactive_debris:
 update_fighter_pickup_pmg:
     lda CAPITAL_SECTOR_STATE
     cmp #CAPITAL_HULL_STATE_OPEN
-    bne @done
+    bne pickup_pmg_rts          ; VS65-246: the clear's RTS (its own went to G6)
     ldx ENTITY_STATE+WEAPON_PICKUP_SLOT
-    beq @done
+    beq pickup_pmg_rts
     jmp update_weapon_pickup_active
-@done:
-    rts
 
 clear_fighter_pickup_pmg:
     lda ENTITY_SCREEN_HI+WEAPON_PICKUP_SLOT
@@ -12028,6 +12034,7 @@ clear_fighter_pickup_pmg:
     sta ENTITY_SCREEN_HI+WEAPON_PICKUP_SLOT
 @done:
     rts
+pickup_pmg_rts = * - 1          ; VS65-246: the RTS above, for update_fighter_pickup_pmg
 
 ; ANTIC fetches one player byte per scanline, so the plane must already hold
 ; the capsule when the beam reaches its rows. Publishing here - inside the same
@@ -12045,10 +12052,18 @@ render_fighter_pickup_pmg:
     ; pickup_pmg_top, in the dead bytes after boss_enter_head's JMP, so the
     ; HUD clip below costs this routine no byte.
     jsr pickup_pmg_top
-    clc
-    adc #PMG_DMA_CAPTURE_Y_OFFSET
+    ; VS65-246: C = 1 here - the only entry is publish_fighter_pickup_pmg's
+    ; BEQ after its CMP (equal sets C), and pickup_pmg_top keeps it - so no
+    ; CLC (its byte went to the cut below).
+    adc #(PMG_DMA_CAPTURE_Y_OFFSET - 1)
     tay
     sta ENTITY_SCREEN_LO+WEAPON_PICKUP_SLOT
+    ; VS65-246 (owner order 2026-12-10, critic VS65-237 G6): a capsule with 3
+    ; rows or fewer left above the HUD draws none - its cap alone read as a
+    ; stray bar on the playfield's last line. It still falls and is collected
+    ; by coordinates, so play is unchanged. 4 cycles a frame (2 fewer: no CLC).
+    cpy #(GAMEPLAY_BOTTOM - 3)
+    bcs @done
     ; One player object at SIZEP3 = 0 spans the same eight colour clocks the
     ; four fifth-player missiles used to, from one HPOS instead of four.
     lda ENTITY_X+WEAPON_PICKUP_SLOT
@@ -12079,7 +12094,8 @@ render_fighter_pickup_pmg:
     bne @line
 @done:
     rts
-    .byte $00                   ; unexecuted: the following labels stay put
+    ; VS65-246: the unexecuted pad that kept the following labels put went to
+    ; the sliver cut above; the bytes before it pay the rest.
 
 ; Effects publish before the late projectile commit. When an effect lands on
 ; an OLD PairShot cell, the visible byte is still the projectile glyph even

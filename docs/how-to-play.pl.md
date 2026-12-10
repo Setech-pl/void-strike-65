@@ -313,7 +313,9 @@ nigdy nie zakrywają hangaru.
 
 Każda walka z bossem daje Ci jeden ciężki strzał: VOID LANCE. Baner ładowania
 każdego bossa przypomina, jak go oddać: `VOID LANCE - HOLD FIRE+FORWARD`
-(trzymaj Fire i joystick do przodu).
+(trzymaj Fire i joystick do przodu). Twój myśliwiec zostaje na tym ekranie
+w tym samym miejscu, a walka zaczyna się od miernika lancy w dolnym HUD-zie:
+`T` i cztery puste znaczniki, które wypełniają się w miarę ładowania lancy.
 
 - **Gotowa.** Po 25 s walki (ok. 19 s na ROOKIE, 31 s na ACE) Twój myśliwiec
   lekko przygasa i rozlega się dźwięk. Znacznik pod bossem pokazuje, gdzie

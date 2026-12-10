@@ -349,7 +349,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$0100-$01FF` | 256 B | machine | 6502 stack | `boot` `resident` | 6502 |
 | `$0200-$03FF` | 512 B | machine | OS page 2-3 workspace, shadows and vectors (`VDSLST`, `SDMCTL`, `MEMLO`, SIO `DDEVIC`-`DAUX2`, `BASICF`) | `boot` `resident` | src/main.s equates |
 | `$0400-$04FF` | 256 B | slot | the VOID LANCE's page 4 run (slot H, journal §BL): the OS's cassette buffer, which no path of the game uses; read at every boss entry after the lance run, the boss sector only; run `boss-lance-page` (2 sectors, 718-719); the trace's `page_4` watch lists its writers | `overlay` | manifest `boss.lance.page` |
-| `$0400-$04FD` | 254 B | segment | `LANCE_PAGE` — the VOID LANCE's page 4 run (slot H, journal §BL): the HUD meter (its two glyphs, the four cells by the meter's quarters), the reticle's rows, the explosion on P1 (VS65-192) and the torpedo's shapes; read at every boss entry after the lance run, the boss sector only | `overlay` | build/boss.map |
+| `$0400-$04FE` | 255 B | segment | `LANCE_PAGE` — the VOID LANCE's page 4 run (slot H, journal §BL): the HUD meter (its two glyphs, the four cells by the meter's quarters), the reticle's rows, the explosion on P1 (VS65-192) and the torpedo's shapes; read at every boss entry after the lance run, the boss sector only | `overlay` | build/boss.map |
 | `$0500-$0BFF` | 1,792 B | slot | level-summary claim (owner decision 2026-10-03): no other link, cfg area or boot range may reach it | `session` | manifest `levelSummary.code`, tests/level-summary-build.test.mjs |
 | `$0500-$0BFF` | 1,792 B | segment | `LEVEL_SUMMARY` — level-summary module (read at the first START GAME) | `session` | build/level-summary.map |
 | `$0500-$06FF` | 512 B | segment | `BOOT_SPLASH` — boot splash blob (ADR-003 hold, cassette sound, fade, loader_dli) | `splash` | build/void-strike-65.map |
@@ -372,11 +372,11 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1000-$1A16` | 2,583 B | slot | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage | `boss` `death` | manifest `boss.death`, cfg/boss-death.cfg |
 | `$1000-$17FF` | 2,048 B | slot | boss slot C: the C controller, run `boss-slot-c` (15 sectors) | `overlay` | manifest `boss.slotC` |
 | `$1000-$1524` | 1,317 B | segment | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) | `overlay` | build/boss.map |
-| `$1000-$14D2` | 1,235 B | transient | boss banner run (the largest region's), landed in slot C's area before slot C is read | `boss-entry` | manifest `boss.banner` |
+| `$1000-$14E8` | 1,257 B | transient | boss banner run (the largest region's), landed in slot C's area before slot C is read | `boss-entry` | manifest `boss.banner` |
 | `$1000-$11EB` | 492 B | segment | `DEATH_HEAD` — boss breakup: post-load setup and private animation loop | `boss` `death` | build/boss-death.map |
-| `$1000-$10B4` | 181 B | segment | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read | `boss-entry` | build/boss.map |
-| `$10B5-$10E4` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
-| `$10E5-$11F5` | 273 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
+| `$1000-$10CF` | 208 B | segment | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read | `boss-entry` | build/boss.map |
+| `$10D0-$10FF` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
+| `$1100-$1210` | 273 B | segment | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen | `boss-entry` | build/boss.map |
 | `$1118-$117F` | 104 B | segment | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint | `menu,` `attract` | build/attract-menu.map |
 | `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l1.map |
 | `$117D-$117F` | 3 B | segment | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) | `level` | build/region-run-l10.map |
@@ -413,7 +413,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1E00-$1FFF` | 512 B | segment | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D | `boss` `death` | build/boss-death.map |
 | `$1E0A-$1EB0` | 167 B | segment | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death | `level` | build/encounter-director.map |
 | `$1F9A-$1FFF` | 102 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
-| `$2000-$505B` | 12,380 B | transient | initial boot block image, 97 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
+| `$2000-$5061` | 12,386 B | transient | initial boot block image, 97 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
 | `$2000-$316F` | 4,464 B | segment | `CODE` — main: resident code | `resident` | build/void-strike-65.map |
 | `$21C1-$27B3` | 1,523 B | segment | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it | `boot` | build/void-strike-65.map |
 | `$3170-$3E0F` | 3,232 B | segment | `RODATA` — main: resident read-only data (its tail is boot-only, see reuse) | `resident` | build/void-strike-65.map |
@@ -424,17 +424,21 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$39DA-$39FD` | 36 B | segment | `CAPITAL_VECTOR_IMAGE` — the capital vector table's boot image, which the reader's capital restore copies back (moved from the reader by audit-hardening) | `resident` | build/light-kernel.map |
 | `$39FE-$3A07` | 10 B | segment | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM | `resident` | build/light-kernel.map |
 | `$3A08-$3A90` | 137 B | segment | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule | `resident` | build/light-kernel.map |
-| `$3B00-$418B` | 1,676 B | transient | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) | `boss-entry` | manifest `boss.banner` |
 | `$3B00-$3FFF` | 1,280 B | state | PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`) | `resident` | src/main.s `PMG_BASE` |
+| `$3B16-$3C05` | 240 B | transient | boss banner picture: mode F lines 26 B apart, lines 0-8 in the missiles' page (VS65-246: around P0's page) | `boss-entry` | manifest `boss.banner` |
+| `$3C00-$3CFF` | 256 B | state | P0's page through the banner: the ship (`draw_player`), shown with single-line player DMA (VS65-246) | `boss-entry` | manifest `boss.banner` |
 | `$3C00-$3CC9` | 202 B | transient | expanded loader display list (202 B) | `loader` | src/main.s `LOADER_DISPLAY_LIST_ADDRESS` |
+| `$3D00-$3FF7` | 760 B | transient | boss banner picture: mode F lines 26 B apart, lines 9-37 in P1-P3's pages (VS65-246: around P0's page) | `boss-entry` | manifest `boss.banner` |
 | `$4000-$43FF` | 1,024 B | state | screen: HUD prefix, divider, frontend screen RAM | `resident` | src/main.s `SCREEN` |
-| `$4000-$43AA` | 939 B | transient | packed STARFIELD stream A | `boot` | manifest `starfieldRuntime.streams` |
+| `$4000-$43A1` | 930 B | transient | packed STARFIELD stream A | `boot` | manifest `starfieldRuntime.streams` |
+| `$4000-$418B` | 396 B | transient | boss banner picture: mode F lines 26 B apart, lines 38-52 over the text screen's rows 0-9 (VS65-246: around P0's page) | `boss-entry` | manifest `boss.banner` |
 | `$4010-$4FFF` | 4,080 B | transient | loader bitmap lines 0-101 | `loader` | manifest `loaderScreen` |
 | `$41B8-$426F` | 184 B | transient | boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123) | `boss-entry` | manifest `boss.banner` |
-| `$43AB-$441E` | 116 B | transient | packed STARFIELD stream B | `boot` | manifest `starfieldRuntime.streams` |
+| `$4286-$43A9` | 292 B | transient | boss banner picture: mode F lines 26 B apart, lines 53-63 behind the text and bar rows (VS65-246: around P0's page) | `boss-entry` | manifest `boss.banner` |
+| `$43A2-$4424` | 131 B | transient | packed STARFIELD stream B | `boot` | manifest `starfieldRuntime.streams` |
 | `$4400-$47FF` | 1,024 B | state | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) | `resident` | src/main.s `CHARSET` and src/hybrid/boss.s |
-| `$441F-$450B` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
-| `$450C-$4E57` | 2,380 B | transient | packed ENTITY_CODE source | `boot` | manifest `entityEffects` |
+| `$4425-$4511` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
+| `$4512-$4E5D` | 2,380 B | transient | packed ENTITY_CODE source | `boot` | manifest `entityEffects` |
 | `$4800-$4BFF` | 1,024 B | state | frontend charset | `resident` | src/main.s `FRONTEND_CHARSET` |
 | `$4801-$4CC0` | 1,216 B | transient | packed pickup/collision + window streams held in the frontend charset | `boot` | src/main.s `WEAPON_PICKUP_COLD_STAGING`, manifest `residentCapacity.pickupRecordPackedBytes` |
 | `$4C00-$4E3F` | 576 B | slot | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved | `boss` `death` | src/hybrid/boss-death.s |
@@ -445,7 +449,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4D20-$4D36` | 23 B | segment | `DEATH_STATE` — boss breakup: C policy state over dead slot E | `boss` `death` | build/boss-death.map |
 | `$4E00-$4E3F` | 64 B | segment | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk | `overlay` | build/boss.map |
 | `$4E40-$4E6F` | 48 B | state | broadside slot state | `resident` | src/main.s `BROAD_STATE_BASE` |
-| `$4E58-$5057` | 512 B | transient | boot splash blob in the initial block, copied to `$0500` | `boot` | manifest `transportCapacity.bootSplash` |
+| `$4E5E-$505D` | 512 B | transient | boot splash blob in the initial block, copied to `$0500` | `boot` | manifest `transportCapacity.bootSplash` |
 | `$4E70-$4ED0` | 97 B | state | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state | `resident` | src/main.s `DIFFICULTY_SETTING` |
 | `$4ED1-$4ED6` | 6 B | state | star RNG, near-star phase, PAL frame ids | `resident` | src/main.s `STAR_RNG_STATE` |
 | `$4ED7-$4ED8` | 2 B | state | muzzle row-domain state | `resident` | src/main.s `MUZZLE_ROW_DOMAIN` |
@@ -455,7 +459,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4FF8-$4FF9` | 2 B | state | 16-bit active-gameplay frame counter | `resident` | src/main.s `ACTIVE_GAMEPLAY_FRAME_LO` |
 | `$5000-$5E0F` | 3,600 B | transient | loader bitmap lines 102-191 (second LMS) | `loader` | manifest `loaderScreen` |
 | `$5000-$53FF` | 1,024 B | state | gameplay HUD charset | `resident` | src/main.s `HUD_CHARSET` |
-| `$5058-$505B` | 4 B | transient | boot payload trailer `DFB1` | `boot` | manifest `bootPayloadTrailer` |
+| `$505E-$5061` | 4 B | transient | boot payload trailer `DFB1` | `boot` | manifest `bootPayloadTrailer` |
 | `$5200-$53FF` | 512 B | slot | boss breakup: checked disk bootstrap over dead region slot F; reads the engine while the A-only DLI retains boss, player and HUD | `boss` `death` | cfg/boss-death-boot.cfg |
 | `$5200-$53FF` | 512 B | slot | boss slot F (S5-1, owner decision Q9): the HUD charset's unused upper half (codes 64-127, never shown); the region's block, read at every boss entry as the region's fourth run; no restore | `overlay` | manifest `boss.slotF`, tests/slot-f.test.mjs |
 | `$5200-$53FF` | 512 B | slot | checked repair dock and recipe installer over upper HUD RAM, reclaimed by boss F and death | `overlay` | manifest `repairDock` |
@@ -491,22 +495,22 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$75BC-$75DF` | 36 B | segment | `BOSS_HEAD_CHECK` — boss overlay: the head's run check and module-count bound (audit-hardening), last in slot A | `overlay` | build/boss.map |
 | `$780F` | 1 B | reserved | free tail of `BROADSIDE_RAM` | `resident` | cfg/atari-boot.cfg |
 | `$7810-$7BCF` | 960 B | transient | pause-screen backup (`PAUSE_SCREEN_BACKUP`) | `pause` | manifest `pause` |
-| `$7810-$7BBA` | 939 B | transient | STARFIELD stream A staging | `boot` | manifest `starfieldRuntime.streams` |
+| `$7810-$7BB1` | 930 B | transient | STARFIELD stream A staging | `boot` | manifest `starfieldRuntime.streams` |
 | `$7810-$7B8F` | 896 B | slot | seven-sector checked demo overlay in idle pause backing | `attract` | manifest `attract` |
 | `$7810-$7B8F` | 896 B | transient | summary art run (largest region run) read for the summary screen | `summary` | manifest `levelSummary.art` |
 | `$7810-$7B03` | 756 B | transient | packed C extension record landing (`HYBRID_C_EXT_STAGING`) | `boot` | manifest `directorCodeRuntimes` |
 | `$7810-$7A82` | 627 B | segment | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing | `attract` | build/attract.map |
-| `$7810-$798E` | 383 B | segment | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) | `boss-entry` | build/boss.map |
+| `$7810-$798C` | 381 B | segment | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) | `boss-entry` | build/boss.map |
 | `$7810-$788F` | 128 B | transient | save-record sector buffer | `summary` | manifest `levelSummary.saveRecord` |
 | `$7990-$7A81` | 242 B | transient | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) | `boss-entry` | manifest `boss.banner` |
 | `$7A48-$7A89` | 66 B | segment | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry | `boss-entry` | build/boss.map |
-| `$7A90-$7B89` | 250 B | segment | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list | `boss-entry` | build/boss.map |
+| `$7A90-$7B84` | 245 B | segment | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list | `boss-entry` | build/boss.map |
 | `$7AF8-$7B8F` | 152 B | transient | region run loader (VS65-157; VS65-174: picks one of its region's three level runs by the level image's id): the summary art run's tail, 134 of 152 B, run once per START GAME between L2 and L2_INIT | `summary` | manifest `regionRuns.loader` |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-1.map |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-2.map |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-3.map |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-4.map |
-| `$7B8A-$7B99` | 16 B | segment | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk | `boss-entry` | build/boss.map |
+| `$7B85-$7B94` | 16 B | segment | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk | `boss-entry` | build/boss.map |
 | `$7BD0-$7C71` | 162 B | segment | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers | `resident` | build/encounter-director.map |
 | `$7C72-$7EF5` | 644 B | segment | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) | `resident` | build/encounter-director.map |
 | `$7EF6-$7F0D` | 24 B | segment | `HYBRID_C_ARENA_RODATA` — arena: cc65 read-only data | `resident` | build/encounter-director.map |
@@ -532,7 +536,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$812E-$813A` | 13 B | segment | `HYBRID_LIGHT_LOOK` — Light appearance keys | `resident` | build/encounter-director.map |
 | `$813B-$813F` | 5 B | segment | `HYBRID_HEAVY_PACKAGE` — M3-H formation motion, rate, kind, hold row and damage request | `resident` | build/encounter-director.map |
 | `$8140-$8577` | 1,080 B | state | physical gameplay ring, 40 B per row | `resident` | src/main.s `GAMEPLAY_RING_SCREEN` |
-| `$81FA-$826D` | 116 B | transient | STARFIELD stream B staging | `boot` | manifest `starfieldRuntime.streams` |
+| `$81FA-$827C` | 131 B | transient | STARFIELD stream B staging | `boot` | manifest `starfieldRuntime.streams` |
 | `$8578-$85B6` | 63 B | state | ring row tables and A2 publication state | `resident` | src/main.s `PLAYFIELD_ROW_LO` |
 | `$85B7` | 1 B | state | fresh allied boundary cell (row 0 of the retired left boundary cache) | `resident` | src/main.s `CORRIDOR_BOUNDARY_LEFT` |
 | `$85B8-$85B9` | 2 B | state | allied/enemy tracked-muzzle backing | `resident` | src/main.s `MUZZLE_BACKING` |
@@ -732,11 +736,11 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$1000-$1A16` | `boss` `death` | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage |
 | `$1000-$17FF` | `overlay` | boss slot C: the C controller, run `boss-slot-c` (15 sectors) |
 | `$1000-$1524` | `overlay` | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) |
-| `$1000-$14D2` | `boss-entry` | boss banner run (the largest region's), landed in slot C's area before slot C is read |
+| `$1000-$14E8` | `boss-entry` | boss banner run (the largest region's), landed in slot C's area before slot C is read |
 | `$1000-$11EB` | `boss` `death` | `DEATH_HEAD` — boss breakup: post-load setup and private animation loop |
-| `$1000-$10B4` | `boss-entry` | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read |
-| `$10B5-$10E4` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
-| `$10E5-$11F5` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen |
+| `$1000-$10CF` | `boss-entry` | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read |
+| `$10D0-$10FF` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
+| `$1100-$1210` | `boss-entry` | `BOSS_BANNER_LATE` — boss banner rest of the set-up (feat/boss-banners): the reads copied out, the bar's state, the VOID LANCE's line under INCOMING and its '+' glyph (M6 journal §BI 1), the bar's empty gauge (VS65-123), the picture unpacked and mirrored into its lines under the shown screen |
 | `$1118-$117F` | `menu,` `attract` | `ATTRACT_MENU` — SPACE poll, checked run load and menu repaint |
 | `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
 | `$117D-$117F` | `level` | `REGION_RUN_TAIL` — per-level region run's entry JMP at the window's tail (VS65-157) |
@@ -798,24 +802,27 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$39DA-$39FD` | `resident` | `CAPITAL_VECTOR_IMAGE` — the capital vector table's boot image, which the reader's capital restore copies back (moved from the reader by audit-hardening) |
 | `$39FE-$3A07` | `resident` | `PAUSE_FRONTEND` — five pause and pause-quit marker positions, read while boss owns menu RAM |
 | `$3A08-$3A90` | `resident` | `LIGHT_KERNEL_TAIL` — the Light composite's last segment (VS65-33): the Light kill path, light_top and the column rule |
-| `$3B00-$3FFF` | `boss-entry` | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) |
 | `$3B00-$3FFF` | `resident` | PMG DMA: missiles `MISSILES` and players `PLAYER0`-`PLAYER3` (single-line, `PMG_BASE` + `$300`) |
+| `$3B16-$3C05` | `boss-entry` | boss banner picture: mode F lines 26 B apart, lines 0-8 in the missiles' page (VS65-246: around P0's page) |
+| `$3C00-$3CFF` | `boss-entry` | P0's page through the banner: the ship (`draw_player`), shown with single-line player DMA (VS65-246) |
 | `$3C00-$3CC9` | `loader` | expanded loader display list (202 B) |
+| `$3D00-$3FF7` | `boss-entry` | boss banner picture: mode F lines 26 B apart, lines 9-37 in P1-P3's pages (VS65-246: around P0's page) |
 
 **`$4010-$5E0F` — the screen, charsets and hull maps under the loader bitmap**
 
 | Range | Phases | Occupant |
 | --- | --- | --- |
-| `$4010-$505B` | `boot` | initial boot block image, 97 sectors (code, data and packed sources) |
-| `$4010-$418B` | `boss-entry` | boss banner picture: 64 mode F lines 26 B apart (0-48 in the PMG area, 49-63 over the text screen's rows 0-9) |
+| `$4010-$5061` | `boot` | initial boot block image, 97 sectors (code, data and packed sources) |
 | `$4010-$43FF` | `resident` | screen: HUD prefix, divider, frontend screen RAM |
-| `$4010-$43AA` | `boot` | packed STARFIELD stream A |
+| `$4010-$43A1` | `boot` | packed STARFIELD stream A |
+| `$4010-$418B` | `boss-entry` | boss banner picture: mode F lines 26 B apart, lines 38-52 over the text screen's rows 0-9 (VS65-246: around P0's page) |
 | `$4010-$4FFF` | `loader` | loader bitmap lines 0-101 |
 | `$41B8-$426F` | `boss-entry` | boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123) |
-| `$43AB-$441E` | `boot` | packed STARFIELD stream B |
+| `$4286-$43A9` | `boss-entry` | boss banner picture: mode F lines 26 B apart, lines 53-63 behind the text and bar rows (VS65-246: around P0's page) |
+| `$43A2-$4424` | `boot` | packed STARFIELD stream B |
 | `$4400-$47FF` | `resident` | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) |
-| `$441F-$450B` | `boot` | A2 kernel image in the initial block |
-| `$450C-$4E57` | `boot` | packed ENTITY_CODE source |
+| `$4425-$4511` | `boot` | A2 kernel image in the initial block |
+| `$4512-$4E5D` | `boot` | packed ENTITY_CODE source |
 | `$4800-$4BFF` | `resident` | frontend charset |
 | `$4801-$4CC0` | `boot` | packed pickup/collision + window streams held in the frontend charset |
 | `$4C00-$4E3F` | `boss` `death` | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved |
@@ -826,7 +833,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4D20-$4D36` | `boss` `death` | `DEATH_STATE` — boss breakup: C policy state over dead slot E |
 | `$4E00-$4E3F` | `overlay` | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk |
 | `$4E40-$4E6F` | `resident` | broadside slot state |
-| `$4E58-$5057` | `boot` | boot splash blob in the initial block, copied to `$0500` |
+| `$4E5E-$505D` | `boot` | boot splash blob in the initial block, copied to `$0500` |
 | `$4E70-$4ED0` | `resident` | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state |
 | `$4ED1-$4ED6` | `resident` | star RNG, near-star phase, PAL frame ids |
 | `$4ED7-$4ED8` | `resident` | muzzle row-domain state |
@@ -836,7 +843,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4FF8-$4FF9` | `resident` | 16-bit active-gameplay frame counter |
 | `$5000-$5E0F` | `loader` | loader bitmap lines 102-191 (second LMS) |
 | `$5000-$53FF` | `resident` | gameplay HUD charset |
-| `$5058-$505B` | `boot` | boot payload trailer `DFB1` |
+| `$505E-$5061` | `boot` | boot payload trailer `DFB1` |
 | `$5200-$53FF` | `boss` `death` | boss breakup: checked disk bootstrap over dead region slot F; reads the engine while the A-only DLI retains boss, player and HUD |
 | `$5200-$53FF` | `overlay` | boss slot F (S5-1, owner decision Q9): the HUD charset's unused upper half (codes 64-127, never shown); the region's block, read at every boss entry as the region's fourth run; no restore |
 | `$5200-$53FF` | `overlay` | checked repair dock and recipe installer over upper HUD RAM, reclaimed by boss F and death |
@@ -871,22 +878,22 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | Range | Phases | Occupant |
 | --- | --- | --- |
 | `$7810-$7BCF` | `pause` | pause-screen backup (`PAUSE_SCREEN_BACKUP`) |
-| `$7810-$7BBA` | `boot` | STARFIELD stream A staging |
+| `$7810-$7BB1` | `boot` | STARFIELD stream A staging |
 | `$7810-$7B8F` | `attract` | seven-sector checked demo overlay in idle pause backing |
 | `$7810-$7B8F` | `summary` | summary art run (largest region run) read for the summary screen |
 | `$7810-$7B03` | `boot` | packed C extension record landing (`HYBRID_C_EXT_STAGING`) |
 | `$7810-$7A82` | `attract` | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing |
-| `$7810-$798E` | `boss-entry` | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) |
+| `$7810-$798C` | `boss-entry` | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) |
 | `$7810-$788F` | `summary` | save-record sector buffer |
 | `$7990-$7A81` | `boss-entry` | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) |
 | `$7A48-$7A89` | `boss-entry` | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry |
-| `$7A90-$7B89` | `boss-entry` | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list |
+| `$7A90-$7B84` | `boss-entry` | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list |
 | `$7AF8-$7B8F` | `summary` | region run loader (VS65-157; VS65-174: picks one of its region's three level runs by the level image's id): the summary art run's tail, 134 of 152 B, run once per START GAME between L2 and L2_INIT |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
-| `$7B8A-$7B99` | `boss-entry` | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk |
+| `$7B85-$7B94` | `boss-entry` | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk |
 | `$7BD0-$7C71` | `resident` | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers |
 | `$7C72-$7EF5` | `resident` | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) |
 | `$7EF6-$7F0D` | `resident` | `HYBRID_C_ARENA_RODATA` — arena: cc65 read-only data |
@@ -917,7 +924,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$812E-$813A` | `resident` | `HYBRID_LIGHT_LOOK` — Light appearance keys |
 | `$813B-$813F` | `resident` | `HYBRID_HEAVY_PACKAGE` — M3-H formation motion, rate, kind, hold row and damage request |
 | `$8140-$8577` | `resident` | physical gameplay ring, 40 B per row |
-| `$81FA-$826D` | `boot` | STARFIELD stream B staging |
+| `$81FA-$827C` | `boot` | STARFIELD stream B staging |
 | `$8578-$85B6` | `resident` | ring row tables and A2 publication state |
 | `$85B7` | `resident` | fresh allied boundary cell (row 0 of the retired left boundary cache) |
 | `$85B8-$85B9` | `resident` | allied/enemy tracked-muzzle backing |
@@ -1563,7 +1570,7 @@ By topic: Light enemies 59%, frontend and HUD 19%, capital ship 9%, display, PMG
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
 | `c1_free_music_tick` | `$593F` | 233 B | 16.4% | music and audio |
-| `render_dynamic_near_star_overlays` | `$57F5` | 195 B | 13.8% | starfield |
+| `render_dynamic_near_star_overlays` | `$57FB` | 195 B | 13.8% | starfield |
 | `reset_enemy` | `$54FE` | 86 B | 6.1% | Heavy, Raider and Interceptor |
 | `resolve_enemy_damage` | `$5585` | 81 B | 5.7% | Heavy, Raider and Interceptor |
 | `l2_rate_selection_start` | `$564E` | 69 B | 4.9% | unclassified |
@@ -1572,15 +1579,15 @@ By topic: Light enemies 59%, frontend and HUD 19%, capital ship 9%, display, PMG
 | `draw_top_score_initials` | `$55D9` | 45 B | 3.2% | frontend and HUD |
 | `near_star_step_load` | `$577C` | 41 B | 2.9% | starfield |
 | `init_starfield_state` | `$5738` | 37 B | 2.6% | starfield |
-| `publish_player_thrust` | `$57A5` | 31 B | 2.2% | player, input and weapons |
+| `publish_player_thrust` | `$57A5` | 37 B | 2.6% | player, input and weapons |
 | `region_hooks_restore` | `$5920` | 31 B | 2.2% | unclassified |
 | `rotate_playfield_rows` | `$56EF` | 30 B | 2.1% | display, PMG and raster |
-| `c1_free_music_start_menu` | `$58CA` | 29 B | 2.0% | music and audio |
-| `erase_dynamic_near_star_overlays` | `$57C4` | 28 B | 2.0% | starfield |
+| `erase_dynamic_near_star_overlays` | `$57CA` | 28 B | 2.0% | starfield |
 | `rotate_playfield_table_shift` | `$570D` | 25 B | 1.8% | display, PMG and raster |
 | `set_gameplay_row_ptr` | `$54E4` | 24 B | 1.7% | unclassified |
 | `update_starfield` | `$5636` | 24 B | 1.7% | starfield |
 | `starfield_layout_d2_cadence_pad` / `advance_starfield_layers` | `$5693` | 24 B | 1.7% | starfield |
+| `c1_free_music_start_menu` | `$58D0` | 23 B | 1.6% | music and audio |
 | `handle_collisions` | `$5554` | 20 B | 1.4% | unclassified |
 | `weapon_pickup_release_active_mask` | `$5A40` | 20 B | 1.4% | player, input and weapons |
 | `world_boundary_shift_compat_pad` / `init_playfield_display_lists` | `$56DD` | 18 B | 1.3% | padding and slack |
@@ -1588,7 +1595,7 @@ By topic: Light enemies 59%, frontend and HUD 19%, capital ship 9%, display, PMG
 | `profile_after_fighter_projectile_update` | `$5568` | 17 B | 1.2% | player, input and weapons |
 | 27 smaller items | — | 194 B | 13.7% | — |
 
-By topic: starfield 29%, music and audio 20%, unclassified 15%, Heavy, Raider and Interceptor 13%, frontend and HUD 9%, display, PMG and raster 9%, player, input and weapons 5%, padding and slack 1%, capital ship 0%.
+By topic: starfield 29%, music and audio 19%, unclassified 15%, Heavy, Raider and Interceptor 13%, frontend and HUD 9%, display, PMG and raster 9%, player, input and weapons 5%, padding and slack 1%, capital ship 0%.
 
 #### `BROADSIDE` `$5E10-$780E`, 6,655 B (build/void-strike-65.map)
 
@@ -1624,19 +1631,19 @@ By topic: starfield 29%, music and audio 20%, unclassified 15%, Heavy, Raider an
 | `pause_screen_data` | `$6B4C` | 68 B | 1.0% | frontend and HUD |
 | 181 smaller items | — | 3,383 B | 50.8% | — |
 
-By topic: capital ship 52%, frontend and HUD 14%, Heavy, Raider and Interceptor 13%, player, input and weapons 5%, Director, sectors and waves 4%, unclassified 3%, music and audio 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, pickups and boosters 0%, padding and slack 0%.
+By topic: capital ship 53%, frontend and HUD 14%, Heavy, Raider and Interceptor 13%, player, input and weapons 5%, Director, sectors and waves 4%, unclassified 3%, music and audio 3%, debris and effects 3%, display, PMG and raster 2%, starfield 1%, pickups and boosters 0%, padding and slack 0%.
 
 #### `PICKUP_CODE` `$8776-$8B65`, 1,008 B (build/void-strike-65.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `turret_layout_pickup_compat_pad` / `capital_shell_collision_flags_shared` | `$88D6` | 129 B | 12.8% | padding and slack |
+| `c1_free_menu_star_tick` / `turret_layout_pickup_compat_pad` / `capital_shell_collision_flags_shared` | `$88D5` | 129 B | 12.8% | padding and slack |
 | `update_enemy_weapon_runtime` / `update_enemy_weapon` | `$8776` | 124 B | 12.3% | Heavy, Raider and Interceptor |
 | `allocate_interceptor_projectile` | `$87F2` | 92 B | 9.1% | Heavy, Raider and Interceptor |
 | `heavy_spawn_breakup` | `$8A9B` | 87 B | 8.6% | Heavy, Raider and Interceptor |
 | `resolve_effect_backing_below_transient_effect_regular` | `$8A22` | 51 B | 5.1% | debris and effects |
 | `select_enemy_weapon_member` | `$884E` | 50 B | 5.0% | Heavy, Raider and Interceptor |
-| `render_fighter_pickup_pmg` | `$8996` | 43 B | 4.3% | pickups and boosters |
+| `render_fighter_pickup_pmg` | `$8994` | 45 B | 4.5% | pickups and boosters |
 | `boss_enter_head` | `$8B2C` | 43 B | 4.3% | unclassified |
 | `resolve_effect_pairshot_candidate` | `$89E8` | 40 B | 4.0% | player, input and weapons |
 | `interceptor_admission_update` | `$8A5E` | 40 B | 4.0% | Heavy, Raider and Interceptor |
@@ -1644,13 +1651,13 @@ By topic: capital ship 52%, frontend and HUD 14%, Heavy, Raider and Interceptor 
 | `region_hooks` / `region_look_hook` | `$888D` | 27 B | 2.7% | unclassified |
 | `debris_shot_reward` | `$8B09` | 25 B | 2.5% | player, input and weapons |
 | `region_tick_hook` | `$88A8` | 24 B | 2.4% | unclassified |
-| `clear_fighter_pickup_pmg` | `$8974` | 23 B | 2.3% | pickups and boosters |
+| `clear_fighter_pickup_pmg` | `$8972` | 23 B | 2.3% | pickups and boosters |
 | `heavy_breakup_offsets` | `$8AF5` | 20 B | 2.0% | Heavy, Raider and Interceptor |
-| `broadside_glue_accounting_pad` / `update_fighter_pickup_pmg` | `$8964` | 16 B | 1.6% | capital ship |
 | `region_add_score` | `$88C0` | 15 B | 1.5% | frontend and HUD |
-| `set_broadside_slot_quad` | `$8957` | 13 B | 1.3% | capital ship |
-| `publish_fighter_pickup_pmg` | `$898B` | 11 B | 1.1% | pickups and boosters |
-| 20 smaller items | — | 104 B | 10.3% | — |
+| `broadside_glue_accounting_pad` / `update_fighter_pickup_pmg` | `$8963` | 15 B | 1.5% | capital ship |
+| `set_broadside_slot_quad` | `$8956` | 13 B | 1.3% | capital ship |
+| `publish_fighter_pickup_pmg` | `$8989` | 11 B | 1.1% | pickups and boosters |
+| 19 smaller items | — | 103 B | 10.2% | — |
 
 By topic: Heavy, Raider and Interceptor 44%, padding and slack 13%, player, input and weapons 12%, unclassified 10%, pickups and boosters 9%, debris and effects 5%, capital ship 4%, frontend and HUD 1%, starfield 1%, Director, sectors and waves 1%.
 
@@ -1728,7 +1735,7 @@ By topic: player, input and weapons 26%, debris and effects 20%, frontend and HU
 | `BOOT_STAGE2` | 1,523 B | boot, loader and transport | 93% | boot, loader and transport (93%) | fits |
 | `RODATA` | 3,232 B | placement name | — | Light enemies (59%) | not judged |
 | `STARFIELD` | 1,418 B | starfield | 29% | starfield (29%) | **misleading name** |
-| `BROADSIDE` | 6,655 B | capital ship | 52% | capital ship (52%) | fits |
+| `BROADSIDE` | 6,655 B | capital ship | 53% | capital ship (53%) | fits |
 | `PICKUP_CODE` | 1,008 B | pickups and boosters | 9% | Heavy, Raider and Interceptor (44%) | **misleading name** |
 | `ENTITY_CODE` | 3,164 B | debris and effects, pickups and boosters, player, input and weapons | 52% | player, input and weapons (26%) | fits |
 

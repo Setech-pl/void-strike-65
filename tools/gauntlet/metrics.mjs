@@ -111,7 +111,15 @@ export function regionObservations(rows, events) {
         encounter.lastLive = row.frame;
         if (heavyVisible(row) && e.y >= 24) encounter.poses.heavy ??= row.frame;
         if (e.y >= 24 && e.phase === "enter") encounter.poses.enter ??= row.frame;
-        if (e.phase === "warn" && e.armed) encounter.poses.telegraph ??= row.frame;
+        // VS65-250: the Harpoon warns while it tracks; its lock frame is a
+        // pose of its own; a contact-only type's attack (the Harpoon's dive,
+        // the Sledge's rake) is posed 8 frames in, the body on its way.
+        if ((e.phase === "warn" || e.phase === "track") && e.armed) encounter.poses.telegraph ??= row.frame;
+        if (e.phase === "lock" && e.armed) encounter.poses.lock ??= row.frame;
+        if (e.phase === "dive" || e.phase === "rake") {
+          encounter.attackFrames = (encounter.attackFrames ?? 0) + 1;
+          if (encounter.attackFrames === 8) encounter.poses.attack ??= row.frame;
+        }
         if (e.phase === "exit") encounter.poses.exit ??= row.frame;
       } else if (e.kind === "bolt" || e.kind === "contact") {
         stats[e.kind + "Hull"] += e.value & 255;
@@ -349,7 +357,14 @@ const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits
 export function acceptedCell(accepted, gate, route) {
   return accepted.find((c) => c.gate === gate && c.level === route.level && c.difficulty === route.difficulty) ?? null;
 }
-const cellName = (c) => `${c.gate} L${c.level} ${difficulties[c.difficulty]}`;
+const cellName = (c) => `${c.gate} L${c.level} ${c.gate === "P2" ? c.type[0].toUpperCase() + c.type.slice(1) : difficulties[c.difficulty]}`;
+// VS65-250 (owner decision 2026-12-10 #1): a P2 cell is a type's (by name, at
+// its reveal level): its kill share and escapes from the reveal level on pass
+// at the accepted values or better - a share no higher, escapes no fewer. The
+// reveal level must still meet the type on every difficulty.
+export function acceptedTypeCell(accepted, level, name) {
+  return accepted.find((c) => c.gate === "P2" && c.level === level && c.type === name?.toLowerCase()) ?? null;
+}
 
 export function gates(report, { previous, reveal = {}, step = 8, bossChanged = false, relaxed = relaxedStepLevels,
   accepted = [] } = {}) {
@@ -378,7 +393,8 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
     const cells = [...used].filter((c) => c.gate === gate);
     return cells.length ? `; accepted cells at their values: ${cells.map((c) =>
       `${cellName(c)} ${c.gate === "P5" ? `${c.deathsPerMin ?? "rule"} /min, ${c.beams} beams` :
-        c.gate === "P4" ? `${c.deaths} deaths` : c.gate === "P6" ? `hull ${c.hull}` : `${c.seconds.toFixed(1)} s`}`).join(", ")}` : "";
+        c.gate === "P4" ? `${c.deaths} deaths` : c.gate === "P6" ? `hull ${c.hull}` :
+        c.gate === "P2" ? `${c.kills} of ${c.encounters} killed, ${c.escapes} escapes` : `${c.seconds.toFixed(1)} s`}`).join(", ")}` : "";
   };
   return [
     check("P1", "PAL frame and miss gate", complete && report.quick.length === 2 &&
@@ -395,9 +411,13 @@ export function gates(report, { previous, reveal = {}, step = 8, bossChanged = f
       const window = current.filter((r) => r.level >= level && r.region[look]?.encounters > 0);
       const sum = (key) => window.reduce((n, r) => n + (r.region[look]?.[key] ?? 0), 0);
       const share = sum("encounters") ? sum("kills") / sum("encounters") : 0;
-      return sameLevel.every((r) => r.region[look]?.encounters > 0) &&
-        sum("escapes") > 0 && share >= 0.25 && share <= 0.90;
-    }) : null, "Reveal level met on every difficulty; kill share 25-90 % from the reveal level on"),
+      if (!sameLevel.every((r) => r.region[look]?.encounters > 0)) return false;
+      if (sum("escapes") > 0 && share >= 0.25 && share <= 0.90) return true;
+      const cell = acceptedTypeCell(accepted, level, report.types?.[look]?.name);
+      if (cell === null || share > cell.kills / cell.encounters + 1e-9 || sum("escapes") < cell.escapes) return false;
+      used.add(cell);
+      return true;
+    }) : null, "Reveal level met on every difficulty; kill share 25-90 % from the reveal level on" + acceptedNote("P2")),
     check("P3", "Region damage and ROOKIE deaths", complete ? current.every((r) => {
       const limit = [2, Infinity, 4][r.difficulty];
       return Object.values(r.region).every((s) => s.boltHull + s.contactHull <= limit &&

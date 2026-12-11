@@ -1,5 +1,5 @@
 {
-  "_": "VS65-236 (owner decision 2026-12-09 ~18:20, 1: 'the tool must then pass them at those values only'): the machine-readable copy of the accepted-cells record in docs/decisions/2026-12-07-shutter-recurrences.md#accepted-cells-current-values (the record is the source; tests/gauntlet.test.mjs checks the two agree). A cell that fails its gate's ordinary rule passes only at its accepted value or better, rounded as the record shows it: P5 a boss death rate (/min, 2 decimals; absent = the ordinary 0.5/min rule) and beam hits; P7 the step from the level before, in seconds (1 decimal); P8 the whole-road weapon drought, in seconds (1 decimal); VS65-239 (owner decision 2026-12-09 ~21:50, 1): P4 the deaths (at most), P6 the boss-entry hull (at least). Worse than the value fails. difficulty: 0 ROOKIE, 1 PILOT, 2 ACE.",
+  "_": "VS65-236 (owner decision 2026-12-09 ~18:20, 1: 'the tool must then pass them at those values only'): the machine-readable copy of the accepted-cells record in docs/decisions/2026-12-07-shutter-recurrences.md#accepted-cells-current-values (the record is the source; tests/gauntlet.test.mjs checks the two agree). A cell that fails its gate's ordinary rule passes only at its accepted value or better, rounded as the record shows it: P5 a boss death rate (/min, 2 decimals; absent = the ordinary 0.5/min rule) and beam hits; P7 the step from the level before, in seconds (1 decimal); P8 the whole-road weapon drought, in seconds (1 decimal); VS65-239 (owner decision 2026-12-09 ~21:50, 1): P4 the deaths (at most), P6 the boss-entry hull (at least). VS65-250 (owner decision 2026-12-10 #1): P2 a type's cell at its reveal level (no difficulty: the gate is per type) - the natural kills of the encounters from the reveal level on (a share no higher) and the escapes (no fewer); the reveal level must still meet it on every difficulty. Worse than the value fails. difficulty: 0 ROOKIE, 1 PILOT, 2 ACE.",
   "cells": [
     { "gate": "P5", "level": 3, "difficulty": 2, "deathsPerMin": 4.82, "beams": 3, "accepted": "2026-12-06 #2" },
     { "gate": "P8", "level": 3, "difficulty": 1, "seconds": 63.0, "accepted": "2026-12-06 #2" },
@@ -15,6 +15,7 @@
     { "gate": "P7", "level": 11, "difficulty": 1, "seconds": 7.9, "accepted": "2026-12-09 ~18:20 #1 (the Sever on L11)" },
     { "gate": "P4", "level": 11, "difficulty": 2, "deaths": 11, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" },
     { "gate": "P5", "level": 11, "difficulty": 2, "deathsPerMin": 3.47, "beams": 4, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" },
-    { "gate": "P6", "level": 11, "difficulty": 2, "hull": 1, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" }
+    { "gate": "P6", "level": 11, "difficulty": 2, "hull": 1, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" },
+    { "gate": "P2", "level": 9, "type": "harpoon", "kills": 6, "encounters": 6, "escapes": 0, "accepted": "2026-12-10 #1 (the Harpoon on L9)" }
   ]
 }

@@ -33,10 +33,13 @@ Bossowie mają [własną stronę](bosses.pl.md).
 | [Lockbolt](#lockbolt) | Lekki | 2 | 20 | strzał laserowy | rój na poziomach 2, 3 i 7 |
 | [Scuttle](#scuttle) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 3, 4 i 6 |
 | [Spire](#spire) | Lekki | 2 | 20 | dwa impulsy | rój na poziomach 4, 5 i 7 |
-| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomach 5 i 9 |
+| [Shutter](#shutter) | Lekki | 2 | 25 | jeden impuls | rój na poziomie 5 |
 | [Bracket](#bracket) | Lekki | 1 | 20 | dwa impulsy, obok Ciebie | rój na poziomie 6 |
 | [Barb Mine](#barb-mine) | Lekki | 2 | 20 | pojedynczy impuls | rój na poziomach 7 i 10 |
 | [Sever](#sever) | Lekki | 2 | 25 | strzał laserowy | rój na poziomach 8 i 11 |
+| [Harpoon](#harpoon) | Lekki | 2 | 15 | brak - nurkuje w Twoją kolumnę | rój na poziomie 9 |
+| [Rail Jack](#rail-jack) | Lekki | 2 | 20 | dwa impulsy | rój na poziomie 10 |
+| [Sledge](#sledge) | Lekki | 1 | 20 | brak - zamiata rząd | rój na poziomie 12 |
 
 Każdy wrogi strzał zabiera Ci jedną dziesiątą kadłuba. Wlecenie w ciężkiego
 przeciwnika zabiera cały kadłub, otarcie o lekkiego 3 / 5 / 7 dziesiątych na
@@ -303,12 +306,10 @@ Odbiera Ci tor na dwa strzały.
 ### Shutter <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
 
 Wartownik Pustej Cytadeli (Void Citadel) za pancerną przesłoną, drugi
-przeciwnik własnego regionu Cytadeli i pierwszy z tarczą. Pojawia się po raz
-pierwszy na poziomie 5 i wraca na poziomie 9. Zamknięty to trzy poziome
-listwy między czterema narożnymi klamrami - jedyny lekki myśliwiec narysowany
-jako osobne belki - tylko w kolorze regionu; otwarta soczewka ma kolor
-wyróżnienia poziomu (na poziomie 9, którego wyróżnienie jest białe, też kolor
-regionu: tam ostrzeżeniem jest sama zmiana kształtu). Póki jest
+przeciwnik własnego regionu Cytadeli i pierwszy z tarczą. Pojawia się na
+poziomie 5. Zamknięty to trzy poziome listwy między czterema narożnymi
+klamrami - jedyny lekki myśliwiec narysowany jako osobne belki - tylko w
+kolorze regionu; otwarta soczewka ma kolor wyróżnienia poziomu. Póki jest
 zamknięty, Twoje strzały nie mogą go zranić; otwiera się tylko po to, by
 strzelić.
 
@@ -345,9 +346,8 @@ strzelić.
   toru przed impulsem albo go przyjmij.
 - **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
   ACE, jak każdy lekki myśliwiec. Tarcza nie chroni przed taranowaniem.
-- **Gdzie:** raz na poziom, w roju po przelocie korytarzem, w drodze do
-  bossa: na poziomie 5 zamiast Interceptorów breach-recoil (po drugim roju ze
-  Spire'em), na poziomie 9 zamiast Wingmanów pincer.
+- **Gdzie:** poziom 5, w roju po przelocie korytarzem, w drodze do bossa,
+  zamiast Interceptorów breach-recoil (po drugim roju ze Spire'em).
 - **Co daje:** nic.
 
 ### Bracket <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
@@ -479,6 +479,102 @@ swój tor, strzela raz i odlatuje z powrotem.
 - **Gdzie:** poziom 8, w drugim roju, zamiast Interceptorów fan-climb, przed
   sektorem ciężkich myśliwców i przelotem korytarzem; poziom 11, w roju po
   przelocie korytarzem, zamiast Wingmanów boomerang.
+- **Co daje:** nic.
+
+### Harpoon <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Zadziorny kolec, który poluje na Twoją kolumnę. Pojawia się na poziomie 9 -
+własny przeciwnik regionu Grzbietu (Spine). W spoczynku to smukły trzon z
+dwoma zadziorami odgiętymi do tyłu od głowicy i grotem u dołu, cały w
+kolorze regionu (wyróżnienie poziomu 9 jest szare, więc nic na nim nie jest
+białe). Nigdy nie strzela: bronią jest sam kolec.
+
+- **Trafień do zniszczenia:** 2. Trafienie w czasie ostrzeżenia albo
+  namierzenia na jedną klatkę pęka trzon; ostrzeżenie albo namierzenie
+  zostaje na ekranie.
+- **Punkty:** 15.
+- **Broń:** brak - taranuje. Zderzenie zabiera 3 / 5 / 7 dziesiątych
+  kadłuba na ROOKIE / PILOT / ACE, jak każdy lekki myśliwiec.
+- **Ruch:**
+  - Opada na szynę tuż pod górną krawędzią ekranu, już sunąc w stronę
+    Twojej kolumny.
+  - Na szynie podąża za Twoją kolumną dwa razy szybciej, niż możesz się
+    ruszać, więc trzyma się nad Twoim działkiem. To jest ostrzeżenie: głowica
+    jest napięta - zadziory podchodzą w górę trzonu, otwiera się druga para,
+    a grot się rozszerza - i miga przez 48 / 40 / 32 klatki (ok. 1,0 / 0,8 /
+    0,6 s) na ROOKIE / PILOT / ACE, przez ostatnie 8 bez przerwy.
+  - Potem namierza: zatrzymuje się w miejscu nad kolumną, do której doszedł,
+    i składa zadziory płasko wzdłuż pogrubionego trzonu, z rozłożonymi
+    lotkami - osobny kształt, nieruchomy przez 16 / 12 / 8 klatek (ok. 0,3 /
+    0,25 / 0,15 s). Zanurkuje w tę kolumnę, dokądkolwiek się teraz ruszysz.
+  - Wraca do kształtu spoczynkowego i nurkuje prosto w dół tej kolumny,
+    cztery linie na klatkę, aż za dolną krawędź ekranu. Nie skręca.
+  - Przylatują parami, po jednym.
+- **Jak go pokonać:** gdy śledzi Twoją kolumnę, wisi nad Twoim działkiem -
+  dwa strzały rozbijają go, zanim namierzy. Jeśli przetrwa, zrób unik w
+  chwili namierzenia: nurkowanie nie pójdzie za Tobą.
+- **Gdzie:** poziom 9, w roju po przelocie korytarzem, zamiast Wingmanów
+  pincer (dotąd miejsce Shuttera).
+- **Co daje:** nic.
+
+### Rail Jack <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Wieżyczka Bastionu jadąca po dwóch prowadnicach. Pojawia się na poziomie 10.
+W spoczynku to mały korpus z rdzeniem między szyną górną i dolną, w kolorze
+regionu (wyróżnienie poziomu 10 jest białe, więc jego rdzeń też ma kolor
+regionu). Strzela dwa razy, z dwóch znanych miejsc.
+
+- **Trafień do zniszczenia:** 2. Trafienie w czasie ostrzeżenia na jedną
+  klatkę pęka korpus; lufa zostaje.
+- **Punkty:** 20.
+- **Broń:** dwa impulsy (strzał Wingmana), każdy prosto w dół - po jednej
+  dziesiątej kadłuba.
+- **Ruch:**
+  - Wlatuje zewnętrzną kolumną, sześć komórek obok swojego toru, i staje na
+    swojej szynie wysoko na ekranie.
+  - Ostrzega: zaciski puszczają górną szynę, korpus opada, a lufa wysuwa się
+    w dół przez dolną szynę - to kolumna, którą poleci strzał. Miga przez
+    48 / 40 / 32 klatki (ok. 1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE,
+    przez ostatnie 8 bez przerwy.
+  - Oddaje jeden impuls w dół tej kolumny.
+  - Przesuwa się po szynie sześć komórek do środka, na swój tor (w ruchu ma
+    kształt spoczynkowy), znów tak samo ostrzega i oddaje drugi impuls.
+  - Potem odlatuje górą.
+  - Przylatują parami, najpierw po lewej, potem po prawej, nigdy dwa naraz.
+- **Jak go pokonać:** obie pozycje znasz, zanim strzeli: prześlizgnij się
+  przez lukę po pierwszym strzale albo zestrzel go na wewnętrznej pozycji
+  przed drugim.
+- **Zderzenie:** zabiera 3 / 5 / 7 dziesiątych kadłuba na ROOKIE / PILOT /
+  ACE, jak każdy lekki myśliwiec.
+- **Gdzie:** poziom 10, w pierwszym roju, zamiast Interceptorów fork, przed
+  przelotem korytarzem.
+- **Co daje:** nic.
+
+### Sledge <img src="media/badges/wkrotce.svg" height="18" alt="WKRÓTCE">
+
+Blok taranujący, który zamiata cały rząd. Pojawia się na poziomie 12. W
+spoczynku to płaska belka wysoka na trzy rzędy, z otwartymi portami, w
+kolorze regionu (wyróżnienie poziomu 12 jest szare, więc nic na nim nie jest
+białe). Nigdy nie strzela: bronią jest sam blok.
+
+- **Trafień do zniszczenia:** 1 na poziomie 12.
+- **Punkty:** 20.
+- **Broń:** brak - taranuje. Zderzenie zabiera 3 / 5 / 7 dziesiątych
+  kadłuba na ROOKIE / PILOT / ACE, jak każdy lekki myśliwiec.
+- **Ruch:**
+  - Pojawia się przy krawędzi ekranu w dolnej części pola gry, w pasie, w
+    którym lata Twój statek - najpierw przy prawej krawędzi, potem przy
+    lewej.
+  - Ostrzega tam, gdzie stoi: na obu końcach wyrastają tarany w górę i w
+    dół, a ich lampy się zapalają. Miga przez 48 / 40 / 32 klatki (ok. 1,0 /
+    0,8 / 0,6 s) na ROOKIE / PILOT / ACE, przez ostatnie 8 bez przerwy.
+  - Potem zamiata cały rząd aż do drugiej krawędzi, komórkę na klatkę (ok.
+    0,8 s), znów w kształcie spoczynkowym, i znika.
+  - Przylatują parami, po jednym.
+- **Jak go pokonać:** zejdź z jego rzędu - w górę albo w dół - zanim
+  ruszy, albo traf go jednym strzałem od dołu, gdy przejeżdża.
+- **Gdzie:** poziom 12, w pierwszej fali roju otwierającego, zamiast
+  Wingmanów recall.
 - **Co daje:** nic.
 
 ---

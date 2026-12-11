@@ -33,10 +33,13 @@ The bosses have [a page of their own](bosses.md).
 | [Lockbolt](#lockbolt) | Light | 2 | 20 | laser bolt | a swarm on levels 2, 3 and 7 |
 | [Scuttle](#scuttle) | Light | 2 | 20 | single pulse | a swarm on levels 3, 4 and 6 |
 | [Spire](#spire) | Light | 2 | 20 | two pulses | a swarm on levels 4, 5 and 7 |
-| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on levels 5 and 9 |
+| [Shutter](#shutter) | Light | 2 | 25 | single pulse | a swarm on level 5 |
 | [Bracket](#bracket) | Light | 1 | 20 | two pulses, beside you | a swarm on level 6 |
 | [Barb Mine](#barb-mine) | Light | 2 | 20 | single pulse | a swarm on levels 7 and 10 |
 | [Sever](#sever) | Light | 2 | 25 | laser bolt | a swarm on levels 8 and 11 |
+| [Harpoon](#harpoon) | Light | 2 | 15 | none - it dives on your column | a swarm on level 9 |
+| [Rail Jack](#rail-jack) | Light | 2 | 20 | two pulses | a swarm on level 10 |
+| [Sledge](#sledge) | Light | 1 | 20 | none - it rakes a row | a swarm on level 12 |
 
 Every enemy shot costs you one tenth of your hull. Flying into a heavy enemy
 costs the whole hull; brushing a light one costs 3 / 5 / 7 tenths on ROOKIE /
@@ -299,12 +302,10 @@ shots.
 ### Shutter <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
 
 A Void Citadel sentry behind an armoured shutter, the Citadel's second enemy
-of its own and the first with a shield. It first appears on level 5 and
-comes back on level 9. Shut, it is three horizontal slats between four
-corner brackets - the only light fighter drawn as separate bars - in the
-region's colour alone; the open lens is the level's highlight (on level 9,
-whose highlight is white, the region's colour too: there its warning is the
-change of shape alone). While it is shut, your shots cannot hurt it; it opens only
+of its own and the first with a shield. It appears on level 5. Shut, it is
+three horizontal slats between four corner brackets - the only light fighter
+drawn as separate bars - in the region's colour alone; the open lens is the
+level's highlight. While it is shut, your shots cannot hurt it; it opens only
 to fire.
 
 - **Hits to kill:** 2, and only while it is open. A shot that hits the shut
@@ -340,9 +341,9 @@ to fire.
   out of its lane before the pulse, or take it.
 - **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
   like every light fighter. The shield does not stop a ram.
-- **Where:** once a level, in the swarm after the capital run, on the way to
-  the boss: level 5 instead of the breach-recoil Interceptors (after the
-  Spire's second swarm), level 9 instead of the pincer Wingmen.
+- **Where:** level 5, in the swarm after the capital run, on the way to the
+  boss, instead of the breach-recoil Interceptors (after the Spire's second
+  swarm).
 - **Drops:** nothing.
 
 ### Bracket <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
@@ -472,6 +473,102 @@ lane on the way in, fires once and climbs back out.
 - **Where:** level 8, in the second swarm, instead of the fan-climb
   Interceptors, before the heavy sector and the capital run; level 11, in
   the swarm after the capital run, instead of the boomerang Wingmen.
+- **Drops:** nothing.
+
+### Harpoon <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A barbed spike that hunts your column. It appears on level 9, the Spine's
+own region enemy. At rest it is a slim shaft with two barbs swept back from
+the head and a point at the bottom, all in the region's colour (level 9's
+highlight is grey, so nothing on it is white). It never shoots: the spike
+itself is the weapon.
+
+- **Hits to kill:** 2. A hit while it warns or is locked cracks the shaft
+  for one frame; the warning or the lock stays on screen.
+- **Points:** 15.
+- **Weapon:** none - it rams. Contact costs 3 / 5 / 7 tenths of your hull on
+  ROOKIE / PILOT / ACE, like every light fighter.
+- **Movement:**
+  - It drops to a rail just under the top of the screen, already sliding
+    toward your column.
+  - On the rail it follows your column, twice as fast as you can move, so it
+    stays over your gun. That is the warning: its head is cocked - the barbs
+    climb the shaft, a second pair opens and the point widens - and it
+    blinks for 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE /
+    PILOT / ACE, the last 8 lit without a break.
+  - Then it locks: it stops dead over the column it reached and folds its
+    barbs flat along a thickened shaft, tail fins spread - a shape of its
+    own, held still for 16 / 12 / 8 frames (about 0.3 / 0.25 / 0.15 s). It
+    will dive down that column, wherever you go now.
+  - It snaps back to its rest shape and dives straight down that column,
+    four lines a frame, through the bottom of the screen. It does not steer.
+  - They come in twos, one at a time.
+- **How to beat it:** it hangs over your gun while it tracks - two shots
+  break it before it locks. If it survives, sidestep the moment it locks:
+  the dive cannot follow you.
+- **Where:** level 9, in the swarm after the capital run, instead of the
+  pincer Wingmen (the Shutter's place there until now).
+- **Drops:** nothing.
+
+### Rail Jack <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A Bastion turret riding two guide rails. It appears on level 10. At rest it
+is a small chassis with a core between a rail above and a rail below, in
+the region's colour (level 10's highlight is white, so its core is the
+region's colour too). It fires twice, from two known places.
+
+- **Hits to kill:** 2. A hit while it warns cracks the chassis for one
+  frame; the barrel stays.
+- **Points:** 20.
+- **Weapon:** two pulses, the Wingman's shot, each straight down - one
+  tenth of your hull each.
+- **Movement:**
+  - It drops in down an outer column, six cells outside its lane, and stops
+    on its rail high on the screen.
+  - It warns: the clamps drop off the upper rail, the chassis sinks and a
+    barrel runs down through the lower rail - the column the shot will take.
+    It blinks for 48 / 40 / 32 frames (about 1.0 / 0.8 / 0.6 s) on ROOKIE /
+    PILOT / ACE, the last 8 lit without a break.
+  - It fires one pulse down that column.
+  - It slides six cells inward along the rail to its lane (the rest shape
+    while it moves), warns again the same way and fires its second pulse.
+  - Then it climbs out of the top.
+  - They come in twos, first on the left and then on the right, never two at
+    once.
+- **How to beat it:** you know both stations before it fires: slip through
+  the gap after the first shot, or shoot it at the inner station before its
+  second.
+- **Contact:** costs 3 / 5 / 7 tenths of your hull on ROOKIE / PILOT / ACE,
+  like every light fighter.
+- **Where:** level 10, in the first swarm, instead of the fork Interceptors,
+  before the capital run.
+- **Drops:** nothing.
+
+### Sledge <img src="media/badges/coming-soon.svg" height="18" alt="COMING SOON">
+
+A ram block that sweeps a whole row. It appears on level 12. At rest it is a
+flat beam three rows high with open ports, in the region's colour (level
+12's highlight is grey, so nothing on it is white). It never shoots: the
+block itself is the weapon.
+
+- **Hits to kill:** 1 on level 12.
+- **Points:** 20.
+- **Weapon:** none - it rams. Contact costs 3 / 5 / 7 tenths of your hull on
+  ROOKIE / PILOT / ACE, like every light fighter.
+- **Movement:**
+  - It appears at the edge of the screen in the lower part of the
+    playfield, the band your ship flies in - first on the right edge, then
+    on the left.
+  - It warns where it stands: both ends grow rams above and below and their
+    lamps light. It blinks for 48 / 40 / 32 frames (about 1.0 / 0.8 /
+    0.6 s) on ROOKIE / PILOT / ACE, the last 8 lit without a break.
+  - Then it rakes the whole row to the far edge, a cell a frame (about
+    0.8 s), back in its rest shape, and is gone.
+  - They come in twos, one at a time.
+- **How to beat it:** leave its row - up or down - before it starts, or put
+  one shot into it from below as it crosses.
+- **Where:** level 12, in the first wave of the opening swarm, instead of
+  the recall Wingmen.
 - **Drops:** nothing.
 
 ---

@@ -48,7 +48,9 @@ ordinary rule passes only at its accepted value or better, rounded as shown
 here; worse fails. A P7 value is the step from the level before. VS65-239
 (owner decision [2026-12-09 ~21:50 #1](2026-12-09-sever-round-2.md)): P4
 takes a cell too (its deaths, at most) and so does P6 (its boss-entry hull,
-at least).
+at least). VS65-250 (owner decision [2026-12-10 #1](2026-12-10-harpoon-railjack-sledge.md)):
+P2 takes a type's cell at its reveal level (the kill share, at most, and the
+escapes, at least); the reveal level must still meet it on every difficulty.
 
 | Cell | Accepted value | Accepted | VS65-213 |
 | --- | --- | --- | --- |
@@ -67,3 +69,4 @@ at least).
 | P4 L11 ACE | 11 deaths | [2026-12-09 ~21:50 #1](2026-12-09-sever-round-2.md) (the Sever on L11) | — |
 | P5 L11 ACE | 3.47 /min, 4 beams | 2026-12-09 ~21:50 #1 (the Sever on L11) | — |
 | P6 L11 ACE | boss-entry hull 1 | 2026-12-09 ~21:50 #1 (the Sever on L11) | — |
+| P2 L9 Harpoon | 6 of 6 killed, 0 escapes (natural routes, from L9 on) | [2026-12-10 #1](2026-12-10-harpoon-railjack-sledge.md) (the Harpoon on L9) | — |

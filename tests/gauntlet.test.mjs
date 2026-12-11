@@ -296,8 +296,14 @@ test("the accepted-cells record: the tool's copy is the decision file's table; a
   const markdown = await fs.readFile(path.join(repo, "docs/decisions/2026-12-07-shutter-recurrences.md"), "utf8");
   const section = markdown.slice(markdown.indexOf("## Accepted cells (current values)"));
   const names = ["ROOKIE", "PILOT", "ACE"];
-  const rows = [...section.matchAll(/^\| (P\d+) L(\d+) (ROOKIE|PILOT|ACE) \| ([^|]+) \|/gm)].map(([, gate, level, difficulty, value]) => {
+  const rows = [...section.matchAll(/^\| (P\d+) L(\d+) (ROOKIE|PILOT|ACE|[A-Z][a-z]+(?:-[a-z]+)*) \| ([^|]+) \|/gm)].map(([, gate, level, difficulty, value]) => {
     const plain = value.replace(/\*\*/g, "").replace(/\(was [^)]*\)/, "");
+    // VS65-250: a P2 cell is a type's (its name for the difficulty).
+    if (gate === "P2") {
+      const [, kills, encounters] = /(\d+) of (\d+) killed/.exec(plain);
+      return { gate, level: Number(level), type: difficulty.toLowerCase(), kills: Number(kills), encounters: Number(encounters),
+        escapes: Number(/(\d+) escapes?/.exec(plain)[1]) };
+    }
     const cell = { gate, level: Number(level), difficulty: names.indexOf(difficulty) };
     const rate = /([\d.]+) \/min/.exec(plain), beams = /(\d+) beams?/.exec(plain), seconds = /([\d.]+) s/.exec(plain);
     if (gate === "P5") return { ...cell, ...(rate ? { deathsPerMin: Number(rate[1]) } : {}), beams: Number(beams[1]) };
@@ -396,4 +402,47 @@ test("the Spread fixture: staged booster pokes, capped and passed hits with thei
   const blocked = regionObservations([10, 11, 12].map((frame) => row(frame)), parseEvents(
     ["live,10,0,198,1,40,0", "live,11,0,198,1,44,0", "block,12,0,198,0", "deflect,12,0,198,4", "live,12,0,198,1,48,0"].join("\n")));
   assert.equal(blocked.encounters[0].poses.deflect, undefined, "a block's frame is no deflect");
+});
+
+// VS65-250 (owner decision 2026-12-10 #1): the Harpoon's P2 on L9 is accepted
+// at its measured values - the natural bot kills every tracking Harpoon (6 of
+// 6, no escape). At that share or lower and those escapes or more PASS; the
+// reveal level must still meet it on every difficulty; another type's share
+// keeps the ordinary 25-90 % rule.
+test("the accepted P2 L9 Harpoon cell: its kill share passes at the owner's values; the reveal coverage still holds", async () => {
+  const record = JSON.parse(await fs.readFile(path.join(repo, "tools/gauntlet/accepted-cells.json"), "utf8")).cells;
+  const cell = record.find((c) => c.gate === "P2");
+  assert.deepEqual([cell.level, cell.type, cell.kills, cell.encounters, cell.escapes], [9, "harpoon", 6, 6, 0]);
+  const HARPOON = 199;
+  const types = { [HARPOON]: { name: "Harpoon", reveal: 9 } };
+  const run = (region) => {
+    const natural36 = natural.map((r) => ({ ...r, complete: true, overHard: 0, misses: 0, deaths: 0, bossEntry: { hull: 4 },
+      seconds: 60 + r.level * 10, wholeRoadDroughtFrames: 2500, summary: { grade: "B" },
+      region: r.level === 9 ? { [HARPOON]: region(r.difficulty) } : {} }));
+    const report = { types, natural: natural36, quick: [{ overHard: 0, misses: 0 }, { overHard: 0, misses: 0 }], region: {}, alternate: [] };
+    return gates(report, { reveal: { [HARPOON]: 9 }, accepted: record }).find((r) => r.id === "P2");
+  };
+  const measured = run(() => ({ encounters: 2, kills: 2, escapes: 0 }));
+  assert.equal(measured.result, "PASS", "6 of 6 killed, no escape: the accepted value");
+  assert.match(measured.note, /P2 L9 Harpoon 6 of 6 killed, 0 escapes/);
+  assert.equal(run((d) => (d === 1 ? { encounters: 0, kills: 0, escapes: 0 } : { encounters: 2, kills: 2, escapes: 0 })).result,
+    "FAIL", "the reveal level must meet it on every difficulty");
+  assert.equal(run(() => ({ encounters: 2, kills: 1, escapes: 1 })).result, "PASS", "a share in the band: the ordinary rule");
+  const ordinary = gates({ types, natural: natural.map((r) => ({ ...r, complete: true, region: r.level === 9 ? { [HARPOON]: { encounters: 2, kills: 2, escapes: 0 } } : {} })),
+    quick: [], region: {}, alternate: [] }, { reveal: { [HARPOON]: 9 } }).find((r) => r.id === "P2");
+  assert.equal(ordinary.result, "FAIL", "no record: the ordinary rule");
+});
+
+// VS65-250: a contact-only type (no fire phase) is posed attacking instead of
+// firing; a lock type is posed locked.
+test("capture coverage: a contact-only type needs its attack pose, not a shot; a lock type its lock pose", () => {
+  const poses = (look, list) => list.map((phase) => ({ look, encounter: 1, phase, host: 1 }));
+  const pictures = [...poses(199, ["enter", "telegraph", "lock", "attack", "exit", "hit", "death"]),
+    ...poses(201, ["enter", "telegraph", "attack", "exit", "death"])];
+  const coverage = phaseCoverage(pictures, new Set([201]), { contact: new Set([199, 201]), lock: new Set([199]) });
+  assert.deepEqual([coverage[199].missing, coverage[201].missing], [[], []]);
+  const short = phaseCoverage(poses(199, ["enter", "telegraph", "attack", "exit", "hit", "death"]), new Set(),
+    { contact: new Set([199]), lock: new Set([199]) });
+  assert.deepEqual(short[199].missing, ["lock"]);
+  assert.deepEqual(phaseCoverage(poses(199, ["enter", "telegraph", "exit", "hit", "death"]))[199].missing, ["fire"]);
 });

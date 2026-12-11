@@ -160,12 +160,19 @@ export function bossCoverage(pictures) {
 
 // VS65-221: `oneHit` - the look keys of region types whose every bound copy
 // has 1 HP (the Bracket): every hit kills, so no survived-hit pose exists;
-// their `death` pose is still required.
-export function phaseCoverage(pictures, oneHit = new Set()) {
+// their `death` pose is still required. VS65-250: `contact` - the look keys
+// of types without a fire phase (the Harpoon, the Sledge): their `attack`
+// pose (the dive, the rake) instead of `fire`; `lock` - types with a lock
+// phase (the Harpoon): its `lock` pose too.
+export function phaseCoverage(pictures, oneHit = new Set(), { contact = new Set(), lock = new Set() } = {}) {
   const byLook = Map.groupBy(pictures.filter((p) => p.look !== "boss"), (p) => p.look);
   return Object.fromEntries([...byLook].map(([look, entries]) => {
     const observed = new Set(entries.map((p) => p.phase));
-    const required = oneHit.has(Number(look)) ? phases.filter((phase) => phase !== "hit") : phases;
+    const key = Number(look);
+    const required = [
+      ...phases.filter((phase) => !(phase === "hit" && oneHit.has(key)) && !(phase === "fire" && contact.has(key))),
+      ...(contact.has(key) ? ["attack"] : []), ...(lock.has(key) ? ["lock"] : []),
+    ];
     return [look, { pictures: entries.length, missing: required.filter((phase) => !observed.has(phase)),
       concurrentHeavy: observed.has("heavy"), heavyContext: observed.has("context-heavy") }];
   }));

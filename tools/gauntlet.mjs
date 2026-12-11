@@ -220,7 +220,29 @@ async function main() {
       const copies = (context.manifest.regionRuns?.runs ?? []).flatMap((run) => run.content?.types ?? []);
       const oneHit = new Set([...keys].filter(([name]) => copies.filter((type) => type.name === name)
         .every((type) => type.hp === 1)).map(([, { key }]) => key));
-      const coverage = phaseCoverage(pictures.flat(), oneHit);
+      // VS65-250: per type, from its phase names - a contact-only type
+      // (no fire phase) is posed attacking, a lock type locked.
+      const named = (test) => new Set([...keys].filter(([name]) => copies.some((type) => type.name === name &&
+        test(Object.keys(type.phaseIndex)))).map(([, { key }]) => key));
+      const kinds = { contact: named((names) => !names.some((n) => n.startsWith("fire"))), lock: named((names) => names.includes("lock")) };
+      let coverage = phaseCoverage(pictures.flat(), oneHit, kinds);
+      // VS65-250: a type the natural bot never lets finish a pose (it kills
+      // every tracking Harpoon, so none exits) is flown again on its levels'
+      // aggressive routes (the ship mid-screen, fewer kills).
+      const short = Object.entries(coverage).filter(([, { missing }]) => missing.length).map(([look]) => Number(look));
+      if (short.length) {
+        const nameOf = new Map([...keys].map(([name, { key }]) => [key, name]));
+        const shortLevels = new Set((context.manifest.regionRuns?.runs ?? []).filter((run) =>
+          run.content?.types.some((type) => short.some((look) => nameOf.get(look) === type.name))).map((run) => run.level));
+        const extra = aggressive.filter((route) => shortLevels.has(route.level));
+        console.log(`Missing poses for ${short.join(", ")}: flying ${extra.length} aggressive routes (levels ${[...shortLevels].join(", ")})`);
+        pictures.push(...await pool(extra, config.jobs, async (route) => {
+          const selected = await captureRoute(context, route, output, types, config["verify-repeat"]);
+          console.log(`${route.tag}: ${selected.length} pictures`);
+          return selected;
+        }));
+        coverage = phaseCoverage(pictures.flat(), oneHit, kinds);
+      }
       console.log(JSON.stringify(coverage));
       const bosses = bossCoverage(pictures.flat());
       console.log(JSON.stringify({ boss: bosses }));

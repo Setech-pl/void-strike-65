@@ -314,6 +314,17 @@ finalized; no scan input changes across that wait. Same six-byte reader body,
 same fixed vectors, one scan per logical iteration, no new state. The capital
 hook is unchanged. They
 are measured in every trace row like any other main-loop work.
+Since VS65-254 main's pre-wait call goes through `fighter_frame_pre_wait`
+(ENTITY_CODE): the same `$A00C` hook, then `prepare_fighter_projectile_overlays`
+maps every active PairShot's screen code and cell (`map_fighter_projectile_slot`,
+pure arithmetic on X/Y/ACTIVE and `frame_counter`) into
+`FIGHTER_PROJECTILE_NEXT_*`, so the post-fence renderer only copies them. The
+post-fence window is the frame's tail - each of its cycles is a wall cycle -
+while the pre-fence side has thousands idle. The fence waits for VCOUNT to
+*equal* `$77`, so the pass maps a slot only while VCOUNT is below `$73`
+(8+ lines before it); a slot it did not reach (and every slot on capital
+frames or in tools) is mapped by the renderer itself, as before. Output is
+identical on every path.
 
 Failure is a defined state, not a hang. Every error class — absent drive, wire
 fault, device error, wrong disk, a run that fails its check — ends on a failure

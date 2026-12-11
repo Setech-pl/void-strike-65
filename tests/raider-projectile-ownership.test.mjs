@@ -61,7 +61,8 @@ test("enemy ACTIVE bit zero stores emitter identity without changing consumers",
     source.indexOf("player_fighter_projectile_hits_enemy:"));
   assert.match(update,
     /@interceptor_slot:[\s\S]+lda FIGHTER_PROJECTILE_ACTIVE,x\s+beq @interceptor_next/);
-  const renderer = source.slice(source.indexOf("render_fighter_projectile_overlays:"),
+  // VS65-254: the slot mapper (map_fighter_projectile_slot) precedes the renderer.
+  const renderer = source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
     source.indexOf("render_fighter_projectile_overlays_end"));
   assert.match(renderer,
     /lda FIGHTER_PROJECTILE_ACTIVE,x[\s\S]+cpx #INTERCEPTOR_PROJECTILE_SLOT_BASE\s+bcs @interceptor_code/);

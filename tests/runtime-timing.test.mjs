@@ -220,15 +220,17 @@ test("logical gameplay row pointers keep a fixed divider plus 22 linear ring row
     /init_playfield_row_table:[\s\S]+lda #<GAMEPLAY_RING_SCREEN[\s\S]+sta PLAYFIELD_ROW_LO,x[\s\S]+sta PLAYFIELD_ROW_HI,x[\s\S]+adc #40[\s\S]+cpx #PLAYFIELD_RING_ROWS/);
   assert.match(source,
     /set_gameplay_row_ptr:[\s\S]+beq @divider[\s\S]+lda PLAYFIELD_ROW_LO,x\s+sta dst_ptr[\s\S]+@divider:[\s\S]+lda #<GAMEPLAY_DIVIDER_SCREEN/);
+  // VS65-254: the mapping moved, unchanged, into map_fighter_projectile_slot,
+  // which the pre-fence pass runs per slot; the renderer copies its result
+  // between the trace's pointer boundaries.
+  const mapper = source.slice(source.indexOf("map_fighter_projectile_slot:"),
+    source.indexOf("render_fighter_projectile_overlays:"));
+  assert.match(mapper,
+    /@code_ready:\s+sta FIGHTER_PROJECTILE_NEXT_CODE,x[\s\S]+lsr\s+lsr\s+lsr\s+tay\s+\.repeat \(GAMEPLAY_TOP\/8\)\s+dey\s+\.endrepeat\s+bne @playfield[\s\S]+@playfield:\s+dey\s+lda PLAYFIELD_ROW_LO,y[\s\S]+lda PLAYFIELD_ROW_HI,y[\s\S]+sta FIGHTER_PROJECTILE_NEXT_LO,x[\s\S]+sta FIGHTER_PROJECTILE_NEXT_HI,x\s+rts/);
+  assert.doesNotMatch(mapper, /sta row_counter\s+lda row_counter/);
   assert.match(source,
-    /initialize_projectile_screen_pointer = \*[\s\S]+lsr\s+lsr\s+lsr\s+tay\s+\.repeat \(GAMEPLAY_TOP\/8\)\s+dey\s+\.endrepeat\s+bne @playfield[\s\S]+@playfield:\s+dey\s+lda PLAYFIELD_ROW_LO,y[\s\S]+lda PLAYFIELD_ROW_HI,y/);
-  assert.doesNotMatch(source.slice(
-    source.indexOf("initialize_projectile_screen_pointer = *"),
-    source.indexOf("profile_projectile_pointer_end = *"),
-  ), /sta row_counter\s+lda row_counter/);
-  assert.match(source,
-    /render_fighter_projectile_overlays:[\s\S]+@code_ready:\s+;[^\n]*\n(?:\s*;[^\n]*\n)*initialize_projectile_screen_pointer = \*/,
-    "projectile mapping must stay inline in the per-slot renderer");
+    /render_fighter_projectile_overlays:[\s\S]+asl FIGHTER_PROJECTILE_PREPARED,x[^\n]*\n\s+bcs :\+\s+jsr map_fighter_projectile_slot[\s\S]+initialize_projectile_screen_pointer = \*\s+lda FIGHTER_PROJECTILE_NEXT_LO,x\s+sta FIGHTER_PROJECTILE_SCREEN_LO,x\s+sta dst_ptr\s+lda FIGHTER_PROJECTILE_NEXT_HI,x\s+sta FIGHTER_PROJECTILE_SCREEN_HI,x\s+sta dst_ptr\+1\s+profile_projectile_pointer_end = \*/,
+    "every rendered slot is mapped once per frame: before the fence, or by the renderer itself");
   assert.match(source,
     /init_starfield_state:[\s\S]+sta STAR_NEAR_ROW,x[\s\S]+sta STAR_NEAR_COLUMN,x/);
   assert.match(source,

@@ -380,7 +380,9 @@ test("Player PairShot publishes all eight logical vertical phases without changi
       assert.deepEqual(glyph, expected);
     }
   }
-  const renderer = source.slice(source.indexOf("render_fighter_projectile_overlays:"),
+  // VS65-254: the code is mapped by map_fighter_projectile_slot (before the
+  // fence, or by the renderer for a slot the pre-fence pass did not reach).
+  const renderer = source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
     source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));
   assert.match(renderer,
     /lda FIGHTER_PROJECTILE_Y,x[\s\S]+and #\$07[\s\S]+adc loader_repeat_value[\s\S]+adc #PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE/);
@@ -421,10 +423,13 @@ test("hostile screen code follows weapon_class, not the emitter, and keeps the g
   assert.equal(weapons.interceptor.colourRegister, "COLPF3");
   assert.equal(weapons.interceptor.colourValue, 0x46);
   assert.match(source, /GAMEPLAY_COLPF3 = INTERCEPTOR_PROJECTILE_COLOR/);
-  const renderer = source.slice(source.indexOf("render_fighter_projectile_overlays:"),
+  // VS65-254: the mapper stores the code per slot (FIGHTER_PROJECTILE_NEXT_CODE).
+  const renderer = source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
     source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));
   assert.match(renderer,
-    /@interceptor_code:\s+jsr hostile_projectile_screen_code\s+sta loader_repeat_value\s+@code_ready:/);
+    /@interceptor_code:\s+jsr hostile_projectile_screen_code\s+@code_ready:\s+sta FIGHTER_PROJECTILE_NEXT_CODE,x/);
+  assert.match(renderer,
+    /lda FIGHTER_PROJECTILE_NEXT_CODE,x\s+sta loader_repeat_value/);
   assert.match(source,
     /hostile_projectile_screen_code:\s+lda FIGHTER_PROJECTILE_ACTIVE,x\s+lsr\s+lsr\s+lsr\s+sta loader_repeat_value[\s\S]+adc #\(HOSTILE_WEAPON_GLYPH_BASE\|\$80\)\s+adc loader_repeat_value\s+rts/);
   assert.match(source,

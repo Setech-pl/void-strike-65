@@ -143,3 +143,48 @@ test("the blink is a colour now: draw_player_for_lifecycle never returns without
   assert.doesNotMatch(routine, /\brts\b|@hidden/, "no hidden phase");
   assert.match(source, /sta PLAYER_LIFECYCLE\s+jsr draw_player_for_lifecycle/, "the respawn draws its first phase");
 });
+
+// VS65-254 (critic VS65-252 G2): at the top edge the protected ship tore for
+// one frame (L1 h1302: the cockpit and the wings as loose bands). A vertical
+// stick erased all sixteen rows early in the frame and the redraw came later,
+// so a beam already in the ship's rows met the gap. A move now draws over the
+// old rows and clears only the row the ship left, like the live ship: no write
+// may ever blank a row of the hull's new position.
+test("a protected ship moving to the top stop never blanks its own rows (VS65-252 G2)", () => {
+  assert.match(source, /^PLAYER_Y_MIN = GAMEPLAY_TOP\+16$/m);
+  assert.match(source, /\.assert GAMEPLAY_TOP = 16,/);
+  const top = 32;                              // PLAYER_Y_MIN
+  for (const [name, stick] of Object.entries({ up: () => 0x0e, bob: (n) => (n & 4 ? 0x0d : 0x0e) })) {
+    const memory = new Uint8Array(0x10000);
+    installRuntimeSegments(memory, root);
+    memory[L("player_x")] = 124;
+    memory[L("player_y")] = 200;
+    memory[L("gameplay_fire_gate")] = 1;
+    memory[TRIG0] = 1;
+    memory.fill(0, L("PLAYER0"), L("PLAYER0") + 256);
+    call(memory, L("respawn_player"));
+    const plane = L("PLAYER0");
+    let atStop = 0;
+    // The respawn puts the ship back low; the protection outlasts the climb.
+    for (let n = 0; n < 246; n += 1) {
+      memory[STICK0] = n < 200 ? 0x0e : stick(n);
+      const blanked = [];
+      const cpu = new Nmos6502(memory, { write: (address, value) => {
+        if (value === 0 && address >= plane && address < plane + 256) blanked.push(address - plane);
+      } });
+      const stop = 0x7fff;
+      cpu.push((stop - 1) >> 8);
+      cpu.push((stop - 1) & 0xff);
+      cpu.pc = L("read_input");
+      for (let steps = 0; steps < 200_000 && cpu.pc !== stop; steps += 1) cpu.step();
+      assert.equal(cpu.pc, stop);
+      const y = memory[L("player_y")];
+      if (y === top) atStop += 1;
+      assert.equal(memory[LIFECYCLE], INVULNERABLE, `${name} frame ${n}: still protected`);
+      const hull = blanked.filter((row) => row >= y && row < y + PLAYER_H - 1);
+      assert.deepEqual(hull, [], `${name} frame ${n}: y ${y}, a hull row blanked mid-frame`);
+      call(memory, L("tick_respawn_invulnerability"));
+    }
+    assert.ok(atStop > 8, `${name}: the ship reached and held the top stop (${atStop} frames)`);
+  }
+});

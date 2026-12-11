@@ -1207,7 +1207,12 @@ FIGHTER_PROJECTILE_RENDERED:      .res FIGHTER_PROJECTILE_SLOT_COUNT
 FIGHTER_PROJECTILE_SCREEN_LO:     .res FIGHTER_PROJECTILE_SLOT_COUNT
 FIGHTER_PROJECTILE_SCREEN_HI:     .res FIGHTER_PROJECTILE_SLOT_COUNT
 FIGHTER_PROJECTILE_BACKUP_TOP:    .res FIGHTER_PROJECTILE_SLOT_COUNT
-FIGHTER_PROJECTILE_BACKUP_BOTTOM: .res FIGHTER_PROJECTILE_SLOT_COUNT
+; VS65-254: the former BACKUP_BOTTOM array (never read). Bit 7: this slot's
+; cell and code were mapped before the fence (FIGHTER_PROJECTILE_NEXT_*).
+; init_fighter_projectiles clears it with this block, prepare_fighter_
+; projectile_overlays sets it and the renderer's ASL clears it again, so it is
+; never set outside one frame's prepare -> render span.
+FIGHTER_PROJECTILE_PREPARED:      .res FIGHTER_PROJECTILE_SLOT_COUNT
 PLAYER_FIGHTER_BURST_STATE:                .res 1
 PLAYER_FIGHTER_BURST_REMAINING:            .res 1
 PLAYER_FIGHTER_BURST_TIMER:                .res 1
@@ -1271,6 +1276,15 @@ M3H_RENDER_STATE_END:
 .assert M3H_BODY_INDEX = HEAVY_BODY_INDEX, lderror, "M3-H body-index ABI moved"
 .assert M3H_BODY_FLAGS = HEAVY_BODY_FLAGS, lderror, "M3-H body-flags ABI moved"
 .assert M3H_RENDER_STATE_END <= $54E4, lderror, "M3-H render state reaches STARFIELD"
+; VS65-254 (F1, the Spread-carrier frame over the PAL gate): every active
+; PairShot's screen code and cell are mapped before the line-238 fence
+; (prepare_fighter_projectile_overlays) and only copied after it. Written for
+; every active slot each frame before the renderer reads them; never cleared.
+FIGHTER_PROJECTILE_NEXT_CODE:     .res FIGHTER_PROJECTILE_SLOT_COUNT
+FIGHTER_PROJECTILE_NEXT_LO:       .res FIGHTER_PROJECTILE_SLOT_COUNT
+FIGHTER_PROJECTILE_NEXT_HI:       .res FIGHTER_PROJECTILE_SLOT_COUNT
+FIGHTER_PROJECTILE_NEXT_END:
+.assert FIGHTER_PROJECTILE_NEXT_END <= $54E4, lderror, "the PairShot mapping arrays reach STARFIELD"
 .assert MUSIC_VOICE_STATE_END <= __STARFIELD_RUN__, lderror, "menu music voice state overruns the PairShot RAM area"
 
 ; The complete page is explicit BSS, but no byte is trusted after cold boot.
@@ -2915,8 +2929,12 @@ menu_hscrol_store:
     rts
 
 .segment "ENTITY_CODE"
+C1_FREE_DRAW_OPTIONS_LABELS_BYTES = 58 ; 112 + 107 - 116 (the pre-fence pass) - 45 (the head); asserted below
 c1_free_draw_options_labels:
-    .res 112, $00
+    ; VS65-254: the hole gives prepare_fighter_projectile_overlays its bytes
+    ; and takes back what the renderer's head lost, so the renderer's tail
+    ; (profile_projectile_pointer_end onwards) keeps its address.
+    .res C1_FREE_DRAW_OPTIONS_LABELS_BYTES, $00
 c1_free_draw_options_labels_end:
 .segment "CODE"
 .segment "MENU_CODE"
@@ -3669,7 +3687,10 @@ publish_fighter_projectile_overlays:
     jsr publish_dynamic_near_star_phase
     jmp fighter_projectile_publication_capital_render
 @fighter_window:
-    jsr SECTOR_READER_STATS_FIGHTER ; LIFE colour, then the finalized shot/hit scan
+    ; VS65-254: an operand-only re-point. fighter_frame_pre_wait (ENTITY_CODE)
+    ; runs the reader's stats hook, then maps the frame's PairShots, so the
+    ; post-fence renderer only copies their cells and codes.
+    jsr fighter_frame_pre_wait ; LIFE colour, the finalized shot/hit scan, the PairShot map
     nop
     nop
     ldx #$77
@@ -4314,14 +4335,13 @@ read_input:
     and #$03                    ; only vertical movement changes PMG bytes
     cmp #$03
     beq @stationary_y
-    lda #$00
-    sta loader_repeat_value
-    lda PLAYER_LIFECYCLE
-    cmp #PLAYER_RESPAWN_INVULNERABLE
-    bne @capture_y
-    inc loader_repeat_value
-    jsr erase_player
-@capture_y:
+    ; VS65-254 (critic VS65-252 G2, the L1 top-edge tear): the respawn
+    ; protection no longer erases all sixteen rows here and redraws them later
+    ; in the frame - near the top edge the beam met that gap (cockpit and
+    ; wings as loose bands for one frame). It moves like the live ship below:
+    ; the new rows are drawn over the old ones, then only the departing row is
+    ; cleared. The ship is drawn on every protected frame since VS65-230, so
+    ; the erase hid nothing any more.
     lda player_y
     sta row_counter
     lda stick_value
@@ -4343,14 +4363,9 @@ read_input:
     beq @not_down
     inc player_y
 @not_down:
-    lda loader_repeat_value
-    beq @alive_vertical
-    jsr draw_player_for_lifecycle
-    jmp @position
-@alive_vertical:
     lda player_y
     cmp row_counter
-    beq @position
+    beq @stationary_y            ; held at a stop: the stationary refresh below
     bcc @moved_up
     ldy row_counter              ; old top row leaves after a downward move
     bcs @save_departing
@@ -4361,7 +4376,7 @@ read_input:
 @save_departing:
     sty row_counter
 @draw_vertical:
-    jsr draw_player
+    jsr draw_player_for_lifecycle ; the live hull, or the protection's pulse colour
     ldy row_counter
     lda #$00
     sta PLAYER0,y
@@ -4401,6 +4416,7 @@ read_input:
     rts
 attract_fire_gate_read = @attract_fire_gate_read
     .res 3                      ; VS65-251: the respawn refresh's erase (never executed)
+    .res 26                     ; VS65-254: the respawn move's erase and its branch (never executed)
 
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 2-3 and 6):
 ; the ship is a PLAYER0 image only. The amber P3 "engine plume" it used to
@@ -5111,18 +5127,45 @@ select_enemy_weapon_member:
     rts
 
 .segment "ENTITY_CODE"
-render_fighter_projectile_overlays:
-    ldx #$00
-render_fighter_projectile_slot = *
-render_fighter_projectile_slot_loop:
+; VS65-254 (F1: the Spread carrier's L7 frame, 32,684 cycles). The fighter
+; frame's post-fence window is the frame's tail: everything after the line-238
+; fence adds to the wall cycle for cycle. A PairShot's screen code and cell
+; are pure arithmetic on X/Y/ACTIVE (and frame_counter), final once the
+; simulation and the reader's stats scan have run, so they are mapped here
+; BEFORE the fence (where the frame has thousands of idle cycles) and the
+; renderer only copies them: ~100 post-fence cycles less per active shot.
+; Main's pre-wait call reaches this through fighter_frame_pre_wait; every
+; other caller (capital frames, tools) gets the same mapping from the
+; renderer itself, so its output is unchanged on every path.
+PREPARE_VCOUNT_LIMIT = $73       ; line 230: 8+ lines before the fence's $77 (line 238)
+fighter_frame_pre_wait:
+    jsr SECTOR_READER_STATS_FIGHTER ; LIFE colour, then the finalized shot/hit scan
+; The fence (wait_frame_at_line) waits for VCOUNT to EQUAL $77: a pre-fence
+; pass that ran past line 239 would lose the whole frame. So each slot is
+; mapped only while VCOUNT is below PREPARE_VCOUNT_LIMIT - at least 8 lines
+; (~450 CPU cycles under playfield DMA) before the fence, against ~110 native
+; cycles for one slot's map - and a slot this pass did not reach is mapped by
+; the renderer after the fence, exactly as before. Bounded: ten slots.
+prepare_fighter_projectile_overlays:
+    ldx #(FIGHTER_PROJECTILE_SLOT_COUNT-1)
+@slot:
+    lda VCOUNT
+    cmp #PREPARE_VCOUNT_LIMIT
+    bcs @done                   ; too near the fence: the renderer maps the rest
     lda FIGHTER_PROJECTILE_ACTIVE,x
-    bne :+
-    jmp render_fighter_projectile_next
-:
-    ; Claim only after the backing test: a shot entering solid art publishes
-    ; nothing. Existing enemy/debris/boss target handling has already run.
-    lda FIGHTER_PROJECTILE_Y,x
-    sta FIGHTER_PROJECTILE_PREV_Y,x
+    beq @next
+    jsr map_fighter_projectile_slot
+    lda #$80
+    sta FIGHTER_PROJECTILE_PREPARED,x
+@next:
+    dex
+    bpl @slot
+@done:
+    rts
+
+; X = an active slot. Its screen code -> NEXT_CODE, its cell -> NEXT_LO/HI.
+; Clobbers A, Y, loader_repeat_value and dst_ptr.
+map_fighter_projectile_slot:
     cpx #INTERCEPTOR_PROJECTILE_SLOT_BASE
     bcs @interceptor_code
     lda FIGHTER_PROJECTILE_Y,x
@@ -5136,16 +5179,12 @@ render_fighter_projectile_slot_loop:
     clc
     adc loader_repeat_value
     adc #PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE
-    sta loader_repeat_value
     bne @code_ready
 @interceptor_code:
     jsr hostile_projectile_screen_code
-    sta loader_repeat_value
 @code_ready:
-    ; This mapper is used exactly once for every rendered slot. Keeping it
-    ; inline removes one JSR/RTS pair per active projectile while retaining the
-    ; same row/column arithmetic, slot backing pointer and trace boundaries.
-initialize_projectile_screen_pointer = *
+    sta FIGHTER_PROJECTILE_NEXT_CODE,x
+    ; The renderer's former inline mapper, unchanged but for its two stores.
     lda FIGHTER_PROJECTILE_Y,x
     lsr
     lsr
@@ -5175,13 +5214,39 @@ initialize_projectile_screen_pointer = *
     lsr
     clc
     adc dst_ptr
+    sta FIGHTER_PROJECTILE_NEXT_LO,x
+    lda dst_ptr+1
+    adc #$00
+    sta FIGHTER_PROJECTILE_NEXT_HI,x
+    rts
+.export fighter_frame_pre_wait, prepare_fighter_projectile_overlays, map_fighter_projectile_slot
+
+render_fighter_projectile_overlays:
+    ldx #$00
+render_fighter_projectile_slot = *
+render_fighter_projectile_slot_loop:
+    lda FIGHTER_PROJECTILE_ACTIVE,x
+    bne :+
+    jmp render_fighter_projectile_next
+:
+    ; Claim only after the backing test: a shot entering solid art publishes
+    ; nothing. Existing enemy/debris/boss target handling has already run.
+    asl FIGHTER_PROJECTILE_PREPARED,x ; C: mapped before the fence; clears it
+    bcs :+
+    jsr map_fighter_projectile_slot ; capital frames, tools, a slot the pass missed
+:
+    lda FIGHTER_PROJECTILE_Y,x
+    sta FIGHTER_PROJECTILE_PREV_Y,x
+    lda FIGHTER_PROJECTILE_NEXT_CODE,x
+    sta loader_repeat_value
+    ; The cell map_fighter_projectile_slot mapped (trace boundaries kept).
+initialize_projectile_screen_pointer = *
+    lda FIGHTER_PROJECTILE_NEXT_LO,x
     sta FIGHTER_PROJECTILE_SCREEN_LO,x
     sta dst_ptr
-    bcc :+
-    inc dst_ptr+1
-:
-    lda dst_ptr+1
+    lda FIGHTER_PROJECTILE_NEXT_HI,x
     sta FIGHTER_PROJECTILE_SCREEN_HI,x
+    sta dst_ptr+1
 profile_projectile_pointer_end = *
     ; The pointer helper now returns the saved cell in dst_ptr as well as in
     ; the slot arrays; only the composite helper below mutates it and reloads.
@@ -5235,6 +5300,10 @@ region_site_shot = render_fighter_projectile_overlays + REGION_SHOT_SITE_OFFSET 
 
 .export render_fighter_projectile_slot
 .export render_fighter_projectile_overlays_end
+; VS65-254: the hole, the pre-fence mapper and the renderer's head fill the
+; 219 B the hole (112) and the old head (107) took, so profile_projectile_
+; pointer_end and every later ENTITY_CODE address stay where they were.
+.assert profile_projectile_pointer_end - c1_free_draw_options_labels = 112 + 107, lderror, "the PairShot renderer's tail moved"
 .export initialize_projectile_screen_pointer
 .export profile_projectile_pointer_end
 .export enemy_projectile_effect_backing_resolve

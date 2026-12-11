@@ -2347,3 +2347,118 @@ on the same frame with more hull (2 vs 1) and its fight runs 375 frames
 longer (88.8 -> 104.4 s) - fight variance after the Harpoon's wave. The
 Harpoon's lanes do not move it (four pairs flown, identical). An owner
 decision.
+
+## 33. Polish: the ship on the warning screen, the capital-entry hot spot, HUD G5/G6, G2/G3 (VS65-246)
+
+Owner order of 2026-12-10 on VS65-243 (`514858f`): critic VS65-244 G1-G3
+and VS65-237 G5/G6, and the capital-entry fence hot spot VS65-242 found. An
+**OWNER-SMOKE CANDIDATE** on `fix/vs65-246-polish`. MEASURED unless marked.
+
+**33.1 The ship on the boss warning screen (G1, all 12 bosses).** The entry's
+head blanks the display and clears the PMG area (`sector_reader_blank`), and
+the banner's picture used the PMG pages for its lines 0-48, so the ship
+vanished from the last flight frame to the fight's first. The picture's 64
+lines now go round `P0`'s page (`$3C00-$3CFF`) in four runs
+(`scripts/boss-banner.mjs` `BANNER_PICTURE_RUNS`): lines 0-8 from `$3B16`
+(the missiles' page), 9-37 from `$3D00` (`P1-P3`'s pages), 38-52 from
+`$4000`, 53-63 from `$4286` (behind the text rows; the summary's per-sector
+row at `$4190` stays clear). The set-up builds them with one rule (a line that
+would start in `P0`'s page starts a page on) and two switches; the build
+replays that rule and checks every line against the runs, the 4 KB edge and
+`P0`'s page. The set-up draws the ship (`draw_player`) into `P0`'s page, puts
+`P1-P3` at HPOS 0 (their pages hold picture lines), stores `COLPM0` white and
+`GRACTL` players only, and the banner's `DMACTL` gains single-line player
+DMA (`$21` -> `$39`); `HPOSP0` and `SIZEP0` keep the last flight frame's
+values. The hand-over now calls `sector_reader_blank` (GRACTL off, latches
+clear, PMG cleared). The ship shows from the banner's first frame to its
+last, white, where it flew (L1: h3913-h4218, X 150, rows 216-230). The 16
+black frames before the banner and the 2 at the hand-over are unchanged.
+Bytes: `BOSS_BANNER` 229 -> 256 of 256 B (the 3 HPOS stores reuse the clear's
+A = 0, the list loop its X = 0); `BOSS_BANNER_KEEP` -5 B. The Breaker's
+banner run grows 1,150 -> 1,172 B, 9 -> 10 sectors (inside its 10-sector
+reservation): its entries (L1, L5, L9) read 85 sectors, not 84 - 4 host
+frames longer (L1: 323 -> 327, bound 350). Player DMA costs the banner ~5
+cycles a line; its set-up 13.2-13.9k cycles (6502 core).
+
+**33.2 The whole lance meter from the fight's first frame (G3).** The install
+called nothing of the lance's HUD: the fight's first frame wrote the meter's
+glyphs, the second its four cells, so the first live raster showed a bare
+`T`. The install now calls `lance_hud_meter` once with the display off: the
+`T`, the two glyphs (HUD codes 59/60), then the four hollow cells. The page-4
+run pays for the `T`'s store with 3 B: the full glyph's first three rows
+(`$00, $00, $18`) are the explosion table's last three bytes (`LANCE_PAGE`
+255 of 256 B); the install drops its own `T` store (-2 B). The trace's
+boss-entry HUD clause exempts the four hollow cells as it exempts the `T`.
+
+**33.3 G2: the right-edge clip.** `PLAYER_X_MAX` 200 -> 192: the
+double-width ship's right edge at clock 207, the normal playfield's last, as
+its left edge sits on the first (48) at `PLAYER_X_MIN` - symmetric about the
+playfield (asserted). Atari800's 336-pixel view spans HPOS 44-211, so both
+edges keep 4 clocks of margin; at 200 the outer wing lost 4. `read_input`'s
+right test is now `BCS` (at or past the limit), so a contact push past it
+cannot drive the ship further. Byte- and cycle-neutral. A movement change:
+a route whose bot reaches the right edge (the boss-aim bots) flies
+differently from there (see 33.6).
+
+**33.4 HUD G5 and G6.** G5: on the lowest row (`player_y` 225) the ship's
+exhaust (row 15, `publish_player_thrust`) is the HUD's blank first scanline,
+right over the text. The exhaust is cut on that row (+6 B, 7 cycles), so one
+dark line always separates the ship from the HUD; the hull and its hit box
+are unchanged. The 6 B come from STARFIELD's C1 zero hole
+(`c1_free_music_start_menu` 29 -> 23), so only the near-star routines between
+them move (`NEAR_STAR_PIXEL_OPERAND` +6). G6, attributed: the amber 16x1 bar
+above the score band is the pickup capsule (`P3`, `COLPM3` `$1C`) sliding
+under the HUD - on its last visible frame only its cap's top row was left on
+the playfield's last line. `render_fighter_pickup_pmg` now draws nothing once
+3 rows or fewer would show; collection is by coordinates, so play is
+unchanged. Byte-neutral in PICKUP_CODE (its `CLC` - C = 1 on its only entry -,
+its pad, `update_fighter_pickup_pmg`'s `RTS` and one C1 hole byte); the level
+runs are byte-identical. STARFIELD packs 6 B larger: initial envelope 36 ->
+30 B, boot 97 sectors unchanged.
+
+**33.5 The capital-entry fence hot spot (item 2).** The capital's entry
+frame is a fence-bound fighter frame. On it `l2_c_enter` built the island
+lookup (`L2_LOOKUP`, 120 entries cleared, the sector's spans filled: 2,371-
+3,526 CPU cycles by level, ~6,500 of fence margin under the playfield's DMA)
+before that frame's first hull row, whose draw reads it. The Director raises
+`CAPITAL_DUE` in a frame's world segment and tests the entry in a later
+frame's player segment, so `capital_lookup_prebuild` (BROADSIDE, in C1's
+34-B hole and 3 B of the next; its own boot record, 208 sectors unchanged)
+runs in the sector segment ahead of `HYBRID_SECTOR_FORCE_FINAL_DRAIN`: on the
+frame the flag rose (fighter state, L2 valid) it calls `l2_c_enter`'s lookup
+half (`$1C08`, checked by the build against the L2 link) and patches its
+`LDA` to an `RTS`, so the entry's `l2_c_enter` - direct or through the repair
+dock's `dock_enter` - only sets the capital's phase; with no capital due it
+puts the `LDA` back (only while L2 is valid: a boss slot holds `$1C08` after
+`L2_DISARM`). The lookup bytes are the entry's (6502 core, all 12 capitals,
+`tests/capital-lookup-prebuild.test.mjs`); gameplay is field for field
+identical on the aggressive routes but for this task's G1/G2/G3/G6 effects.
+22 cycles a frame with no capital due. Aggressive PILOT routes, pre-fence
+cycles on the entry frame, base -> head: L1 15,925 -> 11,201, L2 20,261 ->
+15,510, L9 23,834 -> 17,341, L10 23,282 -> 16,802, L11 18,533 -> 11,411 (every
+level -4.7k to -7.1k); the prebuild frame gains ~6.7k (L10 f3973: 14,375 ->
+21,092). Worst fence margin per route: L9 1,580 -> 4,567, L10 2,141 ->
+4,111; the minimum over the 12 aggressive PILOT routes 1,580 -> 3,307 (L8
+f6086, a frame the change does not touch).
+All 36 aggressive routes, base -> head (`~/Projects/cache/vs65/VS65-246/
+agg-fence-summary.txt`): the entry frame's pre-fence cycles -4,690 to -7,122
+on every route; the minimum fence margin over the 36 is 1,580 (L9 PILOT, its
+entry) -> 3,001 (L8 ROOKIE f559, an early frame the change does not touch);
+no entry frame binds a route any more; the prebuild frame's smallest margin
+is 4,322 (L10 PILOT f3973). 0 misses on both builds.
+
+**33.6 Gauntlet round 3 (metrics, base VS65-243).** P1 PASS: 36 natural, 36
+aggressive, 13 alternate, 2 quick and 6 Spread routes, 0 misses, 0 over
+32,568; worst natural 32,175 (L12 PILOT; base 32,170), aggressive 32,088,
+quick 31,249 / 31,873 (capital Spread NORMAL / capital-960). Even levels'
+routes are field for field as before (peaks within ±15 cycles). G2 moves the
+boss fights of the odd levels (the Breaker on L1/L5/L9 and the Siege Spine on
+L3/L7/L11), whose boss-aim bot reached X 200 and now stops at 192 - in every
+changed route the first difference is `player_x` 194 -> 192 in the fight.
+Their deaths change by -2 to +2 per cell, which fails P4 (L7 ACE 6 -> 8
+deaths), P5 (L7 ROOKIE 1.25 -> 2.28 boss deaths/min and 0 -> 1 beam hits,
+L7 ACE 0.96 -> 2.67 and 1 -> 3, L9 ROOKIE 0 -> 1.27) and P7 (L7 PILOT's
+fight +8 frames, so L8 PILOT's step falls 6.3 -> 6.1 s against its accepted
+6.3 s); P4/P5 are judged on the natural routes (the aggressive ones move
+too: L3/L7/L11 cells +-1 death). P2, P3, P6, P8, P9, P10 PASS. Owner decision needed: accept
+these G2 cells or move the right limit back.

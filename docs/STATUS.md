@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-11 (VS65-250 on VS65-243: the Harpoon, the Rail Jack and the Sledge bound - owner decisions of 2026-12-10)
+Last update: 2026-12-11 (VS65-247: VS65-246 polish merged into VS65-250 - integration candidate)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -42,7 +42,30 @@ VS65-242 merged. Owner decisions of 2026-12-10 ([decisions](decisions/2026-12-10
 **NEXT TASK:** owner decisions on P5 L10 ROOKIE (accept, or Rail Jack lanes
 88/160) and the L9 ROOKIE boss-curve cell; then owner smoke (plain and god ATRs).
 
-### The ship stays white through a beam kill (VS65-243) — base of VS65-250
+### Polish: the ship on the warning screen, the capital-entry hot spot, HUD G5/G6, G2/G3 (VS65-246) — OWNER-SMOKE CANDIDATE
+
+Branch `fix/vs65-246-polish` on VS65-243 (`514858f`). Owner order of
+2026-12-10. [As built](plans/overlays-v2.md#33-polish-the-ship-on-the-warning-screen-the-capital-entry-hot-spot-hud-g5g6-g2g3-vs65-246).
+- **Ship on the warning screen** (critic VS65-244 G1, all 12 bosses): the
+  banner's picture goes round `P0`'s page and the banner shows the white ship
+  where it flew (single-line player DMA, `P1-P3` at HPOS 0). The Breaker's
+  banner run takes 10 sectors (entry 84 -> 85, 4 host frames longer).
+- **Capital-entry hot spot** (VS65-242): the island lookup is built on the
+  frame the Director raises `CAPITAL_DUE`, not on the fence-bound entry
+  frame; gameplay identical. All 36 aggressive routes: the entry frame
+  -4.7k to -7.1k pre-fence cycles; the minimum fence margin 1,580 -> 3,001.
+- **HUD**: G3 - the install draws the lance meter's `T` and four hollow
+  markers (no bare `T`); G5 - the exhaust is cut on the lowest row (a dark
+  line between ship and HUD); G6 - the amber sliver was the pickup capsule
+  sliding under the HUD: it vanishes with 3 rows left.
+- **G2**: `PLAYER_X_MAX` 200 -> 192 (the whole ship on screen, limits
+  symmetric). A movement change: odd-level boss fights move (P4 L7 ACE,
+  P5 L7 ROOKIE/ACE and L9 ROOKIE, P7 L8 PILOT 6.1 s vs accepted 6.3 s) -
+  **owner decision**.
+- Boot 97 + 111 = 208 sectors; P1 PASS, worst 32,175, 0 misses.
+**NEXT TASK:** owner smoke (plain and god ATRs) and the G2 route decision.
+
+### The ship stays white through a beam kill (VS65-243) — base of VS65-250 and VS65-246
 
 Branch `fix/vs65-243-player-visible-beam-hit` on VS65-239 (`d20de7d`).
 Critic VS65-240 G1 (major) under the owner's rule (the ship is white and
@@ -59,7 +82,8 @@ always visible). [As built](plans/overlays-v2.md#31-the-ship-stays-white-through
   (peaks included) as VS65-239, P1-P10 PASS, worst 32,170, 0 misses.
 - Critic minors G2 (right-edge clip: a movement change) and G3 (bare `T` at
   boss entry: the lance page is full) not done - not cheap.
-**NEXT TASK:** owner smoke (plain and god ATRs); VS65-250 builds on it.
+**NEXT TASK:** done - VS65-246 does G2/G3 and keeps the ship on the warning
+screen (critic VS65-244 G1); VS65-250 builds on it too; VS65-247 integrates both.
 
 ### Sever round 2: readability, Spread fixture, L11 ACE accepted (VS65-239) — base of VS65-243
 

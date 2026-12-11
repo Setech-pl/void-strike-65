@@ -8,7 +8,8 @@ const entry = { start_host_frame: 775, next_start_host_frame: 1070 };
 const armed = { event: "armed", armed: true };
 const displayOn = {
   event: "display_on", from_host: 775, to_host: 791, host_frames: 16,
-  a: 0x21, dmactl_before: 0, dmactl: 0x21, dlist: 0x7990, colbk: 0,
+  // VS65-246 (G1): the banner adds single-line player DMA for the ship, $21 -> $39.
+  a: 0x39, dmactl_before: 0, dmactl: 0x39, dlist: 0x7990, colbk: 0,
 };
 const jsonl = (...records) => records.map((record) => JSON.stringify(record)).join("\n");
 

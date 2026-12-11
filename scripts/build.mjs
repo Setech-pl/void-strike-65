@@ -182,7 +182,7 @@ import {
   BANNER_DL,
   BANNER_HEIGHT,
   BANNER_PAYLOAD_BYTES,
-  BANNER_PICTURE_HIGH,
+  BANNER_SHIP_PAGE,
   BANNER_REGION_SECTORS,
   BANNER_RUN_ADDRESS,
   BANNER_RUN_MAX_SECTORS,
@@ -190,7 +190,7 @@ import {
   BANNER_SCREEN_SECTORS,
   BANNER_HEAD_BYTES,
   BANNER_WARNING_ROW,
-  bannerLineAddress,
+  bannerPictureRanges,
   compileBossBanner,
   layoutBossBannerRun,
   renderBossBannerInclude,
@@ -3728,6 +3728,20 @@ ${proc}`);
   const l2Labels = parseViceLabels(l2Module.labels.toString());
   if (!l2Module.labels.equals(initialL2.labels)) throw new Error("Repair dock fold moved linked L2 labels");
   const l2Used = l2Labels.get("l2_end") - 0x1900;
+  // VS65-246 (item 2): main's capital_lookup_prebuild calls l2_c_enter's
+  // lookup half and patches its first opcode (LDA #CLEAR_STRIPE, then STA
+  // _l2_i) to an RTS: both must be where main's L2_C_ENTER_LOOKUP says.
+  {
+    const lookupHalf = labels.get("L2_C_ENTER_LOOKUP");
+    const at = lookupHalf - 0x1900;
+    const raw = l2Module.raw;
+    const l2i = l2Labels.get("_l2_i");
+    if (lookupHalf !== l2Labels.get("_l2_c_enter") + 27 || raw[at] !== 0xa9 || raw[at + 1] !== 0x1e ||
+        raw[at + 2] !== 0x8d || (raw[at + 3] | (raw[at + 4] << 8)) !== l2i) {
+      throw new Error("VS65-246: L2_C_ENTER_LOOKUP no longer names l2_c_enter's lookup half " +
+        `(LDA #CLEAR_STRIPE; STA _l2_i at _l2_c_enter + 27): set it in src/main.s`);
+    }
+  }
   for(const [name,pin] of [["profile_after_player",0x5eef],["integration_update_enemy",0x3114],["pin_sector_reader_blank",0xa03d]]) {
     const actual=labels.get(name) ?? (name==="pin_sector_reader_blank"?0xa03d:undefined);
     if(actual!==pin) throw new Error(`L2 lifetime cross-link ${name} moved`);
@@ -4317,6 +4331,8 @@ ${proc}`);
       "PMG_Y_SHIFT", "MISSILES", "PLAYER1", "PLAYER2"],
     reader: ["sr_sectors_left", "sr_sector_lo", "sr_sector_hi", "sr_dst",
       "sector_reader_read_sectors", "sector_reader_failure_screen", "sector_reader_level_end",
+      // VS65-246: the banner's hand-over blanks as the head did (GRACTL off).
+      "sector_reader_blank",
       "sr_slot_a_overlaid",
       // feat/boss-banners: the boss code's run, read under the banner.
       "overlay_directory"],
@@ -6593,7 +6609,8 @@ ${proc}`);
         keepAddress: bossLabels.get("__BOSS_BANNER_KEEP_RUN__"), keepBytes: bossLabels.get("__BOSS_BANNER_KEEP_SIZE__") +
           bossLabels.get("__BOSS_BANNER_KEEP_BSS_SIZE__"),
         buffer: BANNER_BUFFER, bufferBytes: BANNER_PAYLOAD_BYTES,
-        picture: [BANNER_PICTURE_HIGH, bannerLineAddress(BANNER_HEIGHT - 1) + 31],
+        // VS65-246: four runs of lines around P0's page, which holds the ship.
+        picture: bannerPictureRanges(), shipPage: [BANNER_SHIP_PAGE << 8, (BANNER_SHIP_PAGE << 8) + 0xff],
         rows: [BANNER_WARNING_ROW, BANNER_SCREEN_END - 1],
         displayList: BANNER_DL, displayListBytes: bossLabels.get("banner_dl_tail_end") - bossLabels.get("banner_dl_tail") + 5 + BANNER_HEIGHT * 3,
         baseSector: BANNER_BASE_SECTOR, regionSectors: BANNER_REGION_SECTORS },

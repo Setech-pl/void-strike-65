@@ -1348,4 +1348,11 @@ test("boss-entry HUD clause sets aside only the lives-hold artefact on cell 1", 
   assert.deepEqual(bossEntryHudCells(entry({ 1: "14" }, { 1: "12" }), true, label), [1]);
   // the lance meter's T on its blank cell stays exempt
   assert.deepEqual(bossEntryHudCells(entry({ 15: "00" }, { 15: "34" }), false, label), []);
+  // VS65-246 (G3): the install's four hollow meter cells on blank cells are exempt; another code is not
+  const meter = { cells: [16, 17, 18, 19], hollow: 0x3c };
+  const hollow = { 15: "34", 16: "3C", 17: "3C", 18: "3C", 19: "3C" };
+  assert.deepEqual(bossEntryHudCells(entry({}, hollow), false, label, meter), []);
+  assert.deepEqual(bossEntryHudCells(entry({}, hollow), false, label), [16, 17, 18, 19]);
+  assert.deepEqual(bossEntryHudCells(entry({}, { ...hollow, 17: "3B" }), false, label, meter), [17]);
+  assert.deepEqual(bossEntryHudCells(entry({ 18: "05" }, hollow), false, label, meter), [18]);
 });

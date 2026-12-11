@@ -156,7 +156,10 @@ export function lanceArm(memory, mode, { hit = [] } = {}) {
   const frames = mode === "quarter" ? Math.ceil(fullMeter(memory) / 4) - 1 : filling ? 7 : spent ? 3 : fullMeter(memory);
   meter(memory, frames);
   memory[lbl("lance_ready")] = !filling && !spent && mode !== "draw" ? 0xff : 0;
-  memory[lbl("lance_meter_shown")] = mode === "install" ? 0 : 1 + quarters(memory, frames);
+  // VS65-246 (G3): the boss install calls lance_hud_meter once (the T, the
+  // glyphs, the hollow cells), so no fight frame takes its glyph path: the
+  // "install" mode is the fight's first frame after it, the meter drawn.
+  memory[lbl("lance_meter_shown")] = 1 + quarters(memory, frames);
   if (["draw", "miss", "lost"].includes(mode)) memory[main("sound_enabled")] = 1;
   memory[lbl("lance_beam")] = 0;
   memory[lbl("_lance_charge")] = 0;

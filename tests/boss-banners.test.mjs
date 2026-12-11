@@ -69,9 +69,12 @@ const HSCROL = 0xd404;
 // the Spine's run (1,154 B) and the Bastion's (1,208 B) to 10 sectors - entries
 // 81 / 85 / 85 / 86. RE-PINNED M6 stage 1b (journal §BK): the lance run's two
 // more sectors (the PMG gauges, 712-718) - 83 / 87 / 87 / 88.
+// RE-PINNED VS65-246 (owner order 2026-12-10: the ship on the warning screen,
+// +22 B of banner code): the Breaker's run (1,172 B) takes 10 sectors - its
+// entry 84 -> 85.
 const PINS = [
   { picture: "blockade-breaker", sha256: "e806393d49fadf0d46e31d95d8f840b888904d9c42dafda85877399cfae5e0fd",
-    packed: 398, runSectors: 9, entrySectors: 84 },
+    packed: 398, runSectors: 10, entrySectors: 85 },
   // VS65-58: the shortened, solid gravity column still keeps the chosen banner.
   { picture: "void-citadel-column", sha256: "5a39338ba1f8a7cf3267cde5f7cdc6367006ae8f43d7d845f8ba4c83e4a73ab3",
     packed: 364, runSectors: 9, entrySectors: 88 },
@@ -435,4 +438,63 @@ test("the cold tail and the spec end the theme run; the banner run lands in slot
   assert.ok(BOSS_BANNER_SPEC_ADDRESS + 5 === 0x7990 + 256);
   for (const region of REGIONS) assert.ok(BANNER_RUN_ADDRESS + region.banner.runSectors * 128 <= 0x1500);
   assert.ok(fs.existsSync(path.join(root, "assets", "graphics", "boss-banners", "banners.json")));
+});
+
+// VS65-246 (owner order 2026-12-10, critic VS65-244 G1): the white ship stays
+// on the warning screen - P0's rows at player_y in its page, shown by the
+// banner's single-line player DMA; P1-P3 (their pages hold picture lines) at
+// HPOS 0, missiles off; the hand-over blanks as the head did.
+test("VS65-246: the ship on the banner - P0's page holds only its rows, the picture's lines go round it", () => {
+  const shipPage = 0x3c00;
+  for (let line = 0; line < BANNER_HEIGHT; line += 1) {
+    const lms = bannerLineAddress(line);
+    for (let k = BANNER_MARGIN_BYTES; k < BANNER_MARGIN_BYTES + 20; k += 1) {
+      assert.ok(lms + k < shipPage || lms + k > shipPage + 0xff, `picture line ${line} has a byte in P0's page`);
+    }
+  }
+  const HPOSP = [0xd001, 0xd002, 0xd003];
+  const [COLPM0, GRACTL] = [0xd012, 0xd01d];
+  const playerY = 150;
+  for (const [index] of REGIONS.entries()) {
+    const writes = [];
+    let atShow = null;
+    let atHandOver = null;
+    let landed = null;
+    let handOverWrites = 0;
+    runBossEntry({
+      prepare: (memory) => { memory[0xa603] = LEVEL_OF_REGION[index]; memory[label("main", "player_y")] = playerY; },
+      onWrite: (address, value) => {
+        if ([...HPOSP, COLPM0, GRACTL].includes(address)) writes.push({ address, value });
+      },
+      watch: (pc, cpu) => {
+        if (pc === label("boss", "banner_show") && atShow === null) {
+          atShow = { memory: Uint8Array.from(cpu.memory), writes: writes.length };
+        }
+        if (pc === label("boss", "banner_reads") && landed === null) landed = Uint8Array.from(cpu.memory.subarray(shipPage, shipPage + 0x100));
+        if (pc === label("boss", "banner_hand_over") && atHandOver === null) {
+          atHandOver = Uint8Array.from(cpu.memory.subarray(shipPage, shipPage + 0x100));
+          handOverWrites = writes.length;
+        }
+      },
+    });
+    const where = `region ${index + 1}`;
+    assert.ok(atShow && landed && atHandOver, `${where}: the entry did not reach the hand-over`);
+    // The page as the screen comes on, after the picture lands and through the
+    // reads: the ship's 16 rows at player_y (PLAYER0 = $3BFF), nothing else.
+    const shapeAt = label("main", "player_shape");
+    const expected = new Uint8Array(0x100);
+    for (let row = 0; row < 16; row += 1) expected[playerY - 1 + row] = atShow.memory[shapeAt + row];
+    assert.ok(expected.some((byte) => byte !== 0), "the ship's shape is blank");
+    assert.deepEqual([...atShow.memory.subarray(shipPage, shipPage + 0x100)], [...expected], `${where}: P0's page as the banner comes on`);
+    assert.deepEqual([...landed], [...expected], `${where}: P0's page after the picture landed`);
+    assert.deepEqual([...atHandOver], [...expected], `${where}: P0's page at the hand-over`);
+    // Before the display comes on: P1-P3 at HPOS 0, the ship white, players on, missiles off.
+    const before = writes.slice(0, atShow.writes);
+    for (const register of HPOSP) assert.equal(before.findLast((w) => w.address === register)?.value, 0, `${where}: HPOS ${register.toString(16)}`);
+    assert.equal(before.findLast((w) => w.address === COLPM0)?.value, BANNER_WHITE, `${where}: the ship is not white`);
+    assert.equal(before.findLast((w) => w.address === GRACTL)?.value, 0x02, `${where}: GRACTL`);
+    assert.equal(BANNER_DMACTL & 0x18, 0x18, "the banner has no single-line player DMA");
+    // The hand-over: GRACTL off again before the install.
+    assert.equal(writes.slice(handOverWrites).find((w) => w.address === GRACTL)?.value, 0, `${where}: the hand-over left the players on`);
+  }
 });

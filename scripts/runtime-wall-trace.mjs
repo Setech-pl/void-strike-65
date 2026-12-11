@@ -2579,7 +2579,10 @@ function hudRowWriterInventory(watches, nameOf) {
 // after a life capsule the HUD keeps the raised count until the install
 // redraws it from RAM. Only that change: cell 1 from the raised count to the
 // entry's count, under a hold, with a capsule top-up before the entry.
-export function bossEntryHudCells(bossEntry, holdsLives, lanceLabel) {
+// VS65-246 (critic VS65-240/244 G3): the install also draws the meter's four
+// cells, hollow (`meter` = manifest boss.lance.hudMeter: { cells, hollow });
+// blank before, the hollow code after is the install's, not a change.
+export function bossEntryHudCells(bossEntry, holdsLives, lanceLabel, meter = null) {
   const { hud_before: before, hud_after: after } = bossEntry;
   const at = (hud, cell) => hud.slice(cell * 2, cell * 2 + 2);
   const digit = (hud) => Number.parseInt(at(hud, 1), 16) - 0x10; // CH_ZERO
@@ -2587,7 +2590,9 @@ export function bossEntryHudCells(bossEntry, holdsLives, lanceLabel) {
     digit(before) === bossEntry.lives_raised && digit(after) === bossEntry.lives &&
     bossEntry.lives < bossEntry.lives_raised; // the hold only ever lowers the count
   return [...Array(40).keys()].filter((cell) => at(before, cell) !== at(after, cell) &&
-    !(cell === lanceLabel && at(before, cell) === "00") && !(cell === 1 && livesHoldArtifact));
+    !(cell === lanceLabel && at(before, cell) === "00") && !(cell === 1 && livesHoldArtifact) &&
+    !(meter?.cells?.includes(cell) && at(before, cell) === "00" &&
+      Number.parseInt(at(after, cell), 16) === meter.hollow));
 }
 
 export function bossEntryBlackFrames(raw, entry) {
@@ -6628,7 +6633,8 @@ function main() {
   // included (the owner's smoke finding). Subject: every boss entry of the run.
   const bossEntryHud = {
     clause: "the HUD row (40 cells) when the install first reaches the main loop equals the row as the " +
-      "boss entry began (but the lance meter's T on its blank cell), over every boss entry of the run",
+      "boss entry began (but the lance meter's T and, since VS65-246, its four hollow cells on their blank " +
+      "cells), over every boss entry of the run",
     subject: bossEntrySessions.length,
     sessions: bossEntrySessions.map((session) => session.id),
     violations: bossEntrySessions.flatMap((session) => {
@@ -6637,10 +6643,10 @@ function main() {
         return [{ session: session.id, frame: session.bossEntry.frame, cells: "no HUD snapshot" }];
       }
       // M6 stage 1b (the owner's smoke of e76ddee): the install writes the
-      // lance meter's T (the boss sector's own cell, blank before); every
-      // other cell as it was.
+      // lance meter's T (the boss sector's own cell, blank before); since
+      // VS65-246 its four hollow cells too; every other cell as it was.
       const cells = bossEntryHudCells(session.bossEntry, session.holdPlayerLives !== undefined,
-        manifest.boss?.lance?.hudMeter?.label);
+        manifest.boss?.lance?.hudMeter?.label, manifest.boss?.lance?.hudMeter);
       return cells.length === 0 ? [] : [{ session: session.id, frame: session.bossEntry.frame, cells,
         before, after }];
     }),

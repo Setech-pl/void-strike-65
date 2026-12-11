@@ -77,6 +77,10 @@ DLISTH          = $D403
 DMACTL          = $D400
 NMIEN           = $D40E
 GRACTL          = $D01D
+HPOSP1          = $D001             ; VS65-246: the banner hides P1-P3, shows P0
+HPOSP2          = $D002
+HPOSP3          = $D003
+COLPM0          = $D012
 HITCLR          = $D01E
 COLPF0          = $D016
 COLPF1          = $D017
@@ -3509,16 +3513,17 @@ boss_install:
     inx
     bne @hud
 @hud_done:
-    ; M6 stage 1b (the owner's smoke of e76ddee): the lance meter's T (the
-    ; boss sector's only, before its four cells - src/hybrid/lance.s), and
-    ; the lance's zero-page state cleared: a fight starts with none of it.
-    lda #('T' - $20)                   ; as hud_ascii's text (its install loop's SBC #$20)
-    sta SCREEN + HUD_LANCE_LABEL_OFFSET
+    ; M6 stage 1b (the owner's smoke of e76ddee): the lance's zero-page state
+    ; cleared - a fight starts with none of it - then the lance meter's T (the
+    ; boss sector's only) and, since VS65-246 (critic VS65-240/244 G3), its
+    ; glyphs and four empty cells, before the fight's first frame
+    ; (src/hybrid/lance.s lance_hud_meter, page 4 - read under the banner).
     lda #$00
     ldx #(lance_zp_end - lance_zp - 1)
 :   sta lance_zp,x
     dex
     bpl :-
+    jsr lance_hud_meter
     jsr update_score_display
     jsr update_hud_status
     ; S5-1 (owner decision Q8): the booster's ten cells as they were before the
@@ -3752,7 +3757,9 @@ boss_entry_cold_end:
 ;   (each with its LMS, 26 B apart: BANNER_PICTURE_HIGH for lines 0-48,
 ;   BANNER_PICTURE_LOW for 49-63), blank until the picture lands - WARNING,
 ;   the name, INCOMING and the empty bar, shown on a frame edge: white on
-;   black, the narrow playfield, no DLI, no PMG. Then the run's other sectors
+;   black, the narrow playfield, no DLI; since VS65-246 the ship (P0, white,
+;   where the last flight frame showed it; P1-P3 at HPOS 0, no missiles).
+;   Then the run's other sectors
 ;   under it, checked against the fold the head carries.
 ;   The rest (BOSS_BANNER_LATE): the part that reads the boss's data to its
 ;   home behind the display list (BANNER_KEEP: slot C's read will overwrite
@@ -3774,11 +3781,53 @@ BANNER_DL_TAIL   = BANNER_DL_LINES + BANNER_LINES * 3
 boss_banner:
     ; 1. The frontend screen cleared, $4000-$43FF, as the WARNING screen's
     ;    render cleared it (the head's blank cleared the PMG area, the
-    ;    picture's lines 0-48): lines 49-63, the text and the bar rows blank.
-    ;    The display is off since the head.
+    ;    picture's lines 0-37): lines 38-63, the text and the bar rows blank.
+    ;    The display is off since the head. A = 0 and X = 0 from the clear.
     jsr clear_screen
-    ; 2. The display list: 40 blank lines, the picture's 64 lines, the tail
-    ;    (the text, the bar, the jump), the name's line for its length.
+    ; VS65-246 (owner order 2026-12-10, critic VS65-244 G1): the ship stays
+    ; on the banner screen - P0 at its last HPOS, white, its rows in P0's page.
+    ; P1-P3's pages hold picture lines: those players go to HPOS 0, behind
+    ; the left edge of every visible line.
+    sta HPOSP1
+    sta HPOSP2
+    sta HPOSP3
+    ; 2. The display list: the picture's 64 mode F lines (each with its LMS,
+    ;    26 B apart, in four runs around P0's page: scripts/boss-banner.mjs
+    ;    BANNER_PICTURE_RUNS) - blank until the picture lands - then 40 blank
+    ;    lines before them, the tail (the text, the bar, the jump), the name's
+    ;    line for its length.
+    lda #<BANNER_PICTURE_HIGH
+    ldy #>BANNER_PICTURE_HIGH
+@line:
+    sta BANNER_DL_LINES+1,x
+    pha
+    tya
+    sta BANNER_DL_LINES+2,x
+    lda #$4F                            ; ANTIC F, LMS
+    sta BANNER_DL_LINES,x
+    pla
+    clc
+    adc #BANNER_LINE_STRIDE
+    bcc @same_page
+    iny
+    cpy #BANNER_SHIP_PAGE               ; line 9 would start at $3C00:
+    bne @same_page
+    iny                                 ; it starts at $3D00 (A = 0)
+@same_page:
+    cpx #(BANNER_PICTURE_B_LAST * 3)
+    bne :+
+    lda #$00                            ; line 37 ends by $3FF7: line 38 at the
+    iny                                 ; 4 KB edge, $4000
+:
+    cpx #(BANNER_PICTURE_C_LAST * 3)
+    bne :+
+    iny                                 ; line 52 ends by $418B: line 53 a page
+:                                       ; on, $4286, behind the text rows
+    inx
+    inx
+    inx
+    cpx #(BANNER_LINES * 3)
+    bne @line
     lda #$70
     ldx #(BANNER_DL_BLANKS - 1)
 @blank:
@@ -3793,32 +3842,10 @@ boss_banner:
     bpl @tail
     lda boss_banner_head + BANNER_HEAD_NAME_MODE
     sta BANNER_DL_TAIL + (banner_dl_name - banner_dl_tail)
-    ldx #$00
-    lda #<BANNER_PICTURE_HIGH
-    ldy #>BANNER_PICTURE_HIGH
-@line:
-    sta BANNER_DL_LINES+1,x
-    pha
-    tya
-    sta BANNER_DL_LINES+2,x
-    lda #$4F                            ; ANTIC F, LMS
-    sta BANNER_DL_LINES,x
-    pla
-    clc
-    adc #BANNER_LINE_STRIDE
-    bcc :+
-    iny
-:
-    cpx #((BANNER_PICTURE_HIGH_LINES - 1) * 3)
-    bne :+
-    lda #<BANNER_PICTURE_LOW            ; line 48 ends at $3FFF, the 4 KB edge
-    ldy #>BANNER_PICTURE_LOW
-:
-    inx
-    inx
-    inx
-    cpx #(BANNER_LINES * 3)
-    bne @line
+    ; VS65-246: the ship's rows at player_y in P0's page (the head's blank
+    ; cleared it; no picture line and no read touches it). HPOSP0 and SIZEP0
+    ; keep the last flight frame's values.
+    jsr draw_player
     ; 3. WARNING, the name, INCOMING (the bar's gauge lands with the picture,
     ;    VS65-123).
     lda #<(boss_banner_head + BANNER_HEAD_RECORDS)
@@ -3831,6 +3858,9 @@ boss_banner:
     lda #BANNER_WHITE
     sta COLPF0
     sta COLPF1
+    sta COLPM0                          ; VS65-246: the ship white
+    lda #$02                            ; players on, missiles off (their page
+    sta GRACTL                          ; holds picture lines 0-8)
 banner_show:
     jsr wait_frame_start
     lda #<BANNER_DL
@@ -4041,7 +4071,8 @@ BANNER_FRONTEND_CHARSET = BANNER_CHBASE * $100
 ; slot A's head's eight and (M6) slot G (the install, slots C-E, G, the
 ; region's band A, band B, charset and block, folded on and checked by boss_head_check against the
 ; region's sum) - one sector a call, the bar a step after each; then the
-; hand-over: the display off, the PMG area and the frontend screen cleared as
+; hand-over: the display off (VS65-246: by the reader's blank, which also turns
+; the banner's players off), the PMG area and the frontend screen cleared as
 ; the entry before the banners left them for the install, and the head's check. Slot A's
 ; head itself is not run. A failed read or check is the reader's failure
 ; screen, as in the head.
@@ -4075,9 +4106,9 @@ banner_reads:
     ldy #BOSS_REGION_RUNS
     jsr banner_read_four                ; band A, band B, the charset, the block
 banner_hand_over:
-    lda #$00
-    sta DMACTL
-    jsr clear_pmg
+    ; VS65-246: the reader's blank - the display, GRACTL (the banner's players
+    ; on) and the latches off, then the PMG area cleared (the ship's rows).
+    jsr sector_reader_blank
     jsr clear_screen
     jmp boss_head_check
 

@@ -102,11 +102,17 @@ for (const difficulty of [0, 1, 2]) {
     const memory = fight();
     memory[main("DIFFICULTY_SETTING")] = difficulty;
     const full = METER[difficulty];
-    const first = tick(memory);                           // the fight's first frame: the glyphs
-    assert.ok(METER_CELLS.every((c) => !first.has(SCREEN + c)), "the first frame writes the glyphs only");
-    const second = tick(memory);                          // the second: the hollow cells
+    // RE-POINTED VS65-246 (owner order 2026-12-10, critic VS65-240/244 G3:
+    // a bare T on the fight's first frame): the install draws the T, the
+    // glyphs and the four hollow cells with the display off, so the first
+    // frame shows the whole empty meter and neither of the first two frames
+    // writes a cell (they were the first frame's glyphs, the second's cells).
+    assert.equal(meterShown(memory), 0, "the install's four hollow cells");
+    assert.equal(memory[SCREEN + 15], letter("T"), "the install's T");
+    const first = tick(memory);
+    const second = tick(memory);
+    assert.ok(METER_CELLS.every((c) => !first.has(SCREEN + c) && !second.has(SCREEN + c)), "a cell rewritten with no change");
     assert.equal(meterShown(memory), 0);
-    assert.ok(METER_CELLS.every((c) => second.has(SCREEN + c)), "the second frame draws the four cells");
     for (const meterGlyph of [meter.hollow, meter.full]) {
       assert.equal(memory[HUD_CHARSET + meterGlyph * 8], 0, "the meter's glyphs: the first row blank");
       assert.ok(memory.subarray(HUD_CHARSET + meterGlyph * 8, HUD_CHARSET + meterGlyph * 8 + 8).some((v) => v !== 0));

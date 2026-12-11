@@ -68,6 +68,9 @@ for (const kind of ["rapid", "spread", "shield", null]) {
       drawHud(memory);
       if (kind !== null) collect(memory, kind);
       memory[HUD + 15] = 52; // 35499ba / §BL: the boss lane owns the T label.
+      // VS65-246 (G3): the install draws the lance meter's four hollow markers
+      // (HUD code 60) beside the T, so the fight's first frame shows them.
+      for (let cell = 16; cell <= 19; cell += 1) memory[HUD + cell] = 60;
       before = row(memory);
     } });
     assert.equal(entry.end, "main_loop");

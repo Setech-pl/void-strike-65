@@ -308,7 +308,10 @@ escort, and the core behind it is yours. The rails never cover the hangar.
 ### The VOID LANCE
 
 Every boss fight gives you one heavy shot: the VOID LANCE. Every boss's loading
-banner reminds you how to fire it: `VOID LANCE - HOLD FIRE+FORWARD`.
+banner reminds you how to fire it: `VOID LANCE - HOLD FIRE+FORWARD`. Your
+fighter stays on that screen where it was, and the fight opens with the lance
+meter in the bottom HUD: a `T` and four empty markers that fill as the lance
+charges.
 
 - **Ready.** 25 s into the fight (about 19 s on ROOKIE, 31 s on ACE) your ship
   dims slightly and a tone sounds. A mark under the boss shows where the lance

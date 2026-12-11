@@ -608,7 +608,14 @@ CAPITAL_SHELL_FIRST_VISIBLE_GLYPH_ROW = 1
 CAPITAL_SHELL_LAST_VISIBLE_GLYPH_ROW = 6
 CAPITAL_SHELL_VISIBLE_SCANLINES = CAPITAL_SHELL_LAST_VISIBLE_GLYPH_ROW-CAPITAL_SHELL_FIRST_VISIBLE_GLYPH_ROW+1
 PLAYER_X_MIN = 48
-PLAYER_X_MAX = 200
+; VS65-246 (owner order 2026-12-10, critic VS65-240/244 G2): the ship's whole
+; double-width silhouette (16 clocks) stays on screen at the right edge - its
+; right edge at clock 207, the normal playfield's last, as its left edge sits
+; on the first (48) at PLAYER_X_MIN: the limits are symmetric about the
+; playfield's centre. Was 200 (the outer wing past the visible window).
+PLAYER_X_MAX = 192
+.assert PLAYER_X_MIN - 48 = 208 - (PLAYER_X_MAX + PLAYER_VISIBLE_WIDTH_HPOS), error, "the ship's X limits must stay symmetric about the playfield"
+.assert (PLAYER_X_MAX - PLAYER_X_MIN) .mod 2 = 0, error, "read_input steps the ship two clocks: PLAYER_X_MAX must be reachable from PLAYER_X_MIN"
 PLAYER_Y_MIN = GAMEPLAY_TOP+16
 PLAYER_Y_MAX = GAMEPLAY_BOTTOM-PLAYER_OPAQUE_HEIGHT
 
@@ -2207,9 +2214,51 @@ set_difficulty:
     jmp draw_difficulty_value
 
 .segment "BROADSIDE"
-c1_free_select_previous_difficulty:
-    .res 34, $00
-c1_free_select_previous_difficulty_end:
+; VS65-246 (owner order 2026-12-10, item 2: the capital-entry fence hot spot,
+; VS65-242). The capital's entry frame is a fence-bound fighter frame, and
+; on it l2_c_enter built the island lookup (L2_LOOKUP: 120 entries cleared,
+; then the sector's spans filled) - up to 3,526 CPU cycles, ~7,000 of fence
+; margin under the playfield's DMA - before that frame's first hull row,
+; whose draw reads it. The Director raises CAPITAL_DUE in a frame's world
+; segment and tests the entry in a later frame's player segment, so the
+; lookup is built here, in the sector segment of the frame the flag rose in,
+; for the sector the Director has just entered: the same bytes the entry
+; would write (the build reads only that index and the level's island page,
+; and nothing reads or writes the lookup outside a capital). The lookup
+; half's first opcode then becomes an RTS, so the entry's l2_c_enter
+; (direct, or through the repair dock's dock_enter) sets the capital's phase
+; and returns; once the flag is consumed (the entry, in the player segment),
+; the next frame here puts the LDA back. Only while L2 is valid: its overlay
+; is resident then (a boss slot holds $1C08 after L2_DISARM). A capital whose
+; flag rose while the previous sector state still held builds at its entry
+; as before. Gameplay identical; 22 cycles a frame with no capital due.
+L2_C_ENTER_LOOKUP = $1C08       ; l2_c_enter + 27: LDA #CLEAR_STRIPE (scripts/build.mjs checks it)
+L2_C_ENTER_LOOKUP_OPCODE = $A9  ; LDA #imm; bit 7 set (the RTS's, $60, clear)
+.export L2_C_ENTER_LOOKUP
+capital_lookup_prebuild:
+    lda L2_VALID
+    beq @drain
+    bit DIRECTOR_STATE_FLAGS
+    bpl @restore                ; no capital due (any more)
+    lda CAPITAL_SECTOR_STATE
+    cmp #CAPITAL_HULL_STATE_OPEN
+    bne @drain                  ; the sector state the entry waits for
+    bit L2_C_ENTER_LOOKUP
+    bpl @drain                  ; the RTS: built already
+    jsr L2_C_ENTER_LOOKUP       ; the lookup for the capital sector just entered
+    lda #$60                    ; RTS: the entry's l2_c_enter stops after its phase
+    bne @store                  ; always
+@restore:
+    lda #L2_C_ENTER_LOOKUP_OPCODE
+@store:
+    sta L2_C_ENTER_LOOKUP
+@drain:
+    jmp HYBRID_SECTOR_FORCE_FINAL_DRAIN
+capital_prebuild_end:
+; It takes C1's 34-B hole here and 3 B of the next one (c1_free_draw_difficulty_value),
+; so every later BROADSIDE address stays put; BROADSIDE is its own boot
+; record (packed slack 49 B), not the initial block.
+.assert capital_prebuild_end - capital_lookup_prebuild = 34 + 3, error, "the capital lookup prebuild must fill C1's hole and 3 B of the next"
 .segment "CODE"
 enter_main_menu:
     lda #STATE_MAIN_MENU
@@ -2960,7 +3009,7 @@ draw_difficulty_value:
 
 .segment "BROADSIDE"
 c1_free_draw_difficulty_value:
-    .res 26, $00
+    .res 26 - 3, $00            ; VS65-246: 3 B to capital_lookup_prebuild above
 c1_free_draw_difficulty_value_end:
 .segment "CODE"
 .segment "MENU_CODE"
@@ -4257,7 +4306,7 @@ read_input:
     bne @not_right
     lda player_x
     cmp #PLAYER_X_MAX
-    beq @not_right
+    bcs @not_right              ; VS65-246: at or past the limit (a contact push)
     inc player_x
     inc player_x
 @not_right:
@@ -4778,8 +4827,9 @@ player_fighter_pairshot_burst_counts:
 ; Last HPOS whose one-HPOS projectile still lies in ANTIC column
 ; GAMEPLAY_SCREEN_COLUMNS-1. The renderer maps (X-GAMEPLAY_LEFT_HPOS)/4 to a
 ; column without a bound, so X=LEFT+COLUMNS*4 would draw into column 0 of the
-; next row. The silhouette centre player_x+PLAYER_VISIBLE_WIDTH_HPOS/2 reaches
-; that value at PLAYER_X_MAX, and Spread's right offset reaches it earlier.
+; next row. The silhouette centre player_x+PLAYER_VISIBLE_WIDTH_HPOS/2 reached
+; that value at the old PLAYER_X_MAX (200; since VS65-246 it stops 8 short), and
+; Spread's right offset reaches it earlier.
 PLAYER_FIGHTER_PROJECTILE_X_LIMIT = GAMEPLAY_LEFT_HPOS+GAMEPLAY_SCREEN_COLUMNS*4-PLAYER_FIGHTER_PROJECTILE_WIDTH_HPOS
 .assert PLAYER_X_MAX+PLAYER_VISIBLE_WIDTH_HPOS/2+PLAYER_FIGHTER_SPREAD_INITIAL_OFFSET < 256, error, "PlayerFighter emission X must not wrap before its playfield clamp"
 
@@ -6434,6 +6484,13 @@ continuous_white_star_a2_layout_pad:
 publish_player_thrust:
     sta HPOSP0
     ldx player_y
+    ; VS65-246 (owner order 2026-12-10, critic VS65-237 G5): on the lowest row
+    ; the exhaust (the ship's row 15) is the HUD's blank first scanline, right
+    ; over the text - it is cut there, so one dark line always separates the
+    ; ship from the HUD. The hull and its hit box are unchanged. +6 B, 7 cycles.
+    lda #$00
+    cpx #PLAYER_Y_MAX
+    bcs @write
     lda stick_value
     lsr                         ; carry: UP released, bit 0: DOWN released
     and #$01
@@ -6667,7 +6724,7 @@ music_start_menu:
 
 .segment "STARFIELD"
 c1_free_music_start_menu:
-    .res 29, $00
+    .res 29-6, $00                  ; VS65-246: 6 B to publish_player_thrust's exhaust cut
 c1_free_music_start_menu_end:
 music_stop:
     lda #$00
@@ -7226,14 +7283,16 @@ region_hooks_end:
 .export region_hooks, region_hooks_end, region_disarm, region_wave_arm_hook
 .export region_tick_hook, region_look_hook, region_add_score
 .assert region_hooks_end - region_hooks <= c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, error, "the region hooks outgrew PICKUP_CODE's C1 hole"
-.if region_hooks_end - region_hooks < c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES
+; VS65-246: the hole's last byte went to render_fighter_pickup_pmg's sliver
+; cut (G6); its labels name only bytes still free.
+.if region_hooks_end - region_hooks < c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - 1
 c1_free_menu_star_tick:
-    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - (region_hooks_end - region_hooks), $00
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - (region_hooks_end - region_hooks) - 1, $00
 c1_free_menu_star_tick_end:
 .endif
 .else
 c1_free_menu_star_tick:
-    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES, $00
+    .res c1_menu_star_cycle_end - menu_star_cycle - MENU_STAR_CYCLE_FRAMES - 1, $00   ; VS65-246: 1 B to G6
 c1_free_menu_star_tick_end:
 .endif
 .segment "STARFIELD"
@@ -11999,12 +12058,10 @@ resolve_effect_backing_below_interactive_debris:
 update_fighter_pickup_pmg:
     lda CAPITAL_SECTOR_STATE
     cmp #CAPITAL_HULL_STATE_OPEN
-    bne @done
+    bne pickup_pmg_rts          ; VS65-246: the clear's RTS (its own went to G6)
     ldx ENTITY_STATE+WEAPON_PICKUP_SLOT
-    beq @done
+    beq pickup_pmg_rts
     jmp update_weapon_pickup_active
-@done:
-    rts
 
 clear_fighter_pickup_pmg:
     lda ENTITY_SCREEN_HI+WEAPON_PICKUP_SLOT
@@ -12020,6 +12077,7 @@ clear_fighter_pickup_pmg:
     sta ENTITY_SCREEN_HI+WEAPON_PICKUP_SLOT
 @done:
     rts
+pickup_pmg_rts = * - 1          ; VS65-246: the RTS above, for update_fighter_pickup_pmg
 
 ; ANTIC fetches one player byte per scanline, so the plane must already hold
 ; the capsule when the beam reaches its rows. Publishing here - inside the same
@@ -12037,10 +12095,18 @@ render_fighter_pickup_pmg:
     ; pickup_pmg_top, in the dead bytes after boss_enter_head's JMP, so the
     ; HUD clip below costs this routine no byte.
     jsr pickup_pmg_top
-    clc
-    adc #PMG_DMA_CAPTURE_Y_OFFSET
+    ; VS65-246: C = 1 here - the only entry is publish_fighter_pickup_pmg's
+    ; BEQ after its CMP (equal sets C), and pickup_pmg_top keeps it - so no
+    ; CLC (its byte went to the cut below).
+    adc #(PMG_DMA_CAPTURE_Y_OFFSET - 1)
     tay
     sta ENTITY_SCREEN_LO+WEAPON_PICKUP_SLOT
+    ; VS65-246 (owner order 2026-12-10, critic VS65-237 G6): a capsule with 3
+    ; rows or fewer left above the HUD draws none - its cap alone read as a
+    ; stray bar on the playfield's last line. It still falls and is collected
+    ; by coordinates, so play is unchanged. 4 cycles a frame (2 fewer: no CLC).
+    cpy #(GAMEPLAY_BOTTOM - 3)
+    bcs @done
     ; One player object at SIZEP3 = 0 spans the same eight colour clocks the
     ; four fifth-player missiles used to, from one HPOS instead of four.
     lda ENTITY_X+WEAPON_PICKUP_SLOT
@@ -12071,7 +12137,8 @@ render_fighter_pickup_pmg:
     bne @line
 @done:
     rts
-    .byte $00                   ; unexecuted: the following labels stay put
+    ; VS65-246: the unexecuted pad that kept the following labels put went to
+    ; the sliver cut above; the bytes before it pay the rest.
 
 ; Effects publish before the late projectile commit. When an effect lands on
 ; an OLD PairShot cell, the visible byte is still the projectile glyph even
@@ -12814,7 +12881,7 @@ integration_update_player_death:
 
 integration_update_sector_completion:
     jsr CAPITAL_VECTOR_SECTOR_COMPLETION
-    jsr HYBRID_SECTOR_FORCE_FINAL_DRAIN
+    jsr capital_lookup_prebuild ; VS65-246: the capital's lookup, then HYBRID_SECTOR_FORCE_FINAL_DRAIN
     beq @done
     jmp weapon_pickup_clear_sector
 @done:

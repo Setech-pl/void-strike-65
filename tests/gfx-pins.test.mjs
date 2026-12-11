@@ -185,6 +185,10 @@ test("the boss link's colour, charset and DLI-vector stores: only the pinned rou
     // phase 0 sets COLPF0-3 every frame before the divider row (the route
     // test below runs the entry with the banner).
     "boss_banner COLPF0": 1, "boss_banner COLPF1": 1,
+    // RE-PINNED VS65-246 (owner order 2026-12-10, critic VS65-244 G1): the
+    // ship's white on the banner screen (P0); the install's start_gameplay-
+    // style set-up and every gameplay path own COLPM0 from the fight on.
+    "boss_banner COLPM0": 1,
     // e163e1b / §BQ: the accepted disk-only death strobe owns these writes.
     "boss_death_dli VDSLST": 1, "boss_death_hud CHBASE": 1, "boss_death_hud COLPF2": 1,
     "boss_death_hud VDSLST": 1, "boss_death_strobe COLPF3": 1, "boss_death_strobe VDSLST": 1,

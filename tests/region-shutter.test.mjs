@@ -75,7 +75,9 @@ const runOf = (level) => manifest.regionRuns.runs.find((run) => run.level === le
 const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
 // VS65-213: the L6 and L9 recurrences. VS65-221 (owner decision 2026-12-08
 // ~09:05, option A of VS65-218): L6's recurrence dropped for the Bracket.
-const SHUTTER_LEVELS = [5, 9];
+// VS65-250 (owner decision 2026-12-10 #1, option H-2 of VS65-242): L9's
+// recurrence dropped for the Harpoon - the Shutter is L5's only.
+const SHUTTER_LEVELS = [5];
 const typeOf = (level, name = "shutter") => runOf(level).content.types.find((type) => type.name === name);
 const shutterOf = (level) => typeOf(level);
 const bindingOf = (level, name = "shutter") => runOf(level).content.bindings.find((binding) => binding.type === name);
@@ -251,7 +253,7 @@ const pixels = (look) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((row) => [look[row], l
 const phaseOf = (type) => Object.fromEntries(Object.entries(type.phaseIndex).map(([name, index]) => [name, index + 1]));
 const shielded = (level, burstLeft) => (runOf(level).content.phases[burstLeft - 1].end & 0x80) !== 0;
 
-test("the Shutter's runs: L5's reveal after the Spire, L9 alone; bindings resolved on the compiled levels", () => {
+test("the Shutter's runs: L5's reveal after the Spire (VS65-250: no longer L9); bindings resolved on the compiled levels", () => {
   // [level, sector, wave, level-wide WaveDef index] as the build compiles the
   // level. VS65-213 (owner decision 2026-12-07 ~16:40): the reveal moves to
   // L5's post-capital swarm (was s1 w2, index 1) and the Shutter recurs in

@@ -75,7 +75,8 @@ const runImage = (level) => fs.readFileSync(build(`region-run-l${level}.bin`));
 // key and the run's types, as the build compiles each level.
 const BOUND = {
   7: { at: [7, 5, 2, 12], replaces: ["interceptor", "talon"], key: 0xc2, types: ["spire", "lockbolt", NAME] },
-  10: { at: [10, 5, 2, 15], replaces: ["interceptor", "recall"], key: 0xc0, types: [NAME] },
+  // VS65-250 (owner decision 2026-12-10 #2): the Rail Jack follows it on L10 ($C1).
+  10: { at: [10, 5, 2, 15], replaces: ["interceptor", "recall"], key: 0xc0, types: [NAME, "rail-jack"] },
 };
 const LEVELS = Object.keys(BOUND).map(Number);
 // VS65-227's shipped L7 run (the Spire and the Lockbolt; VS65-229 measured the
@@ -255,7 +256,7 @@ test("bound (VS65-230, option A): the Barb Mine ships on L7 and L10 only; L8's r
   assert.deepEqual(candidates.filter((candidate) => candidate.type === NAME), [], "the Barb Mine's candidates are decided");
 });
 
-test("the runs: L7 after the Spire and the Lockbolt, L10 alone; pure data - VS65-227's kit code, the type's bytes", () => {
+test("the runs: L7 after the Spire and the Lockbolt, L10 before the Rail Jack; pure data - VS65-227's kit code, the type's bytes", () => {
   for (const id of LEVELS) {
     const expected = BOUND[id];
     const image = runImage(id);

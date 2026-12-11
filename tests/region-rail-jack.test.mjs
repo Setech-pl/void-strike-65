@@ -2,13 +2,13 @@
 // Jack - stepped broadside", branch docs/vs65-165-region-enemy-proposals): the
 // ninth region enemy - pure phase-kit data (assets/regions/types/rail-jack.json),
 // the Spire's two-shot script with a step along its rail between the shots.
-// NOT BOUND: its proposed L10 binding is a candidate
-// (assets/regions/candidates.json), linked beside the Barb Mine as a
-// test-only run; docs/diagnostics/vs65-242-bytes.md has the bytes and the
-// flown placements. This file flies that run on the 6502 harness through the
-// real Light kernel, light_shot and the Director:
+// VS65-250 (owner decision 2026-12-10 #2, option RJ-1): BOUND on L10 s1 w2
+// (the fork Interceptors) beside the Barb Mine; docs/diagnostics/
+// vs65-242-bytes.md has the bytes and the flown placements. This file flies
+// L10's shipped run on the 6502 harness through the real Light kernel,
+// light_shot and the Director:
 //
-//   * unbound: no shipped run carries the Rail Jack; the candidate is L10's;
+//   * bound: L10 alone carries the Rail Jack; no candidate is left;
 //   * the run: the Barb Mine and the Rail Jack, no new verb; the bytes;
 //   * the look: a turret on two rails, hostile hue plus the core; the warning
 //     clamps the rails and runs the gun down through them; told from every
@@ -35,36 +35,36 @@ import {
 const NAME = "rail-jack";
 const asset = typeAsset(NAME);
 const ID = 10;
-const CANDIDATE = { at: [10, 1, 2, 1], replaces: ["interceptor", "fork"], lanes: [96, 152], key: 0xc1,
+const BOUND = { at: [10, 1, 2, 1], replaces: ["interceptor", "fork"], lanes: [96, 152], key: 0xc1,
   types: ["barb-mine", NAME], bytes: 1264 };
 const WARN = [asset.args.warn.easy, asset.args.warn.medium, asset.args.warn.hard];
 const STATION = asset.phases.find((phase) => phase.name === "enter").arg;
 const M = (options = {}) => machine({ id: ID, name: NAME, ...options });
 
-test("unbound: no shipped run carries the Rail Jack; its candidate is L10's, beside the Barb Mine", () => {
-  assert.ok(!shippedBindings.some((binding) => binding.type === NAME), "bindings.json names no Rail Jack");
+test("bound (VS65-250, RJ-1): L10 alone carries the Rail Jack, after the Barb Mine; no candidate is left", () => {
+  assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((b) => b.level), [ID]);
   for (const run of manifest.regionRuns.runs) {
-    assert.ok(!(run.content?.types ?? []).some((type) => type.name === NAME), `level ${run.level}: no Rail Jack shipped`);
+    assert.equal((run.content?.types ?? []).some((type) => type.name === NAME), run.level === ID, `level ${run.level}`);
   }
-  assert.deepEqual(candidates.filter((c) => c.type === NAME).map((c) => c.level), [ID]);
-  assert.deepEqual(manifest.regionRuns.runs.find((run) => run.level === ID).content.types.map((t) => t.name), ["barb-mine"]);
+  assert.equal(candidates.filter((c) => c.type === NAME).length, 0, "no Rail Jack candidate is left");
+  assert.deepEqual(manifest.regionRuns.runs.find((run) => run.level === ID).content.types.map((t) => t.name), ["barb-mine", NAME]);
 });
 
-test("the candidate run: the Barb Mine and the Rail Jack, no new verb; the bytes", () => {
+test("the run: the Barb Mine and the Rail Jack, no new verb; the bytes", () => {
   const image = runImage(ID);
   const run = runOf(ID);
   const type = typeOf(ID, NAME);
   assert.deepEqual([...image.subarray(0, 4)], [0x52, 0x47, 3, ID]);
-  assert.deepEqual(run.content.types.map((t) => t.name), CANDIDATE.types, "the Barb Mine keeps its look key");
-  assert.equal(type.lookKey, CANDIDATE.key);
+  assert.deepEqual(run.content.types.map((t) => t.name), BOUND.types, "the Barb Mine keeps its look key");
+  assert.equal(type.lookKey, BOUND.key);
   const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
   assert.deepEqual([...image.subarray(at, at + 16)], type.look);
   const bound = bindingOf(ID, NAME);
-  assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], CANDIDATE.at);
-  assert.deepEqual([bound.replaces.archetype, bound.replaces.path], CANDIDATE.replaces);
+  assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], BOUND.at);
+  assert.deepEqual([bound.replaces.archetype, bound.replaces.path], BOUND.replaces);
   assert.ok(bound.replaces.count >= type.count);
-  assert.deepEqual(bound.lanes, CANDIDATE.lanes);
-  assert.equal(run.payloadBytes, CANDIDATE.bytes, "measured: docs/diagnostics/vs65-242-bytes.md");
+  assert.deepEqual(bound.lanes, BOUND.lanes);
+  assert.equal(run.payloadBytes, BOUND.bytes, "measured: docs/diagnostics/vs65-242-bytes.md");
   assert.ok(run.payloadBytes <= WINDOW_PAYLOAD);
   assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.entryOffset], [2, 20, 2, 184, 24]);
   assert.ok(type.longestLifeFrames < type.spacing, `life ${type.longestLifeFrames}: one live at a time`);
@@ -90,7 +90,7 @@ test("the look: a turret on two rails; the warning clamps them and runs the gun 
     assert.equal(row(cell, 5).slice(3, 5), "11", `${frameName}: the barrel below the chassis`);
   }
   assert.ok(pixelDiff(lit(type.armed.pulse), lit(type.armed.armed)) >= 4, "the pulse frame closes the clamps and flares the muzzle");
-  for (const { id, values } of shapeDistances(type.look, [9, 10, 11, 12])) {
+  for (const { id, values } of shapeDistances(type.look, [9, 10, 11, 12], NAME)) {
     for (const { name, value } of values) assert.ok(value >= 50, `level ${id}: ${name} ${value} %`);
   }
 });
@@ -106,7 +106,7 @@ test("admission: claimed on arm; HP 2, 20 points; the left member six cells outs
   assert.deepEqual(live(memory), [0]);
   assert.equal(slot(memory, "_light_hp"), 2);
   assert.equal(memory[L("region_light_score")], 0x20);
-  assert.equal(slot(memory, "light_x"), CANDIDATE.lanes[0] - 24, "the outer station");
+  assert.equal(slot(memory, "light_x"), BOUND.lanes[0] - 24, "the outer station");
 });
 
 test("the flight: down the outer column, a warning and a PULSE there, six cells along the rail, a warning and a PULSE at the lane, the climb out", () => {
@@ -122,7 +122,7 @@ test("the flight: down the outer column, a warning and a PULSE there, six cells 
       assert.ok(members[1].start - members[0].start >= type.spacing);
       members.forEach((member, side) => {
         const log = member.frames.map((entry, n) => ({ ...entry, n }));
-        const lane = CANDIDATE.lanes[side];
+        const lane = BOUND.lanes[side];
         const outer = side === 0 ? lane - 24 : lane + 24;
         const enter = log.filter((entry) => entry.phase === PHASE.enter);
         assert.ok(enter.every((entry) => entry.x === outer && entry.tip === 0), `${label} side ${side}: straight down the outer column`);

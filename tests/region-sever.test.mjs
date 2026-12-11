@@ -298,7 +298,7 @@ const kitOf = (summary) => ({
   phases: summary.phases, bindings: summary.bindings, diffArgs: summary.diffArgs,
 });
 
-test("bound (VS65-236, option A): the Sever ships on L8 and L11 alone; L9 the Shutter alone; no other run carries the Sever or the deflect; no candidate is left", () => {
+test("bound (VS65-236, option A): the Sever ships on L8 and L11 alone; L9 the Harpoon alone (VS65-250); no other run carries the Sever or the deflect; no candidate is left", () => {
   assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((binding) => binding.level), LEVELS,
     "bindings.json names the Sever on L8 and L11");
   for (const run of manifest.regionRuns.runs) {
@@ -307,7 +307,7 @@ test("bound (VS65-236, option A): the Sever ships on L8 and L11 alone; L9 the Sh
     // Only a Sever run compiles the deflect: every other run's verbs are as before.
     if (!LEVELS.includes(run.level)) assert.equal(run.content?.kit.verbs.deflect, undefined, `level ${run.level}: no deflect`);
   }
-  assert.deepEqual(shippedRunOf(9).content.types.map((type) => type.name), ["shutter"], "L9: no Sever (option L9-1)");
+  assert.deepEqual(shippedRunOf(9).content.types.map((type) => type.name), ["harpoon"], "L9: no Sever (option L9-1); VS65-250: the Harpoon for the Shutter");
   assert.ok(!candidates.some((c) => c.type === "sever"), "no Sever candidate is left (VS65-242: the file holds other types')");
 });
 

@@ -492,9 +492,10 @@ test("run absent or disarmed: the wave is the level's own (stock record, path, c
   // Another level's run under level 4's bound wave 11: installed, it claims
   // nothing. VS65-213: L6's run now binds wave 11 too (the Shutter), so L9's
   // (the Shutter's, binding wave 12; the hit site: eleven bytes; VS65-216:
-  // the shot site too, thirteen) stands in.
+  // the shot site too, thirteen) stands in. VS65-250: L9's run is the
+  // Harpoon's (wave 12, no hit site: the nine P2 bytes).
   const { memory } = machine({ id: 4, image: runImage(9) });
-  assert.equal(memory[L("region_hook_count")], 13);
+  assert.equal(memory[L("region_hook_count")], 9);
   assert.equal(memory[L("_light_wave_archetype")], INTERCEPTOR_RECORD);
 });
 

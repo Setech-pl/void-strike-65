@@ -2,7 +2,8 @@
 // not bound yet - its test-only candidate runs (assets/regions/candidates.json
 // -> build/region-run-candidate-l<N>.bin, bytes in
 // build/region-run-candidates.json) flown through the real Light kernel,
-// light_shot and the Director. The machinery is the Sever's (VS65-235,
+// light_shot and the Director. VS65-250: or, once bound, its level's shipped
+// run (the Harpoon, the Rail Jack and the Sledge). The machinery is the Sever's (VS65-235,
 // tests/region-sever.test.mjs at 6cca686), parameterised by type and level.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -43,9 +44,15 @@ export const candidates = JSON.parse(fs.readFileSync(path.join(root, "assets/reg
 export const shippedBindings = JSON.parse(fs.readFileSync(path.join(root, "assets/regions/bindings.json"), "utf8")).bindings;
 export const typeAsset = (name) => JSON.parse(fs.readFileSync(path.join(root, `assets/regions/types/${name}.json`), "utf8"));
 export const shippedRunOf = (level) => manifest.regionRuns.runs.find((run) => run.level === level);
-export const runOf = (level) => candidateRuns.runs.find((run) => run.level === level);
-export const runImage = (level) => fs.readFileSync(build(`region-run-candidate-l${level}.bin`));
-export const runLabels = (level) => readLabels(`region-run-candidate-l${level}.lbl`);
+// VS65-250 (owner decision 2026-12-10): a bound type flies its level's shipped
+// run (build/region-run-l<N>.bin); a level with a candidate still flies the
+// test-only candidate run.
+const candidateRunOf = (level) => candidateRuns.runs.find((run) => run.level === level);
+export const runOf = (level) => candidateRunOf(level) ?? shippedRunOf(level);
+export const runImage = (level) => fs.readFileSync(build(candidateRunOf(level)
+  ? `region-run-candidate-l${level}.bin` : `region-run-l${level}.bin`));
+export const runLabels = (level) => readLabels(candidateRunOf(level)
+  ? `region-run-candidate-l${level}.lbl` : `region-run-l${level}.lbl`);
 export const typeOf = (level, name) => runOf(level).content.types.find((type) => type.name === name);
 export const bindingIndexOf = (level, name) => runOf(level).content.bindings.findIndex((binding) => binding.type === name);
 export const bindingOf = (level, name) => runOf(level).content.bindings[bindingIndexOf(level, name)];
@@ -156,7 +163,8 @@ export const slot = (memory, name, index = 0) => memory[L(name) + index];
 export const live = (memory) => [0, 1, 2, 3].filter((index) => memory[L("light_state") + index] !== 0);
 const pool = (memory) => LIGHT_POOL.map((address) => memory[address]);
 // The telegraph's cell (both glyphs, all eight rows) of the slot's pair: 0
-// the look, 1 armed, 2 the pulse frame, 3 the hit frame.
+// the look, 1 armed, 2 the pulse frame, 3 the hit frame; VS65-250: 6 the
+// lock frame.
 export const tipState = (memory, index, armed) => {
   const k = (memory[L("_light_code") + index] & 7) >> 1;
   const at = PAIR0 + 16 * k + armed.fromRow;
@@ -165,6 +173,7 @@ export const tipState = (memory, index, armed) => {
   if (same(armed.base)) return 0;
   if (same(armed.pulse)) return 2;
   if (same(armed.hit)) return 3;
+  if (same(armed.lock)) return 6;
   assert.deepEqual(bytes, armed.armed, "the telegraph is one of the type's cells");
   return 1;
 };
@@ -261,7 +270,9 @@ export const lit = (bytes) => pixels(bytes).map(Boolean);
 export const pixelDiff = (a, b) => a.filter((pixel, i) => pixel !== b[i]).length;
 // The friend/foe model's measure (1 - shared / lit pixels of two rest looks)
 // against every Light of `levels`: the smallest per level.
-export function shapeDistances(restLook, levels) {
+// VS65-250: `self` - a bound type's own frames are in its level's model; they
+// are left out.
+export function shapeDistances(restLook, levels, self = null) {
   const rest = lit(restLook);
   const shape = (a, b) => {
     const union = a.filter((v, k) => v || b[k]).length;
@@ -271,7 +282,8 @@ export function shapeDistances(restLook, levels) {
   const state = model();
   return levels.map((id) => {
     const others = state.levels.find((entry) => entry.id === id).enemies
-      .filter((e) => (e.kind === "light" || e.kind === "region") && !e.name.includes("armed") && !e.name.endsWith("impact"));
+      .filter((e) => (e.kind === "light" || e.kind === "region") && !e.name.includes("armed") && !e.name.endsWith("impact") &&
+        (self === null || !e.name.startsWith(`${self} `)));
     return { id, count: others.length,
       values: others.map((other) => ({ name: other.name, value: shape(rest, other.pixels.flat().map(Boolean)) })) };
   });

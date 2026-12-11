@@ -1,25 +1,27 @@
 // VS65-242 (campaign enemies v2 T11, docs/plans/new-enemy-mockups.md "L9
 // Harpoon", branch docs/vs65-171-new-enemy-mockups): the eighth region enemy,
 // a committed dive - phase-kit data (assets/regions/types/harpoon.json) on the
-// kit's player-column target (KIT_HAS_PLAYER, first compiled into a level's
-// run here, its dead lower clamp trimmed). NOT BOUND: its proposed L9 binding
-// is a candidate (assets/regions/candidates.json), linked beside the Shutter
-// as a test-only run; docs/diagnostics/vs65-242-bytes.md has the bytes and
-// the flown placements. This file flies that run on the 6502 harness through
-// the real Light kernel, light_shot and the Director:
+// kit's player-column target (KIT_HAS_PLAYER, its dead lower clamp trimmed).
+// VS65-250 (owner decision 2026-12-10 #1, option H-2): BOUND on L9 s5 w1
+// instead of the Shutter, with VS65-171's lock as its own phase and frame
+// (KIT_HAS_LOCK, tip state 6). This file flies L9's shipped run on the 6502
+// harness through the real Light kernel, light_shot and the Director:
 //
-//   * unbound: no shipped run carries the Harpoon or compiles the player's
-//     column; the candidate is L9's;
-//   * the run: the Shutter and the Harpoon, the player target, 4 B free;
+//   * bound: L9's run carries the Harpoon alone; no other run carries it or
+//     the player's column or the lock; no candidate is left;
+//   * the run: the Harpoon, the player target and the lock; the bytes;
 //   * the look: a barbed spike, hostile hue plus the point; never the allied
 //     steel, the point hostile on L9's grey; the warning a cocked head (a
-//     change of silhouette); told from every L9 and L10 Light by its shape;
+//     change of silhouette); the lock frame unlike the warning, the hit
+//     frame and the rest; told from every L9 and L10 Light by its shape;
 //   * admission, HP 2, 15 points; the flight: down to the top rail, tracking
-//     the ship's column while it warns, the dive down the column it reached
-//     (the rest spike), no shot, retired at the bottom; one at a time;
+//     the ship's column while it warns, still with the lock frame for
+//     16 / 12 / 8 frames, the dive down the locked column (the rest spike),
+//     no shot, retired at the bottom; one at a time;
 //   * the 6502 flight equals the reference model, the ship still or running;
-//   * a survived hit while it warns shows the hit frame once, the warning
-//     stays; in the dive it is the stock streak; kill: two basic hits;
+//   * a survived hit while it warns or locks shows the hit frame once, then
+//     the warning or the lock frame again; in the dive it is the stock
+//     streak; kill: two basic hits;
 //   * the generator: the player's column and the Bracket's stop never share
 //     a run; run absent: the stock wave; the tick's measured cycles.
 import assert from "node:assert/strict";
@@ -35,60 +37,69 @@ import {
   tickCosts, tipState, typeAsset, typeOf,
 } from "./region-candidate-harness.mjs";
 
+const LOCK_TIP = 6;
+
 const NAME = "harpoon";
 const asset = typeAsset(NAME);
 const ID = 9;
-const CANDIDATE = { at: [9, 5, 2, 13], replaces: ["interceptor", "talon"], lanes: [96, 152], key: 0xc1,
-  types: ["shutter", NAME], bytes: 1401 };
+// VS65-250: L9 s5 w1, the pincer Wingmen the Shutter held.
+const BOUND = { at: [9, 5, 1], replaces: ["wingman", "pincer"], lanes: [96, 152], key: 0xc0,
+  types: [NAME], bytes: 1212 };
 const WARN = [asset.args.warn.easy, asset.args.warn.medium, asset.args.warn.hard];
+const LOCK = [asset.args.lock.easy, asset.args.lock.medium, asset.args.lock.hard];
 const RAIL = 24;
 const DIVE_END = asset.phases.find((phase) => phase.name === "dive").arg;
 const aim = (playerX) => Math.min(X_LAST, (playerX + 6) & 0xfc);
 const M = (options = {}) => machine({ id: ID, name: NAME, ...options });
 
-test("unbound: no shipped run carries the Harpoon or the player's column; its candidate is L9's, beside the Shutter", () => {
-  assert.ok(!shippedBindings.some((binding) => binding.type === NAME), "bindings.json names no Harpoon");
+test("bound (VS65-250, H-2): L9 alone carries the Harpoon, instead of the Shutter; no other run has it, the player's column or the lock; no candidate", () => {
+  assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((b) => b.level), [ID]);
   for (const run of manifest.regionRuns.runs) {
-    assert.ok(!(run.content?.types ?? []).some((type) => type.name === NAME), `level ${run.level}: no Harpoon shipped`);
-    assert.ok(!(run.content?.kit.verbs.player ?? false), `level ${run.level}: no player-column target shipped`);
+    const here = run.level === ID;
+    assert.equal((run.content?.types ?? []).some((type) => type.name === NAME), here, `level ${run.level}`);
+    assert.equal(run.content?.kit.verbs.player ?? false, here, `level ${run.level}: the player-column target`);
+    assert.equal(run.content?.kit.verbs.lock ?? false, here, `level ${run.level}: the lock`);
   }
-  assert.deepEqual(candidates.filter((c) => c.type === NAME).map((c) => c.level), [ID]);
-  assert.deepEqual(manifest.regionRuns.runs.find((run) => run.level === ID).content.types.map((t) => t.name), ["shutter"]);
+  assert.equal(candidates.filter((c) => c.type === NAME).length, 0, "no Harpoon candidate is left");
+  assert.deepEqual(manifest.regionRuns.runs.find((run) => run.level === ID).content.types.map((t) => t.name), [NAME],
+    "the Shutter left L9 (it stays on L5)");
 });
 
-test("the candidate run: the Shutter and the Harpoon, the player-column target, 1,401 of 1,405 B", () => {
+test("the run: the Harpoon alone, the player-column target and the lock, 1,212 of 1,405 B", () => {
   const image = runImage(ID);
   const run = runOf(ID);
   const type = typeOf(ID, NAME);
   assert.deepEqual([...image.subarray(0, 4)], [0x52, 0x47, 3, ID], "format 3, level 9");
-  assert.equal(image[5], CANDIDATE.types.length);
-  assert.deepEqual(run.content.types.map((t) => t.name), CANDIDATE.types, "the Shutter keeps its look key");
-  assert.equal(type.lookKey, CANDIDATE.key);
+  assert.equal(image[5], BOUND.types.length);
+  assert.deepEqual(run.content.types.map((t) => t.name), BOUND.types, "L9's only region type");
+  assert.equal(type.lookKey, BOUND.key);
   const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
   assert.deepEqual([...image.subarray(at, at + 16)], type.look, "the run's look table holds the Harpoon's look");
   const bound = bindingOf(ID, NAME);
-  assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], CANDIDATE.at);
-  assert.deepEqual([bound.replaces.archetype, bound.replaces.path], CANDIDATE.replaces);
+  assert.deepEqual([bound.level, bound.sector, bound.wave], BOUND.at);
+  assert.deepEqual([bound.replaces.archetype, bound.replaces.path], BOUND.replaces);
   assert.ok(bound.replaces.count >= type.count);
-  assert.deepEqual(bound.lanes, CANDIDATE.lanes);
-  assert.equal(run.payloadBytes, CANDIDATE.bytes, "measured: docs/diagnostics/vs65-242-bytes.md");
+  assert.deepEqual(bound.lanes, BOUND.lanes);
+  assert.equal(run.payloadBytes, BOUND.bytes, "measured (VS65-250; VS65-242's with a steady lock: 1,179)");
   assert.ok(run.payloadBytes <= WINDOW_PAYLOAD);
   assert.equal(run.freeBytes, WINDOW_PAYLOAD - run.payloadBytes);
   assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.entryOffset], [2, 15, 2, 136, 0]);
+  assert.deepEqual(Object.keys(type.phaseIndex), ["enter", "track", "lock", "dive", "exit"]);
   assert.ok(type.longestLifeFrames < type.spacing, `life ${type.longestLifeFrames}: one live at a time`);
-  assert.deepEqual(run.content.kit.verbs, { player: true, stop: false, bottom: false, frames: true, hit: true,
-    shield: true, cap: false, block: true }, "the Shutter's verbs plus the player's column - no new verb");
+  assert.deepEqual(run.content.kit.verbs, { player: true, stop: false, bottom: false, frames: true, hit: false,
+    shield: false, cap: false, block: false, lock: true }, "the player's column and the lock (VS65-250)");
   assert.equal(run.content.kit.constantFrames, true, "every type of the run has its pulse and hit frames");
   assert.ok(runLabels(ID).has("_region_c_tick"));
 });
 
 test("the look: a barbed spike; the warning a cocked head; never the allied steel; the point hostile on L9 and L10; told from every L9 and L10 Light", () => {
-  const rows = [asset.look.rows, asset.look.armed.rows, asset.look.armed.pulse.rows, asset.look.armed.hit.rows].flat();
+  const rows = [asset.look.rows, asset.look.armed.rows, asset.look.armed.pulse.rows, asset.look.armed.hit.rows,
+    asset.look.armed.lock.rows].flat();
   assert.ok(rows.every((row) => /^[.WR]{8}$/.test(row)), "no S pixel (the allied steel)");
   assert.equal(asset.look.onWhiteHighlight, "R");
   const type = typeOf(ID, NAME);
   assert.equal(type.highlightAsHostile, true, "L9's grey $0C highlight: the point in the hostile hue");
-  for (const frameName of ["base", "armed", "pulse", "hit"]) {
+  for (const frameName of ["base", "armed", "pulse", "hit", "lock"]) {
     assert.ok(pixels(type.armed[frameName]).every((p) => p === 0 || p === 3), `${frameName}: hostile hue only on L9`);
   }
   const rest = lit(type.look);
@@ -99,15 +110,21 @@ test("the look: a barbed spike; the warning a cocked head; never the allied stee
     assert.ok(pixelDiff(cell, rest) >= 8, `${frameName}: ${pixelDiff(cell, rest)} pixels from the rest spike`);
   }
   assert.ok(pixelDiff(lit(type.armed.pulse), lit(type.armed.armed)) >= 8, "the pulse frame moves the barbs and flares the point");
+  // VS65-250 (owner rule: a lock frame looks different from the warning): the
+  // lock frame is unlike both warning frames, the hit frame and the rest.
+  for (const frameName of ["armed", "pulse", "hit", "base"]) {
+    const apart = pixelDiff(lit(type.armed.lock), lit(type.armed[frameName]));
+    assert.ok(apart >= 8, `the lock frame is ${apart} pixels from the ${frameName} cell`);
+  }
   // The friend/foe shape measure, at least half against every Light of the
   // reveal level and the planned recurrence (L10): 67 % / 58 % at the closest.
-  for (const { id, count, values } of shapeDistances(type.look, [9, 10])) {
+  for (const { id, count, values } of shapeDistances(type.look, [9, 10], NAME)) {
     assert.ok(count >= 5, `level ${id}: ${count} Lights`);
     for (const { name, value } of values) assert.ok(value >= 55, `level ${id}: ${name} ${value} %`);
   }
 });
 
-test("admission: the candidate wave is claimed on arm; HP 2, 15 points; the member on its lane, above the playfield", () => {
+test("admission: the bound wave is claimed on arm; HP 2, 15 points; the member on its lane, above the playfield", () => {
   const type = typeOf(ID, NAME);
   const { memory } = M();
   assert.equal(memory[L("_light_wave_archetype")], 0, "the region record");
@@ -122,7 +139,7 @@ test("admission: the candidate wave is claimed on arm; HP 2, 15 points; the memb
   assert.equal(slot(memory, "light_y"), 0, "admitted above the playfield (no entry row)");
 });
 
-test("the flight: down to the top rail tracking the ship, the warning there, the dive down the column it reached, no shot, retired at the bottom", () => {
+test("the flight: down to the top rail tracking the ship, the warning there, still with the lock frame, the dive down the locked column, no shot, retired at the bottom", () => {
   const type = typeOf(ID, NAME);
   const PHASE = phaseOf(type);
   const runs = [
@@ -140,6 +157,7 @@ test("the flight: down to the top rail tracking the ship, the warning there, the
         const log = member.frames;
         assert.ok(log.every((entry) => entry.shots === 0), `${label}: no shot`);
         const track = log.map((entry, n) => ({ ...entry, n })).filter((entry) => entry.phase === PHASE.track);
+        const lock = log.map((entry, n) => ({ ...entry, n })).filter((entry) => entry.phase === PHASE.lock);
         const dive = log.map((entry, n) => ({ ...entry, n })).filter((entry) => entry.phase === PHASE.dive);
         assert.equal(track.length, WARN[difficulty], `${label} side ${side}: the warning on the rail`);
         assert.ok(track.every((entry) => entry.y === RAIL), `${label}: on the top rail (row ${RAIL}) while it warns`);
@@ -156,10 +174,16 @@ test("the flight: down to the top rail tracking the ship, the warning there, the
         assert.ok(track.some((entry) => entry.tip === 2), `${label}: it blinks`);
         // Steady for the blink's last KIT_STEADY_FRAMES: its last 7 frames and the transition frame.
         assert.ok(track.slice(-7).every((entry) => entry.tip === 1), `${label}: steady at the end`);
-        // The transition frame still takes the track's step, then the column is fixed.
-        const locked = dive[0].x;
-        assert.ok(Math.abs(locked - track.at(-1).x) <= 4, `${label}: the dive starts where the tracking ended`);
-        assert.ok(dive.length > 0 && dive.every((entry) => entry.x === locked), `${label}: the dive keeps the column it reached`);
+        // VS65-250: the lock - its transition frame still takes the track's
+        // step, then the column is fixed; still, on the rail, the lock frame
+        // steady for the difficulty's lock (VS65-171: 16 / 12 / 8 frames).
+        assert.equal(lock.length, LOCK[difficulty], `${label}: the lock's frames`);
+        const locked = lock[0].x;
+        assert.ok(Math.abs(locked - track.at(-1).x) <= 4, `${label}: the lock starts where the tracking ended`);
+        assert.ok(lock.every((entry) => entry.x === locked && entry.y === RAIL), `${label}: still on the rail while locked`);
+        assert.ok(lock.every((entry) => entry.tip === LOCK_TIP), `${label}: the lock frame, steady (${lock.map((e) => e.tip)})`);
+        assert.equal(dive[0].n, lock.at(-1).n + 1, `${label}: the dive follows the lock`);
+        assert.ok(dive.length > 0 && dive.every((entry) => entry.x === locked), `${label}: the dive keeps the locked column`);
         assert.ok(dive.every((entry) => entry.tip === 0), `${label}: the dive shows the rest spike (the commitment)`);
         assert.ok(dive.slice(1).every((entry, i) => entry.y === dive[i].y + 4), `${label}: 4 lines a frame`);
         assert.ok(dive.at(-1).y >= DIVE_END - 4 && dive.at(-1).y <= DIVE_END, `${label}: down to row ${DIVE_END}`);
@@ -205,7 +229,7 @@ test("the 6502 flight is the reference model's, frame for frame, the ship still 
   assert.equal(cases, 3 * 5 * 2 * 2);
 });
 
-test("hits: a survived hit while it warns shows the hit frame once and the warning stays; in the dive the stock streak; two basic hits kill, 15 points", () => {
+test("hits: a survived hit while it warns or locks shows the hit frame once and the warning or the lock frame stays; in the dive the stock streak; two basic hits kill, 15 points", () => {
   const type = typeOf(ID, NAME);
   const PHASE = phaseOf(type);
   for (const want of [1, 2]) {
@@ -219,6 +243,20 @@ test("hits: a survived hit while it warns shows the hit frame once and the warni
     assert.ok(seen.every((f) => !f.streak), `from ${want}: never the streak over the warning`);
     assert.equal(seen[0].tip, 3, `from ${want}: the hit frame`);
     assert.ok(seen.slice(1).every((f) => f.tip === 1 || f.tip === 2), `from ${want}: then the warning (${seen.map((f) => f.tip)})`);
+  }
+  {
+    // VS65-250: a hit during the lock (ROOKIE: 16 frames) - the hit frame
+    // once, then the lock frame again; never the streak, never the warning.
+    const { memory } = M({ difficulty: 0 });
+    const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === PHASE.lock &&
+      memory[L("light_fire_timer") + index] === 3);
+    const shot = shoot(memory, s, BASIC);
+    assert.equal(shot.hp, 1, "locked: one point");
+    const seen = reactions(memory, s, type, 4);
+    assert.ok(seen.every((f) => !f.streak), "locked: never the streak");
+    assert.equal(seen[0].tip, 3, "locked: the hit frame");
+    assert.ok(seen.slice(1).every((f) => f.tip === LOCK_TIP && f.phase === PHASE.lock),
+      `locked: then the lock frame (${seen.map((f) => f.tip)})`);
   }
   {
     const { memory } = M();
@@ -280,6 +318,28 @@ test("the generator: the player's column and the Bracket's stop never share a ru
   assert.match(alone.header.toString(), /#define KIT_HAS_ENTRY_ROW 0/);
   assert.throws(() => compile([structuredClone(asset), typeAsset("bracket")], [binding(NAME, index + 1)]),
     /player's column or the stop, not both/);
+  // VS65-250: the lock - only in a run with a lock type; state 6 past the
+  // padded block and deflect states; a lock phase needs its frame, the frame
+  // a lock phase, and it differs from every armed frame.
+  assert.match(alone.header.toString(), /#define KIT_HAS_LOCK 1/);
+  assert.match(alone.header.toString(), /#define KIT_TIP_LOCK 6u/);
+  assert.equal(alone.summary.kit.verbs.lock, true);
+  assert.match(alone.tips.toString(), /kit_tip_state:\n {8}\.byte 0, 16, 32, 48, 0, 0, 64\n/);
+  const lockbolt = compile([typeAsset("lockbolt")], [{ ...binding("lockbolt", index + 1), lanes: [100, 148] }]);
+  assert.match(lockbolt.header.toString(), /#define KIT_HAS_LOCK 0/);
+  assert.equal(lockbolt.summary.kit.verbs.lock, undefined);
+  const noFrame = structuredClone(asset);
+  delete noFrame.look.armed.lock;
+  assert.throws(() => compile([noFrame], [binding(NAME, index + 1)]), /lock phase but no look.armed.lock/);
+  const noPhase = structuredClone(asset);
+  noPhase.phases.find((phase) => phase.name === "lock").telegraph = "steady";
+  assert.throws(() => compile([noPhase], [binding(NAME, index + 1)]), /look.armed.lock needs a lock phase/);
+  const likePulse = structuredClone(asset);
+  likePulse.look.armed.lock = structuredClone(asset.look.armed.pulse);
+  assert.throws(() => compile([likePulse], [binding(NAME, index + 1)]), /lock must differ from the pulse frame/);
+  const steel = structuredClone(asset);
+  steel.look.armed.lock.rows[0] = ".S....S.";
+  assert.throws(() => compile([steel], [binding(NAME, index + 1)]), /never the allied steel/);
 });
 
 test("run absent or disarmed: the wave is the level's own (stock record, path, count)", () => {
@@ -301,7 +361,7 @@ test("the Harpoon's measured cycles on the harness: the tick per phase, under th
       method: "MEASURED on the 6502 harness, no DMA: _asm_m3_tick entry-through-RTS for a Harpoon slot, worst per phase, ROOKIE and ACE, the ship at 60 and 124",
       tick: costs }, null, 2)}\n`);
   }
-  for (const phase of ["enter", "track", "dive"]) {
+  for (const phase of ["enter", "track", "lock", "dive"]) {
     assert.ok(costs[phase] > 0 && costs[phase] < 860, `${phase}: ${costs[phase]} cycles`);
   }
 });

@@ -99,8 +99,6 @@ Branch `docs/vs65-242-harpoon-railjack-sledge-bytes` on VS65-236 (`4256fe2`).
 **NEXT TASK:** done - the owner chose H-2, RJ-1 and the Sledge at HP 1;
 bound in VS65-250. Open: a kernel follow-up for the capital-entry frame.
 
-### Sever bound, boss-wreck colours, respawn grey (VS65-236) — OWNER-SMOKE CANDIDATE
-
 ### Sever bound, boss-wreck colours, respawn grey (VS65-236) — base of VS65-239
 
 Branch `feat/vs65-236-sever-gfx` on VS65-235 (`6cca686`). Owner decisions

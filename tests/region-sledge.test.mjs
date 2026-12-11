@@ -1,23 +1,24 @@
 // VS65-242 (campaign enemies v2 T14, docs/plans/new-enemy-mockups.md "L12
 // Sledge", branch docs/vs65-171-new-enemy-mockups): the tenth region enemy, a
 // row rake - phase-kit data (assets/regions/types/sledge.json) and one small
-// kit verb, KIT_HAS_ENTRY_ROW: the member is admitted on its row. NOT BOUND:
-// its proposed L12 binding is a candidate (assets/regions/candidates.json), a
-// test-only run; docs/diagnostics/vs65-242-bytes.md has the bytes and the
-// flown placements. This file flies that run on the 6502 harness through the
-// real Light kernel, light_shot and the Director:
+// kit verb, KIT_HAS_ENTRY_ROW: the member is admitted on its row. VS65-250
+// (owner decision 2026-12-10 #3): BOUND on L12 s1 w1 (the recall Wingmen),
+// lanes 200/48, at HP 1 (the binding's 0-B tune); docs/diagnostics/
+// vs65-242-bytes.md has the bytes and the flown placements. This file flies
+// L12's shipped run on the 6502 harness through the real Light kernel,
+// light_shot and the Director:
 //
-//   * unbound: no shipped run carries the Sledge or the entry row; the
-//     candidate is L12's;
+//   * bound: L12 alone carries the Sledge and the entry row; no candidate;
 //   * the run: the Sledge alone with the entry row; the bytes;
 //   * the look: a flat ram block, hostile hue only on L12; the warning
 //     raises the rams (a change of silhouette); told from every L12 Light;
-//   * admission on row 184 at its edge, HP 3, 20 points; the flight: the
+//   * admission on row 184 at its edge, HP 1 (tuned), 20 points; the flight: the
 //     warning still at the edge, the rake across the whole row at a cell a
 //     frame, one frame at the far edge, retired; no shot; one at a time;
 //   * the 6502 flight equals the reference model;
-//   * a survived hit while it warns shows the hit frame once and the warning
-//     stays; in the rake the stock streak; kill: three basic hits;
+//   * a survived hit while it warns (HP raised by a poke: at HP 1 every hit
+//     kills) shows the hit frame once and the warning stays; in the rake the
+//     stock streak; kill: one basic hit at the shipped HP 1;
 //   * the generator: the entry row is a whole ring row, compiled only into a
 //     run that has one; run absent: the stock wave; the tick's cycles.
 import assert from "node:assert/strict";
@@ -36,39 +37,41 @@ import {
 const NAME = "sledge";
 const asset = typeAsset(NAME);
 const ID = 12;
-const CANDIDATE = { at: [12, 1, 1, 0], replaces: ["wingman", "recall"], lanes: [200, 48], key: 0xc0, types: [NAME],
+const BOUND = { at: [12, 1, 1, 0], replaces: ["wingman", "recall"], lanes: [200, 48], key: 0xc0, types: [NAME],
   bytes: 1157 };
 const WARN = [asset.args.warn.easy, asset.args.warn.medium, asset.args.warn.hard];
 const ROW = asset.entryRow;
 const M = (options = {}) => machine({ id: ID, name: NAME, ...options });
 
-test("unbound: no shipped run carries the Sledge or the entry row; its candidate is L12's", () => {
-  assert.ok(!shippedBindings.some((binding) => binding.type === NAME), "bindings.json names no Sledge");
+test("bound (VS65-250): L12 alone carries the Sledge and the entry row, at HP 1; no candidate is left", () => {
+  assert.deepEqual(shippedBindings.filter((binding) => binding.type === NAME).map((b) => [b.level, b.tune]), [[ID, { hp: 1 }]]);
   for (const run of manifest.regionRuns.runs) {
-    assert.ok(!(run.content?.types ?? []).some((type) => type.name === NAME), `level ${run.level}: no Sledge shipped`);
-    assert.equal(run.content?.kit.verbs.entryRow, undefined, `level ${run.level}: no entry row`);
+    const here = run.level === ID;
+    assert.equal((run.content?.types ?? []).some((type) => type.name === NAME), here, `level ${run.level}`);
+    assert.equal(run.content?.kit.verbs.entryRow, here ? true : undefined, `level ${run.level}: the entry row`);
   }
-  assert.deepEqual(candidates.filter((c) => c.type === NAME).map((c) => c.level), [ID]);
-  assert.equal(manifest.regionRuns.runs.find((run) => run.level === ID).content, null, "L12 ships an empty run");
+  assert.equal(candidates.filter((c) => c.type === NAME).length, 0, "no Sledge candidate is left");
 });
 
-test("the candidate run: the Sledge alone with the entry row; the bytes", () => {
+test("the run: the Sledge alone with the entry row; the bytes", () => {
   const image = runImage(ID);
   const run = runOf(ID);
   const type = typeOf(ID, NAME);
   assert.deepEqual([...image.subarray(0, 4)], [0x52, 0x47, 3, ID]);
-  assert.deepEqual(run.content.types.map((t) => t.name), CANDIDATE.types);
-  assert.equal(type.lookKey, CANDIDATE.key);
+  assert.deepEqual(run.content.types.map((t) => t.name), BOUND.types);
+  assert.equal(type.lookKey, BOUND.key);
   const at = LOOKS - WINDOW + 16 * (type.lookKey & 0x0f);
   assert.deepEqual([...image.subarray(at, at + 16)], type.look);
   const bound = bindingOf(ID, NAME);
-  assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], CANDIDATE.at);
-  assert.deepEqual([bound.replaces.archetype, bound.replaces.path], CANDIDATE.replaces);
+  assert.deepEqual([bound.level, bound.sector, bound.wave, bound.index], BOUND.at);
+  assert.deepEqual([bound.replaces.archetype, bound.replaces.path], BOUND.replaces);
   assert.ok(bound.replaces.count >= type.count);
-  assert.deepEqual(bound.lanes, CANDIDATE.lanes);
-  assert.equal(run.payloadBytes, CANDIDATE.bytes, "measured: docs/diagnostics/vs65-242-bytes.md");
+  assert.deepEqual(bound.lanes, BOUND.lanes);
+  assert.equal(run.payloadBytes, BOUND.bytes, "measured: docs/diagnostics/vs65-242-bytes.md");
   assert.ok(run.payloadBytes <= WINDOW_PAYLOAD);
-  assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.entryOffset, type.entryRow], [3, 20, 2, 112, 0, 184]);
+  // VS65-250 (owner decision 2026-12-10 #3): HP 1, the binding's tune (the type's own HP is 3).
+  assert.equal(asset.hp, 3);
+  assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.entryOffset, type.entryRow], [1, 20, 2, 112, 0, 184]);
   assert.ok(type.longestLifeFrames < type.spacing, `life ${type.longestLifeFrames}: one live at a time`);
   assert.deepEqual(run.content.kit.verbs, { player: false, stop: false, bottom: false, frames: true, hit: false,
     shield: false, cap: false, block: false, entryRow: true }, "the frames and the entry row - no hit disposition");
@@ -92,12 +95,12 @@ test("the look: a flat ram block; the warning raises the rams; hostile hue only 
   }
   assert.ok([0, 1, 2, 6, 7].every((r) => rest.slice(r * 8, r * 8 + 8).every((p) => !p)), "at rest a flat three-row beam");
   assert.ok(pixelDiff(lit(type.armed.pulse), lit(type.armed.armed)) >= 4, "the pulse frame flares the jaws");
-  for (const { id, values } of shapeDistances(type.look, [12])) {
+  for (const { id, values } of shapeDistances(type.look, [12], NAME)) {
     for (const { name, value } of values) assert.ok(value >= 55, `level ${id}: ${name} ${value} %`);
   }
 });
 
-test("admission: claimed on arm; HP 3, 20 points; admitted on row 184 at its edge (the first member on the right)", () => {
+test("admission: claimed on arm; HP 1 (tuned), 20 points; admitted on row 184 at its edge (the first member on the right)", () => {
   const type = typeOf(ID, NAME);
   const { memory } = M();
   assert.equal(memory[L("_light_wave_archetype")], 0);
@@ -105,7 +108,7 @@ test("admission: claimed on arm; HP 3, 20 points; admitted on row 184 at its edg
   assert.equal(memory[L("_light_wave_remaining")], type.count);
   frame(memory);
   assert.deepEqual(live(memory), [0], "one admitted");
-  assert.equal(slot(memory, "_light_hp"), 3);
+  assert.equal(slot(memory, "_light_hp"), 1, "the binding's tune");
   assert.equal(memory[L("region_light_score")], 0x20, "20 points, BCD");
   assert.equal(slot(memory, "light_y"), ROW, "on its row from the admission frame");
   assert.equal(slot(memory, "light_x"), X_LAST, "the first member at the right edge");
@@ -188,7 +191,7 @@ test("the 6502 flight is the reference model's, frame for frame, for both sides,
   assert.equal(cases, 3 * 3 * 2);
 });
 
-test("hits: a survived hit while it warns shows the hit frame once and the warning stays; in the rake the stock streak; three basic hits kill, 20 points", () => {
+test("hits: a survived hit while it warns shows the hit frame once and the warning stays; in the rake the stock streak; one basic hit kills at HP 1, 20 points", () => {
   const type = typeOf(ID, NAME);
   const PHASE = phaseOf(type);
   for (const want of [1, 2]) {
@@ -196,6 +199,9 @@ test("hits: a survived hit while it warns shows the hit frame once and the warni
     const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === PHASE.warn &&
       memory[L("light_fire_timer") + index] >= 2 && memory[L("light_fire_timer") + index] <= WARN[0] - 12 &&
       tipState(memory, index, type.armed) === want);
+    // VS65-250: the shipped HP 1 dies to any hit; the type's own HP 3 shows
+    // its hit frame (the frame stays in the run for a recurrence's HP).
+    memory[L("_light_hp") + s] = 3;
     const shot = shoot(memory, s, BASIC);
     assert.equal(shot.hp, 2, `from ${want}: one point`);
     const seen = reactions(memory, s, type, 4);
@@ -207,6 +213,7 @@ test("hits: a survived hit while it warns shows the hit frame once and the warni
     const { memory } = M({ playerY: 120 });
     const s = flyUntil(memory, (index) => memory[L("_light_burst_left") + index] === PHASE.rake &&
       memory[L("light_x") + index] <= 160);
+    memory[L("_light_hp") + s] = 3;
     shoot(memory, s, BASIC);
     const seen = reactions(memory, s, type, 4);
     assert.equal(seen.filter((f) => f.streak).length, 3, "the common streak in the rake");
@@ -215,8 +222,7 @@ test("hits: a survived hit while it warns shows the hit frame once and the warni
     const { memory } = M({ playerY: 120 });
     frame(memory);
     memory[L("light_slot")] = 0;
-    for (let hit = 1; hit < 3; hit += 1) assert.equal(call(memory, L("_enemy_c_light_hit")).a, 0, `hit ${hit} survived`);
-    assert.notEqual(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 3 lethal");
+    assert.notEqual(call(memory, L("_enemy_c_light_hit")).a, 0, "hit 1 lethal (HP 1)");
     memory[L("score_bcd_lo")] = 0;
     memory[L("score_bcd_hi")] = 0;
     call(memory, L("light_destroyed_score"));

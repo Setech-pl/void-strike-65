@@ -43,6 +43,9 @@
  *              while the warning shows, its armed deflect (tip 5);
  *   VS65-242 (KIT_HAS_ENTRY_ROW, the Sledge's): a type's member is admitted
  *              on its type_row row instead of row 0 (above the playfield);
+ *   VS65-250 (KIT_HAS_LOCK, the Harpoon's): ph_lat bits 6 and 7 together
+ *              (never set otherwise) are the lock - the type's lock frame,
+ *              steady (tip KIT_TIP_LOCK), unlike its warning;
  *   ph_arg[p]  frames, a row, or a kit_diff_arg triple;
  *   ph_next[p] the next phase.
  * The telegraph is evaluated after a transition, on the new phase: the tip
@@ -97,7 +100,8 @@ extern unsigned char light_column[4];
 extern unsigned char light_take_token(void);
 /* ASM (region-kit.s): the type's telegraph rows by tip state (A: 0 as its
  * look has them, 1 armed, 2 the pulse frame, 3 the hit frame; VS65-216: 4 the
- * block frame; VS65-239: 5 the armed deflect) into the ticked slot's pair
+ * block frame; VS65-239: 5 the armed deflect; VS65-250: 6 the lock frame)
+ * into the ticked slot's pair
  * (VS65-239, KIT_HAS_SINK: and its quad). */
 extern void __fastcall__ region_kit_tip(unsigned char on);
 
@@ -381,7 +385,14 @@ static void flight(void)
              * blinking one needs the phase's argument. */
             rk_phase = ph_next[rk_phase];
             rk_lat = ph_lat[rk_phase];
+#if KIT_HAS_LOCK
+            /* VS65-250: a lock (blink and steady together) needs no
+             * argument - its frame is steady (the Harpoon's track tick would
+             * pay the load on its transition frame). */
+            if ((unsigned char)(rk_lat & (LAT_BLINK | LAT_STEADY)) == LAT_BLINK) {
+#else
             if ((rk_lat & LAT_BLINK) != 0u) {
+#endif
                 load();
             }
         }
@@ -399,6 +410,14 @@ telegraph:
         rk_want = 0u;
     } else if ((rk_lat & LAT_STEADY) != 0u) {
         rk_want = 1u;
+#if KIT_HAS_LOCK
+        /* VS65-250 (owner decision 2026-12-10 #1, VS65-171's lock): steady
+         * and blink together are the lock - its own frame, still and steady,
+         * so the commitment never reads as the warning. */
+        if ((rk_lat & LAT_BLINK) != 0u) {
+            rk_want = KIT_TIP_LOCK;
+        }
+#endif
     } else {
         rk_i = (unsigned char)(rk_arg - rk_timer);
         rk_want = 1u;

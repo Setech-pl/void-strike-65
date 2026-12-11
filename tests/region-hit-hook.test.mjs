@@ -201,7 +201,7 @@ test("the hit hook sits at the head of BROADSIDE's C1 hole; light_shot's site ho
 // shipped user - its run, L5's, compiles the disposition and patches the hit
 // site (tests/region-shutter.test.mjs); every other run stays as VS65-202
 // built it.
-const SHUTTER_LEVELS = [5, 9]; // VS65-212: L5; VS65-213: the L6 and L9 recurrences; VS65-221: not L6
+const SHUTTER_LEVELS = [5]; // VS65-212: L5; VS65-213: the L6 and L9 recurrences; VS65-221: not L6; VS65-250: not L9
 // VS65-236 (owner decision 2026-12-09 ~18:20): the Sever's runs (L8, L11) are
 // the second user - the cap and the deflect, no shield, no shot site.
 const SEVER_LEVELS = [8, 11];
@@ -237,7 +237,7 @@ test("only the Shutter's and the Sever's runs install the hit site and compile t
     assert.doesNotMatch(fs.readFileSync(build(`region-run-l${run.level}.lst`), "utf8"),
       /^\S+\s+\d\s+region_hit:\s*\n\S+\s+\d\s+[0-9A-F]{2} /m, `level ${run.level}: no hit veneer`);
   }
-  for (const level of [2, 3, 4, 7]) { // VS65-213: L6 carries the Shutter too
+  for (const level of [2, 3, 4, 7, 9, 10, 12]) { // VS65-213: L6 carries the Shutter too; VS65-250: L9, L10, L12
     const { memory, installed } = machine({ run: fs.readFileSync(build(`region-run-l${level}.bin`)), index: 0 });
     assert.equal(installed.carry, false, `level ${level}: INSTALL answered`);
     assert.equal(memory[L("region_hook_count")], 9, `level ${level}: the nine P2 bytes only`);

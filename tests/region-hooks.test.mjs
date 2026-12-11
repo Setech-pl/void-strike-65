@@ -203,11 +203,13 @@ test("every shipped run is format 3; levels without a binding have no looks and 
   // decision 2026-12-09): the Barb Mine is L7's third look and L10's only one.
   // VS65-236 (owner decision 2026-12-09 ~18:20): the Sever is L8's and L11's
   // only look; its runs patch the hit site (the cap and the deflect), not the
-  // shot site (11).
-  for (const level of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+  // shot site (11). VS65-250 (owner decision 2026-12-10): the Harpoon is
+  // L9's only look (the Shutter left L9), the Rail Jack L10's second, the
+  // Sledge L12's only one - none patches the hit site.
+  for (const level of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
-    const looks = { 2: 1, 8: 1, 9: 1, 10: 1, 11: 1, 7: 3 }[level] ?? 2;
-    const shutter = [5, 9].includes(level);
+    const looks = { 2: 1, 8: 1, 9: 1, 10: 2, 11: 1, 12: 1, 7: 3 }[level] ?? 2;
+    const shutter = [5].includes(level);
     const sever = [8, 11].includes(level);
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, looks, 1, 0], `level ${level}: ${looks} look(s), hooks`);
     const { memory, installed } = machine({ run: level });
@@ -218,9 +220,11 @@ test("every shipped run is format 3; levels without a binding have no looks and 
     assert.deepEqual([memory[hit], memory[hit + 1]], shutter || sever
       ? [L("region_hit_hook") & 0xff, L("region_hit_hook") >> 8]
       : [L("weapon_roles_light_hit") & 0xff, L("weapon_roles_light_hit") >> 8], `level ${level}: the hit site`);
-    assert.equal(memory[L("_light_wave_archetype")], 24, "the row-0 wave stays an Interceptor wave");
+    // VS65-250: L12's Sledge binds WaveDef 0 (L12 s1 w1) - the row-0 wave is its.
+    assert.equal(memory[L("_light_wave_archetype")], level === 12 ? 0 : 24,
+      level === 12 ? "the row-0 wave is the Sledge's (the region record)" : "the row-0 wave stays an Interceptor wave");
   }
-  for (const level of [1, 12]) { // VS65-227: L8 empty again; VS65-230: L10 binds the Barb Mine; VS65-236: L8 and L11 the Sever
+  for (const level of [1]) { // VS65-227: L8 empty again; VS65-230: L10 binds the Barb Mine; VS65-236: L8 and L11 the Sever; VS65-250: L12 the Sledge
     const image = fs.readFileSync(build(`region-run-l${level}.bin`));
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, level, 0, 0, 0, 0], `level ${level}'s header: no looks, no hooks`);
     const { memory, installed } = machine({ run: level });

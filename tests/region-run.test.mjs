@@ -41,8 +41,9 @@ const runOf = (level) => runs.find((run) => run.level === level);
 const runImage = (level) => readBuild(`region-run-l${level}.bin`);
 const regionOfLevel = (level) => Math.floor((level - 1) / 3) + 1;
 // VS65-185 (owner decision 2026-12-04): no Lockbolt on L1 - it debuts on L2.
-const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];   // VS65-236: the Sever's (L8, L11). VS65-230: the Barb Mine's (L7, L10). The Lockbolt's (L2, L3, L7), the Scuttle's (L3, L4, L6: VS65-195), the Spire's (L4, L5, L7: VS65-204), the Shutter's (L5: VS65-212; L9: VS65-213) and the Bracket's (L6: VS65-221, VS65-227; assets/regions/bindings.json)
-const SHUTTER_LEVELS = [5, 9];           // VS65-212: its run patches the hit site too (eleven bytes)
+const KIT_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];   // VS65-250: the Harpoon's (L9, instead of the Shutter), the Rail Jack's (L10), the Sledge's (L12). VS65-236: the Sever's (L8, L11). VS65-230: the Barb Mine's (L7, L10). The Lockbolt's (L2, L3, L7), the Scuttle's (L3, L4, L6: VS65-195), the Spire's (L4, L5, L7: VS65-204), the Shutter's (L5: VS65-212; L9: VS65-213) and the Bracket's (L6: VS65-221, VS65-227; assets/regions/bindings.json)
+const SHUTTER_LEVELS = [5];              // VS65-212: its run patches the hit site too (eleven bytes); VS65-250: no longer L9
+const LOCK_LEVELS = [9];                 // VS65-250: the Harpoon's run carries its lock cell (16 B)
 const SEVER_LEVELS = [8, 11];            // VS65-236: its run patches the hit site, not the shot site (11), and carries its deflect cell
 const hookCount = (level) => (SHUTTER_LEVELS.includes(level) ? 13 : SEVER_LEVELS.includes(level) ? 11 : 9);
 const runSectors = new Set(runs.flatMap((run) => Array.from({ length: run.sectors }, (_, i) => run.startSector + i)));
@@ -161,7 +162,7 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // VS65-221: the Bracket replaces it on L6 (VS65-227: L8's run is empty again).
     // VS65-236: the Sever alone on L8 and L11.
     const kit = KIT_LEVELS.includes(run.level);
-    const looks = { 2: 1, 8: 1, 9: 1, 10: 1, 11: 1, 7: 3 }[run.level] ?? 2; // VS65-230: L7 + the Barb Mine, L10 the Barb Mine alone
+    const looks = { 2: 1, 8: 1, 9: 1, 10: 2, 11: 1, 12: 1, 7: 3 }[run.level] ?? 2; // VS65-230: L7 + the Barb Mine; VS65-250: L9 the Harpoon, L10 + the Rail Jack, L12 the Sledge
     assert.deepEqual([...image.subarray(0, 8)], [0x52, 0x47, 3, run.level, 0, ...(kit ? [looks, 1] : [0, 0]), 0],
       kit ? `RG, format 3, the level, unarmed, ${looks} look(s), hooks` : "RG, format 3, the level, unarmed, no looks, no hooks");
     assert.equal(run.content !== null, kit, `level ${run.level}: kit content`);
@@ -170,7 +171,7 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // cells, 16 B each a look (every shipped type has both frames).
     // VS65-216: and in the Shutter's runs its block cell (16 B). VS65-236: the
     // Sever's runs carry its deflect cell there (16 B).
-    const block = SHUTTER_LEVELS.includes(run.level) ? 16 : SEVER_LEVELS.includes(run.level) ? 32 : 0; // VS65-239: + the armed deflect
+    const block = SHUTTER_LEVELS.includes(run.level) || LOCK_LEVELS.includes(run.level) ? 16 : SEVER_LEVELS.includes(run.level) ? 32 : 0; // VS65-239: + the armed deflect; VS65-250: the lock cell
     assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5] * (kit ? 4 : 1) + block, 0x0c],
       "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);
@@ -394,7 +395,7 @@ test("a run with hooks is installed by the loader after L2_INIT; every disarm pa
     cpu.pc = label("reader", "sector_reader_level_end");
     assert.equal(runUntil(cpu, { summary: label("summary", "summary_level_end") }), "summary");
     assert.equal(siteState(memory), "hooked", "the level end leaves them to the loader");
-    memory[campaign.get("_campaign_next")] = 12; // VS65-195: level 4's run binds the Scuttle; VS65-204: 5's the Spire; VS65-221: 8's the Bracket, 10's is empty; VS65-230: 10's binds the Barb Mine, 11's is empty; VS65-236: 11's binds the Sever, 12's is empty
+    memory[campaign.get("_campaign_next")] = 1; // VS65-250: 12's binds the Sledge - L1's is the only empty run. VS65-195: level 4's run binds the Scuttle; VS65-204: 5's the Spire; VS65-221: 8's the Bracket, 10's is empty; VS65-230: 10's binds the Barb Mine, 11's is empty; VS65-236: 11's binds the Sever, 12's is empty
     memory[LEVEL_BUFFER] = 0;
     const next = startGame(memory);
     assert.equal(next.end, "start_gameplay");

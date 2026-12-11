@@ -112,7 +112,8 @@ region_hit:
 ; the type's look has them, 1 armed, 2 the armed pulse frame, 3 the armed hit
 ; frame (VS65-198; C asks for 2 and 3 only of a type that has them); VS65-216:
 ; 4 the block frame (only of a type that has one: its table spans the block
-; types alone).
+; types alone); VS65-239: 5 the armed deflect; VS65-250: 6 the lock frame (a
+; lock type's span; states 4 and 5 padded in a run without them).
 ; VS65-212 (kit trim): the cells are indexed from the run's look table
 ; (region-run.s): state s of type t is at kit_tip_state[s] + kit_tip_group[t]
 ; (16 x (types x s + t)), so state 0 is the type's look itself and the armed,

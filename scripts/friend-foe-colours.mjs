@@ -131,8 +131,9 @@ export function model(read = reader(), { legacy = false } = {}) {
       light(`${binding.type} rest`, look(tint(type.look.rows)), "region");
       light(`${binding.type} armed`, look(tint(armedRows)), "region");
       // VS65-198: the armed pulse and hit frames, each a span over the armed
-      // rows (the warning's other cells; named "... armed" like it).
-      for (const frame of ["pulse", "hit"]) {
+      // rows (the warning's other cells; named "... armed" like it). VS65-250:
+      // and a lock type's lock frame (the Harpoon's).
+      for (const frame of ["pulse", "hit", "lock"]) {
         const source = type.look.armed[frame];
         if (source === undefined) continue;
         const rows = [...armedRows];

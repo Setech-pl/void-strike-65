@@ -48,7 +48,10 @@ test("the boss entry's head reads boss run (id - 1) % 4 for every level", () => 
   const read = label("kernel", "boss_enter_read");
   for (let id = 1; id <= 12; id += 1) {
     const memory = installLevelImage(bossGateMemory(), id);
-    const cpu = call(memory, head, { stopAt: [read] });
+    // VS65-251: the head waits for line 240 (VCOUNT $77) before its blank.
+    let reads = 0;
+    const hooks = { read: (address) => (address === 0xd40b ? (reads++ & 1 ? 0x78 : 0x77) : undefined) };
+    const cpu = call(memory, head, { stopAt: [read], hooks });
     assert.equal(cpu.pc, read, `level ${id}: the head did not reach the region read`);
     assert.equal(cpu.x, 2 + ((id - 1) % 4), `level ${id}: the directory entry of its boss's runs`);
   }

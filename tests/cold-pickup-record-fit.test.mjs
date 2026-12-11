@@ -120,7 +120,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // RE-PINNED M6 stage 1b: the initial block's packed content 1 B shorter: 162 -> 163.
   // RE-PINNED 2026-11-18, M4-B initials: STARFIELD packs 11 B shorter (zero pad), margin 692 -> 703.
   // RE-PINNED VS65-111: VS65-124 (-10), VS65-121 (-6) and VS65-122's title bitmap (+21 net) give 735 -> 740.
-  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 988); // VS65-246: the exhaust cut's 6 B of code replace 6 B of C1 zero pad - STARFIELD packs 6 B larger, margin 994 -> 988. VS65-202: STARFIELD packs 1,056 -> 1,055 B (the undo list +6 B), margin 993 -> 994. VS65-166 P2: STARFIELD packs 1,025 -> 1,056 B with the region core's state and restore; the margin 1,024 -> 993. (VS65-150: B + C pack STARFIELD to 1,315 B; 739 -> 734.)
+  assert.equal(manifest.starfieldRuntime.packedSourceToPickupMarginBytes, 971); // VS65-251: the boss entry's ship-keeping blank (17 B of code for 17 B of C1 zero pad) packs STARFIELD 17 B larger, margin 988 -> 971. VS65-246: the exhaust cut's 6 B of code replace 6 B of C1 zero pad - STARFIELD packs 6 B larger, margin 994 -> 988. VS65-202: STARFIELD packs 1,056 -> 1,055 B (the undo list +6 B), margin 993 -> 994. VS65-166 P2: STARFIELD packs 1,025 -> 1,056 B with the region core's state and restore; the margin 1,024 -> 993. (VS65-150: B + C pack STARFIELD to 1,315 B; 739 -> 734.)
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): 22 -> 17, the cold start's
   // 5-byte SKCTL write lengthens the ENTITY_CODE staging; the pickup margin
   // stays 162.
@@ -137,7 +137,7 @@ test("fit preserves the reviewed staging and placement gates", () => {
   // 5-byte SKCTL write; 13,618 -> 13,623 B in the same 107 sectors.
   // M4 initials recover 11 packed bytes in the same 101 sectors.
   // RE-PINNED VS65-111: VS65-124/121/122 together take 16 B of it, 44 -> 28 (12 B fixed footer), same 101 sectors.
-  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 30); // VS65-246: STARFIELD +6 packed B (the exhaust cut), content 12,380 -> 12,386 B, envelope 36 -> 30 (18 free past the 12-B footer), 97 sectors. VS65-230: content 12,383 -> 12,380 B (the hostile-only debris bank), envelope 33 -> 36. VS65-202: content 12,384 -> 12,383 B, envelope 32 -> 33. VS65-192: content 12,385 -> 12,384 B, envelope 31 -> 32. VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope (19 free past the 12-B footer), 97 sectors (VS65-158 C1: 62 B).
+  assert.equal(manifest.transportCapacity.initialBootEnvelopeBytes, 13); // VS65-251: STARFIELD +17 packed B (the boss entry's ship-keeping blank), content 12,386 -> 12,403 B, envelope 30 -> 13 (1 free past the 12-B footer). VS65-246: STARFIELD +6 packed B (the exhaust cut), content 12,380 -> 12,386 B, envelope 36 -> 30 (18 free past the 12-B footer), 97 sectors. VS65-230: content 12,383 -> 12,380 B (the hostile-only debris bank), envelope 33 -> 36. VS65-202: content 12,384 -> 12,383 B, envelope 32 -> 33. VS65-192: content 12,385 -> 12,384 B, envelope 31 -> 32. VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope (19 free past the 12-B footer), 97 sectors (VS65-158 C1: 62 B).
   assert.equal(manifest.transportCapacity.manifest.parsed.records.length, 11);
   assert.equal(manifest.transportCapacity.format, "DFMC-v1 multi-chunk");
 });

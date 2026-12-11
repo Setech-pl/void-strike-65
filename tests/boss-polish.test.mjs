@@ -114,7 +114,9 @@ for (const [directory, name] of [[1, "BLOCKADE BREAKER"], [2, "BASTION"], [3, "S
     // RE-POINTED feat/boss-banners (the owner's smoke of 2026-10-18): no
     // WARNING text screen before the banner any more - as the banner run's
     // first sector is asked for, the display is off (black), nothing drawn.
-    assert.equal(warning[0xd400], 0, "the display is on before the banner's screen");
+    // VS65-251 (critic VS65-248 G1): the ship's DMA alone ($18: no list, no
+    // playfield) - the white ship on the black, nothing else.
+    assert.equal(warning[0xd400], 0x18, "the display is on before the banner's screen");
     assert.notDeepEqual(screenRow(warning, 5), encodedRow(memory, "WARNING"), "the old WARNING row is drawn");
     for (const [at, text] of [[BANNER_WARNING_ROW, "WARNING"], [BANNER_NAME_ROW, name], [BANNER_INCOMING_ROW, "INCOMING"]]) {
       const { offset } = bannerTextPlacement(text);

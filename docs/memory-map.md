@@ -354,17 +354,17 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$0500-$0BFF` | 1,792 B | segment | `LEVEL_SUMMARY` — level-summary module (read at the first START GAME) | `session` | build/level-summary.map |
 | `$0500-$06FF` | 512 B | segment | `BOOT_SPLASH` — boot splash blob (ADR-003 hold, cassette sound, fade, loader_dli) | `splash` | build/void-strike-65.map |
 | `$0C00-$1FFF` | 5,120 B | slot | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation | `overlay` | manifest `boss.claim`, tests/boss-claim.test.mjs |
-| `$0C00-$117F` | 1,408 B | slot | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 13 B, 6: 36 B, 7: 34 B, 8: 33 B, 9: 193 B, 10: 141 B, 11: 33 B, 12: 248 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
+| `$0C00-$117F` | 1,408 B | slot | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 13 B, 6: 36 B, 7: 34 B, 8: 33 B, 9: 131 B, 10: 141 B, 11: 33 B, 12: 248 B | `level` | manifest `regionRuns`, tests/region-run.test.mjs |
 | `$0C00-$116F` | 1,392 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l5.map |
 | `$0C00-$115B` | 1,372 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l11.map |
 | `$0C00-$115B` | 1,372 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l8.map |
 | `$0C00-$115A` | 1,371 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l7.map |
 | `$0C00-$1158` | 1,369 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l6.map |
 | `$0C00-$1117` | 1,304 B | segment | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry | `menu` | build/void-strike-65.map |
+| `$0C00-$10F9` | 1,274 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l9.map |
 | `$0C00-$10EF` | 1,264 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l10.map |
 | `$0C00-$10EA` | 1,259 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l4.map |
 | `$0C00-$10E5` | 1,254 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l3.map |
-| `$0C00-$10BB` | 1,212 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l9.map |
 | `$0C00-$1084` | 1,157 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l12.map |
 | `$0C00-$1084` | 1,157 B | segment | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows | `level` | build/region-run-l2.map |
 | `$0C00-$0FFF` | 1,024 B | slot | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) | `overlay` | manifest `boss.charset` |
@@ -372,7 +372,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1000-$1A16` | 2,583 B | slot | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage | `boss` `death` | manifest `boss.death`, cfg/boss-death.cfg |
 | `$1000-$17FF` | 2,048 B | slot | boss slot C: the C controller, run `boss-slot-c` (15 sectors) | `overlay` | manifest `boss.slotC` |
 | `$1000-$1524` | 1,317 B | segment | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) | `overlay` | build/boss.map |
-| `$1000-$14E8` | 1,257 B | transient | boss banner run (the largest region's), landed in slot C's area before slot C is read | `boss-entry` | manifest `boss.banner` |
+| `$1000-$14F0` | 1,265 B | transient | boss banner run (the largest region's), landed in slot C's area before slot C is read | `boss-entry` | manifest `boss.banner` |
 | `$1000-$11EB` | 492 B | segment | `DEATH_HEAD` — boss breakup: post-load setup and private animation loop | `boss` `death` | build/boss-death.map |
 | `$1000-$10CF` | 208 B | segment | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read | `boss-entry` | build/boss.map |
 | `$10D0-$10FF` | 48 B | segment | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors | `boss-entry` | build/boss.map |
@@ -413,7 +413,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$1E00-$1FFF` | 512 B | segment | `DEATH_BUFFER` — boss breakup: offscreen wing buffer over dead slot D | `boss` `death` | build/boss-death.map |
 | `$1E0A-$1EB0` | 167 B | segment | `M3_L2` — fighter-only volley snapshot + appearance HP admission, checked L2 tail; disarmed before boss/death | `level` | build/encounter-director.map |
 | `$1F9A-$1FFF` | 102 B | segment | `BOSS_D_BSS` — boss slot D: the lasers' state and the boss shots' band cells (after its code, never read from disk) | `overlay` | build/boss.map |
-| `$2000-$5061` | 12,386 B | transient | initial boot block image, 97 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
+| `$2000-$5072` | 12,403 B | transient | initial boot block image, 97 sectors (code, data and packed sources) | `boot` | manifest `transportCapacity` |
 | `$2000-$316F` | 4,464 B | segment | `CODE` — main: resident code | `resident` | build/void-strike-65.map |
 | `$21C1-$27B3` | 1,523 B | segment | `BOOT_STAGE2` — stage-2 loader; the resident suffix is unpacked over it | `boot` | build/void-strike-65.map |
 | `$3170-$3E0F` | 3,232 B | segment | `RODATA` — main: resident read-only data (its tail is boot-only, see reuse) | `resident` | build/void-strike-65.map |
@@ -435,10 +435,10 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4010-$4FFF` | 4,080 B | transient | loader bitmap lines 0-101 | `loader` | manifest `loaderScreen` |
 | `$41B8-$426F` | 184 B | transient | boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123) | `boss-entry` | manifest `boss.banner` |
 | `$4286-$43A9` | 292 B | transient | boss banner picture: mode F lines 26 B apart, lines 53-63 behind the text and bar rows (VS65-246: around P0's page) | `boss-entry` | manifest `boss.banner` |
-| `$43A2-$4424` | 131 B | transient | packed STARFIELD stream B | `boot` | manifest `starfieldRuntime.streams` |
+| `$43A2-$4435` | 148 B | transient | packed STARFIELD stream B | `boot` | manifest `starfieldRuntime.streams` |
 | `$4400-$47FF` | 1,024 B | state | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) | `resident` | src/main.s `CHARSET` and src/hybrid/boss.s |
-| `$4425-$4511` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
-| `$4512-$4E5D` | 2,380 B | transient | packed ENTITY_CODE source | `boot` | manifest `entityEffects` |
+| `$4436-$4522` | 237 B | transient | A2 kernel image in the initial block | `boot` | manifest `a2Kernel` |
+| `$4523-$4E6E` | 2,380 B | transient | packed ENTITY_CODE source | `boot` | manifest `entityEffects` |
 | `$4800-$4BFF` | 1,024 B | state | frontend charset | `resident` | src/main.s `FRONTEND_CHARSET` |
 | `$4801-$4CC0` | 1,216 B | transient | packed pickup/collision + window streams held in the frontend charset | `boot` | src/main.s `WEAPON_PICKUP_COLD_STAGING`, manifest `residentCapacity.pickupRecordPackedBytes` |
 | `$4C00-$4E3F` | 576 B | slot | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved | `boss` `death` | src/hybrid/boss-death.s |
@@ -449,7 +449,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4D20-$4D36` | 23 B | segment | `DEATH_STATE` — boss breakup: C policy state over dead slot E | `boss` `death` | build/boss-death.map |
 | `$4E00-$4E3F` | 64 B | segment | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk | `overlay` | build/boss.map |
 | `$4E40-$4E6F` | 48 B | state | broadside slot state | `resident` | src/main.s `BROAD_STATE_BASE` |
-| `$4E5E-$505D` | 512 B | transient | boot splash blob in the initial block, copied to `$0500` | `boot` | manifest `transportCapacity.bootSplash` |
+| `$4E6F-$506E` | 512 B | transient | boot splash blob in the initial block, copied to `$0500` | `boot` | manifest `transportCapacity.bootSplash` |
 | `$4E70-$4ED0` | 97 B | state | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state | `resident` | src/main.s `DIFFICULTY_SETTING` |
 | `$4ED1-$4ED6` | 6 B | state | star RNG, near-star phase, PAL frame ids | `resident` | src/main.s `STAR_RNG_STATE` |
 | `$4ED7-$4ED8` | 2 B | state | muzzle row-domain state | `resident` | src/main.s `MUZZLE_ROW_DOMAIN` |
@@ -459,7 +459,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$4FF8-$4FF9` | 2 B | state | 16-bit active-gameplay frame counter | `resident` | src/main.s `ACTIVE_GAMEPLAY_FRAME_LO` |
 | `$5000-$5E0F` | 3,600 B | transient | loader bitmap lines 102-191 (second LMS) | `loader` | manifest `loaderScreen` |
 | `$5000-$53FF` | 1,024 B | state | gameplay HUD charset | `resident` | src/main.s `HUD_CHARSET` |
-| `$505E-$5061` | 4 B | transient | boot payload trailer `DFB1` | `boot` | manifest `bootPayloadTrailer` |
+| `$506F-$5072` | 4 B | transient | boot payload trailer `DFB1` | `boot` | manifest `bootPayloadTrailer` |
 | `$5200-$53FF` | 512 B | slot | boss breakup: checked disk bootstrap over dead region slot F; reads the engine while the A-only DLI retains boss, player and HUD | `boss` `death` | cfg/boss-death-boot.cfg |
 | `$5200-$53FF` | 512 B | slot | boss slot F (S5-1, owner decision Q9): the HUD charset's unused upper half (codes 64-127, never shown); the region's block, read at every boss entry as the region's fourth run; no restore | `overlay` | manifest `boss.slotF`, tests/slot-f.test.mjs |
 | `$5200-$53FF` | 512 B | slot | checked repair dock and recipe installer over upper HUD RAM, reclaimed by boss F and death | `overlay` | manifest `repairDock` |
@@ -500,17 +500,17 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$7810-$7B8F` | 896 B | transient | summary art run (largest region run) read for the summary screen | `summary` | manifest `levelSummary.art` |
 | `$7810-$7B03` | 756 B | transient | packed C extension record landing (`HYBRID_C_EXT_STAGING`) | `boot` | manifest `directorCodeRuntimes` |
 | `$7810-$7A82` | 627 B | segment | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing | `attract` | build/attract.map |
-| `$7810-$798C` | 381 B | segment | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) | `boss-entry` | build/boss.map |
+| `$7810-$798D` | 382 B | segment | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) | `boss-entry` | build/boss.map |
 | `$7810-$788F` | 128 B | transient | save-record sector buffer | `summary` | manifest `levelSummary.saveRecord` |
 | `$7990-$7A81` | 242 B | transient | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) | `boss-entry` | manifest `boss.banner` |
 | `$7A48-$7A89` | 66 B | segment | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry | `boss-entry` | build/boss.map |
-| `$7A90-$7B84` | 245 B | segment | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list | `boss-entry` | build/boss.map |
+| `$7A90-$7B8C` | 253 B | segment | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list | `boss-entry` | build/boss.map |
 | `$7AF8-$7B8F` | 152 B | transient | region run loader (VS65-157; VS65-174: picks one of its region's three level runs by the level image's id): the summary art run's tail, 134 of 152 B, run once per START GAME between L2 and L2_INIT | `summary` | manifest `regionRuns.loader` |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-1.map |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-2.map |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-3.map |
 | `$7AF8-$7B7D` | 134 B | segment | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) | `summary` | build/summary-region-4.map |
-| `$7B85-$7B94` | 16 B | segment | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk | `boss-entry` | build/boss.map |
+| `$7B8D-$7B9C` | 16 B | segment | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk | `boss-entry` | build/boss.map |
 | `$7BD0-$7C71` | 162 B | segment | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers | `resident` | build/encounter-director.map |
 | `$7C72-$7EF5` | 644 B | segment | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) | `resident` | build/encounter-director.map |
 | `$7EF6-$7F0D` | 24 B | segment | `HYBRID_C_ARENA_RODATA` — arena: cc65 read-only data | `resident` | build/encounter-director.map |
@@ -522,7 +522,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$7FC5-$7FFF` | 59 B | segment | `HYBRID_LIGHT_SLOTS` — Light per-slot SoA state | `resident` | build/encounter-director.map |
 | `$8000-$80FF` | 256 B | segment | `ENTITY_STATE` — entity/effect slots and Encounter Director state | `resident` | build/void-strike-65.map |
 | `$8018-$8081` | 106 B | transient | ABI record landing (`DIRECTOR_ABI_STAGING`) | `boot` | manifest `coldRecordRelocation.abiRecord` |
-| `$8100-$97FA` | 5,883 B | transient | packed resident-suffix staging (`PACKED_RESIDENT_STAGING`) | `boot` | manifest `residentRuntime`, `coldRecordRelocation.mergedRecord` |
+| `$8100-$97FB` | 5,884 B | transient | packed resident-suffix staging (`PACKED_RESIDENT_STAGING`) | `boot` | manifest `residentRuntime`, `coldRecordRelocation.mergedRecord` |
 | `$8100-$96FF` | 5,632 B | transient | DFMC record sector staging (largest record) | `boot` | manifest `transportCapacity.manifest` |
 | `$8100-$81F9` | 250 B | transient | GLUE hold until `layout_d_publish_glue` | `boot` | manifest `integrationGlue.holdingAddress` |
 | `$8100-$810F` | 16 B | segment | `HYBRID_LIGHT_STATE` — Light record and render cache | `resident` | build/encounter-director.map |
@@ -536,7 +536,7 @@ Ranges are inclusive. Rows overlap where bytes change owner between phases; over
 | `$812E-$813A` | 13 B | segment | `HYBRID_LIGHT_LOOK` — Light appearance keys | `resident` | build/encounter-director.map |
 | `$813B-$813F` | 5 B | segment | `HYBRID_HEAVY_PACKAGE` — M3-H formation motion, rate, kind, hold row and damage request | `resident` | build/encounter-director.map |
 | `$8140-$8577` | 1,080 B | state | physical gameplay ring, 40 B per row | `resident` | src/main.s `GAMEPLAY_RING_SCREEN` |
-| `$81FA-$827C` | 131 B | transient | STARFIELD stream B staging | `boot` | manifest `starfieldRuntime.streams` |
+| `$81FA-$828D` | 148 B | transient | STARFIELD stream B staging | `boot` | manifest `starfieldRuntime.streams` |
 | `$8578-$85B6` | 63 B | state | ring row tables and A2 publication state | `resident` | src/main.s `PLAYFIELD_ROW_LO` |
 | `$85B7` | 1 B | state | fresh allied boundary cell (row 0 of the retired left boundary cache) | `resident` | src/main.s `CORRIDOR_BOUNDARY_LEFT` |
 | `$85B8-$85B9` | 2 B | state | allied/enemy tracked-muzzle backing | `resident` | src/main.s `MUZZLE_BACKING` |
@@ -718,17 +718,17 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | Range | Phases | Occupant |
 | --- | --- | --- |
 | `$0C00-$1FFF` | `overlay` | phase-exclusive low RAM: checked C1 menu data/code at $0C00-$1FFF in menus; the checked region run at $0C00-$117F (VS65-157) and checked L2 at $1900-$1FFF during fighter/capital play; boss charset, C/scratch/D and death image in their installed phases; no unrelated link or boot allocation |
-| `$0C00-$117F` | `level` | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 13 B, 6: 36 B, 7: 34 B, 8: 33 B, 9: 193 B, 10: 141 B, 11: 33 B, 12: 248 B |
+| `$0C00-$117F` | `level` | per-level region run (VS65-157, VS65-174; owner decisions 2026-11-30, 2026-12-03): one per level, read whole (11 sectors; levels 1-4 from sector 752, 5-12 from 836) and checked at every START GAME behind the summary; arm byte at $0C04, entry JMP at $117D; entered only through `region_run_call` while L2 is valid and the run armed; free for content per level: 1: 1387 B, 2: 248 B, 3: 151 B, 4: 146 B, 5: 13 B, 6: 36 B, 7: 34 B, 8: 33 B, 9: 131 B, 10: 141 B, 11: 33 B, 12: 248 B |
 | `$0C00-$116F` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$115B` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$115B` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$115A` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$1158` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$1117` | `menu` | `MENU_OVERLAY` — checked L1 menu data run; refilled on every menu entry |
+| `$0C00-$10F9` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$10EF` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$10EA` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$10E5` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
-| `$0C00-$10BB` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$1084` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$1084` | `level` | `REGION_RUN` — per-level region run (VS65-157; format 2, VS65-166; one per level and format 3, VS65-174): header (the level byte), arm byte, look count, hooks byte, look table, dispatcher; the kit's content follows |
 | `$0C00-$0FFF` | `overlay` | boss region charset (CHBASE `$0C` under the band), read at every boss entry; codes 0-6 the divider's, copied by the install; each region's run: R1 93 codes / 6 sectors, R2 108 codes / 7 sectors, R3 122 codes / 8 sectors, R4 100 codes / 7 sectors (region 2's two nozzle codes, never drawn, at 126-127 outside its run: the engine writes them unseen) |
@@ -736,7 +736,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$1000-$1A16` | `boss` `death` | boss breakup B: disk-only post-defeat C policy, ASM executor and region palettes; replaces dead fight C/D storage |
 | `$1000-$17FF` | `overlay` | boss slot C: the C controller, run `boss-slot-c` (15 sectors) |
 | `$1000-$1524` | `overlay` | `BOSS_C_CODE` — boss slot C: the C controller (cover and exposure, stages, tier, defeat, fire countdown, the finale, chain, bonus, clock) |
-| `$1000-$14E8` | `boss-entry` | boss banner run (the largest region's), landed in slot C's area before slot C is read |
+| `$1000-$14F0` | `boss-entry` | boss banner run (the largest region's), landed in slot C's area before slot C is read |
 | `$1000-$11EB` | `boss` `death` | `DEATH_HEAD` — boss breakup: post-load setup and private animation loop |
 | `$1000-$10CF` | `boss-entry` | `BOSS_BANNER` — boss banner screen (feat/boss-banners): the frontend screen cleared, the list, the title (VS65-123: the gauge lands with the picture), shown on a frame edge, then the run's other sectors read and checked; first in each region's banner run (its first 2 sectors with the head), landed in slot C's area before slot C is read |
 | `$10D0-$10FF` | `boss-entry` | `BOSS_BANNER_HEAD` — boss banner region head (feat/boss-banners): the region, the bar's step, the name's line, the run's other sectors and their fold, the title's records; written by the build into each region's banner run, in the screen's 2 sectors |
@@ -812,17 +812,17 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 
 | Range | Phases | Occupant |
 | --- | --- | --- |
-| `$4010-$5061` | `boot` | initial boot block image, 97 sectors (code, data and packed sources) |
+| `$4010-$5072` | `boot` | initial boot block image, 97 sectors (code, data and packed sources) |
 | `$4010-$43FF` | `resident` | screen: HUD prefix, divider, frontend screen RAM |
 | `$4010-$43A1` | `boot` | packed STARFIELD stream A |
 | `$4010-$418B` | `boss-entry` | boss banner picture: mode F lines 26 B apart, lines 38-52 over the text screen's rows 0-9 (VS65-246: around P0's page) |
 | `$4010-$4FFF` | `loader` | loader bitmap lines 0-101 |
 | `$41B8-$426F` | `boss-entry` | boss banner text and bar rows: WARNING and the name (ANTIC 7), INCOMING (ANTIC 6), the bar's two mode F rows, the VOID LANCE's line (ANTIC 2, M6 journal §BI 1), the gauge's sides row (VS65-123) |
 | `$4286-$43A9` | `boss-entry` | boss banner picture: mode F lines 26 B apart, lines 53-63 behind the text and bar rows (VS65-246: around P0's page) |
-| `$43A2-$4424` | `boot` | packed STARFIELD stream B |
+| `$43A2-$4435` | `boot` | packed STARFIELD stream B |
 | `$4400-$47FF` | `resident` | gameplay charset (the Citadel prototype uses ring glyph 9 for the gravity column) |
-| `$4425-$4511` | `boot` | A2 kernel image in the initial block |
-| `$4512-$4E5D` | `boot` | packed ENTITY_CODE source |
+| `$4436-$4522` | `boot` | A2 kernel image in the initial block |
+| `$4523-$4E6E` | `boot` | packed ENTITY_CODE source |
 | `$4800-$4BFF` | `resident` | frontend charset |
 | `$4801-$4CC0` | `boot` | packed pickup/collision + window streams held in the frontend charset |
 | `$4C00-$4E3F` | `boss` `death` | boss breakup: row list, palettes and state over dead pickup/laser slot E; player's P0 and bottom HUD preserved |
@@ -833,7 +833,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4D20-$4D36` | `boss` `death` | `DEATH_STATE` — boss breakup: C policy state over dead slot E |
 | `$4E00-$4E3F` | `overlay` | `BOSS_E_BSS` — boss slot E: its state - the boss shots' band cells, the hit flash's timer, module and request (fix/boss-polish), the twin flag (feat/boss-r1-twin-lasers); the controller's crack/break thresholds and hidden list (2026-11-19 boss tiers) - after its code, never read from disk |
 | `$4E40-$4E6F` | `resident` | broadside slot state |
-| `$4E5E-$505D` | `boot` | boot splash blob in the initial block, copied to `$0500` |
+| `$4E6F-$506E` | `boot` | boot splash blob in the initial block, copied to `$0500` |
 | `$4E70-$4ED0` | `resident` | difficulty, hull scroll, final-raster bolt tops, flash backing, capital SIZEM shadow ($4E78), sector, player lifecycle, capital explosion, engine and Raider state |
 | `$4ED1-$4ED6` | `resident` | star RNG, near-star phase, PAL frame ids |
 | `$4ED7-$4ED8` | `resident` | muzzle row-domain state |
@@ -843,7 +843,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$4FF8-$4FF9` | `resident` | 16-bit active-gameplay frame counter |
 | `$5000-$5E0F` | `loader` | loader bitmap lines 102-191 (second LMS) |
 | `$5000-$53FF` | `resident` | gameplay HUD charset |
-| `$505E-$5061` | `boot` | boot payload trailer `DFB1` |
+| `$506F-$5072` | `boot` | boot payload trailer `DFB1` |
 | `$5200-$53FF` | `boss` `death` | boss breakup: checked disk bootstrap over dead region slot F; reads the engine while the A-only DLI retains boss, player and HUD |
 | `$5200-$53FF` | `overlay` | boss slot F (S5-1, owner decision Q9): the HUD charset's unused upper half (codes 64-127, never shown); the region's block, read at every boss entry as the region's fourth run; no restore |
 | `$5200-$53FF` | `overlay` | checked repair dock and recipe installer over upper HUD RAM, reclaimed by boss F and death |
@@ -883,17 +883,17 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$7810-$7B8F` | `summary` | summary art run (largest region run) read for the summary screen |
 | `$7810-$7B03` | `boot` | packed C extension record landing (`HYBRID_C_EXT_STAGING`) |
 | `$7810-$7A82` | `attract` | `ATTRACT` — checked attract playback, state and hook restoration over idle pause backing |
-| `$7810-$798C` | `boss-entry` | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) |
+| `$7810-$798D` | `boss-entry` | `BOSS_INSTALL` — boss install run at $7810, run once in place per boss entry; builds the band's list down to its last row with a cell (feat/boss-r1-twin-lasers) |
 | `$7810-$788F` | `summary` | save-record sector buffer |
 | `$7990-$7A81` | `boss-entry` | boss banner display list (40 blank lines, 64 LMS lines, the text, the VOID LANCE's line, the bar) |
 | `$7A48-$7A89` | `boss-entry` | `BOSS_ENTRY_COLD` — the boss entry's cold tail (feat/interceptor-armour): the theme's start, then (feat/boss-banners) the banner screen's registers and the region's banner run's 2 screen sectors read and checked against the theme run's spec; copied into every region's theme run at $7A48, run once per entry |
-| `$7A90-$7B84` | `boss-entry` | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list |
+| `$7A90-$7B8C` | `boss-entry` | `BOSS_BANNER_KEEP` — boss banner reads (feat/boss-banners): the boss code and the head's eight runs one sector a call, the bar's step, the hand-over; copied from the banner run behind the banner's display list |
 | `$7AF8-$7B8F` | `summary` | region run loader (VS65-157; VS65-174: picks one of its region's three level runs by the level image's id): the summary art run's tail, 134 of 152 B, run once per START GAME between L2 and L2_INIT |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
 | `$7AF8-$7B7D` | `summary` | `SUMMARY_REGION` — region run loader in the summary art run's tail (VS65-157), run once per START GAME; picks its region's level run by the level image's id (VS65-174); replays the region hooks' undo list and asks a run with hooks to INSTALL (VS65-166) |
-| `$7B85-$7B94` | `boss-entry` | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk |
+| `$7B8D-$7B9C` | `boss-entry` | `BOSS_BANNER_KEEP_BSS` — boss banner state (feat/boss-banners): the run spec, the bar's position and step, the region; behind the reads, never read from disk |
 | `$7BD0-$7C71` | `resident` | `HYBRID_ASM_ARENA` — arena: assigned ca65 helpers |
 | `$7C72-$7EF5` | `resident` | `HYBRID_C_ARENA` — arena: cc65 code (Heavy, recycle, drain) |
 | `$7EF6-$7F0D` | `resident` | `HYBRID_C_ARENA_RODATA` — arena: cc65 read-only data |
@@ -910,7 +910,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 
 | Range | Phases | Occupant |
 | --- | --- | --- |
-| `$8100-$97FA` | `boot` | packed resident-suffix staging (`PACKED_RESIDENT_STAGING`) |
+| `$8100-$97FB` | `boot` | packed resident-suffix staging (`PACKED_RESIDENT_STAGING`) |
 | `$8100-$96FF` | `boot` | DFMC record sector staging (largest record) |
 | `$8100-$81F9` | `boot` | GLUE hold until `layout_d_publish_glue` |
 | `$8100-$810F` | `resident` | `HYBRID_LIGHT_STATE` — Light record and render cache |
@@ -924,7 +924,7 @@ ld65 does not report overlaps between separate memory areas or separate links. E
 | `$812E-$813A` | `resident` | `HYBRID_LIGHT_LOOK` — Light appearance keys |
 | `$813B-$813F` | `resident` | `HYBRID_HEAVY_PACKAGE` — M3-H formation motion, rate, kind, hold row and damage request |
 | `$8140-$8577` | `resident` | physical gameplay ring, 40 B per row |
-| `$81FA-$827C` | `boot` | STARFIELD stream B staging |
+| `$81FA-$828D` | `boot` | STARFIELD stream B staging |
 | `$8578-$85B6` | `resident` | ring row tables and A2 publication state |
 | `$85B7` | `resident` | fresh allied boundary cell (row 0 of the retired left boundary cache) |
 | `$85B8-$85B9` | `resident` | allied/enemy tracked-muzzle backing |
@@ -1349,11 +1349,11 @@ By topic: unclassified 100%.
 
 By topic: unclassified 100%.
 
-#### `REGION_RUN` `$0C00-$10BB`, 1,212 B (build/region-run-l9.map)
+#### `REGION_RUN` `$0C00-$10F9`, 1,274 B (build/region-run-l9.map)
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| (unlabelled head of region-run-l9.o) | `$0C00` | 1,212 B | 100.0% | unclassified |
+| (unlabelled head of region-run-l9.o) | `$0C00` | 1,274 B | 100.0% | unclassified |
 
 By topic: unclassified 100%.
 
@@ -1496,7 +1496,7 @@ By topic: frontend and HUD 60%, music and audio 29%, starfield 9%, capital ship 
 | --- | --- | ---: | ---: | --- |
 | `start_gameplay` | `$2664` | 193 B | 4.3% | unclassified |
 | `render_transient_effect_overlays` | `$305A` | 173 B | 3.9% | debris and effects |
-| `read_input` | `$29BA` | 161 B | 3.6% | player, input and weapons |
+| `read_input` | `$29BA` | 158 B | 3.5% | player, input and weapons |
 | `update_sound` | `$2E87` | 152 B | 3.4% | music and audio |
 | `c1_free_frontend_loop` | `$21F7` | 141 B | 3.2% | frontend and HUD |
 | `c1_free_draw_top_score_rows` | `$25F3` | 107 B | 2.4% | frontend and HUD |
@@ -1523,7 +1523,7 @@ By topic: frontend and HUD 60%, music and audio 29%, starfield 9%, capital ship 
 | `unpack_loader_bitmap` | `$27B8` | 49 B | 1.1% | boot, loader and transport |
 | `allocate_player_fighter_projectile_at_slot` | `$2CFF` | 48 B | 1.1% | player, input and weapons |
 | `init_playfield_row_table` | `$2946` | 45 B | 1.0% | display, PMG and raster |
-| 144 smaller items | — | 1,964 B | 44.0% | — |
+| 144 smaller items | — | 1,967 B | 44.1% | — |
 
 By topic: frontend and HUD 25%, player, input and weapons 18%, unclassified 11%, debris and effects 11%, Heavy, Raider and Interceptor 10%, music and audio 8%, boot, loader and transport 6%, capital ship 6%, display, PMG and raster 2%, starfield 2%, Director, sectors and waves 2%, padding and slack 0%, pickups and boosters 0%.
 
@@ -1577,7 +1577,7 @@ By topic: Light enemies 59%, frontend and HUD 19%, capital ship 9%, display, PMG
 
 | Item | Address | Size | Share | Topic |
 | --- | --- | ---: | ---: | --- |
-| `c1_free_music_tick` | `$593F` | 233 B | 16.4% | music and audio |
+| `c1_free_music_tick` | `$5950` | 216 B | 15.2% | music and audio |
 | `render_dynamic_near_star_overlays` | `$57FB` | 195 B | 13.8% | starfield |
 | `reset_enemy` | `$54FE` | 86 B | 6.1% | Heavy, Raider and Interceptor |
 | `resolve_enemy_damage` | `$5585` | 81 B | 5.7% | Heavy, Raider and Interceptor |
@@ -1601,9 +1601,9 @@ By topic: Light enemies 59%, frontend and HUD 19%, capital ship 9%, display, PMG
 | `world_boundary_shift_compat_pad` / `init_playfield_display_lists` | `$56DD` | 18 B | 1.3% | padding and slack |
 | (after rotate_playfield_table_shift_end) | `$5726` | 18 B | 1.3% | display, PMG and raster |
 | `profile_after_fighter_projectile_update` | `$5568` | 17 B | 1.2% | player, input and weapons |
-| 27 smaller items | — | 194 B | 13.7% | — |
+| 29 smaller items | — | 211 B | 14.9% | — |
 
-By topic: starfield 29%, music and audio 19%, unclassified 15%, Heavy, Raider and Interceptor 13%, frontend and HUD 9%, display, PMG and raster 9%, player, input and weapons 5%, padding and slack 1%, capital ship 0%.
+By topic: starfield 29%, music and audio 18%, unclassified 16%, Heavy, Raider and Interceptor 13%, frontend and HUD 9%, display, PMG and raster 9%, player, input and weapons 5%, padding and slack 1%, capital ship 0%.
 
 #### `BROADSIDE` `$5E10-$780E`, 6,655 B (build/void-strike-65.map)
 
@@ -1736,7 +1736,7 @@ By topic: player, input and weapons 26%, debris and effects 20%, frontend and HU
 | `REGION_RUN` | 1,369 B | placement name | — | unclassified (100%) | not judged |
 | `REGION_RUN` | 1,371 B | placement name | — | unclassified (100%) | not judged |
 | `REGION_RUN` | 1,372 B | placement name | — | unclassified (100%) | not judged |
-| `REGION_RUN` | 1,212 B | placement name | — | unclassified (100%) | not judged |
+| `REGION_RUN` | 1,274 B | placement name | — | unclassified (100%) | not judged |
 | `SECTOR_READER` | 1,528 B | boot, loader and transport, Director, sectors and waves | 85% | boot, loader and transport (85%) | fits |
 | `MENU_OVERLAY` | 1,304 B | placement name | — | frontend and HUD (56%) | not judged |
 | `MENU_CODE` | 1,490 B | placement name | — | frontend and HUD (60%) | not judged |

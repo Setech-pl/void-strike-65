@@ -16,7 +16,8 @@ for (const level of [firstCitadelLevel, firstCitadelLevel + 4, firstCitadelLevel
       watch(pc, cpu) {
         if (pc !== installHook || seeded) return;
         const ram = cpu.memory;
-        assert.equal(ram[0xd400], 0, "installation runs with DMA off");
+        // VS65-251: the list's DMA off; the ship's (player DMA, $18) stays on.
+        assert.equal(ram[0xd400] & ~0x18, 0, "installation runs with DMA off");
         ram[cell(ram, 14)] = 1;
         const debris = cell(ram, 18);
         const debrisCode = main("ENTITY_DEBRIS_GLYPH_BASE");

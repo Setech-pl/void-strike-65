@@ -2449,8 +2449,11 @@ test("heavy, hull, and fighter damage share the lifecycle gate without pausing t
 
 test("expiry clears captured and hardware collision latches before restoring ALIVE", () => {
   const expiry = routine("tick_respawn_invulnerability", "clear_player_collision_latches");
+  // VS65-251 (critic VS65-248 G2): the ship is redrawn in place, never erased
+  // first (an erase the beam met before the redraw tore the ship for a frame).
   assert.match(expiry,
-    /jsr clear_player_collision_latches[\s\S]+jsr erase_player[\s\S]+jsr draw_player[\s\S]+lda #PLAYER_ALIVE[\s\S]+sta PLAYER_LIFECYCLE/);
+    /jsr clear_player_collision_latches[\s\S]+jsr draw_player[\s\S]+lda #PLAYER_ALIVE[\s\S]+sta PLAYER_LIFECYCLE/);
+  assert.doesNotMatch(expiry.replace(/;[^\n]*/g, ""), /jsr erase_player/);
   const clear = routine("clear_player_collision_latches", "update_broadside");
   assert.match(clear,
     /sta BROAD_M0_COLLISION[\s\S]+sta BROAD_P0_COLLISION[\s\S]+sta BROAD_DAMAGE_APPLIED[\s\S]+sta HITCLR/);

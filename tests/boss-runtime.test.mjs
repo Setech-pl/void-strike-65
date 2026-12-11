@@ -286,9 +286,11 @@ test("the install: slot A, the charset, the vector table, the band list with thr
   assert.equal(memory[label("main", "resume_gameplay_dli_hi_operand")], label("boss", "boss_dli") >> 8);
   assert.ok(memory[label("main", "player_y")] >= BAND_BOTTOM_Y);
   // Display: blanked before the list switch, then up on a frame edge with
-  // the PAL-frame handshake re-armed (§5.11.3).
+  // the PAL-frame handshake re-armed (§5.11.3). VS65-251 (critic VS65-248
+  // G1): blanked is the list's DMA off - the ship's ($18) stays on.
   const last = drive.writes.slice(drive.writes.findLastIndex(({ register, value }) =>
-    register === 0xd400 && value === 0));
+    register === 0xd400 && (value & ~0x18) === 0));
+  assert.equal(last[0].value, 0x18, "the install keeps the ship's DMA on");
   assert.deepEqual(last.map(({ register }) => register).filter((r) => r !== 0xd404 && r !== 0xd409),
     [0xd400, 0xd402, 0xd403, 0xd40e, 0xd400]);
   assert.deepEqual(last.filter(({ register }) => register === 0xd40e).map(({ value }) => value), [0x80]);

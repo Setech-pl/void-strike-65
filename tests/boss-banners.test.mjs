@@ -39,6 +39,7 @@ import {
 
 // VS65-123 (critic B10): the empty gauge - row B the frame's line (pixels
 // -2..161), rows A and S its sides two pixels outside the fill's 160.
+const SHIP_DMACTL = 0x18; // VS65-251: src/main.s BOSS_ENTRY_SHIP_DMACTL, the ship's DMA alone
 const GAUGE_LINE = [0, 0, 0, 0, 0, 0x03, ...new Array(20).fill(0xff), 0xc0, 0, 0, 0, 0, 0];
 const GAUGE_SIDES = [0, 0, 0, 0, 0, 0x02, ...new Array(20).fill(0), 0x40, 0, 0, 0, 0, 0];
 import { BOSS_BANNER_SPEC_ADDRESS, BOSS_ENTRY_COLD_ADDRESS } from "../scripts/boss-assets.mjs";
@@ -177,7 +178,10 @@ function entry(index) {
           barB: Uint8Array.from(cpu.memory.subarray(BANNER_BAR_B, BANNER_BAR_B + 32)) };
       }
       if (pc === label("boss", "boss_head_check")) {
-        handOver.atCheck = { pmg: Uint8Array.from(cpu.memory.subarray(0x3b00, 0x4000)),
+        const ship = new Uint8Array(0x500);   // VS65-251: P0's rows at player_y ($3BFF + y)
+        const y = cpu.memory[label("main", "player_y")];
+        for (let row = 0; row < 16; row += 1) ship[0x100 + y - 1 + row] = cpu.memory[label("main", "player_shape") + row];
+        handOver.atCheck = { ship, pmg: Uint8Array.from(cpu.memory.subarray(0x3b00, 0x4000)),
           rows: Uint8Array.from(cpu.memory.subarray(0x4000, BANNER_SCREEN_END)) };
       }
     },
@@ -225,16 +229,18 @@ for (const [index, region] of REGIONS.entries()) {
       return lists;
     };
     assert.ok(!listOf(drive.writes).includes(textList), "the text screen's list was shown");
-    // Every DMACTL write up to the banner's is 0, the first non-zero one the
-    // banner's, with its list in place and the background black before it;
-    // up to the hand-over (the display off again, the install's list next)
-    // no other list is set.
+    // Every DMACTL write up to the banner's is 0 or, since VS65-251 (critic
+    // VS65-248 G1), the ship's DMA alone ($18: no list, no playfield); the
+    // first with a list is the banner's, with its list in place and the
+    // background black before it; up to the hand-over (the display off
+    // again, the install's list next) no other list is set.
     const dmactl = drive.writes.filter((w) => w.register === DMACTL);
-    const on = dmactl.findIndex((w) => w.value !== 0);
+    const on = dmactl.findIndex((w) => (w.value & 0x20) !== 0);
     const handOver = drive.writes.findIndex((w, k) => w.register === DMACTL && w.value === 0 && k > drive.writes.indexOf(dmactl[on]));
     const lists = listOf(drive.writes.slice(0, handOver));
     assert.ok(on >= 0, "the display never came on");
-    assert.ok(dmactl.slice(0, on).every((w) => w.value === 0));
+    assert.ok(dmactl.slice(0, on).every((w) => w.value === 0 || w.value === SHIP_DMACTL));
+    assert.equal(dmactl[on - 1]?.value, SHIP_DMACTL, "the black before the banner does not show the ship");
     assert.equal(dmactl[on].value, BANNER_DMACTL, "the first screen shown is not the banner's");
     assert.deepEqual(lists, [BANNER_DL], "a list other than the banner's was set");
     assert.equal(dmactl[on].sectors, 2 + BANNER_SCREEN_SECTORS, "the banner's screen waited for more than the theme and its own sectors");
@@ -384,12 +390,17 @@ for (const [index, region] of REGIONS.entries()) {
   test(`${where}: the hand-over leaves the PMG area and the text rows clear for the install`, () => {
     const { handOver, drive } = entry(index);
     assert.ok(handOver.atCheck, "the head's check never ran");
-    assert.ok(handOver.atCheck.pmg.every((byte) => byte === 0), "the picture is left in the PMG area");
+    // VS65-251 (critic VS65-248 G1): the ship's rows stay in P0's page (the
+    // hand-over redraws them at once); nothing else of the picture is left.
+    const { pmg, ship } = handOver.atCheck;
+    assert.ok(ship.some((byte) => byte !== 0), "the ship is not in P0's page");
+    assert.ok(pmg.every((byte, k) => byte === ship[k]), "the picture is left in the PMG area");
     assert.ok(handOver.atCheck.rows.every((byte) => byte === 0), "the banner is left in the text rows");
-    // The display off before the install's list: the last two DMACTL writes
-    // are the hand-over's 0 then... the install's 0 and $3E.
+    // The display off before the install's list: the hand-over's blank (0),
+    // then the ship's DMA alone ($18) from the hand-over and the install,
+    // then $3E.
     const dmactl = drive.writes.filter((w) => w.register === DMACTL).map((w) => w.value);
-    assert.deepEqual(dmactl.slice(-4), [BANNER_DMACTL, 0x00, 0x00, 0x3e]);
+    assert.deepEqual(dmactl.slice(-5), [BANNER_DMACTL, 0x00, SHIP_DMACTL, SHIP_DMACTL, 0x3e]);
   });
 }
 

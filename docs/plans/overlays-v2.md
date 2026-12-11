@@ -2499,7 +2499,7 @@ cell is recorded as accepted.
 
 **34.4 Boss curve (216 replays a variant).** `docs/boss-curve.json` is
 re-measured on the build (X 192). X 200 reproduces 250's curve except L3 and
-L11 (+-0.7 s, 246's other changes) and keeps 250's misses: L9 Breaker t3
+L11 (up to 2.4 s, 246's other changes) and keeps 250's misses: L9 Breaker t3
 ROOKIE 95.2 s over its band, and L10 Citadel t3 not longer than L9 on ROOKIE
 and PILOT. X 192 moves every odd level's fight: L1 ROOKIE 52.7 s and L3 PILOT
 80.9 s leave their bands (with L9 ROOKIE 95.2 s), and the boss order fails

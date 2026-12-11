@@ -1,0 +1,110 @@
+{
+  "_file": "VS65-242 (campaign enemies v2 T14): the Sledge, the tenth region enemy type of the phase kit (src/c/region-kit.c). Planned reveal L12 (docs/plans/campaign-enemies-v2.md sections 3.2 and 3.4; owner-approved art: docs/plans/new-enemy-mockups.md 'Sledge B - Ram block', branch docs/vs65-171-new-enemy-mockups). NOT BOUND: the owner picks the binding; the proposed one is assets/regions/candidates.json (a test-only run), the measured run bytes and the flown placements docs/diagnostics/vs65-242-bytes.md. Kit data plus one small verb, KIT_HAS_ENTRY_ROW (compiled only into a run with a type that has an entry row): the member is admitted on its row instead of above the playfield. Its far-edge retirement is a hold on the row that ends on the far edge, then the Barb Mine's in-place expiry - no edge-retire verb. scripts/region-content.mjs documents the fields.",
+  "name": "sledge",
+  "_": "Row rake (docs/plans/new-enemy-mockups.md, VS65-171 'L12 Sledge'): appears at a playfield edge on row 184 - the ship's band - and warns there, then rakes the whole row to the far edge at a cell a frame (38 frames) and is gone. No shot: the threat is the hull itself (stock Light contact, 3 / 5 / 7 tenths). The dodge: leave the row, up or down, before it starts; the answer: three basic hits from below as it crosses (or a Spread volley and a basic hit).",
+  "look": {
+    "_": "A squat ram block: a flat three-row beam with open ports (VS65-171's Sledge B without its COLPF1 pixels - the allied steel; the owner's friend/foe rule: the steel collars above and below go, the rams show in the warning). 22 R. Friend/foe shape measure (1 - shared / lit pixels of the rest looks): 55-81 % from every L12 Light (the tower 55 %, the trident 58 %); rule at least 50 %.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. On L12 (highlight $0C, grey) the ram lamps draw in the hostile hue and the warning is a pure change of shape.",
+    "rows": [
+      "........",
+      "........",
+      "........",
+      "RRRRRRRR",
+      "RR.RR.RR",
+      "RRRRRRRR",
+      "........",
+      "........"
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "........",
+        "........",
+        "R......R",
+        "RRRRRRRR",
+        "WR.RR.RW",
+        "RRRRRRRR",
+        "R......R",
+        "........"
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "........",
+          "R......R",
+          ".R....R.",
+          "RRRRRRRR",
+          "RW.RR.WR",
+          "RRRRRRRR",
+          ".R....R.",
+          "R......R"
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          "........",
+          "........",
+          "R......R",
+          "RRR..RRR",
+          "WR.R..RW",
+          "RR..RRRR",
+          "R......R",
+          "........"
+        ]
+      }
+    },
+    "_armed": "The warning raises the rams: both ends of the beam grow jaws above and below and their lamps light (W). Symmetric - the kit has one armed cell a type, so both ends warn (VS65-171 lit the leading end only; with one cell a type the cue cannot follow the side). The blink alternates it with the pulse frame (the jaws flare open to the cell's corners), so the warning never shows the rest beam and still moves where it is one colour (L12). A survived hit while armed shows the hit frame for one frame (the beam cracks, the rams stay). Steady for the last eight frames before the rake; the rake shows the rest beam."
+  },
+  "hp": 3,
+  "_hp": "VS65-171: three hits (three basic, or a Spread volley and a basic hit) - it crosses the whole row under the ship's guns.",
+  "score": 20,
+  "_score": "VS65-171: 20 points.",
+  "count": 2,
+  "spacing": 112,
+  "_spacing": "Frames between the two members' admissions (VS65-171's 112): longer than the longest life (the build simulates it: 93 frames, EASY), so at most one Sledge is live.",
+  "entryOffset": 0,
+  "_entryOffset": "None: the lanes are the admission edges (the left member's lane 200, the right member's 48 - it rakes toward its flank's edge, so the first member comes in on the right edge and rakes left, the second the other way: VS65-171 had the left edge first).",
+  "entryRow": 184,
+  "_entryRow": "VS65-242 (KIT_HAS_ENTRY_ROW): the row the member is admitted on (24 + 160, a whole ring row: it draws from its pair) - VS65-171's Y184, in the ship's band, so leaving the row is the dodge.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple (shared in a run, no byte).",
+  "phases": [
+    {
+      "name": "appear",
+      "end": "frames",
+      "arg": 4,
+      "_": "Four frames at its edge on its row as the rest beam, no telegraph (5 B): the member is visible from its admission frame, and the pair's look install that admission defers (lifecycle.c enemy_c_light_tick: the admission spends the frame's token, the install waits for the next deferrable one, at most a frame later) would otherwise overwrite the warning's first armed frame with the rest beam (MEASURED on the harness: frames 1-4)."
+    },
+    {
+      "name": "warn",
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "At its edge on its row: the raised rams and their pulse frame blink 4 / 4 for the difficulty's warning, steady for the last 8. Stock contact is live: a ship already parked at that edge on that row takes the hull's hit on admission (VS65-171's open check)."
+    },
+    {
+      "name": "rake",
+      "lateral": {
+        "every": 1,
+        "to": "flank"
+      },
+      "end": "hold",
+      "arg": 184,
+      "_": "Across the row to its flank's edge, a cell a frame (152 HPOS, 38 frames), the rest beam: the hold keeps it on the row and ends on the far edge."
+    },
+    {
+      "name": "exit",
+      "end": "top",
+      "arg": 255,
+      "_": "Gone at the far edge: a top exit that never moves (dy 0) and whose row 255 is below every row, so the member shows one frame at the edge and retires in place on the next tick - the Barb Mine's expiry, no edge-retire verb. Named exit for the gauntlet tools (an escape is an observed exit)."
+    }
+  ]
+}

@@ -41,6 +41,8 @@
  *              its deflect - a Spread hit the cap takes shows it (tip 4)
  *              instead of the common streak, as a block does; VS65-239:
  *              while the warning shows, its armed deflect (tip 5);
+ *   VS65-242 (KIT_HAS_ENTRY_ROW, the Sledge's): a type's member is admitted
+ *              on its type_row row instead of row 0 (above the playfield);
  *   ph_arg[p]  frames, a row, or a kit_diff_arg triple;
  *   ph_next[p] the next phase.
  * The telegraph is evaluated after a transition, on the new phase: the tip
@@ -155,6 +157,11 @@ static const unsigned char type_start[KIT_TYPES] = { KIT_TYPE_START };
  * a run whose every type has both frames uses the constants instead. */
 static const unsigned char type_off[KIT_TYPES] = { KIT_TYPE_OFF };
 static const unsigned char type_hit[KIT_TYPES] = { KIT_TYPE_HIT };
+#endif
+#if KIT_HAS_ENTRY_ROW
+/* VS65-242: a type's admission row (0: above the playfield, as light_admit
+ * left it). */
+static const unsigned char type_row[KIT_TYPES] = { KIT_TYPE_ROW };
 #endif
 #if KIT_HAS_CAP
 /* VS65-202: a type's full HP if its Spread hit at full HP deals one point,
@@ -324,10 +331,14 @@ static void flight(void)
 #endif
 #if KIT_HAS_PLAYER
         } else if (rk_i == LAT_TO_PLAYER) {
-            /* the column a stock path aims at (lifecycle.c m3_target) */
+            /* the column a stock path aims at (lifecycle.c m3_target).
+             * VS65-242 (the Harpoon, the verb's first level run): clamped
+             * above only, as the stock Interceptor's tracking is
+             * (lifecycle.c light_target_x) - player_x never goes below
+             * PLAYER_X_MIN (48), so the cell of player_x + 6 is at least 52
+             * (14 B: the L9 run's room beside the Shutter). */
             rk_target = (unsigned char)((unsigned char)(player_x + 6u) & 0xFCu);
             if (rk_target > KIT_X_LAST) rk_target = KIT_X_LAST;
-            if (rk_target < KIT_X_FIRST) rk_target = KIT_X_FIRST;
 #endif
         } else {
             rk_target = KIT_X_FIRST;
@@ -459,6 +470,11 @@ void region_c_tick(void)
         rk_i = (unsigned char)(rk_bind + rk_side);
         rk_x = bind_start[rk_i];
         rk_flank ^= 1u;
+#if KIT_HAS_ENTRY_ROW
+        /* VS65-242 (the Sledge): admitted on its row, at its edge - the
+         * veneer stores it before the kernel publishes the slot. */
+        rk_y = type_row[rk_type];
+#endif
 #if KIT_HAS_STOP
         /* VS65-218: the Bracket samples the player's column once (the stock
          * aim, lifecycle.c m3_target) and keeps both stops from it. */

@@ -63,6 +63,44 @@ decisions of 2026-12-09 ~21:50 ([decisions](decisions/2026-12-09-sever-round-2.m
 **NEXT TASK:** done - critic VS65-240 (G1: the ship lost at a beam kill);
 fixed in VS65-243.
 
+
+### Harpoon, Rail Jack, Sledge bytes and placements (VS65-242) — decided (VS65-250: H-2, RJ-1, Sledge HP 1)
+
+Branch `docs/vs65-242-harpoon-railjack-sledge-bytes` on VS65-236 (`4256fe2`).
+[Measurements and options](diagnostics/vs65-242-bytes.md).
+- **Types** (campaign enemies v2 T11, T12, T14), **not bound**: the normal
+  build is byte-identical to VS65-236 (ATR, boot image, every shipped run,
+  the hit and region probes); candidates in `assets/regions/candidates.json`
+  (test-only runs), tests `tests/region-{harpoon,rail-jack,sledge}.test.mjs`
+  on a shared harness `tests/region-candidate-harness.mjs`.
+  - `harpoon.json`: tracks the ship's column on the top rail while it warns,
+    then dives the column it reached; contact only, HP 2, 15 points. No new
+    verb (the kit's player-column target, its dead lower clamp trimmed:
+    shipped runs do not compile it). VS65-171's separate lock does not fit
+    L9 beside the Shutter (1,409 B); the warning's steady tail is the lock.
+  - `rail-jack.json`: a PULSE from an outer station, six cells along its
+    rail, a PULSE from its lane; HP 2, 20 points; pure data.
+  - `sledge.json`: admitted at a playfield edge on row 184, warns, rakes the
+    whole row; contact only, HP 3, 20 points; one verb,
+    `KIT_HAS_ENTRY_ROW` (10 B, compiled only into a run that has it).
+- **Run bytes** (of 1,405): L9 Shutter + Harpoon 1,401; L10 Barb Mine +
+  Rail Jack 1,264 (+ Harpoon 1,385); L11 Sever + Rail Jack 1,399, Sever +
+  Harpoon 1,408 (3 over); L12 Sledge 1,157 (+ Rail Jack + Harpoon 1,392).
+- **Placements** (53 variants, natural + aggressive): Rail Jack L10 s1 w2
+  and Sledge L12 s1 w1 keep every gate (at HP 3 the natural bot, which
+  flies below its row, never kills the Sledge; a 0-B HP 1 tune gives 3 of 6,
+  still clean); no Harpoon L9 wave beside the Shutter keeps
+  the L9 -> L10 step (the boss fight grows) and the natural bot kills it
+  6 of 6 (P2 over 90 %); with VS65-171's lock instead of the Shutter (L9
+  s5 w1, 1,179 B) it keeps every gate but P2.
+- **Found:** the aggressive PILOT route's capital-entry frame is a base
+  fence-margin hot spot (L10 margin 2,141); three variants that move the
+  capital's arrival tip it into one miss (no Light live, no run code).
+**NEXT TASK:** done - the owner chose H-2, RJ-1 and the Sledge at HP 1;
+bound in VS65-250. Open: a kernel follow-up for the capital-entry frame.
+
+### Sever bound, boss-wreck colours, respawn grey (VS65-236) — OWNER-SMOKE CANDIDATE
+
 ### Sever bound, boss-wreck colours, respawn grey (VS65-236) — base of VS65-239
 
 Branch `feat/vs65-236-sever-gfx` on VS65-235 (`6cca686`). Owner decisions

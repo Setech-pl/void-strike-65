@@ -1,0 +1,114 @@
+{
+  "_file": "VS65-242 (campaign enemies v2 T11): the Harpoon, the eighth region enemy type of the phase kit (src/c/region-kit.c). Planned reveal L9, recurring on L10 (docs/plans/campaign-enemies-v2.md sections 3.2 and 3.4; owner-approved art: docs/plans/new-enemy-mockups.md 'Harpoon A - Barbed spike', branch docs/vs65-171-new-enemy-mockups). NOT BOUND: the owner picks the bindings; the proposed one is assets/regions/candidates.json (a test-only run), the measured run bytes and the flown placements docs/diagnostics/vs65-242-bytes.md. Pure kit data: it uses the kit's player-column target (KIT_HAS_PLAYER, written for the VS65-169 kit probe, first compiled into a level's run here) and the Barb Mine's in-place expiry (a top exit that never moves) instead of the bottom exit, so no kit verb is added; the verb's lower clamp is gone (player_x never goes below 48), 14 B for L9's room. scripts/region-content.mjs documents the fields.",
+  "name": "harpoon",
+  "_": "Committed dive (docs/plans/new-enemy-mockups.md, VS65-171 'L9 Harpoon'): drops to the top rail, tracks the ship's column there at 4 HPOS a frame while its warning blinks (steady for the last eight frames), then snaps back to its rest spike and dives straight down the column it reached at 4 lines a frame through the bottom of the playfield - it no longer steers. No shot: the threat is the hull itself (stock Light contact, 3 / 5 / 7 tenths). The dodge: sidestep once it dives (about 40 frames from the rail to the ship's band); the answer: two basic hits while it hangs over the ship's guns at the top (or one Spread volley). VS65-242: VS65-171's separate lock (16 / 12 / 8 frames, steady and still, before the dive) does not fit L9's run beside the Shutter - 1,409 of 1,405 B with it (1,406 with a fixed 12-frame lock), 1,401 without - so the warning's steady tail is the lock and the dive's start is the commitment (docs/diagnostics/vs65-242-bytes.md section 2, option H-2 restores it).",
+  "look": {
+    "_": "A barbed spike pointing down: a slim shaft, two barbs swept back from the head and a bright point (W, the level's highlight) - VS65-171's Harpoon A without its COLPF1 pixels (the allied steel; the owner's friend/foe rule: the tail, the inner barbs and the collar are the hostile hue or open). 12 R / 2 W. Friend/foe shape measure (1 - shared / lit pixels of the rest looks): 67-91 % from every L9 Light (the spur 67 %), 58-91 % from every L10 Light (the trident 58 %); rule at least 50 %.",
+    "onWhiteHighlight": "R",
+    "_onWhiteHighlight": "The owner rule: a region enemy never wears the player's white. On L9 (highlight $0C, grey) and L10 ($0E) the point draws in the hostile hue and the warning is a pure change of shape.",
+    "rows": [
+      "...RR...",
+      "...RR...",
+      "...RR...",
+      "R..RR..R",
+      ".R.RR.R.",
+      "..RRRR..",
+      "...RR...",
+      "...WW..."
+    ],
+    "armed": {
+      "fromRow": 0,
+      "rows": [
+        "...RR...",
+        "...RR...",
+        "R..RR..R",
+        ".R.RR.R.",
+        "..RRRR..",
+        ".R.RR.R.",
+        "..RWWR..",
+        "...WW..."
+      ],
+      "pulse": {
+        "fromRow": 0,
+        "rows": [
+          "...RR...",
+          "R..RR..R",
+          ".R.RR.R.",
+          "..RRRR..",
+          "...RR...",
+          "...RR...",
+          "...WW...",
+          "..WWWW.."
+        ]
+      },
+      "hit": {
+        "fromRow": 0,
+        "rows": [
+          "...R....",
+          "...RR...",
+          "R...R..R",
+          ".R.R..R.",
+          "..R.RR..",
+          ".R..R.R.",
+          "..RWWR..",
+          "...WW..."
+        ]
+      }
+    },
+    "_armed": "The warning cocks the head: the barbs climb the shaft and a second pair of barbs and a wide point open at the bottom (the spear set to throw). The blink alternates it with the pulse frame - the barbs high on the shaft and the point flared to four pixels - so the warning never shows the rest spike and still moves where it is one colour (L9, L10). A survived hit while armed shows the hit frame for one frame (the shaft cracks, the point stays). Steady (the cocked head) for the warning's last eight frames; the dive shows the rest spike, so the commitment is a change of shape and of motion at once."
+  },
+  "hp": 2,
+  "_hp": "Two basic hits, or one Spread volley (the stock 2-HP Light; VS65-171).",
+  "score": 15,
+  "_score": "VS65-171: 15 points (no shot to dodge, only the hull).",
+  "count": 2,
+  "spacing": 136,
+  "_spacing": "Frames between the two members' admissions (VS65-171's 136): longer than the longest life (the build simulates it: 107 frames, EASY), so at most one Harpoon is live.",
+  "entryOffset": 0,
+  "_entryOffset": "None: it tracks the ship's column from its first frame, so the lanes only choose where each member appears.",
+  "args": {
+    "warn": {
+      "easy": 48,
+      "medium": 40,
+      "hard": 32
+    }
+  },
+  "_args": "The region warning triple (shared in a run, no byte).",
+  "phases": [
+    {
+      "name": "enter",
+      "dy": 4,
+      "lateral": {
+        "every": 1,
+        "to": "player"
+      },
+      "end": "passY",
+      "arg": 24,
+      "_": "Down to the top rail (row 24, the first drawn line: above the ship's highest row, 32) in six frames, already following the ship's column."
+    },
+    {
+      "name": "track",
+      "lateral": {
+        "every": 1,
+        "to": "player"
+      },
+      "telegraph": "blink",
+      "end": "frames",
+      "arg": "warn",
+      "_": "On the top rail, following the ship's column (the stock aim, lifecycle.c m3_target: the cell of player_x + 6) at a cell a frame - twice the ship's top speed, so it stays over the ship's guns - while the cocked head and its pulse frame blink 4 / 4 for the difficulty's warning, steady for the last 8 (still following: VS65-171's lock is folded into them)."
+    },
+    {
+      "name": "dive",
+      "dy": 4,
+      "end": "passY",
+      "arg": 228,
+      "_": "Straight down the column it reached, 4 lines a frame (51 frames), the rest spike: no steering. It passes the ship's rows; contact is the stock Light contact."
+    },
+    {
+      "name": "exit",
+      "end": "top",
+      "arg": 255,
+      "_": "The expiry at the bottom (row 228, the last row whose cell stays above the retire line 232): a top exit that never moves (dy 0) and whose row 255 is below every row, so the member retires in place on the next tick - the Barb Mine's, no bottom-exit verb. Named exit for the gauntlet tools (an escape is an observed exit)."
+    }
+  ]
+}

@@ -372,10 +372,10 @@ test("the kit probe (two types, every verb) matches the model on the 6502", () =
     }
   }
   // What the verbs do (the 6502 matched these flights above): the dart
-  // follows the player's column, clamped to the playfield, and dives out of
+  // follows the player's column (player_x 48-200; VS65-242: clamped above), dives out of
   // the bottom; the sweeper holds on its flank's edge and climbs out.
   const kit = kitOf(probeSummary);
-  for (const [playerX, column] of [[180, 184], [20, 48]]) {
+  for (const [playerX, column] of [[180, 184], [48, 52]]) {
     const dart = simulateKitFlight(kit, { type: 0, binding: 0, side: 0, difficulty: 1, player: () => playerX });
     assert.equal(dart.find((entry) => entry.fire !== 0).x, column, `the dart fires from the player's column ${column}`);
     assert.ok(dart.at(-2).y >= 200 && dart.at(-1).state === 0, "out of the bottom");

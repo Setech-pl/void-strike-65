@@ -35,6 +35,9 @@
 //     `"opposite": true` on the other side (VS65-221: at a 2- or 4-frame
 //     cadence `on` must then be odd); a stop off the playfield skips the
 //     phase and the two after it;
+//   * VS65-242: a type's `"entryRow": R` - the row its members are admitted
+//     on (a whole ring row, 24 + 8n) instead of above the playfield (the
+//     Sledge's KIT_HAS_ENTRY_ROW);
 //   * bindings: which compiled wave of which level a type claims, and its
 //     two lanes (left member, right member); optionally a tune of the type's
 //     HP and phase arguments for that level's copy (VS65-181, tuneType).
@@ -439,7 +442,8 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
   const lane = (s) => kit.bindings[binding].lanes[s];
   const ph = kit.phases;
   let x = side === 0 ? lane(0) - t.entryOffset : lane(1) + t.entryOffset;
-  let y = 0;
+  // VS65-242: KIT_HAS_ENTRY_ROW - admitted on its row (0: above the playfield).
+  let y = t.entryRow ?? 0;
   // VS65-218: the stop's base, the sampled column less the offset, at admission.
   const stops = stopOffsets(t);
   let stopBase = (((player(0) + stops.sample) & 0xfc) - stops.left) & 0xff;
@@ -482,7 +486,7 @@ export function simulateKitFlight(kit, { type, binding, side, difficulty,
           kind = end & END.kind;
           skipped = true;
         }
-      } else target = Math.max(LIGHT_X_FIRST, Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc));
+      } else target = Math.min(LIGHT_X_LAST, (player(n) + 6) & 0xfc); // VS65-242: above only (player_x >= 48)
       if (!skipped && (((lat >> 2) ^ timer) & lat & LAT.cadence) === 0) {
         if (x < target) x += 4;
         else if (x !== target) x -= 4;
@@ -589,6 +593,12 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     if (entryOffset % 4 !== 0) fail(name, `${where}.entryOffset must be whole 4-HPOS cells`);
     // VS65-224: a stop type's offsets beside the sampled column (whole cells,
     // never 0: the stops are beside the column, never on it).
+    // VS65-242 (KIT_HAS_ENTRY_ROW, the Sledge): the admission row, a whole
+    // ring row (the member draws from its pair), or 0 (above the playfield).
+    const entryRow = integer(name, `${where}.entryRow`, typeSource.entryRow ?? 0, 0, 224);
+    if (entryRow !== 0 && (entryRow < DRAWN_TOP || (entryRow - DRAWN_TOP) % 8 !== 0)) {
+      fail(name, `${where}.entryRow is ${entryRow}; it must be a whole ring row (24 + 8n)`);
+    }
     let stop;
     if (typeSource.stop !== undefined) {
       if (!encoded.some((phase) => phase.stop)) fail(name, `${where}.stop needs a stop phase`);
@@ -607,6 +617,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
       spacing: integer(name, `${where}.spacing`, typeSource.spacing, 1, 255),
       entryOffset, first, phaseCount: encoded.length, highlightAsHostile: noWhite,
       ...(stop ? { stop } : {}),
+      ...(entryRow !== 0 ? { entryRow } : {}),
       phaseIndex: Object.fromEntries([...index].map(([key, value]) => [key, value + first])),
       look: [...look], armed,
       // VS65-202 (T4): a Spread hit at full HP deals one point.
@@ -706,6 +717,8 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   if (stopPairs.size > 1) fail(name, "the stop types of a run must share their stop offsets");
   const runStop = stopOffsets(stopTypes[0] ?? {});
   const hasBottom = phases.some((phase) => (phase.end & END.kind) === ENDS.bottom);
+  // VS65-242: the entry row, only in a run with a type that has one.
+  const hasEntryRow = types.some((t) => t.entryRow !== undefined);
   // VS65-198: the armed frames (pulse, hit) are compiled only into a run with
   // a type that has them; every other run's C is unchanged.
   const hasFrames = types.some((t) => t.armed.pulse !== null && t.armed.pulse !== undefined);
@@ -776,6 +789,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     `#define KIT_STOP_LEFT ${runStop.left}u`,
     `#define KIT_STOP_SPAN ${runStop.left + runStop.right}u`,
     `#define KIT_HAS_BOTTOM ${hasBottom ? 1 : 0}`,
+    // VS65-242: each type's admission row (0: above the playfield, the stock entry).
+    `#define KIT_HAS_ENTRY_ROW ${hasEntryRow ? 1 : 0}`,
+    `#define KIT_TYPE_ROW ${list(types.map((t) => t.entryRow ?? 0))}`,
     `#define KIT_HAS_FRAMES ${hasFrames ? 1 : 0}`,
     `#define KIT_ALL_FRAMES ${allFrames ? 1 : 0}`,
     `#define KIT_HAS_HIT ${hasHit ? 1 : 0}`,
@@ -869,7 +885,7 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     "",
   ].join("\n");
   const dataBytes = types.length * 6 + (emptyBindings ? 6 : bindings.length * 6) + Math.max(1, diffArgs.length) +
-    phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0)) + tipBytes +
+    phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0) + (hasEntryRow ? 1 : 0)) + tipBytes +
     (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0);
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips),
@@ -884,12 +900,14 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
           // type's shot-render hook is installed beside it.
           ...(hasDeflect ? { deflect: true, guard: guardTypes.length > 0 } : {}),
           // VS65-239: only in a run whose type telegraphs while it sinks.
-          ...(hasSink ? { sink: true } : {}) },
+          ...(hasSink ? { sink: true } : {}),
+          // VS65-242: only in a run with an entry row (the Sledge's).
+          ...(hasEntryRow ? { entryRow: true } : {}) },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
-        look, armed, longestLifeFrames, highlightAsHostile, spreadCap, stop }) => ({ name: typeName, lookKey, hp, score, count,
+        look, armed, longestLifeFrames, highlightAsHostile, spreadCap, stop, entryRow }) => ({ name: typeName, lookKey, hp, score, count,
         spacing, entryOffset, first, phaseCount, phaseIndex, longestLifeFrames, highlightAsHostile, spreadCap, look, armed,
-        ...(stop ? { stop } : {}) })),
+        ...(stop ? { stop } : {}), ...(entryRow !== undefined ? { entryRow } : {}) })),
       phases: phases.map(({ name: phaseName, dy, lat, end, arg, next, stop }) => ({ name: phaseName, dy, lat, end, arg, next,
         ...(stop ? { stop } : {}) })),
       diffArgs,

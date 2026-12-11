@@ -644,7 +644,8 @@
     {
       "kind": "space",
       "subtype": "asteroid",
-      "rows": 520,
+      "rows": 760,
+      "_rows": "VS65-251 (VS65-249 play review; owner rule: every level longer than the one before): 520 -> 760 rows (L10's asteroid field is 752), +12.0 / +10.6 / +9.6 s on ROOKIE / PILOT / ACE. After the Sever's swarm, so everything before the field flies as before; L11 PILOT's road was shorter than L10's.",
       "_": "The late asteroid run: three score capsules, then the boss. VS65-178: 200 -> 520 rows, so the level keeps its +8 s over level 10 after the gauntlet round 1 changes (asteroid rows are the length lever that leaves the fight and the supply alone).",
       "hazards": {
         "debris": 1

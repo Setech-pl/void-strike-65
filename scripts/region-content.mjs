@@ -42,6 +42,12 @@
 //     `"telegraph": "lock"` shows the type's `look.armed.lock` frame steady
 //     (tip state 6, KIT_HAS_LOCK) - VS65-171's lock, a frame unlike the
 //     warning's (owner rule: a lock frame never looks like the warning);
+//   * VS65-251 (critic VS65-248 G3, the owner's rule: the silhouette stays
+//     readable through a hit reaction): `look.armed.restHit` - a survived
+//     hit with no telegraph on screen shows it for one frame instead of the
+//     common streak (tip state 7, KIT_HAS_REST_HIT; the Harpoon's cracked
+//     spike in its dive) - and `look.armed.lockHit`, the same in the lock
+//     (tip state 8; the warning's hit frame there looked like the warning);
 //   * bindings: which compiled wave of which level a type claims, and its
 //     two lanes (left member, right member); optionally a tune of the type's
 //     HP and phase arguments for that level's copy (VS65-181, tuneType).
@@ -93,6 +99,9 @@ export const LAT = { cadence: 0x03, match: 0x0c, target: 0x30, blink: 0x40, stea
 // VS65-250: blink and steady together (never set otherwise) - the lock: the
 // type's lock frame, steady (tip state KIT_TIP_LOCK).
 export const KIT_TIP_LOCK = 6;
+// VS65-251: a survived hit on the rest look (no telegraph) and in the lock.
+export const KIT_TIP_REST_HIT = 7;
+export const KIT_TIP_LOCK_HIT = 8;
 export const TARGETS = { none: 0, lane: 1, flank: 2, player: 3 };
 // VS65-218 (T8): the stop shares the player's target code (a run has one or
 // the other: KIT_HAS_STOP or KIT_HAS_PLAYER); `opposite` is the cadence
@@ -306,6 +315,27 @@ function compileLook(name, where, lookSource, needsTelegraph, highlight = null) 
       }
     }
   }
+  // VS65-251 (critic VS65-248 G3): the rest look's and the lock's own hit
+  // frames, hostile hue only, unlike every other frame of the type.
+  const restHit = frame("restHit");
+  const lockHit = frame("lockHit");
+  for (const [key, own] of Object.entries({ restHit, lockHit })) {
+    if (own === null) continue;
+    if (armedSource[key].rows.some((text) => !/^[.WR]{8}$/.test(text))) {
+      fail(name, `${where}.look.armed.${key} draws . W R only (never the allied steel)`);
+    }
+    if (hit === null) fail(name, `${where}.look.armed.${key} needs a hit frame`);
+    for (const [otherKey, other] of Object.entries({ pulse, hit, deflect, lock, restHit, lockHit })) {
+      if (otherKey !== key && other !== null && own.every((byte, i) => byte === other[i])) {
+        fail(name, `${where}.look.armed.${key} must differ from the ${otherKey} frame`);
+      }
+    }
+  }
+  if (lockHit !== null && lock === null) fail(name, `${where}.look.armed.lockHit needs a lock frame`);
+  if (lockHit !== null && restHit === null) fail(name, `${where}.look.armed.lockHit needs a restHit frame (KIT_HAS_REST_HIT)`);
+  if (lock !== null && restHit !== null && lockHit === null) {
+    fail(name, `${where}.look.armed.restHit with a lock needs a lockHit frame (a hit in the lock shows it)`);
+  }
   for (const [key, other] of Object.entries({ pulse, hit })) {
     if (deflect !== null && other !== null && deflect.every((byte, i) => byte === other[i])) {
       fail(name, `${where}.look.armed.deflect must differ from the ${key} frame`);
@@ -343,7 +373,7 @@ function compileLook(name, where, lookSource, needsTelegraph, highlight = null) 
   }
   if (deflect !== null && block === null) fail(name, `${where}.look.armed.deflect needs a deflect frame (look.block)`);
   return { look, armed: { fromRow: 0, rows: TIP_ROWS, armed, base, pulse, hit, block, ...(deflect ? { deflect } : {}),
-    ...(lock ? { lock } : {}) }, noWhite };
+    ...(lock ? { lock } : {}), ...(restHit ? { restHit } : {}), ...(lockHit ? { lockHit } : {}) }, noWhite };
 }
 
 // One type's phase script -> encoded phases (indices relative to the type).
@@ -803,11 +833,24 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
   const blockStart = (1 + tipTables) * types.length * TIP_GROUP;
   const deflectStart = blockStart + blockSpan.length * TIP_GROUP;
   const lockStart = deflectStart + deflectSpan.length * TIP_GROUP;
-  const tipBytes = tipTables * types.length * TIP_GROUP + (blockSpan.length + deflectSpan.length + lockSpan.length) * TIP_GROUP;
+  // VS65-251 (critic VS65-248 G3): the rest look's hit frame (tip state 7)
+  // in a run whose every type has one (the Harpoon's L9: KIT_HAS_REST_HIT,
+  // every other run's C unchanged), and the lock's (tip state 8) of its lock
+  // types' span.
+  const restHitTypes = types.filter((t) => t.armed.restHit);
+  const hasRestHit = restHitTypes.length > 0;
+  if (hasRestHit && restHitTypes.length !== types.length) {
+    fail(name, "a rest-hit frame needs one for every type of its run (a hit on any rest look shows it)");
+  }
+  const restHitStart = lockStart + lockSpan.length * TIP_GROUP;
+  const lockHitSpan = hasRestHit ? lockSpan : [];
+  const lockHitStart = restHitStart + (hasRestHit ? types.length : 0) * TIP_GROUP;
+  const tipBytes = tipTables * types.length * TIP_GROUP + (blockSpan.length + deflectSpan.length + lockSpan.length) * TIP_GROUP +
+    ((hasRestHit ? types.length : 0) + lockHitSpan.length) * TIP_GROUP;
   // VS65-239 (critic VS65-237 G1): a type that telegraphs while it sinks.
   const hasSink = types.some((t) => phases.some((phase, i) => i >= t.first && i < t.first + t.phaseCount &&
     phase.dy !== 0 && (phase.lat & (LAT.blink | LAT.steady)) !== 0));
-  if (lockStart + lockSpan.length * TIP_GROUP > 256) {
+  if (lockHitStart + lockHitSpan.length * TIP_GROUP > 256) {
     fail(name, `${types.length} types' looks and telegraph groups exceed the one-byte index of the look table`);
   }
   const header = [
@@ -840,6 +883,10 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     // VS65-250: a lock phase's frame (tip state KIT_TIP_LOCK, the Harpoon's).
     `#define KIT_HAS_LOCK ${hasLock ? 1 : 0}`,
     `#define KIT_TIP_LOCK ${KIT_TIP_LOCK}u`,
+    // VS65-251: a survived hit's own frame on the rest look and in the lock.
+    `#define KIT_HAS_REST_HIT ${hasRestHit ? 1 : 0}`,
+    `#define KIT_TIP_REST_HIT ${KIT_TIP_REST_HIT}u`,
+    `#define KIT_TIP_LOCK_HIT ${KIT_TIP_LOCK_HIT}u`,
     `#define KIT_TYPES ${types.length}u`,
     `#define KIT_TYPE_HP ${list(types.map((t) => t.hp))}`,
     `#define KIT_TYPE_SCORE ${types.map((t) => hexByte(t.scoreBcd)).join(",")}`,
@@ -896,13 +943,18 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     while (tipStates.length < KIT_TIP_LOCK) tipStates.push(0);
     tipStates.push((lockStart - lockTypes[0].index * TIP_GROUP) & 0xff);
   }
+  if (hasRestHit) {
+    while (tipStates.length < KIT_TIP_REST_HIT) tipStates.push(0);
+    tipStates.push(restHitStart & 0xff);
+    tipStates.push(hasLock ? (lockHitStart - lockTypes[0].index * TIP_GROUP) & 0xff : 0);
+  }
   const tipTable = (key, label) => types.map((type) =>
     `        .byte ${hex(type.armed[key] ?? type.armed.armed)} ; ${type.name} ${label}`);
   const tips = [
     `; Generated by scripts/region-content.mjs from ${from} - do not edit.`,
     `KIT_TIP_ROWS = ${TIP_ROWS}`,
     `KIT_TIP_GROUP = ${TIP_GROUP}`,
-    "; Per tip state (plain, armed, pulse, hit; VS65-216: block; VS65-239: armed deflect; VS65-250: lock): its table's offset from the look table.",
+    "; Per tip state (plain, armed, pulse, hit; VS65-216: block; VS65-239: armed deflect; VS65-250: lock; VS65-251: rest hit, lock hit): its table's offset from the look table.",
     "kit_tip_state:",
     `        .byte ${tipStates.map(String).join(", ")}`,
     "; Per type: its group's offset in each table.",
@@ -926,11 +978,16 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
     ...deflectSpan.map((type) => `        .byte ${hex(type.armed.deflect ?? type.armed.armed)} ; ${type.name} armed deflect`),
     // VS65-250: the lock frames of the lock types' span (tip state 6).
     ...lockSpan.map((type) => `        .byte ${hex(type.armed.lock ?? type.armed.armed)} ; ${type.name} lock`),
+    // VS65-251: the rest looks' hit frames (tip state 7), then the lock
+    // types' span's lock hit frames (tip state 8).
+    ...(hasRestHit ? types.map((type) => `        .byte ${hex(type.armed.restHit)} ; ${type.name} rest hit`) : []),
+    ...lockHitSpan.map((type) => `        .byte ${hex(type.armed.lockHit ?? type.armed.lock)} ; ${type.name} lock hit`),
     "",
   ].join("\n");
   const dataBytes = types.length * 6 + (emptyBindings ? 6 : bindings.length * 6) + Math.max(1, diffArgs.length) +
     phases.length * 5 + types.length * (1 + (hasFrames && !allFrames ? 2 : 0) + (hasCap ? 1 : 0) + (hasEntryRow ? 1 : 0)) + tipBytes +
-    (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0) + (hasLock ? KIT_TIP_LOCK - (3 + (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0)) : 0);
+    (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0) + (hasLock ? KIT_TIP_LOCK - (3 + (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0)) : 0) +
+    (hasRestHit ? KIT_TIP_LOCK_HIT + 1 - (hasLock ? KIT_TIP_LOCK + 1 : 1 + tipTables + (hasBlock ? 1 : 0) + (hasDeflect ? 1 : 0)) : 0);
   return {
     header: Buffer.from(header), looks: Buffer.from(looks), tips: Buffer.from(tips),
     tipTables: Buffer.from(tipTablesSource), kit,
@@ -948,7 +1005,9 @@ export function compileRegionContent({ file, source, origin }, level, compiledLe
           // VS65-242: only in a run with an entry row (the Sledge's).
           ...(hasEntryRow ? { entryRow: true } : {}),
           // VS65-250: only in a run with a lock frame (the Harpoon's).
-          ...(hasLock ? { lock: true } : {}) },
+          ...(hasLock ? { lock: true } : {}),
+          // VS65-251: only in a run with the rest looks' hit frames (the Harpoon's).
+          ...(hasRestHit ? { restHit: true } : {}) },
         constantFrames: allFrames },
       types: types.map(({ name: typeName, lookKey, hp, score, count, spacing, entryOffset, first, phaseCount, phaseIndex,
         look, armed, longestLifeFrames, highlightAsHostile, spreadCap, stop, entryRow }) => ({ name: typeName, lookKey, hp, score, count,

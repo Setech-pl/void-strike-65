@@ -67,7 +67,35 @@
           "...WW..."
         ]
       },
-      "_lock": "VS65-250 (owner decision 2026-12-10 #1 and rule: a lock frame must look different from the warning): the lock is the spear thrown back - the barbs folded flat against a thickened shaft, the tail fins spread, the point held; still and steady (no blink) for the lock's frames. Unlike the cocked head and its pulse (barbs out, point wide), the hit frame and the rest spike (barbs swept, slim shaft). Hostile hue plus the point (W, the hostile hue on L9's grey and L10's white)."
+      "_lock": "VS65-250 (owner decision 2026-12-10 #1 and rule: a lock frame must look different from the warning): the lock is the spear thrown back - the barbs folded flat against a thickened shaft, the tail fins spread, the point held; still and steady (no blink) for the lock's frames. Unlike the cocked head and its pulse (barbs out, point wide), the hit frame and the rest spike (barbs swept, slim shaft). Hostile hue plus the point (W, the hostile hue on L9's grey and L10's white).",
+      "restHit": {
+        "fromRow": 0,
+        "rows": [
+          "...RR...",
+          "...R....",
+          "....R...",
+          "R..R...R",
+          ".R..R.R.",
+          "..RR.R..",
+          "...RR...",
+          "...WW..."
+        ]
+      },
+      "_restHit": "VS65-251 (critic VS65-248 G3, the owner's rule: the silhouette stays readable through a hit reaction): a survived hit on the rest spike (the dive, the descent to the rail) shows the spike cracked for one frame - the shaft stepped, both barbs and the point kept - instead of the common streak's solid block (KIT_HAS_REST_HIT, tip state 7). Hostile hue plus the point.",
+      "lockHit": {
+        "fromRow": 0,
+        "rows": [
+          ".R....R.",
+          "..R..R..",
+          "...R....",
+          "..RR.R..",
+          "..R.RR..",
+          "....R...",
+          "...RR...",
+          "...WW..."
+        ]
+      },
+      "_lockHit": "VS65-251: a survived hit in the lock shows the lock frame cracked for one frame (the folded barbs and the point kept, the thickened shaft split) - not the cocked head's hit frame, which looked like the warning (tip state 8)."
     },
     "_armed": "The warning cocks the head: the barbs climb the shaft and a second pair of barbs and a wide point open at the bottom (the spear set to throw). The blink alternates it with the pulse frame - the barbs high on the shaft and the point flared to four pixels - so the warning never shows the rest spike and still moves where it is one colour (L9, L10). A survived hit while armed shows the hit frame for one frame (the shaft cracks, the point stays). Steady (the cocked head) for the warning's last eight frames; the dive shows the rest spike, so the commitment is a change of shape and of motion at once."
   },

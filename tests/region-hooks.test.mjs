@@ -164,7 +164,9 @@ test("the core lives in three C1 holes; its sites hold their v0.5.1 bytes in the
   const reclaimed = (name) => manifest.menuFrontend.reclaimed.find((span) => span.name === name);
   // STARFIELD's 308-B hole: the state and the undo list's replay at its head.
   assert.equal(L("region_core"), 0x58f4);
-  assert.equal(reclaimed("c1_free_music_tick").address, L("region_core_end"), "the rest stays an empty reservation");
+  // VS65-251: the boss entry's ship-keeping blank (17 B) behind the core.
+  assert.equal(L("boss_entry_blank"), L("region_core_end"));
+  assert.equal(reclaimed("c1_free_music_tick").address, L("boss_entry_blank_end"), "the rest stays an empty reservation");
   assert.equal(reclaimed("c1_free_music_tick").endExclusive, 0x5a28);
   // PICKUP_CODE's 12-B hole: the wave-arm hook; its 73-B hole: the rest.
   assert.equal(L("region_wave_arm_hook"), 0x8880);

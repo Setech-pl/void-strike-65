@@ -78,6 +78,8 @@ DMACTL          = $D400
 NMIEN           = $D40E
 GRACTL          = $D01D
 HPOSP1          = $D001             ; VS65-246: the banner hides P1-P3, shows P0
+BANNER_SHIP_DMACTL = $18            ; VS65-251: src/main.s BOSS_ENTRY_SHIP_DMACTL - P0 shown, no list
+BANNER_SYNC_VCOUNT = $77            ; VS65-251: src/main.s BOSS_ENTRY_SYNC_VCOUNT - line 240
 HPOSP2          = $D002
 HPOSP3          = $D003
 COLPM0          = $D012
@@ -3468,7 +3470,8 @@ boss_install:
     ; The WARNING screen goes dark now: the display list is switched below,
     ; and ANTIC must start the boss's list at its top on a frame edge, or the
     ; DLI phases run out of step with the lines (as start_gameplay does it).
-    lda #$00
+    ; VS65-251: the list only - P0's DMA stays on, the ship on the black.
+    lda #BANNER_SHIP_DMACTL
     sta DMACTL
     jsr boss_pickup_install
     ; 1. (feat/boss-art: the divider's copy is step 7's, after boss_prepare
@@ -3498,8 +3501,12 @@ boss_install:
     sta read_input_y_min_operand
     cmp player_y
     bcc @player_below
+    pha
+    jsr erase_player                    ; VS65-251: P0 is shown - the rows it leaves
+    pla
     sta player_y
 @player_below:
+    jsr draw_player                     ; VS65-251: at once (step 5's, moved here)
     ; 5. The WARNING screen cleared the HUD and the divider: the HUD's text,
     ;    score and status, a fresh divider row; the player redrawn (the
     ;    reader cleared PMG), the capsule cleared as a capital entry clears it.
@@ -3539,7 +3546,6 @@ boss_install:
     jsr set_gameplay_row_ptr
     jsr generate_starfield_row
     jsr weapon_pickup_clear_sector
-    jsr draw_player
     ; 6. The band's display list over list A, which both list pointers name
     ;    from now on (the world never rotates in a boss sector): the band
     ;    down to its last row holding a cell, then the ring (feat/boss-r1-
@@ -3620,8 +3626,10 @@ boss_install:
     jsr laser_prepare                   ; the lasers' missiles M1 / M2
     lda #$00                            ; fix/boss-polish: no flash, none asked
     sta boss_mflash_timer
+    sta boss_shake_timer                ; VS65-251: step 8's, here for the room
     lda #$FF
     sta boss_mflash_req
+    sta boss_shown_lms                  ; VS65-251: step 8's, here for the room
     ; 8. The band at its start position, still. fix/r4-immobile: a region
     ; whose motion.framesPerColourClock is 0 never drifts - boss_dir 0, so
     ; boss_motion adds nothing (the converter keeps its start inside
@@ -3633,13 +3641,9 @@ boss_install:
     lda #$01
 :
     sta boss_dir
-    lda #$00
-    sta boss_shake_timer
     lda BOSS_T_START
     sta boss_pos
     sta boss_dli_pos
-    lda #$FF
-    sta boss_shown_lms
     jsr boss_apply_pos
     ; 9. (feat/boss-escort-flow) The level's escort is not armed here any
     ;    more: the Director publishes it at the region's count of weapon
@@ -4108,7 +4112,15 @@ banner_reads:
 banner_hand_over:
     ; VS65-246: the reader's blank - the display, GRACTL (the banner's players
     ; on) and the latches off, then the PMG area cleared (the ship's rows).
+    ; VS65-251 (critic VS65-248 G1, the owner's rule: the white ship is always
+    ; visible): from line 240 (below every ship row), and the ship back with P0's DMA on
+    ; and no list (src/main.s boss_entry_blank, boss_ship_on) before the beam
+    ; reaches its rows - it shows on the black until the fight's display
+    ; comes up (boss_install), where it was gone 2-3 frames.
+    ldx #BANNER_SYNC_VCOUNT
+    jsr wait_frame_at_line              ; line 240: the blank ends above the ship
     jsr sector_reader_blank
+    jsr boss_ship_on
     jsr clear_screen
     jmp boss_head_check
 

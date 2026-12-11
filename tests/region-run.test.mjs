@@ -171,7 +171,7 @@ test("twelve 11-sector runs, one per level: levels 1-4 from sector 752, 5-12 fro
     // cells, 16 B each a look (every shipped type has both frames).
     // VS65-216: and in the Shutter's runs its block cell (16 B). VS65-236: the
     // Sever's runs carry its deflect cell there (16 B).
-    const block = SHUTTER_LEVELS.includes(run.level) || LOCK_LEVELS.includes(run.level) ? 16 : SEVER_LEVELS.includes(run.level) ? 32 : 0; // VS65-239: + the armed deflect; VS65-250: the lock cell
+    const block = SHUTTER_LEVELS.includes(run.level) ? 16 : LOCK_LEVELS.includes(run.level) ? 48 : SEVER_LEVELS.includes(run.level) ? 32 : 0; // VS65-239: + the armed deflect; VS65-250: the lock cell; VS65-251: + the rest and lock hit cells
     assert.deepEqual([...image.subarray(DISPATCH - WINDOW)], [0x4c, 0x08 + 16 * image[5] * (kit ? 4 : 1) + block, 0x0c],
       "the tail's JMP to the dispatcher");
     assert.deepEqual(guardFold(image), run.fold);

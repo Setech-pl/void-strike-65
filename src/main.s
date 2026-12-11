@@ -4376,7 +4376,11 @@ read_input:
     lda RESPAWN_BLINK_FRAME
     and #(RESPAWN_BLINK_HALF_PERIOD_FRAMES-1)
     bne @position
-    jsr erase_player
+    ; VS65-251 (critic VS65-248 G2: near the top edge the beam met the rows
+    ; between their erase and their redraw - the nose and a wing, the middle
+    ; gone, for one frame): the same rows are rewritten in place, never
+    ; cleared first (the pulse is the colour since VS65-230; the image does
+    ; not change). The erase's 3 B are a pad behind this routine's RTS.
     jsr draw_player_for_lifecycle
 @position:
     lda player_x
@@ -4396,6 +4400,7 @@ read_input:
 @done:
     rts
 attract_fire_gate_read = @attract_fire_gate_read
+    .res 3                      ; VS65-251: the respawn refresh's erase (never executed)
 
 ; Owner decision, 2026-09-28 (docs/plans/pickup-colour.md §7 items 2-3 and 6):
 ; the ship is a PLAYER0 image only. The amber P3 "engine plume" it used to
@@ -7001,11 +7006,42 @@ region_core_end:
 .export region_core, region_core_end, region_light_score, region_hook_count
 .export region_hook_sites_lo, region_hook_sites_hi, region_hook_saved
 .export region_hooks_restore
+.endif
+; VS65-251 (critic VS65-248 G1, the owner's rule: the white ship is always
+; visible): the boss entry's blank, in place of region_disarm in the entry's
+; head (boss_enter_head), which calls it on line 240 (the HUD's first: every
+; ship row behind the beam). It disarms and blanks as before (the reader's blank:
+; the display off, NMIEN 0, the PMG area cleared), and puts the ship back in
+; P0's page with P0's DMA on and the display list off: the clear and the
+; redraw end by line ~5 (ESTIMATE ~8,100 cycles from line 240 with no DMA),
+; above the ship's highest row (PLAYER_Y_MIN), so no frame shows it torn or
+; missing, and the white ship stays on the black through the theme's and the
+; banner screen's reads (16 frames) until the banner's list comes up with it
+; (src/hybrid/boss.s boss_banner). ANTIC fetches the players with the list's
+; DMA off (DMACTL bit 3 alone; width 0, so the list's last line is not
+; repeated). boss_ship_on is the banner's hand-over's too. Cold: once an
+; entry; the head's wait costs at most one frame. 17 B: the initial block's
+; packed room was 18 (its 97 sectors keep).
+BOSS_ENTRY_SHIP_DMACTL = $18    ; players (single line), no list, no playfield
+BOSS_ENTRY_SYNC_VCOUNT = $77    ; wait_frame_at_line returns on line 240 (the HUD)
+boss_entry_blank:               ; on line 240 (the head waits: boss_enter_head)
+    jsr region_disarm
+boss_ship_on:
+    jsr draw_player
+    lda #$02
+    sta GRACTL                  ; the players, no missile
+    lda #BOSS_ENTRY_SHIP_DMACTL
+    sta DMACTL
+    rts
+boss_entry_blank_end:
+.export boss_entry_blank, boss_ship_on
+.assert (BOSS_ENTRY_SYNC_VCOUNT + 1) * 2 + 76 - 312 < PLAYER_Y_MIN, error, "the entry's blank must end above the ship"
+.ifdef ENEMY_LIGHT_TICK
 c1_free_music_tick:
-    .res 308-(region_core_end-region_core), $00
+    .res 308-(region_core_end-region_core)-(boss_entry_blank_end-boss_entry_blank), $00
 .else
 c1_free_music_tick:
-    .res 308, $00
+    .res 308-(boss_entry_blank_end-boss_entry_blank), $00
 .endif
 c1_free_music_tick_end:
 music_player_end:
@@ -9075,12 +9111,16 @@ tick_respawn_invulnerability:
     dec RESPAWN_INVULNERABLE_TIMER
     bne @done
     jsr clear_player_collision_latches
-    jsr erase_player
+    ; VS65-251 (critic VS65-248 G2): the last pulse's rows rewritten in
+    ; place (white since the last phase), never erased first - an erase the
+    ; beam met before the redraw showed a torn ship for a frame. Its 3 B are
+    ; a pad behind the RTS (never executed).
     jsr draw_player
     lda #PLAYER_ALIVE
     sta PLAYER_LIFECYCLE
 @done:
     rts
+    .res 3
 
 clear_player_collision_latches:
     lda #$00
@@ -14339,16 +14379,22 @@ boss_enter_head:
     sta BOSS_HUD_BOOSTER_BACKUP,x
     dex
     bpl @hud_cell
-    jsr music_stop_gameplay
-    jsr pause_silence_audio
-    jsr region_disarm          ; hooks back; blanks first, disarms before any boss read
-    lda #$00
+    ; VS65-251: music_stop - the music's state cleared and every channel,
+    ; AUDCTL and the capital explosion's sound timer silenced - in place of
+    ; music_stop_gameplay and pause_silence_audio (the same, less that timer;
+    ; 3 B shorter); it returns A = 0 (2 B more), for the sync below.
+    jsr music_stop
     sta BOSS_ENTRY_LEVEL_BUFFER_MAGIC
     ; feat/boss-banners (the owner's smoke of 2026-10-18): no text screen any
     ; more - the screen stays black (the display off, the background black
     ; over whatever the band's DLIs left in it) until the region's banner
     ; screen comes up (src/hybrid/boss.s boss_banner).
     sta COLBK
+    ; VS65-251 (critic VS65-248 G1): the blank from line 240 on, every ship
+    ; row behind the beam (src/main.s boss_entry_blank).
+    ldx #BOSS_ENTRY_SYNC_VCOUNT
+    jsr wait_frame_at_line
+    jsr boss_entry_blank       ; hooks back; blanks (the ship stays), disarms before any boss read
     ; The boss's runs from the level id (owner decision 2026-11-19): a
     ; different boss every level, cycling the four regions' bosses -
     ; (id - 1) % 4. The region (hull, summary art) stays (id - 1) / 3.

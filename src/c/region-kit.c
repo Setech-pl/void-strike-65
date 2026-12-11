@@ -89,7 +89,7 @@ extern unsigned char player_x;
 /* The kernel's survived-hit pattern (lifecycle.c light_flash: bit 7 is this
  * frame's hit streak, shifted left before the tick). */
 extern unsigned char light_flash[4];
-#if KIT_HAS_BLOCK
+#if KIT_HAS_BLOCK || KIT_HAS_REST_HIT
 /* VS65-216: the render's column mark (light-kernel.s: set, the slot draws its
  * pair on a cell boundary, never its quad). light_update clears it before the
  * tick; a block frame sets it, so a straddling member shows the frame (the
@@ -516,6 +516,32 @@ void region_c_tick(void)
      * fork for three frames): while the telegraph is on screen a survived
      * hit shows its streak for one frame only, so the warning's silhouette
      * stays readable. (Through rk_i: see the admission's note.) */
+#if KIT_HAS_REST_HIT
+    /* VS65-251 (critic VS65-248 G3, the owner's rule: the silhouette stays
+     * readable through a hit reaction; the Harpoon in its dive turned into
+     * the common streak's solid block): in a run whose every type has its
+     * own rest-hit frame, a survived hit never shows the streak - the hit
+     * frame while the warning is on screen (as KIT_ALL_FRAMES), the lock's
+     * hit frame in the lock, the rest-hit frame on the rest look, one frame
+     * each, then the telegraph's own state (the flight's next tick). On the
+     * rest look the pair is drawn on its cell boundary that frame (the quad
+     * holds the look: a diving member straddles every other frame), as a
+     * block frame is. ESTIMATE ~200 cycles, the hit's frame only. */
+    if ((light_flash[light_slot] & 0x80u) != 0u) {
+        rk_want = 3u;
+        if (rk_tip == 0u) {
+            rk_want = KIT_TIP_REST_HIT;
+            light_column[light_slot] = 1u;
+        }
+#if KIT_HAS_LOCK
+        else if (rk_tip == KIT_TIP_LOCK) {
+            rk_want = KIT_TIP_LOCK_HIT;
+        }
+#endif
+        tip();
+    }
+    light_flash[light_slot] = 0u;
+#else
     if (rk_tip != 0u) {
 #if KIT_ALL_FRAMES
         /* VS65-208: every type of the run has its hit frame. VS65-212 (kit
@@ -547,6 +573,7 @@ void region_c_tick(void)
 #endif
         light_flash[light_slot] = rk_i;
     }
+#endif
 #endif
 }
 

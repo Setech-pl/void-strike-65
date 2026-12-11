@@ -71,7 +71,8 @@ test("the run: the Sledge alone with the entry row; the bytes", () => {
   assert.ok(run.payloadBytes <= WINDOW_PAYLOAD);
   // VS65-250 (owner decision 2026-12-10 #3): HP 1, the binding's tune (the type's own HP is 3).
   assert.equal(asset.hp, 3);
-  assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.entryOffset, type.entryRow], [1, 20, 2, 112, 0, 184]);
+  // VS65-251 (VS65-249 play review, fair warnings): 176 frames between the members (VS65-250: 112).
+  assert.deepEqual([type.hp, type.score, type.count, type.spacing, type.entryOffset, type.entryRow], [1, 20, 2, 176, 0, 184]);
   assert.ok(type.longestLifeFrames < type.spacing, `life ${type.longestLifeFrames}: one live at a time`);
   assert.deepEqual(run.content.kit.verbs, { player: false, stop: false, bottom: false, frames: true, hit: false,
     shield: false, cap: false, block: false, entryRow: true }, "the frames and the entry row - no hit disposition");
@@ -131,7 +132,8 @@ test("the flight: the warning still at its edge on row 184, the rake across the 
         assert.ok(log.every((entry) => entry.shots === 0), `${label}: no shot`);
         assert.ok(log.every((entry) => entry.y === ROW), `${label}: on row ${ROW} from admission to retirement`);
         const appear = log.filter((entry) => entry.phase === PHASE.appear);
-        assert.equal(appear.length, 4, `${label}: four frames as the rest beam (the deferred look install)`);
+        // VS65-251: 36 frames, the entry (VS65-250's 4 covered the deferred look install only).
+        assert.equal(appear.length, 36, `${label}: 36 frames as the rest beam at its edge (the entry)`);
         assert.ok(appear.every((entry) => entry.x === from && entry.tip === 0), `${label} side ${side}: at its edge`);
         const warn = log.filter((entry) => entry.phase === PHASE.warn);
         assert.ok(warn.every((entry) => entry.x === from), `${label} side ${side}: still at its edge while it warns`);

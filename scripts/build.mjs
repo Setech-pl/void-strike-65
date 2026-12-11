@@ -4328,7 +4328,9 @@ ${proc}`);
       "broadside_unpack_command", "broadside_read_source", "broadside_destination", "clear_pmg",
       "clear_screen", "charset_data", "entity_next_rng", "ENTITY_RNG_STATE", "wait_frame_at_line", "music_stop", "GAME_MUSIC_ENABLED", "erase_fighter_projectile_overlays_with_light",
       // VS65-16: the PMG row bases (logical Y, one line above each page).
-      "PMG_Y_SHIFT", "MISSILES", "PLAYER1", "PLAYER2"],
+      "PMG_Y_SHIFT", "MISSILES", "PLAYER1", "PLAYER2",
+      // VS65-251: the entry keeps the ship (P0) on through the hand-over and the install.
+      "boss_ship_on", "erase_player"],
     reader: ["sr_sectors_left", "sr_sector_lo", "sr_sector_hi", "sr_dst",
       "sector_reader_read_sectors", "sector_reader_failure_screen", "sector_reader_level_end",
       // VS65-246: the banner's hand-over blanks as the head did (GRACTL off).

@@ -19,51 +19,51 @@
     "armed": {
       "fromRow": 0,
       "rows": [
-        "........",
-        "........",
-        "R......R",
+        "RR....RR",
+        "RR....RR",
+        "RR....RR",
         "RRRRRRRR",
         "WR.RR.RW",
         "RRRRRRRR",
-        "R......R",
-        "........"
+        "RR....RR",
+        "RR....RR"
       ],
       "pulse": {
         "fromRow": 0,
         "rows": [
-          "........",
           "R......R",
-          ".R....R.",
+          "RR....RR",
+          "RRR..RRR",
           "RRRRRRRR",
-          "RW.RR.WR",
+          "R.RRRR.R",
           "RRRRRRRR",
-          ".R....R.",
+          "RRR..RRR",
           "R......R"
         ]
       },
       "hit": {
         "fromRow": 0,
         "rows": [
-          "........",
-          "........",
-          "R......R",
+          "RR....RR",
+          "RR....RR",
+          "RR....RR",
           "RRR..RRR",
           "WR.R..RW",
           "RR..RRRR",
-          "R......R",
-          "........"
+          "RR....RR",
+          "RR....RR"
         ]
       }
     },
-    "_armed": "The warning raises the rams: both ends of the beam grow jaws above and below and their lamps light (W). Symmetric - the kit has one armed cell a type, so both ends warn (VS65-171 lit the leading end only; with one cell a type the cue cannot follow the side). The blink alternates it with the pulse frame (the jaws flare open to the cell's corners), so the warning never shows the rest beam and still moves where it is one colour (L12). A survived hit while armed shows the hit frame for one frame (the beam cracks, the rams stay). Steady for the last eight frames before the rake; the rake shows the rest beam."
+    "_armed": "The warning raises the rams: both ends of the beam grow full-height rams, two pixels wide on every row of the cell (VS65-251, critic VS65-248 G4: VS65-250's one-pixel caps above and below the beam were weak at native resolution), and their lamps light (W). Symmetric - the kit has one armed cell a type, so both ends warn. The blink alternates it with the pulse frame - the rams flare into wedges at the cell's corners and the beam's two ports move out a pixel - so the warning never shows the rest beam and still moves where it is one colour (L12). A survived hit while armed shows the hit frame for one frame (the beam cracks, the rams stay). Steady for the last eight frames before the rake; the rake shows the rest beam."
   },
   "hp": 3,
   "_hp": "VS65-171: three hits (three basic, or a Spread volley and a basic hit) - it crosses the whole row under the ship's guns.",
   "score": 20,
   "_score": "VS65-171: 20 points.",
   "count": 2,
-  "spacing": 112,
-  "_spacing": "Frames between the two members' admissions (VS65-171's 112): longer than the longest life (the build simulates it: 93 frames, EASY), so at most one Sledge is live.",
+  "spacing": 176,
+  "_spacing": "Frames between the two members' admissions: VS65-251 176 (VS65-171 / VS65-250: 112) - the second rake 3.5 s after the first, not 2.2 s, so a player the first one hit has time to leave the row; longer than the longest life (the build simulates it), so at most one Sledge is live.",
   "entryOffset": 0,
   "_entryOffset": "None: the lanes are the admission edges (the left member's lane 200, the right member's 48 - it rakes toward its flank's edge, so the first member comes in on the right edge and rakes left, the second the other way: VS65-171 had the left edge first).",
   "entryRow": 184,
@@ -80,8 +80,8 @@
     {
       "name": "appear",
       "end": "frames",
-      "arg": 4,
-      "_": "Four frames at its edge on its row as the rest beam, no telegraph (5 B): the member is visible from its admission frame, and the pair's look install that admission defers (lifecycle.c enemy_c_light_tick: the admission spends the frame's token, the install waits for the next deferrable one, at most a frame later) would otherwise overwrite the warning's first armed frame with the rest beam (MEASURED on the harness: frames 1-4)."
+      "arg": 36,
+      "_": "VS65-251 (VS65-249 play review, the owner's rule of fair warnings: two members on the player's row in the level's first 3.5 s killed a player who flies above the bottom row on PILOT and ACE): 36 frames at its edge on its row as the rest beam, no telegraph - the entry: the ram is seen where it will rake before it warns (VS65-250's 4 frames covered only the deferred look install: lifecycle.c enemy_c_light_tick, the admission spends the frame's token and the install waits for the next deferrable one). With the warning the rake starts 84 / 76 / 68 frames after admission (VS65-250: 52 / 44 / 36). Stock contact is live from admission."
     },
     {
       "name": "warn",

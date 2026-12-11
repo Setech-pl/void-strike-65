@@ -164,7 +164,7 @@ export const live = (memory) => [0, 1, 2, 3].filter((index) => memory[L("light_s
 const pool = (memory) => LIGHT_POOL.map((address) => memory[address]);
 // The telegraph's cell (both glyphs, all eight rows) of the slot's pair: 0
 // the look, 1 armed, 2 the pulse frame, 3 the hit frame; VS65-250: 6 the
-// lock frame.
+// lock frame; VS65-251: 7 the rest look's hit frame, 8 the lock's.
 export const tipState = (memory, index, armed) => {
   const k = (memory[L("_light_code") + index] & 7) >> 1;
   const at = PAIR0 + 16 * k + armed.fromRow;
@@ -174,6 +174,8 @@ export const tipState = (memory, index, armed) => {
   if (same(armed.pulse)) return 2;
   if (same(armed.hit)) return 3;
   if (same(armed.lock)) return 6;
+  if (same(armed.restHit)) return 7;
+  if (same(armed.lockHit)) return 8;
   assert.deepEqual(bytes, armed.armed, "the telegraph is one of the type's cells");
   return 1;
 };

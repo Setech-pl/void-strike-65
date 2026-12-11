@@ -564,13 +564,13 @@ białe). Nigdy nie strzela: bronią jest sam blok.
 - **Ruch:**
   - Pojawia się przy krawędzi ekranu w dolnej części pola gry, w pasie, w
     którym lata Twój statek - najpierw przy prawej krawędzi, potem przy
-    lewej.
-  - Ostrzega tam, gdzie stoi: na obu końcach wyrastają tarany w górę i w
-    dół, a ich lampy się zapalają. Miga przez 48 / 40 / 32 klatki (ok. 1,0 /
-    0,8 / 0,6 s) na ROOKIE / PILOT / ACE, przez ostatnie 8 bez przerwy.
+    lewej - i przez ok. 0,7 s stoi tam w płaskim kształcie.
+  - Potem ostrzega tam, gdzie stoi: na obu końcach wyrastają wysokie
+    tarany, na całą wysokość bloku. Miga przez 48 / 40 / 32 klatki (ok.
+    1,0 / 0,8 / 0,6 s) na ROOKIE / PILOT / ACE, przez ostatnie 8 bez przerwy.
   - Potem zamiata cały rząd aż do drugiej krawędzi, komórkę na klatkę (ok.
     0,8 s), znów w kształcie spoczynkowym, i znika.
-  - Przylatują parami, po jednym.
+  - Przylatują parami, po jednym, co ok. 3,5 s.
 - **Jak go pokonać:** zejdź z jego rzędu - w górę albo w dół - zanim
   ruszy, albo traf go jednym strzałem od dołu, gdy przejeżdża.
 - **Gdzie:** poziom 12, w pierwszej fali roju otwierającego, zamiast

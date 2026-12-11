@@ -558,13 +558,13 @@ block itself is the weapon.
 - **Movement:**
   - It appears at the edge of the screen in the lower part of the
     playfield, the band your ship flies in - first on the right edge, then
-    on the left.
-  - It warns where it stands: both ends grow rams above and below and their
-    lamps light. It blinks for 48 / 40 / 32 frames (about 1.0 / 0.8 /
-    0.6 s) on ROOKIE / PILOT / ACE, the last 8 lit without a break.
+    on the left - and rests there in its flat shape for about 0.7 s.
+  - Then it warns where it stands: both ends grow tall rams, the full
+    height of the block. It blinks for 48 / 40 / 32 frames (about 1.0 /
+    0.8 / 0.6 s) on ROOKIE / PILOT / ACE, the last 8 lit without a break.
   - Then it rakes the whole row to the far edge, a cell a frame (about
     0.8 s), back in its rest shape, and is gone.
-  - They come in twos, one at a time.
+  - They come in twos, one at a time, about 3.5 s apart.
 - **How to beat it:** leave its row - up or down - before it starts, or put
   one shot into it from below as it crosses.
 - **Where:** level 12, in the first wave of the opening swarm, instead of

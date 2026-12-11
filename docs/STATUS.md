@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-10 (VS65-243 on VS65-239: the ship stays white and visible through a beam kill, critic VS65-240 G1)
+Last update: 2026-12-11 (VS65-250 on VS65-243: the Harpoon, the Rail Jack and the Sledge bound - owner decisions of 2026-12-10)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,29 @@ the values below.
 
 ## Checkpoint
 
-### The ship stays white through a beam kill (VS65-243) — OWNER-SMOKE CANDIDATE
+### Harpoon, Rail Jack, Sledge bound (VS65-250) — OWNER-SMOKE CANDIDATE, two owner decisions open
+
+Branch `feat/vs65-250-harpoon-railjack-sledge` on VS65-243 (`514858f`) with
+VS65-242 merged. Owner decisions of 2026-12-10 ([decisions](decisions/2026-12-10-harpoon-railjack-sledge.md)).
+[As built](plans/overlays-v2.md#32-the-harpoon-the-rail-jack-and-the-sledge-bound-vs65-250).
+- **Harpoon** on L9 s5 w1 instead of the Shutter (L5's only now), with
+  VS65-171's lock as its own phase and frame (`KIT_HAS_LOCK`, tip state 6:
+  still for 16 / 12 / 8 frames, the barbs folded flat - unlike the warning).
+  P2 L9 Harpoon accepted (6 of 6 killed). **Rail Jack** on L10 s1 w2 (lanes
+  96/152) after the Barb Mine. **Sledge** on L12 s1 w1 (200/48, row 184),
+  HP 1.
+- Runs (of 1,405 B): L9 1,212, L10 1,264, L12 1,157; every other run
+  byte-identical; resident labels unchanged; boot 208 sectors.
+- Gauntlet round 3: 0 misses, worst 32,227 / 32,167 (natural / aggressive);
+  P1-P4, P6-P10 PASS; **P5 L10 ROOKIE fails** (0 -> 1.53 boss deaths a
+  minute, 1 beam; Rail Jack lanes 88/160 fly it frame-identical to the base).
+- Boss curve: only L9 moves; **L9 ROOKIE 95.2 s, over its 84.6 +- 8.5 band**
+  (fight variance; the Harpoon's lanes do not move it) - boss-order-scale
+  fails that band.
+**NEXT TASK:** owner decisions on P5 L10 ROOKIE (accept, or Rail Jack lanes
+88/160) and the L9 ROOKIE boss-curve cell; then owner smoke (plain and god ATRs).
+
+### The ship stays white through a beam kill (VS65-243) — base of VS65-250
 
 Branch `fix/vs65-243-player-visible-beam-hit` on VS65-239 (`d20de7d`).
 Critic VS65-240 G1 (major) under the owner's rule (the ship is white and
@@ -37,7 +59,7 @@ always visible). [As built](plans/overlays-v2.md#31-the-ship-stays-white-through
   (peaks included) as VS65-239, P1-P10 PASS, worst 32,170, 0 misses.
 - Critic minors G2 (right-edge clip: a movement change) and G3 (bare `T` at
   boss entry: the lance page is full) not done - not cheap.
-**NEXT TASK:** owner smoke (plain and god ATRs).
+**NEXT TASK:** owner smoke (plain and god ATRs); VS65-250 builds on it.
 
 ### Sever round 2: readability, Spread fixture, L11 ACE accepted (VS65-239) — base of VS65-243
 

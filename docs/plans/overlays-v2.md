@@ -2283,3 +2283,67 @@ route would move. G3 (the bare `T` at boss entry) needs the hollow-pip glyph
 in the HUD charset before the fight's first frame; the lance page that
 installs it is full (254 of 256 B) and the entry code is in a packed boss
 slot. Both stay in the critic backlog.
+
+## 32. The Harpoon, the Rail Jack and the Sledge bound (VS65-250)
+
+Owner decisions of 2026-12-10 ([decisions](../decisions/2026-12-10-harpoon-railjack-sledge.md)),
+on VS65-243 (`514858f`) with VS65-242's unbound types merged. An
+**OWNER-SMOKE CANDIDATE** on `feat/vs65-250-harpoon-railjack-sledge`.
+MEASURED unless marked.
+
+**32.1 Bindings.** `assets/regions/bindings.json`: the Harpoon on L9 s5 w1
+(the pincer Wingmen; the Shutter's wave, which leaves L9 - the Shutter is
+L5's only), lanes 96/152; the Rail Jack on L10 s1 w2 (the fork
+Interceptors), lanes 96/152, after the Barb Mine (look `$C1`); the Sledge on
+L12 s1 w1 (the recall Wingmen), lanes 200/48, row 184, tuned to HP 1.
+`assets/regions/candidates.json` is empty. One region enemy is live at a
+time (every type's spacing exceeds its longest life: Harpoon 123 / 136,
+Rail Jack 180 / 184, Sledge 92 / 112 frames).
+
+**32.2 The Harpoon's lock (`KIT_HAS_LOCK`).** VS65-171's lock is a phase of
+its own after the warning: still on the rail over the column it reached for
+16 / 12 / 8 frames, then the dive down that column. The owner's rule (a
+lock frame looks different from the warning) gives it its own frame,
+`look.armed.lock` - the barbs folded flat along a thickened shaft, tail fins
+spread - shown steady; the warning stays the blinking cocked head and its
+pulse frame. A phase's `"telegraph": "lock"` sets both telegraph bits of
+`ph_lat` (never set together before); the kit's steady branch then asks for
+tip state 6 (`KIT_TIP_LOCK`). The lock table spans the lock types, as the
+block and deflect tables do; a run without a block or deflect pads their
+two `kit_tip_state` entries. The transition into a lock skips the phase
+argument's load (only a blinking phase needs it), which keeps the track
+tick's worst at 830 cycles (harness; it would be 909 with the load). A hit
+while locked shows the hit frame once, then the lock frame again. Compiled
+only into L9's run; every other run is byte-identical to VS65-243.
+
+**32.3 Bytes** (of 1,405): L9 1,212 (193 free; the Harpoon alone - its
+data, the player-column target, the lock: 16 B frame, 3 B triple, 5 B
+phase, 3 B tip-state pad, the C), L10 1,264 (141 free), L12 1,157 (248
+free). Resident code unchanged: every global label at its base address;
+only the disk guard's expected folds and the summary art's sums of the
+changed records move. Boot 208 sectors.
+
+**32.4 Cycles (harness, worst tick per phase, no DMA):** Harpoon enter 708,
+track 830, lock 719, dive 431; Rail Jack 644 / 742 / 782 / 721 / 742 /
+782 / 406 (enter, warn, fire, step, rearm, fire2, exit); Sledge appear 630,
+warn 743, rake 563, exit 349 - all under the kit's 860.
+
+**32.5 Gauntlet (round 3 against VS65-243).** 36 natural + 36 aggressive +
+13 alternate + 2 quick + 6 Spread routes: 0 misses, nothing over 32,568;
+worst 32,227 natural (L12 ACE), 32,167 aggressive, quick 31,247 / 31,876.
+Only L9, L10 and L12 cells move. P2 passes on the accepted cell P2 L9
+Harpoon (6 of 6 killed, 0 escapes; the natural bot kills every tracking
+Harpoon); the Rail Jack 3 of 6 and the Sledge 3 of 6 are in the band.
+**P5 fails one cell, L10 ROOKIE** (boss deaths 0 -> 1.53 a minute, beam hits
+0 -> 1; boss-entry hull 10 -> 4: the road diverges after the Rail Jack's
+wave). VS65-242's flier did not check P5. Rail Jack lanes 88/160 (flown,
+`variant.mjs`) give L10 ROOKIE and PILOT frame-identical to VS65-243 and
+ACE as with 96/152 - an owner choice, since the decision names 96/152.
+
+**32.6 Boss curve (216 replays).** Only L9 moves (Breaker tier 3: ROOKIE
+90.0 -> 95.2 s, PILOT 106.6 -> 110.0, HARD 141.9 -> 134.0). **L9 ROOKIE is
+over its band** (84.6 +- 8.5 s): the capital start's replay reaches the boss
+on the same frame with more hull (2 vs 1) and its fight runs 375 frames
+longer (88.8 -> 104.4 s) - fight variance after the Harpoon's wave. The
+Harpoon's lanes do not move it (four pairs flown, identical). An owner
+decision.

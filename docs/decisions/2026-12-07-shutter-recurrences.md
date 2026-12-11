@@ -39,7 +39,8 @@ margin stays accepted, a new cell does not
 The boss-curve exception for L6 Citadel tier 2 ROOKIE (accepted at 71.6 s
 on 2026-12-07 ~19:15) is withdrawn ([2026-12-08 ~23:00 #2](2026-12-08-bracket-final.md);
 VS65-227 measures 75.7 s, inside 73.4-89.8 s). `boss-order-scale` holds every
-cell to its band.
+cell to its band, except the L9 Breaker tier 3 ROOKIE cell, accepted at
+95.2 s on [2026-12-11 09:06 #2](2026-12-11-vs65-250-open-cells.md).
 
 VS65-236 (owner decision [2026-12-09 ~18:20 #1](2026-12-09-sever.md)): the
 gauntlet tool reads this table's copy, `tools/gauntlet/accepted-cells.json`
@@ -70,3 +71,4 @@ escapes, at least); the reveal level must still meet it on every difficulty.
 | P5 L11 ACE | 3.47 /min, 4 beams | 2026-12-09 ~21:50 #1 (the Sever on L11) | — |
 | P6 L11 ACE | boss-entry hull 1 | 2026-12-09 ~21:50 #1 (the Sever on L11) | — |
 | P2 L9 Harpoon | 6 of 6 killed, 0 escapes (natural routes, from L9 on) | [2026-12-10 #1](2026-12-10-harpoon-railjack-sledge.md) (the Harpoon on L9) | — |
+| P5 L10 ROOKIE | 1.53 /min, 1 beam | [2026-12-11 09:06 #1](2026-12-11-vs65-250-open-cells.md) (the Rail Jack on L10, lanes 96/152) | — |

@@ -16,6 +16,7 @@
     { "gate": "P4", "level": 11, "difficulty": 2, "deaths": 11, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" },
     { "gate": "P5", "level": 11, "difficulty": 2, "deathsPerMin": 3.47, "beams": 4, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" },
     { "gate": "P6", "level": 11, "difficulty": 2, "hull": 1, "accepted": "2026-12-09 ~21:50 #1 (the Sever on L11)" },
-    { "gate": "P2", "level": 9, "type": "harpoon", "kills": 6, "encounters": 6, "escapes": 0, "accepted": "2026-12-10 #1 (the Harpoon on L9)" }
+    { "gate": "P2", "level": 9, "type": "harpoon", "kills": 6, "encounters": 6, "escapes": 0, "accepted": "2026-12-10 #1 (the Harpoon on L9)" },
+    { "gate": "P5", "level": 10, "difficulty": 0, "deathsPerMin": 1.53, "beams": 1, "accepted": "2026-12-11 09:06 #1 (the Rail Jack on L10)" }
   ]
 }

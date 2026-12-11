@@ -2505,3 +2505,14 @@ and PILOT. X 192 moves every odd level's fight: L1 ROOKIE 52.7 s and L3 PILOT
 80.9 s leave their bands (with L9 ROOKIE 95.2 s), and the boss order fails
 L4 vs L3 PILOT, L6 vs L5 PILOT and L10 vs L9 ROOKIE. `boss-order-scale`
 fails on the first of them, an owner decision with G2.
+
+**34.5 Owner decisions of 2026-12-11 09:06** ([decisions](../decisions/2026-12-11-vs65-250-open-cells.md)).
+VS65-250's two cells are accepted. P5 L10 ROOKIE at 1.53 /min and 1 beam is
+in the accepted-cells record (the Rail Jack's lanes stay 96/152): the gauntlet
+passes it at both X values. The L9 Breaker tier 3 ROOKIE cell is a curve
+exception at 95.2 s (`ACCEPTED_LONG` in `boss-order-scale`: that value or
+nearer the band; in the boss-order steps it counts at its band's upper edge,
+so the L10 Citadel's ROOKIE step passes). Left: on X 192 G2's cells (P4/P5/P7
+and the curve's L1 ROOKIE, L3 PILOT and two PILOT order steps); on X 200 P5
+L7 ROOKIE and the curve's L10-vs-L9 PILOT step (108.1 vs 110.0 s). G2 stays
+open.

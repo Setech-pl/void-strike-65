@@ -20,7 +20,7 @@ the values below.
 
 ## Checkpoint
 
-### Integration of VS65-246 into VS65-250 (VS65-247) — OWNER-SMOKE CANDIDATE, owner decisions open
+### Integration of VS65-246 into VS65-250 (VS65-247) — OWNER-SMOKE CANDIDATE, G2 decision open
 
 Branch `feat/vs65-247-integration`: VS65-250 (`6045b72`) with VS65-246
 (`f2f4788`) merged. [As built](plans/overlays-v2.md#34-integration-vs65-246s-polish-on-vs65-250s-bindings-vs65-247).
@@ -34,10 +34,13 @@ Branch `feat/vs65-247-integration`: VS65-250 (`6045b72`) with VS65-246
   P4 L7 ACE, P5 L7 ACE and L9 ROOKIE, P7 L8 / L10 / L11 PILOT, and moves the
   boss curve (L1 ROOKIE and L3 PILOT out of band, three boss-order steps).
   P5 L7 ROOKIE and P5 L10 ROOKIE fail at X 200 too. No cell accepted.
-- `docs/boss-curve.json` re-measured on X 192; `boss-order-scale` fails
-  (L1 ROOKIE first; 250's L9 ROOKIE cell too).
-**NEXT TASK:** owner decisions (G2 192 / 200; 250's P5 L10 ROOKIE and L9
-ROOKIE curve cell), then owner smoke (plain and god ATRs).
+- Owner decisions of 2026-12-11 09:06 ([decisions](decisions/2026-12-11-vs65-250-open-cells.md)):
+  P5 L10 ROOKIE accepted at 1.53 /min, 1 beam (Rail Jack lanes 96/152
+  stay); the L9 Breaker t3 ROOKIE curve cell accepted at 95.2 s.
+- `docs/boss-curve.json` re-measured on X 192; `boss-order-scale` still fails
+  on G2's cells (L1 ROOKIE 52.7 s first).
+**NEXT TASK:** owner decision on G2 (192 / 200) and on P5 L7 ROOKIE (moved by
+VS65-246 at either X), then owner smoke (plain and god ATRs).
 
 ### Harpoon, Rail Jack, Sledge bound (VS65-250) — OWNER-SMOKE CANDIDATE, two owner decisions open
 

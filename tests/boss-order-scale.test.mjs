@@ -98,10 +98,28 @@ test("the curve evidence was measured on this data, three replays a cell, every 
 // ROOKIE exception (accepted at 71.6 s on 2026-12-07 ~19:15, VS65-216) is
 // withdrawn - VS65-224 measured the cell at 75.7 s, inside its band. Every
 // cell keeps the band again.
+// Owner decision 2026-12-11 09:06 #2 (VS65-247; VS65-250 decision 2 option a,
+// docs/decisions/2026-12-11-vs65-250-open-cells.md): the L9 Breaker tier 3
+// ROOKIE fight is accepted at 95.2 s, over its 76.1-93.1 s band (fight
+// variance after the Harpoon's wave). The exception is this cell alone, at
+// its accepted value or nearer the band (never longer), never under the
+// band's lower edge; in the boss-order steps it counts at its band's upper
+// edge, so the step after it is judged as if the cell were in band.
+const ACCEPTED_LONG = new Map([["L9 breaker tier 3 E", 95.2]]);
+const ordered = (c) => (ACCEPTED_LONG.has(name(c)) ? Math.min(c.seconds, TARGET(c) * (1 + TOLERANCE)) : c.seconds);
 test("the fight's length meets the owner's target in every (boss, tier) and difficulty, and rises at every step", () => {
   const { cells } = curve();
+  for (const key of ACCEPTED_LONG.keys()) {
+    assert.ok(cells.some((c) => name(c) === key), `the accepted cell ${key} is in the curve`);
+  }
   for (const c of [...cells].sort((a, b) => a.level - b.level || a.difficulty - b.difficulty)) {
     const target = TARGET(c);
+    const accepted = ACCEPTED_LONG.get(name(c));
+    if (accepted !== undefined && Math.abs(c.seconds - target) > target * TOLERANCE) {
+      assert.ok(c.seconds <= accepted && c.seconds >= target * (1 - TOLERANCE),
+        `${name(c)}: ${c.seconds} s, accepted at ${accepted} s (target ${target.toFixed(1)} +- ${(target * TOLERANCE).toFixed(1)})`);
+      continue;
+    }
     assert.ok(Math.abs(c.seconds - target) <= target * TOLERANCE,
       `${name(c)}: ${c.seconds} s, target ${target.toFixed(1)} +- ${(target * TOLERANCE).toFixed(1)}`);
   }
@@ -117,7 +135,7 @@ test("the fight's length meets the owner's target in every (boss, tier) and diff
       for (let i = 1; i < BOSSES.length; i += 1) {
         const before = cellOf(cells, BOSSES[i - 1], tier, difficulty);
         const c = cellOf(cells, BOSSES[i], tier, difficulty);
-        assert.ok(difficulty === 0 ? c.seconds >= before.seconds * 0.95 : c.seconds > before.seconds,
+        assert.ok(difficulty === 0 ? c.seconds >= ordered(before) * 0.95 : c.seconds > ordered(before),
           `${name(c)}: ${c.seconds} s not longer than ${name(before)}'s ${before.seconds} s`);
       }
     }

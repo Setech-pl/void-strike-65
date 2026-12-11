@@ -110,7 +110,10 @@ export function regionObservations(rows, events) {
         stats.peak = Math.max(stats.peak, row.wall_cycles);
         encounter.lastLive = row.frame;
         if (heavyVisible(row) && e.y >= 24) encounter.poses.heavy ??= row.frame;
-        if (e.y >= 24 && e.phase === "enter") encounter.poses.enter ??= row.frame;
+        // VS65-250: the entry pose is the encounter's first drawn frame (the
+        // Harpoon's enter phase ends on the frame it reaches the drawn top).
+        if (e.y >= 24 && (e.phase === "enter" || !encounter.drawn)) encounter.poses.enter ??= row.frame;
+        if (e.y >= 24) encounter.drawn = true;
         // VS65-250: the Harpoon warns while it tracks; its lock frame is a
         // pose of its own; a contact-only type's attack (the Harpoon's dive,
         // the Sledge's rake) is posed 8 frames in, the body on its way.

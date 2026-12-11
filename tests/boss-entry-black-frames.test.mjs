@@ -9,7 +9,9 @@ const armed = { event: "armed", armed: true };
 const displayOn = {
   event: "display_on", from_host: 775, to_host: 791, host_frames: 16,
   // VS65-246 (G1): the banner adds single-line player DMA for the ship, $21 -> $39.
-  a: 0x39, dmactl_before: 0, dmactl: 0x39, dlist: 0x7990, colbk: 0,
+  // VS65-251 (critic VS65-248 G1): the black before it keeps the ship - player
+  // DMA alone ($18), no list.
+  a: 0x39, dmactl_before: 0x18, dmactl: 0x39, dlist: 0x7990, colbk: 0,
 };
 const jsonl = (...records) => records.map((record) => JSON.stringify(record)).join("\n");
 
@@ -41,6 +43,13 @@ test("boss-entry black frames fails when DMA is still off after the store", asyn
   assert.equal(result.armed, true);
   assert.deepEqual(result.observation, observation);
   assert.match(result.violation, /DMACTL.*after.*store/);
+});
+
+test("boss-entry black frames fails when the black has no ship (DMA off) or shows the list (VS65-251)", async () => {
+  for (const before of [0, 0x39, 0x3e]) {
+    const result = await evaluate(jsonl(armed, { ...displayOn, dmactl_before: before }));
+    assert.match(result.violation, /DMACTL.*before.*store/, `DMACTL ${before} before the banner`);
+  }
 });
 
 test("boss-entry black frames reports a missing or unarmed observation", async () => {

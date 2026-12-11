@@ -2516,3 +2516,103 @@ so the L10 Citadel's ROOKIE step passes). Left: on X 192 G2's cells (P4/P5/P7
 and the curve's L1 ROOKIE, L3 PILOT and two PILOT order steps); on X 200 P5
 L7 ROOKIE and the curve's L10-vs-L9 PILOT step (108.1 vs 110.0 s). G2 stays
 open.
+
+## 35. Gauntlet round 2 fixes: the ship through the boss handoffs, Harpoon and Sledge readability, Sledge fairness, L11 length (VS65-251)
+
+Owner order of 2026-12-11 on `feat/vs65-247-integration` (`13c4aad`), after
+the graphics review VS65-248 (FAIL: G1-G4) and the play review VS65-249
+(FAIL: P4/P5/P7; the Sledge kills a higher-flying player at L12's start).
+MEASURED unless marked. G2 (`PLAYER_X_MAX` 192) is still open and kept.
+
+**35.1 The white ship through both boss handoffs (critic G1).** The entry's
+head (`boss_enter_head`) blanked the display and cleared the PMG area before
+the theme's and the banner screen's reads (16 black frames), and the banner's
+hand-over blanked again before the install (2-3 black frames). Now both
+blanks wait for line 240 (`wait_frame_at_line` at VCOUNT `$77`: every ship
+row has been shown), blank and clear as before, and put the ship straight
+back (`boss_ship_on`: `draw_player`, GRACTL players, DMACTL `$18` - player
+DMA with the list and the playfield off; ANTIC fetches the players with the
+list off, and width 0 keeps it from repeating the list's last line). The
+clear and the redraw end by line ~5 (ESTIMATE ~8,100 cycles from line 240
+with no DMA), above `PLAYER_Y_MIN`; an assert holds it. The install keeps P0
+on too (DMACTL `$18` while it switches lists) and erases the rows the ship
+leaves when it clamps the ship under the band, then redraws at once.
+Bytes: the routine is 17 B in STARFIELD's C1 hole (the initial block's packed
+room was 18: it stays 97 sectors); the head pays for its wait with
+`music_stop` in place of `music_stop_gameplay` + `pause_silence_audio` (the
+same, plus the capital explosion's sound timer; 3 B) and its A = 0 (2 B);
+BOSS_INSTALL merges two loads (2 B). Native L1 PILOT, frames h3888-3922 and
+h4212-4234: the 248 white ship pixels on every black frame (h3898-3913,
+h4224-4225); gameplay identical (L1, L9 and L10 routes equal to VS65-247's
+to the frame). Left: the frame the blank starts in shows the HUD's first 2-3
+scan lines before the display goes off.
+
+**35.2 The top edge (critic G2).** The torn ship was the respawn pulse's
+refresh (erase, then redraw, on the 8-frame boundary; the frames show the dim
+pulse grey): the beam met rows between the two. The refresh and the end of
+respawn protection now redraw in place (same image; the pulse is COLPM0);
+their erases are pads behind the routines' RTS, so no address moves.
+
+**35.3 The Harpoon's hit (critic G3).** A survived hit with no telegraph on
+screen showed the kernel's common streak (the shell pair: a solid block), and
+in the lock the cocked head's hit frame (the warning's shape). New kit frames
+(`look.armed.restHit`, tip state 7; `lockHit`, tip state 8;
+`KIT_HAS_REST_HIT`, compiled only where every type of the run has one - L9):
+the dive's hit shows the spike cracked for one frame (stem stepped, both
+barbs and the point kept), drawn on its cell boundary that frame (the quad
+holds the look); the lock's hit shows the lock frame cracked. The gauntlet
+observer counts tip 7 as no warning. L9's run 1,212 -> 1,274 of 1,405 B;
+every other run byte-identical.
+
+**35.4 The Sledge's rams (critic G4).** On L12 the lamps are drawn in the
+hostile hue, so VS65-250's warning was a one-pixel cap above and below each
+end. Now both warning cels have full-height rams, two pixels wide on every
+row (armed: straight; pulse: flared wedges, and the beam's ports move out a
+pixel); the hit frame keeps the rams. Same bytes (L12 1,157 B).
+
+**35.5 The Sledge's fairness (VS65-249).** The first member was admitted on
+L12's frame 0 and raked after 52 / 44 / 36 frames; the second 112 frames
+later on the same row; a player flying above the bottom row (the rookie-like
+`evasive` bot) took 5 + 5 / 7 + 3 tenths and lost a life at f169 / f163 on
+PILOT / ACE. Five variants flown (rookie-like, aggressive and natural L12,
+each difficulty): a longer warning alone (64/56/48) keeps both deaths; every
+variant with a 36-frame entry stops them; a longer warning with the entry
+drops the natural bot's kills to 1 of 6 (P2 needs 25-90 %). Chosen: the
+appear phase 4 -> 36 frames (the ram at rest at its edge, seen where it will
+rake, before the stock warning: the rake starts 84 / 76 / 68 frames after
+admission) and the spacing 112 -> 176 (3.5 s between the rakes). 0 B.
+Outcome: rookie-like 0 / 0 / 7 tenths of Sledge contact and no Sledge death
+(was 6 / 10 / 10 and two deaths); aggressive 0 / 0 / 0 (was 0 / 5 / 7);
+natural 0 contact, 2 of 6 killed (P2 in band).
+
+**35.6 L11 longer than L10 (VS65-249 P7).** L11 PILOT's road was shorter
+than L10's even with no region enemy. L11's asteroid field (after the
+Sever's swarm, so everything before it flies as before) 520 -> 736 rows
+(L10's is 752): +10.8 / +9.5 / +8.6 s of road. The fights it leads into move
+by route divergence, so the length is a scan (600-880 rows, 8-row steps at X
+192; the passing ones at X 200): 736 is the one length near L10's that keeps
+every L11 cell (P4-P9) at both X values. L10 -> L11: +34.7 / +13.8 / +16.8 s
+at X 192, +25.3 / +8.9 / +16.6 s at X 200; L11 -> L12: +13.8 / +28.3 /
++23.5 s and +23.2 / +33.2 / +23.7 s.
+
+**35.7 Gauntlet round 3 (against VS65-243's round 3).** P1: 36 natural + 36
+aggressive + 2 quick routes, 0 misses, worst 32,159 (natural L3 PILOT) /
+32,088 (aggressive); quick 31,249 / 31,873; Spread fixture 32,097. X 200
+passes P1-P10. X 192 fails only G2's cells: P4 and P5 L7 ACE, P7 L8 PILOT
+(6.1 s, accepted 6.3) and L10 PILOT (6.4 s). P7 L11 PILOT passes the
+ordinary rule now (+13.8 s; its accepted 7.9 s is not needed). No cell is
+recorded as accepted.
+
+**35.8 Boss curve (216 replays).** `docs/boss-curve.json` re-measured on the
+build (X 192). Only L11's fights move (the curve starts at the capital, so the
+longer field is flown): Spine t3 97.4 -> 108.5 / 127.3 -> 131.9 /
+160.9 -> 169.3 s, all in band and below L12's Bastion. Every boss entry is 2
+host frames longer (the two line-240 waits): 329-344, under the 350 limit.
+The rule misses are VS65-247's, unchanged (G2's L1 ROOKIE, L3 PILOT, L4/L3
+and L6/L5 PILOT; L9 ROOKIE passes on its accepted exception);
+`boss-order-scale` still stops at L1 ROOKIE 52.7 s.
+
+**35.9 Trace clause.** `bossEntryBlackFrames` (scripts/runtime-wall-trace.mjs)
+expected DMACTL 0 before the banner's store; it now expects `$18`, the ship's
+DMA alone (any other value - no ship, or a list - fails;
+tests/boss-entry-black-frames.test.mjs).

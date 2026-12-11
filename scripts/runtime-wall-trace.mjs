@@ -2595,6 +2595,7 @@ export function bossEntryHudCells(bossEntry, holdsLives, lanceLabel, meter = nul
       Number.parseInt(at(after, cell), 16) === meter.hollow));
 }
 
+const BOSS_ENTRY_SHIP_DMACTL = 0x18; // VS65-251: src/main.s, players (single line), no list
 export function bossEntryBlackFrames(raw, entry) {
   let armed = null;
   let observation = null;
@@ -2622,7 +2623,11 @@ export function bossEntryBlackFrames(raw, entry) {
     return fail("malformed DFTITLE display-on observation");
   if (from < entry.start_host_frame || to > entry.next_start_host_frame)
     return fail("DFTITLE observation is outside the boss-entry transition");
-  if (before !== 0) return fail(`DMACTL was ${before} before the banner store; expected 0`);
+  // VS65-251 (critic VS65-248 G1): the black keeps the white ship - player
+  // DMA alone, no list, no playfield (src/main.s BOSS_ENTRY_SHIP_DMACTL).
+  if (before !== BOSS_ENTRY_SHIP_DMACTL) {
+    return fail(`DMACTL was ${before} before the banner store; expected ${BOSS_ENTRY_SHIP_DMACTL} (the ship's DMA alone)`);
+  }
   if (after !== BANNER_DMACTL)
     return fail(`DMACTL was ${after} after the banner store; expected ${BANNER_DMACTL}`);
   if (a !== BANNER_DMACTL) return fail(`the banner store's accumulator was ${a}; expected ${BANNER_DMACTL}`);

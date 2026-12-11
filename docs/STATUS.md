@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-11 (VS65-247: VS65-246 polish merged into VS65-250 - integration candidate)
+Last update: 2026-12-11 (VS65-251: gauntlet round 2 fixes on the VS65-247 integration - candidate)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -19,6 +19,30 @@ the values below.
 ---
 
 ## Checkpoint
+
+### Gauntlet round 2 fixes (VS65-251) — OWNER-SMOKE CANDIDATE, G2 decision open
+
+Branch `fix/vs65-251-new-enemies-r2` on `feat/vs65-247-integration`
+(`13c4aad`). Critic VS65-248 (G1-G4) and play review VS65-249.
+[As built](plans/overlays-v2.md#35-gauntlet-round-2-fixes-the-ship-through-the-boss-handoffs-harpoon-and-sledge-readability-sledge-fairness-l11-length-vs65-251).
+- **The ship through the boss handoffs** (G1): both blanks wait for line 240
+  and put the ship back at once (player DMA alone, no list); the white ship
+  shows on every black frame before the warning and before the fight.
+  Boss entry +2 host frames (329-344 of 350). The top-edge tear (G2) was
+  the respawn refresh's erase: it redraws in place now. Boot stays
+  97 + 111 = 208 sectors.
+- **Harpoon** (G3): a hit in the dive shows the spike cracked (tip 7), in
+  the lock the lock frame cracked (tip 8) - never the solid streak. L9 run
+  1,274 of 1,405 B. **Sledge** (G4): full-height rams on both warning cels.
+- **Sledge fairness**: a 36-frame entry at its edge before the warning and
+  176 frames between the members; the rookie-like bot no longer dies to it
+  (0 / 0 / 7 tenths), the aggressive bot takes none; natural kills 2 of 6.
+- **L11 longer**: its asteroid field 520 -> 736 rows (L10 -> L11 PILOT
+  +13.8 s at X 192, +8.9 s at X 200).
+- Gauntlet round 3: P1 PASS (worst 32,159, 0 misses); X 200 passes P1-P10;
+  X 192 fails only G2's P4/P5 L7 ACE and P7 L8 / L10 PILOT. Boss curve: only
+  L11 moves (in band); `boss-order-scale` misses unchanged (G2).
+**NEXT TASK:** owner decision on G2, then owner smoke (plain and god ATRs).
 
 ### Integration of VS65-246 into VS65-250 (VS65-247) — OWNER-SMOKE CANDIDATE, G2 decision open
 

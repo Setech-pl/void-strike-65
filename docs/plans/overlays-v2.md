@@ -2462,3 +2462,46 @@ fight +8 frames, so L8 PILOT's step falls 6.3 -> 6.1 s against its accepted
 6.3 s); P4/P5 are judged on the natural routes (the aggressive ones move
 too: L3/L7/L11 cells +-1 death). P2, P3, P6, P8, P9, P10 PASS. Owner decision needed: accept
 these G2 cells or move the right limit back.
+
+## 34. Integration: VS65-246's polish on VS65-250's bindings (VS65-247)
+
+Owner order of 2026-12-11. `feat/vs65-247-integration` is
+`feat/vs65-250-harpoon-railjack-sledge` (`6045b72`) with
+`fix/vs65-246-polish` (`f2f4788`) merged; both sit on VS65-243 (`514858f`).
+MEASURED unless marked.
+
+**34.1 Merge.** The code merged without conflicts: 246 touches the banner,
+the lance page, the HUD, `read_input` and the capital entry; 250 touches the
+region bindings, the kit and the gauntlet tools. Only the docs conflicted:
+both wrote a section 32 here (250 keeps 32, 246's is 33) and a STATUS
+checkpoint (both kept). Region runs are byte-identical to 250's; boot
+97 + 111 = 208 sectors.
+
+**34.2 The capital entry with the new bindings.** L9 / L10 / L12, natural and
+aggressive (18 routes), 250 alone against the integration: every capital
+entry frame does 6.4-7.1k fewer pre-fence cycles, and the entry is no longer
+any route's worst frame (250: agg L9 PILOT 1,580 and natural L9 ROOKIE 2,347
+at the entry). The smallest worst margin over the 18 is 2,551 (agg L12
+ROOKIE f8524, a road frame; 2,575 on 250 alone). Over all 36 aggressive
+routes it is the same 2,551; over the 36 natural ones 1,714 (L11 ACE f3719,
+pre-capital road, not touched by either branch). Peaks: natural 32,229 (L12
+ACE), aggressive 32,169, quick capital Spread 31,249 and capital-960 31,873,
+Spread fixture 32,097; 0 misses.
+
+**34.3 G2 (`PLAYER_X_MAX` 192) is kept, an owner decision.** The gauntlet ran
+twice, X 192 (the build) and X 200 (a scratch copy with only the limit
+moved back), against VS65-243's round 3. X 200 fails P5 L7 ROOKIE
+(1.25 -> 2.52 /min, a beam) and P5 L10 ROOKIE (250's Rail Jack); X 192 adds
+P4 L7 ACE, P5 L7 ACE and L9 ROOKIE, and P7 L8 PILOT (6.1 s, accepted 6.3),
+L10 PILOT (6.4 s) and L11 PILOT (-2.1 s, accepted 7.9). P5 L7 ROOKIE is not
+G2's alone: it fails at X 200 too (246's other changes move that fight). No
+cell is recorded as accepted.
+
+**34.4 Boss curve (216 replays a variant).** `docs/boss-curve.json` is
+re-measured on the build (X 192). X 200 reproduces 250's curve except L3 and
+L11 (+-0.7 s, 246's other changes) and keeps 250's misses: L9 Breaker t3
+ROOKIE 95.2 s over its band, and L10 Citadel t3 not longer than L9 on ROOKIE
+and PILOT. X 192 moves every odd level's fight: L1 ROOKIE 52.7 s and L3 PILOT
+80.9 s leave their bands (with L9 ROOKIE 95.2 s), and the boss order fails
+L4 vs L3 PILOT, L6 vs L5 PILOT and L10 vs L9 ROOKIE. `boss-order-scale`
+fails on the first of them, an owner decision with G2.

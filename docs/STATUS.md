@@ -20,6 +20,25 @@ the values below.
 
 ## Checkpoint
 
+### Integration of VS65-246 into VS65-250 (VS65-247) — OWNER-SMOKE CANDIDATE, owner decisions open
+
+Branch `feat/vs65-247-integration`: VS65-250 (`6045b72`) with VS65-246
+(`f2f4788`) merged. [As built](plans/overlays-v2.md#34-integration-vs65-246s-polish-on-vs65-250s-bindings-vs65-247).
+- Both changes as built below; the code merged cleanly, region runs are
+  250's, boot 208 sectors.
+- The capital-entry prebuild holds with the new L9 / L10 / L12 bindings: the
+  entry frames -6.4k to -7.1k pre-fence cycles; worst margin 2,551
+  (aggressive) / 1,714 (natural, pre-capital road). Peaks 32,229 / 32,169,
+  0 misses.
+- G2 (X 192) is kept and still an owner decision: against X 200 it adds
+  P4 L7 ACE, P5 L7 ACE and L9 ROOKIE, P7 L8 / L10 / L11 PILOT, and moves the
+  boss curve (L1 ROOKIE and L3 PILOT out of band, three boss-order steps).
+  P5 L7 ROOKIE and P5 L10 ROOKIE fail at X 200 too. No cell accepted.
+- `docs/boss-curve.json` re-measured on X 192; `boss-order-scale` fails
+  (L1 ROOKIE first; 250's L9 ROOKIE cell too).
+**NEXT TASK:** owner decisions (G2 192 / 200; 250's P5 L10 ROOKIE and L9
+ROOKIE curve cell), then owner smoke (plain and god ATRs).
+
 ### Harpoon, Rail Jack, Sledge bound (VS65-250) — OWNER-SMOKE CANDIDATE, two owner decisions open
 
 Branch `feat/vs65-250-harpoon-railjack-sledge` on VS65-243 (`514858f`) with

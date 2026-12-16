@@ -178,7 +178,9 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   // L1-03: the complete composite left exactly 17 B before PMG RAM.
   // RE-PINNED VS65-33: 117 B, LIFE and the region read rode out to the level image.
   // RE-PINNED VS65-38 (owner decision c): 111 B, light_update_end in the tail (+6 B).
-  assert.equal(kernel.freeBytes, 111);
+  // RE-PINNED VS65-254 (owner decision 2026-12-11 17:33, option 1): 29 B, the
+  // 82-B pre-fence PairShot map in the kernel's last segment.
+  assert.equal(kernel.freeBytes, 29);
   // The frozen five-entry vector table is main.s's only binding to the kernel.
   assert.deepEqual(Object.values(kernel.vectors),
     [0, 1, 2, 3, 4].map((index) => kernel.address + index * 3));
@@ -248,7 +250,7 @@ test("Light kernel placement is legal, resident and inside every reviewed gate",
   // L1-02 compressed address pads spend 32 B of ENTITY staging headroom.
   // M6 spends 14 packed bytes on the asteroid pickup hooks.
   // Five-digit score changes the relocated ENTITY stream from 2,577 to 2,625 B.
-  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 383, // VS65-254: the pre-fence PairShot mapper fills 54 B of a zero C1 hole, the stream packs 45 B larger, 428 -> 383. VS65-230: the hostile-only debris bank packs 3 B smaller, 425 -> 428. VS65-192: the hostile debris art packs 1 B smaller, 424 -> 425. VS65-121: 183 -> 162; VS65-134: apply_light_contact_damage packs 7 B (162 -> 155)
+  assert.equal(manifest.entityEffects.stagingToBroadsideMarginBytes, 460, // VS65-254: the PairShot code and mapper leave the renderer for the Light kernel's map (the 29-B pre-fence pass stays), the stream packs 32 B smaller, 428 -> 460. VS65-230: the hostile-only debris bank packs 3 B smaller, 425 -> 428. VS65-192: the hostile debris art packs 1 B smaller, 424 -> 425. VS65-121: 183 -> 162; VS65-134: apply_light_contact_damage packs 7 B (162 -> 155)
     "ENTITY_CODE staging margin tracks the Light art tables");
   assert.equal(manifest.capitalPlayerCollisionRuntime.runAddress, 0x8b67);
   // light_add_score exactly fills the retired 17-byte BROADSIDE entry pad.

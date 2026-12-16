@@ -380,12 +380,14 @@ test("Player PairShot publishes all eight logical vertical phases without changi
       assert.deepEqual(glyph, expected);
     }
   }
-  // VS65-254: the code is mapped by map_fighter_projectile_slot (before the
-  // fence, or by the renderer for a slot the pre-fence pass did not reach).
-  const renderer = source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
-    source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));
-  assert.match(renderer,
-    /lda FIGHTER_PROJECTILE_Y,x[\s\S]+and #\$07[\s\S]+adc loader_repeat_value[\s\S]+adc #PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE/);
+  // VS65-254: the code is mapped by map_fighter_projectile_slot (the Light
+  // kernel's PAIRSHOT_MAP; before the fence, or by the renderer for a slot the
+  // pre-fence pass did not reach): X bit 1 picks the stride pair, Y & 7 the phase.
+  const mapper = fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").slice(
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("map_fighter_projectile_slot:"),
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("pairshot_map_end:"));
+  assert.match(mapper,
+    /lda FIGHTER_PROJECTILE_X,x\s+lsr\s+lsr[^\n]*\n\s+lda FIGHTER_PROJECTILE_Y,x\s+and #\$07[^\n]*\n\s+bcc :\+\s+adc #\(PLAYER_FIGHTER_PROJECTILE_GLYPH_STRIDE\*2-1\)[^\n]*\n:\s+adc #PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE/);
   assert.match(source.slice(source.indexOf("compose_player_fighter_projectile_glyph:"),
     source.indexOf("profile_projectile_compose_end")),
   /@merge_projectile_phase:[\s\S]+lda \(src_ptr\),y[\s\S]+ora \(dst_ptr\),y/);
@@ -424,10 +426,12 @@ test("hostile screen code follows weapon_class, not the emitter, and keeps the g
   assert.equal(weapons.interceptor.colourValue, 0x46);
   assert.match(source, /GAMEPLAY_COLPF3 = INTERCEPTOR_PROJECTILE_COLOR/);
   // VS65-254: the mapper stores the code per slot (FIGHTER_PROJECTILE_NEXT_CODE).
-  const renderer = source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
-    source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));
-  assert.match(renderer,
+  assert.match(fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").slice(
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("map_fighter_projectile_slot:"),
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("pairshot_map_end:")),
     /@interceptor_code:\s+jsr hostile_projectile_screen_code\s+@code_ready:\s+sta FIGHTER_PROJECTILE_NEXT_CODE,x/);
+  const renderer = source.slice(source.indexOf("render_fighter_projectile_overlays:"),
+    source.indexOf("; -----------------------------------------------------------------------------\n; Enemy"));
   assert.match(renderer,
     /lda FIGHTER_PROJECTILE_NEXT_CODE,x\s+sta loader_repeat_value/);
   assert.match(source,

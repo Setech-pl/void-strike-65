@@ -1245,6 +1245,14 @@ const LIGHT_KERNEL_MAIN_SYMBOLS = Object.freeze([
   ["gameplay_dli_colpf3_load", "level look hook: COLPF3 immediate at +1"],
   ["near_star_step_load", "level look hook: near-star phase step at +1"],
   ["near_star_clear_step_load", "level look hook: matching erase step at +1"],
+  // VS65-254: the pre-fence PairShot map (PAIRSHOT_MAP segment).
+  ["FIGHTER_PROJECTILE_PREPARED", "VS65-254 map: bit 7, mapped before the fence"],
+  ["FIGHTER_PROJECTILE_NEXT_CODE", "VS65-254 map: the slot's screen code"],
+  ["FIGHTER_PROJECTILE_NEXT_LO", "VS65-254 map: the slot's cell, low"],
+  ["FIGHTER_PROJECTILE_NEXT_HI", "VS65-254 map: the slot's cell, high"],
+  ["GAMEPLAY_DIVIDER_SCREEN", "VS65-254 map: the divider row's cell base"],
+  ["hostile_projectile_screen_code", "VS65-254 map: a hostile slot's code"],
+  ["PAIRSHOT_MAP_BASE", "VS65-254 map: main's constant for map_fighter_projectile_slot"],
 ]);
 
 // The kernel's five entry points, in the frozen order of its vector table. Each
@@ -2450,7 +2458,9 @@ async function build() {
   // with the kernel link's last segment, and the build names the new value.
   // VS65-38: +6 B, light_update_end (the quad shifter after the ticks) less
   // the sanitising resolver's two.
-  const lightKernelEndExclusive = 0x3a91;
+  // VS65-254: +82 B, the pre-fence PairShot map (owner decision 2026-12-11
+  // 17:33, option 1) in the kernel's last segment.
+  const lightKernelEndExclusive = 0x3ae3;
   const directorAbiInclude = renderDirectorAbiInclude(directorModule.labels, lightKernelAddress,
     pauseFrontendMarkersAddress, lightKernelEndExclusive);
   // Parallel fixture readers must see a complete ABI, including SCORE_BCD.

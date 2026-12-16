@@ -1006,3 +1006,76 @@ pause_frontend_marker_positions_end:
 ; feat/boss-banners (the owner's smoke of 2026-10-18): the WARNING text
 ; screen's records that ended this segment are gone - the boss entry shows no
 ; text screen any more; it stays black until the region's banner screen.
+
+; VS65-254 (play review VS65-253 F1: the Spread carrier's L7 frame, 32,684
+; cycles; owner decision 2026-12-11 17:33, option 1 - the map lives here, the
+; boot block stays 97 sectors, this record may grow 8 -> 9 sectors). A fighter
+; frame's wall is the line-238 fence plus everything after it, cycle for
+; cycle, while the pre-fence side has thousands idle. A PairShot's screen code
+; and cell are pure arithmetic on X/Y/ACTIVE (and frame_counter), final once
+; the simulation and the reader's stats scan have run, so main's pre-wait call
+; maps them here and the post-fence renderer only copies them. Main binds to
+; the entry by constant (asserted below).
+; The VCOUNT-bounded pass that calls it before the fence is main's
+; prepare_fighter_projectile_overlays (ENTITY_CODE); the renderer calls it for
+; a slot that pass did not reach. 82 B: the kernel keeps 29 B free (>= 16).
+.segment "PAIRSHOT_MAP"
+; X = an active slot. Its screen code -> NEXT_CODE, its cell -> NEXT_LO/HI.
+; Clobbers A, Y and dst_ptr (a hostile code, loader_repeat_value too). The
+; renderer's former code and mapper: same results, fewer bytes.
+map_fighter_projectile_slot:
+    cpx #INTERCEPTOR_PROJECTILE_SLOT_BASE
+    bcs @interceptor_code
+    lda FIGHTER_PROJECTILE_X,x
+    lsr
+    lsr                         ; C = X bit 1: the right horizontal phase
+    lda FIGHTER_PROJECTILE_Y,x
+    and #$07                    ; the exact logical scanline phase
+    bcc :+
+    adc #(PLAYER_FIGHTER_PROJECTILE_GLYPH_STRIDE*2-1) ; C = 1: + the stride pair
+:
+    adc #PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE         ; C = 0 on both paths
+    bne @code_ready
+@interceptor_code:
+    jsr hostile_projectile_screen_code
+@code_ready:
+    sta FIGHTER_PROJECTILE_NEXT_CODE,x
+    lda FIGHTER_PROJECTILE_Y,x
+    lsr
+    lsr
+    lsr
+    tay
+    .repeat (GAMEPLAY_TOP/8)
+        dey
+    .endrepeat
+    bne @playfield
+@divider:
+    lda #<GAMEPLAY_DIVIDER_SCREEN
+    sta dst_ptr
+    lda #>GAMEPLAY_DIVIDER_SCREEN
+    sta dst_ptr+1
+    bne @column
+@playfield:
+    dey
+    lda PLAYFIELD_ROW_LO,y
+    sta dst_ptr
+    lda PLAYFIELD_ROW_HI,y
+    sta dst_ptr+1
+@column:
+    lda FIGHTER_PROJECTILE_X,x
+    sec
+    sbc #GAMEPLAY_LEFT_HPOS
+    lsr
+    lsr
+    clc
+    adc dst_ptr
+    sta FIGHTER_PROJECTILE_NEXT_LO,x
+    lda dst_ptr+1
+    adc #$00
+    sta FIGHTER_PROJECTILE_NEXT_HI,x
+    rts
+
+pairshot_map_end:
+.assert map_fighter_projectile_slot = PAIRSHOT_MAP_BASE, lderror, "the PairShot map moved: set PAIRSHOT_MAP_BASE in src/main.s"
+.assert pairshot_map_end <= $3B00, lderror, "the PairShot map reaches PMG RAM"
+.export map_fighter_projectile_slot

@@ -125,7 +125,7 @@ test("resident compaction proof survives and Spread Shot leaves at least 64 sour
     manifest.broadsideRuntime.runAddress,
     manifest.entityEffects.sourceToStagingMarginBytes,
     manifest.entityEffects.stagingToBroadsideMarginBytes,
-  ], [20079,21272,23652,24080,1193,428]); // VS65-251: packed STARFIELD 17 B larger (the boss entry's ship-keeping blank): sources end +17, margin -17. VS65-246: packed STARFIELD 6 B larger (the exhaust cut): sources end +6, margin -6. VS65-230: the hostile-only debris bank packs 3 B smaller (sources end -3, margins +3). VS65-202: packed STARFIELD 1 B smaller (the undo list +6 B): sources end -1, margin +1. VS65-192: the hostile debris art packs 1 B smaller (sources end -1, margins +1). VS65-166 P2: packed STARFIELD +31 B (the region core's state and restore): sources end +31, margin -31. (VS65-150: B + C, +5 / -5.)
+  ], [20047,21272,23620,24080,1225,460]); // VS65-254: packed ENTITY_CODE 32 B smaller (the PairShot code and mapper left the renderer for the Light kernel's map; the 29-B pre-fence pass stays): sources end -32, margin +32. VS65-251: packed STARFIELD 17 B larger (the boss entry's ship-keeping blank): sources end +17, margin -17. VS65-246: packed STARFIELD 6 B larger (the exhaust cut): sources end +6, margin -6. VS65-230: the hostile-only debris bank packs 3 B smaller (sources end -3, margins +3). VS65-202: packed STARFIELD 1 B smaller (the undo list +6 B): sources end -1, margin +1. VS65-192: the hostile debris art packs 1 B smaller (sources end -1, margins +1). VS65-166 P2: packed STARFIELD +31 B (the region core's state and restore): sources end +31, margin -31. (VS65-150: B + C, +5 / -5.)
   // RE-PINNED 2026-10-10, fix/hardware-audio (F2): the cold start's 5-byte
   // SKCTL write - the packed sources end $532E -> $5333, 27 B into the
   // staging; the staging ends $5DFA -> $5DFF; the margin to BROADSIDE 22 -> 17.
@@ -183,7 +183,9 @@ test("the code window is declared, guarded and addressable by the build", () => 
   // RE-PINNED VS65-33: LIFE and the region read left the composite for the
   // level image; the column rule's tail took 131 B of the room.
   // RE-PINNED VS65-38 (owner decision c): light_update_end, +6 B in the tail.
-  assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3a91, 111]);
+  // RE-PINNED VS65-254 (owner decision 2026-12-11 17:33, option 1): the
+  // 82-B pre-fence PairShot map, the kernel's last segment; 29 B stay free.
+  assert.deepEqual([kernel.address, kernel.endExclusive, kernel.freeBytes], [0x3643, 0x3ae3, 29]);
   // RE-PINNED VS65-38 (owner decision b): the deferred escort, C half +26 B.
   assert.equal(window.address + window.directorHalfBytes, 47016); // VS65-53: critic row 9's region-hue publisher, +9 B last in the window
   assert.equal(window.address + window.usedBytes, 47016);

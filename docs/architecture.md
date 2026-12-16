@@ -317,6 +317,7 @@ are measured in every trace row like any other main-loop work.
 Since VS65-254 main's pre-wait call goes through `fighter_frame_pre_wait`
 (ENTITY_CODE): the same `$A00C` hook, then `prepare_fighter_projectile_overlays`
 maps every active PairShot's screen code and cell (`map_fighter_projectile_slot`,
+the Light kernel's last segment `PAIRSHOT_MAP` at `$3A91`, bound by constant;
 pure arithmetic on X/Y/ACTIVE and `frame_counter`) into
 `FIGHTER_PROJECTILE_NEXT_*`, so the post-fence renderer only copies them. The
 post-fence window is the frame's tail - each of its cycles is a wall cycle -

@@ -608,13 +608,12 @@ CAPITAL_SHELL_FIRST_VISIBLE_GLYPH_ROW = 1
 CAPITAL_SHELL_LAST_VISIBLE_GLYPH_ROW = 6
 CAPITAL_SHELL_VISIBLE_SCANLINES = CAPITAL_SHELL_LAST_VISIBLE_GLYPH_ROW-CAPITAL_SHELL_FIRST_VISIBLE_GLYPH_ROW+1
 PLAYER_X_MIN = 48
-; VS65-246 (owner order 2026-12-10, critic VS65-240/244 G2): the ship's whole
-; double-width silhouette (16 clocks) stays on screen at the right edge - its
-; right edge at clock 207, the normal playfield's last, as its left edge sits
-; on the first (48) at PLAYER_X_MIN: the limits are symmetric about the
-; playfield's centre. Was 200 (the outer wing past the visible window).
-PLAYER_X_MAX = 192
-.assert PLAYER_X_MIN - 48 = 208 - (PLAYER_X_MAX + PLAYER_VISIBLE_WIDTH_HPOS), error, "the ship's X limits must stay symmetric about the playfield"
+; VS65-254 (owner decision G2, 2026-12-16 15:42): back to 200. VS65-246 had
+; set 192 (the whole 16-clock silhouette inside the playfield, symmetric with
+; PLAYER_X_MIN); at 200 the outer wing may clip slightly at the right edge -
+; accepted by the owner. read_input keeps VS65-246's BCS (at or past the
+; limit), so a contact push still cannot drive the ship off the edge.
+PLAYER_X_MAX = 200
 .assert (PLAYER_X_MAX - PLAYER_X_MIN) .mod 2 = 0, error, "read_input steps the ship two clocks: PLAYER_X_MAX must be reachable from PLAYER_X_MIN"
 PLAYER_Y_MIN = GAMEPLAY_TOP+16
 PLAYER_Y_MAX = GAMEPLAY_BOTTOM-PLAYER_OPAQUE_HEIGHT
@@ -2929,10 +2928,11 @@ menu_hscrol_store:
     rts
 
 .segment "ENTITY_CODE"
-C1_FREE_DRAW_OPTIONS_LABELS_BYTES = 58 ; 112 + 107 - 116 (the pre-fence pass) - 45 (the head); asserted below
+C1_FREE_DRAW_OPTIONS_LABELS_BYTES = 145 ; 112 + 107 - 29 (the pre-fence pass) - 45 (the renderer's new head); asserted below
 c1_free_draw_options_labels:
-    ; VS65-254: the hole gives prepare_fighter_projectile_overlays its bytes
-    ; and takes back what the renderer's head lost, so the renderer's tail
+    ; VS65-254: the hole gives the pre-fence pass its 29 B and takes back what
+    ; the renderer's head lost (its code and mapper moved to the PairShot map
+    ; in the Light kernel), so its tail
     ; (profile_projectile_pointer_end onwards) keeps its address.
     .res C1_FREE_DRAW_OPTIONS_LABELS_BYTES, $00
 c1_free_draw_options_labels_end:
@@ -4849,7 +4849,7 @@ player_fighter_pairshot_burst_counts:
 ; GAMEPLAY_SCREEN_COLUMNS-1. The renderer maps (X-GAMEPLAY_LEFT_HPOS)/4 to a
 ; column without a bound, so X=LEFT+COLUMNS*4 would draw into column 0 of the
 ; next row. The silhouette centre player_x+PLAYER_VISIBLE_WIDTH_HPOS/2 reached
-; that value at the old PLAYER_X_MAX (200; since VS65-246 it stops 8 short), and
+; that value at PLAYER_X_MAX (200 again since VS65-254; VS65-246's 192 stopped 8 short), and
 ; Spread's right offset reaches it earlier.
 PLAYER_FIGHTER_PROJECTILE_X_LIMIT = GAMEPLAY_LEFT_HPOS+GAMEPLAY_SCREEN_COLUMNS*4-PLAYER_FIGHTER_PROJECTILE_WIDTH_HPOS
 .assert PLAYER_X_MAX+PLAYER_VISIBLE_WIDTH_HPOS/2+PLAYER_FIGHTER_SPREAD_INITIAL_OFFSET < 256, error, "PlayerFighter emission X must not wrap before its playfield clamp"
@@ -5134,18 +5134,26 @@ select_enemy_weapon_member:
 ; simulation and the reader's stats scan have run, so they are mapped here
 ; BEFORE the fence (where the frame has thousands of idle cycles) and the
 ; renderer only copies them: ~100 post-fence cycles less per active shot.
-; Main's pre-wait call reaches this through fighter_frame_pre_wait; every
-; other caller (capital frames, tools) gets the same mapping from the
-; renderer itself, so its output is unchanged on every path.
+; Main's pre-wait call reaches the map through fighter_frame_pre_wait
+; (src/hybrid/light-kernel.s PAIRSHOT_MAP: outside the initial block, which
+; the owner's STOP rule holds at 97 sectors); every other caller (capital frames,
+; a slot the VCOUNT-bounded pass did not reach, tools) gets the same mapping
+; from the renderer itself, so its output is unchanged on every path.
+; Main is linked before the Light kernel, so it binds to the map's two
+; entries by constant; src/hybrid/light-kernel.s asserts both against its
+; labels (and gets every main address it uses from light-kernel-abi.inc).
+PAIRSHOT_MAP_BASE = $3A91       ; map_fighter_projectile_slot, the kernel record's free tail
+map_fighter_projectile_slot = PAIRSHOT_MAP_BASE
+.export PAIRSHOT_MAP_BASE
 PREPARE_VCOUNT_LIMIT = $73       ; line 230: 8+ lines before the fence's $77 (line 238)
 fighter_frame_pre_wait:
     jsr SECTOR_READER_STATS_FIGHTER ; LIFE colour, then the finalized shot/hit scan
 ; The fence (wait_frame_at_line) waits for VCOUNT to EQUAL $77: a pre-fence
 ; pass that ran past line 239 would lose the whole frame. So each slot is
 ; mapped only while VCOUNT is below PREPARE_VCOUNT_LIMIT - at least 8 lines
-; (~450 CPU cycles under playfield DMA) before the fence, against ~110 native
-; cycles for one slot's map - and a slot this pass did not reach is mapped by
-; the renderer after the fence, exactly as before. Bounded: ten slots.
+; (~450 CPU cycles under playfield DMA) before the fence, against ~150 for
+; one slot's map - and a slot this pass did not reach is mapped by the
+; renderer after the fence, exactly as before. Bounded: ten slots.
 prepare_fighter_projectile_overlays:
     ldx #(FIGHTER_PROJECTILE_SLOT_COUNT-1)
 @slot:
@@ -5162,64 +5170,9 @@ prepare_fighter_projectile_overlays:
     bpl @slot
 @done:
     rts
+.export fighter_frame_pre_wait, prepare_fighter_projectile_overlays
 
-; X = an active slot. Its screen code -> NEXT_CODE, its cell -> NEXT_LO/HI.
-; Clobbers A, Y, loader_repeat_value and dst_ptr.
-map_fighter_projectile_slot:
-    cpx #INTERCEPTOR_PROJECTILE_SLOT_BASE
-    bcs @interceptor_code
-    lda FIGHTER_PROJECTILE_Y,x
-    and #$07                    ; publish the exact logical scanline phase
-    sta loader_repeat_value
-    lda FIGHTER_PROJECTILE_X,x
-    and #$02                    ; allocation and two-HPOS movement keep even X
-    beq :+
-    lda #(PLAYER_FIGHTER_PROJECTILE_GLYPH_STRIDE*2)
-:
-    clc
-    adc loader_repeat_value
-    adc #PLAYER_FIGHTER_PROJECTILE_GLYPH_BASE
-    bne @code_ready
-@interceptor_code:
-    jsr hostile_projectile_screen_code
-@code_ready:
-    sta FIGHTER_PROJECTILE_NEXT_CODE,x
-    ; The renderer's former inline mapper, unchanged but for its two stores.
-    lda FIGHTER_PROJECTILE_Y,x
-    lsr
-    lsr
-    lsr
-    tay
-    .repeat (GAMEPLAY_TOP/8)
-        dey
-    .endrepeat
-    bne @playfield
-@divider:
-    lda #<GAMEPLAY_DIVIDER_SCREEN
-    sta dst_ptr
-    lda #>GAMEPLAY_DIVIDER_SCREEN
-    sta dst_ptr+1
-    bne @column
-@playfield:
-    dey
-    lda PLAYFIELD_ROW_LO,y
-    sta dst_ptr
-    lda PLAYFIELD_ROW_HI,y
-    sta dst_ptr+1
-@column:
-    lda FIGHTER_PROJECTILE_X,x
-    sec
-    sbc #GAMEPLAY_LEFT_HPOS
-    lsr
-    lsr
-    clc
-    adc dst_ptr
-    sta FIGHTER_PROJECTILE_NEXT_LO,x
-    lda dst_ptr+1
-    adc #$00
-    sta FIGHTER_PROJECTILE_NEXT_HI,x
-    rts
-.export fighter_frame_pre_wait, prepare_fighter_projectile_overlays, map_fighter_projectile_slot
+.export FIGHTER_PROJECTILE_PREPARED, FIGHTER_PROJECTILE_NEXT_CODE, FIGHTER_PROJECTILE_NEXT_LO, FIGHTER_PROJECTILE_NEXT_HI
 
 render_fighter_projectile_overlays:
     ldx #$00
@@ -5300,7 +5253,7 @@ region_site_shot = render_fighter_projectile_overlays + REGION_SHOT_SITE_OFFSET 
 
 .export render_fighter_projectile_slot
 .export render_fighter_projectile_overlays_end
-; VS65-254: the hole, the pre-fence mapper and the renderer's head fill the
+; VS65-254: the hole, the pre-fence pass and the renderer's head fill the
 ; 219 B the hole (112) and the old head (107) took, so profile_projectile_
 ; pointer_end and every later ENTITY_CODE address stay where they were.
 .assert profile_projectile_pointer_end - c1_free_draw_options_labels = 112 + 107, lderror, "the PairShot renderer's tail moved"

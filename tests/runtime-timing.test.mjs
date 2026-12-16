@@ -220,11 +220,12 @@ test("logical gameplay row pointers keep a fixed divider plus 22 linear ring row
     /init_playfield_row_table:[\s\S]+lda #<GAMEPLAY_RING_SCREEN[\s\S]+sta PLAYFIELD_ROW_LO,x[\s\S]+sta PLAYFIELD_ROW_HI,x[\s\S]+adc #40[\s\S]+cpx #PLAYFIELD_RING_ROWS/);
   assert.match(source,
     /set_gameplay_row_ptr:[\s\S]+beq @divider[\s\S]+lda PLAYFIELD_ROW_LO,x\s+sta dst_ptr[\s\S]+@divider:[\s\S]+lda #<GAMEPLAY_DIVIDER_SCREEN/);
-  // VS65-254: the mapping moved, unchanged, into map_fighter_projectile_slot,
-  // which the pre-fence pass runs per slot; the renderer copies its result
-  // between the trace's pointer boundaries.
-  const mapper = source.slice(source.indexOf("map_fighter_projectile_slot:"),
-    source.indexOf("render_fighter_projectile_overlays:"));
+  // VS65-254: the mapping moved, unchanged, into map_fighter_projectile_slot
+  // (the Light kernel's PAIRSHOT_MAP), which the pre-fence pass runs per slot;
+  // the renderer copies its result between the trace's pointer boundaries.
+  const mapper = fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").slice(
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("map_fighter_projectile_slot:"),
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("pairshot_map_end:"));
   assert.match(mapper,
     /@code_ready:\s+sta FIGHTER_PROJECTILE_NEXT_CODE,x[\s\S]+lsr\s+lsr\s+lsr\s+tay\s+\.repeat \(GAMEPLAY_TOP\/8\)\s+dey\s+\.endrepeat\s+bne @playfield[\s\S]+@playfield:\s+dey\s+lda PLAYFIELD_ROW_LO,y[\s\S]+lda PLAYFIELD_ROW_HI,y[\s\S]+sta FIGHTER_PROJECTILE_NEXT_LO,x[\s\S]+sta FIGHTER_PROJECTILE_NEXT_HI,x\s+rts/);
   assert.doesNotMatch(mapper, /sta row_counter\s+lda row_counter/);

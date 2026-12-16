@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-11 (VS65-254: the Spread-carrier PAL frame and the respawn top-edge tear on VS65-251 - candidate)
+Last update: 2026-12-16 (VS65-254: the Spread-carrier PAL frame, the respawn top-edge tear and PLAYER_X_MAX 200 on VS65-251 - candidate)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,10 +20,12 @@ the values below.
 
 ## Checkpoint
 
-### Spread-carrier frame and respawn tear (VS65-254) — OWNER-SMOKE CANDIDATE, G2 decision open
+### Spread-carrier frame, respawn tear, X 200 (VS65-254) — OWNER-SMOKE CANDIDATE
 
 Branch `fix/vs65-254-spread-frame-l7` on `fix/vs65-251-new-enemies-r2`
-(`1b32d794`). Play review VS65-253 F1, critic VS65-252 G2.
+(`1b32d794`). Play review VS65-253 F1, critic VS65-252 G2; owner decisions
+of 2026-12-11 17:33 and 2026-12-16 15:42
+([decisions](decisions/2026-12-16-vs65-254-owner-decisions.md)).
 - **F1 (32,684 > 32,568, Spread carrier L7 ROOKIE f2635):** the fighter
   frame's wall is the line-238 fence (~25,440) plus the post-fence
   publication; that frame met a falling capsule (698 cycles of PMG), a Light
@@ -31,22 +33,26 @@ Branch `fix/vs65-254-spread-frame-l7` on `fix/vs65-251-new-enemies-r2`
   PairShot's code and cell are now mapped BEFORE the fence
   (`prepare_fighter_projectile_overlays`, slot by slot while VCOUNT < `$73`,
   since the fence waits for VCOUNT to equal `$77`); the renderer only copies
-  them (-60 to -75 post-fence cycles per shot). No gameplay change: 36/36
-  natural, 13 alternate and 6 Spread fixtures are identical to base in
-  every metric but cycles; two aggressive boss fights differ from the first
-  sample of the boss's displayed band step on (cycle phase), roads identical.
-- **Peaks** (MEASURED): Spread carrier, all 36 cells: worst 32,560 -> 31,892
-  (L9 ACE), L7 ROOKIE 32,684 -> 31,878, 0 misses. Natural 32,159 -> 31,416,
-  aggressive 32,088 -> 31,336, Spread NORMAL 31,249 -> 30,873, capital-960
-  31,873 -> 31,313.
+  them (-60 to -75 post-fence cycles per shot). The map
+  (`map_fighter_projectile_slot`, 82 B) is the Light kernel's last segment,
+  the 29-B pass is in ENTITY_CODE's C1 hole (decision #1). No gameplay
+  change: at X 192 all 36 natural, 13 alternate and 6 Spread fixtures were
+  identical to base in every metric but cycles.
+- **Peaks** (MEASURED, X 200): Spread carrier, all 36 cells: worst
+  32,684 -> 31,883 (L9 ACE; L7 ROOKIE 31,866), 0 over, 0 misses. Natural
+  32,159 -> 31,413, aggressive 32,088 -> 31,345, Spread NORMAL
+  31,249 -> 30,876, capital-960 31,873 -> 31,310.
 - **Respawn top-edge tear (G2 of VS65-252):** a protected ship moving
   vertically erased all 16 rows early in the frame and redrew them later;
   it now draws over the old rows and clears only the departing row.
-- Cost: ENTITY_CODE C1 hole 112 -> 58 B, `PROJECTILE_RAM` tail 30 -> 0 B,
-  boot 97 + 111 = **209** sectors (initial block +1 sector); boot smoke
-  passes, ATR menu frame 1,293 (baseline 1,351). PLAYER_X_MAX and the death
-  break-up untouched (owner decisions open).
-**NEXT TASK:** owner decision on G2, then owner smoke (plain and god ATRs).
+- **G2: `PLAYER_X_MAX` 200** (decision #2). Gauntlet round 3 at X 200:
+  P1-P10 PASS; none of the five cells the owner offered to accept fails,
+  so the accepted-cells register is unchanged (#3). The death break-up's
+  split hull is intended design (#4).
+- Cost: boot stays **97** sectors, the Light record 8 -> **9** sectors
+  (1,080 packed B; kernel 29 B free), total **209** (97 + 112); ENTITY_CODE
+  C1 hole 112 -> 145 B, `PROJECTILE_RAM` tail 30 -> 0 B.
+**NEXT TASK:** owner smoke (plain and god ATRs).
 
 ### Gauntlet round 2 fixes (VS65-251) — OWNER-SMOKE CANDIDATE, G2 decision open
 

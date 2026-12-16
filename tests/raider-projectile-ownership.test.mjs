@@ -61,11 +61,16 @@ test("enemy ACTIVE bit zero stores emitter identity without changing consumers",
     source.indexOf("player_fighter_projectile_hits_enemy:"));
   assert.match(update,
     /@interceptor_slot:[\s\S]+lda FIGHTER_PROJECTILE_ACTIVE,x\s+beq @interceptor_next/);
-  // VS65-254: the slot mapper (map_fighter_projectile_slot) precedes the renderer.
-  const renderer = source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
-    source.indexOf("render_fighter_projectile_overlays_end"));
+  // VS65-254: the slot map (the Light kernel's map_fighter_projectile_slot)
+  // runs for an ACTIVE slot only: the pre-fence pass and the renderer test it.
+  assert.match(source.slice(source.indexOf("prepare_fighter_projectile_overlays:"),
+    source.indexOf("render_fighter_projectile_overlays_end")),
+    /lda FIGHTER_PROJECTILE_ACTIVE,x\s+beq @next\s+jsr map_fighter_projectile_slot[\s\S]+render_fighter_projectile_slot_loop:\s+lda FIGHTER_PROJECTILE_ACTIVE,x/);
+  const renderer = fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").slice(
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("map_fighter_projectile_slot:"),
+    fs.readFileSync(path.join(root, "src", "hybrid", "light-kernel.s"), "utf8").indexOf("pairshot_map_end:"));
   assert.match(renderer,
-    /lda FIGHTER_PROJECTILE_ACTIVE,x[\s\S]+cpx #INTERCEPTOR_PROJECTILE_SLOT_BASE\s+bcs @interceptor_code/);
+    /map_fighter_projectile_slot:\s+cpx #INTERCEPTOR_PROJECTILE_SLOT_BASE\s+bcs @interceptor_code/);
   assert.doesNotMatch(renderer.slice(renderer.indexOf("@interceptor_code:"),
     renderer.indexOf("@code_ready:")),
     /FIGHTER_PROJECTILE_ACTIVE,x/);

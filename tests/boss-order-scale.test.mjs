@@ -107,8 +107,21 @@ test("the curve evidence was measured on this data, three replays a cell, every 
 // edge, so the step after it is judged as if the cell were in band.
 const ACCEPTED_LONG = new Map([["L9 breaker tier 3 E", 95.2]]);
 const ordered = (c) => (ACCEPTED_LONG.has(name(c)) ? Math.min(c.seconds, TARGET(c) * (1 + TOLERANCE)) : c.seconds);
+// Owner decision 2026-12-16 (VS65-254, docs/decisions/2026-12-16-vs65-254-owner-decisions.md
+// #5): at PLAYER_X_MAX 200 the tier-3 MEDIUM step L9 Breaker -> L10 Citadel is
+// accepted at its measured values - both cells in band, the Citadel 108.1 s
+// against the Breaker's 110.0 s. The step passes only while the Citadel is at
+// least 108.1 s and the Breaker at most 110.0 s (or the step rises again).
+const ACCEPTED_STEPS = new Map([["L10 citadel tier 3 M", { before: "L9 breaker tier 3 M", atLeast: 108.1, beforeAtMost: 110.0 }]]);
+const acceptedStep = (c, before) => {
+  const step = ACCEPTED_STEPS.get(name(c));
+  return step !== undefined && step.before === name(before) && c.seconds >= step.atLeast && before.seconds <= step.beforeAtMost;
+};
 test("the fight's length meets the owner's target in every (boss, tier) and difficulty, and rises at every step", () => {
   const { cells } = curve();
+  for (const [key, step] of ACCEPTED_STEPS) {
+    assert.ok(cells.some((c) => name(c) === key) && cells.some((c) => name(c) === step.before), `the accepted step ${step.before} -> ${key} is in the curve`);
+  }
   for (const key of ACCEPTED_LONG.keys()) {
     assert.ok(cells.some((c) => name(c) === key), `the accepted cell ${key} is in the curve`);
   }
@@ -135,7 +148,7 @@ test("the fight's length meets the owner's target in every (boss, tier) and diff
       for (let i = 1; i < BOSSES.length; i += 1) {
         const before = cellOf(cells, BOSSES[i - 1], tier, difficulty);
         const c = cellOf(cells, BOSSES[i], tier, difficulty);
-        assert.ok(difficulty === 0 ? c.seconds >= ordered(before) * 0.95 : c.seconds > ordered(before),
+        assert.ok(acceptedStep(c, before) || (difficulty === 0 ? c.seconds >= ordered(before) * 0.95 : c.seconds > ordered(before)),
           `${name(c)}: ${c.seconds} s not longer than ${name(before)}'s ${before.seconds} s`);
       }
     }

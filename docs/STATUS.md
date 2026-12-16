@@ -47,7 +47,9 @@ of 2026-12-11 17:33 and 2026-12-16 15:42
   it now draws over the old rows and clears only the departing row.
 - **G2: `PLAYER_X_MAX` 200** (decision #2). Gauntlet round 3 at X 200:
   P1-P10 PASS; none of the five cells the owner offered to accept fails,
-  so the accepted-cells register is unchanged (#3). The death break-up's
+  so the accepted-cells register is unchanged (#3). Boss curve at X 200:
+  every cell in band; the L9 -> L10 tier-3 PILOT step accepted at
+  110.0 / 108.1 s (#5). The death break-up's
   split hull is intended design (#4).
 - Cost: boot stays **97** sectors, the Light record 8 -> **9** sectors
   (1,080 packed B; kernel 29 B free), total **209** (97 + 112); ENTITY_CODE

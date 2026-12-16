@@ -125,13 +125,13 @@ test('M3-H placement: appended H2, thirteen BSS bytes and unchanged protected ca
   // P3 art moved to record 11 and the fixed L1 pad compresses. VS65-27 (light
   // smoothing R1): the Light record grew past its exactly full 8th sector;
   // RE-PINNED VS65-33: LIFE rides the level image, 998 B packed, 8 again.
-  assert.equal(r[8].sectorCount,8);
+  assert.equal(r[8].sectorCount,9); // VS65-254 (owner decision 2026-12-11 17:33, option 1): the pre-fence PairShot map (82 B) is the Light kernel's last segment, 1,003 -> 1,080 packed B, 8 -> 9 sectors.
   assert.equal(r[10].sectorCount,3);
   // Phase resync uses existing boot-publication padding. Packed content is
   // +22 B over B1; protected capacities and transport sectors stay unchanged.
   // M6 fills resident padding and adds the world-row veneer to L2.
  // The M4 initials drawer saves 11 packed bytes in the initial block.
-  assert.equal(m.transportCapacity.initialBootContentBytes,12403); // VS65-251: the boss entry's ship-keeping blank (17 B of code in STARFIELD's C1 zero pad) packs 17 B larger (12,386 -> 12,403), same 97 sectors (the footer's 12 B leave 1 B). VS65-246: G5's exhaust cut (6 B of code for 6 B of STARFIELD's C1 zero pad) packs 6 B larger (12,380 -> 12,386), same 97 sectors. VS65-230 (owner decision 2026-12-09, VS65-228 G1): the debris bank's highlight pixels emitted in the hostile hue pack 3 B smaller (12,383 -> 12,380). VS65-192: the hostile debris art packs 1 B smaller (12,385 -> 12,384). VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B). VS65-202: the undo list's two more entries in STARFIELD's hole pack 1 B smaller (12,384 -> 12,383).
+  assert.equal(m.transportCapacity.initialBootContentBytes,12371); // VS65-254: the PairShot map moved into the Light kernel (owner decision 2026-12-11 17:33) and the 29-B pre-fence pass sits in ENTITY_CODE's zero-filled C1 hole, so the ENTITY_CODE stream packs 32 B smaller (12,403 -> 12,371), same 97 sectors. VS65-251: the boss entry's ship-keeping blank (17 B of code in STARFIELD's C1 zero pad) packs 17 B larger (12,386 -> 12,403), same 97 sectors (the footer's 12 B leave 1 B). VS65-246: G5's exhaust cut (6 B of code for 6 B of STARFIELD's C1 zero pad) packs 6 B larger (12,380 -> 12,386), same 97 sectors. VS65-230 (owner decision 2026-12-09, VS65-228 G1): the debris bank's highlight pixels emitted in the hostile hue pack 3 B smaller (12,383 -> 12,380). VS65-192: the hostile debris art packs 1 B smaller (12,385 -> 12,384). VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B). VS65-202: the undo list's two more entries in STARFIELD's hole pack 1 B smaller (12,384 -> 12,383).
   assert.equal(m.l2.usedBytes,1290+167+30+20+29); // Checked repair dock loader in the remaining L2 tail.
 });
 

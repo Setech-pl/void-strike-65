@@ -56,8 +56,9 @@ test("master PAL gate makes transition-only fire/audio catch-up obsolete", () =>
   // the boost colour in the fighter window, $28 in the capital branch for the
   // broadside missile M3 and the player explosion. The regex keeps every
   // ordering it asserted; it only admits that one immediate store per branch.
+  // VS65-254: the window's call is fighter_frame_pre_wait, an operand-only re-point that runs the stats hook first, then the pre-fence PairShot map.
   assert.match(publication,
-    /lda FIGHTER_PROJECTILE_PUBLICATION_FRAME\s+beq @fighter_window[\s\S]+jsr erase_dynamic_near_star_overlays\s+jsr publish_dynamic_near_star_phase\s+jmp fighter_projectile_publication_capital_render\s+@fighter_window:\s+jsr SECTOR_READER_STATS_FIGHTER[^\n]*\s+nop\s+nop\s+ldx #\$77\s+jsr wait_frame_at_line\s+fighter_projectile_publication_begin/);
+    /lda FIGHTER_PROJECTILE_PUBLICATION_FRAME\s+beq @fighter_window[\s\S]+jsr erase_dynamic_near_star_overlays\s+jsr publish_dynamic_near_star_phase\s+jmp fighter_projectile_publication_capital_render\s+@fighter_window:\s+jsr fighter_frame_pre_wait[^\n]*\s+nop\s+nop\s+ldx #\$77\s+jsr wait_frame_at_line\s+fighter_projectile_publication_begin/);
   assert.doesNotMatch(publication, /jsr update_sound|player_fire_transition_tick/);
   assert.doesNotMatch(source, /player_fire_transition_tick:/);
   assert.match(source,

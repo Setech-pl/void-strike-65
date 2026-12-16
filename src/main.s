@@ -3687,10 +3687,7 @@ publish_fighter_projectile_overlays:
     jsr publish_dynamic_near_star_phase
     jmp fighter_projectile_publication_capital_render
 @fighter_window:
-    ; VS65-254: an operand-only re-point. fighter_frame_pre_wait (ENTITY_CODE)
-    ; runs the reader's stats hook, then maps the frame's PairShots, so the
-    ; post-fence renderer only copies their cells and codes.
-    jsr fighter_frame_pre_wait ; LIFE colour, the finalized shot/hit scan, the PairShot map
+    jsr fighter_frame_pre_wait ; VS65-254 operand-only re-point: the stats hook (LIFE colour, shot/hit scan), then the pre-fence PairShot map
     nop
     nop
     ldx #$77

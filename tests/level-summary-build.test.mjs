@@ -318,8 +318,11 @@ test("the stat hooks are operand-only in every full segment", () => {
   const after = (label, lines) => source.slice(source.indexOf(`\n${label}:`) + 1)
     .split(/\r?\n/).slice(0, lines).join("\n");
   assert.match(after("publish_fighter_projectile_overlays", 32),
-    /@fighter_window:\s*\n\s*jsr SECTOR_READER_STATS_FIGHTER[\s\S]*?ldx #\$77\s*\n\s*jsr wait_frame_at_line/,
+    /@fighter_window:\s*\n\s*jsr fighter_frame_pre_wait[\s\S]*?ldx #\$77\s*\n\s*jsr wait_frame_at_line/,
     "Option A performs fighter statistics before the fixed publication wait");
+  // VS65-254: the window's call is fighter_frame_pre_wait, an operand-only re-point that runs the stats hook first, then the pre-fence PairShot map.
+  assert.match(after("fighter_frame_pre_wait", 2), /^fighter_frame_pre_wait:\s*\n\s*jsr SECTOR_READER_STATS_FIGHTER/,
+    "the pre-wait call runs the fighter statistics first");
   assert.match(after("render_launch_flashes_with_capital_debris", 5),
     /jsr SECTOR_READER_STATS_CAPITAL/);
   assert.match(after("add_archetype_score_tail", 12), /jmp SECTOR_READER_STATS_KILL/);
@@ -464,5 +467,5 @@ test("ENGAGING ENEMY SECTOR is one record in the reader, reused by the module; n
   // RE-PINNED 2026-10-06, 13,621 -> 13,618: plasma FX B1.2 (docs/plans/plasma-fx.md §12): the break-up is main's again, its renderer one stage list with no per-fragment codes and no growth hold, so the initial block content is 13,618 B, 3 B under main's 13,621.
   // RE-PINNED 2026-10-10, fix/hardware-audio (docs/diagnostics/hardware-audio.md, F2): `lda #SKCTL_AUDIO / sta SKCTL` before the first menu, 5 B in ENTITY_CODE's cold start: 13,618 -> 13,623.
   // The asteroid hooks add 14 packed bytes and the initials drawer saves 11.
-  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12403, "the initial block moved"); // VS65-251: the boss entry's ship-keeping blank (17 B of code in STARFIELD's C1 zero pad) packs 17 B larger (12,386 -> 12,403), same 97 sectors (the footer's 12 B leave 1 B). VS65-246: G5's exhaust cut (6 B of code for 6 B of STARFIELD's C1 zero pad) packs 6 B larger (12,380 -> 12,386), same 97 sectors. VS65-230 (owner decision 2026-12-09, VS65-228 G1): the debris bank's highlight pixels emitted in the hostile hue pack 3 B smaller (12,383 -> 12,380). VS65-192: the hostile debris art packs 1 B smaller (12,385 -> 12,384). VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B). VS65-202: the undo list's two more entries in STARFIELD's hole pack 1 B smaller (12,384 -> 12,383).
+  assert.equal(manifest.transportCapacity.initialBootContentBytes, 12371, "the initial block moved"); // VS65-254: the PairShot map moved into the Light kernel (owner decision 2026-12-11 17:33) and the 29-B pre-fence pass sits in ENTITY_CODE's zero-filled C1 hole, so the ENTITY_CODE stream packs 32 B smaller (12,403 -> 12,371), same 97 sectors. VS65-251: the boss entry's ship-keeping blank (17 B of code in STARFIELD's C1 zero pad) packs 17 B larger (12,386 -> 12,403), same 97 sectors (the footer's 12 B leave 1 B). VS65-246: G5's exhaust cut (6 B of code for 6 B of STARFIELD's C1 zero pad) packs 6 B larger (12,380 -> 12,386), same 97 sectors. VS65-230 (owner decision 2026-12-09, VS65-228 G1): the debris bank's highlight pixels emitted in the hostile hue pack 3 B smaller (12,383 -> 12,380). VS65-192: the hostile debris art packs 1 B smaller (12,385 -> 12,384). VS65-166 P2: the region core's state and undo-list replay in STARFIELD's C1 hole pack +31 B; 12,385 B content, 31-B envelope, 97 sectors (VS65-158 C1: 12,354 B, 62 B). VS65-202: the undo list's two more entries in STARFIELD's hole pack 1 B smaller (12,384 -> 12,383).
 });

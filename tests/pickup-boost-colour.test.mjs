@@ -133,7 +133,7 @@ test("COLPM3 follows the sector state, once per frame, off the latch that exists
     /lda FIGHTER_PROJECTILE_PUBLICATION_FRAME\s*\n\s*beq @fighter_window[\s\S]*?lda #PLAYER_NORMAL_ENGINE_COLOR\s*\n\s*sta COLPM3/,
     "a capital frame gives COLPM3 back to the broadside M3 and the explosion");
   assert.match(publisher,
-    /@fighter_window:\s*\n\s*jsr SECTOR_READER_STATS_FIGHTER/,
+    /@fighter_window:\s*\n\s*jsr fighter_frame_pre_wait/, // VS65-254: the window's call is fighter_frame_pre_wait, an operand-only re-point that runs the stats hook first, then the pre-fence PairShot map.
     "an OPEN frame gives COLPM3 to the capsule");
   // The register and the P3 image are published in the same window, so they can
   // never disagree for a frame across a sector transition.

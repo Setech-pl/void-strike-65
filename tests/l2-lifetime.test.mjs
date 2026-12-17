@@ -204,4 +204,15 @@ test('native L2 observer rejects corrupt and missing dock handoffs and each fore
     check([boot, reload, init, install, armed, corrupt(valid.snapshot(site), site)],
       'foreign_dock_veneer', site);
   }
+  // VS65-246: the capital prebuild owns one byte, the lookup half's opcode,
+  // and only as an RTS; anything else there is still a foreign opcode.
+  const site = images.lookupSite;
+  assert.ok(site >= 0x1900 && site < 0x2000 && images.l2[site - 0x1900] === 0xa9, 'lookup half LDA #imm');
+  const patch = (frame, address, value) => {
+    const changed = Buffer.from(frame);
+    changed[4 + address] = value; // skip the captured PC, X and SP
+    return changed;
+  };
+  check([boot, reload, init, install, armed, patch(valid.snapshot(site), site, 0x60)], null);
+  check([boot, reload, init, install, armed, patch(valid.snapshot(site), site, 0xea)], 'foreign_l2_opcode', site);
 });

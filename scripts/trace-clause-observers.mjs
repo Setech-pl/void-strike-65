@@ -57,11 +57,15 @@ export function pickupReleaseClearedOnce(row) {
  * stop at the HUD's first PMG line, GAMEPLAY_BOTTOM (src/main.s
  * render_fighter_pickup_pmg), so a draw that starts at PMG line
  * pickup_screen_lo shows min(16, 240 - lo) rows, and none from lo 240 on
- * (its last eight lines of fall, wholly under the HUD). */
+ * (its last eight lines of fall, wholly under the HUD). VS65-246 (critic
+ * VS65-237 G6): a capsule with PICKUP_SLIVER_ROWS rows or fewer left above
+ * the HUD draws none (`cpy #(GAMEPLAY_BOTTOM - 3)`), so lo 237 on shows 0. */
 export const PICKUP_HUD_CLIP_LINE = 240;
 export const PICKUP_HEIGHT_ROWS = 16;
+export const PICKUP_SLIVER_ROWS = 3;
 export function pickupVisibleRows(row) {
-  return Math.max(0, Math.min(PICKUP_HEIGHT_ROWS, PICKUP_HUD_CLIP_LINE - row.pickup_screen_lo));
+  const rows = Math.max(0, Math.min(PICKUP_HEIGHT_ROWS, PICKUP_HUD_CLIP_LINE - row.pickup_screen_lo));
+  return rows <= PICKUP_SLIVER_ROWS ? 0 : rows;
 }
 
 /* The capsule on its plane is exactly its visible rows; a whole capsule also

@@ -5,11 +5,11 @@
     "atr": {
       "path": "dist/void-strike-65.atr",
       "bytes": 133136,
-      "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
+      "sha256": "aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb"
     },
     "wallTrace": {
       "path": "docs/runtime-wall-trace.json",
-      "sha256": "bb5a6961c2d0bb732513779e5a17c634f0422b0dd4893d75e001ff50be9c7c84"
+      "sha256": "0cde371d8b51ff7d36ce3bd195e6eb2132afb5e9f0b125cf2be97badf1b63288"
     },
     "note": "Gameplay images are unenhanced 320x240 crops of Atari800's packed-release framebuffer. The eight-pixel emulator side borders are the only pixels removed."
   },
@@ -17,10 +17,10 @@
     {
       "path": "docs/media/gameplay/01-title-loader.png",
       "description": "Loader title and capital-ship art",
-      "source": "build/runtime-wall-trace/boot-smoke/atr-a5-frame1036.png",
+      "source": "build/runtime-wall-trace/boot-smoke/atr-a5-frame1041.png",
       "source_medium": "ATR",
       "emulator": "Atari800 7.1.2 PAL XL",
-      "frame": 1036,
+      "frame": 1041,
       "width": 320,
       "height": 240,
       "source_sha256": "aca502f503c7873bf80016ca19e717c09012ea95b4cdad23cc1fde0d3593ec81",
@@ -49,9 +49,9 @@
       "frame": 40,
       "width": 320,
       "height": 240,
-      "source_sha256": "1de3e718c1eba02fc5cbb14da893ebfa06a63fed1668b009c8c74fee80c014c0",
-      "sha256": "8573c13d883eb454fbe11702575aaf0f6ca4fe6af4aa58e0f4abbd67a2e934a0",
-      "bytes": 1042
+      "source_sha256": "41caa9b3bcfff53ad26a4aecc9c746b447d361c970a37a241717a501c587dd87",
+      "sha256": "9fe62cf62be19e7ae9b4dd033d76b44f8349b6cb6b1286535e9838df35db5f46",
+      "bytes": 1010
     },
     {
       "path": "docs/media/gameplay/04-debris-breakup.png",
@@ -62,9 +62,9 @@
       "frame": 1088,
       "width": 320,
       "height": 240,
-      "source_sha256": "7fff778e3c1013a99fdb3e3cb63073249c1060bf40b6ada0da38a34ad787cf4a",
-      "sha256": "fb15f4771a438b3e54179dafd87f821bb7d146fea01dd3e3a3f99157219b73ae",
-      "bytes": 2045
+      "source_sha256": "1a61f81d44354cd92a576c02fa5d6419313631f7ea6b81173f517b191a0a7f01",
+      "sha256": "8b68b4f79a83107743cd87e448006418cebdfa24792641260a4ef94bc3084f52",
+      "bytes": 2048
     },
     {
       "path": "docs/media/gameplay/05-rapid-fire-pickup.png",
@@ -75,9 +75,9 @@
       "frame": 226,
       "width": 320,
       "height": 240,
-      "source_sha256": "58f657527e549dfd754b7107fc540c8f998bb28f818b330c095028e7e8182b36",
-      "sha256": "fbb5fae9ddcf856d1d214abe5a18265f346cbea0dc1cbe290a2548bb7045ca38",
-      "bytes": 1089
+      "source_sha256": "df6db92bbe79b2e7b25a3f6ed70ca1ff2761a5c004272d45df490e2494fe46fc",
+      "sha256": "941d5daa1105d9fb7e66bae2c0efebe6ae932c60dfa4241111363e138d9cd956",
+      "bytes": 1065
     },
     {
       "path": "docs/media/gameplay/06-rapid-fire-active.png",
@@ -88,9 +88,9 @@
       "frame": 302,
       "width": 320,
       "height": 240,
-      "source_sha256": "538cff9257ed776226df9994c9cdf4310ace5ff3048738aa62d05867aa2e0161",
-      "sha256": "6acf93ee1a50b81614b625d9f6eebb90e3b1a35acfe80eab9671f08426e22b5d",
-      "bytes": 986
+      "source_sha256": "de01d7b24b8c42b41dcffb4349c2864a419eb8ab2b87dd7305b17ed225b9dd2f",
+      "sha256": "eaa6221dfeb1948c0ed2070f84520b02418909e5a10cd53321e65b3a16eb251b",
+      "bytes": 971
     },
     {
       "path": "docs/media/gameplay/07-capital-broadside.png",
@@ -101,9 +101,9 @@
       "frame": 990,
       "width": 320,
       "height": 240,
-      "source_sha256": "b7e788b1a7d7562569a59105f6e03603cd182147b4b18c08d5d7aa4e0e21fd71",
-      "sha256": "4f62f63dd0c0fd2542b23c2bc34d15c5e9ff03474af9e4be0df15f7bf4e445bc",
-      "bytes": 1665
+      "source_sha256": "c570d702432fe414152a60655d1e84b02b1588e41224a75b7be1a7349aa2406a",
+      "sha256": "7c2ab9e632bc6bd87c5b6c41cb7d6bc7e7380a4f21b80b0ba1fc87a40586cda2",
+      "bytes": 1663
     },
     {
       "path": "docs/media/gameplay/08-capital-engines.png",
@@ -114,9 +114,9 @@
       "frame": 904,
       "width": 320,
       "height": 240,
-      "source_sha256": "ea918401a1ec4c6f6b417c8e9dee40af3a2381f85b57948b36f384f48c4f703d",
-      "sha256": "ae40347fe0b3c045319cb4abdc64fb8b1ed0e9e976126665ceee57f5e99eb95a",
-      "bytes": 1476
+      "source_sha256": "4666f6a93f680d62c0a0c5af7e9d01a1001647c178d7f9f55689ae728f2ac10f",
+      "sha256": "512d3452494e6ca9d749a924fdc50da44e285f2f77b2b521634ca4f8eeee73e4",
+      "bytes": 1449
     },
     {
       "path": "docs/media/gameplay/09-spread-shot-active.png",
@@ -127,9 +127,9 @@
       "frame": 2974,
       "width": 320,
       "height": 240,
-      "source_sha256": "34167e5d1d785e0e7711547fadcd187ac99fa0a990c78b0825a79e3693f3d10e",
-      "sha256": "e193481e29f10d7c6109fdfb421a30ec5272077d8f66af87b598f707065bd1a5",
-      "bytes": 941
+      "source_sha256": "70a02f0fe23ac1e6c267f4a59e9ac03db895325300afeb30cc10ff97f47a0c3c",
+      "sha256": "86a4bcbe243cbdaeab219f69e1a3aa4f7867d5fc41b421a0f5775742c2e3e83c",
+      "bytes": 937
     }
   ],
   "assetSheets": [
@@ -146,8 +146,8 @@
     },
     {
       "path": "docs/media/assets/weapons-and-effects.png",
-      "bytes": 6966,
-      "sha256": "4f8ce70bc05fb9071698490fa873b70c855963edd462f34567203747bf614321",
+      "bytes": 6855,
+      "sha256": "91108ab3d789c6a3e61cecfc40aea63c1422759969e7ee3ca90704e83dfd516c",
       "width": 960,
       "height": 520,
       "sources": [
@@ -158,8 +158,8 @@
     },
     {
       "path": "docs/media/assets/debris-and-pickups.png",
-      "bytes": 5777,
-      "sha256": "a538cbe97f9ee1e67617ae886fc821fb5f8d1fa3b6804333f080ed127c2cd986",
+      "bytes": 5698,
+      "sha256": "2bd1b0a818a322dd213eee5901227d45157b9e47aa7528652e964f3db745612d",
       "width": 960,
       "height": 560,
       "sources": [
@@ -169,8 +169,8 @@
     },
     {
       "path": "docs/media/assets/capital-ship-modules.png",
-      "bytes": 11069,
-      "sha256": "d55898a4089bad39f8f4e6d7e3c031bf48be34edb6d94c6f126a2df6cc61d8b5",
+      "bytes": 11070,
+      "sha256": "ec5ee150628a4b521f38704f612fc04d25ab5759e4b6f7cf4810053204151124",
       "width": 960,
       "height": 680,
       "sources": [
@@ -206,7 +206,7 @@
       "path": "docs/media/showcase/void-strike-65-level-1.gif",
       "description": "Level 1 from the ATR: a Bomber and an Interceptor, the Spread Shot capsule and its three-shot fan with the single follow-up, then the capital corridor and the first BROADSIDE",
       "source_medium": "ATR",
-      "atr_sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26",
+      "atr_sha256": "aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb",
       "emulator": "Atari800 7.1.2 PAL XL",
       "replay": "weapon-pickup-spread-0-hunt-fire4",
       "generatedBy": "scripts/showcase-gif.mjs",
@@ -225,8 +225,8 @@
       "colours": 12,
       "width": 320,
       "height": 240,
-      "bytes": 348062,
-      "sha256": "3512c6a91feb3e5bc1014f0a85ff9c121e13ffd6e0e9e7ebe4e4a98ff1c7e7c6"
+      "bytes": 340755,
+      "sha256": "b8682d830210c0360b2d54295c9615f379cc87649bb166a2fb4e50af6bd7eeb9"
     }
   ],
   "charts": [

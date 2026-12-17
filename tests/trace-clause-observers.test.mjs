@@ -114,6 +114,9 @@ test("VS65-213: the capsule slides under the HUD - its visible rows, none from l
   assert.equal(pickupVisibleRows({ pickup_screen_lo: 232 }), 8);
   assert.equal(pickupVisibleRows({ pickup_screen_lo: 240 }), 0);
   assert.equal(pickupVisibleRows({ pickup_screen_lo: 247 }), 0);
+  // VS65-246 G6: four rows still draw; three or fewer draw none (no sliver).
+  assert.equal(pickupVisibleRows({ pickup_screen_lo: 236 }), 4);
+  assert.equal(pickupVisibleRows({ pickup_screen_lo: 237 }), 0);
   // Clipped: the rows above the HUD, any union; nothing under it.
   assert.equal(pickupTraversalFrameIntact({ ...capsule, pickup_screen_lo: 232,
     pickup_plane_rows: 8, pickup_plane_union: 0x7e }), true);

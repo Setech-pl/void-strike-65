@@ -49,41 +49,41 @@
   "memory_audit": {
     "boot_stage_streams": [
       {
-        "source": 17440,
+        "source": 17462,
         "destination": 32555,
         "bytes": 237
       },
       {
-        "source": 17677,
+        "source": 17699,
         "destination": 21272,
-        "bytes": 2383
+        "bytes": 2348
       },
       {
         "source": 35968,
         "destination": 18433,
-        "bytes": 1211
+        "bytes": 1216
       },
       {
         "source": 10164,
         "destination": 33024,
-        "bytes": 5884
+        "bytes": 5861
       },
       {
         "source": 16384,
         "destination": 30736,
-        "bytes": 932
+        "bytes": 930
       },
       {
-        "source": 17316,
+        "source": 17314,
         "destination": 33274,
-        "bytes": 124
+        "bytes": 148
       }
     ],
     "dfmc_records": [
       {
         "start_sector": 98,
         "sectors": 44,
-        "packed_bytes": 5489,
+        "packed_bytes": 5600,
         "raw_bytes": 6655,
         "destination": 24080,
         "staging_id": 1
@@ -91,8 +91,8 @@
       {
         "start_sector": 142,
         "sectors": 10,
-        "packed_bytes": 1211,
-        "raw_bytes": 1211,
+        "packed_bytes": 1216,
+        "raw_bytes": 1216,
         "destination": 35968,
         "staging_id": 2
       },
@@ -131,7 +131,7 @@
       {
         "start_sector": 165,
         "sectors": 6,
-        "packed_bytes": 699,
+        "packed_bytes": 698,
         "raw_bytes": 830,
         "destination": 31696,
         "staging_id": 2
@@ -146,14 +146,14 @@
       },
       {
         "start_sector": 187,
-        "sectors": 8,
-        "packed_bytes": 1003,
-        "raw_bytes": 1102,
+        "sectors": 9,
+        "packed_bytes": 1080,
+        "raw_bytes": 1184,
         "destination": 13891,
         "staging_id": 2
       },
       {
-        "start_sector": 195,
+        "start_sector": 196,
         "sectors": 11,
         "packed_bytes": 1384,
         "raw_bytes": 1528,
@@ -161,7 +161,7 @@
         "staging_id": 2
       },
       {
-        "start_sector": 206,
+        "start_sector": 207,
         "sectors": 3,
         "packed_bytes": 357,
         "raw_bytes": 475,
@@ -269,49 +269,49 @@
       }
     ],
     "entity_packed_source": {
-      "start": 17677,
-      "end_exclusive": 20060,
+      "start": 17699,
+      "end_exclusive": 20047,
       "staged_start": 21272,
-      "staged_end_exclusive": 23655,
-      "source_to_staging_margin_bytes": 1212,
-      "staging_to_broadside_margin_bytes": 425,
+      "staged_end_exclusive": 23620,
+      "source_to_staging_margin_bytes": 1225,
+      "staging_to_broadside_margin_bytes": 460,
       "released_before_starfield_expansion": true
     },
     "staged_source_lifetimes": [
       {
         "name": "A2 initial source",
-        "start": 17440,
-        "end_exclusive": 17677,
+        "start": 17462,
+        "end_exclusive": 17699,
         "last_read": 1
       },
       {
         "name": "packed ENTITY_CODE",
-        "start": 17677,
-        "end_exclusive": 20060,
+        "start": 17699,
+        "end_exclusive": 20047,
         "last_read": 2
       },
       {
         "name": "packed pickup",
         "start": 35968,
-        "end_exclusive": 37179,
+        "end_exclusive": 37184,
         "last_read": 3
       },
       {
         "name": "packed resident suffix",
         "start": 10164,
-        "end_exclusive": 16048,
+        "end_exclusive": 16025,
         "last_read": 4
       },
       {
         "name": "packed starfield A",
         "start": 16384,
-        "end_exclusive": 17316,
+        "end_exclusive": 17314,
         "last_read": 5
       },
       {
         "name": "packed starfield B",
-        "start": 17316,
-        "end_exclusive": 17440,
+        "start": 17314,
+        "end_exclusive": 17462,
         "last_read": 6
       }
     ],
@@ -340,10 +340,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
+        "sha256": "aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-00.json",
-      "first_complete_menu_frame": 601,
+      "first_complete_menu_frame": 602,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -351,7 +351,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 601,
+          "host_frame": 602,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -401,7 +401,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 618,
+          "host_frame": 619,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -451,7 +451,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1098,
+          "host_frame": 1099,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -501,7 +501,7 @@
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1598,
+          "host_frame": 1606,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -551,7 +551,7 @@
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1615,
+          "host_frame": 1623,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -601,7 +601,7 @@
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1990,
+          "host_frame": 1998,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -651,7 +651,7 @@
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 2007,
+          "host_frame": 2015,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -701,7 +701,7 @@
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2382,
+          "host_frame": 2390,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -751,7 +751,7 @@
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2399,
+          "host_frame": 2407,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -801,7 +801,7 @@
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2879,
+          "host_frame": 2887,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -858,10 +858,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
+        "sha256": "aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-a5.json",
-      "first_complete_menu_frame": 601,
+      "first_complete_menu_frame": 602,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -869,7 +869,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 601,
+          "host_frame": 602,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -919,7 +919,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 618,
+          "host_frame": 619,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -969,7 +969,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1098,
+          "host_frame": 1099,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1019,7 +1019,7 @@
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1598,
+          "host_frame": 1606,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1069,7 +1069,7 @@
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1615,
+          "host_frame": 1623,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1119,7 +1119,7 @@
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1990,
+          "host_frame": 1998,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1169,7 +1169,7 @@
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 2007,
+          "host_frame": 2015,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1219,7 +1219,7 @@
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2382,
+          "host_frame": 2390,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1269,7 +1269,7 @@
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2399,
+          "host_frame": 2407,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1319,7 +1319,7 @@
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2879,
+          "host_frame": 2887,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1376,10 +1376,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
+        "sha256": "aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-5a.json",
-      "first_complete_menu_frame": 601,
+      "first_complete_menu_frame": 602,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -1387,7 +1387,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 601,
+          "host_frame": 602,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1437,7 +1437,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 618,
+          "host_frame": 619,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1487,7 +1487,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1098,
+          "host_frame": 1099,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1537,7 +1537,7 @@
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1598,
+          "host_frame": 1606,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1587,7 +1587,7 @@
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1615,
+          "host_frame": 1623,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1637,7 +1637,7 @@
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1990,
+          "host_frame": 1998,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1687,7 +1687,7 @@
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 2007,
+          "host_frame": 2015,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1737,7 +1737,7 @@
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2382,
+          "host_frame": 2390,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1787,7 +1787,7 @@
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2399,
+          "host_frame": 2407,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1837,7 +1837,7 @@
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2879,
+          "host_frame": 2887,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1894,10 +1894,10 @@
       "artifact": {
         "path": "dist/void-strike-65.atr",
         "bytes": 133136,
-        "sha256": "8b12b6247d655ed799c500050cbb1e7dbfbfda7862919e096d8e14c1e34a7d26"
+        "sha256": "aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb"
       },
       "raw_trace": "build/runtime-wall-trace/menu-raster/atr-ff.json",
-      "first_complete_menu_frame": 601,
+      "first_complete_menu_frame": 602,
       "transitions_completed": 3,
       "pause_entries": 3,
       "pause_latch_failures": 0,
@@ -1905,7 +1905,7 @@
         {
           "generation": 0,
           "menu_age": 3,
-          "host_frame": 601,
+          "host_frame": 602,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -1955,7 +1955,7 @@
         {
           "generation": 0,
           "menu_age": 20,
-          "host_frame": 618,
+          "host_frame": 619,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2005,7 +2005,7 @@
         {
           "generation": 0,
           "menu_age": 500,
-          "host_frame": 1098,
+          "host_frame": 1099,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2055,7 +2055,7 @@
         {
           "generation": 1,
           "menu_age": 3,
-          "host_frame": 1598,
+          "host_frame": 1606,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2105,7 +2105,7 @@
         {
           "generation": 1,
           "menu_age": 20,
-          "host_frame": 1615,
+          "host_frame": 1623,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2155,7 +2155,7 @@
         {
           "generation": 2,
           "menu_age": 3,
-          "host_frame": 1990,
+          "host_frame": 1998,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2205,7 +2205,7 @@
         {
           "generation": 2,
           "menu_age": 20,
-          "host_frame": 2007,
+          "host_frame": 2015,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2255,7 +2255,7 @@
         {
           "generation": 3,
           "menu_age": 3,
-          "host_frame": 2382,
+          "host_frame": 2390,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2305,7 +2305,7 @@
         {
           "generation": 3,
           "menu_age": 20,
-          "host_frame": 2399,
+          "host_frame": 2407,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,
@@ -2355,7 +2355,7 @@
         {
           "generation": 3,
           "menu_age": 500,
-          "host_frame": 2879,
+          "host_frame": 2887,
           "screen_difference": -1,
           "charset_difference": -1,
           "display_list_difference": -1,

@@ -161,7 +161,9 @@ static void dftrace_l2_lifetime(unsigned pc,unsigned x,unsigned sp)
         if(valid&&dfl2_verified){
             for(i=0;i<4u && pc!=dfl2_dock_site[i];++i){}
             if(i<4u)dfl2_check_dock_site(i);
-            else if(MEMORY_mem[pc]!=dfl2_image[pc-0x1900u])dfl2_fail("foreign_l2_opcode",pc,pc);
+            /* VS65-246: the capital prebuild's RTS over the lookup half (header slot 23). */
+            else if(MEMORY_mem[pc]!=dfl2_image[pc-0x1900u] &&
+                !(dfl2_labels[23] && pc==dfl2_labels[23] && MEMORY_mem[pc]==0x60u))dfl2_fail("foreign_l2_opcode",pc,pc);
         }
         else if(dfl2_initializing){if(MEMORY_mem[pc]!=dfl2_image[pc-0x1900u])dfl2_fail("foreign_init_opcode",pc,pc);}
         else if(!dfl2_installed_source(pc) || (!dfl2_installed_source(dfl2_prev)&&!returning))dfl2_fail("fetch",pc,dfl2_prev);

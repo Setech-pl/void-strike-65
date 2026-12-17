@@ -26,6 +26,10 @@ export async function writeOwnershipImages(build='build') {
   header.writeUInt16LE(h.manifest.l2?1:0,16);
   header.writeUInt16LE(main.get("enter_game_over"),18);header.writeUInt16LE(main.get("game_state"),20);
   for(const [index,name] of [[12,"pause_frontend_input_poll"],[13,"frontend_input_armed"],[14,"frontend_selection"],[21,"CAPITAL_SECTOR_STATE"],[22,"PLAYER_LIFECYCLE"]])header.writeUInt16LE(main.get(name),index*2);
+  // VS65-246: capital_lookup_prebuild patches the lookup half's LDA (l2_c_enter+27)
+  // to an RTS while a capital is due; slot 23 names the one byte it may own.
+  const lookupSite=h.manifest.l2?main.get("L2_C_ENTER_LOOKUP"):undefined;
+  header.writeUInt16LE(Number.isInteger(lookupSite)?lookupSite:0,23*2);
   const bl=h.labelsOf.boss, palette1=bl.get('boss_pal_colpf1'),palette3=bl.get('boss_pal_colpf3');
   const candidates=[];
   for(let pc=bl.get('boss_pal_src1')-1;pc<bl.get('boss_pal_landed');pc++)
@@ -61,7 +65,7 @@ export async function writeOwnershipImages(build='build') {
     dockMetadata = { veneers, handoff, descriptor };
   }
   const out=path.join(dir,'l2-ownership.bin');fs.writeFileSync(out,Buffer.concat([header,bm,boss,dm,death,l2,dock]));
-  console.log(out);return {out,boss,death,bossMask:bm,deathMask:dm,l2,fields,dock:dockMetadata};
+  console.log(out);return {out,boss,death,bossMask:bm,deathMask:dm,l2,fields,dock:dockMetadata,lookupSite:Number.isInteger(lookupSite)?lookupSite:0};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===new URL(import.meta.url).pathname)
   await writeOwnershipImages(process.argv[2]??'build');

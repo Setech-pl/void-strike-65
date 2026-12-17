@@ -203,15 +203,7 @@
     "c-real-failure": "(c) A real failure of the build. Neither fixed nor weakened here; recorded so the evidence stays a truthful description of the build.",
     "pre-existing-unclassified": "Pre-existing failure carried unchanged; no session has classified it into (a), (b) or (c) yet."
   },
-  "failures": [
-    {
-      "session": "campaign-1-flight",
-      "message": "campaign-1-flight: iteration exceeds 31500\n\n1 !== 0\n",
-      "class": "c-real-failure",
-      "measurement": "docs/runtime-wall-trace.json",
-      "baseline_comparison": "VS65-161 base-campaign-1-flight.log: 2,984 measured frames on both f3f6909 and the candidate, one frame at 31,632 cycles, zero misses and no frame over 32,568."
-    }
-  ],
+  "failures": [],
   "removed_2026_10_01": {
     "note": "Left the recorded set in trace-clause-repairs (docs/plans/trace-clause-repairs.md). Each was an observer error, class (b); the clause's assertion is unchanged and passes on the regenerated evidence.",
     "count": 13,
@@ -355,6 +347,21 @@
         "fix": "advance_broadside_row: lda PLAYFIELD_BROAD_ROW,x / cmp #(GAMEPLAY_SCREEN_ROWS-1) / bcs set_broadside_row_ptr before the inc (+7 B, paid in scroll_broadside_scene and launch_flash_layout_pad). MEASURED on the regenerated trace: the session's shell launched on row 26 at f5684 flies on row 27 (raster top 225), 0 frames with broad_pointer_errors (was 47), 0 failing rows; a per-frame RAM probe of $6B4C-$6BCF and $1180-$11FF shows 0 writes during the shell (base 42 frames, f5686-f5727, each restored the next frame). The held shell meets the player on the bottom row (friendly fire by rule) at f5702. The same defect, unflagged, also ran in memory-integrity-atr-2-evasive-fire4 (enemy shell at row 28 from f1656), which now hits the player at f1657.",
         "epitaph": "VS65-201 (release v0.6.0): 47 frames (f5686-f5729 and the impact) with broad_pointer_errors on broadside slot 1. An allied shell warned at row 26-27 is advanced by scroll_broadside_scene's flash pass (advance_broadside_row, no bound) to PLAYFIELD_BROAD_ROW 28, one past the last gameplay row (GAMEPLAY_SCREEN_ROWS = 28), and flies there (y 228) to its impact. set_gameplay_row_ptr(28) yields an off-screen pointer ($6B8x / $118x, alternating with the ring), so render_capital_shell_overlay and erase_broadside_slot save, draw and restore two cells per frame through it: pause_screen_data / pause_quit_screen_data ($6B4C-$6BCF) and the menu code run ($1180+). MEASURED: the pointers and rows (trace CSV); ESTIMATE: the bytes left changed after the shell ends (save and restore use different pointers on alternate frames).",
         "baseline_comparison": "Bisect log: VS65-201 task evidence (bisect-muzzle.log). Latent since before v0.5.1: scroll_broadside_scene, advance_broadside_row, render_capital_shell_overlays and erase_broadside_slot are byte-identical at b3036a5 (v0.5.1). First-parent bisect of this session, b3036a5 (0 rows) .. 93e7739 (47 rows): first bad 05a016e (VS65-190), which changes no broadside code; its route change puts a warning on the bottom row. Owner decision of 2026-12-06 (VS65-201): v0.6.0 releases the VS65-198 candidate unchanged; the fix (release a warning whose flash advance reaches GAMEPLAY_SCREEN_ROWS) is proposed as a follow-up task in the VS65-201 report; the owner decides before publishing."
+      }
+    ]
+  },
+  "removed_2026_12_17": {
+    "note": "Cleared in VS65-258 (release v0.7.0): the regenerated release trace on the VS65-254 ATR (aac44a1f) runs campaign-1-flight's 2,984 frames at a maximum of 31,322 cycles, under the 31,500-cycle target, so the clause passes unchanged. Attributed to VS65-254's pre-fence PairShot map (fe5e7f97), which cut 60-75 post-fence cycles per active shot; the natural campaign peaks fell by about 700 cycles on the same change.",
+    "count": 1,
+    "entries": [
+      {
+        "session": "campaign-1-flight",
+        "message": "campaign-1-flight: iteration exceeds 31500\n\n1 !== 0\n",
+        "recorded_class": "c-real-failure",
+        "class": "c-real-failure",
+        "fix": "None in this task: VS65-254 (fe5e7f97) moved the PairShot code/cell map before the line-238 fence. MEASURED on docs/runtime-wall-trace.json at the v0.7.0 evidence: 2,984 frames, maximum 31,322 cycles, 0 frames over 31,500, 0 misses.",
+        "epitaph": "Recorded since VS65-161: one frame at 31,632 cycles (2,984 measured frames, zero misses, nothing over 32,568) - over the 31,500-cycle soft target only.",
+        "baseline_comparison": "VS65-161 base-campaign-1-flight.log: 2,984 measured frames on both f3f6909 and the candidate, one frame at 31,632 cycles, zero misses and no frame over 32,568."
       }
     ]
   },

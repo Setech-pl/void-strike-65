@@ -926,7 +926,7 @@ test("explosion colour flash passes its +64 PAL gate with exact GTIA traces", ()
   // The shipped campaign opens with the fighter colours and animation
   // phases observed on P1/P2 below. P3 still carries the capsule and plume.
   assert.deepEqual(report.coverage.fighter_colour_flash.colpm_values, {
-    colpm0: [0x0e],
+    colpm0: [0x0a, 0x0e], // RE-PINNED VS65-258: + the respawn pulse's grey $0A (VS65-230/236, owner-accepted)
     // RE-PINNED VS65-201: the Bomber's green $C6-$CC is region 1's purple
     // ramp $56-$5C (VS65-185 friend/foe colours), and an allied broadside
     // warning missile wears the allied cyan $9E (VS65-198).

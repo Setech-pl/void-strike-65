@@ -10,8 +10,9 @@ This page is for players. It describes the rules of the game, not the code.
 
 ## Status
 
-The current pre-release, **v0.6.0**, adds region enemies (the Lockbolt and
-the Scuttle), the friend/foe colours and longer levels. Like v0.5.1, it was
+The current pre-release, **v0.7.0**, gives every level from 2 to 12 a region
+enemy of its own (eight new ones join the Lockbolt and the Scuttle of
+v0.6.0) and keeps white for your ship alone. Like v0.5.1 and v0.6.0, it was
 published without a hardware test; v0.5.0 was tested on a real Atari 65XE.
 It includes the full campaign across twelve levels, four regions and four
 bosses. The last level summary is followed by VICTORY and GAME OVER.

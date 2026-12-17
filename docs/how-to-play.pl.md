@@ -10,9 +10,10 @@ Ta strona jest dla graczy. Opisuje zasady gry, a nie kod.
 
 ## Stan gry
 
-Aktualne wydanie przedpremierowe **v0.6.0** dodaje przeciwników regionów
-(Lockbolta i Scuttle'a), kolory swoich i wrogów oraz dłuższe poziomy. Tak jak
-v0.5.1 opublikowano je bez testu na sprzęcie; v0.5.0 sprawdzono na prawdziwym
+Aktualne wydanie przedpremierowe **v0.7.0** daje każdemu poziomowi od 2 do 12
+własnego przeciwnika regionu (ośmiu nowych dołącza do Lockbolta i Scuttle'a
+z v0.6.0), a biel zostawia wyłącznie twojemu statkowi. Tak jak v0.5.1 i v0.6.0
+opublikowano je bez testu na sprzęcie; v0.5.0 sprawdzono na prawdziwym
 Atari 65XE. Zawiera całą kampanię: dwanaście poziomów, cztery
 regiony i czterech bossów. Po ostatnim podsumowaniu pojawia się VICTORY,
 a następnie GAME OVER. Wynik, który trafia do TOP SCORES, można podpisać

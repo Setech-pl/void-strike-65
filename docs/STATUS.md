@@ -1,6 +1,6 @@
 # VOID STRIKE 65 — CURRENT STATUS
 
-Last update: 2026-12-16 (VS65-254: the Spread-carrier PAL frame, the respawn top-edge tear and PLAYER_X_MAX 200 on VS65-251 - candidate)
+Last update: 2026-12-17 (VS65-258: release v0.7.0 prepared from the VS65-254 candidate - tagged locally, not pushed)
 
 What is true now. Rules: [reguly-projektu.txt](reguly-projektu.txt). Roadmap:
 [plan-realizacji.md](plan-realizacji.md). Source-of-truth order:
@@ -20,7 +20,42 @@ the values below.
 
 ## Checkpoint
 
-### Spread-carrier frame, respawn tear, X 200 (VS65-254) — OWNER-SMOKE CANDIDATE
+### Release v0.7.0 (VS65-258) — prepared, tagged locally, not pushed
+
+`release/v0.7.0`: the VS65-254 candidate `2ff73af5` plus the regenerated
+release evidence and version 0.7.0, release notes
+[EN](releases/v0.7.0.md) / [PL](releases/v0.7.0.pl.md), README and guide
+release links ([decisions 2026-12-16](decisions/2026-12-16-release-v0.7.0.md)).
+Local annotated tag `v0.7.0`; the owner merges to `main`, pushes `main` and the
+tag and creates the GitHub pre-release (commands in the VS65-258 report). The
+Setech Arcade pin stays on v0.6.0 until its re-pin follow-up (README's
+"Plays release v0.6.0" line changes with it).
+- **Strict release build passes** (`final-bound`); `void-strike-65.atr`
+  SHA-256 `aac44a1fc27dbf52496f82125e8d8109bcef1b3e9a3b633ea47091d575141bdb`,
+  byte-identical to the VS65-254 plain ATR; 97 + 112 = 209 sectors; cold boot
+  frontend 1,381 / 1,372 host frames (BASIC off / on; ceiling 1,402).
+- **Release trace** 63/63 replays, DMA-on maximum 32,113 cycles (2-sweep-fire4
+  f303, fence margin 1,361), physical headroom 3,455, 0 misses, 0 deadline
+  overruns, 0 behavioural clause failures; boot smoke 7/7; menu raster 4/4.
+  Two harness expectations had gone stale since v0.6.0 (no feature task runs
+  the trace) and were repaired: the L2 lifetime observer now accepts the RTS
+  that VS65-246's capital prebuild writes over l2_c_enter's lookup half
+  (`$1C08`, ownership header slot 23; any other opcode there still fails),
+  and the capsule clause counts VS65-246's sliver cut (3 rows or fewer above
+  the HUD draw none).
+- **Recorded debt:** `campaign-1-flight` (31,632 > 31,500 soft) cleared at
+  31,322 and retired to `removed_2026_12_17`; the gate list is empty. Test
+  debt: `level-one-waves:223` only.
+- **Gameplay gates** (same ATR): gauntlet round 3 P1-P10 PASS with the
+  accepted cells (natural worst 31,413, aggressive 31,345, Spread NORMAL
+  30,876, capital-960 31,310, Sever Spread fixtures 31,400, 0 over, 0
+  misses); Spread-carrier sweep 36/36, worst 31,883 (L9 ACE); every route
+  identical to VS65-254. VS65-256 (play) PASS; VS65-255's G1 is accepted
+  design, G2-G5 ship as known issues. Not hardware-smoked.
+**NEXT TASK:** owner: merge, push and publish v0.7.0 (VS65-258 report); then
+the Setech Arcade re-pin to v0.7.0.
+
+### Spread-carrier frame, respawn tear, X 200 (VS65-254) — released in v0.7.0
 
 Branch `fix/vs65-254-spread-frame-l7` on `fix/vs65-251-new-enemies-r2`
 (`1b32d794`). Play review VS65-253 F1, critic VS65-252 G2; owner decisions
@@ -54,7 +89,7 @@ of 2026-12-11 17:33 and 2026-12-16 15:42
 - Cost: boot stays **97** sectors, the Light record 8 -> **9** sectors
   (1,080 packed B; kernel 29 B free), total **209** (97 + 112); ENTITY_CODE
   C1 hole 112 -> 145 B, `PROJECTILE_RAM` tail 30 -> 0 B.
-**NEXT TASK:** owner smoke (plain and god ATRs).
+**NEXT TASK:** superseded by VS65-258 (release v0.7.0).
 
 ### Gauntlet round 2 fixes (VS65-251) — OWNER-SMOKE CANDIDATE, G2 decision open
 

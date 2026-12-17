@@ -52,7 +52,7 @@ trzeba nic trzymać przy włączaniu zasilania.
 1. **Pobierz obraz dyskietki.** Wydane wersje są na
    [stronie wydań na GitHubie](https://github.com/Setech-pl/void-strike-65/releases)
    (na razie jako wydania wstępne; najnowsze to
-   [v0.6.0](https://github.com/Setech-pl/void-strike-65/releases/tag/v0.6.0)).
+   [v0.7.0](https://github.com/Setech-pl/void-strike-65/releases/tag/v0.7.0)).
    Wersja z czubka tego repozytorium, razem ze zmianami, które są jeszcze
    testowane w grze, to [`dist/void-strike-65.atr`](dist/void-strike-65.atr) —
    użyj przycisku **Download raw file** na GitHubie.

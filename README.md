@@ -50,7 +50,7 @@ power-on.
 1. **Get the disk image.** Released builds are on the
    [GitHub releases page](https://github.com/Setech-pl/void-strike-65/releases)
    (pre-releases for now; the newest is
-   [v0.6.0](https://github.com/Setech-pl/void-strike-65/releases/tag/v0.6.0)).
+   [v0.7.0](https://github.com/Setech-pl/void-strike-65/releases/tag/v0.7.0)).
    The build at the tip of this repository, including changes that are still
    being play-tested, is [`dist/void-strike-65.atr`](dist/void-strike-65.atr) —
    use GitHub's **Download raw file** button.
